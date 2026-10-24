@@ -351,6 +351,7 @@ public class AbilityHandler {
         abilities.add(new DistortionAbility("distortion_ability"));
         abilities.add(new SealAbility("seal_ability"));
         abilities.add(new CorrosionAbility("corrosion_ability"));
+        abilities.add(new DisorderAbility("disorder_ability"));
 
 
         //abilities.add(new DivineKingdomAbility("divine_kingdom_ability"));
@@ -416,7 +417,7 @@ public class AbilityHandler {
         // filter the pool to remove excluded abilities
         List<Ability> filteredPool = pool.stream()
                 .filter(ability -> !excluded.contains(ability))
-                .collect(Collectors.toList());
+                .toList();
 
         if (filteredPool.isEmpty()) return null;
         return filteredPool.get(random.nextInt(filteredPool.size()));
