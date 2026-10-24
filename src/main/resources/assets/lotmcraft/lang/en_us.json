@@ -1430,11 +1430,15 @@
   "lotmcraft.magnify_ability": "Magnify",
   "lotmcraft.disorder_ability.description" : "Reality is changed for your benefit.",
   "lotmcraft.disorder_ability": "Disorder",
+  "ability.lotmcraft.disorder.domain": "Domain",
+  "ability.lotmcraft.disorder.cleanse": "Cleanse",
+  "ability.lotmcraft.disorder.distance": "Distance",
+
   "lotmcraft.corrosion_ability.description" : "Corrode all nearby entities within 10 blocks radius and make them irrational choices.",
   "lotmcraft.corrosion_ability": "Corrosion",
   "lotmcraft.weakness_detection_ability.description" : "Violators are punished.",
   "lotmcraft.weakness_detection_ability": "Weakness Detection",
-  "lotmcraft.distortion_ability.description" : "Distort incoming attacks to change their trajectory away from you, or make your enemies choose another targets \n Distort enemy player's movements.",
+  "lotmcraft.distortion_ability.description" : "Distort nearby players: shuffle their inventories, or make your enemies choose another targets \n Distort targeted enemy player's movements.",
   "lotmcraft.distortion_ability": "Distortion",
 
   "lotmcraft.seal_ability.description" : "Declare an enclosed area (3x3 up to 16x16) as your own sealed place,\n Attacks from outside cant reach you while you also cant attack out side.",
@@ -1453,6 +1457,8 @@
   "lotmcraft.commanding_presence_ability": "Commanding Presence",
 
   "ability.lotmcraft.mental_resistance_emperor_ability":"Mental Resistance",
+  "ability.lotmcraft.explosive_fists_emperor_ability":"Explosive Fists",
+
   "ability.lotmcraft.mental_resistance_emperor_ability.description":"Your mind has become strong enough to withstand mental changes.",
 
   "ability.lotmcraft.undead_ignorance_ability": "Undead Ignorance",
@@ -2168,7 +2174,7 @@
   "lotm.sequence.prince_of_abolition": "Prince of Abolition",
   "lotm.sequence.duke_of_entropy": "Duke of Entropy",
   "lotm.sequence.frenzied_mage": "Frenzied Mage",
-  "lotm.sequence.ear_of_the_fallen": "Ear of the Fallen",
+  "lotm.sequence.earl_of_the_fallen": "Earl of the Fallen",
   "lotm.sequence.mentor_of_disorder": "Mentor of Disorder",
   "lotm.sequence.baron_of_corruption": "Baron of Corruption",
   "lotm.sequence.briber": "Briber",
