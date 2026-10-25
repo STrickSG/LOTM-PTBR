@@ -352,6 +352,7 @@ public class AbilityHandler {
         abilities.add(new SealAbility("seal_ability"));
         abilities.add(new CorrosionAbility("corrosion_ability"));
         abilities.add(new DisorderAbility("disorder_ability"));
+        abilities.add(new MajesticAuraAbility("majesty_ability"));
 
 
         //abilities.add(new DivineKingdomAbility("divine_kingdom_ability"));
