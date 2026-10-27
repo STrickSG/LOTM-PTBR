@@ -44,7 +44,7 @@ public class MajesticAuraAbility extends Ability {
         canBeUsedInArtifact =  false;
         canBeShared = false;
 
-        dynamicSpirituality = new LinkedList<>(List.of(5000f, 1600f, 1200f, 700f, 600f, 420f, 350f));
+        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1000f, 900f, 600f, 500f, 320f));
         dynamicCooldown = new LinkedList<>(List.of(5, 10, 10, 12, 13, 15));
     }
 
