@@ -358,7 +358,7 @@ public class AbilityHandler {
         abilities.add(new CorrosionAbility("corrosion_ability"));
         abilities.add(new DisorderAbility("disorder_ability"));
         abilities.add(new MajesticAuraAbility("majesty_ability"));
-
+        abilities.add(new ExploitAbility("exploit_ability"));
 
         //abilities.add(new DivineKingdomAbility("divine_kingdom_ability"));
     }
