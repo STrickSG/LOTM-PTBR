@@ -4,6 +4,7 @@ import de.jakob.lotm.beyonders.abilities.abyss.passives.CriminalProficiencyAbili
 import de.jakob.lotm.beyonders.abilities.abyss.passives.FireResistanceAbyssAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.PhysicalEnhancementsAbyssAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.WordImmunityAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.LastChanceEmperorAbility;
 import de.jakob.lotm.beyonders.abilities.black_emperor.passives.MentalResistanceEmperor;
 import de.jakob.lotm.beyonders.abilities.black_emperor.passives.PhysicalEnhancementsEmperorAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.DarknessRevivalAbility;
@@ -81,6 +82,7 @@ public class PassiveAbilityHandler {
 
         // Black Emperor
         passiveAbilities.add(new MentalResistanceEmperor("mental_resistance_emperor_ability"));
+        passiveAbilities.add(new LastChanceEmperorAbility("last_chance_emperor_ability"));
 
         // Red priest
         passiveAbilities.add(new FlamingHitAbility("flaming_hit_ability"));

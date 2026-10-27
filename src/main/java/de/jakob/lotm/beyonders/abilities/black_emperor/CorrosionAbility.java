@@ -128,10 +128,10 @@ public class CorrosionAbility extends Ability {
         if (!(attackerEntity instanceof LivingEntity attacker)) return;
         if (!CorrosionUtil.isCorroded(attacker.getUUID())) return;
 
-        event.setCanceled(true);
         if (!(attacker.level() instanceof ServerLevel sl)) return;
         if (attacker instanceof ServerPlayer sp) {
             CorrosionUtil.forcePlayerAction(sp, sl);
+            event.setAmount(event.getAmount()/2);
             sp.sendSystemMessage(Component.literal(
                     "§8You can't focus, the thought slips away…"));
 
@@ -139,7 +139,7 @@ public class CorrosionAbility extends Ability {
             sl.sendParticles(ParticleTypes.SMOKE,
                     victim.getX(), victim.getY() + victim.getBbHeight() * 0.5, victim.getZ(),
                     5, 0.2, 0.2, 0.2, 0.01);
-        }
+        } else event.setCanceled(true);
     }
 
 

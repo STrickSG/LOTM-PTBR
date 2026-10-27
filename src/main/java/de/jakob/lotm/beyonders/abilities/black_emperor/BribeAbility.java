@@ -60,7 +60,7 @@ public class BribeAbility extends SelectableAbility {
     }
 
     @Override
-    protected String[] getAbilityNames() {
+    protected String[] getAllAbilityNames() {
         return new String[]{
                 "ability.lotmcraft.bribe.weaken",
                 "ability.lotmcraft.bribe.charm",
@@ -69,12 +69,6 @@ public class BribeAbility extends SelectableAbility {
         };
     }
 
-    @Override
-    protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
-        switch (selectedAbility) {
-            case 0,1,2,3: use(level, entity, selectedAbility);
-        }
-    }
 
     @Override
     public Map<String, Integer> getRequirements() {
@@ -91,8 +85,8 @@ public class BribeAbility extends SelectableAbility {
         return SELECTED.getOrDefault(entity.getUUID(), BribeTypes.WEAKEN);
     }
 
-
-    public void use(Level level, LivingEntity entity, int selectedAbility) {
+    @Override
+    public void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
         if (level.isClientSide()) return;
         SELECTED.put(entity.getUUID(), BribeTypes.VALUES[selectedAbility]);
 

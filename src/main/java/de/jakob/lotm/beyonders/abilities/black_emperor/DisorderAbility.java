@@ -56,14 +56,24 @@ public class DisorderAbility extends SelectableAbility {
     public static final LinkedList<Integer> dynamicDistortCost = new LinkedList<>(List.of(1000, 700, 600, 400, 300, 100, 80));
     public static final LinkedList<Integer> dynamicDomainCost = new LinkedList<>(List.of(600, 200, 150, 90, 60, 25, 15));
 
+//    String[] abilities =
     @Override
-    public String[] getAbilityNames() {
-
-        return  new String[] {
+    public String[] getAllAbilityNames() {
+        return new String[] {
                 "ability.lotmcraft.disorder.domain",
                 "ability.lotmcraft.disorder.cleanse",
                 "ability.lotmcraft.disorder.distance",
+                "ability.lotmcraft.disorder.frenzy",
+                "ability.lotmcraft.disorder.entropy"
         };
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        List<String> list = new ArrayList<>(Arrays.stream(getAllAbilityNames()).toList());
+        if(sequence > 3) list.remove("ability.lotmcraft.disorder.frenzy");
+        if(sequence > 2) list.remove("ability.lotmcraft.disorder.entropy");
+        return list.toArray(new String[0]);
     }
 
     @Override
