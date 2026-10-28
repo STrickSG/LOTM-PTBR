@@ -29,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.LinkedList;
@@ -42,6 +43,7 @@ public class MagnifyAbility extends SelectableAbility {
     private static final String DAMAGE_BUFF_TAG = "MAGNIFY_DAMAGE_BUFF";
     private static final String COOLDOWN_TAG    = "MAGNIFY_COOLDOWN";
     private static final String MAGNIFY_WEATHER_TAG = "MAGNIFY_WEATHER";
+    private static final String EXECUTED_TAG = "MAGNIFY_EXECUTED";
     private static final String MAGNIFY_TAG = "MAGNIFY";
 
     private static final int    COOLDOWN_TICKS    = 100;  // 5s between uses
@@ -52,7 +54,7 @@ public class MagnifyAbility extends SelectableAbility {
     private static final int PULL_RANGE    = 50;
     private static final double PULL_DISTANCE = 2.0;
 
-    private static final double WOUND_PERCENT = 0.25;
+    private static final List<Float> WOUND_PERCENT = new LinkedList<>(List.of(0.6f, 0.55f, 0.5f, 0.45f, 0.4f));
 
     private static final RandomSource RANDOM = RandomSource.create();
 
@@ -60,7 +62,7 @@ public class MagnifyAbility extends SelectableAbility {
         super(id, 0);
         hasDynamicCooldown = true;
         hasDynamicSpirituality = true;
-        dynamicCooldown = new LinkedList<>(List.of(5, 7, 7, 10));
+        dynamicCooldown = new LinkedList<>(List.of(5, 7, 7, 9, 10));
         dynamicSpirituality = new LinkedList<>(List.of(6000f, 2000f, 1500f, 800f, 600f));
     }
 
@@ -116,14 +118,9 @@ public class MagnifyAbility extends SelectableAbility {
 
         int playerSeq = BeyonderData.getSequence(player);
         int targetSeq = BeyonderData.isBeyonder(target) ? BeyonderData.getSequence(target) : 10;
-
         float damage = getDamage(targetSeq, playerSeq, target);
 
-        BeyonderData.setSpirituality(player, BeyonderData.getMaxSpirituality(player)*0.25f);
         startExecution(level, player, target, damage);
-        player.getData(ModAttachments.COOLDOWN_COMPONENT.get()).setCooldown(this.getId(), 1200);
-
-        player.sendSystemMessage(Component.literal("After attempting execution you can use magnify for 1 minute").withStyle(ChatFormatting.GRAY));
     }
 
 
@@ -131,12 +128,19 @@ public class MagnifyAbility extends SelectableAbility {
         long until = level.getGameTime() + DAMAGE_BUFF_TICKS;
         entity.getPersistentData().putLong(DAMAGE_BUFF_TAG, until);
         AtomicBoolean stop = new AtomicBoolean(false);
+        entity.sendSystemMessage(Component.literal("Your damage have been magnified.").withStyle(ChatFormatting.DARK_GRAY));
+
         ServerScheduler.scheduleUntil(level, () -> {
             if(level.getGameTime() >= until) {
                 stop.set(true);
             }
             if(BeyonderData.getSpirituality(entity) <= 0) stop.set(true);
-        },5, () -> entity.getPersistentData().remove(MAGNIFY_TAG), stop);
+            BeyonderData.reduceSpirituality(entity, this.dynamicSpirituality.get(BeyonderData.getSequence(entity))/20);
+        },5, () -> {
+            entity.getPersistentData().remove(MAGNIFY_TAG);
+            entity.sendSystemMessage(Component.literal("Your damage magnification has faded.").withStyle(ChatFormatting.DARK_GRAY));
+        }, stop);
+
         level.sendParticles(ParticleTypes.CRIT,
                 entity.getX(), entity.getY() + 1.2, entity.getZ(),
                 30, 0.6, 0.6, 0.6, 0.1);
@@ -177,8 +181,7 @@ public class MagnifyAbility extends SelectableAbility {
                 entity.getPersistentData().remove(MAGNIFY_WEATHER_TAG);
             }
 
-            AbilityUtil.sendActionBar(entity,
-                    Component.literal("Storm magnified.").withColor(0xAA77FF));
+            entity.sendSystemMessage(Component.literal("The storm have been magnified into a terrifying lightning storm.").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
 
@@ -191,8 +194,8 @@ public class MagnifyAbility extends SelectableAbility {
                 entity
         );
 
-        AbilityUtil.sendActionBar(entity,
-                Component.literal("Wind magnified.").withColor(0xAA77FF));
+        entity.sendSystemMessage(Component.literal("Winds have been magnified into a tornado.").withStyle(ChatFormatting.DARK_GRAY));
+
     }
 
 
@@ -204,13 +207,14 @@ public class MagnifyAbility extends SelectableAbility {
         float lostHp = target.getMaxHealth() - target.getHealth();
         if (lostHp <= 0.1f) return;
 
-        float damage = lostHp * (float) WOUND_PERCENT;
-        target.setHealth(target.getMaxHealth()-(lostHp+damage));
+        float damage = lostHp * WOUND_PERCENT.get(BeyonderData.getSequence(entity));
+        target.setHealth(target.getHealth()-damage);
         target.sendSystemMessage(Component.literal("You feel your injuries worsen.").withStyle(ChatFormatting.DARK_GRAY));
         entity.sendSystemMessage(Component.literal("You magnified " + target.getDisplayName().getString() + "'s injuries.").withStyle(ChatFormatting.DARK_GRAY));
         level.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
                 target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                 12, 0.3, 0.3, 0.3, 0.1);
+        if(entity instanceof ServerPlayer player) AbilityUtil.refund(player, this, true, false);
     }
 
     @Override
@@ -233,6 +237,12 @@ public class MagnifyAbility extends SelectableAbility {
         if (entity.level().getGameTime() >= until) return;
 
         event.setAmount(event.getAmount() * (float) DAMAGE_MULTIPLIER);
+    }
+    @SubscribeEvent
+    public static void onTeleport(EntityTeleportEvent event) {
+        Entity entity = event.getEntity();
+        if(!(event instanceof EntityTeleportEvent.EnderPearl) && !(event instanceof EntityTeleportEvent.ChorusFruit))  return;
+        if(entity.getPersistentData().contains(EXECUTED_TAG)) event.setCanceled(true);
     }
 
     public static boolean cantMagnify(LivingEntity entity, LivingEntity target) {
@@ -312,7 +322,7 @@ public class MagnifyAbility extends SelectableAbility {
     private void startExecution(ServerLevel level, ServerPlayer player,
                                 LivingEntity target, float damage) {
         freezeInPlace(target);
-
+        target.getPersistentData().putUUID(EXECUTED_TAG, target.getUUID());
         RingEffectManager.createRingForAll(target.position(), 2.9f, 22,
                 0.12f, 0.0f, 0.18f, 1.0f, 0.10f, 0.85f, level);
         ParticleUtil.spawnSphereParticles(level, ModParticles.BLACK.get(),
@@ -329,6 +339,7 @@ public class MagnifyAbility extends SelectableAbility {
                 SoundSource.PLAYERS, 1.0f, 0.5f);
 
         AtomicBoolean boomCancelled = new AtomicBoolean(false);
+        Vec3 executionPos = target.position();
         int[] boomDelay = { 40 };
 
         ServerScheduler.scheduleUntil(level, () -> {
@@ -344,7 +355,8 @@ public class MagnifyAbility extends SelectableAbility {
                     target.getX(), target.getY(), target.getZ(),
                     SoundEvents.GENERIC_EXPLODE,
                     SoundSource.PLAYERS, 1.0f, 0.6f);
-            if(target.hurt(ModDamageTypes.source(level, ModDamageTypes.BEYONDER_GENERIC, player), 1)) {
+            List<LivingEntity> entities = AbilityUtil.getNearbyEntities(player, level, executionPos, 2).stream().filter(e -> e.getPersistentData().contains(EXECUTED_TAG)).toList();
+            if(target.hurt(ModDamageTypes.source(level, ModDamageTypes.BEYONDER_GENERIC, player), 1) && entities.contains(target)) {
                 float newHealth = target.getHealth() - damage;
                 if (newHealth <= 0) {
                     target.setHealth(0);
@@ -352,14 +364,25 @@ public class MagnifyAbility extends SelectableAbility {
                 } else {
                     target.setHealth(newHealth);
                 }
+                BeyonderData.setSpirituality(player, BeyonderData.getMaxSpirituality(player)*0.25f);
+
                 AbilityUtil.sendActionBar(player,
                         Component.literal("Execution magnified.").withColor(0xAA77FF));
+                player.getData(ModAttachments.COOLDOWN_COMPONENT.get()).setCooldown(this.getId(), 1200);
+                player.sendSystemMessage(Component.literal("After performing an execution you can not use magnify for 1 minute").withStyle(ChatFormatting.GRAY));
 
             } else {
-                AbilityUtil.sendActionBar(player,
+                player.sendSystemMessage(
                         Component.literal("Target escaped.").withStyle(ChatFormatting.RED));
-            }
 
+                BeyonderData.setSpirituality(player, BeyonderData.getMaxSpirituality(player)*0.60f);
+
+                AbilityUtil.sendActionBar(player,
+                        Component.literal("Execution magnified.").withColor(0xAA77FF));
+                player.getData(ModAttachments.COOLDOWN_COMPONENT.get()).setCooldown(this.getId(), 1200);
+                player.sendSystemMessage(Component.literal("After failing an execution you can not use magnify for 1 minute").withStyle(ChatFormatting.GRAY));
+            }
+            target.getPersistentData().remove(EXECUTED_TAG);
             if (target instanceof ServerPlayer targetPlayer) {
                 targetPlayer.removeEffect(MobEffects.DARKNESS);
             }
