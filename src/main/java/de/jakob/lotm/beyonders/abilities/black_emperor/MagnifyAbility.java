@@ -148,7 +148,13 @@ public class MagnifyAbility extends SelectableAbility {
 
     private void grasp(ServerLevel level, LivingEntity entity) {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, PULL_RANGE, 4);
-        if (target == null) return;
+        if (target == null) {
+
+            AbilityUtil.sendActionBar(entity,
+                    Component.literal("No entities within grasp.").withColor(0xAA77FF));
+            if(entity instanceof ServerPlayer player) AbilityUtil.refund(player, this, true, true);
+            return;
+        }
         if(cantMagnify(entity, target)) return;
 
         Vec3 look = entity.getLookAngle();
