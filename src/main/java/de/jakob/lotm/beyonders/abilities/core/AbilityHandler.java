@@ -360,7 +360,7 @@ public class AbilityHandler {
         abilities.add(new MajesticAuraAbility("majesty_ability"));
         abilities.add(new ExploitAbility("exploit_ability"));
         abilities.add(new MagnifyAbility("magnify_ability"));
-
+        abilities.add(new BestowmentAbility("bestowment_ability"));
         //abilities.add(new DivineKingdomAbility("divine_kingdom_ability"));
     }
 

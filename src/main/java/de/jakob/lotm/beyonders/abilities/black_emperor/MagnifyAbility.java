@@ -84,7 +84,8 @@ public class MagnifyAbility extends SelectableAbility {
         long now = serverLevel.getGameTime();
         if (now < entity.getPersistentData().getLong(COOLDOWN_TAG)) {
             entity.sendSystemMessage(
-                    Component.literal("You have to wait between consecutive used.").withStyle(ChatFormatting.RED));
+                    Component.literal("You have to wait between consecutive uses.").withStyle(ChatFormatting.RED));
+            return;
         }
 
         entity.getPersistentData().putLong(COOLDOWN_TAG, now + COOLDOWN_TICKS);
