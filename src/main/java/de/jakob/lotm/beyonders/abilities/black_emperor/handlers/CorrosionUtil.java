@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.black_emperor.handlers;
 
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.StrataAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.gui.custom.introspect.IntrospectMenuProvider;
 import de.jakob.lotm.util.BeyonderData;
@@ -212,7 +213,7 @@ public final class CorrosionUtil {
 
         AbilityWheelHelper.removeUnusableAbilities(player);
 
-        player.openMenu(new IntrospectMenuProvider(sequence, pathway, digestionProgress, sanity), buf -> {
+        player.openMenu(new IntrospectMenuProvider(sequence, pathway, digestionProgress, sanity, StrataAbility.getStacks(player)), buf -> {
             buf.writeInt(sequence);
             buf.writeUtf(pathway);
         });

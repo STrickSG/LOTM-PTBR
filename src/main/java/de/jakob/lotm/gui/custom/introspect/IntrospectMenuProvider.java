@@ -15,12 +15,14 @@ public class IntrospectMenuProvider implements MenuProvider {
     private final String pathway;
     private final float digestionProgress;
     private final float sanity;
+    private final int frenzy;
 
-    public IntrospectMenuProvider(int sequence, String pathway, float digestionProgress, float sanity) {
+    public IntrospectMenuProvider(int sequence, String pathway, float digestionProgress, float sanity, int frenzyStacks) {
         this.sequence = sequence;
         this.pathway = pathway;
         this.digestionProgress = digestionProgress;
         this.sanity = sanity;
+        this.frenzy = frenzyStacks;
     }
 
     @Override
@@ -30,6 +32,6 @@ public class IntrospectMenuProvider implements MenuProvider {
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return new IntrospectMenu(containerId, playerInventory, sequence, pathway, digestionProgress, sanity);
+        return new IntrospectMenu(containerId, playerInventory, sequence, pathway, digestionProgress, sanity, frenzy);
     }
 }
