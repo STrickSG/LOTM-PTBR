@@ -61,6 +61,7 @@ public class AbilityHandler {
         abilities.add(new HolyEyeAbility("holy_eye_ability"));
         abilities.add(new UnshadowedSpearAbility("unshadowed_spear_ability"));
         abilities.add(new UnshadowedDomainAbility("unshadowed_domain_ability"));
+        abilities.add(new HolyEquipmentAbility("holy_equipment_ability"));
         abilities.add(new WallOfLightAbility("wall_of_light_ability"));
         abilities.add(new SwordOfJusticeAbility("sword_of_justice_ability"));
         abilities.add(new SetOfPrinciplesAbility("set_of_principles_ability"));
@@ -71,6 +72,8 @@ public class AbilityHandler {
         abilities.add(new WingsOfLightAbility("wings_of_light_ability"));
         abilities.add(new PureWhiteLightAbility("pure_white_light_ability"));
         abilities.add(new DivineKingdomManifestationAbility("divine_kingdom_manifestation_ability"));
+        abilities.add(new LightAuthorityAbility("light_authority_ability"));
+        abilities.add(new EternalDaytimeAbility("eternal_daytime_ability"));
 
         // RED-PRIEST PATHWAY
         abilities.add(new TrapAbility("trap_ability"));
