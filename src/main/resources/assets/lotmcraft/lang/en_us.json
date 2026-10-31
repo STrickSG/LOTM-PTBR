@@ -1525,6 +1525,8 @@
   "lotmcraft.exploit_ability": "Exploit",
   "lotmcraft.magnify_ability.description" : "Magnify the outcome of your actions or the area around you, you increase your damage, pull enemies from 50 blocks away, magnify the winds into a tornado, rain into storms, or make your enemies' wounds worse. §7If §7you §7have §775% §7health §7and §7spirituality §7you §7can §7perform §7an §7Execution §7that §7drains §775% §7your §7remaining §7spirituality.",
   "lotmcraft.magnify_ability": "Magnify",
+  "lotmcraft.gigantification_ability.description" : "Increase your size based on how much Pressure Stacks you accumulated, gain knockback resistance, and damage resistance, and strength buffs.",
+  "lotmcraft.gigantification_ability": "Gigantification",
   "lotmcraft.disorder_ability.description" : "Bring calamity upon space concept, \n Attacks will avoid you, harmful effect will forsake you, and distances will feel short.",
   "lotmcraft.disorder_ability": "Disorder",
   "ability.lotmcraft.disorder.domain": "Domain",
@@ -1555,6 +1557,8 @@
   "ability.lotmcraft.mental_resistance_emperor_ability":"Mental Resistance",
   "ability.lotmcraft.explosive_fists_emperor_ability":"Explosive Fists",
   "ability.lotmcraft.last_chance_emperor_ability": "Last Chance",
+  "ability.lotmcraft.strata_ability": "Frenzied Pressure",
+  "ability.lotmcraft.strata_ability-.description":"Just being nearby others will make feel the pressure of your presence, accumulate 1 pressure stack every 3 seconds of being near beyonders (max 100 stacks), otherwise, you will lose a pressure stack every 6 seconds",
   "ability.lotmcraft.mental_resistance_emperor_ability.description":"Your mind has become strong enough to withstand mental changes.",
   "ability.lotmcraft.last_chance_emperor_ability.description": "When your health become less than 15%, you will become immune to knockbacks, At Sequence 4, all current cooldowns will be reduced by 70% and you will get increased damage, the effect will wear off when you go back to 50% health",
 
