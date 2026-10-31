@@ -335,7 +335,7 @@ public class AbilityHandler {
         abilities.add(new ConceptualTheftAbility("conceptual_theft_ability"));
         abilities.add(new TimeManipulationAbility("time_manipulation_ability"));
         abilities.add(new PickpocketAbility("pickpocket_ability"));
-        abilities.add(new EloquenceAbility("eloquence_ability"));
+        abilities.add(new ErrorEloquenceAbility("eloquence_ability"));
         abilities.add(new SuperiorObservationFocusAbility("superior_observation_focus_ability"));
         abilities.add(new StealYourselfAbility("steal_yourself_ability"));
         abilities.add(new TreasureHunterAbility("treasure_hunter_ability"));

@@ -1543,7 +1543,6 @@
 
   "lotmcraft.eloquence_ability.description" : "Your words weaken others.",
   "lotmcraft.eloquence_ability": "Eloquence",
-
   "lotmcraft.briber_ability": "Bribing",
   "lotmcraft.briber_ability.description": "Throw the item you are holding in your off-hand to bribe a player and apply debuffs to your advantage",
   "ability.lotmcraft.bribe.weaken": "Weaken",
