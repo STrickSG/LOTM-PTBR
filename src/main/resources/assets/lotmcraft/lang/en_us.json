@@ -1545,13 +1545,15 @@
 
   "lotmcraft.eloquence_ability.description" : "Your words weaken others.",
   "lotmcraft.eloquence_ability": "Eloquence",
+  "lotmcraft.error_eloquence_ability.description" : "Your words weaken others.",
+  "lotmcraft.error_eloquence_ability": "Eloquence",
   "lotmcraft.briber_ability": "Bribing",
   "lotmcraft.briber_ability.description": "Throw the item you are holding in your off-hand to bribe a player and apply debuffs to your advantage",
   "ability.lotmcraft.bribe.weaken": "Weaken",
   "ability.lotmcraft.bribe.charm": "Charm",
   "ability.lotmcraft.bribe.arrogance": "Arrogance",
   "ability.lotmcraft.bribe.connection": "Connection",
-  "lotmcraft.commanding_presence_ability.description" : "People bow to you.",
+  "lotmcraft.commanding_presence_ability.description" : "Utilize the Pressure Points and enforce a task upon a player, failure in compliance will result on a harsh punishment.",
   "lotmcraft.commanding_presence_ability": "Commanding Presence",
 
   "ability.lotmcraft.mental_resistance_emperor_ability":"Mental Resistance",

@@ -32,7 +32,9 @@ public class StrataAbility extends PassiveAbility {
         if(stacks < 0) setStacks(entity, 0);
         if(stacks >= 100) setStacks(entity, 100);
         ticks+=5;
-        if(ticks >= 60) {
+        int gain_tick = 60;
+        if(entity.getPersistentData().getBoolean("FRENZY_GIANT")) gain_tick = 40;
+        if(ticks >= gain_tick) {
             List<LivingEntity> entities = AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 10).stream().filter(e -> e instanceof ServerPlayer || e instanceof BeyonderNPCEntity).toList();
             if(stacks >= 100) ticks = 120;
             else if(!entities.isEmpty()) {

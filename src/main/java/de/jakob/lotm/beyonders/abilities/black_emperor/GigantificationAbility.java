@@ -31,6 +31,7 @@ public class GigantificationAbility extends ToggleAbility {
     private static final ResourceLocation JUMP_ID       = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_jump");
     private static final ResourceLocation BLOCK_REACH_ID  = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_block_reach");
     private static final ResourceLocation ENTITY_REACH_ID = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_entity_reach");
+    private static int tick =0;
 
     public GigantificationAbility(String id) {
         super(id);
@@ -38,7 +39,7 @@ public class GigantificationAbility extends ToggleAbility {
         canBeReplicated = false;
         canBeShared = false;
         canBeUsedInArtifact = false;
-
+        cannotBeStolen=true;
         hasDynamicCooldown = true;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(300f, 120f, 70f, 30f));
@@ -48,7 +49,7 @@ public class GigantificationAbility extends ToggleAbility {
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (level.isClientSide()) return;
-
+        tick+=5;
         int seq = BeyonderData.getSequence(entity);
 
         double BASE_HEIGHT = 1.8;
@@ -96,6 +97,15 @@ public class GigantificationAbility extends ToggleAbility {
         apply(entity, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_REACH_ID, entityReach, AttributeModifier.Operation.ADD_VALUE);
         entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20, (stacks >= 50 ) ? 4 : 2));
         entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, (stacks >= 50 ) ? 3 : 2));
+
+        if(tick%60==0) {
+            List<LivingEntity> entities = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.position(), 10).stream().filter(e -> e instanceof ServerPlayer || e instanceof BeyonderNPCEntity).toList();
+            if(!entities.isEmpty()) {
+                for (LivingEntity nearby : entities) {
+                    StrataAbility.addStacksToward(nearby, entity.getUUID(), 1);
+                }
+            }
+        }
     }
 
     private void apply(LivingEntity entity, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr,
@@ -130,6 +140,7 @@ public class GigantificationAbility extends ToggleAbility {
                     StrataAbility.addStacksToward(entity2, entity.getUUID(), 10);
                 }
             }
+            entity.getPersistentData().putBoolean("FRENZY_GIANT", true);
         }
     }
 
@@ -145,6 +156,8 @@ public class GigantificationAbility extends ToggleAbility {
         remove(entity, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_REACH_ID);
 
         entity.fallDistance = 0;
+        entity.getPersistentData().putBoolean("FRENZY_GIANT", false);
+
     }
 
     @Override

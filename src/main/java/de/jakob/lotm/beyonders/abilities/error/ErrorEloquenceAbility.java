@@ -147,7 +147,7 @@ public class ErrorEloquenceAbility extends ToggleAbility {
     @SubscribeEvent
     public static void onChat(ServerChatEvent event) {
         ServerPlayer speaker = event.getPlayer();
-        ErrorEloquenceAbility ability = (ErrorEloquenceAbility) LOTMCraft.abilityHandler.getById("eloquence_ability");
+        ErrorEloquenceAbility ability = (ErrorEloquenceAbility) LOTMCraft.abilityHandler.getById("error_eloquence_ability");
         if (ability == null || !ability.isActiveForEntity(speaker)) return;
 
         typingUntil.remove(speaker.getUUID());

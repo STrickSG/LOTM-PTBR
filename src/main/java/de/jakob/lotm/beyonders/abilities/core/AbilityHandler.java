@@ -335,7 +335,7 @@ public class AbilityHandler {
         abilities.add(new ConceptualTheftAbility("conceptual_theft_ability"));
         abilities.add(new TimeManipulationAbility("time_manipulation_ability"));
         abilities.add(new PickpocketAbility("pickpocket_ability"));
-        abilities.add(new ErrorEloquenceAbility("eloquence_ability"));
+        abilities.add(new ErrorEloquenceAbility("error_eloquence_ability"));
         abilities.add(new SuperiorObservationFocusAbility("superior_observation_focus_ability"));
         abilities.add(new StealYourselfAbility("steal_yourself_ability"));
         abilities.add(new TreasureHunterAbility("treasure_hunter_ability"));
@@ -379,6 +379,9 @@ public class AbilityHandler {
         abilities.add(new MagnifyAbility("magnify_ability"));
         abilities.add(new BestowmentAbility("bestowment_ability"));
         abilities.add(new GigantificationAbility("gigantification_ability"));
+        abilities.add(new SuperiorAbility("commanding_presence_ability"));
+
+
         //abilities.add(new DivineKingdomAbility("divine_kingdom_ability"));
     }
 
