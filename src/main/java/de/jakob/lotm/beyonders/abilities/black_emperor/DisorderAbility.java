@@ -447,21 +447,33 @@ public class DisorderAbility extends SelectableAbility {
         LivingEntity entity = event.getEntity();
         if(entity.level().isClientSide() || event.getAbility() == null) return;
         int frenzy = entity.getPersistentData().getInt(FRENZY_CHARGES);
+        entity.sendSystemMessage(Component.literal(frenzy+""));
+
         if(frenzy > 0){
+            entity.sendSystemMessage(Component.literal("Used charge"));
             if(entity.getPersistentData().contains(FRENZIED_TAG)) return;
             entity.getPersistentData().putInt(FRENZY_CHARGES, frenzy > 1  ? frenzy - 1: 0);
             entity.getPersistentData().putString(FRENZIED_TAG, event.getAbility().getId());
             double chance = Math.random();
-            if(chance < 0.3) entity.getPersistentData().putFloat(FRENZY_OUTCOME, 0.3f);
+            if(chance < 0.3) {
+                entity.sendSystemMessage(Component.literal("buff"));
+
+                entity.getPersistentData().putFloat(FRENZY_OUTCOME, 0.3f);
+            }
             else {
                 Runnable task = getRandomTask(event, entity);
+                entity.sendSystemMessage(Component.literal("debuff"));
 
 
 
                 task.run();
+                entity.sendSystemMessage(Component.literal(task.toString()));
+
                 entity.getPersistentData().putFloat(FRENZY_OUTCOME, -0.3f);
             }
         } else {
+            entity.sendSystemMessage(Component.literal("cleared"));
+
             entity.getPersistentData().remove(FRENZY_CHARGES);
             entity.getPersistentData().remove(FRENZIED_TAG);
             entity.getPersistentData().remove(FRENZY_OUTCOME);
@@ -636,8 +648,11 @@ public class DisorderAbility extends SelectableAbility {
                     }
                 }
         };
+
         Random random = new Random();
         int randomIndex = random.nextInt(tasks.length);
+        entity.sendSystemMessage(Component.literal("picked " + randomIndex));
+
         return tasks[randomIndex];
     }
 
