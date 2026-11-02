@@ -2,7 +2,6 @@ package de.jakob.lotm.beyonders.abilities.black_emperor;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
-import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.particle.ModParticles;
@@ -17,13 +16,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-
 
 import java.util.*;
 
-@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class BestowmentAbility extends SelectableAbility {
 
     // How long the target is forced into each state.
@@ -258,27 +253,17 @@ public class BestowmentAbility extends SelectableAbility {
 
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 1, false, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 1, false, false, true));
-
+        for(Ability ability: LOTMCraft.abilityHandler.getAllAbilitiesForEntity(target)) {
+            double chance = Math.random();
+            if (chance < 0.4) {
+                AbilityUtil.sealSpecificTargetAbility(caster, target, ability.getId(), "Will to Fight seal", duration);
+            }
+        }
         AbilityUtil.sendActionBar(caster,
-                Component.literal("Will to fight sealed.").withColor(0xAA77FF));
+                Component.literal("Will to fight sealed, you lost some of your abilities for the next 10 seconds.").withColor(0xAA77FF));
 
         ServerScheduler.scheduleDelayed(duration, () ->
                 target.getPersistentData().remove(SEALED_UNTIL_KEY), level);
-    }
-
-    @SubscribeEvent
-    public static void onAbilityUse(AbilityUseEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (entity == null || entity.level().isClientSide) return;
-
-        long now = entity.level().getGameTime();
-        long sealedUntil = entity.getPersistentData().getLong(SEALED_UNTIL_KEY);
-        if (sealedUntil > now) {
-            event.setCanceled(true);
-            AbilityUtil.sendActionBar(entity,
-                    Component.literal("Your Beyonder abilities are sealed.").withColor(0xFF5555));
-        }
-
     }
 
     private boolean canBestow(LivingEntity caster, LivingEntity target) {

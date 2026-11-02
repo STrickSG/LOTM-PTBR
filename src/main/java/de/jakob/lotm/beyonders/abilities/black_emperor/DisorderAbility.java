@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.events.custom.TargetEntityEvent;
@@ -7,8 +10,11 @@ import de.jakob.lotm.events.custom.TargetLocationEvent;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
+import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
@@ -19,16 +25,24 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.FireworkExplosion;
+import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -43,8 +57,11 @@ public class DisorderAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(5, 6, 6, 7, 7, 8));
     }
     private final int[] duration = new int[] {9, 7, 7, 6, 6, 5};
-    public static final String DOMAIN_TAG = "DISORDER_DOMAIN";
+    private static final String DOMAIN_TAG = "DISORDER_DOMAIN";
     private static final String DISTANCE_TAG = "DISORDER_DISTANCE";
+    private static final String FRENZY_CHARGES = "FRENZY_CHARGES";
+    private static final String FRENZIED_TAG = "FRENZIED_ABILITY";
+    private static final String FRENZY_OUTCOME = "FRENZY_OUTCOME";
 
     public static final int PROJECTILE_RANGE = 5;
     private static final double DISTORT_BLEND = 0.5;
@@ -83,7 +100,40 @@ public class DisorderAbility extends SelectableAbility {
             case 0 -> domain(sl, player);
             case 1 -> cleanse(player);
             case 2 -> distance(sl, player);
+            case 3 -> frenzy(sl, player);
+            case 4 -> entropy(sl, player);
         }
+    }
+
+    private void entropy(ServerLevel sl, ServerPlayer player) {
+    }
+
+    private void frenzy(ServerLevel sl, ServerPlayer player) {
+        LivingEntity target = AbilityUtil.getTargetEntity(player, 10, 5);
+        if(target == null || !BeyonderData.isBeyonder(target)) {
+            player.sendSystemMessage(Component.literal("No valid beyonder found"));
+            AbilityUtil.refund(player, this);
+            return;
+        }
+        if(!canDistort(player, target)) {
+            AbilityUtil.sendActionBar(player,
+                    Component.literal("Target resists Disorder.").withColor(0xFF5555));
+            AbilityUtil.refund(player, this, true, false);
+            return;
+        }
+        if(target.getPersistentData().getInt(FRENZY_CHARGES) > 0) {
+            AbilityUtil.sendActionBar(player,
+                    Component.literal("Target already in frenzied state.").withColor(0xFF5555));
+            AbilityUtil.refund(player, this, true, false);
+            return;
+        }
+        
+        target.getPersistentData().putInt(FRENZY_CHARGES, 3);
+        ServerScheduler.scheduleDelayed(600, () -> {
+            target.getPersistentData().remove(FRENZY_CHARGES);
+            target.getPersistentData().remove(FRENZIED_TAG);
+            target.getPersistentData().remove(FRENZY_OUTCOME);
+        });
     }
 
 
@@ -391,4 +441,204 @@ public class DisorderAbility extends SelectableAbility {
         if(!(event.getTargetEntity() instanceof ServerPlayer)) return;
         if(canDistort(event.getTargetEntity(), event.getTargetEntity())) event.setTargetEntity(null);
     }
+
+    @SubscribeEvent
+    public static void onAbilityUse(AbilityUsedEvent event) {
+        LivingEntity entity = event.getEntity();
+        if(entity.level().isClientSide()) return;
+        int frenzy = entity.getPersistentData().getInt(FRENZY_CHARGES);
+        if(frenzy > 0){
+            if(entity.getPersistentData().contains(FRENZIED_TAG)) return;
+            entity.getPersistentData().putInt(FRENZY_CHARGES, frenzy > 1  ? frenzy - 1: 0);
+            entity.getPersistentData().putString(FRENZIED_TAG, event.getAbility().getId());
+            double chance = Math.random();
+            if(chance < 0.3) entity.getPersistentData().putFloat(FRENZY_OUTCOME, 0.3f);
+            else {
+                Runnable task = getRandomTask(event, entity);
+
+
+
+                task.run();
+                entity.getPersistentData().putFloat(FRENZY_OUTCOME, -0.3f);
+            }
+        } else {
+            entity.getPersistentData().remove(FRENZY_CHARGES);
+            entity.getPersistentData().remove(FRENZIED_TAG);
+            entity.getPersistentData().remove(FRENZY_OUTCOME);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDamage(LivingIncomingDamageEvent event) {
+        LivingEntity entity = event.getEntity();
+        Entity source = event.getSource().getEntity();
+        if(entity.level().isClientSide()) return;
+        if(!(source instanceof LivingEntity)) return;
+        if(source.getPersistentData().contains(FRENZIED_TAG)){
+            Ability ability = LOTMCraft.abilityHandler.getById(source.getPersistentData().getString(FRENZIED_TAG));
+            float amplifier = source.getPersistentData().getFloat(FRENZY_OUTCOME);
+
+            event.setAmount(event.getAmount()+event.getAmount()*amplifier);
+
+            source.getPersistentData().remove(FRENZIED_TAG);
+            entity.getPersistentData().remove(FRENZY_OUTCOME);
+        }
+
+    }
+
+    public static void randomTeleport(LivingEntity entity, double radius) {
+        if (!(entity.level() instanceof ServerLevel level)) return;
+
+        Vec3 origin = entity.position();
+        RandomSource rand = entity.getRandom();
+
+        for (int attempt = 0; attempt < 20; attempt++) {
+            double angle = rand.nextDouble() * Math.PI * 2.0;
+            double dist  = Math.sqrt(rand.nextDouble()) * radius;
+            double dx    = Math.cos(angle) * dist;
+            double dz    = Math.sin(angle) * dist;
+
+            double targetX = origin.x + dx;
+            double targetZ = origin.z + dz;
+            double targetY = origin.y + (rand.nextInt(7) - 3);
+
+            BlockPos.MutableBlockPos pos = BlockPos.containing(targetX, targetY, targetZ).mutable();
+            while (pos.getY() > level.getMinBuildHeight() && !level.getBlockState(pos).isAir()) {
+                pos.move(0, -1, 0);
+            }
+            pos.move(0, 1, 0);
+
+            if (!level.getBlockState(pos).isAir()) continue;
+            if (!level.getBlockState(pos.above()).isAir()) continue;
+            AABB targetBox = entity.getBoundingBox().move(
+                    pos.getX() + 0.5 - entity.getX(),
+                    pos.getY()      - entity.getY(),
+                    pos.getZ() + 0.5 - entity.getZ()
+            );
+            if (!level.noCollision(entity, targetBox)) continue;
+
+            entity.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            entity.setDeltaMovement(Vec3.ZERO);
+            entity.hurtMarked = true;
+            entity.fallDistance = 0;
+            return;
+        }
+    }
+
+    private static Runnable getRandomTask(AbilityUsedEvent event, LivingEntity entity) {
+        Runnable[] tasks = new Runnable[] {
+                () -> {
+                    event.setCanceled(true);
+                    entity.setHealth(entity.getMaxHealth());
+                    if (event.getLevel() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.HEART,
+                                entity.getX(), entity.getY() + 1, entity.getZ(),
+                                15, 0.5, 0.5, 0.5, 0.1);
+                    }
+                },
+                () -> {
+                    entity.teleportTo(entity.getX(), 200, entity.getZ());
+                    entity.setDeltaMovement(Vec3.ZERO);
+                    entity.hurtMarked = true;
+                    entity.fallDistance = 0;
+                },
+                () -> {
+                    ItemStack fireworkStack = new ItemStack(Items.FIREWORK_ROCKET);
+                    FireworkExplosion explosion = new FireworkExplosion(
+                            FireworkExplosion.Shape.LARGE_BALL,
+                            IntList.of(0xFF0000, 0x00FF00),
+                            IntList.of(0xFFFFFF),
+                            false,
+                            false
+                    );
+                    Random rand = new Random();
+                    for (int i = 0; i <= 10 - (BeyonderData.getSequence(entity) + 3); i++) {
+                        Fireworks fireworks = new Fireworks(1, List.of(explosion));
+                        fireworkStack.set(DataComponents.FIREWORKS, fireworks);
+
+                        double offsetX = (rand.nextDouble() - 0.5) * 6.0;
+                        double offsetY = rand.nextDouble() * 3.0;
+                        double offsetZ = (rand.nextDouble() - 0.5) * 6.0;
+
+                        FireworkRocketEntity firework = new FireworkRocketEntity(
+                                entity.level(),
+                                entity.position().x + offsetX,
+                                entity.position().y + 1 + offsetY,
+                                entity.position().z + offsetZ,
+                                fireworkStack
+                        );
+                        firework.getPersistentData().putInt("LifeTime", 0);
+                        entity.level().addFreshEntity(firework);
+                    }
+                },
+                () -> {
+                    event.setCanceled(true);
+                    Ability newAbility = LOTMCraft.abilityHandler.getRandomAbility(BeyonderData.getPathway(entity), event.getAbility().getRequirements().get(BeyonderData.getPathway(entity)), new Random(), true, new ArrayList<>(List.of(event.getAbility())));
+                    newAbility.useAbility(event.getLevel(), event.getEntity());
+                    entity.getPersistentData().putString(FRENZIED_TAG, newAbility.getId());
+                    entity.sendSystemMessage(Component.literal(event.getAbility().getId() + " " + newAbility.getId()));
+                },
+                () -> {
+                    event.getLevel().explode(null, entity.position().x, entity.position().y+1, entity.position().z, 3, Level.ExplosionInteraction.NONE);
+                },
+                () -> {
+                    if(event.getAbilityTarget() != null) entity.teleportTo(event.getAbilityTarget().position().x+2, event.getAbilityTarget().position().y, event.getAbilityTarget().position().z+3);
+                    else randomTeleport(entity, 10);
+                },
+                () -> {
+                    AABB area = entity.getBoundingBox().inflate(8.0);
+                    for (LivingEntity e : event.getLevel().getEntitiesOfClass(LivingEntity.class, area, e -> e != entity)) {
+                        Vec3 away = e.position().subtract(entity.position());
+                        if (away.lengthSqr() < 0.01) continue;
+                        away = away.normalize();
+                        e.push(away.x * 2.0, 0.8, away.z * 2.0);
+                        e.hurtMarked = true;
+                    }
+                    event.setCanceled(true);
+
+                },
+                () -> {
+                    if (!(event.getLevel() instanceof ServerLevel sl)) return;
+                    EntityType<?>[] pool = { EntityType.ZOMBIE, EntityType.SKELETON, EntityType.CREEPER, EntityType.WITHER_SKELETON };
+                    EntityType<?> type = pool[new Random().nextInt(pool.length)];
+                    Entity spawned = type.create(sl);
+                    if (spawned != null) {
+                        spawned.moveTo(entity.getX() + 3, entity.getY(), entity.getZ() + 3);
+                        sl.addFreshEntity(spawned);
+                    }
+                    event.setCanceled(true);
+                },
+                () -> {
+                    if (!(event.getLevel() instanceof ServerLevel sl)) return;
+                    BlockPos origin = entity.blockPosition();
+                    for (int i = 0; i < 8; i++) {
+                        int dx = new Random().nextInt(7) - 3;
+                        int dz = new Random().nextInt(7) - 3;
+                        BlockPos pos = origin.offset(dx, 0, dz);
+                        if (sl.getBlockState(pos).isAir()
+                                && sl.getBlockState(pos.below()).isSolid()) {
+                            sl.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
+                        }
+                    }
+                    event.setCanceled(true);
+                },
+                () -> {
+                    if (entity instanceof ServerPlayer sp && BeyonderData.isBeyonder(sp)) {
+                        float current = BeyonderData.getSpirituality(sp);
+                        BeyonderData.setSpirituality(sp, current * 0.5f);
+                    }
+                },
+                () -> {
+                    if (entity instanceof ServerPlayer sp && BeyonderData.isBeyonder(sp)) {
+                        float max = BeyonderData.getMaxSpirituality(sp);
+                        BeyonderData.setSpirituality(sp, max);
+                        event.setCanceled(true);
+                    }
+                }
+        };
+        Random random = new Random();
+        int randomIndex = random.nextInt(tasks.length);
+        return tasks[randomIndex];
+    }
+
 }
