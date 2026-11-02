@@ -367,7 +367,7 @@ public class BeyonderData {
     }
 
     public static String getPathway(LivingEntity entity) {
-        return getPathway(entity, false);
+        return getPathway(entity, true);
     }
 
     public static String getPathway(LivingEntity entity, boolean ignoreControlling) {
@@ -384,7 +384,7 @@ public class BeyonderData {
     }
 
     public static int getSequence(LivingEntity entity) {
-        return getSequence(entity, false, false);
+        return getSequence(entity, false, true);
     }
 
     public static int getSequence(LivingEntity entity, boolean returnTrueMarionetteLvl) {
@@ -447,9 +447,14 @@ public class BeyonderData {
         return Math.max(0, spirituality);
     }
 
+    public static float getSpiritualityCostMultiplier() {
+        return Config.SPIRITUALITY_COST_MULTIPLIER.get().floatValue();
+    }
+
     public static void reduceSpirituality(LivingEntity entity, float amount) {
         if(!(entity instanceof Player))
             return;
+        amount *= getSpiritualityCostMultiplier();
         float current = getSpirituality(entity);
         entity.getData(ModAttachments.BEYONDER_COMPONENT).setSpirituality(Math.max(0, current - amount));
 

@@ -3,6 +3,7 @@ package de.jakob.lotm;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.enums.PlayState;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Phantom.PhantomFormAttachment;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.beyonders.abilities.core.AbilityHandler;
 import de.jakob.lotm.beyonders.acting.ActingTaskRegistry;
@@ -14,6 +15,7 @@ import de.jakob.lotm.block.ModBlocks;
 import de.jakob.lotm.block.entity.renderer.RitualisticTableBlockEntityRenderer;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.dimension.ModDimensions;
+import de.jakob.lotm.dimension.abyss.Flith.ModFilth;
 import de.jakob.lotm.dimension.spirit_world.spirit_patch.SpiritPatchSetup;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.ModEntities;
@@ -69,6 +71,7 @@ import de.jakob.lotm.entity.client.ability_entities.justiciar_pathway.ancient_co
 import de.jakob.lotm.entity.client.ability_entities.justiciar_pathway.judgment_sword.JudgmentSwordRenderer;
 import de.jakob.lotm.entity.client.ability_entities.sun_pathway.justice_sword.JusticeSwordRenderer;
 import de.jakob.lotm.entity.client.ability_entities.tyrant_pathway.lightning.LightningRenderer;
+import de.jakob.lotm.entity.client.ability_entities.tendril.TendrilRenderer;
 import de.jakob.lotm.entity.client.ability_entities.tyrant_pathway.lightning_branch.LightningBranchRenderer;
 import de.jakob.lotm.entity.client.projectiles.fireball.FireballRenderer;
 import de.jakob.lotm.entity.client.projectiles.flaming_spear.FlamingSpearProjectileRenderer;
@@ -93,6 +96,7 @@ import de.jakob.lotm.entity.client.spirits.spirit_bane.SpiritBaneRenderer;
 import de.jakob.lotm.entity.client.spirits.translucent_wizard.SpiritTranslucentWizardRenderer;
 import de.jakob.lotm.entity.client.stone_golem.StoneGolemRenderer;
 import de.jakob.lotm.gamerule.ModGameRules;
+import de.jakob.lotm.entity.spawning.ModBiomeModifiers;
 import de.jakob.lotm.gui.ModMenuTypes;
 import de.jakob.lotm.gui.custom.ability_wheel.AbilityWheelScreen;
 import de.jakob.lotm.gui.custom.artifact_wheel.ArtifactWheelScreen;
@@ -103,6 +107,7 @@ import de.jakob.lotm.gui.custom.encyclopedia.IngredientEncyclopediaScreen;
 import de.jakob.lotm.gui.custom.flaming_jump.FlamingJumpScreen;
 import de.jakob.lotm.gui.custom.introspect.IntrospectScreen;
 import de.jakob.lotm.gui.custom.honorific_names.HonorificNamesScreen;
+import de.jakob.lotm.gui.custom.malice_seed.MaliceSeedScreen;
 import de.jakob.lotm.gui.custom.justice_selection.JusticePrincipleScreen;
 import de.jakob.lotm.gui.custom.marionettes.MarionetteControlScreen;
 import de.jakob.lotm.gui.custom.mass_puppeteering.MassPuppeteeringScreen;
@@ -127,7 +132,6 @@ import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
 import de.jakob.lotm.beyonders.potions.PotionItemHandler;
 import de.jakob.lotm.beyonders.potions.PotionRecipeItemHandler;
 import de.jakob.lotm.beyonders.quest.QuestRegistry;
-import de.jakob.lotm.rendering.GuidingBookRenderer;
 import de.jakob.lotm.beyonders.rituals.RitualManager;
 import de.jakob.lotm.sound.ModSounds;
 import de.jakob.lotm.structure.ModStructures;
@@ -189,17 +193,9 @@ public class LOTMCraft
     public static KeyMapping previousSharedAbilityKey;
     public static KeyMapping openMarionetteMenuKey;
     public static KeyMapping nextMarionetteKey;
-
-    public static KeyMapping useAbilityBarAbility1;
-    public static KeyMapping useAbilityBarAbility2;
-    public static KeyMapping useAbilityBarAbility3;
-    public static KeyMapping useAbilityBarAbility4;
-    public static KeyMapping useAbilityBarAbility5;
-    public static KeyMapping useAbilityBarAbility6;
-    public static KeyMapping useAbilityBarAbility7;
-    public static KeyMapping useAbilityBarAbility8;
-    public static KeyMapping useAbilityBarAbility9;
-    public static KeyMapping useAbilityBarAbility0;
+    public static KeyMapping toggleAbilityHotbarKey;
+    // One key per ability bar slot; index i casts slot i
+    public static KeyMapping[] useAbilityBarKeys;
 
     public static AbilityHandler abilityHandler;
     public static PassiveAbilityHandler passiveAbilityHandler;
@@ -232,6 +228,7 @@ public class LOTMCraft
         ModEffects.register(modEventBus);
         ModSounds.register(modEventBus);
         ModLootModifiers.register(modEventBus);
+        ModBiomeModifiers.register(modEventBus);
         ModVillagers.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
@@ -240,7 +237,9 @@ public class LOTMCraft
         PotionRecipeItemHandler.registerRecipes(modEventBus);
         BeyonderCharacteristicItemHandler.registerCharacteristics(modEventBus);
         ModAttachments.register(modEventBus);
+        PhantomFormAttachment.ATTACHMENTS.register(modEventBus);
         ModDimensions.register(modEventBus);
+        ModFilth.register(modEventBus);
         ModGameRules.register();
         ModArmorMaterials.register(modEventBus);
 
@@ -302,6 +301,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.FROST_SPEAR.get(), FrostSpearProjectileRenderer::new);
             EntityRenderers.register(ModEntities.ELECTRIC_SHOCK.get(), ElectricShockRenderer::new);
             EntityRenderers.register(ModEntities.LIGHTNING.get(), LightningRenderer::new);
+            EntityRenderers.register(ModEntities.TENDRIL.get(), TendrilRenderer::new);
             EntityRenderers.register(ModEntities.STRONG_LIGHTNING.get(), StrongLightningRenderer::new);
             EntityRenderers.register(ModEntities.TRAVELERS_DOOR.get(), TravelersDoorRenderer::new);
             EntityRenderers.register(ModEntities.APPRENTICE_BOOK.get(), ApprenticeBookRenderer::new);
@@ -371,8 +371,6 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.HEADLESS_BRIDE.get(), HeadlessBrideRenderer::new);
 
 
-            GuidingBookRenderer.loadPages(LOTMCraft.MOD_ID);
-
             event.enqueueWork(() -> {
                 ItemBlockRenderTypes.setRenderLayer(ModBlocks.MYSTICAL_RING.get(), RenderType.cutout());
 
@@ -430,6 +428,7 @@ public class LOTMCraft
             event.register(ModMenuTypes.COPIED_ABILITY_WHEEL_MENU.get(), CopiedAbilityWheelScreen::new);
             event.register(ModMenuTypes.FLAMING_JUMP_MENU.get(), FlamingJumpScreen::new);
             event.register(ModMenuTypes.MASS_PUPPETEERING_MENU.get(), MassPuppeteeringScreen::new);
+            event.register(ModMenuTypes.MALICE_SEED_MENU.get(), MaliceSeedScreen::new);
             event.register(ModMenuTypes.PATHWAY_SELECTION.get(), PathwaySelectionScreen::new);
             event.register(ModMenuTypes.INGREDIENT_ENCYCLOPEDIA.get(), IngredientEncyclopediaScreen::new);
             event.register(ModMenuTypes.CONTRACT.get(), ContractScreen::new);
