@@ -115,7 +115,7 @@ public class DisorderAbility extends SelectableAbility {
             AbilityUtil.refund(player, this);
             return;
         }
-        if(!canDistort(player, target)) {
+        if(MagnifyAbility.cantMagnify(player, target)) {
             AbilityUtil.sendActionBar(player,
                     Component.literal("Target resists Disorder.").withColor(0xFF5555));
             AbilityUtil.refund(player, this, true, false);
@@ -445,7 +445,7 @@ public class DisorderAbility extends SelectableAbility {
     @SubscribeEvent
     public static void onAbilityUse(AbilityUsedEvent event) {
         LivingEntity entity = event.getEntity();
-        if(entity.level().isClientSide()) return;
+        if(entity.level().isClientSide() || event.getAbility() == null) return;
         int frenzy = entity.getPersistentData().getInt(FRENZY_CHARGES);
         if(frenzy > 0){
             if(entity.getPersistentData().contains(FRENZIED_TAG)) return;
