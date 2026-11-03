@@ -166,7 +166,7 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
                 int solid = 0;
                 for (int dy = 0; dy >= -(FILTH_DEPTH + FILTH_LAYERS) && solid < FILTH_LAYERS; dy--) {
                     BlockPos p = c.offset(dx, dy, dz);
-                    if (expiry.extend(level, p, FILTH_SOLID_TICKS)) {solid++; continue;}
+                    if (expiry.extend(level, p, FILTH_SOLID_TICKS, HeartOfTheAbyssAbility::isFilthLiquidState)) {solid++; continue;}
                     BlockState state = level.getBlockState(p);
                     if (!isFilthLiquid(level, p)) {
                         if (state.isAir()) continue;   // still above the surface
@@ -193,5 +193,8 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
             if (isFilthLiquid(level, p) || level.getBlockState(p).is(ModBlocks.BLOCK_OF_FILTH.get())) return true;
         }
         return false;
+    }
+    private static boolean isFilthLiquidState(BlockState original) {
+        return original.getFluidState().getFluidType() == ModFilth.LIQUID_FILTH_TYPE.get();
     }
 }

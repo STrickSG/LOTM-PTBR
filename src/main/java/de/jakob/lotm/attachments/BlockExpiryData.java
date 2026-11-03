@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 public class BlockExpiryData extends SavedData {
 
@@ -124,4 +125,10 @@ public class BlockExpiryData extends SavedData {
        setDirty();
        return true;
    }
+    public boolean extend(ServerLevel level, BlockPos pos, long ticksFromNow, Predicate<BlockState> originalFilter) {
+        Entry e = expiries.get(pos);
+        if (e == null) return false;
+        if (e.originalState() == null || !originalFilter.test(e.originalState())) return false;
+        return extend(level, pos, ticksFromNow);
+    }
 }
