@@ -263,6 +263,10 @@ public abstract class Ability {
 
     }
 
+    public void onRelease(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
+
+    }
+
     public boolean shouldUseAbility(LivingEntity entity) {
         return true;
     }

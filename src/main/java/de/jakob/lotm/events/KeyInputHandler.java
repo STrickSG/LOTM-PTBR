@@ -85,9 +85,11 @@ public class KeyInputHandler {
         }
         if (holdKey.isDown()) {
             while (holdKey.consumeClick()) {}
-            if (holdAbility != null) PacketHandler.sendToServer(new HoldAbilityPacket(holdAbility, holdStart));
+            if (holdAbility != null) PacketHandler.sendToServer(new HoldAbilityPacket(holdAbility, 1, holdStart));
             holdStart = false;
             return;
+        } else {
+            if (holdAbility != null) PacketHandler.sendToServer(new HoldAbilityPacket(holdAbility, 0, holdStart));
         }
         Runnable cast = holdCast;
         boolean ready = ClientHandler.holdCharge() >= needed();

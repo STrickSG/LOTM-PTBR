@@ -1181,6 +1181,19 @@ public class PotionRecipes {
                 ))
         ));
 
+// ===== BLACK EMPEROR =====
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.LAWYER_POTION.get(),
+                new ItemStack(ModIngredients.RED_WINE.get()),
+                new ItemStack(ModIngredients.AUTUMN_CROCUS_ESSENCE.get()),
+                new ItemStack(Items.BLACK_DYE),
+                new ItemStack(Items.FEATHER),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("black_emperor", 9)
+                ))
+        ));
 
 // ===== JUSTICIAR =====
 
