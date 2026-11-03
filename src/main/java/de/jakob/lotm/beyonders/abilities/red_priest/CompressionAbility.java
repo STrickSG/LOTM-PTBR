@@ -9,6 +9,7 @@ import de.jakob.lotm.util.helper.DamageLookup;
 import de.jakob.lotm.util.helper.VectorUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -39,11 +40,14 @@ public class CompressionAbility extends SelectableAbility {
             case 5,6 -> 40;
             default -> 50;
         };
+//        if(Seq <= 2 ) MAX -=3;
+//        else if(Seq <= 6) MAX --;
         return (interval*MAX);
     }
     @Override
     public void onHolding(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
-        int interval = switch (BeyonderData.getSequence(entity)) {
+        int Seq = BeyonderData.getSequence(entity);
+        int interval = switch (Seq) {
             case 0,1,2 -> 10;
             case 3,4 -> 20;
             case 5,6 -> 40;
@@ -51,6 +55,9 @@ public class CompressionAbility extends SelectableAbility {
         };
 
         if(ticks%interval==0){
+            if(ticks >= holdTime) return;
+            int MAX = (Seq <= 1) ? LIMITS[3] : (Seq <= 3) ? LIMITS[2] : (Seq <= 5) ? LIMITS[1] : LIMITS[0];
+            if(getCharges(entity) >= MAX) return;
             compress(entity.level(), entity);
         }
     }
@@ -69,9 +76,9 @@ public class CompressionAbility extends SelectableAbility {
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
-        switch (selectedAbility) {
-            case 0 -> fireball(level, entity);
-        }
+//        switch (selectedAbility) {
+//            case 0 -> fireball(level, entity);
+//        }
     }
 
     @Override
@@ -90,9 +97,13 @@ public class CompressionAbility extends SelectableAbility {
     public void onHold(Level level, LivingEntity entity) {
         if(!(entity instanceof ServerPlayer player)) return;
         int CHARGES =  getCharges(player);
+        int Seq = BeyonderData.getSequence(entity);
+        int MAX = (Seq <= 1) ? LIMITS[3] : (Seq <= 3) ? LIMITS[2] : (Seq <= 5) ? LIMITS[1] : LIMITS[0];
         if(BeyonderData.getSequence(entity) <= 2 && CHARGES<3) CHARGES=setCharges(entity, 3);
         else if(BeyonderData.getSequence(entity) <= 6 && CHARGES<1) CHARGES=setCharges(entity, 1);
-        player.displayClientMessage(Component.translatable("lotm.charges").append(": " + CHARGES).withStyle(ChatFormatting.DARK_RED), true);
+        MutableComponent text = Component.translatable("lotm.charges").append(": " + CHARGES).withStyle(ChatFormatting.DARK_RED);
+        if( CHARGES >= MAX ) text.append(" - MAX - ").withStyle(ChatFormatting.DARK_RED);
+        player.displayClientMessage(text, true);
     }
 
     public void compress(Level level, LivingEntity entity) {
