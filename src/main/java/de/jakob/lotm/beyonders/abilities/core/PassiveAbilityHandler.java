@@ -104,6 +104,7 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new UndyingBloodAbility("undying_blood_ability"));
         passiveAbilities.add(new MaliceAuthorityAbility("malice_authority_ability"));
         passiveAbilities.add(new SinLordAbility("sin_lord_ability"));
+        passiveAbilities.add(new HeartOfTheAbyssAbility("heart_of_the_abyss_ability"));
 
         // Door
         passiveAbilities.add(new SpiritWorldAwarenessAbility("spirit_world_awareness_ability"));

@@ -715,4 +715,25 @@ public class MaliceSeedAbility extends SelectableAbility {
         for (String casterKey : ownerSeeds.getAllKeys()) if (!recipientSeeds.contains(casterKey)) recipientSeeds.put(casterKey, ownerSeeds.getCompound(casterKey).copy());
         saveSeeds(server, recipientIdentity, recipientSeeds);
     }
+    public static boolean plantFromPassive(ServerLevel level, LivingEntity caster, LivingEntity target) {
+        if (target == caster || !target.isAlive()) return false;
+        if (BeyonderData.isBeyonder(target) && "sun".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 4) return false;
+        int casterSeq = BeyonderData.getSequence(caster);
+        int targetSeq = BeyonderData.isBeyonder(target) ? BeyonderData.getSequence(target) : 10;
+        if (level.random.nextFloat() >= getInfectionChance(casterSeq, targetSeq, target)) return false;
+        MinecraftServer server = level.getServer();
+        UUID identity = getMaliceIdentity(target);
+        if (identity.equals(getMaliceIdentity(caster))) return false; // the caster's own avatars and marionettes
+        CompoundTag seeds = findSeedsForIdentity(server, identity);
+        String casterKey = caster.getUUID().toString();
+        if (seeds.contains(casterKey)) return false;
+        CompoundTag seed = new CompoundTag();
+        seed.putInt("phase", 1);
+        seed.putInt("progress", 0);
+        seed.putInt("casterSeq", casterSeq);
+        seeds.put(casterKey, seed);
+        saveSeeds(server, identity, seeds);
+        ParticleUtil.spawnParticles(level, maliceDust, target.getEyePosition(), 40, .75, 0);
+        return true;
+    }
 }

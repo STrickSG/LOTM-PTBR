@@ -175,7 +175,6 @@ public class DemonicAttributeAbility extends SelectableAbility {
     }
 
     //2: Poisonous Flame
-
     private void poisonousFlame(Level level, LivingEntity entity) {
         Vec3 startPos = entity.getEyePosition().subtract(0, .2, 0).add(entity.getLookAngle().normalize());
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 2.0f, .5f);
@@ -185,7 +184,6 @@ public class DemonicAttributeAbility extends SelectableAbility {
             ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.FALLING_WATER, startPos, 50, .2, .1);
             return;
         }
-
         ServerScheduler.scheduleDelayed(4, () -> {
             Vec3 look = entity.getLookAngle().normalize();
             FxHandler.play((ServerLevel) level, "poisonous_flame", entity.getEyePosition().subtract(0, .25, 0).add(look.scale(.5)),
