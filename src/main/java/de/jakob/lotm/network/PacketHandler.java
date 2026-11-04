@@ -224,6 +224,12 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                FlickerClonePacket.TYPE,
+                FlickerClonePacket.STREAM_CODEC,
+                FlickerClonePacket::handle
+        );
+
+        registrar.playToClient(
                 SyncSanityPacket.TYPE,
                 SyncSanityPacket.STREAM_CODEC,
                 SyncSanityPacket::handle
@@ -1150,6 +1156,26 @@ public class PacketHandler {
                 DevilWorshipNetwork.ChooseMission.TYPE,
                 DevilWorshipNetwork.ChooseMission.STREAM_CODEC,
                 DevilWorshipNetwork.ChooseMission::handle
+        );
+        registrar.playToServer(
+                SetMaliceChannelPacket.TYPE,
+                SetMaliceChannelPacket.STREAM_CODEC,
+                SetMaliceChannelPacket::handle
+        );
+        registrar.playToServer(
+                TakeOverMaliceHostPacket.TYPE,
+                TakeOverMaliceHostPacket.STREAM_CODEC,
+                TakeOverMaliceHostPacket::handle
+        );
+        registrar.playToServer(
+                SubmitContractBuilderPacket.TYPE,
+                SubmitContractBuilderPacket.STREAM_CODEC,
+                SubmitContractBuilderPacket::handle
+        );
+        registrar.playToServer(
+                StruggleInFilthPacket.TYPE,
+                StruggleInFilthPacket.STREAM_CODEC,
+                StruggleInFilthPacket::handle
         );
     }
 
