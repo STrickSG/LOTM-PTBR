@@ -49,8 +49,13 @@ public class ColdBloodedSeedAbility extends Ability {
         super(id, 3);
         canBeCopied = false;
         canBeReplicated = true;
+        canBeUsedInArtifact = true;
         cannotBeStolen = true;
         canBeShared = false;
+        hasDynamicCooldown = true;
+        dynamicCooldown = new LinkedList<>(List.of(60,80,100));
+        hasDynamicSpirituality = true;
+        dynamicSpirituality = new LinkedList<>(List.of(2250f,2000f, 1750f));
     }
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 2));}

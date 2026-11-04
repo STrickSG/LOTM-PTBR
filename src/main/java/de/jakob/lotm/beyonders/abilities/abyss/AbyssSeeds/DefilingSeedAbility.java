@@ -69,11 +69,23 @@ public class DefilingSeedAbility extends SelectableAbility {
     private static final Set<UUID> sprouted = ConcurrentHashMap.newKeySet();   // identities with a sprouted seed
     private static long tickCounter = 0;
     private static final Set<UUID> angerIgnoring = ConcurrentHashMap.newKeySet();
-    public DefilingSeedAbility(String id) {super(id, 3f, "corruption");}
+    public DefilingSeedAbility(String id) {
+        super(id, 60f, "corruption");
+        canBeCopied = true;
+        canBeReplicated = true;
+        canBeUsedInArtifact = true;
+        cannotBeStolen = false;
+        canBeShared = false;
+        hasDynamicCooldown = true;
+        dynamicCooldown = new LinkedList<>(List.of(30,40,40,50,60,60));
+        hasDynamicSpirituality = true;
+        dynamicSpirituality = new LinkedList<>(List.of(900f,800f,800f,700f,600f, 600f));
+
+    }
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 5));}
     @Override
-    public float getSpiritualityCost() {return 60;}
+    public float getSpiritualityCost() {return 600;}
     @Override
     protected String[] getAllAbilityNames() {return new String[]{"ability.lotmcraft.defiling_seed.plant", "ability.lotmcraft.defiling_seed.detonate"};}
     @Override

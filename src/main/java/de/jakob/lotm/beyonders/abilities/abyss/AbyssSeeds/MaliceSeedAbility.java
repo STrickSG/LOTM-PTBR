@@ -74,11 +74,15 @@ public class MaliceSeedAbility extends SelectableAbility {
 
     public MaliceSeedAbility(String id) {
         super(id, 100);
-        this.canBeCopied = false;
-        this.canBeReplicated = false;
-        this.canBeUsedInArtifact = true;
-        this.cannotBeStolen = true;
+        canBeCopied = false;
+        canBeReplicated = false;
+        canBeUsedInArtifact = true;
+        cannotBeStolen = true;
         canBeShared = false;
+        hasDynamicCooldown = true;
+        dynamicCooldown = new LinkedList<>(List.of(60,80,100));
+        hasDynamicSpirituality = true;
+        dynamicSpirituality = new LinkedList<>(List.of(2250f,2000f, 1750f));
     }
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 2));}
