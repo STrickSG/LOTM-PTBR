@@ -37,15 +37,14 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
 
     private static final String ID = "heart_of_the_abyss_ability";
     private static final double AURA_RADIUS = 5;
-    private static final float AURA_PULSE_CHANCE = 0.15f;   // per second, per nearby entity (then the seed's own infection roll applies)
+    private static final float AURA_PULSE_CHANCE = 0.15f;   // per second, per nearby entity
     private static final double GAZE_RANGE = 24;
     private static final double GAZE_DOT = 0.985;           // how directly they must look at you
-    private static final int GAZE_TICKS_REQUIRED = 20 * 20;      // one second of staring
+    private static final int GAZE_TICKS_REQUIRED = 20 * 20;      // 20 second of staring
     private static final int FILTH_RADIUS = 4;
     private static final int FILTH_DEPTH = 1;   // how far below the feet it looks for the surface
     private static final int FILTH_LAYERS = 1;  // how many liquid blocks deep get solidified
     private static final int FILTH_SOLID_TICKS = 20 * 3;
-
     private enum SeedType {MALICE, DEFILING, COLDBLOODED}
     private static final Map<UUID, Integer> gazeTicks = new ConcurrentHashMap<>();
 
@@ -55,12 +54,10 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
     public HeartOfTheAbyssAbility(String id) {super(id);}
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 0));}
-
     private static boolean hasHeart(LivingEntity e) {
         PassiveAbility ability = PassiveAbilityHandler.getById(ID);
         return ability != null && ability.shouldApplyTo(e);
     }
-
     // Tick
     @Override
     public void tick(Level level, LivingEntity entity) {
@@ -69,11 +66,7 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
         if (entity.tickCount % 10 == 0) gaze(serverLevel, entity);
         if (entity.tickCount % 20 == 0) aura(serverLevel, entity);
     }
-
-    // 1. Seeds
-    /**
-     * Plants one of the three seed types. Defiling and coldblooded aren't added yet, so for now it's always malice.
-     */
+    //Seeds
     private static void infect(ServerLevel level, LivingEntity carrier, LivingEntity target) {
         if (AllyUtil.areAllies(carrier, target)) return;
         List<SeedType> types = new ArrayList<>(List.of(SeedType.values()));
@@ -87,14 +80,12 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
             case COLDBLOODED -> ColdBloodedSeedAbility.plantFromPassive(level, carrier, target);
         };
     }
-    /** Anyone near you. */
     private static void aura(ServerLevel level, LivingEntity carrier) {
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, carrier.getBoundingBox().inflate(AURA_RADIUS),
                 x -> x != carrier && x.isAlive() && x.distanceTo(carrier) <= AURA_RADIUS)) {
             if (level.random.nextFloat() < AURA_PULSE_CHANCE) infect(level, carrier, e);
         }
     }
-    /** Gaze: a player who stares at you for a 10 sec is guaranteed to be infected. */
     private static void gaze(ServerLevel level, LivingEntity carrier) {
         for (Player p : level.getEntitiesOfClass(Player.class, carrier.getBoundingBox().inflate(GAZE_RANGE), x -> x != carrier && x.isAlive() && !x.isSpectator())) {
             Vec3 toCarrier = carrier.getEyePosition().subtract(p.getEyePosition()).normalize();
@@ -148,15 +139,14 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
     private static List<String> trueNames(ServerPlayer carrier) {
         return List.of(carrier.getName().getString());
     }
-
-    // 2. Corruption immunity(wait for corruption)
+    //Complete Corruption immunity(wait for corruption)
     public static boolean isImmuneToCorruption(LivingEntity e) {return hasHeart(e);}
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onCorruptionDamage(LivingIncomingDamageEvent event) {
         if (!event.getSource().is(ModDamageTypes.CORRUPTION)) return;
         if (isImmuneToCorruption(event.getEntity())) event.setCanceled(true);
     }
-    // 3. Liquid filth turns solid underfoot, like frost walker
+    //Liquid filth turns solid underfoot like frost walker but for filth
     private static void solidifyFilth(ServerLevel level, LivingEntity entity) {
         BlockPos c = entity.blockPosition();
         BlockExpiryData expiry = BlockExpiryData.get(level);
@@ -196,7 +186,5 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
         }
         return false;
     }
-    private static boolean isFilthLiquidState(BlockState original) {
-        return original.getFluidState().getFluidType() == ModFilth.LIQUID_FILTH_TYPE.get();
-    }
+    private static boolean isFilthLiquidState(BlockState original) {return original.getFluidState().getFluidType() == ModFilth.LIQUID_FILTH_TYPE.get();}
 }
