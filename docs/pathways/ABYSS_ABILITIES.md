@@ -543,6 +543,8 @@ Two selectable modes:
 - **Purification / Cleansing Interaction:** Cancels the pulse while the caster stands in it.
 - **Mind Rotter Interaction:** Damage is multiplied by 1.25×.
 
+---
+
 ### Curseling Curse
 **Sequence Requirement:** 6
 **Spirituality Cost:** 300
