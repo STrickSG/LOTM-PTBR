@@ -103,7 +103,7 @@ public class DefilingSeedAbility extends SelectableAbility {
         if (BeyonderData.isBeyonder(target) && "sun".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 4) {bar(entity, "ability.lotmcraft.malice_seed.sun"); return;}
         if (AbilityUtil.isTargetSignificantlyStronger(entity, target)) {
             entity.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 5, 3));
-            entity.hurt(ModDamageTypes.source(level, ModDamageTypes.LOOSING_CONTROL, entity), 10);
+            entity.hurt(ModDamageTypes.source(level, ModDamageTypes.DEGENERATION, entity), 10);
             bar(entity, "ability.lotmcraft.malice_seed.backlash");
             return;
         }
@@ -178,7 +178,7 @@ public class DefilingSeedAbility extends SelectableAbility {
         seed.putString("triggerKey", trigger.getUUID().toString());
         sprouted.add(identity);
         if (host.level() instanceof ServerLevel level) {
-            ModDamageTypes.trueDamage(host, host.getMaxHealth() * SPROUT_HEALTH_FRACTION * growth * power, level, trigger);
+            host.hurt(ModDamageTypes.source(level, ModDamageTypes.DEGENERATION, trigger), host.getMaxHealth() * SPROUT_HEALTH_FRACTION * growth * power);
             ParticleUtil.spawnParticles(level, DEFILE_DUST, host.getEyePosition(), 60, 1.5, 0);
             ParticleUtil.spawnParticles(level, ParticleTypes.SOUL, host.getEyePosition(), 20, .6, .05);
             level.playSound(null, host.blockPosition(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.5f, 0.5f);

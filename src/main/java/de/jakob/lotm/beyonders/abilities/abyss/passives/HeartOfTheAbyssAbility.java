@@ -37,13 +37,13 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
 
     private static final String ID = "heart_of_the_abyss_ability";
     private static final double AURA_RADIUS = 5;
-    private static final float AURA_PULSE_CHANCE = 0.15f;   // per second, per nearby entity
+    private static final float AURA_PULSE_CHANCE = 0.15f;// per second, per nearby entity
     private static final double GAZE_RANGE = 24;
-    private static final double GAZE_DOT = 0.985;           // how directly they must look at you
-    private static final int GAZE_TICKS_REQUIRED = 20 * 20;      // 20 second of staring
+    private static final double GAZE_DOT = 0.985;// how directly they must look at you
+    private static final int GAZE_TICKS_REQUIRED = 20 * 20;// 20 second of staring
     private static final int FILTH_RADIUS = 4;
-    private static final int FILTH_DEPTH = 1;   // how far below the feet it looks for the surface
-    private static final int FILTH_LAYERS = 1;  // how many liquid blocks deep get solidified
+    private static final int FILTH_DEPTH = 1;// how far below the feet it looks for the surface
+    private static final int FILTH_LAYERS = 1;// how many liquid blocks deep get solidified
     private static final int FILTH_SOLID_TICKS = 20 * 3;
     private enum SeedType {MALICE, DEFILING, COLDBLOODED}
     private static final Map<UUID, Integer> gazeTicks = new ConcurrentHashMap<>();

@@ -320,7 +320,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         if (nearest.level() instanceof ServerLevel hostLevel) {
             if (caster instanceof ServerPlayer player) player.teleportTo(hostLevel, nearest.getX(), nearest.getY(), nearest.getZ(), Set.of(), player.getYRot(), player.getXRot());
             else if (hostLevel == serverLevel) caster.teleportTo(nearest.getX(), nearest.getY(), nearest.getZ());
-            ModDamageTypes.trueDamage(nearest, damage, serverLevel, caster);
+            nearest.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.DEGENERATION, caster), damage);
             ParticleUtil.spawnParticles(hostLevel, new DustParticleOptions(new Vector3f(0.4f, 0f, 0.1f), 2.5f), nearest.getEyePosition(), 60, 2.0, 0);
             hostLevel.playSound(null, nearest.blockPosition(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.5f, 0.6f);
         }
@@ -557,7 +557,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         Vec3 explosionPos = caster.position();
         detonatingSeed.add(caster.getUUID());
         ControllingUtils.cancel(caster, 0, true, false); // triggers cleanupTakeover(...) internally
-        ModDamageTypes.trueDamage(host, damage, hostLevel, caster);
+        host.hurt(ModDamageTypes.source(hostLevel, ModDamageTypes.DEGENERATION, caster), damage);
         caster.teleportTo(hostLevel, explosionPos.x, explosionPos.y, explosionPos.z, Set.of(), caster.getYRot(), caster.getXRot());
         ParticleUtil.spawnParticles(hostLevel, ParticleTypes.SOUL, explosionPos, 80, 1.0, 1.0);
         hostLevel.playSound(null, BlockPos.containing(explosionPos), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 2f, 0.6f);
