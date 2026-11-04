@@ -1,4 +1,4 @@
-package de.jakob.lotm.beyonders.abilities.abyss.MaliceSeed;
+package de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.EntityControllingComponent;
@@ -59,8 +59,8 @@ public class MaliceSeedAbility extends SelectableAbility {
     private static final int TICKS_PER_PHASE = 20 * 60 * 10;     // 10 minutes per phase
     private static final int MAX_IDENTITY_DEPTH = 8;
     public record SeedInfo(UUID hostUUID, String hostName, int phase, int progressPercent, String dimension, boolean isPlayer) {}
-    private static final Set<String> PURIFICATION_PATHWAYS = Set.of("tyrant", "sun", "twilight_giant", "abyss");
-    private static final Set<String> SEED_SIGHT_PATHWAYS = Set.of("sun", "visionary", "twilight_giant");
+    public static final Set<String> PURIFICATION_PATHWAYS = Set.of("tyrant", "sun", "twilight_giant", "abyss");
+    public static final Set<String> SEED_SIGHT_PATHWAYS = Set.of("sun", "visionary", "twilight_giant");
     private static final int RED = 0xFFa3070c;
     private static final Map<UUID, UUID> whisperTarget = new ConcurrentHashMap<>(); // caster -> host
     private static final Map<UUID, UUID> speakAsTarget = new ConcurrentHashMap<>(); // caster -> host
@@ -157,7 +157,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         ParticleUtil.spawnParticles(serverLevel, maliceDust, target.getEyePosition(), 40, .75, 0);
         level.playSound(null, BlockPos.containing(entity.position()), SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1, 1);
     }
-    private static float getInfectionChance(int casterSeq, int targetSeq, LivingEntity target) {
+    public static float getInfectionChance(int casterSeq, int targetSeq, LivingEntity target) {
         float chance = Math.clamp(0.25f + (targetSeq - casterSeq) * 0.25f, 0f, 1f);
         String pathway = BeyonderData.isBeyonder(target) ? BeyonderData.getPathway(target) : null;
         if (pathway != null && PURIFICATION_PATHWAYS.contains(pathway)) chance *= 0.5f;
@@ -662,6 +662,7 @@ public class MaliceSeedAbility extends SelectableAbility {
     }
     //Identity
     public static boolean canObserverSeeSeed(LivingEntity observer, LivingEntity host) {
+        if (ColdBloodedSeedAbility.canObserverSeeSeed(observer, host) || DefilingSeedAbility.canObserverSeeSeed(observer, host)) return true;
         if (observer == host || host.hasEffect(ModEffects.CONCEALMENT)) return false;
         if (!identityPhase.containsKey(getMaliceIdentity(host))) return false;
         CompoundTag seeds = getSeeds(host);

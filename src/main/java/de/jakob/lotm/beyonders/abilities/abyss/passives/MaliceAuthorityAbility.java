@@ -25,7 +25,7 @@ public class MaliceAuthorityAbility extends PassiveAbility {
     }
     @SubscribeEvent
     public static void onEntityDamage(LivingDamageEvent.Pre event) {
-        if (!event.getSource().is(ModDamageTypes.LOOSING_CONTROL)) return;
+        if (!event.getSource().is(ModDamageTypes.LOOSING_CONTROL) || !event.getSource().is(ModDamageTypes.HORROR) || !event.getSource().is(ModDamageTypes.TORTURE) || !event.getSource().is(ModDamageTypes.AWE)) return;
         LivingEntity entity = event.getEntity();
         PassiveAbility ability = PassiveAbilityHandler.getById("malice_authority_ability");
         assert ability != null;

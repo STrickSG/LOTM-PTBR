@@ -10,7 +10,7 @@ import de.jakob.lotm.beyonders.abilities.fool.marionettes.goals.MarionetteMaxDis
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.goals.MarionetteMovementGoal;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.goals.MarionetteTargetGoal;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.goals.NonBeyonderMarionetteUseAbilityGoal;
-import de.jakob.lotm.beyonders.abilities.abyss.MaliceSeed.MaliceSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.goals.EntityLoadChunksGoal;
 import de.jakob.lotm.util.helper.AbilityUtil;

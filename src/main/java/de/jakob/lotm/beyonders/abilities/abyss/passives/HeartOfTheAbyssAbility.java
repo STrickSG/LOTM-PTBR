@@ -2,7 +2,9 @@ package de.jakob.lotm.beyonders.abilities.abyss.passives;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.BlockExpiryData;
-import de.jakob.lotm.beyonders.abilities.abyss.MaliceSeed.MaliceSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.ColdBloodedSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.DefilingSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.block.ModBlocks;
@@ -34,11 +36,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public class HeartOfTheAbyssAbility extends PassiveAbility {
 
     private static final String ID = "heart_of_the_abyss_ability";
-    private static final double AURA_RADIUS = 20;
+    private static final double AURA_RADIUS = 5;
     private static final float AURA_PULSE_CHANCE = 0.15f;   // per second, per nearby entity (then the seed's own infection roll applies)
     private static final double GAZE_RANGE = 24;
     private static final double GAZE_DOT = 0.985;           // how directly they must look at you
-    private static final int GAZE_TICKS_REQUIRED = 20 * 10;      // one second of staring
+    private static final int GAZE_TICKS_REQUIRED = 20 * 20;      // one second of staring
     private static final int FILTH_RADIUS = 4;
     private static final int FILTH_DEPTH = 1;   // how far below the feet it looks for the surface
     private static final int FILTH_LAYERS = 1;  // how many liquid blocks deep get solidified
@@ -81,8 +83,8 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
     private static boolean plant(SeedType type, ServerLevel level, LivingEntity carrier, LivingEntity target) {
         return switch (type) {
             case MALICE -> MaliceSeedAbility.plantFromPassive(level, carrier, target);
-            case DEFILING -> false;     // TODO: defiling seed
-            case COLDBLOODED -> false;  // TODO: coldblooded seed
+            case DEFILING -> DefilingSeedAbility.plantFromPassive(level, carrier, target);
+            case COLDBLOODED -> ColdBloodedSeedAbility.plantFromPassive(level, carrier, target);
         };
     }
     /** Anyone near you. */
