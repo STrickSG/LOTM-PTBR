@@ -406,8 +406,6 @@ Look at a non-player creature within **8 blocks** to inspect its desires.
 - Purification pathways (Tyrant, Sun, Twilight Giant, Abyss) only require **1 Sequence stronger**.
 - Voiding cancels active drains and returns or transfers pledged souls according to the Release Transfer rule.
 
-**Tooltip:**
-Displays contract type, both parties, each term's pending/fulfilled status, and remaining expiry time for Life-and-Death contracts.
 ---
 
 ### Devil Transformation
