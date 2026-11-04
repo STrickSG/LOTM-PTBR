@@ -524,7 +524,7 @@
   "lotmcraft.defiling_seed_ability.description": "Bury a seed of desire in a target's mind. It feeds on fear, anger or despair, and when it sprouts it wounds their body and sanity and bends their will.",
   "ability.lotmcraft.defiling_seed.plant": "Plant Seed",
   "ability.lotmcraft.defiling_seed.detonate": "Early Detonate",
-  "ability.lotmcraft.defiling_seed.too_unstable": "Their mind is too unsteady for the seed to take.",
+  "ability.lotmcraft.defiling_seed.too_unstable": "Their mind is too steady for the seed to take.",
   "ability.lotmcraft.defiling_seed.no_target": "No Target found",
   "lotmcraft.sword_of_lava_ability": "Sword of Lava",
   "lotmcraft.sword_of_lava_ability.description": "Swing a sword made of lava, that will burn your enemies",

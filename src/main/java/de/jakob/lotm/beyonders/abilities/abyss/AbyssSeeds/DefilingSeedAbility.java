@@ -108,8 +108,8 @@ public class DefilingSeedAbility extends SelectableAbility {
             return;
         }
         int casterSeq = AbilityUtil.getSeqWithArt(entity, this);
-        if (casterSeq > NO_SANITY_RULE_SEQUENCE && target.getData(ModAttachments.SANITY_COMPONENT).getSanity() < MIN_SANITY_TO_INFECT) {
-            bar(entity, "ability.lotmcraft.defiling_seed.too_unstable");
+        if (casterSeq > NO_SANITY_RULE_SEQUENCE && target.getData(ModAttachments.SANITY_COMPONENT).getSanity() > MIN_SANITY_TO_INFECT) {
+            bar(entity, "ability.lotmcraft.defiling_seed.too_stable");
             return;
         }
         if (!plant(level, entity, target, casterSeq)) bar(entity, "ability.lotmcraft.malice_seed.no_purchase");
