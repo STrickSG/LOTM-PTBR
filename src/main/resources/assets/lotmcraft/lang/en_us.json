@@ -1721,7 +1721,7 @@
   "lotmcraft.distortion_authority_ability.description" : "The authority of the Prince of Abolition over the shape of things.\nUnwrite the space around you, hand a blow back to the one who swung it, turn blessings into their mirror images, exchange places with an enemy, or write a body at the wrong size.",
   "ability.lotmcraft.distortion_authority.unwritten_space": "Unwritten Space",
   "ability.lotmcraft.distortion_authority.reversed_cause": "Reversed Cause",
-  "ability.lotmcraft.distortion_authority.inverted_effectc": "Inverted Effects",
+  "ability.lotmcraft.distortion_authority.inverted_effects": "Inverted Effects",
   "ability.lotmcraft.distortion_authority.exchanged_places": "Exchanged Places",
   "ability.lotmcraft.distortion_authority.unbalanced": "Unbalanced",
 
@@ -4294,7 +4294,6 @@
   "ability.lotmcraft.desire_symbiosis.ended_gone": "Your linked target is gone. The link ends",
   "ability.lotmcraft.desire_symbiosis.ended_lifted": "The desire was cleansed. The link ends",
   "ability.lotmcraft.exploit.end_debuffs_result": "All your restrictions have vanished",
-  "ability.lotmcraft.desire_symbiosis.ended_lifted": "The desire was cleansed. The link ends",
   "ability.lotmcraft.poison_resistance_ability": "Poison Resistance",
   "ability.lotmcraft.poison_resistance_ability.description": "You are immune to poison. Plague attacks from other Beyonders deal less damage to you the stronger you are compared to them.",
   "ability.lotmcraft.curse_resistance_ability": "Curse Resistance",
