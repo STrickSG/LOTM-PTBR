@@ -9,6 +9,7 @@ import de.jakob.lotm.network.packets.toClient.BloodSovereignClient;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.ReviveHelper;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -17,9 +18,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.level.Level;
@@ -33,7 +31,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -158,18 +155,27 @@ public class UndyingBloodAbility extends PassiveAbility {
         float cap = capacity(player);
         return cap <= 0 ? 0 : Math.round(amount / cap * 100f);
     }
-    private static void rebirth(ServerPlayer player, float cost) {
-        player.setHealth(player.getMaxHealth() * REVIVE_HEALTH_FRACTION);
-        player.clearFire();
-        player.fallDistance = 0;
-        player.setAirSupply(player.getMaxAirSupply());
-        for (MobEffectInstance effect : new ArrayList<>(player.getActiveEffects())) {if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {player.removeEffect(effect.getEffect());}}
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, REVIVE_PROTECTION_TICKS, 4, false, false));
-        if (player.level() instanceof ServerLevel level) {
-            ParticleUtil.spawnSphereParticles(level, BLOOD_DUST, player.position().add(0, player.getBbHeight() / 2, 0), 2.5, 120);
-            level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, player.getSoundSource(), 2f, 0.6f);
-        }
-        AbilityUtil.sendActionBar(player, Component.literal("Reborn from your own blood. -" + percent(player, cost) + "% blood").withColor(0xB01818));
+    private static boolean rebirth(ServerPlayer player, float cost) {
+        if (!(player.level() instanceof ServerLevel level)) return false;
+
+        return ReviveHelper.revive(
+                player,
+                ReviveHelper.ReviveOptions.create()
+                        .blockedByAbsoluteDeath(true)
+                        .blockedBySolace(true)
+                        .health(REVIVE_HEALTH_FRACTION)
+                        .clearFire(true)
+                        .resetFall(true)
+                        .restoreAir(true)
+                        .clearEffects(ReviveHelper.EffectClear.HARMFUL)
+                        .protection(REVIVE_PROTECTION_TICKS)
+                        .onRevive(entity -> {
+                            ServerPlayer revivedPlayer = (ServerPlayer) entity;
+                            ParticleUtil.spawnSphereParticles(level, BLOOD_DUST, revivedPlayer.position().add(0, revivedPlayer.getBbHeight() / 2, 0), 2.5, 120);
+                            level.playSound(null, revivedPlayer.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, revivedPlayer.getSoundSource(), 2f, 0.6f);
+                            AbilityUtil.sendActionBar(revivedPlayer, Component.literal("Reborn from your own blood. -" + percent(revivedPlayer, cost) + "% blood").withColor(0xB01818));
+                        })
+        );
     }
     //events
     @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
@@ -190,16 +196,17 @@ public class UndyingBloodAbility extends PassiveAbility {
             DamageSource source = event.getSource();
             if (isPurification(source)) {
                 setBlood(player, 0);
-                return; // disintegrated by purification
+                syncIfChanged(player);
+                return;
             }
             if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
             float cost = reviveCost(source);
             float current = blood(player);
-            if (current < cost) return; // not enough blood, you die
-            event.setCanceled(true);
+            if (current < cost) return;
+            if (!rebirth(player, cost)) return;
             setBlood(player, current - cost);
-            rebirth(player, cost);
             syncIfChanged(player);
+            event.setCanceled(true);
         }
         @SubscribeEvent(priority = EventPriority.LOW)
         public static void onKill(LivingDeathEvent event) {
