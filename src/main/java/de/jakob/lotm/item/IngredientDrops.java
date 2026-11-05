@@ -115,7 +115,13 @@ public class IngredientDrops {
                 (v, k) -> v instanceof Slime s && s.getSize() >= 4),
         m (EntityType.ZOMBIE_VILLAGER, "human_skined_shadow_characteristic",0.08f),
         m (EntityType.POLAR_BEAR,      "silver_war_bear_right_palm",        0.25f),
-        m (EntityType.BEE,             "soul_bewitching_insect_colony_adult_insect", 0.08f)
+        m (EntityType.BEE,             "soul_bewitching_insect_colony_adult_insect", 0.08f),
+        m (EntityType.VINDICATOR,      "seal_of_a_corrupt_magistrate",      0.06f),
+        m (EntityType.RAVAGER,         "bell_of_a_broken_law",              0.06f),
+        m (EntityType.HUSK,            "broken_crown_of_a_fallen_noble",    0.05f),
+        m (EntityType.WITCH,           "scorched_grimoire_of_a_frenzied_mage", 0.05f),
+        m (EntityType.WITHER_SKELETON, "withering_entropy_crystal",         0.02f),
+        m (EntityType.WARDEN,          "abolition_edict",                   0.10f)
     );
 
     @SubscribeEvent

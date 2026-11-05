@@ -1195,6 +1195,102 @@ public class PotionRecipes {
                 ))
         ));
 
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.BARBARIAN_POTION.get(),
+                new ItemStack(ModIngredients.GRASS_OF_MADNESS.get()),
+                new ItemStack(ModIngredients.LAND_RHINOCEROS_CORE_HORN_CRYSTAL.get()),
+                new ItemStack(ModIngredients.RED_WINE.get()),
+                new ItemStack(Items.IRON_INGOT),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("black_emperor", 8)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.BRIBER_POTION.get(),
+                new ItemStack(ModIngredients.WEEPING_INFANT_FLOWER.get()),
+                new ItemStack(ModIngredients.STRANGE_FACED_CANNABIS_CRYSTAL.get()),
+                new ItemStack(ModIngredients.GOLDEN_JIMSONWEED_JUICE.get()),
+                new ItemStack(ModIngredients.BLACK_JIMSONWEED_JUICE.get()),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("black_emperor", 7)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.BARON_OF_CORRUPTION_POTION.get(),
+                new ItemStack(ModIngredients.SEAL_OF_A_CORRUPT_MAGISTRATE.get()),
+                new ItemStack(ModIngredients.GOLD.get()),
+                new ItemStack(ModIngredients.SELF_DESIGNED_CIPHER.get()),
+                new ItemStack(ModIngredients.RED_WINE.get()),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("black_emperor", 6)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.MENTOR_OF_DISORDER_POTION.get(),
+                new ItemStack(ModIngredients.BELL_OF_A_BROKEN_LAW.get()),
+                new ItemStack(ModIngredients.FALSE_HISTORY_BELIEVED_TO_BE_TRUE.get()),
+                new ItemStack(ModIngredients.MERCURY.get()),
+                new ItemStack(ModIngredients.ANCIENT_CLOCK.get()),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("black_emperor", 5)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.EARL_OF_THE_FALLEN_POTION.get(),
+                new ItemStack(ModIngredients.BROKEN_CROWN_OF_A_FALLEN_NOBLE.get()),
+                new ItemStack(ModIngredients.MUMMY_ASHES.get()),
+                new ItemStack(ModIngredients.ANOTHER_TEARS_SHED_DUE_TO_SHATTERED_IDEALS.get()),
+                new ItemStack(ModIngredients.GOLD.get()),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("black_emperor", 4)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.FRENZIED_MAGE_POTION.get(),
+                new ItemStack(ModIngredients.SCORCHED_GRIMOIRE_OF_A_FRENZIED_MAGE.get()),
+                new ItemStack(ModIngredients.AMETHYST.get()),
+                new ItemStack(ModIngredients.MERCURY.get()),
+                new ItemStack(ModIngredients.STRONG_LIQUOR.get()),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("black_emperor", 3)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.DUKE_OF_ENTROPY_POTION.get(),
+                new ItemStack(ModIngredients.WITHERING_ENTROPY_CRYSTAL.get()),
+                new ItemStack(ModIngredients.FOG_OF_HISTORY.get()),
+                new ItemStack(ModIngredients.WORM_OF_TIME_INGREDIENT.get()),
+                new ItemStack(ModIngredients.ANCIENT_CLOCK.get()),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("black_emperor", 2)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.PRINCE_OF_ABOLITION_POTION.get(),
+                new ItemStack(ModIngredients.ABOLITION_EDICT.get()),
+                new ItemStack(ModIngredients.FOG_OF_HISTORY.get()),
+                new ItemStack(ModIngredients.WORM_OF_STAR.get()),
+                new ItemStack(ModIngredients.SPIRIT_WORLD_SPECIALTIES.get()),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("black_emperor", 1)
+                ))
+        ));
+
 // ===== JUSTICIAR =====
 
         RECIPES.add(new PotionRecipe(
