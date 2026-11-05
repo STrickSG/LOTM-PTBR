@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorClientFlags;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.LuckySenseAbility;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -160,15 +161,17 @@ public final class ErrorWorldRenderer {
 
     private static void renderHighlights(Minecraft mc, PoseStack poseStack, Camera camera, long now) {
         Vec3 cam = camera.getPosition();
-        int radius = 32;
+        int luckyRadius = LuckySenseAbility.highlightRadius(mc.player);
+        int radius = luckyRadius > 0 ? luckyRadius : 32;
 
         record Highlight(AABB box, float r, float g, float b, float distance) {}
         java.util.List<Highlight> highlights = new java.util.ArrayList<>();
 
         int chunkX = mc.player.blockPosition().getX() >> 4;
         int chunkZ = mc.player.blockPosition().getZ() >> 4;
-        for (int cx = chunkX - 2; cx <= chunkX + 2; cx++) {
-            for (int cz = chunkZ - 2; cz <= chunkZ + 2; cz++) {
+        int chunkRadius = (radius + 15) >> 4;
+        for (int cx = chunkX - chunkRadius; cx <= chunkX + chunkRadius; cx++) {
+            for (int cz = chunkZ - chunkRadius; cz <= chunkZ + chunkRadius; cz++) {
                 LevelChunk chunk = mc.level.getChunkSource().getChunk(cx, cz, false);
                 if (chunk == null) continue;
                 for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {

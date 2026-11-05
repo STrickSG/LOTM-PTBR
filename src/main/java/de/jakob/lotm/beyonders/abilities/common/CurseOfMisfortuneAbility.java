@@ -40,7 +40,7 @@ public class CurseOfMisfortuneAbility extends Ability {
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("wheel_of_fortune", 4, "darkness", 4));
+        return new HashMap<>(Map.of("wheel_of_fortune", 5, "darkness", 4));
     }
 
     @Override
@@ -97,6 +97,7 @@ public class CurseOfMisfortuneAbility extends Ability {
 
     private static int getLuck(int seq){
         return switch (seq){
+            case 5 -> 200;
             case 4 -> 400;
             case 3 -> 600;
             case 2 -> 800;

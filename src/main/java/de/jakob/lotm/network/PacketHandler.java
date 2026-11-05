@@ -339,6 +339,24 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenPassiveLuckMenuPacket.TYPE,
+                OpenPassiveLuckMenuPacket.STREAM_CODEC,
+                OpenPassiveLuckMenuPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenMisfortuneGiftPacket.TYPE,
+                OpenMisfortuneGiftPacket.STREAM_CODEC,
+                OpenMisfortuneGiftPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenBlessingMenuPacket.TYPE,
+                OpenBlessingMenuPacket.STREAM_CODEC,
+                OpenBlessingMenuPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenDivinationMisleadScreenPacket.TYPE,
                 OpenDivinationMisleadScreenPacket.STREAM_CODEC,
                 OpenDivinationMisleadScreenPacket::handle
@@ -1099,6 +1117,21 @@ public class PacketHandler {
                 RequestOpenMarionetteMenuPacket.TYPE,
                 RequestOpenMarionetteMenuPacket.STREAM_CODEC,
                 RequestOpenMarionetteMenuPacket::handle);
+
+        registrar.playToServer(
+                SetPassiveLuckPacket.TYPE,
+                SetPassiveLuckPacket.STREAM_CODEC,
+                SetPassiveLuckPacket::handle);
+
+        registrar.playToServer(
+                MisfortuneGiftActionPacket.TYPE,
+                MisfortuneGiftActionPacket.STREAM_CODEC,
+                MisfortuneGiftActionPacket::handle);
+
+        registrar.playToServer(
+                BlessingActionPacket.TYPE,
+                BlessingActionPacket.STREAM_CODEC,
+                BlessingActionPacket::handle);
 
         registrar.playToServer(
                 SyncArtifactAbilityWheel.TYPE,

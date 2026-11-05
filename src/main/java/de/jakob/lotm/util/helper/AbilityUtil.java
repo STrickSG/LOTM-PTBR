@@ -1413,7 +1413,7 @@ public class AbilityUtil {
         LuckComponent comp = target.getData(ModAttachments.LUCK_COMPONENT);
 
         int oldLuck = comp.getLuck();
-        luck = Mth.clamp(luck, -6360, 3000);
+        luck = Mth.clamp(luck, LuckComponent.HARD_MIN, LuckComponent.HARD_MAX);
         boolean isLuckIncreased = luck > oldLuck;
 
         LuckSetEvent event = new LuckSetEvent(source, target, luck, isLuckIncreased);

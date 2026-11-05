@@ -1,30 +1,75 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives;
 
-import de.jakob.lotm.attachments.LuckComponent;
-import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
+import de.jakob.lotm.events.LuckHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class PassiveLuckAbility extends PassiveAbility {
+    public static final int FORTUNE_AUTO = -1;
+    public static final int FORTUNE_OFF = -2;
 
+    private static final Map<UUID, Integer> fortunePick = new HashMap<>();
+    private static final Map<UUID, Boolean> luckSuppressed = new HashMap<>();
+    private static final Map<UUID, Integer> dodgePick = new HashMap<>();
 
     public PassiveLuckAbility(String id) {
         super(id);
     }
 
+    public static int fortuneChoice(LivingEntity entity) {
+        if (entity == null) return FORTUNE_AUTO;
+        return fortunePick.getOrDefault(entity.getUUID(), FORTUNE_AUTO);
+    }
+
+    public static void setFortune(LivingEntity entity, int choice) {
+        if (entity == null) return;
+        boolean allowed = choice == FORTUNE_AUTO || choice == FORTUNE_OFF || (choice >= 3 && choice <= 7);
+        if (!allowed) return;
+        fortunePick.put(entity.getUUID(), choice);
+    }
+
+    public static boolean luckOff(LivingEntity entity) {
+        return entity != null && Boolean.TRUE.equals(luckSuppressed.get(entity.getUUID()));
+    }
+
+    public static void setLuckOff(LivingEntity entity, boolean off) {
+        if (entity == null) return;
+        luckSuppressed.put(entity.getUUID(), off);
+    }
+
+    public static int dodgeOrder(LivingEntity entity) {
+        if (entity == null) return 0;
+        return dodgePick.getOrDefault(entity.getUUID(), 0);
+    }
+
+    public static void setDodgeOrder(LivingEntity entity, int order) {
+        if (entity == null || order < 0 || order > 2) return;
+        dodgePick.put(entity.getUUID(), order);
+    }
+
+    public static void payDisaster(LivingEntity entity) {
+        if (!luckOff(entity)) return;
+        int sequence = Math.max(0, BeyonderData.getSequence(entity));
+        int gain = 500 + Math.max(0, 7 - sequence) * 150;
+        AbilityUtil.addTargetLuck(entity, entity, gain);
+        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.passive_luck.disaster", gain).withColor(0xFFc0f6fc));
+    }
+
     public static int getNormalLuckForEntity(LivingEntity livingEntity) {
-        if(!(PassiveAbilityHandler.getById("passive_luck_ability") instanceof PassiveLuckAbility instance)) {
+        if (!(PassiveAbilityHandler.getById("passive_luck_ability") instanceof PassiveLuckAbility instance)) {
             return 0;
         }
 
-        if(!instance.shouldApplyTo(livingEntity)) {
+        if (!instance.shouldApplyTo(livingEntity)) {
             return 0;
         }
 
@@ -33,7 +78,8 @@ public class PassiveLuckAbility extends PassiveAbility {
             return 0;
         }
 
-        return instance.getLuckLevelForSequence(sequence);
+        int cap = LuckHandler.capForSequence(sequence);
+        return cap <= 0 ? 0 : cap;
     }
 
     @Override
@@ -45,47 +91,5 @@ public class PassiveLuckAbility extends PassiveAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        int sequence = BeyonderData.getSequence(entity);
-
-        if (sequence < 0 || sequence > 9) {
-            return;
-        }
-        LuckComponent component = entity.getData(ModAttachments.LUCK_COMPONENT.get());
-
-        if(entity.tickCount % 200 == 0) {
-            if (component.getLuck() < getLuckLevelForSequence(sequence)) {
-                int rate = getLuckRate(sequence);
-
-                AbilityUtil.setTargetLuck(entity, entity, component.getLuck() + rate);
-            }
-        }
-    }
-
-    private int getLuckLevelForSequence(int sequence) {
-        return switch (sequence) {
-            case 7 -> 360;
-            case 6 -> 600;
-            case 5 -> 720;
-            case 4 -> 1200;
-            case 3 -> 1560;
-            case 2 -> 2040;
-            case 1 -> 2280;
-            case 0 -> 3000;
-            default -> 0;
-        };
-    }
-
-    private int getLuckRate(int seq){
-        return switch (seq){
-            case 7 -> 10;
-            case 6 -> 20;
-            case 5 -> 30;
-            case 4 -> 100;
-            case 3 -> 125;
-            case 2 -> 200;
-            case 1 -> 250;
-            case 0 -> 300;
-            default -> 0;
-        };
     }
 }

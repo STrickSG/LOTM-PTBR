@@ -345,6 +345,8 @@ public class AbilityHandler {
         abilities.add(new WordsOfMisfortuneAbility("words_of_misfortune_ability"));
         abilities.add(new ProphecyAbility("prophecy_ability"));
         abilities.add(new CycleOfFateAbility("cycle_of_fate_ability"));
+        abilities.add(new LuckySenseAbility("lucky_sense_ability"));
+        abilities.add(new PassiveLuckMenuAbility("passive_luck_menu_ability"));
 
         // JUSTICIAR PATHWAY
         abilities.add(new AuthorityAbility("authority_ability"));
