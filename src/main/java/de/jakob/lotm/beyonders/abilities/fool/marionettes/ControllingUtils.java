@@ -436,18 +436,28 @@ public class ControllingUtils {
         return true;
     }
     public static void endSpiritProjection(ServerPlayer caster) {
+        endSpiritProjection(caster, true);
+    }
+
+    public static void endSpiritProjection(ServerPlayer caster, boolean returnToSpiritBody) {
         ControlBodyDouble spiritBody = spiritBodies.remove(caster.getUUID());
 
         if (spiritBody != null && spiritBody.isAlive()) {
             ServerLevel level = (ServerLevel) spiritBody.level();
+
             caster.setGameMode(GameType.SURVIVAL);
-            caster.teleportTo(level, spiritBody.getX(), spiritBody.getY(), spiritBody.getZ(),
-                    Set.of(), spiritBody.getYRot(), spiritBody.getXRot());
+
+            if (returnToSpiritBody && caster.level() == level) {
+                caster.teleportTo(level, spiritBody.getX(), spiritBody.getY(), spiritBody.getZ(),
+                        Set.of(), spiritBody.getYRot(), spiritBody.getXRot());
+            }
+
             caster.setDeltaMovement(0, 0, 0);
             spiritBody.discard();
         } else {
             caster.setGameMode(GameType.SURVIVAL);
         }
+
         caster.setCamera(caster);
     }
 
@@ -457,15 +467,18 @@ public class ControllingUtils {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onSpiritBodyDamaged(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ControlBodyDouble body)) return;
-
         UUID casterUUID = null;
         for (Map.Entry<UUID, ControlBodyDouble> entry : spiritBodies.entrySet()) {
-            if (entry.getValue() == body) { casterUUID = entry.getKey(); break; }
+            if (entry.getValue() == body) {
+                casterUUID = entry.getKey();
+                break;
+            }
         }
         if (casterUUID == null) return;
-
         event.setCanceled(true);
         ServerPlayer caster = getPlayerByUUID(casterUUID);
-        if (caster != null) endSpiritProjection(caster);
+        if (caster == null) return;
+        if (MaliceSeedAbility.getSpeakAsHost(casterUUID) != null) MaliceSeedAbility.endSpeakAs(caster);
+        else endSpiritProjection(caster);
     }
 }

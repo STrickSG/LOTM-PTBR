@@ -510,7 +510,7 @@ public class MaliceSeedAbility extends SelectableAbility {
     }
     public static void endSpeakAs(ServerPlayer caster) {
         speakAsTarget.remove(caster.getUUID());
-        ControllingUtils.endSpiritProjection(caster);
+        ControllingUtils.endSpiritProjection(caster, true);
     }
     public static boolean isSpeakAsHost(UUID casterUUID, UUID entityUUID) {
         UUID host = speakAsTarget.get(casterUUID);
