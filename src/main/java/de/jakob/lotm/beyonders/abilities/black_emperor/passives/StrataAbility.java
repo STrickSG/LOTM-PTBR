@@ -14,7 +14,7 @@ public class StrataAbility extends PassiveAbility {
     private static final String STACKS_TAG = "PRESSURE_STACKS";
 
     private static final HashMap<LivingEntity, List<String>> PRESSURED_TOWARD = new HashMap<>();
-    private static int ticks = 0;
+    private static final HashMap<UUID, Integer> ticks = new HashMap<>();
 
     public StrataAbility(String id) {
         super(id);
@@ -31,24 +31,25 @@ public class StrataAbility extends PassiveAbility {
         int stacks = getStacks(entity);
         if(stacks < 0) setStacks(entity, 0);
         if(stacks >= 100) setStacks(entity, 100);
-        ticks+=5;
+        int tick = ticks.getOrDefault(entity.getUUID(), 0);
+        ticks.put(entity.getUUID(), tick + 5);
         int gain_tick = 60;
         if(entity.getPersistentData().getBoolean("FRENZY_GIANT")) gain_tick = 40;
-        if(ticks >= gain_tick) {
+        if(tick >= gain_tick) {
             List<LivingEntity> entities = AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 10).stream().filter(e -> e instanceof ServerPlayer || e instanceof BeyonderNPCEntity).toList();
-            if(stacks >= 100) ticks = 120;
+            if(stacks >= 100) tick = 120;
             else if(!entities.isEmpty()) {
                 addStack(entity);
-                ticks = 0;
+                ticks.put(entity.getUUID(), 0);
             }
 
         }
 
-        if(ticks >= 120) {
+        if(tick >= 120) {
             List<LivingEntity> entities = AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 10).stream().filter(e -> e instanceof ServerPlayer || e instanceof BeyonderNPCEntity).toList();
             if(entities.isEmpty()) {
                 removeStack(entity);
-                ticks = 0;
+                ticks.put(entity.getUUID(), 0);
             }
         }
 

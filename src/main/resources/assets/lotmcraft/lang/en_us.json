@@ -1368,7 +1368,7 @@
   "ability.lotmcraft.distortion.distort_wound": "Distort Wound",
   "ability.lotmcraft.exploit.flight": "Flight",
   "ability.lotmcraft.exploit.reach": "Reach",
-  "ability.lotmcraft.exploit.extended_buffs": "Extend Buffs",
+  "ability.lotmcraft.exploit.extend_buffs": "Extend Buffs",
   "ability.lotmcraft.exploit.end_debuffs": "Remove Debuffs",
 
   "ability.lotmcraft.magnify.damage": "Damage",
@@ -4234,5 +4234,6 @@
   "ability.lotmcraft.desire_symbiosis.ended_faded": "The link faded",
   "ability.lotmcraft.desire_symbiosis.ended_died": "Your linked target died. The link ends",
   "ability.lotmcraft.desire_symbiosis.ended_gone": "Your linked target is gone. The link ends",
-  "ability.lotmcraft.desire_symbiosis.ended_lifted": "The desire was cleansed. The link ends"
+  "ability.lotmcraft.desire_symbiosis.ended_lifted": "The desire was cleansed. The link ends",
+  "ability.lotmcraft.exploit.end_debuffs_result": "All your restrictions have vanished"
 }

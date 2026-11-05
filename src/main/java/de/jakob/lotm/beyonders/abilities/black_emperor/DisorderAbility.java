@@ -7,6 +7,8 @@ import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.events.custom.TargetEntityEvent;
 import de.jakob.lotm.events.custom.TargetLocationEvent;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.EntropyUtil;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.StrataAbility;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -22,11 +24,15 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,7 +45,9 @@ import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -67,6 +75,9 @@ public class DisorderAbility extends SelectableAbility {
     private static final String FRENZIED_TAG = "FRENZIED_ABILITY";
     private static final String FRENZY_OUTCOME = "FRENZY_OUTCOME";
 
+    /** Base deflection/table range for the disorder domain. When a domain entity is
+     *  gigantified the per-entity acceptance radius is reduced to a fraction of this
+     *  (scaled down, not up) so the giant's field does not become absurdly large. */
     public static final int PROJECTILE_RANGE = 5;
     private static final double DISTORT_BLEND = 0.5;
     private static final double AWAY_BIAS     = 0.7;
@@ -74,10 +85,22 @@ public class DisorderAbility extends SelectableAbility {
     private static final double DISTORT_CIRCLE_RADIUS = 7.0;
     private static final int    DISTORT_CIRCLE_POINTS = 24;
 
+    private static final ResourceLocation GIGANTIFICATION_SCALE_ID =
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_scale");
+
+    /** Reads the gigantification scale modifier (if any) from the entity's SCALE attribute.
+     *  Returns 1.0 when the entity is not gigantified. */
+    private static double gigantificationScaleOf(LivingEntity entity) {
+        var attr = entity.getAttribute(Attributes.SCALE);
+        if (attr == null) return 1.0;
+        var mod = attr.getModifier(GIGANTIFICATION_SCALE_ID);
+        if (mod == null) return 1.0;
+        return 1.0 + mod.amount();
+    }
+
     public static final LinkedList<Integer> dynamicDistortCost = new LinkedList<>(List.of(1000, 700, 600, 400, 300, 100, 80));
     public static final LinkedList<Integer> dynamicDomainCost = new LinkedList<>(List.of(600, 200, 150, 90, 60, 25, 15));
 
-//    String[] abilities =
     @Override
     public String[] getAllAbilityNames() {
         return new String[] {
@@ -109,7 +132,189 @@ public class DisorderAbility extends SelectableAbility {
         }
     }
 
+    private static final double ENTROPY_RADIUS = 25.0;
+    private static final int ENTROPY_DURATION_TICKS = 20 * 60;
+    private static final int ENTROPY_PULSE_INTERVAL_TICKS = 20 * 10;
+    private static final int ENTROPY_PULSES = 6;
+    private static final int ENTROPY_VISUAL_INTERVAL_TICKS = 10;
+    private static final int ENTROPY_DEBUFF_TICKS = 20 * 8;
+    private static final int ENTROPY_AURA_POINTS = 20;
+    private static final float ENTROPY_SPIRITUALITY_FRACTION = 0.08f;
+
     private void entropy(ServerLevel sl, ServerPlayer player) {
+        int sequence = BeyonderData.getSequence(player);
+        if (sequence > 2) {
+            AbilityUtil.sendActionBar(player, Component.literal("Entropy requires Sequence 2.").withColor(0xFF5555));
+            AbilityUtil.refund(player, this, true, false);
+            return;
+        }
+
+        double scale = 1.0 + Math.max(0, 2 - sequence) * 0.25;
+
+        player.sendSystemMessage(Component.literal("Order begins to rot around you. The entropy field opens.")
+                .withStyle(ChatFormatting.DARK_PURPLE));
+        sl.playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 1.0f, 0.6f);
+        RingEffectManager.createRingForAll(player.position(), (float) ENTROPY_RADIUS, 40,
+                0.45f, 0.10f, 0.70f, 0.90f, 0.35f, 1.0f, sl);
+
+        long endTick = sl.getGameTime() + ENTROPY_DURATION_TICKS;
+        long[] nextPulse = { sl.getGameTime() };
+        int[] pulses = { 0 };
+        Map<UUID, Integer> stacks = new HashMap<>();
+        AtomicBoolean stop = new AtomicBoolean(false);
+
+        ServerScheduler.scheduleUntil(sl, () -> {
+            if (!player.isAlive() || player.hasDisconnected() || player.level() != sl) {
+                stop.set(true);
+                return;
+            }
+
+            long now = sl.getGameTime();
+            if (now >= endTick) {
+                stop.set(true);
+                return;
+            }
+
+            spawnEntropyAura(sl, player);
+
+            if (pulses[0] >= ENTROPY_PULSES || now < nextPulse[0]) return;
+
+            pulses[0]++;
+            currentPulse = pulses[0];
+            nextPulse[0] = now + ENTROPY_PULSE_INTERVAL_TICKS;
+
+            if (!spendEntropyPulse(player)) {
+                stop.set(true);
+                return;
+            }
+
+            pulseEntropy(sl, player, scale, stacks);
+        }, ENTROPY_VISUAL_INTERVAL_TICKS, () -> {
+            if (player.isAlive() && player.level() == sl) {
+                player.sendSystemMessage(Component.literal("The entropy field subsides.").withStyle(ChatFormatting.GRAY));
+            }
+        }, stop);
+    }
+
+    private static boolean spendEntropyPulse(ServerPlayer player) {
+        float cost = BeyonderData.getMaxSpirituality(player) * ENTROPY_SPIRITUALITY_FRACTION;
+        if (cost <= 0f) return true;
+
+        if (BeyonderData.getSpirituality(player) < cost) {
+            AbilityUtil.sendActionBar(player,
+                    Component.literal("Not enough spirituality, the entropy field collapses.").withColor(0xFF5555));
+            return false;
+        }
+
+        BeyonderData.reduceSpirituality(player, cost);
+        return true;
+    }
+
+    private static final int[] ENTROPY_PULSE_BANDS_FLAT = {
+            0, 24,
+            25, 49,
+            50, 69,
+            70, 85,
+            86, 95,
+            96, 99
+    };
+
+    private static int currentPulse;
+
+    private static void pulseEntropy(ServerLevel sl, ServerPlayer player, double scale,
+                                     Map<UUID, Integer> stacks) {
+        List<LivingEntity> targets = AbilityUtil.getNearbyEntities(player, sl, player.position(),
+                ENTROPY_RADIUS, false, true);
+        int bandIndex = currentPulse - 1;
+
+        for (LivingEntity target : targets) {
+            if (!target.isAlive()) continue;
+
+            int stack = stacks.merge(target.getUUID(), 1, Integer::sum) - 1;
+            StrataAbility.addStacksToward(target, player.getUUID(), 2);
+            int lo = ENTROPY_PULSE_BANDS_FLAT[bandIndex * 2];
+            int hi = ENTROPY_PULSE_BANDS_FLAT[bandIndex * 2 + 1];
+            int roll = lo + sl.random.nextInt(Math.max(1, hi - lo + 1));
+            applyEntropyOutcome(sl, player, target, roll, stack, scale);
+        }
+
+        RingEffectManager.createRingForAll(player.position(), (float) ENTROPY_RADIUS, 30,
+                0.45f, 0.10f, 0.70f, 0.85f, 0.35f, 1.0f, sl);
+        ParticleUtil.spawnSphereParticles(sl, ModParticles.PURPLE_FLAME.get(),
+                player.position().add(0, 1, 0), 3.0f, 30);
+        sl.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0f, 0.5f);
+
+        AbilityUtil.sendActionBar(player, Component.literal("Entropy pulses through the field.").withColor(0xAA55FF));
+    }
+
+    private static void applyEntropyOutcome(ServerLevel sl, ServerPlayer player, LivingEntity target,
+                                            int roll, int stack, double scale) {
+        int debuffTicks = Math.max(20, (int) Math.round(ENTROPY_DEBUFF_TICKS * scale));
+
+        if (roll < 25) {
+            // Minor Entropy, the target's body and its selected ability both lose their order
+            applyEntropyEffect(target, MobEffects.MOVEMENT_SLOWDOWN, debuffTicks, 0);
+            EntropyUtil.randomizeSelectedMode(target);
+            notifyEntropy(target, "Order slips away, your body and abilities move on their own.");
+        } else if (roll < 50) {
+            // Control Collapse
+            applyEntropyEffect(target, MobEffects.MOVEMENT_SLOWDOWN, debuffTicks, 0);
+            EntropyUtil.applyLosingControl(target, 6 + stack, debuffTicks + 40);
+            EntropyUtil.shuffleWheel(target);
+            notifyEntropy(target, "Your control collapses. Everything you knew is out of order.");
+        } else if (roll < 70) {
+            // Sensory Decay
+            applyEntropyEffect(target, MobEffects.CONFUSION, debuffTicks, 0);
+            applyEntropyEffect(target, MobEffects.MOVEMENT_SLOWDOWN, debuffTicks, 2);
+            EntropyUtil.strainCooldowns(target, 1.0f + 0.10f + sl.random.nextFloat() * 0.40f);
+            notifyEntropy(target, "Your senses decay and your abilities feel distant.");
+        } else if (roll < 86) {
+            // Entropy Drain
+            applyEntropyEffect(target, MobEffects.BLINDNESS, debuffTicks, 0);
+            applyEntropyEffect(target, MobEffects.CONFUSION, debuffTicks, 0);
+            applyEntropyEffect(target, MobEffects.MOVEMENT_SLOWDOWN, debuffTicks, 2);
+            EntropyUtil.applyLosingControl(target, 1 + stack, debuffTicks);
+            EntropyUtil.drainSpirituality(target, 0.10f + sl.random.nextFloat() * 0.40f);
+            notifyEntropy(target, "Your spirituality drains away into the decay.");
+        } else if (roll < 96) {
+            // Entropy Effect
+            EntropyUtil.applyAllHarmfulEffects(target, 20 * 15);
+            notifyEntropy(target, "Every kind of ruin takes hold of you at once.");
+        } else {
+            // Entropy Damage
+            float damage = (float) (target.getMaxHealth() * 0.12 * scale) + (float) (stack * 2.5 * scale);
+            target.hurt(player.damageSources().mobAttack(player), damage);
+            EntropyUtil.applyLosingControl(target, 1 + stack, debuffTicks);
+            sl.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
+                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
+                    8, 0.3, 0.3, 0.3, 0.1);
+            notifyEntropy(target, "Decay tears through you.");
+        }
+    }
+
+    private static void applyEntropyEffect(LivingEntity target, Holder<MobEffect> effect, int ticks, int amplifier) {
+        target.addEffect(new MobEffectInstance(effect, ticks, amplifier, false, true, true));
+    }
+
+    private static void notifyEntropy(LivingEntity target, String message) {
+        if (target instanceof ServerPlayer player) {
+            AbilityUtil.sendActionBar(player, Component.literal(message).withColor(0xAA55FF));
+        }
+    }
+
+    private static void spawnEntropyAura(ServerLevel sl, ServerPlayer player) {
+        Vec3 center = player.position();
+        double y = center.y + 0.2;
+
+        for (int i = 0; i < ENTROPY_AURA_POINTS; i++) {
+            double angle = (Math.PI * 2.0 * i) / ENTROPY_AURA_POINTS;
+            double x = center.x + Math.cos(angle) * ENTROPY_RADIUS;
+            double z = center.z + Math.sin(angle) * ENTROPY_RADIUS;
+            sl.sendParticles(ModParticles.PURPLE_FLAME.get(), x, y, z, 1, 0, 0, 0, 0);
+        }
+
+        sl.sendParticles(ModParticles.DARKER_FLAME.get(), center.x, center.y + 1.0, center.z,
+                4, 1.5, 1.0, 1.5, 0.01);
     }
 
     private void frenzy(ServerLevel sl, ServerPlayer player) {
@@ -339,18 +544,22 @@ public class DisorderAbility extends SelectableAbility {
     }
 
     private static void spawnDisorderCircle(ServerLevel level, ServerPlayer player) {
+        double scale = gigantificationScaleOf(player);
         double cx = player.getX();
-        double cy = player.getY() + 0.1;
+        double cy = player.getY() + 1.6 * scale + 0.1;
         double cz = player.getZ();
 
         SimpleParticleType particle = ParticleTypes.INSTANT_EFFECT;
         int height = 2;
+        int points = Math.max(DISTORT_CIRCLE_POINTS, (int) Math.round(DISTORT_CIRCLE_POINTS * scale));
+        double baseRadius = DISTORT_CIRCLE_RADIUS * scale;
+
         for (int layer = 0; layer < 3; layer++) {
             double layerY = cy + layer * height;
-            double layerRadius = DISTORT_CIRCLE_RADIUS * (1.0 - layer * 0.3);
+            double layerRadius = baseRadius * (1.0 - layer * 0.3);
 
-            for (int i = 0; i < DISTORT_CIRCLE_POINTS; i++) {
-                double angle = (2.0 * Math.PI * i) / DISTORT_CIRCLE_POINTS;
+            for (int i = 0; i < points; i++) {
+                double angle = (2.0 * Math.PI * i) / points;
                 double px = cx + Math.cos(angle) * layerRadius;
                 double pz = cz + Math.sin(angle) * layerRadius;
 
@@ -361,10 +570,10 @@ public class DisorderAbility extends SelectableAbility {
         if (!player.onGround()) {
             for (int layer = 1; layer <= 2; layer++) {
                 double layerY = cy - layer * height;
-                double layerRadius = DISTORT_CIRCLE_RADIUS * (1.0 - layer * 0.3);
+                double layerRadius = baseRadius * (1.0 - layer * 0.3);
 
-                for (int i = 0; i < DISTORT_CIRCLE_POINTS; i++) {
-                    double angle = (2.0 * Math.PI * i) / DISTORT_CIRCLE_POINTS;
+                for (int i = 0; i < points; i++) {
+                    double angle = (2.0 * Math.PI * i) / points;
                     double px = cx + Math.cos(angle) * layerRadius;
                     double pz = cz + Math.sin(angle) * layerRadius;
 
@@ -413,8 +622,11 @@ public class DisorderAbility extends SelectableAbility {
 
         for (Entity entity : entities) {
             if(!(entity instanceof LivingEntity livingEntity)) return;
-            if (entity.position().distanceToSqr(targetPos) <= rangeSq) {
-                double pushDist = 5.0 + level.random.nextDouble();
+            double entityScale = gigantificationScaleOf(livingEntity);
+            double entityRangeSq = PROJECTILE_RANGE * entityScale;
+            entityRangeSq *= entityRangeSq;
+            if (entity.position().distanceToSqr(targetPos) <= entityRangeSq) {
+                double pushDist = (5.0 + level.random.nextDouble()) * entityScale;
                 if(attemptDistort(livingEntity, event.getSourceEntity())) event.setTargetLocation(entity.position().add(deflectDir.scale(pushDist)));
                 return;
             }
@@ -428,8 +640,11 @@ public class DisorderAbility extends SelectableAbility {
             t = Mth.clamp(t, 0.0, 1.0);
             Vec3 closest = startPos.add(pathVec.scale(t));
 
-            if (point.distanceToSqr(closest) <= rangeSq) {
-                double pushDist = 5.0 + level.random.nextDouble();
+            double entityScale = gigantificationScaleOf(livingEntity);
+            double entityRangeSq = PROJECTILE_RANGE * entityScale;
+            entityRangeSq *= entityRangeSq;
+            if (point.distanceToSqr(closest) <= entityRangeSq) {
+                double pushDist = (5.0 + level.random.nextDouble()) * entityScale;
                 if(attemptDistort(livingEntity, event.getSourceEntity())) event.setTargetLocation(entity.position().add(deflectDir.scale(pushDist)));
                 return;
             }

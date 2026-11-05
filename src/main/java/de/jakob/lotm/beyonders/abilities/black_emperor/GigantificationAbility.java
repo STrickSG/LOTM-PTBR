@@ -16,9 +16,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class GigantificationAbility extends ToggleAbility {
 
@@ -31,7 +29,7 @@ public class GigantificationAbility extends ToggleAbility {
     private static final ResourceLocation JUMP_ID       = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_jump");
     private static final ResourceLocation BLOCK_REACH_ID  = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_block_reach");
     private static final ResourceLocation ENTITY_REACH_ID = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_entity_reach");
-    private static int tick =0;
+    private static final HashMap<UUID, Integer> ticks = new HashMap<>();
 
     public GigantificationAbility(String id) {
         super(id);
@@ -49,7 +47,8 @@ public class GigantificationAbility extends ToggleAbility {
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (level.isClientSide()) return;
-        tick+=5;
+        int tick = ticks.getOrDefault(entity.getUUID(), 0);
+        ticks.put(entity.getUUID(), tick+=5);
         int seq = BeyonderData.getSequence(entity);
 
         double BASE_HEIGHT = 1.8;
@@ -151,10 +150,12 @@ public class GigantificationAbility extends ToggleAbility {
         remove(entity, Attributes.SCALE, SCALE_ID);
         remove(entity, Attributes.MOVEMENT_SPEED, SPEED_ID);
         remove(entity, Attributes.STEP_HEIGHT, STEP_ID);
+        remove(entity, Attributes.ATTACK_KNOCKBACK, KNOCKBACK_ID);
         remove(entity, Attributes.KNOCKBACK_RESISTANCE, KB_RESIST_ID);
         remove(entity, Attributes.BLOCK_INTERACTION_RANGE,  BLOCK_REACH_ID);
         remove(entity, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_REACH_ID);
-
+        remove(entity, Attributes.SAFE_FALL_DISTANCE, FALL_ID);
+        remove(entity, Attributes.JUMP_STRENGTH, JUMP_ID);
         entity.fallDistance = 0;
         entity.getPersistentData().putBoolean("FRENZY_GIANT", false);
 
