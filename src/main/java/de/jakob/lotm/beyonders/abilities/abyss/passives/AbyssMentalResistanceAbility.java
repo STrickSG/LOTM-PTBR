@@ -23,8 +23,8 @@ public class AbyssMentalResistanceAbility extends PassiveAbility{
         PassiveAbility mental = PassiveAbilityHandler.getById("abyss_mental_resistance_ability");
         boolean hasMental = mental != null && mental.shouldApplyTo(entity) && BeyonderData.getSequence(entity) > 2;
         boolean hasMalice = MaliceAuthorityAbility.isActiveFor(entity);
-        if (hasMental && hasMalice) return drain * 0.5f;
-        if (hasMental || hasMalice) return drain * 0.75f;
+        if (hasMental) return drain * 0.5f;
+        if (hasMalice) return  drain * 0.75f;
         return drain;
     }
 }

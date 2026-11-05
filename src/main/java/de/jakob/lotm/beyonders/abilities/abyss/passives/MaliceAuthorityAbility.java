@@ -27,19 +27,21 @@ public class MaliceAuthorityAbility extends PassiveAbility {
     public static void onEntityDamage(LivingDamageEvent.Pre event) {
         if (!event.getSource().is(ModDamageTypes.LOOSING_CONTROL)) return;
         LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide()) return;
+        if (!(event.getSource().getEntity() instanceof LivingEntity caster)) return;
+        if (caster == entity) return;
         PassiveAbility ability = PassiveAbilityHandler.getById("malice_authority_ability");
-        assert ability != null;
-        if (!ability.shouldApplyTo(entity)) return;
-        int entitySeq = BeyonderData.getSequence(entity);
-        if (entitySeq >= 3) {
+        if (ability == null || !ability.shouldApplyTo(entity)) return;
+        int casterSeq = BeyonderData.getSequence(caster);
+        if (casterSeq >= 3) {
             event.setNewDamage(0);
             return;
         }
-        if (entitySeq == 2) {
+        if (casterSeq == 2) {
             event.setNewDamage(event.getNewDamage() * 0.50F);
             return;
         }
-        if (entitySeq == 1) {
+        if (casterSeq == 1) {
             event.setNewDamage(event.getNewDamage() * 0.75F);
         }
     }
