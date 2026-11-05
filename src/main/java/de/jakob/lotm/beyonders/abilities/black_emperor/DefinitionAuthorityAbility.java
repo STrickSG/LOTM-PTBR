@@ -1,0 +1,264 @@
+package de.jakob.lotm.beyonders.abilities.black_emperor;
+
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.AuthorityHandler;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.AuthoritySupport;
+import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.particle.ModParticles;
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+public class DefinitionAuthorityAbility extends SelectableAbility {
+
+    private static final int LAW_RADIUS = 20;
+    private static final int LAW_DURATION = 20 * 14;
+
+    public DefinitionAuthorityAbility(String id) {
+        super(id, 40f);
+
+        canBeCopied = false;
+        canBeReplicated = false;
+        canBeUsedInArtifact = false;
+        cannotBeStolen = true;
+        canBeShared = false;
+        canBeUsedByNPC = false;
+
+        hasDynamicCooldown = true;
+        hasDynamicSpirituality = true;
+        dynamicCooldown = new LinkedList<>(List.of(30, 35));
+        dynamicSpirituality = new LinkedList<>(List.of(14000f, 7000f));
+    }
+
+    @Override
+    public Map<String, Integer> getRequirements() {
+        return Map.of("black_emperor", 1);
+    }
+
+    @Override
+    protected float getSpiritualityCost() {
+        return 0;
+    }
+
+    @Override
+    protected String[] getAllAbilityNames() {
+        return new String[]{
+                "ability.lotmcraft.definition_authority.frailty",
+                "ability.lotmcraft.definition_authority.nothingness",
+                "ability.lotmcraft.definition_authority.mortality",
+                "ability.lotmcraft.definition_authority.law",
+                "ability.lotmcraft.definition_authority.sovereignty"
+        };
+    }
+
+    @Override
+    protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
+        if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
+
+        switch (selectedAbility) {
+            case 0 -> frailty(serverLevel, player);
+            case 1 -> nothingness(serverLevel, player);
+            case 2 -> mortality(serverLevel, player);
+            case 3 -> law(serverLevel, player);
+            case 4 -> sovereignty(serverLevel, player);
+        }
+    }
+
+    private void frailty(ServerLevel level, ServerPlayer player) {
+        LivingEntity target = AbilityUtil.getTargetEntity(player, 30, 3f);
+        if (target == null) {
+            noTarget(player);
+            return;
+        }
+        if (AuthoritySupport.resists(player, target)) {
+            resist(player);
+            return;
+        }
+
+        int stripped = AuthoritySupport.stripBeneficial(target);
+        AuthoritySupport.warpHealth(target, 0.30, 20 * 12);
+
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 12, 2, false, true, true));
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 12, 1, false, true, true));
+        target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 20 * 12, 2, false, true, true));
+
+        AuthoritySupport.ring(level, target.position(), 3f, 22);
+        AuthoritySupport.sphere(level, target.position().add(0, target.getBbHeight() * 0.5, 0), 1.5,
+                ModParticles.DARKER_FLAME.get(), 30);
+        level.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + 1, target.getZ(),
+                22, 0.5, 0.7, 0.5, 0.03);
+        level.playSound(null, target.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2f, 0.5f);
+
+        if (target instanceof ServerPlayer targetPlayer) {
+            AuthoritySupport.bar(targetPlayer, "You have been defined as frail. Your body obeys.");
+        }
+        AuthoritySupport.bar(player, stripped > 0
+                ? "Defined as frail. " + stripped + " blessing(s) would not agree with the definition."
+                : "Defined as frail.");
+    }
+
+    private void nothingness(ServerLevel level, ServerPlayer player) {
+        LivingEntity target = AbilityUtil.getTargetEntity(player, 30, 3f);
+        if (target == null) {
+            noTarget(player);
+            return;
+        }
+        if (AuthoritySupport.resists(player, target)) {
+            resist(player);
+            return;
+        }
+
+        AuthorityHandler.nullifyAttacks(target, 20 * 10);
+        AuthoritySupport.stripBeneficial(target);
+        target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 20 * 6, 1, false, true, true));
+
+        AuthoritySupport.ring(level, target.position(), 3.5f, 24);
+        AuthoritySupport.pillar(level, target.position(), 4.0, 26);
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), target.getY() + 1, target.getZ(),
+                34, 0.7, 1.0, 0.7, 0.09);
+        level.playSound(null, target.blockPosition(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 1.2f, 0.5f);
+
+        if (target instanceof ServerPlayer targetPlayer) {
+            AuthoritySupport.bar(targetPlayer, "Your violence has been defined as nothing. It lands as nothing.");
+        }
+        AuthoritySupport.bar(player, "Their violence is defined as nothing for ten seconds.");
+    }
+
+    private void mortality(ServerLevel level, ServerPlayer player) {
+        LivingEntity target = AbilityUtil.getTargetEntity(player, 34, 3f);
+        if (target == null) {
+            noTarget(player);
+            return;
+        }
+        if (AuthoritySupport.resists(player, target)) {
+            resist(player);
+            return;
+        }
+
+        int gap = BeyonderData.getSequence(target) - BeyonderData.getSequence(player);
+        float damage = target.getMaxHealth() * (gap >= 2 ? 0.78f : 0.42f) + 12f;
+
+        AuthoritySupport.stripBeneficial(target);
+        target.hurt(player.damageSources().mobAttack(player), damage);
+        target.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * 8, 2, false, true, true));
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 10, 2, false, true, true));
+
+        EffectManager.playEffect(EffectIds.SPACE_FRAGMENTATION, target.getX(), target.getY() + 1, target.getZ(),
+                level, EffectParams.ofDuration(50));
+        AuthoritySupport.sphere(level, target.position().add(0, 1, 0), 2.2, ModParticles.BLACK_FLAME.get(), 44);
+        level.sendParticles(ParticleTypes.SOUL, target.getX(), target.getY() + 1, target.getZ(),
+                26, 0.5, 0.9, 0.5, 0.04);
+        level.playSound(null, target.blockPosition(), SoundEvents.WITHER_DEATH, SoundSource.PLAYERS, 0.8f, 0.6f);
+
+        if (target instanceof ServerPlayer targetPlayer) {
+            AuthoritySupport.bar(targetPlayer, "You have been defined as mortal. The definition is being enforced.");
+        }
+    }
+
+    private void law(ServerLevel level, ServerPlayer player) {
+        Vec3 center = player.position();
+        EffectManager.playEffect(EffectIds.ANCIENT_COURT, center.x, center.y, center.z,
+                level, EffectParams.ofDuration(LAW_DURATION));
+        AuthoritySupport.ring(level, center, LAW_RADIUS, 30);
+        level.playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.4f, 0.6f);
+
+        AtomicBoolean stop = new AtomicBoolean(false);
+        int[] ticks = {0};
+
+        ServerScheduler.scheduleUntil(level, () -> {
+            if (!player.isAlive() || player.hasDisconnected() || player.level() != level) {
+                stop.set(true);
+                return;
+            }
+
+            ticks[0]++;
+            AuthoritySupport.groundCircle(level, center, LAW_RADIUS, 34);
+            AuthoritySupport.pillar(level, center, 5.0, 18);
+
+            if (ticks[0] % 20 != 0) return;
+
+            for (LivingEntity target : AuthoritySupport.enemiesNear(player, level, center, LAW_RADIUS)) {
+                if (!target.isAlive()) continue;
+                if (AuthoritySupport.resists(player, target)) continue;
+
+                AbilityUtil.sealAllTargetAbilities(player, target, "Defined as law", 50);
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 2, false, true, true));
+                target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 45, 1, false, true, true));
+                level.sendParticles(ParticleTypes.END_ROD,
+                        target.getX(), target.getY() + 1.4, target.getZ(), 6, 0.25, 0.4, 0.25, 0.01);
+            }
+        }, 5, null, stop);
+
+        ServerScheduler.scheduleDelayed(LAW_DURATION, () -> {
+            stop.set(true);
+            if (player.level() == level) {
+                player.sendSystemMessage(Component.literal("The law is lifted. The world resumes its arguments.").withStyle(ChatFormatting.GRAY));
+            }
+        }, level);
+    }
+
+    private void sovereignty(ServerLevel level, ServerPlayer player) {
+        AuthoritySupport.stripHarmful(player);
+
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 15, 4, false, true, true));
+        player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 20 * 15, 3, false, true, true));
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 15, 2, false, true, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 15, 3, false, true, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 15, 1, false, true, true));
+
+        EffectManager.playEffect(EffectIds.ROTATING_RINGS, player.getX(), player.getY() + 1, player.getZ(),
+                level, EffectParams.ofDuration(20 * 15));
+        AuthoritySupport.ring(level, player.position(), 6f, 30);
+        level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.2, player.getZ(),
+                60, 1.2, 1.6, 1.2, 0.35);
+        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.4f, 0.7f);
+
+        for (LivingEntity target : AuthoritySupport.enemiesNear(player, level, player.position(), 14)) {
+            if (!target.isAlive()) continue;
+            if (AuthoritySupport.resists(player, target)) continue;
+
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 6, 3, false, true, true));
+            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 6, 2, false, true, true));
+            target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 20 * 5, 0, false, true, true));
+
+            Vec3 away = target.position().subtract(player.position());
+            if (away.lengthSqr() > 0.01) {
+                away = away.normalize();
+                target.push(away.x * 1.2, 0.4, away.z * 1.2);
+                target.hurtMarked = true;
+            }
+        }
+
+        AuthoritySupport.bar(player, "You have defined yourself as the sovereign of this ground.");
+    }
+
+    private void noTarget(ServerPlayer player) {
+        AbilityUtil.sendActionBar(player, Component.literal("No one in range to be defined.").withColor(0xFF5555));
+        AbilityUtil.refund(player, this);
+    }
+
+    private void resist(ServerPlayer player) {
+        AbilityUtil.sendActionBar(player, Component
+                .literal("Their definition was written before yours.").withColor(0xFF5555));
+        AbilityUtil.refund(player, this, true, false);
+    }
+}

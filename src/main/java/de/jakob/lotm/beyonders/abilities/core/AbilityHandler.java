@@ -432,6 +432,8 @@ public class AbilityHandler {
         abilities.add(new BestowmentAbility("bestowment_ability"));
         abilities.add(new GigantificationAbility("gigantification_ability"));
         abilities.add(new SuperiorAbility("commanding_presence_ability"));
+        abilities.add(new DistortionAuthorityAbility("distortion_authority_ability"));
+        abilities.add(new DefinitionAuthorityAbility("definition_authority_ability"));
 
 
         /*//TWILIGHT
