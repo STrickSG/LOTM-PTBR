@@ -75,7 +75,7 @@ public class MaliceSeedAbility extends SelectableAbility {
     public MaliceSeedAbility(String id) {
         super(id, 100);
         canBeCopied = false;
-        canBeReplicated = false;
+        canBeReplicated = true;
         canBeUsedInArtifact = true;
         cannotBeStolen = true;
         canBeShared = false;
