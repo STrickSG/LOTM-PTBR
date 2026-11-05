@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import static de.jakob.lotm.events.LuckHandler.capForSequence;
+
 public class MisfortuneFieldAbility extends ToggleAbility {
     private final Map<UUID, UUID> effects = new HashMap<>();
 
@@ -31,7 +33,7 @@ public class MisfortuneFieldAbility extends ToggleAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 8;
+        return 150;
     }
 
     @Override
@@ -51,11 +53,12 @@ public class MisfortuneFieldAbility extends ToggleAbility {
         if (!(level instanceof ServerLevel serverLevel)) return;
         int sequence = AbilityUtil.getSeqWithArt(entity, this);
         int drip = Math.max(10, unluck(sequence) / 10);
-        double radius = 8 * Math.max(multiplier(entity), 1);
+        double radius = 16 * Math.max(multiplier(entity), 1);
+        int cap = capForSequence(sequence);
         AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), radius).forEach(other -> {
             if (!AbilityUtil.mayTarget(entity, other)) return;
             if (spared(other, sequence)) return;
-            AbilityUtil.addTargetLuckWithMin(entity, other, -drip, -drip * 8);
+            AbilityUtil.addTargetLuckWithMin(entity, other, -drip, (int) (-cap * 1.5));
             other.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.UNLUCK, entity), 1f);
         });
     }

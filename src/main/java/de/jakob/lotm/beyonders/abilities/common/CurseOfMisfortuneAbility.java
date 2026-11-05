@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static de.jakob.lotm.events.LuckHandler.capForSequence;
+
 public class CurseOfMisfortuneAbility extends Ability {
     public CurseOfMisfortuneAbility(String id) {
         super(id, 12, "unluck");
@@ -85,13 +87,14 @@ public class CurseOfMisfortuneAbility extends Ability {
         ParticleUtil.spawnParticles(serverLevel, dust, target.position().add(0, eyeHeight / 2, 0), 120, .3, eyeHeight / 2, .3, 0);
 
         int amplifier = getLuck(entitySeq);
+        int cap = capForSequence(entitySeq);
 
         if (amplifier <= 0) {
             return; // Full resistance – curse has no meaningful effect
         }
 
         LuckComponent luckComponent = target.getData(ModAttachments.LUCK_COMPONENT);
-        luckComponent.addLuckWithMin(-amplifier, -5500);
+        luckComponent.addLuckWithMin(-amplifier, (int) (-cap*1.5));
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, target.position(), entity, target, this, interactionFlags, interactionRadius, interactionCacheTicks));
     }
 

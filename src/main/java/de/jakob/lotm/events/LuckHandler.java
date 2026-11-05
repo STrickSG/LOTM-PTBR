@@ -210,16 +210,16 @@ public class LuckHandler {
         try {
             // Misfortune -75: doubled fall
             if (event.getSource().is(DamageTypeTags.IS_FALL) && doubleFall.remove(victim.getUUID())) {
-                event.setAmount(event.getAmount() * 2f);
+                event.setAmount(scaled(event.getAmount(), 2f));
             }
             if (event.getSource().is(ModDamageTypes.UNLUCK)) return;
 
-            // Misfortune: incoming damage
-            event.setAmount(event.getAmount() * incomingMultiplier(victim, level));
+            // Misfortune: incoming damage. A killing blow is left alone: scaling Float.MAX_VALUE overflows.
+            event.setAmount(scaled(event.getAmount(), incomingMultiplier(victim, level)));
 
             LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity living ? living : null;
             // Misfortune -4000: outgoing damage x0.5
-            if (attacker != null && luckOf(attacker) <= -4000) event.setAmount(event.getAmount() * 0.5f);
+            if (attacker != null && luckOf(attacker) <= -4000) event.setAmount(scaled(event.getAmount(), 0.5f));
             if (attacker != null && attacker != victim) {
                 markCombat(attacker, victim, level.getGameTime());
                 ForesightAbility.onHit(victim, level);
@@ -918,7 +918,7 @@ public class LuckHandler {
         else if (best.sequence - attackerSeq == 2) reduce = best.reducePercent / 100f * 0.5f;
         else if (best.nullify) reduce = 1f;
         else reduce = best.reducePercent / 100f;
-        event.setAmount(Math.max(0f, amount * (1f - reduce)));
+        event.setAmount(reduce >= 1f ? 0f : scaled(amount, 1f - reduce));
         AbilityUtil.addTargetLuck(victim, victim, -best.useCost);
         best.hitsLeft--;
         component.purgeDodges(now);
@@ -932,13 +932,13 @@ public class LuckHandler {
         UUID id = attacker.getUUID();
         Integer left = luckyLeft.get(id);
         if (left != null && left > 0) {
-            amount *= luckyMult.getOrDefault(id, 1f);
+            amount = scaled(amount, luckyMult.getOrDefault(id, 1f));
             if (left == 1) {
                 luckyLeft.remove(id);
                 luckyMult.remove(id);
             } else luckyLeft.put(id, left - 1);
         }
-        if (stealReady.remove(id)) amount *= 1.5f;
+        if (stealReady.remove(id)) amount = scaled(amount, 1.5f);
         return amount;
     }
 
@@ -1329,6 +1329,13 @@ public class LuckHandler {
         Holder<MobEffect> effect = HARMFUL.get(level.getRandom().nextInt(HARMFUL.size()));
         entity.addEffect(new MobEffectInstance(effect, duration, 0, false, true, true));
         dust(level, entity, UNLUCK_DUST);
+    }
+
+    // I have no idea what is happening it keeps overflowing
+    private static float scaled(float amount, float multiplier) {
+        float scaled = amount * multiplier;
+        if (scaled > 0f && scaled < Float.MAX_VALUE) return scaled;
+        return amount;
     }
 
     // Misfortune: incoming damage.

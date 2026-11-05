@@ -43,6 +43,10 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         return 32 + Math.max(0, 4 - sequence) * 8;
     }
 
+    public static int lookReach(int sequence) {
+        return (int) Math.clamp(1L << Math.max(0, 9 - sequence), 10, 200);
+    }
+
     @Override
     public Map<String, Integer> getRequirements() {
         return new HashMap<>(Map.of("wheel_of_fortune", 4));
@@ -52,7 +56,9 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
     public void tick(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
         int sequence = BeyonderData.getSequence(player);
-        var nearby = AbilityUtil.getNearbyEntities(player, serverLevel, player.position(), radius(sequence));
+        List<LivingEntity> nearby = new ArrayList<>(AbilityUtil.getNearbyEntities(player, serverLevel, player.position(), radius(sequence)));
+        LivingEntity looked = AbilityUtil.getTargetEntity(player, lookReach(sequence), 2, true, true);
+        if (looked != null && !nearby.contains(looked)) nearby.add(looked);
         warnAngel(player, nearby);
         closeVision(serverLevel, player, nearby);
         warnPlayers(player, nearby);

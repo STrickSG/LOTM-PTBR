@@ -68,6 +68,10 @@ public class DiscernmentRenderer {
         int perception = AbsolutePerceptionAbility.revealRadius(mc.player.getUUID());
         if (discernRadius == null && perception <= 0) return;
         int radius = Math.max(discernRadius == null ? 0 : discernRadius, perception);
+        LivingEntity looked = perception <= 0 ? null : AbilityUtil.getTargetEntity(
+                mc.player,
+                AbsolutePerceptionAbility.lookReach(ClientBeyonderCache.getSequence(mc.player.getUUID())),
+                2, true, true);
 
         PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource buffer = mc.renderBuffers().bufferSource();
@@ -78,8 +82,9 @@ public class DiscernmentRenderer {
 
             if (!(e instanceof LivingEntity entity)) continue;
             if (entity == mc.player) continue;
-            if (entity.distanceTo(mc.player) > radius) continue;
-            if (discernRadius == null && !entity.isInvisible() && !VisionaryHandler.isInvisible(entity)) continue;
+            boolean gazed = looked != null && entity == looked;
+            if (!gazed && entity.distanceTo(mc.player) > radius) continue;
+            if (!gazed && discernRadius == null && !entity.isInvisible() && !VisionaryHandler.isInvisible(entity)) continue;
             if (VisionaryHandler.shouldStayInvisible(ClientBeyonderCache.getSequence(mc.player.getUUID()), entity)) continue;
 
             EntityRenderer<? super LivingEntity> renderer =

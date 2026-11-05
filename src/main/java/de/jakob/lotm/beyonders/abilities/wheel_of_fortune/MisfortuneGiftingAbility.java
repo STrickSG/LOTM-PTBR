@@ -34,6 +34,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 
+import static de.jakob.lotm.events.LuckHandler.capForSequence;
+
 public class MisfortuneGiftingAbility extends SelectableAbility {
     private static final String CONFIG = "lotm_misfortune_gift";
     public static final String[] EVENTS = {
@@ -217,9 +219,10 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
                 ? AbilityUtil.getSeqWithArt(source, gift)
                 : BeyonderData.getSequence(source);
         int amplifier = giftAmount(sequence);
+        int cap = capForSequence(sequence);
         double eyeHeight = target.getEyeHeight();
         ParticleUtil.spawnParticles(level, dust, target.position().add(0, eyeHeight / 2, 0), 120, .3, eyeHeight / 2, .3, 0);
-        AbilityUtil.addTargetLuckWithMin(source, target, -amplifier, -amplifier * 3);
+        AbilityUtil.addTargetLuckWithMin(source, target, -amplifier, (int) (-cap * 1.5));
     }
 
     private void queue(LivingEntity entity, String eventId) {

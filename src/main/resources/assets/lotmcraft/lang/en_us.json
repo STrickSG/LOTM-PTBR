@@ -1769,7 +1769,7 @@
   "ability.lotmcraft.mercury_body_ability": "Mercury Body",
   "ability.lotmcraft.mercury_body_ability.description": "Your divination and your resistance to divination both grow stronger, and further with each sequence.",
   "ability.lotmcraft.absolute_perception_ability": "Absolute Perception",
-  "ability.lotmcraft.absolute_perception_ability.description": "You are told when an angel is nearby, and you can see invisible beings. Spirit vision shuts itself once if something nearby could corrupt you through it. You are warned when a player is parasitized, a marionette, controlled, or disguised.",
+  "ability.lotmcraft.absolute_perception_ability.description": "You are told when an angel is nearby, and you can see invisible beings. Looking at a target shows the same things. Spirit vision shuts itself once if something nearby or under your gaze could corrupt you through it. You are warned when a player is parasitized, a marionette, controlled, or disguised.",
   "ability.lotmcraft.absolute_perception.angel": "An angel is nearby: %s",
   "ability.lotmcraft.absolute_perception.vision": "Spirit vision closed itself",
   "ability.lotmcraft.absolute_perception.parasitized": "%s is parasitized",
