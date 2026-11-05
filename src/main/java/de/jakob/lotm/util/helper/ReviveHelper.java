@@ -16,15 +16,10 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import java.util.ArrayList;
 import java.util.function.Consumer;
 
-/**
- * Central place for all LOTM "revive" logic (cancel death, heal, teleport, clean up state).
- * Each ability decides via {@link ReviveOptions} whether Absolute Death blocks it and whether items drop.
- */
 public final class ReviveHelper {
 
     private ReviveHelper() {}
 
-    /** Call once from your mod constructor / common setup so the gamerule is registered before any world loads. */
     public static void init() {}
 
     public enum EffectClear { NONE, HARMFUL, ALL }
@@ -64,11 +59,8 @@ public final class ReviveHelper {
             this.destination = new Destination(level, pos);
             return this;
         }
-        /** Ability-specific extras (particles, sanity cost, seals, ...). Runs last, after everything else. */
         public ReviveOptions onRevive(Consumer<LivingEntity> callback) { this.onRevive = callback; return this; }
     }
-
-    // API
 
     // True if something (Solace / Absolute Death, depending on options) prevents this revive.
     public static boolean isBlocked(LivingEntity entity, ReviveOptions o) {
@@ -84,7 +76,6 @@ public final class ReviveHelper {
         event.setCanceled(true);
         return true;
     }
-
     public static boolean revive(LivingEntity entity, ReviveOptions o) {
         if (!(entity.level() instanceof ServerLevel level)) return false;
         if (isBlocked(entity, o)) return false;
