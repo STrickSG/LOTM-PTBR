@@ -249,6 +249,12 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                ReplicationAnalysisPacket.TYPE,
+                ReplicationAnalysisPacket.STREAM_CODEC,
+                ReplicationAnalysisPacket::handle
+        );
+
+        registrar.playToClient(
                 StartStopDiscernmentPacket.TYPE,
                 StartStopDiscernmentPacket.STREAM_CODEC,
                 StartStopDiscernmentPacket::handle
@@ -898,6 +904,18 @@ public class PacketHandler {
                 SyncAbilityWheelAbilitiesPacket.TYPE,
                 SyncAbilityWheelAbilitiesPacket.STREAM_CODEC,
                 SyncAbilityWheelAbilitiesPacket::handle
+        );
+
+        registrar.playToServer(
+                SwitchAbilityWheelPacket.TYPE,
+                SwitchAbilityWheelPacket.STREAM_CODEC,
+                SwitchAbilityWheelPacket::handle
+        );
+
+        registrar.playToServer(
+                SelectAbilityWheelPacket.TYPE,
+                SelectAbilityWheelPacket.STREAM_CODEC,
+                SelectAbilityWheelPacket::handle
         );
 
         registrar.playToServer(
