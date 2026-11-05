@@ -496,6 +496,7 @@ public class LuckHandler {
         }
         component.setNextFortune(now + DAY);
         if (choice == PassiveLuckAbility.FORTUNE_OFF || PassiveLuckAbility.luckOff(player)) return;
+        if (choice >= 3 && choice <= 7 && choice < sequence) return;
         if (level.getRandom().nextFloat() >= 0.5f) return;
         int tier = choice == PassiveLuckAbility.FORTUNE_AUTO ? rollTier(sequence, level) : rollTier(choice, level);
         if (tier < 0) return;
@@ -1582,7 +1583,6 @@ public class LuckHandler {
 
     private static boolean disastersActive(LivingEntity entity) {
         if (!iswof(entity)) return false;
-        if (BeyonderData.getSequence(entity) != 5) return true;
         return entity.getData(ModAttachments.LUCK_COMPONENT.get()).isDisastersEnabled();
     }
 

@@ -9,10 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public class PassiveLuckScreen extends Screen {
-    private static final int[] FORTUNE = {
-            PassiveLuckAbility.FORTUNE_AUTO, 7, 6, 5, 4, 3, PassiveLuckAbility.FORTUNE_OFF
-    };
-
     private boolean dodge;
     private boolean disasters;
     private int fortune;
@@ -32,6 +28,10 @@ public class PassiveLuckScreen extends Screen {
 
     @Override
     protected void init() {
+        if (fortune >= 3 && fortune <= 7 && fortune < sequence) {
+            fortune = PassiveLuckAbility.FORTUNE_AUTO;
+            send(SetPassiveLuckPacket.FORTUNE, fortune);
+        }
         int x = this.width / 2 - 100;
         int y = this.height / 2 - 78;
 
@@ -42,14 +42,12 @@ public class PassiveLuckScreen extends Screen {
         }).bounds(x, y, 200, 20).build());
         y += 24;
 
-        if (sequence == 5) {
-            addRenderableWidget(Button.builder(disasterLabel(), button -> {
-                disasters = !disasters;
-                button.setMessage(disasterLabel());
-                send(SetPassiveLuckPacket.DISASTERS, disasters ? 1 : 0);
-            }).bounds(x, y, 200, 20).build());
-            y += 24;
-        }
+        addRenderableWidget(Button.builder(disasterLabel(), button -> {
+            disasters = !disasters;
+            button.setMessage(disasterLabel());
+            send(SetPassiveLuckPacket.DISASTERS, disasters ? 1 : 0);
+        }).bounds(x, y, 200, 20).build());
+        y += 24;
 
         addRenderableWidget(Button.builder(fortuneLabel(), button -> {
             fortune = nextFortune();
@@ -87,9 +85,21 @@ public class PassiveLuckScreen extends Screen {
         PacketHandler.sendToServer(new SetPassiveLuckPacket(field, value));
     }
 
+    private int[] fortuneChoices() {
+        int count = 2;
+        for (int pool = 7; pool >= 3; pool--) if (pool >= sequence) count++;
+        int[] choices = new int[count];
+        int index = 0;
+        choices[index++] = PassiveLuckAbility.FORTUNE_AUTO;
+        for (int pool = 7; pool >= 3; pool--) if (pool >= sequence) choices[index++] = pool;
+        choices[index] = PassiveLuckAbility.FORTUNE_OFF;
+        return choices;
+    }
+
     private int nextFortune() {
-        for (int i = 0; i < FORTUNE.length; i++) {
-            if (FORTUNE[i] == fortune) return FORTUNE[(i + 1) % FORTUNE.length];
+        int[] choices = fortuneChoices();
+        for (int i = 0; i < choices.length; i++) {
+            if (choices[i] == fortune) return choices[(i + 1) % choices.length];
         }
         return PassiveLuckAbility.FORTUNE_AUTO;
     }

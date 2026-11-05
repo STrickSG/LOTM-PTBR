@@ -32,7 +32,8 @@ public class PassiveLuckAbility extends PassiveAbility {
 
     public static void setFortune(LivingEntity entity, int choice) {
         if (entity == null) return;
-        boolean allowed = choice == FORTUNE_AUTO || choice == FORTUNE_OFF || (choice >= 3 && choice <= 7);
+        int sequence = BeyonderData.getSequence(entity);
+        boolean allowed = choice == FORTUNE_AUTO || choice == FORTUNE_OFF || (choice >= 3 && choice <= 7 && choice >= sequence);
         if (!allowed) return;
         fortunePick.put(entity.getUUID(), choice);
     }

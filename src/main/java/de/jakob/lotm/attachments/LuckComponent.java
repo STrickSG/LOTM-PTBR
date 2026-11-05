@@ -22,7 +22,7 @@ public class LuckComponent implements INBTSerializable<CompoundTag> {
     private long nextGain;
     private long nextLoss;
     private boolean dodgeEnabled = true;
-    private boolean disastersEnabled = false;
+    private boolean disastersEnabled = true;
     private final List<DodgeStock> dodges = new ArrayList<>();
 
     public int getLuck() {
@@ -149,6 +149,7 @@ public class LuckComponent implements INBTSerializable<CompoundTag> {
         tag.putLong("nextLoss", nextLoss);
         tag.putBoolean("dodgeOn", dodgeEnabled);
         tag.putBoolean("disastersOn", disastersEnabled);
+        tag.putBoolean("disastersSet", true);
         ListTag list = new ListTag();
         for (DodgeStock stock : dodges) {
             CompoundTag entry = new CompoundTag();
@@ -176,7 +177,7 @@ public class LuckComponent implements INBTSerializable<CompoundTag> {
         this.nextGain = compoundTag.getLong("nextGain");
         this.nextLoss = compoundTag.getLong("nextLoss");
         this.dodgeEnabled = !compoundTag.contains("dodgeOn") || compoundTag.getBoolean("dodgeOn");
-        this.disastersEnabled = compoundTag.getBoolean("disastersOn");
+        this.disastersEnabled = !compoundTag.contains("disastersSet") || compoundTag.getBoolean("disastersOn");
         ListTag list = compoundTag.getList("dodges", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
