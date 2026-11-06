@@ -75,9 +75,6 @@ public class DisorderAbility extends SelectableAbility {
     private static final String FRENZIED_TAG = "FRENZIED_ABILITY";
     private static final String FRENZY_OUTCOME = "FRENZY_OUTCOME";
 
-    /** Base deflection/table range for the disorder domain. When a domain entity is
-     *  gigantified the per-entity acceptance radius is reduced to a fraction of this
-     *  (scaled down, not up) so the giant's field does not become absurdly large. */
     public static final int PROJECTILE_RANGE = 5;
     private static final double DISTORT_BLEND = 0.5;
     private static final double AWAY_BIAS     = 0.7;
@@ -88,8 +85,6 @@ public class DisorderAbility extends SelectableAbility {
     private static final ResourceLocation GIGANTIFICATION_SCALE_ID =
             ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_scale");
 
-    /** Reads the gigantification scale modifier (if any) from the entity's SCALE attribute.
-     *  Returns 1.0 when the entity is not gigantified. */
     private static double gigantificationScaleOf(LivingEntity entity) {
         var attr = entity.getAttribute(Attributes.SCALE);
         if (attr == null) return 1.0;
