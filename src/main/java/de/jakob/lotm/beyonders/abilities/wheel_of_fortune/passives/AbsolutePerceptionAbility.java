@@ -60,7 +60,7 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         LivingEntity looked = AbilityUtil.getTargetEntity(player, lookReach(sequence), 2, true, true);
         if (looked != null && !nearby.contains(looked)) nearby.add(looked);
         warnAngel(player, nearby);
-        closeVision(serverLevel, player, nearby);
+        closeVision(serverLevel, player, nearby, sequence);
         warnPlayers(player, nearby);
     }
 
@@ -84,10 +84,11 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.absolute_perception.angel", nearest.getDisplayName()).withColor(0xFFc0f6fc));
     }
 
-    private void closeVision(ServerLevel level, ServerPlayer player, java.util.List<LivingEntity> nearby) {
+    private void closeVision(ServerLevel level, ServerPlayer player, java.util.List<LivingEntity> nearby, int sequence) {
         boolean corrupt = false;
         for (LivingEntity other : nearby) {
-            if (BeyonderData.isBeyonder(other) && BeyonderData.getSequence(other) <= 1) {
+            int otherSeq = BeyonderData.getSequence(other);
+            if (BeyonderData.isBeyonder(other) && otherSeq <= 1 && otherSeq < sequence) {
                 corrupt = true;
                 break;
             }

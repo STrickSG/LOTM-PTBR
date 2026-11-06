@@ -41,9 +41,15 @@ public class CalamityAttractionAbility extends SelectableAbility {
         baseDamage = 3.5f;
     }
 
-    public static float damageFor(int sequence) {
-        int clamped = Math.max(0, Math.min(6, sequence));
-        return 36f + (6 - clamped) * 18f;
+    private static final float METEOR_DAMAGE = 25f;
+    private static final float TORNADO_DAMAGE = 0.8f;
+    private static final float QUAKE_DAMAGE = (4f / 3f + 1.3f) / 2f;
+
+    public static float damageFor(int sequence, Calamity calamity) {
+        float scale = (14 - Math.clamp(sequence, 0, 9)) / 12f;
+        if (calamity instanceof Meteor) return METEOR_DAMAGE * scale;
+        if (calamity instanceof Tornado) return TORNADO_DAMAGE * scale;
+        return QUAKE_DAMAGE * scale;
     }
 
     public static boolean guaranteesDodge(LivingEntity entity) {
@@ -53,9 +59,7 @@ public class CalamityAttractionAbility extends SelectableAbility {
 
     public static void spawnAt(ServerLevel level, Vec3 pos, int sequence, boolean grief, LivingEntity caster) {
         Calamity calamity = CALAMITIES[level.getRandom().nextInt(CALAMITIES.length)];
-        float damage = damageFor(sequence);
-        if (calamity instanceof Meteor) damage *= 1.75f;
-        calamity.spawnCalamity(level, pos, damage, grief, caster);
+        calamity.spawnCalamity(level, pos, damageFor(sequence, calamity), grief, caster);
     }
 
     public static boolean attractionOff(LivingEntity entity) {

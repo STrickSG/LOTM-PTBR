@@ -983,10 +983,8 @@ public class LuckHandler {
             case 1 -> new Earthquake();
             default -> new Meteor();
         };
-        float damage_calc = (12 - Math.clamp(sequence, 0, 9)) / 12f;
-        float damage = calamity instanceof Meteor ? 25f * damage_calc : damage_calc;
         boolean grief = owner instanceof Player player && BeyonderData.isGriefingEnabled(player);
-        calamity.spawnCalamity(level, pos, damage, grief, caster);
+        calamity.spawnCalamity(level, pos, CalamityAttractionAbility.damageFor(sequence, calamity), grief, caster);
     }
 
     private static void stray(LivingEntity entity, ServerLevel level, int moveSeq) {

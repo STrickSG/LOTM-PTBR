@@ -80,11 +80,23 @@ public class FateAbility extends SelectableAbility {
     @Override
     protected String[] getAllAbilityNames() {
         return new String[]{
-                "ability.lotmcraft.fate.cue",
+                "ability.lotmcraft.fate.prophesy",
                 "ability.lotmcraft.fate.victory",
                 "ability.lotmcraft.fate.destruction",
                 "ability.lotmcraft.fate.conceal"
         };
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        if (sequence > 1) {
+            return new String[]{
+                    "ability.lotmcraft.fate.prophesy",
+                    "ability.lotmcraft.fate.victory",
+                    "ability.lotmcraft.fate.destruction"
+            };
+        }
+        return getAllAbilityNames();
     }
 
     public static int extraCap(LivingEntity entity) {
@@ -112,7 +124,11 @@ public class FateAbility extends SelectableAbility {
             return;
         }
         LivingEntity target = AbilityUtil.getTargetEntity(entity, 24, 2, true);
-        if (target == null) target = entity;
+        if (target == null) {
+            if (entity instanceof Player player) AbilityUtil.refund(player, this);
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate.needs_target").withColor(0xFFc0f6fc));
+            return;
+        }
         switch (selectedAbility) {
             case 1 -> bless(server, entity, target);
             case 2 -> ruin(server, entity, target);

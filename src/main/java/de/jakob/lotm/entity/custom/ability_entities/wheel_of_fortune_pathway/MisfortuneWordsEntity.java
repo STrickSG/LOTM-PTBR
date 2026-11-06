@@ -1,6 +1,5 @@
 package de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway;
 
-import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
@@ -30,6 +29,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
+
+import static de.jakob.lotm.events.LuckHandler.capForSequence;
 
 public class MisfortuneWordsEntity extends Entity {
 
@@ -68,30 +69,30 @@ public class MisfortuneWordsEntity extends Entity {
         super.tick();
 
         if(this.level() instanceof ServerLevel serverLevel) {
+            LivingEntity caster = getCasterEntity();
+            boolean soothsayer = caster != null && HighSpiritualityAbility.applies(caster);
+            int floor = caster == null ? 0 : (int) (-capForSequence(BeyonderData.getSequence(caster)) * 1.5);
             AbilityUtil.getNearbyEntities(null, serverLevel, this.position(), this.getBoundingBox().getXsize()).forEach(e -> {
-                boolean soothsayer = getCasterEntity() != null && HighSpiritualityAbility.applies(getCasterEntity());
                 if(!soothsayer && BeyonderData.isBeyonder(e) && BeyonderData.getPathway(e).equalsIgnoreCase("wheel_of_fortune") && BeyonderData.getSequence(e) <= 2)
                     return;
 
-                if(getCasterEntity() != null && !AbilityUtil.mayTarget(getCasterEntity(), e))
+                if(caster != null && !AbilityUtil.mayTarget(caster, e))
                     return;
 
+                int luck = e.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
+                if (floor < 0 && luck < 1000 && luck > floor) {
+                    AbilityUtil.setTargetLuck(caster, e, floor);
+                }
+
                 if (soothsayer && BeyonderData.isBeyonder(e) && BeyonderData.getSequence(e) > 4) {
-                    e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK, getCasterEntity()), e.getMaxHealth() * 20f);
+                    e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK, caster), e.getMaxHealth() * 20f);
                     return;
                 }
 
-//                LuckComponent luckComponent = e.getData(ModAttachments.LUCK_COMPONENT.get());
-//                int luck = luckComponent.getLuck();
-//
-//                if(luck < 1000 && luck > -3000) {
-//                    luckComponent.setLuck(-3000);
-//                }
-
                 boolean lowSequenceShield = BeyonderData.getSequence(e) <= 2 && e.getHealth() <= e.getMaxHealth() * 0.5 && !(soothsayer && BeyonderData.getSequence(e) == 1);
                 if(!lowSequenceShield) {
-                    if (getCasterEntity() != null)
-                        e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK, getCasterEntity()), damage);
+                    if (caster != null)
+                        e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK, caster), damage);
                     else
                         e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK), damage);
 
@@ -102,7 +103,6 @@ public class MisfortuneWordsEntity extends Entity {
                 }
             });
 
-            LivingEntity caster = getCasterEntity();
             if (caster instanceof ServerPlayer owner && owner.distanceToSqr(this) <= 16 * 16 && this.tickCount % 20 == 0) {
                 WordsOfMisfortuneAbility.near(owner);
                 BeyonderData.digest(owner, 0.02f, true);
