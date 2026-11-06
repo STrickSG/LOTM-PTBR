@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.AuthorityHandler;
 import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.AuthoritySupport;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -7,11 +9,16 @@ import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.rendering.effectRendering.EffectParams;
+import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,18 +32,69 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.level.PistonEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class DistortionAuthorityAbility extends SelectableAbility {
 
     private static final double FIELD_RADIUS = 14.0;
     private static final int FIELD_DURATION = 20 * 12;
     private static final int FIELD_INTERVAL = 5;
+    private static final ResourceKey<Level> DIMENSION = ResourceKey.create(Registries.DIMENSION,
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mausoleum"));
+
+    private static final long TARGET_DURATION = 20L * 20L;
+    private static final long NO_TIMEOUT = -1L;
+
+    private static final int INNER = 10;
+    private static final int FLOOR_Y = 63;
+    private static final int WALL_HEIGHT = 3;
+    private static final int SLOT_SPACING = 32;
+    private static final int SLOTS_PER_ROW = 8;
+    private static final int CHECK_INTERVAL = 10;
+
+    private static final float SANITY_PER_CHECK = 0.01f;
+    private static final float SPIRITUALITY_PER_CHECK = 0.01f;
+    private static final int ESCAPE_TICKS = 20;
+
+    private static final Set<String> SEAL_PATHWAYS = Set.of("black_emperor", "door", "darkness");
+
+    private record ReturnPoint(ResourceKey<Level> dimension, Vec3 pos) {}
+
+    private record Space(UUID owner, UUID occupant, int occupantId, boolean selfCast,
+                         ResourceKey<Level> returnDimension, Vec3 returnPos,
+                         ServerLevel level, BlockPos min, AABB interior, AABB shell,
+                         long until, List<BlockPos> placed) {
+
+        boolean expired(long now) {
+            return until >= 0 && now >= until;
+        }
+    }
+
+    private static final List<Space> SPACES = new ArrayList<>();
+    private static final Map<UUID, ReturnPoint> PENDING_RETURNS = new HashMap<>();
+    private static final Map<UUID, Integer> ESCAPE_PROGRESS = new HashMap<>();
 
     public DistortionAuthorityAbility(String id) {
         super(id, 30f);
@@ -71,7 +129,7 @@ public class DistortionAuthorityAbility extends SelectableAbility {
                 "ability.lotmcraft.distortion_authority.reversed_cause",
                 "ability.lotmcraft.distortion_authority.inverted_effects",
                 "ability.lotmcraft.distortion_authority.exchanged_places",
-                "ability.lotmcraft.distortion_authority.unbalanced"
+                "ability.lotmcraft.distortion_authority.space"
         };
     }
 
@@ -84,7 +142,7 @@ public class DistortionAuthorityAbility extends SelectableAbility {
             case 1 -> reversedCause(serverLevel, player);
             case 2 -> invertedFortune(serverLevel, player);
             case 3 -> exchangedPlaces(serverLevel, player);
-            case 4 -> miswrittenBody(serverLevel, player);
+            case 4 -> distortedSpace(serverLevel, player);
         }
     }
 
@@ -217,7 +275,7 @@ public class DistortionAuthorityAbility extends SelectableAbility {
     }
 
     private void exchangedPlaces(ServerLevel level, ServerPlayer player) {
-        LivingEntity target = AbilityUtil.getTargetEntity(player, 60, 6f);
+        LivingEntity target = AbilityUtil.getTargetEntity(player, 60, 2f);
         if (target == null || target.level() != level) {
             AbilityUtil.sendActionBar(player, Component
                     .literal("Nothing to exchange places with.").withColor(0xFF5555));
@@ -255,45 +313,342 @@ public class DistortionAuthorityAbility extends SelectableAbility {
         player.sendSystemMessage(Component.literal( "\"Your place was never yours.\"").withStyle( ChatFormatting.DARK_PURPLE));
     }
 
-    private void miswrittenBody(ServerLevel level, ServerPlayer player) {
-        LivingEntity target = AbilityUtil.getTargetEntity(player, 18, 3f);
+    private void distortedSpace(ServerLevel level, ServerPlayer player) {
+        if (releaseOwnSpace(player)) {
+            level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.2f, 1.4f);
+            player.sendSystemMessage(Component.literal("\"That space was never yours.\"").withStyle(ChatFormatting.DARK_PURPLE));
+            return;
+        }
+
+        boolean self = player.isShiftKeyDown();
+        LivingEntity target = self ? player : AbilityUtil.getTargetEntity(player, 18, 3f);
+
         if (target == null) {
             AbilityUtil.sendActionBar(player, Component
-                    .literal("No body in range to rewrite.").withColor(0xFF5555));
+                    .literal("No one in range to distort.").withColor(0xFF5555));
             AbilityUtil.refund(player, this);
             return;
         }
-        if (AuthoritySupport.resists(player, target)) {
+        if (!self && AuthoritySupport.resists(player, target)) {
             AbilityUtil.sendActionBar(player, Component
-                    .literal("Their shape is not yours to correct.").withColor(0xFF5555));
+                    .literal("Target resist your distortion.").withColor(0xFF5555));
             AbilityUtil.refund(player, this, true, false);
             return;
         }
 
-        boolean gigantic = level.random.nextBoolean();
-        double delta = gigantic ? 1.6 : -0.55;
-        AuthoritySupport.warpScale(target, delta, 20 * 12);
+        Vec3 from = target.position();
+        Space space = take(player, target, self, self ? NO_TIMEOUT : TARGET_DURATION);
+        if (space == null) {
+            AbilityUtil.sendActionBar(player, Component
+                    .literal("The mausoleum will not open.").withColor(0xFF5555));
+            AbilityUtil.refund(player, this);
+            return;
+        }
 
-        if (gigantic) {
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 12, 2, false, true, true));
-            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 12, 1, false, true, true));
-            AuthoritySupport.bar(player, "Their body is stretched far past what it can hold.");
+        EffectManager.playEffect(EffectIds.TELEPORTATION, from.x, from.y, from.z, level);
+        Vec3 to = space.interior().getCenter();
+        EffectManager.playEffect(EffectIds.TELEPORTATION, to.x, to.y, to.z, space.level());
+        AuthoritySupport.ring(level, from, 3f, 24);
+        AuthoritySupport.ring(space.level(), to, 3f, 24);
+        AuthoritySupport.sphere(level, from.add(0, 1, 0), 2.0, ModParticles.PURPLE_FLAME.get(), 28);
+        level.playSound(null, from.x, from.y, from.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 1.1f, 0.6f);
+        space.level().playSound(null, to.x, to.y, to.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 0.8f, 0.4f);
+
+        if (self) {
+            AuthoritySupport.bar(player, "You concealed your self in the folds of space.");
         } else {
-            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 12, 2, false, true, true));
-            target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 20 * 12, 2, false, true, true));
-            AuthoritySupport.bar(player, "Their body is folded down into a smaller shape.");
+            AuthoritySupport.bar(player, "You fold them out of the world into a space of your own.");
+            if (target instanceof ServerPlayer targetPlayer) {
+                AuthoritySupport.bar(targetPlayer, "There is nothing here but you. Not even the world.");
+            }
         }
-
-        if (target instanceof ServerPlayer targetPlayer) {
-            AuthoritySupport.bar(targetPlayer, gigantic
-                    ? "Your body swells beyond its own permission."
-                    : "Your body is pressed into a shape too small for it.");
-        }
-
-        AuthoritySupport.sphere(level, target.position().add(0, target.getBbHeight() * 0.5, 0), 1.6,
-                ModParticles.PURPLE_FLAME.get(), 30);
-        AuthoritySupport.ring(level, target.position(), 3f, 20);
-        level.playSound(null, target.blockPosition(), SoundEvents.PHANTOM_BITE, SoundSource.PLAYERS, 1.2f, 0.5f);
     }
 
+
+
+
+    private static Space take(ServerPlayer owner, LivingEntity target, boolean selfCast, long duration) {
+        ServerLevel mausoleum = owner.getServer().getLevel(DIMENSION);
+        if (mausoleum == null) return null;
+
+        Space existing = spaceOfOccupant(target.getUUID());
+        if (existing != null) release(existing);
+
+        BlockPos min = freeCorner();
+        ServerLevel origin = (ServerLevel) target.level();
+
+        List<BlockPos> placed = build(mausoleum, min);
+        AABB interior = interiorOf(min);
+        AABB shell = shellOf(min);
+        long until = duration < 0 ? NO_TIMEOUT : mausoleum.getGameTime() + duration;
+
+        Space space = new Space(owner.getUUID(), target.getUUID(), target.getId(), selfCast,
+                origin.dimension(), target.position(), mausoleum, min, interior, shell, until, placed);
+        SPACES.add(space);
+
+        Vec3 center = interior.getCenter();
+        moveTo(target, mausoleum, center.x, interior.minY, center.z);
+
+        if (target instanceof ServerPlayer victim && canBreakOut(space, victim)) {
+            AuthoritySupport.bar(victim, "This space cannot hold you. Hold sneak to tear it open.");
+        }
+        return space;
+    }
+
+    private static boolean releaseOwnSpace(ServerPlayer owner) {
+        Space space = selfSpaceOf(owner);
+        if (space == null) return false;
+        release(space);
+        return true;
+    }
+
+    private static Space selfSpaceOf(ServerPlayer owner) {
+        for (Space space : SPACES) {
+            if (space.selfCast() && space.owner().equals(owner.getUUID())) return space;
+        }
+        return null;
+    }
+
+    private static Space spaceOfOccupant(UUID occupant) {
+        for (Space space : SPACES) {
+            if (space.occupant().equals(occupant)) return space;
+        }
+        return null;
+    }
+
+    private static void release(Space space) {
+        SPACES.remove(space);
+        ESCAPE_PROGRESS.remove(space.occupant());
+
+        LivingEntity occupant = occupantOf(space);
+        if (occupant != null) {
+            ServerLevel back = space.level().getServer().getLevel(space.returnDimension());
+            if (back == null) back = space.level().getServer().overworld();
+            moveTo(occupant, back, space.returnPos().x, space.returnPos().y, space.returnPos().z);
+        } else {
+            // Nothing left inside to send home; remember the spot in case this was a player who left.
+            PENDING_RETURNS.put(space.occupant(), new ReturnPoint(space.returnDimension(), space.returnPos()));
+        }
+
+        for (BlockPos pos : space.placed()) {
+            space.level().setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static LivingEntity occupantOf(Space space) {
+        ServerPlayer online = space.level().getServer().getPlayerList().getPlayer(space.occupant());
+        if (online != null) return online;
+
+        Entity entity = space.level().getEntity(space.occupantId());
+        return entity instanceof LivingEntity living && living.isAlive() ? living : null;
+    }
+
+    private static void moveTo(LivingEntity entity, ServerLevel level, double x, double y, double z) {
+        if (entity.level() != level && entity.isPassenger()) entity.stopRiding();
+        entity.teleportTo(level, x, y, z, Set.of(), entity.getYRot(), entity.getXRot());
+        entity.resetFallDistance();
+        entity.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private static boolean canBreakOut(Space space, ServerPlayer player) {
+        if (space.selfCast()) return false;
+        if (!BeyonderData.isBeyonder(player)) return false;
+
+        ServerPlayer owner = space.level().getServer().getPlayerList().getPlayer(space.owner());
+        if (owner != null && !owner.getUUID().equals(player.getUUID())) {
+            int ownerSequence = BeyonderData.getSequence(owner);
+            int sequence = BeyonderData.getSequence(player);
+            if (sequence > 0 && ownerSequence > 0 && sequence < ownerSequence) return true;
+        }
+
+        return SEAL_PATHWAYS.contains(BeyonderData.getPathway(player));
+    }
+
+    private static void breakOut(Space space, ServerPlayer player) {
+        ESCAPE_PROGRESS.remove(player.getUUID());
+
+        ServerLevel inside = space.level();
+        Vec3 at = space.interior().getCenter();
+        release(space);
+
+        EffectManager.playEffect(EffectIds.SPACE_FRAGMENTATION, at.x, at.y, at.z, inside, EffectParams.ofDuration(30));
+        AuthoritySupport.ring(inside, at, 3f, 24);
+        inside.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.3f, 0.7f);
+        AuthoritySupport.bar(player, "You tear your way out of the distorted space.");
+
+        ServerPlayer owner = inside.getServer().getPlayerList().getPlayer(space.owner());
+        if (owner != null) {
+            owner.sendSystemMessage(Component.literal("\"Someone forced their way out of the space you made.\"")
+                    .withStyle(ChatFormatting.DARK_PURPLE));
+            owner.playNotifySound(SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.9f, 0.6f);
+        }
+    }
+
+    private static BlockPos freeCorner() {
+        int slot = 0;
+        while (true) {
+            BlockPos candidate = cornerOf(slot);
+            boolean taken = false;
+            for (Space space : SPACES) {
+                if (space.min().equals(candidate)) {
+                    taken = true;
+                    break;
+                }
+            }
+            if (!taken) return candidate;
+            slot++;
+        }
+    }
+
+    private static BlockPos cornerOf(int slot) {
+        return new BlockPos((slot % SLOTS_PER_ROW) * SLOT_SPACING, FLOOR_Y, (slot / SLOTS_PER_ROW) * SLOT_SPACING);
+    }
+
+    private static List<BlockPos> build(ServerLevel level, BlockPos min) {
+        BlockState wall = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState light = Blocks.SHROOMLIGHT.defaultBlockState();
+        List<BlockPos> placed = new ArrayList<>();
+
+        int size = INNER + 2;
+        for (int dx = 0; dx < size; dx++) {
+            for (int dz = 0; dz < size; dz++) {
+                place(level, min.offset(dx, 0, dz), wall, placed);
+                place(level, min.offset(dx, WALL_HEIGHT + 1, dz), light, placed);
+            }
+        }
+
+        for (int y = 1; y <= WALL_HEIGHT; y++) {
+            for (int dx = 0; dx < size; dx++) {
+                for (int dz = 0; dz < size; dz++) {
+                    boolean edge = dx == 0 || dz == 0 || dx == size - 1 || dz == size - 1;
+                    if (edge) place(level, min.offset(dx, y, dz), wall, placed);
+                }
+            }
+        }
+
+        return placed;
+    }
+
+    private static void place(ServerLevel level, BlockPos pos, BlockState state, List<BlockPos> placed) {
+        level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+        placed.add(pos);
+    }
+
+    private static AABB interiorOf(BlockPos min) {
+        return new AABB(min.getX() + 1, min.getY() + 1, min.getZ() + 1,
+                min.getX() + INNER + 1, min.getY() + WALL_HEIGHT + 1, min.getZ() + INNER + 1);
+    }
+
+    private static AABB shellOf(BlockPos min) {
+        int size = INNER + 2;
+        return new AABB(min.getX(), min.getY(), min.getZ(),
+                min.getX() + size, min.getY() + WALL_HEIGHT + 2, min.getZ() + size);
+    }
+
+    @SubscribeEvent
+    private static void onSpaceTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % CHECK_INTERVAL != 0) return;
+
+        for (Space space : List.copyOf(SPACES)) {
+            LivingEntity occupant = occupantOf(space);
+            long now = space.level().getGameTime();
+
+            if (occupant == null || !occupant.isAlive() || space.expired(now)) {
+                release(space);
+                continue;
+            }
+
+            Vec3 center = space.interior().getCenter();
+            boolean inside = space.level().dimension().equals(occupant.level().dimension())
+                    && space.interior().inflate(0.05).contains(occupant.position());
+            if (!inside) {
+                moveTo(occupant, space.level(), center.x, space.interior().minY, center.z);
+            }
+
+            if (occupant instanceof ServerPlayer trapped && canBreakOut(space, trapped)) {
+                if (!trapped.isShiftKeyDown()) {
+                    ESCAPE_PROGRESS.remove(trapped.getUUID());
+                } else {
+                    int held = ESCAPE_PROGRESS.merge(trapped.getUUID(), CHECK_INTERVAL, Integer::sum);
+                    if (held >= ESCAPE_TICKS) {
+                        breakOut(space, trapped);
+                        continue;
+                    }
+                    AuthoritySupport.bar(trapped, "The space strains against your will… keep holding.");
+                }
+            }
+
+            if (space.selfCast() && occupant instanceof ServerPlayer player) {
+                BeyonderData.incrementSpirituality(player,
+                        BeyonderData.getMaxSpirituality(player) * SPIRITUALITY_PER_CHECK);
+                var sanity = player.getData(ModAttachments.SANITY_COMPONENT.get());
+                sanity.increaseSanityAndSync(SANITY_PER_CHECK, player);
+            }
+        }
+    }
+
+    private static boolean shielded(LevelAccessor level, BlockPos pos, double margin) {
+        if (!(level instanceof ServerLevel serverLevel)) return false;
+        Vec3 center = Vec3.atCenterOf(pos);
+        for (Space space : SPACES) {
+            if (space.level() != serverLevel) continue;
+            if (space.shell().inflate(margin).contains(center)) return true;
+        }
+        return false;
+    }
+
+    @SubscribeEvent
+    private static void onSpaceBreak(BlockEvent.BreakEvent event) {
+        if (shielded(event.getLevel(), event.getPos(), 0)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    private static void onSpacePlace(BlockEvent.EntityPlaceEvent event) {
+        if (shielded(event.getLevel(), event.getPos(), 0)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    private static void onSpaceExplosion(ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        event.getAffectedBlocks().removeIf(pos -> shielded(level, pos, 0));
+    }
+
+    @SubscribeEvent
+    private static void onSpacePiston(PistonEvent.Pre event) {
+        if (shielded(event.getLevel(), event.getPos(), 2)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    private static void onSpaceLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        Space space = spaceOfOccupant(player.getUUID());
+        if (space == null) return;
+
+        PENDING_RETURNS.put(player.getUUID(), new ReturnPoint(space.returnDimension(), space.returnPos()));
+        SPACES.remove(space);
+        for (BlockPos pos : space.placed()) {
+            space.level().setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @SubscribeEvent
+    private static void onSpaceLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        ReturnPoint pending = PENDING_RETURNS.remove(player.getUUID());
+        if (pending != null) {
+            ServerLevel back = player.getServer().getLevel(pending.dimension());
+            if (back == null) back = player.getServer().overworld();
+            moveTo(player, back, pending.pos().x, pending.pos().y, pending.pos().z);
+            return;
+        }
+
+        if (!player.level().dimension().equals(DIMENSION)) return;
+        if (spaceOfOccupant(player.getUUID()) != null) return;
+
+        ServerLevel overworld = player.getServer().overworld();
+        BlockPos spawn = overworld.getSharedSpawnPos();
+        moveTo(player, overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
+    }
 }

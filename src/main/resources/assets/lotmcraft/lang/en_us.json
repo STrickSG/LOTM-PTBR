@@ -1718,19 +1718,19 @@
   "ability.lotmcraft.disorder.distance": "Distance",
 
   "lotmcraft.distortion_authority_ability": "Distortion Authority",
-  "lotmcraft.distortion_authority_ability.description" : "The authority of the Prince of Abolition over the shape of things.\nUnwrite the space around you, hand a blow back to the one who swung it, turn blessings into their mirror images, exchange places with an enemy, or write a body at the wrong size.",
+  "lotmcraft.distortion_authority_ability.description" : "The authority of the Prince of Abolition over the shape of things.\nUnwrite the space around you, hand a blow back to the one who swung it, turn blessings into their mirror images, exchange places with an enemy, or fold someone out of the world into a sealed distorted space inside the mausoleum for twenty seconds. Sneak to take their place yourself, staying until the authority is used again; inside your own space you slowly recover sanity and spirituality. A prisoner of higher sequence, or one with authority over seals, doors or concealment, can force the space open.",
   "ability.lotmcraft.distortion_authority.unwritten_space": "Unwritten Space",
   "ability.lotmcraft.distortion_authority.reversed_cause": "Reversed Cause",
   "ability.lotmcraft.distortion_authority.inverted_effects": "Inverted Effects",
   "ability.lotmcraft.distortion_authority.exchanged_places": "Exchanged Places",
-  "ability.lotmcraft.distortion_authority.unbalanced": "Unbalanced",
+  "ability.lotmcraft.distortion_authority.space": "Distort Space",
 
   "lotmcraft.definition_authority_ability": "Definition Authority",
   "lotmcraft.definition_authority_ability.description" : "The Black Emperor does not persuade, bargain or fight. He states what a thing is, and the world has no choice but to agree.",
   "ability.lotmcraft.definition_authority.frailty": "Frail",
   "ability.lotmcraft.definition_authority.nothingness": "Nothing",
   "ability.lotmcraft.definition_authority.mortality": "Mortal",
-  "ability.lotmcraft.definition_authority.law": "Law",
+  "ability.lotmcraft.definition_authority.real": "Define as Real",
   "ability.lotmcraft.definition_authority.sovereignty": "Sovereign",
 
   "lotmcraft.corrosion_ability.description" : "Corrode all nearby entities within 10 blocks radius and make them irrational choices.",
