@@ -13,7 +13,10 @@ import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
 import de.jakob.lotm.beyonders.abilities.fool.PuppeteeringAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.CalamityAttractionAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MisfortuneGiftingAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.SoothsayerMythic;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Calamity;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Earthquake;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Meteor;
@@ -179,7 +182,7 @@ public class LuckHandler {
         }
         if (wheel) {
             int sequence = BeyonderData.getSequence(entity);
-            int cap = capForSequence(sequence);
+            int cap = capForSequence(sequence) + FateAbility.extraCap(entity);
             if (sequence != 0 && cap > 0 && luck > cap) {
                 AbilityUtil.setTargetLuck(entity, entity, cap);
                 luck = entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
@@ -276,6 +279,7 @@ public class LuckHandler {
     public static void onAbility(AbilityUseEvent event) {
         LivingEntity user = event.getEntity();
         if (!(user.level() instanceof ServerLevel level)) return;
+        if (event.isCanceled() || FateKeeperAbility.hits(user)) return;
         Ability ability = event.getAbility();
         String id = ability.getId();
         int luck = luckOf(user);
@@ -470,7 +474,9 @@ public class LuckHandler {
         else             if (now >= component.getNextGain()) {
             component.setNextGain(now + regen.gainTicks());
             if (!PassiveLuckAbility.luckOff(entity) && now >= component.getRegenPausedUntil() && level.getRandom().nextFloat() < regen.gainChance()) {
-                AbilityUtil.setTargetLuck(entity, entity, Math.min(capForSequence(sequence), component.getLuck() + regen.gain()));
+                int gain = SoothsayerMythic.gain(entity, regen.gain());
+                int cap = capForSequence(sequence) + FateAbility.extraCap(entity);
+                AbilityUtil.setTargetLuck(entity, entity, Math.min(cap, component.getLuck() + gain));
             }
         }
         if (regen.lossTicks() <= 0) return;
@@ -978,7 +984,7 @@ public class LuckHandler {
             default -> new Meteor();
         };
         float damage_calc = (14 - Math.max(0, Math.min(9, sequence))) / 12f;
-        float damage = calamity instanceof Meteor ? 25f * damage_calc : 1.4f * damage_calc;
+        float damage = calamity instanceof Meteor ? 25f * damage_calc : 1.05f * damage_calc;
         boolean grief = owner instanceof Player player && BeyonderData.isGriefingEnabled(player);
         calamity.spawnCalamity(level, pos, damage, grief, caster);
     }

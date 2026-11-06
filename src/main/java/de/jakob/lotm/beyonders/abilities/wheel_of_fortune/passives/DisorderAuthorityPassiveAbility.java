@@ -2,11 +2,15 @@ package de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives;
 
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
+import de.jakob.lotm.util.BeyonderData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class DisorderAuthorityPassiveAbility extends PassiveAbility {
     public DisorderAuthorityPassiveAbility(String id) {
@@ -24,6 +28,36 @@ public class DisorderAuthorityPassiveAbility extends PassiveAbility {
 
     public static boolean skipsAoe(LivingEntity entity) {
         return applies(entity);
+    }
+
+    public static boolean rejectsCue(UUID casterId, LivingEntity target) {
+        return cueWindow(casterId, target) < -1;
+    }
+
+    public static int cueWindow(UUID casterId, LivingEntity target) {
+        if (target == null || !immune(target)) return -1;
+        if (casterId == null) return -2;
+        Integer casterSeq = null;
+        boolean visionary = false;
+        if (target.level() instanceof ServerLevel level) {
+            ServerPlayer caster = level.getServer().getPlayerList().getPlayer(casterId);
+            if (caster != null) {
+                casterSeq = BeyonderData.getSequence(caster);
+                visionary = "visionary".equals(BeyonderData.getPathway(caster));
+            }
+        }
+        if (!visionary) {
+            var stored = BeyonderData.playerMap.get(casterId);
+            if (stored.isPresent() && "visionary".equals(stored.get().pathway())) {
+                visionary = true;
+                if (casterSeq == null) casterSeq = stored.get().sequence() == null ? 9 : stored.get().sequence();
+            }
+        }
+        if (!visionary || casterSeq == null) return -2;
+        int advantage = BeyonderData.getSequence(target) - casterSeq;
+        if (advantage >= 2) return 0;
+        if (advantage == 1) return 3;
+        return 5;
     }
 
     private static boolean applies(LivingEntity entity) {

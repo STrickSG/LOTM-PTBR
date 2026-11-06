@@ -15,6 +15,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.block.ModBlocks;
 import de.jakob.lotm.gui.custom.conceal_secret.ConcealSecretScreen;
 import de.jakob.lotm.gui.custom.blessing.BlessingWheelScreen;
+import de.jakob.lotm.gui.custom.fate.ConnectionOfFateScreen;
 import de.jakob.lotm.gui.custom.fate.FateKeeperScreen;
 import de.jakob.lotm.gui.custom.misfortune.MisfortunePrepareScreen;
 import de.jakob.lotm.gui.custom.misfortune.MisfortuneWheelScreen;
@@ -153,6 +154,10 @@ public class ClientHandler {
 
     public static void openFateKeeper(List<String> lines) {
         Minecraft.getInstance().setScreen(new FateKeeperScreen(lines));
+    }
+
+    public static void openConnectionOfFate(List<OpenConnectionOfFatePacket.MarkLine> lines) {
+        Minecraft.getInstance().setScreen(new ConnectionOfFateScreen(lines));
     }
 
     public static void openMisfortuneGift(OpenMisfortuneGiftPacket packet) {

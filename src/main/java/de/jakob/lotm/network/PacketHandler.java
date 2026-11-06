@@ -357,6 +357,12 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenConnectionOfFatePacket.TYPE,
+                OpenConnectionOfFatePacket.STREAM_CODEC,
+                OpenConnectionOfFatePacket::handle
+        );
+
+        registrar.playToClient(
                 HideCoordinatesPacket.TYPE,
                 HideCoordinatesPacket.STREAM_CODEC,
                 HideCoordinatesPacket::handle
@@ -1144,6 +1150,11 @@ public class PacketHandler {
                 FateKeeperActionPacket.TYPE,
                 FateKeeperActionPacket.STREAM_CODEC,
                 FateKeeperActionPacket::handle);
+
+        registrar.playToServer(
+                ConnectionOfFateActionPacket.TYPE,
+                ConnectionOfFateActionPacket.STREAM_CODEC,
+                ConnectionOfFateActionPacket::handle);
 
         registrar.playToServer(
                 BlessingActionPacket.TYPE,

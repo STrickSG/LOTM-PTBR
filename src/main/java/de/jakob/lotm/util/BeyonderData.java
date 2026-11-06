@@ -2,6 +2,7 @@ package de.jakob.lotm.util;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.WordsOfMisfortuneAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.acting.ActingCapHelper;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
@@ -797,6 +798,9 @@ public class BeyonderData {
             amount *= (player.level().getGameRules().getInt(ModGameRules.DIGESTION_RATE) / 10f);
             // Worm of Time: a player whose time was stolen digests slower
             if(amount > 0) amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(player);
+            if(amount > 0 && player instanceof ServerPlayer serverPlayer) {
+                amount *= WordsOfMisfortuneAbility.digestion(serverPlayer);
+            }
         }
         float newAmount = Math.min(1.0f, current + amount);
 

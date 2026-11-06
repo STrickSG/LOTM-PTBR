@@ -94,7 +94,7 @@ public class DisorderAuthorityAbility extends Ability {
     @SubscribeEvent
     public static void onUse(AbilityUseEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity == null || !disordered(entity)) return;
+        if (entity == null || !disordered(entity) || FateKeeperAbility.hits(entity)) return;
         if (entity.level().getRandom().nextFloat() >= 0.2f) return;
         event.setCanceled(true);
         lookAside(entity);

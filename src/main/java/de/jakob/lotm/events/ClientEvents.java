@@ -1,6 +1,8 @@
 package de.jakob.lotm.events;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.beyonders.abilities.darkness.NightmareAbility;
 import de.jakob.lotm.util.data.ClientCorrosionFovCache;
@@ -12,6 +14,7 @@ import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toServer.InventoryOpenedPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
+import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -27,6 +30,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
@@ -174,8 +178,23 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onRevelationFog(ViewportEvent.RenderFog event) {
+        if (!mercurySight() || event.getType() != FogType.NONE) return;
+        event.setFogShape(FogShape.SPHERE);
+        event.setNearPlaneDistance(4f);
+        event.setFarPlaneDistance(28f);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
         Minecraft mc = Minecraft.getInstance();
+        if (mercurySight()) {
+            event.setRed(0.75f);
+            event.setGreen(0.8f);
+            event.setBlue(0.84f);
+            return;
+        }
         if (mc.player != null && mc.player.level().dimension().equals(ModDimensions.DREAM_MAZE_DIMENSION_KEY)
                 && (NightmareAbility.hasActiveNightmare(mc.player) || NightmareAbility.isAffectedByNightmare(mc.player))) {
             int color = 0xFFff2b4f; // ARGB (0xAARRGGBB)
@@ -188,6 +207,13 @@ public class ClientEvents {
             event.setGreen(g);
             event.setBlue(b);
         }
+    }
+
+    private static boolean mercurySight() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || LOTMCraft.abilityHandler == null) return false;
+        Ability revelation = LOTMCraft.abilityHandler.getById("revelation_of_fate_ability");
+        return revelation instanceof ToggleAbility toggle && toggle.isActiveForEntity(mc.player);
     }
 
     @SubscribeEvent

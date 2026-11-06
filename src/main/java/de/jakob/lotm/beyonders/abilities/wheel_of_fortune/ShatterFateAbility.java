@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.context.implementations.ActionStringContext;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.implementations.CalamityAction;
@@ -47,6 +48,10 @@ public class ShatterFateAbility extends Ability {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, 24, 2, true);
         if (!(target instanceof ServerPlayer player) || BeyonderData.playerMap.get(player).isEmpty()) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.shatter_fate.none").withColor(0xFFc0f6fc));
+            return;
+        }
+        if (FateKeeperPassiveAbility.resists(player, "shattered")) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate_keeper.held").withColor(0xFFc0f6fc));
             return;
         }
         if (DisorderAuthorityPassiveAbility.immune(player)) {

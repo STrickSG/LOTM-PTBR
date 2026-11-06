@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.error.DeceitAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.SoothsayerMythic;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
@@ -1439,6 +1440,7 @@ public class AbilityUtil {
         if (target == null) return;
 
         LuckComponent comp = target.getData(ModAttachments.LUCK_COMPONENT);
+        if (amount > 0) amount = SoothsayerMythic.gain(target, amount);
         setTargetLuck(source, target, comp.getLuck() + amount);
     }
 
@@ -1448,6 +1450,7 @@ public class AbilityUtil {
         LuckComponent comp = target.getData(ModAttachments.LUCK_COMPONENT);
 
         int currentLuck = comp.getLuck();
+        if (amount > 0) amount = SoothsayerMythic.gain(target, amount);
         int proposedLuck = (amount >= 0 && currentLuck + amount > max) ? max : currentLuck + amount;
 
         setTargetLuck(source, target, proposedLuck);

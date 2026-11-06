@@ -10,6 +10,7 @@ import de.jakob.lotm.beyonders.abilities.darkness.SpiritualityTideAbility;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.beyonders.abilities.door.passives.VoidImmunityAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ProxyAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAbility;
 import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.effect.FoolingEffect;
@@ -146,8 +147,10 @@ public class BeyonderDataTickHandler {
                 LuckComponent luckComponent = livingEntity.getData(ModAttachments.LUCK_COMPONENT);
 
                 // Remove Luck gradually
-                if(luckComponent.getLuck() > PassiveLuckAbility.getNormalLuckForEntity(livingEntity)) {
-                    luckComponent.addLuckWithMin(-1, PassiveLuckAbility.getNormalLuckForEntity(livingEntity));
+                int luckFloor = PassiveLuckAbility.getNormalLuckForEntity(livingEntity)
+                        + FateAbility.extraCap(livingEntity);
+                if(luckComponent.getLuck() > luckFloor) {
+                    luckComponent.addLuckWithMin(-1, luckFloor);
                 }
             }
 

@@ -11,7 +11,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -45,6 +47,8 @@ public class CycleOfFateEntity extends Entity {
 
     private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID =
             SynchedEntityData.defineId(CycleOfFateEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Boolean> MARKED =
+            SynchedEntityData.defineId(CycleOfFateEntity.class, EntityDataSerializers.BOOLEAN);
 
     // Recorded world state
     private final Map<BlockPos, RecordedBlock> recordedBlocks = new HashMap<>();
@@ -53,6 +57,11 @@ public class CycleOfFateEntity extends Entity {
     private BlockPos centerPos;
     private boolean hasRecorded = false;
     private boolean isRestoring = false;
+    private int markKind = -1;
+    private UUID markId;
+    private boolean paused;
+    private int rollbackTicker;
+    private final Set<UUID> entered = new HashSet<>();
 
     public CycleOfFateEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -63,6 +72,7 @@ public class CycleOfFateEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(OWNER_UUID, Optional.empty());
+        builder.define(MARKED, false);
     }
 
     /**
@@ -94,6 +104,29 @@ public class CycleOfFateEntity extends Entity {
     @Nullable
     public UUID getOwnerUUID() {
         return this.entityData.get(OWNER_UUID).orElse(null);
+    }
+
+    private boolean isOwner(Entity entity) {
+        UUID owner = getOwnerUUID();
+        return owner != null && owner.equals(entity.getUUID());
+    }
+
+    public void mark(int kind, @Nullable UUID id) {
+        this.markKind = kind;
+        this.markId = id;
+        this.entityData.set(MARKED, true);
+    }
+
+    public boolean marked() {
+        return this.entityData.get(MARKED);
+    }
+
+    public void setPaused(boolean paused) {
+        this.paused = paused;
+    }
+
+    public boolean paused() {
+        return paused;
     }
 
     /**
@@ -156,6 +189,7 @@ public class CycleOfFateEntity extends Entity {
                 !(entity instanceof CycleOfFateEntity));
 
         for (Entity entity : entities) {
+            if (marked() && isOwner(entity)) continue;
             if (entity.isAlive()) {
                 RecordedEntity recordedEntity = RecordedEntity.fromEntity(entity);
                 if (recordedEntity != null) {
@@ -188,6 +222,14 @@ public class CycleOfFateEntity extends Entity {
             return false;
         }
 
+        if (!restore()) return false;
+        this.discard();
+        return true;
+    }
+
+    public boolean restore() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) return false;
+        if (!hasRecorded || isRestoring || centerPos == null) return false;
         isRestoring = true;
 
         // Restore all blocks
@@ -210,9 +252,10 @@ public class CycleOfFateEntity extends Entity {
 
 
         // Remove entities that weren't in the recording
+        UUID ownerUUID = getOwnerUUID();
         AABB boundingBox = new AABB(centerPos).inflate(RECORD_RADIUS);
         List<Entity> currentEntities = serverLevel.getEntities(this, boundingBox, entity ->
-                !(entity instanceof CycleOfFateEntity) && !(entity.getUUID().equals(ownerUUID)));
+                !(entity instanceof CycleOfFateEntity) && (ownerUUID == null || !entity.getUUID().equals(ownerUUID)));
 
         for (Entity entity : currentEntities) {
             if (!trackedEntityUUIDs.contains(entity.getUUID()) && !(entity instanceof Player)) {
@@ -231,6 +274,7 @@ public class CycleOfFateEntity extends Entity {
         // Restore recorded entities
         for (Map.Entry<UUID, RecordedEntity> entry : recordedEntities.entrySet()) {
             UUID entityUUID = entry.getKey();
+            if (marked() && ownerUUID != null && ownerUUID.equals(entityUUID)) continue;
             RecordedEntity recordedEntity = entry.getValue();
 
             Entity existingEntity = serverLevel.getEntity(entityUUID);
@@ -252,13 +296,10 @@ public class CycleOfFateEntity extends Entity {
             }
         }
 
-        TwilightAging.clear(trigger);
         for (LivingEntity living : serverLevel.getEntitiesOfClass(LivingEntity.class, boundingBox)) {
             TwilightAging.clear(living);
         }
-
-        // Remove this entity
-        this.discard();
+        isRestoring = false;
         return true;
     }
 
@@ -268,6 +309,13 @@ public class CycleOfFateEntity extends Entity {
 
         if (!(this.level() instanceof ServerLevel serverLevel)) return;
 
+        if (marked()) {
+            if (!markLives(serverLevel)) {
+                this.discard();
+                return;
+            }
+            coil(serverLevel);
+        } else {
         // Check if should be removed
         LivingEntity owner = getOwner();
         if (owner == null || owner.isRemoved() || !owner.isAlive()) {
@@ -286,6 +334,11 @@ public class CycleOfFateEntity extends Entity {
             this.discard();
             return;
         }
+        }
+
+        if (paused) return;
+
+        if (marked()) admit(serverLevel);
 
         // Prevent entities from leaving the radius
         if (hasRecorded && centerPos != null) {
@@ -293,6 +346,7 @@ public class CycleOfFateEntity extends Entity {
             List<Entity> entities = serverLevel.getEntities(this, boundingBox);
 
             for (Entity entity : entities) {
+                if (marked() && isOwner(entity)) continue;
                 if (trackedEntityUUIDs.contains(entity.getUUID())) {
                     Vec3 entityPos = entity.position();
                     Vec3 centerVec = Vec3.atCenterOf(centerPos);
@@ -313,6 +367,49 @@ public class CycleOfFateEntity extends Entity {
                     }
                 }
             }
+        }
+
+        if (marked() && ++rollbackTicker >= 300) {
+            rollbackTicker = 0;
+            restore();
+        }
+    }
+
+    private boolean markLives(ServerLevel level) {
+        if (markKind == 0) return centerPos != null && !level.getBlockState(centerPos).isAir();
+        if (markId == null) return false;
+        Entity entity = level.getEntity(markId);
+        if (entity == null || entity.isRemoved()) return false;
+        if (markKind == 1) return entity instanceof ItemEntity item && !item.getItem().isEmpty();
+        return entity instanceof LivingEntity living && living.isAlive();
+    }
+
+    private void coil(ServerLevel level) {
+        if (tickCount % 4 != 0) return;
+        Vec3 center = centerPos == null ? position() : Vec3.atCenterOf(centerPos);
+        if (markKind != 0 && markId != null && level.getEntity(markId) != null) {
+            Entity mark = level.getEntity(markId);
+            center = mark.position().add(0, mark.getBbHeight() * 0.5, 0);
+        }
+        double angle = (tickCount % 80) / 80.0 * Math.PI * 2;
+        for (int i = 0; i < 10; i++) {
+            double turn = angle + i * Math.PI * 2 / 10;
+            level.sendParticles(ParticleTypes.SOUL, center.x + Math.cos(turn) * 1.1, center.y + Math.sin(turn * 2) * 0.35, center.z + Math.sin(turn) * 1.1, 1, 0, 0, 0, 0);
+        }
+    }
+
+    private void admit(ServerLevel level) {
+        if (centerPos == null) return;
+        AABB box = new AABB(centerPos).inflate(RECORD_RADIUS);
+        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, box)) {
+            if (isOwner(player)) continue;
+            if (!entered.add(player.getUUID())) continue;
+            player.setRespawnPosition(level.dimension(), player.blockPosition(), player.getYRot(), true, false);
+            if (trackedEntityUUIDs.contains(player.getUUID())) continue;
+            RecordedEntity recorded = RecordedEntity.fromEntity(player);
+            if (recorded == null) continue;
+            recordedEntities.put(player.getUUID(), recorded);
+            trackedEntityUUIDs.add(player.getUUID());
         }
     }
 
@@ -366,6 +463,7 @@ public class CycleOfFateEntity extends Entity {
         final CompoundTag inventoryData;
         final Integer foodLevel;
         final Float saturation;
+        final Float health;
 
         private RecordedEntity(CompoundTag entityData, Vec3 position, Vec3 motion,
                                float yRot, float xRot, @Nullable Float health,
@@ -377,6 +475,7 @@ public class CycleOfFateEntity extends Entity {
             this.motion = motion;
             this.yRot = yRot;
             this.xRot = xRot;
+            this.health = health;
             this.airSupply = airSupply;
             this.effects = effects;
             this.inventoryData = inventoryData;
@@ -451,6 +550,7 @@ public class CycleOfFateEntity extends Entity {
 
             // Restore living entity data
             if (entity instanceof LivingEntity livingEntity) {
+                if (health != null) livingEntity.setHealth(health);
                 if (airSupply != null) {
                     livingEntity.setAirSupply(airSupply);
                 }

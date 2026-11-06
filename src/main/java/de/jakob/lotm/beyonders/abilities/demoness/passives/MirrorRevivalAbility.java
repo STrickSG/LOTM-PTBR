@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness.passives;
 
 import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritualityAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
@@ -76,6 +77,7 @@ public class MirrorRevivalAbility extends PassiveAbility {
         entity.setHealth(entity.getMaxHealth());
         sanity.increaseSanityAndSync(-2.2f, entity);
         entity.teleportTo(glassPos.getX() + 0.5, glassPos.getY() + 1, glassPos.getZ() + 0.5);
+        HighSpiritualityAbility.revived(entity);
         ParticleUtil.spawnParticles(serverLevel, dust, entity.position().add(0, entity.getEyeHeight() / 2, 0), 40, .5, entity.getEyeHeight() / 2, .5, 0.1);
     }
 

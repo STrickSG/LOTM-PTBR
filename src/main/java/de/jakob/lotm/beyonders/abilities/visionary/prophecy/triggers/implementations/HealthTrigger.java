@@ -37,7 +37,7 @@ public class HealthTrigger extends TriggerBase {
         float health = entity.getHealth();
 
         if(numbers.checkOperation(value, health)){
-            action.perform(level, entity, casterId);
+            action.action(level, entity, casterId);
             return 1;
         }
 

@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
 import javax.annotation.Nullable;
+import java.util.UUID;
 
 /**
  * Helper class for spawning and managing Cycle of Fate entities
@@ -26,11 +27,8 @@ public class CycleOfFateHelper {
      */
     @Nullable
     public static CycleOfFateEntity spawnCycleOfFate(ServerLevel level, BlockPos pos, LivingEntity owner) {
-        // Remove any existing Cycle of Fate for this owner
-        CycleOfFateEntity existing = findCycleOfFateForOwner(level, owner);
-        if (existing != null) {
-            existing.discard(); // Remove without triggering
-        }
+        CycleOfFateEntity existing = findUnmarkedForOwner(level, owner);
+        if (existing != null) existing.discard();
 
         // Check for overlap
         if (CycleOfFateEntity.wouldOverlap(level, pos)) {
@@ -93,6 +91,19 @@ public class CycleOfFateHelper {
         return spawnCycleOfFate(serverLevel, owner.blockPosition(), owner);
     }
 
+    @Nullable
+    public static CycleOfFateEntity spawnMarked(ServerLevel level, BlockPos pos, LivingEntity owner, int kind, @Nullable UUID markId) {
+        if (CycleOfFateEntity.wouldOverlap(level, pos)) return null;
+        CycleOfFateEntity entity = ModEntities.CYCLE_OF_FATE.get().create(level);
+        if (entity == null) return null;
+        entity.mark(kind, markId);
+        entity.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        entity.setOwner(owner);
+        if (!level.addFreshEntity(entity)) return null;
+        entity.recordArea();
+        return entity;
+    }
+
     /**
      * Finds an existing Cycle of Fate entity owned by the specified entity
      * Returns null if the owner doesn't have a Cycle of Fate active
@@ -103,11 +114,20 @@ public class CycleOfFateHelper {
      */
     @Nullable
     public static CycleOfFateEntity findCycleOfFateForOwner(ServerLevel level, LivingEntity owner) {
-        for (CycleOfFateEntity entity : level.getEntitiesOfClass(CycleOfFateEntity.class,
-                owner.getBoundingBox().inflate(200))) {
-            if (owner.getUUID().equals(entity.getOwnerUUID())) {
-                return entity;
-            }
+        return findOwned(level, owner, false);
+    }
+
+    @Nullable
+    public static CycleOfFateEntity findUnmarkedForOwner(ServerLevel level, LivingEntity owner) {
+        return findOwned(level, owner, true);
+    }
+
+    @Nullable
+    private static CycleOfFateEntity findOwned(ServerLevel level, LivingEntity owner, boolean unmarked) {
+        for (CycleOfFateEntity entity : level.getEntitiesOfClass(CycleOfFateEntity.class, owner.getBoundingBox().inflate(200))) {
+            if (!owner.getUUID().equals(entity.getOwnerUUID())) continue;
+            if (unmarked && entity.marked()) continue;
+            return entity;
         }
         return null;
     }

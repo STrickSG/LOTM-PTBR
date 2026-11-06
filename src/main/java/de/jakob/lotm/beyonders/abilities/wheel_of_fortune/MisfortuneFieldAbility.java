@@ -66,6 +66,7 @@ public class MisfortuneFieldAbility extends ToggleAbility {
         if (!BeyonderData.isBeyonder(other)) return false;
         String pathway = BeyonderData.getPathway(other);
         int otherSeq = BeyonderData.getSequence(other);
+        if (sequence <= 2 && otherSeq == 1) return false;
         if ("wheel_of_fortune".equals(pathway) && otherSeq <= 2) return true;
         return "darkness".equals(pathway) && otherSeq + 1 < sequence;
     }

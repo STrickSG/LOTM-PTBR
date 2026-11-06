@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.common;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.SoothsayerMythic;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
@@ -108,7 +109,9 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
         }
         transformationComponent.setAdditionalDataAndSync(additionalData, entity);
 
-        if(additionalData.equals("visionary") || additionalData.equals("sun") || additionalData.equals("death")) {
+        SoothsayerMythic.onFormStart(serverLevel, entity);
+
+        if(additionalData.equals("visionary") || additionalData.equals("sun") || additionalData.equals("death") || additionalData.equals("wheel_of_fortune")) {
             if(entity instanceof Player player) {
                 player.getAbilities().mayfly = true;
                 player.getAbilities().flying = true;
@@ -130,6 +133,7 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
         }
 
         BeyonderData.removeModifier(entity, "mythical_creature_form");
+        SoothsayerMythic.onFormStop(entity);
 
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
         if(transformationComponent.isTransformed() && transformationComponent.getTransformationIndex() == TransformationComponent.TransformationType.MYTHICAL_CREATURE.getIndex()) {

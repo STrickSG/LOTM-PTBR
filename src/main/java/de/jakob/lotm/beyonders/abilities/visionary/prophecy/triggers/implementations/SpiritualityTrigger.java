@@ -38,7 +38,7 @@ public class SpiritualityTrigger extends TriggerBase {
         float sp = BeyonderData.getSpirituality(entity);
 
         if(numbers.checkOperation(value, sp)){
-            action.perform(level, entity, casterId);
+            action.action(level, entity, casterId);
             return 1;
         }
 
