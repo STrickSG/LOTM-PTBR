@@ -57,6 +57,7 @@ public class DisorderAuthorityPassiveAbility extends PassiveAbility {
         int advantage = BeyonderData.getSequence(target) - casterSeq;
         if (advantage >= 2) return 0;
         if (advantage == 1) return 3;
+        if (advantage < 0) return -2;
         return 5;
     }
 
