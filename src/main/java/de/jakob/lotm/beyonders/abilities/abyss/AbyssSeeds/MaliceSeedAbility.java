@@ -56,8 +56,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class MaliceSeedAbility extends SelectableAbility {
     private static final String MALICE_IDENTITY_KEY = "lotm_malice_identity";
-    private static final int SCAN_INTERVAL_TICKS = 29;          // seeds are processed about once per second
-    private static final int TICKS_PER_PHASE = 20 * 60 * 10;     // 10 minutes per phase
+    private static final int SCAN_INTERVAL_TICKS = 29;// seeds are processed about once per second
+    private static final int TICKS_PER_PHASE = 20 * 60 * 10;// 10 minutes per phase
     private static final int MAX_IDENTITY_DEPTH = 8;
     public record SeedInfo(UUID hostUUID, String hostName, int phase, int progressPercent, String dimension, boolean isPlayer) {}
     public static final Set<String> PURIFICATION_PATHWAYS = Set.of("tyrant", "sun", "twilight_giant", "abyss");
@@ -68,6 +68,7 @@ public class MaliceSeedAbility extends SelectableAbility {
     private static final Map<UUID, UUID> possessingHost = new ConcurrentHashMap<>(); // caster -> host, while taken over
     private static final Set<UUID> detonatingSeed = ConcurrentHashMap.newKeySet();
     private static final DustParticleOptions maliceDust = new DustParticleOptions(new Vector3f(0.4f, 0f, 0.1f), 2f);
+    private static final Set<UUID> seedDamageTargets = ConcurrentHashMap.newKeySet();
     // Caches, rebuilt from MaliceSeedData on server start
     private static final Set<UUID> knownCasters = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Integer> identityPhase = new ConcurrentHashMap<>(); // identity -> highest phase
@@ -118,6 +119,13 @@ public class MaliceSeedAbility extends SelectableAbility {
     }
     private static void actionBar(LivingEntity entity, String key) {
         AbilityUtil.sendActionBar(entity, Component.translatable(key).withColor(RED));
+    }
+    public static boolean isSeedDamage(LivingEntity entity) {return seedDamageTargets.contains(entity.getUUID());}
+    private static void hurtWithSeed(ServerLevel level, LivingEntity host, LivingEntity caster, float damage) {
+        UUID id = host.getUUID();
+        seedDamageTargets.add(id);
+        try {host.hurt(ModDamageTypes.source(level, ModDamageTypes.DEGENERATION, caster), damage);}
+        finally {seedDamageTargets.remove(id);}
     }
 
     //Planting
@@ -238,6 +246,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         detonatingSeed.clear();
         knownCasters.clear();
         identityPhase.clear();
+        seedDamageTargets.clear();
         scanCounter = 0;
     }
     //Phase progression
@@ -337,7 +346,7 @@ public class MaliceSeedAbility extends SelectableAbility {
                         .resetFall(true)
                         .teleportTo(destinationLevel, targetHost.position())
                         .onRevive(revivedEntity -> {
-                            targetHost.hurt(ModDamageTypes.source(destinationLevel, ModDamageTypes.DEGENERATION, revivedEntity), finalDamage);
+                            hurtWithSeed(destinationLevel, targetHost, revivedEntity, finalDamage);
                             ParticleUtil.spawnParticles(destinationLevel, new DustParticleOptions(new Vector3f(0.4f, 0f, 0.1f), 2.5f), targetHost.getEyePosition(), 60, 2.0, 0);
                             destinationLevel.playSound(null, targetHost.blockPosition(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.5f, 0.6f);
                         })
@@ -578,7 +587,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         Vec3 explosionPos = caster.position();
         detonatingSeed.add(caster.getUUID());
         ControllingUtils.cancel(caster, 0, true, false); // triggers cleanupTakeover(...) internally
-        host.hurt(ModDamageTypes.source(hostLevel, ModDamageTypes.DEGENERATION, caster), damage);
+        hurtWithSeed(hostLevel, host, caster, damage);
         caster.teleportTo(hostLevel, explosionPos.x, explosionPos.y, explosionPos.z, Set.of(), caster.getYRot(), caster.getXRot());
         ParticleUtil.spawnParticles(hostLevel, ParticleTypes.SOUL, explosionPos, 80, 1.0, 1.0);
         hostLevel.playSound(null, BlockPos.containing(explosionPos), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 2f, 0.6f);

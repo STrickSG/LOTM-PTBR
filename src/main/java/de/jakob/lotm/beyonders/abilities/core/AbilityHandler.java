@@ -13,7 +13,7 @@ import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBlo
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Phantom.BloodlinePhantomAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Shapeshifter.BloodlineSkinshifterAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.FlameCageAbility;
-import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.FlameSpellsAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.FlameSpellsAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.SwordOfLavaAbility;
 import de.jakob.lotm.beyonders.abilities.common.*;
 import de.jakob.lotm.beyonders.abilities.common.LuckPerceptionAbility;
@@ -238,6 +238,7 @@ public class AbilityHandler {
         abilities.add(new DiseaseAbility("disease_ability"));
         abilities.add(new PlagueAbility("plague_ability"));
         abilities.add(new MirrorWorldTraversalAbility("mirror_world_traversal_ability"));
+        abilities.add(new MirrorSelfAbility("mirror_self_ability"));
         abilities.add(new CurseAbility("curse_ability"));
         abilities.add(new BloodLossAbility("blood_loss_ability"));
         abilities.add(new PetrificationAbility("petrification_ability"));

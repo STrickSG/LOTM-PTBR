@@ -6,6 +6,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ParasitationComponent;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.demoness.InvisibilityAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.MirrorSelfAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.entity.custom.AvatarEntity;
 import de.jakob.lotm.entity.custom.ability_entities.ControlBodyDouble;
@@ -231,6 +232,7 @@ public class ObservationHandler {
                         target.getPersistentData().getBoolean("VoidSummoned") ? "Historical Projection" : "Marionette / Second Body";
                 lines.add("§cNot a true body §8(" + kind + ")");
             }
+            MirrorSelfAbility.getDiscoverableMirror(target).ifPresent(g -> lines.add("Mirror Self: " + g.pos().getX() + ", " + g.pos().getY() + ", " + g.pos().getZ() + " (" + g.dimension().location().getPath() + ")"));
         }
         if (decryptionLevel >= 5) {
             String trueName = target instanceof ServerPlayer player ? player.getGameProfile().getName() : target.getType().getDescription().getString();
