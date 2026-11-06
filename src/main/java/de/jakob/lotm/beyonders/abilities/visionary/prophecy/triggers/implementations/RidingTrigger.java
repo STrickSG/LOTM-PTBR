@@ -34,7 +34,7 @@ public class RidingTrigger extends TriggerBase {
         if(!(entity instanceof ServerPlayer player)) return -1;
 
         if(player.isPassenger()){
-            action.action(level, entity, casterId);
+            action.perform(level, entity, casterId);
             return 1;
         }
 

@@ -55,6 +55,12 @@ import de.jakob.lotm.beyonders.abilities.tyrant.passives.SeaCreaturesAffinityAbi
 import de.jakob.lotm.beyonders.abilities.visionary.passives.MetaAwarenessAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.PhysicalEnhancementsVisionaryAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.PureIdealism;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.AbsolutePerceptionAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.ForesightAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MercuryBodyAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassivePerceptionAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveCalamityAttraction;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAccumulationAbility;
@@ -135,8 +141,14 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new SealingAuthorityPassiveAbility("sealing_authority_passive_ability"));
 
         // Wheel of fortune
+        passiveAbilities.add(new MentalEnhancementsWheelOfFortuneAbility("mental_enhancements_wheel_of_fortune_ability"));
+        passiveAbilities.add(new PassivePerceptionAbility("passive_perception_ability"));
         passiveAbilities.add(new PassiveLuckAbility("passive_luck_ability"));
+        passiveAbilities.add(new ForesightAbility("foresight_ability"));
+        passiveAbilities.add(new MercuryBodyAbility("mercury_body_ability"));
+        passiveAbilities.add(new AbsolutePerceptionAbility("absolute_perception_ability"));
         passiveAbilities.add(new PassiveCalamityAttraction("passive_calamity_attraction_ability"));
+        passiveAbilities.add(new DisorderAuthorityPassiveAbility("disorder_authority_passive_ability"));
         passiveAbilities.add(new PassiveLuckAccumulationAbility("passive_luck_accumulation_ability"));
 
         // Fool

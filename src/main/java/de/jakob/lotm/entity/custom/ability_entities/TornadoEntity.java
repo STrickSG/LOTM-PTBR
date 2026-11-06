@@ -1,5 +1,6 @@
 package de.jakob.lotm.entity.custom.ability_entities;
 
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -234,7 +235,8 @@ public class TornadoEntity extends Entity {
         var wind = ModDamageTypes.source(this.level(), ModDamageTypes.WIND, caster);
 
         for (Entity entity : entities) {
-            if (entity instanceof LivingEntity && entity != caster) {
+            if (entity instanceof LivingEntity living && entity != caster) {
+                if (DisorderAuthorityPassiveAbility.skipsAoe(living)) continue;
                 if (casterUUID != null && entity.getUUID().equals(casterUUID)) {
                     continue;
                 }

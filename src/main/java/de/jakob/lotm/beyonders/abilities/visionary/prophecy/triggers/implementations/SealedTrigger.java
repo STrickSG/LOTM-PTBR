@@ -33,7 +33,7 @@ public class SealedTrigger extends TriggerBase {
     public int checkTrigger(Level level, LivingEntity entity, UUID casterId) {
 
         if(entity.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT).isAbilityUsageDisabled()){
-            action.action(level, entity, casterId);
+            action.perform(level, entity, casterId);
             return 1;
         }
 

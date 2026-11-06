@@ -61,7 +61,7 @@ public class PositionTrigger extends TriggerBase {
         double dist = pos.distanceTo(target);
 
         if (dist <= position.range) {
-            action.action(level, entity, casterId);
+            action.perform(level, entity, casterId);
 
             return 1;
         }

@@ -10,8 +10,10 @@ import net.neoforged.fml.common.Mod;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -170,6 +172,37 @@ public class AuthorityResistanceManager {
         abyss.put(ModDamageTypes.DEGENERATION, List.of(0.5f, 0.7f, 0.9f));//Shared with Hanged man
         abyss.put(ModDamageTypes.CORRUPTION, List.of(0.25f, 0.5f, 0.7f, 0.8f, 0.8f,1.0f,1.5f,1.8f,2.0f));//Shared with Hanged man
         resistances.put("abyss", abyss);
+    }
+
+    public static Set<ResourceKey<DamageType>> resistanceTypes(String path) {
+        Map<ResourceKey<DamageType>, List<Float>> pathRes = resistances.get(path);
+        if (pathRes == null) return Set.of();
+        return Set.copyOf(pathRes.keySet());
+    }
+
+    public static float tableResistance(String path, ResourceKey<DamageType> type, int seq) {
+        Map<ResourceKey<DamageType>, List<Float>> pathRes = resistances.get(path);
+        if (pathRes == null || type == null) return 1f;
+        List<Float> list = pathRes.get(type);
+        if (list == null || seq < 0 || seq >= list.size()) return 1f;
+        return list.get(seq);
+    }
+
+    public static Set<String> authorities(ResourceKey<DamageType> type) {
+        float best = 1f;
+        Set<String> owners = new HashSet<>();
+        for (String path : resistances.keySet()) {
+            float value = tableResistance(path, type, 0);
+            if (value >= 1f) continue;
+            if (value < best) {
+                best = value;
+                owners.clear();
+                owners.add(path);
+            } else if (value == best) {
+                owners.add(path);
+            }
+        }
+        return owners;
     }
 
     public static float getResistance(DamageSource source, String path, int seq){

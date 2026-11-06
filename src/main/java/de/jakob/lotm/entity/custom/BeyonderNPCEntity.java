@@ -346,6 +346,7 @@ public class BeyonderNPCEntity extends PathfinderMob {
     // ========================= Loot and Drops =========================
     @Override
     protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NonNull DamageSource damageSource, boolean recentlyHit) {
+        if (!shouldDrop) return;
         if (!BeyonderData.playerMap.check(_pathway, _sequence)) {
             super.dropCustomDeathLoot(level, damageSource, recentlyHit);
             return;
@@ -380,6 +381,11 @@ public class BeyonderNPCEntity extends PathfinderMob {
 
     public void setShouldDrop(Boolean value){
         shouldDrop = value;
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return shouldDrop && super.shouldDropExperience();
     }
 
     @Override

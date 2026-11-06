@@ -2,6 +2,7 @@ package de.jakob.lotm.entity.goals;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
@@ -71,7 +72,7 @@ public class RangedCombatGoal extends Goal {
             // Higher chance to melee when really close
             float meleeChance = distance <= 1.5 ? 0.3f : 0.15f;
 
-            if (entity.getRandom().nextFloat() < meleeChance) {
+            if (entity.getRandom().nextFloat() < meleeChance && entity.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)) {
                 entity.doHurtTarget(target);
                 meleeCooldown = MELEE_COOLDOWN_TICKS;
             }

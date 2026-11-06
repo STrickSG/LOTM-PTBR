@@ -645,7 +645,7 @@ public class NegativeEffect {
         else if (pathway.contains("hunter")) applyHunterEffects(player);
         else if (pathway.contains("darkness")) applyDarknessEffects(player);
         else if (pathway.contains("mother")) applyMotherEffects(player);
-        else if (pathway.contains("monster")) applyMonsterEffects(player);
+        else if (pathway.contains("wheel_of_fortune")) applyMonsterEffects(player);
         else if (pathway.contains("abyss")) applyAbyssEffects(player);
         else applyGeneralEffects(player);
     }
@@ -829,7 +829,7 @@ public class NegativeEffect {
         MUTATED,
         SILK_TRAP,
 
-        // monster
+        // wheel of fortune
         BAD_LUCK,
         CALAMITY_ATTRACTION,
         FATE_SPIN,

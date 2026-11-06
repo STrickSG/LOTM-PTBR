@@ -2,6 +2,7 @@ package de.jakob.lotm.util.playerMap;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.UniquenessComponent;
 import de.jakob.lotm.gamerule.ModGameRules;
@@ -104,6 +105,8 @@ public class PlayerMap extends SavedData {
     }
 
     public void addProphecy(UUID entity, Prophecy prophecy){
+        if (!contains(entity)) return;
+        ServerPlayer online = server == null || server.getServer() == null ? null : server.getServer().getPlayerList().getPlayer(entity);
         // Trojan Horse of Destiny senses prophecies that are woven around them
         de.jakob.lotm.beyonders.abilities.error.handler.FateHandler.onProphecyAdded(entity, prophecy);
 
@@ -113,6 +116,9 @@ public class PlayerMap extends SavedData {
         map.put(entity, StoredData.builder.copyFrom(map.get(entity)).prophecies(list).build());
 
         setDirty();
+        if (online != null && (prophecy.casterId() == null || !prophecy.casterId().equals(entity))) {
+            FateKeeperAbility.notify(online, prophecy);
+        }
     }
 
     public void removeProphecy(UUID entity, Prophecy prophecy){
@@ -122,6 +128,10 @@ public class PlayerMap extends SavedData {
         map.put(entity, StoredData.builder.copyFrom(map.get(entity)).prophecies(list).build());
 
         setDirty();
+        if (!FateKeeperAbility.quiet()) {
+            ServerPlayer online = server == null || server.getServer() == null ? null : server.getServer().getPlayerList().getPlayer(entity);
+            if (online != null) FateKeeperAbility.notifyKind(online, "removed");
+        }
     }
 
     public void addProphecy(LivingEntity entity, Prophecy prophecy){

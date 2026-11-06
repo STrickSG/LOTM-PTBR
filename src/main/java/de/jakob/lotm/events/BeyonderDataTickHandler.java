@@ -144,9 +144,6 @@ public class BeyonderDataTickHandler {
 
                 // Remove Unluck gradually
                 LuckComponent luckComponent = livingEntity.getData(ModAttachments.LUCK_COMPONENT);
-                if(luckComponent.getLuck() < 0) {
-                    luckComponent.addLuckWithMax(1, 0);
-                }
 
                 // Remove Luck gradually
                 if(luckComponent.getLuck() > PassiveLuckAbility.getNormalLuckForEntity(livingEntity)) {

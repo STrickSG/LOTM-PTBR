@@ -4,6 +4,8 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.addons.rituals.RitualEffectHandlerEvent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.DisorderFateAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.events.ProhibitionHandler;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
@@ -98,6 +100,7 @@ public class FateSiphoningAbility extends Ability {
 
         // High-sequence opponents may outright resist the fate link being established
         double failureChance = AbilityUtil.getSequenceFailureChance(entitySeq, BeyonderData.getSequence(target));
+        if (DisorderFateAbility.weakened(target)) failureChance *= 0.25;
         if (ThreadLocalRandom.current().nextDouble() < failureChance) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate_siphoning.resisted").withColor(0x6d32a8));
             return;
@@ -108,6 +111,7 @@ public class FateSiphoningAbility extends Ability {
                 target.getX(), target.getY() + target.getEyeHeight() * 0.5, target.getZ(),
                 40, serverLevel, entity);
 
+        if (target instanceof ServerPlayer siphoned) FateKeeperAbility.notifyKind(siphoned, "fate");
         linkedEntities.put(entity.getUUID(), target.getUUID());
         ServerScheduler.scheduleDelayed((int) (20 * 10), () -> linkedEntities.remove(entity.getUUID()));
     }

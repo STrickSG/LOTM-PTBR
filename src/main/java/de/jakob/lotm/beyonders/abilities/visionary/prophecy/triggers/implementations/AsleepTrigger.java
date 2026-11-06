@@ -32,7 +32,7 @@ public class AsleepTrigger extends TriggerBase {
     @Override
     public int checkTrigger(Level level, LivingEntity entity, UUID casterId) {
         if(entity.isSleeping() || entity.hasEffect(ModEffects.ASLEEP)){
-            action.action(level, entity, casterId);
+            action.perform(level, entity, casterId);
             return 1;
         }
 

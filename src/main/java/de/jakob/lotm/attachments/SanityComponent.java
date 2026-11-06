@@ -1,6 +1,7 @@
 package de.jakob.lotm.attachments;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSanityPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -44,6 +45,7 @@ public class SanityComponent {
 
             if (BeyonderData.isBeyonder(entity)) {
                 amount *= (float) BeyonderData.getSanityDecreaseMultiplierForSequence(BeyonderData.getSequence(entity, false, true));
+                amount *= MentalEnhancementsWheelOfFortuneAbility.sanityDrain(entity);
             }
 
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
@@ -87,6 +89,7 @@ public class SanityComponent {
             if (entity instanceof ServerPlayer player && BeyonderData.isBeyonder(player)) {
                 amount *= (float) BeyonderData.getSanityDecreaseMultiplierForSequence(BeyonderData.getSequence(player, false, true));
             }
+            amount *= MentalEnhancementsWheelOfFortuneAbility.sanityDrain(entity);
         }
 
         amount *= getSanityDifferenceMultiplier(casterSequence, targetSequence);
