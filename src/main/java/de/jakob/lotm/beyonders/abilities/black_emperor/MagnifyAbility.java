@@ -62,6 +62,7 @@ public class MagnifyAbility extends SelectableAbility {
         super(id, 0);
         hasDynamicCooldown = true;
         hasDynamicSpirituality = true;
+        canBeShared = false;
         dynamicCooldown = new LinkedList<>(List.of(5, 7, 7, 9, 10));
         dynamicSpirituality = new LinkedList<>(List.of(6000f, 2000f, 1500f, 800f, 600f));
     }
