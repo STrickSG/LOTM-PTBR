@@ -11,9 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 import static de.jakob.lotm.events.LuckHandler.capForSequence;
 
@@ -24,6 +22,7 @@ public class MisfortuneFieldAbility extends ToggleAbility {
         super(id);
         canBeShared = false;
         tickRate = 20;
+        dynamicSpirituality = new LinkedList<>(List.of(20000f, 15000f, 12000f, 8000f, 5000f));
     }
 
     @Override

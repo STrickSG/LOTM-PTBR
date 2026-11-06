@@ -19,8 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -140,10 +138,13 @@ public class PassivePerceptionAbility extends PassiveAbility {
     }
 
     private static boolean isThreat(ServerPlayer player, LivingEntity other, int sequence) {
-        if (tooStrong(sequence, other)) return false;
+        if (!sameOrStronger(sequence, other)) return false;
         if (DeceitHandler.isHiddenFromIntuition(player, other)) return false;
-        if (other instanceof Player) return !AllyUtil.areAllies(player, other);
-        return other instanceof Monster;
+        return !AllyUtil.areAllies(player, other);
+    }
+
+    private static boolean sameOrStronger(int sequence, LivingEntity other) {
+        return BeyonderData.isBeyonder(other) && BeyonderData.getSequence(other) <= sequence;
     }
 
     private static ServerPlayer nearestCastle(ServerPlayer player, ServerLevel level, int radius) {
@@ -164,10 +165,6 @@ public class PassivePerceptionAbility extends PassiveAbility {
     private static boolean spiritVision(LivingEntity entity) {
         return LOTMCraft.abilityHandler.getById("spirit_vision_ability") instanceof SpiritVisionAbility vision
                 && vision.isActiveForEntity(entity);
-    }
-
-    private static boolean tooStrong(int sequence, LivingEntity other) {
-        return BeyonderData.isBeyonder(other) && sequence - BeyonderData.getSequence(other) >= 3;
     }
 
     private static long warningCooldown(int sequence) {
@@ -191,7 +188,7 @@ public class PassivePerceptionAbility extends PassiveAbility {
         LivingEntity victim = event.getEntity();
         if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != victim && ability.shouldApplyTo(attacker)) {
             int sequence = BeyonderData.getSequence(attacker);
-            if (!tooStrong(sequence, victim) && attacker.level().getRandom().nextFloat() < dodgeChance(sequence) / 2f) {
+            if (sameOrStronger(sequence, victim) && attacker.level().getRandom().nextFloat() < dodgeChance(sequence) / 2f) {
                 event.setAmount(event.getAmount() * 2f);
             }
         }
@@ -199,7 +196,7 @@ public class PassivePerceptionAbility extends PassiveAbility {
         if (!ability.shouldApplyTo(victim)) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim) return;
         int sequence = BeyonderData.getSequence(victim);
-        if (tooStrong(sequence, attacker)) return;
+        if (!sameOrStronger(sequence, attacker)) return;
         if (victim.level().getRandom().nextFloat() >= dodgeChance(sequence)) return;
 
         event.setCanceled(true);

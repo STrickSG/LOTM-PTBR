@@ -342,6 +342,10 @@ public class AbilityHandler {
         abilities.add(new MisfortuneFieldAbility("misfortune_field_ability"));
         abilities.add(new BlessingAbility("blessing_ability"));
         abilities.add(new SpiritualBaptismAbility("spiritual_baptism_ability"));
+        abilities.add(new DisorderAuthorityAbility("disorder_authority_ability"));
+        abilities.add(new ShatterFateAbility("shatter_fate_ability"));
+        abilities.add(new DisorderFateAbility("disorder_fate_ability"));
+        abilities.add(new FateKeeperAbility("fate_keeper_ability"));
         abilities.add(new WordsOfMisfortuneAbility("words_of_misfortune_ability"));
         abilities.add(new ProphecyAbility("prophecy_ability"));
         abilities.add(new CycleOfFateAbility("cycle_of_fate_ability"));

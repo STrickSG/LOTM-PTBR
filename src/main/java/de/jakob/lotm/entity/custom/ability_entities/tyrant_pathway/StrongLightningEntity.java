@@ -304,10 +304,8 @@ public class StrongLightningEntity extends Entity {
     }
 
     private void explode(Vec3 pos) {
-        if (explosionPower > 0f) {
-            level().explode(source, pos.x, pos.y, pos.z, explosionPower, griefing,
-                    griefing ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
-        }
+        level().explode(source, pos.x, pos.y, pos.z, explosionPower, griefing,
+                griefing ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
         ParticleUtil.spawnParticles((ServerLevel) level(), ParticleTypes.EXPLOSION, pos, 25, 2.0, 0);
         ParticleUtil.spawnParticles((ServerLevel) level(), ParticleTypes.ELECTRIC_SPARK, pos, 40, 3.0, 0);
     }

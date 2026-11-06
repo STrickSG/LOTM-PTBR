@@ -351,6 +351,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenFateKeeperPacket.TYPE,
+                OpenFateKeeperPacket.STREAM_CODEC,
+                OpenFateKeeperPacket::handle
+        );
+
+        registrar.playToClient(
+                HideCoordinatesPacket.TYPE,
+                HideCoordinatesPacket.STREAM_CODEC,
+                HideCoordinatesPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenBlessingMenuPacket.TYPE,
                 OpenBlessingMenuPacket.STREAM_CODEC,
                 OpenBlessingMenuPacket::handle
@@ -1127,6 +1139,11 @@ public class PacketHandler {
                 MisfortuneGiftActionPacket.TYPE,
                 MisfortuneGiftActionPacket.STREAM_CODEC,
                 MisfortuneGiftActionPacket::handle);
+
+        registrar.playToServer(
+                FateKeeperActionPacket.TYPE,
+                FateKeeperActionPacket.STREAM_CODEC,
+                FateKeeperActionPacket::handle);
 
         registrar.playToServer(
                 BlessingActionPacket.TYPE,

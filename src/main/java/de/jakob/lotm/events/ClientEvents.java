@@ -8,6 +8,7 @@ import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toServer.InventoryOpenedPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
@@ -44,6 +45,19 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
 public class ClientEvents {
+
+    @SubscribeEvent
+    public static void onDebugText(CustomizeGuiOverlayEvent.DebugText event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || ClientHandler.hideCoordinatesUntil <= 0 || minecraft.level.getGameTime() > ClientHandler.hideCoordinatesUntil) return;
+        event.getLeft().removeIf(ClientEvents::coordinateLine);
+        event.getRight().removeIf(ClientEvents::coordinateLine);
+    }
+
+    private static boolean coordinateLine(String line) {
+        String text = line.toLowerCase();
+        return text.contains("xyz") || text.startsWith("block:") || text.startsWith("chunk:") || text.contains("facing:");
+    }
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {

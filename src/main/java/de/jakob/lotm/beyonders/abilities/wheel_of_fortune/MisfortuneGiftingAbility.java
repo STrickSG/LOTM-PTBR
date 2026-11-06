@@ -8,6 +8,7 @@ import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.ExileDoorsEntity;
+import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.StrongLightningEntity;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.OpenMisfortuneGiftPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -40,8 +41,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
     private static final String CONFIG = "lotm_misfortune_gift";
     public static final String[] EVENTS = {
             "deceit_ability",
-            "lightning_storm_ability",
-            "tsunami_ability",
+            "strong_lightning",
             "disorder",
             "prohibition_ability",
             "exile_ability",
@@ -51,8 +51,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
     };
     private static final Map<String, String> NAMES = Map.of(
             "deceit_ability", "ability.lotmcraft.misfortune_gifting.deceit",
-            "lightning_storm_ability", "ability.lotmcraft.misfortune_gifting.lightning",
-            "tsunami_ability", "ability.lotmcraft.misfortune_gifting.tsunami",
+            "strong_lightning", "ability.lotmcraft.misfortune_gifting.lightning",
             "disorder", "ability.lotmcraft.misfortune_gifting.disorder",
             "prohibition_ability", "ability.lotmcraft.misfortune_gifting.prohibition",
             "exile_ability", "ability.lotmcraft.misfortune_gifting.exile",
@@ -151,6 +150,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
         CompoundTag tag = new CompoundTag();
         tag.putInt("bits", kept);
         tag.putBoolean("together", togetherFlag);
+        tag.putBoolean("no_tsunami", true);
         player.getPersistentData().put(CONFIG, tag);
         AbilityUtil.sendActionBar(player, Component.translatable(togetherFlag
                 ? "ability.lotmcraft.misfortune_gifting.together_on"
@@ -190,7 +190,14 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
     private static int storedBits(ServerPlayer player) {
         CompoundTag data = player.getPersistentData();
         if (!data.contains(CONFIG, Tag.TAG_COMPOUND)) return 0;
-        return data.getCompound(CONFIG).getInt("bits");
+        CompoundTag tag = data.getCompound(CONFIG);
+        int bits = tag.getInt("bits");
+        if (!tag.getBoolean("no_tsunami")) {
+            bits = (bits & 0b11) | ((bits >>> 3) << 2);
+            tag.putInt("bits", bits);
+            tag.putBoolean("no_tsunami", true);
+        }
+        return bits;
     }
 
     private static boolean storedTogether(ServerPlayer player) {
@@ -256,6 +263,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerId);
         switch (eventId) {
             case "unluck" -> applyUnluck(level, owner != null ? owner : target, target);
+            case "strong_lightning" -> lightning(level, target, owner);
             case "disorder" -> disorder(target, owner);
             case "exile_ability" -> exile(level, target, owner);
             case "ability_theft_ability" -> theft(level, target, owner);
@@ -268,6 +276,12 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
                     Component.translatable(NAMES.getOrDefault(eventId, eventId))
             ).withColor(0xFFc0f6fc));
         }
+    }
+
+    private static void lightning(ServerLevel level, LivingEntity target, LivingEntity owner) {
+        LivingEntity source = owner != null ? owner : target;
+        boolean griefing = owner != null && BeyonderData.isGriefingEnabled(owner);
+        level.addFreshEntity(new StrongLightningEntity(level, source, target.position(), 50, 6, 26, griefing, 1, 200, 0xe0ac00));
     }
 
     private static void disorder(LivingEntity target, LivingEntity owner) {

@@ -67,7 +67,6 @@ public class LightningStormAbility extends Ability {
         }
 
         Vec3 finalTargetLoc = targetLoc;
-        level.addFreshEntity(new StrongLightningEntity(level, entity, finalTargetLoc, 65, 10, damage, BeyonderData.isGriefingEnabled(entity), 0, 200, 0x4a23e8));
         ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 5* multiplier), () -> {
             for(int j = 0; j < random.nextInt(5, 19); j++) {
                 Vec3 loc = finalTargetLoc.add(random.nextDouble(-35, 35), 6, random.nextDouble(-35, 35));

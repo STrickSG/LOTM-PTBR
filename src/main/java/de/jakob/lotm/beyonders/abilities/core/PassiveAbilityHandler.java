@@ -52,6 +52,7 @@ import de.jakob.lotm.beyonders.abilities.visionary.passives.MetaAwarenessAbility
 import de.jakob.lotm.beyonders.abilities.visionary.passives.PhysicalEnhancementsVisionaryAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.PureIdealism;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.AbsolutePerceptionAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.ForesightAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MercuryBodyAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
@@ -136,6 +137,7 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new MercuryBodyAbility("mercury_body_ability"));
         passiveAbilities.add(new AbsolutePerceptionAbility("absolute_perception_ability"));
         passiveAbilities.add(new PassiveCalamityAttraction("passive_calamity_attraction_ability"));
+        passiveAbilities.add(new DisorderAuthorityPassiveAbility("disorder_authority_passive_ability"));
         passiveAbilities.add(new PassiveLuckAccumulationAbility("passive_luck_accumulation_ability"));
 
         // Fool

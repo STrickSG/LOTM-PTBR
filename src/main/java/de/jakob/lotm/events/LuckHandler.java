@@ -650,7 +650,7 @@ public class LuckHandler {
             int ticks = luck <= -2000 ? 200 : 100;
             AbilityUtil.sealAllTargetAbilities(entity, entity, "luck", ticks);
         }
-        int calamitySeq = luck <= -2000 ? 0 : luck <= -1000 ? 2 : luck <= -500 ? 4 : luck <= -150 ? 6 : -1;
+        int calamitySeq = luck <= -4000 ? 0 : luck <= -2000 ? 2 : luck <= -1000 ? 4 : luck <= -500 ? 6 : -1;
         // Misfortune on whoever hit WOF: calamity
         if (calamitySeq >= 0 && ready(lastFateCalamity, id, now, 600)) {
             spawnCalamity(level, entity, entity.position(), calamitySeq, null);
@@ -977,8 +977,8 @@ public class LuckHandler {
             case 1 -> new Earthquake();
             default -> new Meteor();
         };
-        float damage = 6f + (9 - Math.max(0, sequence)) * 2f;
-        if (calamity instanceof Meteor) damage = Math.max(damage, 18f);
+        float damage_calc = (14 - Math.max(0, Math.min(9, sequence))) / 12f;
+        float damage = calamity instanceof Meteor ? 25f * damage_calc : 1.4f * damage_calc;
         boolean grief = owner instanceof Player player && BeyonderData.isGriefingEnabled(player);
         calamity.spawnCalamity(level, pos, damage, grief, caster);
     }

@@ -15,7 +15,7 @@ import java.util.List;
 
 public class MisfortuneWheelScreen extends Screen {
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/gui/abilities/ability_wheel_background.png");
-    private static final String[] MARKS = {"De", "Li", "Ts", "Di", "Pr", "Ex", "Pu", "Fr", "Th"};
+    private static final String[] MARKS = {"De", "Li", "Di", "Pr", "Ex", "Pu", "Fr", "Th"};
     private static final int SIZE = 200;
     private static final int RADIUS = SIZE / 2;
     private static final int SLOT = 26;

@@ -61,7 +61,7 @@ public class PlayerTrigger extends TriggerBase {
 
         for (var e : playersEntities) {
             if (e.equals(target)) {
-                action.action(level, entity, casterId);
+                action.perform(level, entity, casterId);
                 return 1;
             }
         }
