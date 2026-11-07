@@ -60,7 +60,7 @@ public class FateAbility extends SelectableAbility {
     private static final Map<UUID, Long> destruction = new HashMap<>();
     private static final Set<UUID> listening = new HashSet<>();
     private static final Map<UUID, List<FateCue>> pending = new HashMap<>();
-    private static final Map<UUID, Long> concealed = new HashMap<>();
+    private static final Set<UUID> concealed = new HashSet<>();
 
     private record FateCue(TriggerBase trigger, long deadline, UUID caster) {}
 
@@ -157,14 +157,7 @@ public class FateAbility extends SelectableAbility {
     }
 
     public static boolean fateHidden(LivingEntity entity) {
-        if (entity == null || !(entity.level() instanceof ServerLevel level)) return false;
-        Long until = concealed.get(entity.getUUID());
-        if (until == null) return false;
-        if (level.getGameTime() >= until) {
-            concealed.remove(entity.getUUID());
-            return false;
-        }
-        return true;
+        return entity != null && entity.level() instanceof ServerLevel && concealed.contains(entity.getUUID());
     }
 
     public static int extraCap(LivingEntity entity) {
@@ -184,8 +177,15 @@ public class FateAbility extends SelectableAbility {
             return;
         }
         if (selectedAbility == 3) {
-            concealed.put(entity.getUUID(), server.getGameTime() + 20L * 60 * 2);
-            entity.addEffect(new MobEffectInstance(ModEffects.CONCEALMENT, 20 * 60 * 2, 99, false, true, true));
+            if (concealed.remove(entity.getUUID())) {
+                MobEffectInstance effect = entity.getEffect(ModEffects.CONCEALMENT);
+                if (effect != null && effect.getAmplifier() >= 99) entity.removeEffect(ModEffects.CONCEALMENT);
+                if (entity instanceof Player player) AbilityUtil.refund(player, this);
+                AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate.revealed").withColor(0xFFc0f6fc));
+                return;
+            }
+            concealed.add(entity.getUUID());
+            entity.addEffect(new MobEffectInstance(ModEffects.CONCEALMENT, MobEffectInstance.INFINITE_DURATION, 99, false, true, true));
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate.concealed").withColor(0xFFc0f6fc));
             return;
         }

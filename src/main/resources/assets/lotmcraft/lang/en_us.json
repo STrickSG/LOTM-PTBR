@@ -4480,6 +4480,7 @@
   "ability.lotmcraft.fate.prophecy": "Prophecy",
   "ability.lotmcraft.fate.conceal": "Conceal Fate",
   "ability.lotmcraft.fate.concealed": "Your fate is concealed.",
+  "ability.lotmcraft.fate.revealed": "Your fate is no longer concealed.",
   "ability.lotmcraft.fate.hidden": "Their fate is concealed.",
   "ability.lotmcraft.fate.victory": "Victory",
   "ability.lotmcraft.fate.destruction": "Destruction",
