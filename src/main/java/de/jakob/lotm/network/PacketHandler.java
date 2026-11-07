@@ -351,12 +351,6 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
-                OpenProbabilityMenuPacket.TYPE,
-                OpenProbabilityMenuPacket.STREAM_CODEC,
-                OpenProbabilityMenuPacket::handle
-        );
-
-        registrar.playToClient(
                 OpenGlobalLuckMenuPacket.TYPE,
                 OpenGlobalLuckMenuPacket.STREAM_CODEC,
                 OpenGlobalLuckMenuPacket::handle
@@ -1163,11 +1157,6 @@ public class PacketHandler {
                 MisfortuneGiftActionPacket.TYPE,
                 MisfortuneGiftActionPacket.STREAM_CODEC,
                 MisfortuneGiftActionPacket::handle);
-
-        registrar.playToServer(
-                ProbabilityActionPacket.TYPE,
-                ProbabilityActionPacket.STREAM_CODEC,
-                ProbabilityActionPacket::handle);
 
         registrar.playToServer(
                 GlobalLuckRatesPacket.TYPE,

@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record OpenBlessingMenuPacket(int kind, int sequence, int casterSequence) implements CustomPacketPayload {
+public record OpenBlessingMenuPacket(int kind, int sequence, int casterSequence, int luck) implements CustomPacketPayload {
     public static final Type<OpenBlessingMenuPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "open_blessing_menu"));
 
@@ -17,8 +17,9 @@ public record OpenBlessingMenuPacket(int kind, int sequence, int casterSequence)
                 buf.writeVarInt(packet.kind());
                 buf.writeVarInt(packet.sequence());
                 buf.writeVarInt(packet.casterSequence());
+                buf.writeVarInt(packet.luck());
             },
-            buf -> new OpenBlessingMenuPacket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt())
+            buf -> new OpenBlessingMenuPacket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt())
     );
 
     @Override

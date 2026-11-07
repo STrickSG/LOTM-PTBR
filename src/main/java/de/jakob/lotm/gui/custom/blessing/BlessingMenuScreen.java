@@ -27,11 +27,11 @@ public class BlessingMenuScreen extends Screen {
     private final List<String> pathways = new ArrayList<>();
     private final int casterSequence;
     private int kindIndex;
-    private int amount = 1;
     private int pathwayIndex;
     private int sequence;
+    private int amount = 1;
 
-    public BlessingMenuScreen(int kind, int sequence, int casterSequence) {
+    public BlessingMenuScreen(int kind, int sequence, int casterSequence, int luck) {
         super(Component.translatable("gui.lotmcraft.blessing.wheel"));
         this.casterSequence = casterSequence;
         this.sequence = sequence;
@@ -60,19 +60,8 @@ public class BlessingMenuScreen extends Screen {
         return BlessingAbility.sequences(kind, casterSequence).length > 0;
     }
 
-    private boolean picksPathway() {
-        int kind = kind();
-        return kind == LuckHandler.GIFT_CHARACTERISTIC || kind == LuckHandler.GIFT_BEYONDER;
-    }
-
-    private boolean picksSequence() {
-        return kind() != LuckHandler.GIFT_POUNDS;
-    }
-
-    private void keepSequence() {
-        int[] options = BlessingAbility.sequences(kind(), casterSequence);
-        for (int option : options) if (option == sequence) return;
-        if (options.length > 0) sequence = options[0];
+    private boolean picksAmount() {
+        return casterSequence <= 0;
     }
 
     private int amountCap() {
@@ -82,11 +71,22 @@ public class BlessingMenuScreen extends Screen {
         return 16;
     }
 
+    private boolean picksPathway() {
+        int kind = kind();
+        return kind == LuckHandler.GIFT_CHARACTERISTIC || kind == LuckHandler.GIFT_BEYONDER;
+    }
+
     private List<String> pathwayChoices() {
         if (kind() != LuckHandler.GIFT_BEYONDER) return pathways;
         List<String> made = new ArrayList<>();
         for (String path : pathways) if (BeyonderData.implementedPathways.contains(path)) made.add(path);
         return made;
+    }
+
+    private void keepSequence() {
+        int[] options = BlessingAbility.sequences(kind(), casterSequence);
+        for (int option : options) if (option == sequence) return;
+        if (options.length > 0) sequence = options[0];
     }
 
     private String pathway() {
@@ -115,42 +115,43 @@ public class BlessingMenuScreen extends Screen {
             shown++;
         }
         int y = top + 52;
-        addRenderableWidget(Button.builder(Component.literal("-"), b -> {
-            amount = amount <= 1 ? amountCap() : amount - 1;
-            rebuildWidgets();
-        }).bounds(left, y, 20, 16).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.probability.amount", amount), b -> {
-            amount = amount >= amountCap() ? 1 : amount + 1;
-            rebuildWidgets();
-        }).bounds(left + 24, y, 232, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("+"), b -> {
-            amount = amount >= amountCap() ? 1 : amount + 1;
-            rebuildWidgets();
-        }).bounds(left + 260, y, 20, 16).build());
-        y += 20;
+        if (picksAmount()) {
+            addRenderableWidget(Button.builder(Component.literal("-"), b -> {
+                amount = amount <= 1 ? amountCap() : amount - 1;
+                rebuildWidgets();
+            }).bounds(left, y, 20, 16).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.probability.amount", amount), b -> {
+                amount = amount >= amountCap() ? 1 : amount + 1;
+                rebuildWidgets();
+            }).bounds(left + 24, y, 232, 16).build());
+            addRenderableWidget(Button.builder(Component.literal("+"), b -> {
+                amount = amount >= amountCap() ? 1 : amount + 1;
+                rebuildWidgets();
+            }).bounds(left + 260, y, 20, 16).build());
+            y += 20;
+        }
         if (picksPathway() && !pathwayChoices().isEmpty()) {
             addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.probability.pathway", Component.translatable("lotm.pathway." + pathway())), b -> {
-                pathwayIndex = Math.floorMod(pathwayIndex + 1, pathways.size());
+                pathwayIndex = Math.floorMod(pathwayIndex + 1, pathwayChoices().size());
                 rebuildWidgets();
             }).bounds(left, y, 280, 16).build());
             y += 20;
         }
-        if (picksSequence()) {
-            Component label = picksPathway()
-                    ? Component.translatable("gui.lotmcraft.probability.sequence_named", sequence, Component.translatable("lotm.sequence." + BeyonderData.getSequenceName(pathway(), sequence)))
-                    : Component.translatable("gui.lotmcraft.probability.sequence", sequence);
-            addRenderableWidget(Button.builder(label, b -> {
-                int[] options = BlessingAbility.sequences(kind(), casterSequence);
-                if (options.length == 0) return;
-                int at = 0;
-                for (int i = 0; i < options.length; i++) if (options[i] == sequence) at = i;
-                sequence = options[(at + 1) % options.length];
-                rebuildWidgets();
-            }).bounds(left, y, 280, 16).build());
-            y += 20;
-        }
-        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.probability.give"), b -> {
-            PacketHandler.sendToServer(new BlessingActionPacket(BlessingActionPacket.APPLY, kind(), sequence, amount, picksPathway() ? pathway() : ""));
+        Component label = picksPathway()
+                ? Component.translatable("gui.lotmcraft.probability.sequence_named", sequence, Component.translatable("lotm.sequence." + BeyonderData.getSequenceName(pathway(), sequence)))
+                : Component.translatable("gui.lotmcraft.probability.sequence", sequence);
+        addRenderableWidget(Button.builder(label, b -> {
+            int[] options = BlessingAbility.sequences(kind(), casterSequence);
+            if (options.length == 0) return;
+            int at = 0;
+            for (int i = 0; i < options.length; i++) if (options[i] == sequence) at = i;
+            sequence = options[(at + 1) % options.length];
+            rebuildWidgets();
+        }).bounds(left, y, 280, 16).build());
+        y += 20;
+        int cost = BlessingAbility.luckCost(sequence, casterSequence);
+        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.blessing.give", cost), b -> {
+            PacketHandler.sendToServer(new BlessingActionPacket(BlessingActionPacket.APPLY, kind(), sequence, picksAmount() ? amount : 1, picksPathway() ? pathway() : ""));
             onClose();
         }).bounds(left, y, 280, 16).build());
     }

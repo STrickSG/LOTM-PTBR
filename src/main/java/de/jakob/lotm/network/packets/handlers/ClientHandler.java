@@ -22,7 +22,6 @@ import de.jakob.lotm.gui.custom.misfortune.MisfortuneWheelScreen;
 import de.jakob.lotm.gui.custom.passive_luck.PassiveLuckScreen;
 import de.jakob.lotm.gui.custom.global_luck.GlobalLuckMenuScreen;
 import de.jakob.lotm.gui.custom.global_luck.PlayerRatesScreen;
-import de.jakob.lotm.gui.custom.probability.ProbabilityMenuScreen;
 import de.jakob.lotm.gui.custom.coordinate_input.CoordinateInputScreen;
 import de.jakob.lotm.gui.custom.divination_mislead.DivinationMisleadScreen;
 import de.jakob.lotm.gui.custom.introspect.IntrospectScreen;
@@ -171,10 +170,6 @@ public class ClientHandler {
         Minecraft.getInstance().setScreen(new PlayerRatesScreen(packet));
     }
 
-    public static void openProbabilityMenu(int kind) {
-        Minecraft.getInstance().setScreen(new ProbabilityMenuScreen(kind));
-    }
-
     public static void openMisfortuneGift(OpenMisfortuneGiftPacket packet) {
         Minecraft.getInstance().setScreen(packet.prepare()
                 ? new MisfortunePrepareScreen(packet.bits(), packet.together(), packet.cap(), packet.line(), packet.lines())
@@ -182,7 +177,7 @@ public class ClientHandler {
     }
 
     public static void openBlessingMenu(OpenBlessingMenuPacket packet) {
-        Minecraft.getInstance().setScreen(new BlessingMenuScreen(packet.kind(), packet.sequence(), packet.casterSequence()));
+        Minecraft.getInstance().setScreen(new BlessingMenuScreen(packet.kind(), packet.sequence(), packet.casterSequence(), packet.luck()));
     }
 
     public static void openDivinationMisleadScreen(List<String> lines) {
