@@ -351,6 +351,24 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenProbabilityMenuPacket.TYPE,
+                OpenProbabilityMenuPacket.STREAM_CODEC,
+                OpenProbabilityMenuPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenGlobalLuckMenuPacket.TYPE,
+                OpenGlobalLuckMenuPacket.STREAM_CODEC,
+                OpenGlobalLuckMenuPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenPlayerRatesPacket.TYPE,
+                OpenPlayerRatesPacket.STREAM_CODEC,
+                OpenPlayerRatesPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenFateKeeperPacket.TYPE,
                 OpenFateKeeperPacket.STREAM_CODEC,
                 OpenFateKeeperPacket::handle
@@ -1145,6 +1163,21 @@ public class PacketHandler {
                 MisfortuneGiftActionPacket.TYPE,
                 MisfortuneGiftActionPacket.STREAM_CODEC,
                 MisfortuneGiftActionPacket::handle);
+
+        registrar.playToServer(
+                ProbabilityActionPacket.TYPE,
+                ProbabilityActionPacket.STREAM_CODEC,
+                ProbabilityActionPacket::handle);
+
+        registrar.playToServer(
+                GlobalLuckRatesPacket.TYPE,
+                GlobalLuckRatesPacket.STREAM_CODEC,
+                GlobalLuckRatesPacket::handle);
+
+        registrar.playToServer(
+                PlayerRatesPacket.TYPE,
+                PlayerRatesPacket.STREAM_CODEC,
+                PlayerRatesPacket::handle);
 
         registrar.playToServer(
                 FateKeeperActionPacket.TYPE,

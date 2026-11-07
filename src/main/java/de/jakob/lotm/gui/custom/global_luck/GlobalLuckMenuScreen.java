@@ -1,0 +1,81 @@
+package de.jakob.lotm.gui.custom.global_luck;
+
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.GlobalLuckAbility;
+import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toServer.GlobalLuckRatesPacket;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+public class GlobalLuckMenuScreen extends Screen {
+    private int luckMult;
+    private int misfortuneMult;
+    private int baseGain;
+
+    public GlobalLuckMenuScreen(int luckMult, int misfortuneMult, int baseGain) {
+        super(Component.translatable("gui.lotmcraft.global_luck.world"));
+        this.luckMult = luckMult;
+        this.misfortuneMult = misfortuneMult;
+        this.baseGain = baseGain;
+    }
+
+    @Override
+    protected void init() {
+        int left = width / 2 - 160;
+        int y = height / 2 - 16;
+        row(left, y, true);
+        row(left, y + 22, false);
+        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.global_luck.base", baseGain), b -> {
+            baseGain = GlobalLuckAbility.nextBase(baseGain);
+            PacketHandler.sendToServer(new GlobalLuckRatesPacket(0, 0, true, false, baseGain, true));
+            rebuildWidgets();
+        }).bounds(left, y + 44, 320, 16).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.global_luck.reset"), b -> {
+            PacketHandler.sendToServer(new GlobalLuckRatesPacket(0, 0, true, true, 0, false));
+            onClose();
+        }).bounds(left, y + 66, 158, 16).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.global_luck.save"), b -> {
+            PacketHandler.sendToServer(new GlobalLuckRatesPacket(luckMult, misfortuneMult, true, false, baseGain, false));
+            onClose();
+        }).bounds(left + 162, y + 66, 158, 16).build());
+    }
+
+    private void row(int left, int y, boolean fortune) {
+        addRenderableWidget(Button.builder(Component.literal("-1"), b -> change(fortune, -100)).bounds(left, y, 42, 16).build());
+        addRenderableWidget(Button.builder(Component.literal("-"), b -> change(fortune, -10)).bounds(left + 46, y, 20, 16).build());
+        addRenderableWidget(Button.builder(Component.translatable(fortune
+                ? "gui.lotmcraft.global_luck.luck_mult" : "gui.lotmcraft.global_luck.misfortune_mult",
+                GlobalLuckAbility.multiplierText(fortune ? luckMult : misfortuneMult)), b -> {
+        }).bounds(left + 70, y, 180, 16).build());
+        addRenderableWidget(Button.builder(Component.literal("+"), b -> change(fortune, 10)).bounds(left + 254, y, 20, 16).build());
+        addRenderableWidget(Button.builder(Component.literal("+1"), b -> change(fortune, 100)).bounds(left + 278, y, 42, 16).build());
+    }
+
+    private void change(boolean fortune, int delta) {
+        if (fortune) luckMult = clamp(luckMult + delta);
+        else misfortuneMult = clamp(misfortuneMult + delta);
+        rebuildWidgets();
+    }
+
+    private static int clamp(int value) {
+        return Math.max(0, Math.min(GlobalLuckAbility.MAX_RATE, value));
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, height / 2 - 48, 0xFFC0F6FC);
+        int left = width / 2 - 160;
+        int y = height / 2 - 36;
+        Component luckText = Component.translatable("gui.lotmcraft.global_luck.luck", Math.round(baseGain * (luckMult / 100f)));
+        Component misfortuneText = Component.translatable("gui.lotmcraft.global_luck.misfortune", Math.round(baseGain * (misfortuneMult / 100f)));
+        graphics.drawString(font, luckText, left, y, 0xFFC0F6FC, false);
+        graphics.drawString(font, misfortuneText, left + 320 - font.width(misfortuneText), y, 0xFFC0F6FC, false);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

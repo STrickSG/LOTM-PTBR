@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities;
 
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -47,6 +48,7 @@ public class Earthquake extends Calamity {
 
         ServerScheduler.scheduleForDuration(0, 8, 20 * 15, () -> {
             AbilityUtil.getNearbyEntities(caster, level, startPos, radius + 6).forEach(e -> {
+                if (DisorderAuthorityPassiveAbility.skipsAoe(e)) return;
                 if (AbilityUtil.distanceToGround(level, e) < 1.5) {
                     if (random.nextBoolean())
 

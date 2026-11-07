@@ -2,7 +2,6 @@ package de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives;
 
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
-import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -69,7 +68,7 @@ public class ForesightAbility extends PassiveAbility {
             return;
         }
         if (entity.blockPosition().equals(pos)) {
-            entity.invulnerableTime = Math.max(entity.invulnerableTime, safeTicks(BeyonderData.getSequence(entity)));
+            entity.invulnerableTime = Math.max(entity.invulnerableTime, 20);
             mark.remove(id);
             until.remove(id);
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.foresight.safe").withColor(0xFFc0f6fc));
@@ -77,11 +76,13 @@ public class ForesightAbility extends PassiveAbility {
         }
         serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 4, 0.2, 0.15, 0.2, 0.01);
     }
-
+    /*
     private static int safeTicks(int sequence) {
         if (sequence <= 0) return 60;
         if (sequence >= 5) return 20;
         if (sequence == 4) return 30;
         return Math.round(30f + (4 - sequence) * 10f / 3f);
     }
+    */
+
 }

@@ -32,6 +32,10 @@ public class MisfortuneWheelScreen extends Screen {
         choices.add(-1);
         for (int i = 0; i < MisfortuneGiftingAbility.EVENTS.length; i++) choices.add(i);
         choices.add(MisfortuneGiftingAbility.EVENTS.length);
+        for (int i = 0; i < MisfortuneGiftingAbility.LUCK_EVENTS.length; i++) {
+            int index = MisfortuneGiftingAbility.EVENTS.length + 1 + i;
+            if ((bits & (1 << index)) != 0) choices.add(index);
+        }
     }
 
     private int[] slotPosition(int index, int cx, int cy) {
@@ -53,7 +57,11 @@ public class MisfortuneWheelScreen extends Screen {
 
     private static String mark(int choice) {
         if (choice < 0) return "All";
-        if (choice >= MisfortuneGiftingAbility.EVENTS.length) return "Ul";
+        if (choice == MisfortuneGiftingAbility.EVENTS.length) return "Ul";
+        if (choice > MisfortuneGiftingAbility.EVENTS.length) {
+            String name = MisfortuneGiftingAbility.LUCK_EVENTS[choice - MisfortuneGiftingAbility.EVENTS.length - 1];
+            return name.substring(0, 1).toUpperCase() + name.substring(1, 2);
+        }
         return MARKS[choice];
     }
 
@@ -107,7 +115,7 @@ public class MisfortuneWheelScreen extends Screen {
         if (button == 0) {
             int slot = slotAt(mouseX, mouseY);
             if (slot >= 0) {
-                PacketHandler.sendToServer(new MisfortuneGiftActionPacket(MisfortuneGiftActionPacket.APPLY, 0, false, choices.get(slot)));
+                PacketHandler.sendToServer(new MisfortuneGiftActionPacket(MisfortuneGiftActionPacket.APPLY, 0, false, choices.get(slot), 0, new int[0]));
                 onClose();
                 return true;
             }

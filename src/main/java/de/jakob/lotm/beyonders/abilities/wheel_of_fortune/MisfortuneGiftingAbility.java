@@ -9,6 +9,7 @@ import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.ExileDoorsEntity;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.StrongLightningEntity;
+import de.jakob.lotm.events.LuckHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.OpenMisfortuneGiftPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -49,6 +50,16 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
             "frenzy_ability",
             "ability_theft_ability"
     };
+    public static final String[] LUCK_EVENTS = {
+            "trip", "debuff", "misfire", "seal", "seal_all", "calamity", "stray",
+            "lightning", "pit", "sink", "hunter", "death", "gaze", "aggro"
+    };
+    public static final int[] LUCK_BASE = {
+            -75, -150, -150, -500, -1000, -500, -75,
+            -250, -250, -250, -500, -1000, -4000, -75
+    };
+    public static final int[] GIFT_BASE = {-1000, -500, -2000, -500, -2000, -250, -1000, -1000, -75};
+    public static final int FLOOR = -75;
     private static final Map<String, String> NAMES = Map.of(
             "deceit_ability", "ability.lotmcraft.misfortune_gifting.deceit",
             "strong_lightning", "ability.lotmcraft.misfortune_gifting.lightning",
@@ -61,7 +72,6 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
             "unluck", "ability.lotmcraft.misfortune_gifting.unluck"
     );
     private static final Map<UUID, Pending> queued = new HashMap<>();
-    private static final Map<UUID, Boolean> together = new HashMap<>();
     private static final DustParticleOptions dust = new DustParticleOptions(new Vector3f(201 / 255f, 150 / 255f, 79 / 255f), 1.5f);
     private static final Random CAST_RANDOM = new Random();
 
@@ -71,22 +81,73 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
         dynamicSpirituality = new LinkedList<>(List.of(8400f, 3500f, 2200f, 1750f, 1500f, 1000f));
     }
 
-    public static void release(LivingEntity target, ServerLevel level) {
+    public static void release(LivingEntity target, ServerLevel level, int luck) {
         Pending pending = queued.get(target.getUUID());
-        if (pending == null || pending.events.isEmpty()) return;
-        long now = level.getGameTime();
-        if (now < pending.nextFire) return;
-        boolean all = Boolean.TRUE.equals(together.get(pending.owner));
-        if (all) {
-            List<String> events = new ArrayList<>(pending.events);
+        if (pending == null || pending.cues.isEmpty()) return;
+        if (pending.together) {
+            int need = Integer.MAX_VALUE;
+            for (Cue cue : pending.cues) need = Math.min(need, cue.line);
+            if (luck > need) return;
+            List<Cue> cues = new ArrayList<>(pending.cues);
             queued.remove(target.getUUID());
-            for (String event : events) cast(level, target, event, pending.owner);
+            for (Cue cue : cues) castNow(level, target, cue.id, pending.owner);
             return;
         }
-        String event = pending.events.remove(0);
-        if (pending.events.isEmpty()) queued.remove(target.getUUID());
-        else pending.nextFire = now + 200;
-        cast(level, target, event, pending.owner);
+        List<Cue> due = new ArrayList<>();
+        pending.cues.removeIf(cue -> {
+            if (luck > cue.line) return false;
+            due.add(cue);
+            return true;
+        });
+        if (pending.cues.isEmpty()) queued.remove(target.getUUID());
+        for (Cue cue : due) castNow(level, target, cue.id, pending.owner);
+    }
+
+    public static int shiftForSequence(int sequence) {
+        int steps = Math.max(0, Math.min(4, 4 - sequence));
+        return 250 << steps;
+    }
+
+    public static int earliest(int base, int sequence) {
+        return Math.min(FLOOR, base + shiftForSequence(sequence));
+    }
+
+    public static int clampLine(int base, int sequence, int chosen) {
+        int earliest = earliest(base, sequence);
+        if (chosen > earliest) return earliest;
+        return chosen;
+    }
+
+    public static int nextChoice(int base, int sequence, int current) {
+        int earliest = earliest(base, sequence);
+        int clamped = clampLine(base, sequence, current);
+        if (clamped >= earliest) return base;
+        int next = clamped + 250;
+        return next > earliest ? earliest : next;
+    }
+
+    public static int nextShared(int current) {
+        int clamped = Math.max(-4000, Math.min(FLOOR, current));
+        if (clamped >= FLOOR) return -4000;
+        int next = clamped + 250;
+        return next > FLOOR ? FLOOR : next;
+    }
+
+    public static int baseOf(String eventId) {
+        if (eventId != null && eventId.startsWith("luck:")) {
+            String name = eventId.substring(5);
+            for (int i = 0; i < LUCK_EVENTS.length; i++) if (LUCK_EVENTS[i].equals(name)) return LUCK_BASE[i];
+        }
+        if ("unluck".equals(eventId)) return GIFT_BASE[EVENTS.length];
+        for (int i = 0; i < EVENTS.length; i++) if (EVENTS[i].equals(eventId)) return GIFT_BASE[i];
+        return FLOOR;
+    }
+
+    public static int[] joinLines(int[] gifts, int[] luck) {
+        int[] joined = new int[GIFT_BASE.length + LUCK_BASE.length];
+        for (int i = 0; i < GIFT_BASE.length; i++) joined[i] = i < gifts.length ? gifts[i] : GIFT_BASE[i];
+        for (int i = 0; i < LUCK_BASE.length; i++) joined[GIFT_BASE.length + i] = i < luck.length ? luck[i] : LUCK_BASE[i];
+        return joined;
     }
 
     @Override
@@ -107,8 +168,11 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
 
     public static String nameKey(int choice) {
         if (choice < 0) return "gui.lotmcraft.misfortune_gift.set";
-        if (choice >= EVENTS.length) return "ability.lotmcraft.misfortune_gifting.unluck";
-        return NAMES.get(EVENTS[choice]);
+        if (choice == EVENTS.length) return "ability.lotmcraft.misfortune_gifting.unluck";
+        if (choice < EVENTS.length) return NAMES.get(EVENTS[choice]);
+        int luck = choice - EVENTS.length - 1;
+        if (luck >= 0 && luck < LUCK_EVENTS.length) return "ability.lotmcraft.misfortune_gifting.luck." + LUCK_EVENTS[luck];
+        return "ability.lotmcraft.misfortune_gifting.unluck";
     }
 
     public static int capFor(LivingEntity entity) {
@@ -135,34 +199,53 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
     }
 
     private void open(ServerPlayer player, boolean prepare) {
-        PacketHandler.sendToPlayer(player, new OpenMisfortuneGiftPacket(prepare, storedBits(player), storedTogether(player), capFor(player)));
+        int sequence = BeyonderData.getSequence(player);
+        PacketHandler.sendToPlayer(player, new OpenMisfortuneGiftPacket(
+                prepare, storedBits(player), storedTogether(player), capFor(player), storedShared(player), joinLines(storedGifts(player, sequence), storedLuck(player, sequence))));
     }
 
-    public void saveConfig(ServerPlayer player, int bits, boolean togetherFlag) {
+    public void saveConfig(ServerPlayer player, int bits, boolean togetherFlag, int line, int[] lines) {
+        int sequence = BeyonderData.getSequence(player);
         int kept = 0;
         int count = 0;
         int cap = capFor(player);
-        for (int i = 0; i <= EVENTS.length; i++) {
+        int last = EVENTS.length + LUCK_EVENTS.length;
+        for (int i = 0; i <= last; i++) {
             if ((bits & (1 << i)) == 0 || count >= cap) continue;
             kept |= 1 << i;
             count++;
         }
+        int[] keptGifts = new int[GIFT_BASE.length];
+        int[] keptLines = new int[LUCK_EVENTS.length];
+        for (int i = 0; i < keptGifts.length; i++) {
+            int chosen = lines != null && i < lines.length ? lines[i] : GIFT_BASE[i];
+            keptGifts[i] = clampLine(GIFT_BASE[i], sequence, chosen);
+        }
+        for (int i = 0; i < keptLines.length; i++) {
+            int source = GIFT_BASE.length + i;
+            int chosen = lines != null && source < lines.length ? lines[source] : LUCK_BASE[i];
+            keptLines[i] = clampLine(LUCK_BASE[i], sequence, chosen);
+        }
+        int shared = clampShared(line);
         CompoundTag tag = new CompoundTag();
         tag.putInt("bits", kept);
         tag.putBoolean("together", togetherFlag);
         tag.putBoolean("no_tsunami", true);
+        tag.putInt("line", shared);
+        tag.putIntArray("gift_lines", keptGifts);
+        tag.putIntArray("luck_lines", keptLines);
         player.getPersistentData().put(CONFIG, tag);
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.misfortune_gifting.line", shared).withColor(0xFFc0f6fc));
         AbilityUtil.sendActionBar(player, Component.translatable(togetherFlag
                 ? "ability.lotmcraft.misfortune_gifting.together_on"
                 : "ability.lotmcraft.misfortune_gifting.together_off").withColor(0xFFc0f6fc));
     }
 
     public void applyFromWheel(ServerPlayer player, int choice) {
-        if (BeyonderData.getSequence(player) > 4 || choice < -1 || choice > EVENTS.length) return;
+        int max = EVENTS.length + LUCK_EVENTS.length;
+        if (BeyonderData.getSequence(player) > 4 || choice < -1 || choice > max) return;
         ServerLevel level = player.serverLevel();
-        if (storedTogether(player)) together.put(player.getUUID(), true);
-        else together.remove(player.getUUID());
-        if (choice >= EVENTS.length) {
+        if (choice == EVENTS.length) {
             gift(level, player);
             return;
         }
@@ -177,14 +260,16 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
                 AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.misfortune_gifting.no_target").withColor(0xFFc0f6fc));
                 return;
             }
-            for (int i = 0; i <= EVENTS.length; i++) {
+            int shared = storedShared(player);
+            int last = EVENTS.length + LUCK_EVENTS.length;
+            for (int i = 0; i <= last; i++) {
                 if ((bits & (1 << i)) == 0) continue;
-                String eventId = i == EVENTS.length ? "unluck" : EVENTS[i];
-                if (!queueOn(player, target, eventId)) break;
+                String id = eventId(i);
+                if (!queueOn(player, target, id, trigger(player, id), shared)) break;
             }
             return;
         }
-        queue(player, EVENTS[choice]);
+        queue(player, eventId(choice));
     }
 
     private static int storedBits(ServerPlayer player) {
@@ -238,28 +323,45 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.misfortune_gifting.no_target").withColor(0xFFc0f6fc));
             return;
         }
-        queueOn(entity, target, eventId);
+        queueOn(entity, target, eventId, trigger(entity, eventId), storedShared(entity));
     }
 
-    private boolean queueOn(LivingEntity entity, LivingEntity target, String eventId) {
+    private boolean queueOn(LivingEntity entity, LivingEntity target, String eventId, int at, int shared) {
         int cap = capFor(entity);
         Pending pending = queued.computeIfAbsent(target.getUUID(), id -> new Pending());
-        if (pending.events.size() >= cap) {
+        if (pending.cues.size() >= cap) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.misfortune_gifting.full", cap).withColor(0xFFc0f6fc));
             return false;
         }
-        pending.events.add(eventId);
+        pending.cues.add(new Cue(eventId, at));
         pending.owner = entity.getUUID();
+        pending.shared = shared;
+        pending.together = entity instanceof ServerPlayer player && storedTogether(player);
+        String key = eventId.startsWith("luck:")
+                ? "ability.lotmcraft.misfortune_gifting.luck." + eventId.substring(5)
+                : NAMES.getOrDefault(eventId, eventId);
         AbilityUtil.sendActionBar(entity, Component.translatable(
-                "ability.lotmcraft.misfortune_gifting.queued",
-                Component.translatable(NAMES.get(eventId)),
-                pending.events.size(),
+                "ability.lotmcraft.misfortune_gifting.queued_at",
+                Component.translatable(key),
+                at,
+                pending.cues.size(),
                 cap
         ).withColor(0xFFc0f6fc));
         return true;
     }
 
-    private static void cast(ServerLevel level, LivingEntity target, String eventId, UUID ownerId) {
+    public static void castNow(ServerLevel level, LivingEntity target, String eventId, UUID ownerId) {
+        if (eventId != null && eventId.startsWith("luck:")) {
+            LuckHandler.forceMisfortune(level, target, eventId.substring(5));
+            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerId);
+            if (owner != null) {
+                AbilityUtil.sendActionBar(owner, Component.translatable(
+                        "ability.lotmcraft.misfortune_gifting.struck",
+                        Component.translatable("ability.lotmcraft.misfortune_gifting.luck." + eventId.substring(5))
+                ).withColor(0xFFc0f6fc));
+            }
+            return;
+        }
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerId);
         switch (eventId) {
             case "unluck" -> applyUnluck(level, owner != null ? owner : target, target);
@@ -352,9 +454,80 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
         };
     }
 
+    private static int clampShared(int line) {
+        if (line > FLOOR) return FLOOR;
+        if (line < -4000) return -4000;
+        return line;
+    }
+
+    private static int storedShared(LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return FLOOR;
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(CONFIG, Tag.TAG_COMPOUND) || !data.getCompound(CONFIG).contains("line")) return FLOOR;
+        return clampShared(data.getCompound(CONFIG).getInt("line"));
+    }
+
+    private static int[] storedLuck(ServerPlayer player, int sequence) {
+        int[] lines = LUCK_BASE.clone();
+        CompoundTag data = player.getPersistentData();
+        if (data.contains(CONFIG, Tag.TAG_COMPOUND)) {
+            int[] stored = data.getCompound(CONFIG).getIntArray("luck_lines");
+            for (int i = 0; i < lines.length && i < stored.length; i++) lines[i] = stored[i];
+        }
+        for (int i = 0; i < lines.length; i++) lines[i] = clampLine(LUCK_BASE[i], sequence, lines[i]);
+        return lines;
+    }
+
+    private static int[] storedGifts(ServerPlayer player, int sequence) {
+        int[] lines = GIFT_BASE.clone();
+        CompoundTag data = player.getPersistentData();
+        if (data.contains(CONFIG, Tag.TAG_COMPOUND)) {
+            int[] stored = data.getCompound(CONFIG).getIntArray("gift_lines");
+            for (int i = 0; i < lines.length && i < stored.length; i++) lines[i] = stored[i];
+        }
+        for (int i = 0; i < lines.length; i++) lines[i] = clampLine(GIFT_BASE[i], sequence, lines[i]);
+        return lines;
+    }
+
+    private static int storedGiftLine(ServerPlayer player, String eventId) {
+        int[] lines = storedGifts(player, BeyonderData.getSequence(player));
+        if ("unluck".equals(eventId)) return lines[EVENTS.length];
+        for (int i = 0; i < EVENTS.length; i++) if (EVENTS[i].equals(eventId)) return lines[i];
+        return baseOf(eventId);
+    }
+
+    private static int storedLuckLine(ServerPlayer player, String eventId) {
+        int[] lines = storedLuck(player, BeyonderData.getSequence(player));
+        String name = eventId.substring(5);
+        for (int i = 0; i < LUCK_EVENTS.length; i++) if (LUCK_EVENTS[i].equals(name)) return lines[i];
+        return baseOf(eventId);
+    }
+
+    private int trigger(LivingEntity entity, String eventId) {
+        int sequence = BeyonderData.getSequence(entity);
+        int chosen = storedShared(entity);
+        if (!togetherNow(entity) && entity instanceof ServerPlayer player) {
+            chosen = eventId.startsWith("luck:") ? storedLuckLine(player, eventId) : storedGiftLine(player, eventId);
+        }
+        return clampLine(baseOf(eventId), sequence, chosen);
+    }
+
+    private static boolean togetherNow(LivingEntity entity) {
+        return entity instanceof ServerPlayer player && storedTogether(player);
+    }
+
+    private static String eventId(int index) {
+        if (index == EVENTS.length) return "unluck";
+        if (index < EVENTS.length) return EVENTS[index];
+        return "luck:" + LUCK_EVENTS[index - EVENTS.length - 1];
+    }
+
+    private record Cue(String id, int line) {}
+
     private static final class Pending {
-        private final List<String> events = new ArrayList<>();
+        private final List<Cue> cues = new ArrayList<>();
         private UUID owner;
-        private long nextFire;
+        private boolean together;
+        private int shared = FLOOR;
     }
 }

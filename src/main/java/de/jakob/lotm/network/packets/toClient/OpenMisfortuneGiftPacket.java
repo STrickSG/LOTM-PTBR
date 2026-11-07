@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record OpenMisfortuneGiftPacket(boolean prepare, int bits, boolean together, int cap) implements CustomPacketPayload {
+public record OpenMisfortuneGiftPacket(boolean prepare, int bits, boolean together, int cap, int line, int[] lines) implements CustomPacketPayload {
     public static final Type<OpenMisfortuneGiftPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "open_misfortune_gift"));
 
@@ -18,8 +18,21 @@ public record OpenMisfortuneGiftPacket(boolean prepare, int bits, boolean togeth
                 buf.writeVarInt(packet.bits());
                 buf.writeBoolean(packet.together());
                 buf.writeVarInt(packet.cap());
+                buf.writeVarInt(packet.line());
+                buf.writeVarInt(packet.lines().length);
+                for (int line : packet.lines()) buf.writeVarInt(line);
             },
-            buf -> new OpenMisfortuneGiftPacket(buf.readBoolean(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt())
+            buf -> {
+                boolean prepare = buf.readBoolean();
+                int bits = buf.readVarInt();
+                boolean together = buf.readBoolean();
+                int cap = buf.readVarInt();
+                int line = buf.readVarInt();
+                int count = buf.readVarInt();
+                int[] lines = new int[count];
+                for (int i = 0; i < count; i++) lines[i] = buf.readVarInt();
+                return new OpenMisfortuneGiftPacket(prepare, bits, together, cap, line, lines);
+            }
     );
 
     @Override

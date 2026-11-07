@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives;
 
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +28,25 @@ public class DisorderAuthorityPassiveAbility extends PassiveAbility {
     }
 
     public static boolean skipsAoe(LivingEntity entity) {
-        return applies(entity);
+        return skipsAoe(null, entity);
+    }
+
+    private static final ThreadLocal<Boolean> SKIP = ThreadLocal.withInitial(() -> false);
+
+    public static void skipAoe(Runnable work) {
+        boolean previous = SKIP.get();
+        SKIP.set(true);
+        try {
+            work.run();
+        } finally {
+            SKIP.set(previous);
+        }
+    }
+
+    public static boolean skipsAoe(LivingEntity caster, LivingEntity entity) {
+        if (entity == null || !applies(entity)) return false;
+        if (SKIP.get() || caster == null || caster == entity || !BeyonderData.isBeyonder(caster)) return true;
+        return BeyonderData.getSequence(entity) - BeyonderData.getSequence(caster) < 1;
     }
 
     public static boolean rejectsCue(UUID casterId, LivingEntity target) {
@@ -53,6 +72,7 @@ public class DisorderAuthorityPassiveAbility extends PassiveAbility {
                 if (casterSeq == null) casterSeq = stored.get().sequence() == null ? 9 : stored.get().sequence();
             }
         }
+        if (casterSeq != null && casterSeq <= 0 && FateAbility.commandsFate(casterId, target.level())) return 0;
         if (!visionary || casterSeq == null) return -2;
         int advantage = BeyonderData.getSequence(target) - casterSeq;
         if (advantage >= 2) return 0;

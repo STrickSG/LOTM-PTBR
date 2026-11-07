@@ -88,6 +88,7 @@ import de.jakob.lotm.entity.client.ability_entities.tyrant_pathway.lightning_bra
 import de.jakob.lotm.entity.client.projectiles.fireball.FireballRenderer;
 import de.jakob.lotm.entity.client.projectiles.flaming_spear.FlamingSpearProjectileRenderer;
 import de.jakob.lotm.entity.client.projectiles.frost_spear.FrostSpearProjectileRenderer;
+import de.jakob.lotm.entity.client.ability_entities.wheel_of_fortune_pathway.fortune_words.FortuneWordsRenderer;
 import de.jakob.lotm.entity.client.ability_entities.wheel_of_fortune_pathway.misfortune_words.MisfortuneWordsRenderer;
 import de.jakob.lotm.entity.client.avatar.ErrorAvatarRenderer;
 import de.jakob.lotm.entity.client.beyonder_npc.BeyonderNPCRenderer;
@@ -358,6 +359,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.BIG_MOON.get(), BigMoonRenderer::new);
             EntityRenderers.register(ModEntities.COFFIN.get(), CoffinRenderer::new);
             EntityRenderers.register(ModEntities.MISFORTUNE_WORDS.get(), MisfortuneWordsRenderer::new);
+            EntityRenderers.register(ModEntities.FORTUNE_WORDS.get(), FortuneWordsRenderer::new);
             EntityRenderers.register(ModEntities.BLOOMING_AREA.get(), BloomingAreaRenderer::new);
             EntityRenderers.register(ModEntities.DESOLATE_AREA.get(), DesolateAreaRenderer::new);
             EntityRenderers.register(ModEntities.CYCLE_OF_FATE.get(), CycleOfFateRenderer::new);

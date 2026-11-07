@@ -14,12 +14,15 @@ import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.block.ModBlocks;
 import de.jakob.lotm.gui.custom.conceal_secret.ConcealSecretScreen;
-import de.jakob.lotm.gui.custom.blessing.BlessingWheelScreen;
+import de.jakob.lotm.gui.custom.blessing.BlessingMenuScreen;
 import de.jakob.lotm.gui.custom.fate.ConnectionOfFateScreen;
 import de.jakob.lotm.gui.custom.fate.FateKeeperScreen;
 import de.jakob.lotm.gui.custom.misfortune.MisfortunePrepareScreen;
 import de.jakob.lotm.gui.custom.misfortune.MisfortuneWheelScreen;
 import de.jakob.lotm.gui.custom.passive_luck.PassiveLuckScreen;
+import de.jakob.lotm.gui.custom.global_luck.GlobalLuckMenuScreen;
+import de.jakob.lotm.gui.custom.global_luck.PlayerRatesScreen;
+import de.jakob.lotm.gui.custom.probability.ProbabilityMenuScreen;
 import de.jakob.lotm.gui.custom.coordinate_input.CoordinateInputScreen;
 import de.jakob.lotm.gui.custom.divination_mislead.DivinationMisleadScreen;
 import de.jakob.lotm.gui.custom.introspect.IntrospectScreen;
@@ -160,14 +163,26 @@ public class ClientHandler {
         Minecraft.getInstance().setScreen(new ConnectionOfFateScreen(lines));
     }
 
+    public static void openGlobalLuckMenu(int luckMult, int misfortuneMult, int baseGain) {
+        Minecraft.getInstance().setScreen(new GlobalLuckMenuScreen(luckMult, misfortuneMult, baseGain));
+    }
+
+    public static void openPlayerRates(OpenPlayerRatesPacket packet) {
+        Minecraft.getInstance().setScreen(new PlayerRatesScreen(packet));
+    }
+
+    public static void openProbabilityMenu(int kind) {
+        Minecraft.getInstance().setScreen(new ProbabilityMenuScreen(kind));
+    }
+
     public static void openMisfortuneGift(OpenMisfortuneGiftPacket packet) {
         Minecraft.getInstance().setScreen(packet.prepare()
-                ? new MisfortunePrepareScreen(packet.bits(), packet.together(), packet.cap())
+                ? new MisfortunePrepareScreen(packet.bits(), packet.together(), packet.cap(), packet.line(), packet.lines())
                 : new MisfortuneWheelScreen(packet.bits(), packet.together()));
     }
 
     public static void openBlessingMenu(OpenBlessingMenuPacket packet) {
-        Minecraft.getInstance().setScreen(new BlessingWheelScreen(packet.kind(), packet.sequence(), packet.casterSequence()));
+        Minecraft.getInstance().setScreen(new BlessingMenuScreen(packet.kind(), packet.sequence(), packet.casterSequence()));
     }
 
     public static void openDivinationMisleadScreen(List<String> lines) {

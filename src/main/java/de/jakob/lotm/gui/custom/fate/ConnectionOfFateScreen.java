@@ -59,8 +59,8 @@ public class ConnectionOfFateScreen extends Screen {
                     .bounds(buttons + 130, y, 52, 20).build());
         }
         amount = new EditBox(font, width / 2 - 100, height - PANEL_MARGIN - 28, 96, 20, Component.translatable("gui.lotmcraft.connection_of_fate.amount"));
-        amount.setMaxLength(6);
-        amount.setFilter(text -> text.isEmpty() || text.chars().allMatch(Character::isDigit));
+        amount.setMaxLength(8);
+        amount.setFilter(ConnectionOfFateScreen::number);
         amount.visible = editing != null;
         addRenderableWidget(amount);
         addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.connection_of_fate.set"), b -> confirm())
@@ -70,6 +70,16 @@ public class ConnectionOfFateScreen extends Screen {
 
     private int visibleRows() {
         return Math.max(1, (height - PANEL_MARGIN * 2 - 78) / ROW);
+    }
+
+    private static boolean number(String text) {
+        if (text.isEmpty() || "-".equals(text)) return true;
+        int start = text.charAt(0) == '-' ? 1 : 0;
+        if (start == text.length()) return false;
+        for (int i = start; i < text.length(); i++) {
+            if (!Character.isDigit(text.charAt(i))) return false;
+        }
+        return true;
     }
 
     private void edit(OpenConnectionOfFatePacket.MarkLine line) {

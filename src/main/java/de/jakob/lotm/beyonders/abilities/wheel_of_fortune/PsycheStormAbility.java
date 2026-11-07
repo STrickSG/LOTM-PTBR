@@ -34,7 +34,7 @@ public class PsycheStormAbility extends Ability {
         super(id, 7);
 
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(20, 20, 20, 20, 20, 20, 20));
+        dynamicCooldown = new LinkedList<>(List.of(2, 5, 8, 10, 12, 14, 20));
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(11000f, 4100f, 2500f, 1750f, 1700f, 1100f, 1000f));

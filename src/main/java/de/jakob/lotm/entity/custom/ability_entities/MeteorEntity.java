@@ -4,6 +4,7 @@ import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
 import com.lowdragmc.photon.client.fx.FX;
 import com.lowdragmc.photon.client.fx.FXHelper;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
@@ -52,6 +53,7 @@ public class MeteorEntity extends Entity {
     private static final EntityDataAccessor<Boolean> ABYSS_IMPACT = SynchedEntityData.defineId(MeteorEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int lifeTicks = 0;
+    private boolean calamity = false;
     private int petrifiedTicks = 0;
     private int maxLifeTicks = 20 * 12;
     private boolean isDiscarded = false;
@@ -256,18 +258,24 @@ public class MeteorEntity extends Entity {
 
         if(!level().getBlockState(BlockPos.containing(position())).isAir()) {
             LivingEntity casterLiving = getCaster() instanceof LivingEntity l ? l : null;
-            if (isAbyssImpact()) {
-                AbilityUtil.damageNearbyEntities(serverLevel, casterLiving, getRadius(), getDamage(), position(), true, false,ModDamageTypes.source(serverLevel, ModDamageTypes.FILTH, casterLiving));
-            } else {
-                AbilityUtil.damageNearbyEntities(serverLevel, casterLiving, getRadius(), getDamage(), position(), true, false);
-            }
+            Runnable strike = () -> {
+                if (isAbyssImpact()) {
+                    AbilityUtil.damageNearbyEntities(serverLevel, casterLiving, getRadius(), getDamage(), position(), true, false, ModDamageTypes.source(serverLevel, ModDamageTypes.FILTH, casterLiving));
+                } else {
+                    AbilityUtil.damageNearbyEntities(serverLevel, casterLiving, getRadius(), getDamage(), position(), true, false);
+                }
+            };
+            if (calamity) DisorderAuthorityPassiveAbility.skipAoe(strike);
+            else strike.run();
             ServerScheduler.scheduleDelayed(2, () -> {
                 PacketHandler.sendToNearbyPlayers(
                         new PlayPhotonBlockEffectPacket("explosion", BlockPos.containing(position()), 0, 0, 0, Math.max(1, getExplosionSize() * 0.15), null, -1, false, true, null),
                         serverLevel, position(), 256
                 );
             });
-            PerformantExplosion.create(serverLevel, getCaster(), position(), getExplosionSize() * 1.5f, isGriefing(), isGriefing() ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.KEEP);
+            Runnable blast = () -> PerformantExplosion.create(serverLevel, getCaster(), position(), getExplosionSize() * 1.5f, isGriefing(), isGriefing() ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.KEEP);
+            if (calamity) DisorderAuthorityPassiveAbility.skipAoe(blast);
+            else blast.run();
 
             if(getCaster() instanceof LivingEntity livingCaster) {
                 String[] flags = isAbyssImpact() ? new String[]{"explosion", "corruption"} : new String[]{"explosion", "burning"};
@@ -314,6 +322,7 @@ public class MeteorEntity extends Entity {
         this.setCustomColor(tag.getBoolean("CustomColor"));
         this.setColor(tag.getFloat("ColorR"), tag.getFloat("ColorG"), tag.getFloat("ColorB"));
         this.setAbyssImpact(tag.getBoolean("AbyssImpact"));
+        this.calamity = tag.getBoolean("Calamity");
 
         if (tag.hasUUID("CasterUUID")) {
             this.setCasterUUID(tag.getUUID("CasterUUID"));
@@ -335,6 +344,7 @@ public class MeteorEntity extends Entity {
         tag.putFloat("ColorG", this.getColorG());
         tag.putFloat("ColorB", this.getColorB());
         tag.putBoolean("AbyssImpact", this.isAbyssImpact());
+        tag.putBoolean("Calamity", this.calamity);
 
         UUID casterUUID = getCasterUUID();
         if (casterUUID != null) {
@@ -342,6 +352,10 @@ public class MeteorEntity extends Entity {
         }
     }
     
+    public void asCalamity() {
+        this.calamity = true;
+    }
+
     @Override
     public boolean isPickable() {
         return false;

@@ -63,7 +63,9 @@ public class CalamityAttractionAbility extends SelectableAbility {
     }
 
     public static boolean attractionOff(LivingEntity entity) {
-        return Boolean.TRUE.equals(attractionDisabled.get(entity.getUUID()));
+        Boolean stored = attractionDisabled.get(entity.getUUID());
+        if (stored != null) return stored;
+        return BeyonderData.getSequence(entity) <= 4;
     }
 
     public static void spawnOwned(ServerLevel level, LivingEntity owner, Vec3 pos, int sequence, boolean grief) {
@@ -126,9 +128,9 @@ public class CalamityAttractionAbility extends SelectableAbility {
     }
 
     private void toggleAttraction(LivingEntity entity) {
-        boolean off = !Boolean.TRUE.equals(attractionDisabled.get(entity.getUUID()));
-        if (off) attractionDisabled.put(entity.getUUID(), true);
-        else attractionDisabled.remove(entity.getUUID());
+        if (entity.level().isClientSide) return;
+        boolean off = !attractionOff(entity);
+        attractionDisabled.put(entity.getUUID(), off);
         AbilityUtil.sendActionBar(entity, Component.translatable(off
                 ? "ability.lotmcraft.calamity_attraction.off"
                 : "ability.lotmcraft.calamity_attraction.on").withColor(0xFFc0f6fc));

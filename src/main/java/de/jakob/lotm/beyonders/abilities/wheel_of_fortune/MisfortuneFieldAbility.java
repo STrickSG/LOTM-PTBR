@@ -51,15 +51,18 @@ public class MisfortuneFieldAbility extends ToggleAbility {
     public void tick(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
         int sequence = AbilityUtil.getSeqWithArt(entity, this);
-        int drip = Math.max(10, unluck(sequence) / 10);
         double radius = 16 * Math.max(multiplier(entity), 1);
-        int cap = capForSequence(sequence);
         AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), radius).forEach(other -> {
             if (!AbilityUtil.mayTarget(entity, other)) return;
             if (spared(other, sequence)) return;
-            AbilityUtil.addTargetLuckWithMin(entity, other, -drip, (int) (-cap * 1.5));
+            drip(entity, other, sequence);
             other.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.UNLUCK, entity), 1f);
         });
+    }
+
+    public static void drip(LivingEntity source, LivingEntity target, int sequence) {
+        int amount = Math.max(10, unluck(sequence) / 10);
+        AbilityUtil.addTargetLuckWithMin(source, target, -amount, (int) (-capForSequence(sequence) * 1.5));
     }
 
     private static boolean spared(LivingEntity other, int sequence) {

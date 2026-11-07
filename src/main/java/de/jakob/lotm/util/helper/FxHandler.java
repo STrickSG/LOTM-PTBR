@@ -60,11 +60,22 @@ public final class FxHandler {
     }
 
     public static UUID playCancellable(ServerLevel level, String fx, Vec3 pos, double scale, Quaternionf rotation) {
+        return playCancellable(level, fx, pos, scale, rotation, false);
+    }
+
+    /** Same effect, delivered to every player in the level. Used when the scene sits at a shared center. */
+    public static UUID playCancellableInLevel(ServerLevel level, String fx, Vec3 pos, double scale) {
+        return playCancellable(level, fx, pos, scale, null, true);
+    }
+
+    private static UUID playCancellable(ServerLevel level, String fx, Vec3 pos, double scale, Quaternionf rotation, boolean wholeLevel) {
         UUID id = UUID.randomUUID();
         BlockPos blockPos = BlockPos.containing(pos);
-        PacketHandler.sendToNearbyPlayers(new PlayCancellablePhotonBlockEffectPacket(fx, blockPos,
+        PlayCancellablePhotonBlockEffectPacket packet = new PlayCancellablePhotonBlockEffectPacket(fx, blockPos,
                 pos.x - blockPos.getX() - 0.5, pos.y - blockPos.getY() - 0.5, pos.z - blockPos.getZ() - 0.5,
-                scale, rotation, -1, false, true, null, id), level, pos, RANGE);
+                scale, rotation, -1, false, true, null, id);
+        if (wholeLevel) PacketHandler.sendToAllPlayersInSameLevel(packet, level);
+        else PacketHandler.sendToNearbyPlayers(packet, level, pos, RANGE);
         return id;
     }
 

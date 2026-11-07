@@ -8,8 +8,10 @@ import de.jakob.lotm.util.data.EntityLocation;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3f;
 
@@ -50,11 +52,20 @@ public class LuckReleaseAbility extends Ability {
             return;
         }
 
+        int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
+        int luck = entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
+        if (luck > getMaxPerSeq(entitySeq)) {
+            if (entity instanceof Player player) {
+                AbilityUtil.refund(player, this);
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.luck_release.past_max").withColor(0xFFc0f6fc));
+            }
+            return;
+        }
+
         LuckAccumulationComponent component = entity.getData(ModAttachments.LUCK_ACCUMULATION_COMPONENT.get());
         long ticks = component.getTicksAccumulated();
         component.setTicksAccumulated(0);
 
-        int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
         int additionalLuck = getAdditionalLuckByTicks(ticks, entitySeq);
 
         AbilityUtil.addTargetLuckWithMax(entity, entity, additionalLuck, 3000);

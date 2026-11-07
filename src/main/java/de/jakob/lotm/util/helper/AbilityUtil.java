@@ -806,7 +806,12 @@ public class AbilityUtil {
                 .filter(e -> !(e instanceof Player player) || (!player.isCreative() || allowCreativeMode))
                 .filter(entity -> entity.position().distanceToSqr(center) <= radiusSquared)
                 .filter(entity -> entity != exclude)
-                .filter(entity -> !(entity instanceof LivingEntity living && DisorderAuthorityPassiveAbility.skipsAoe(living)))
+                .filter(entity -> {
+                    if (!(entity instanceof LivingEntity living)) return true;
+                    if (!DisorderAuthorityPassiveAbility.skipsAoe(living)) return true;
+                    if (exclude == null || !BeyonderData.isBeyonder(exclude)) return false;
+                    return BeyonderData.getSequence(exclude) < BeyonderData.getSequence(living);
+                })
                 .filter(entity -> !(entity instanceof ArmorStand))
                 .filter(e -> exclude == null || (!(e instanceof LivingEntity le) || mayTarget(exclude, le, allowAllies, false)))
                 .toList();
@@ -950,7 +955,7 @@ public class AbilityUtil {
         AABB detectionBox = createDetectionBox(center, maxRadius);
         List<LivingEntity> nearbyEntities = level.getEntitiesOfClass(LivingEntity.class, detectionBox)
                 .stream()
-                .filter(e -> !DisorderAuthorityPassiveAbility.skipsAoe(e))
+                .filter(e -> !DisorderAuthorityPassiveAbility.skipsAoe(source, e))
                 .filter(e -> mayTarget(source, e))
                 .toList();
 
@@ -1480,3 +1485,4 @@ public class AbilityUtil {
     }
 
 }
+

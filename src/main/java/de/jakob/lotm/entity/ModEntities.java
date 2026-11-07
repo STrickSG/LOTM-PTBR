@@ -32,6 +32,7 @@ import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.TwilightDomeE
 import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.TwilightSlashEntity;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.*;
 import de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway.CycleOfFateEntity;
+import de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway.FortuneWordsEntity;
 import de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway.MisfortuneWordsEntity;
 import de.jakob.lotm.entity.custom.spirits.*;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -301,6 +302,10 @@ public class ModEntities {
     public static final Supplier<EntityType<MisfortuneWordsEntity>> MISFORTUNE_WORDS =
             ENTITY_TYPES.register("misfortune_words", () -> EntityType.Builder.<MisfortuneWordsEntity>of(MisfortuneWordsEntity::new, MobCategory.MISC)
                     .sized(20f, 2f).build("misfortune_words"));
+
+    public static final Supplier<EntityType<FortuneWordsEntity>> FORTUNE_WORDS =
+            ENTITY_TYPES.register("fortune_words", () -> EntityType.Builder.<FortuneWordsEntity>of(FortuneWordsEntity::new, MobCategory.MISC)
+                    .sized(16f, 2f).build("fortune_words"));
 
     // Ability Entities - Red Priest Pathway
 

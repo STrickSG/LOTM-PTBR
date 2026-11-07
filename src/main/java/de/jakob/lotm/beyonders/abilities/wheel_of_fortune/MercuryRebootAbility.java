@@ -59,7 +59,6 @@ public class MercuryRebootAbility extends ToggleAbility {
 
     @Override
     public void start(Level level, LivingEntity entity) {
-        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.mercury_reboot.armed").withColor(0xFFc0f6fc));
     }
 
     @Override

@@ -15,6 +15,7 @@ import de.jakob.lotm.beyonders.abilities.fool.PuppeteeringAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.CalamityAttractionAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.GlobalLuckAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MisfortuneGiftingAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.SoothsayerMythic;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Calamity;
@@ -51,6 +52,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -173,21 +175,23 @@ public class LuckHandler {
         long now = level.getGameTime();
         tickTimers(entity, now);
 
+        boolean surged = GlobalLuckAbility.hold(entity);
         LuckComponent component = entity.getData(ModAttachments.LUCK_COMPONENT.get());
-        boolean wheel = iswof(entity);
+        boolean wof = iswof(entity);
         int luck = component.getLuck();
-        if (!wheel && luck > NON_WHEEL_CAP) {
-            AbilityUtil.setTargetLuck(entity, entity, NON_WHEEL_CAP);
+        int held = GlobalLuckAbility.cap(entity);
+        if (!surged && !wof && luck > held) {
+            AbilityUtil.setTargetLuck(entity, entity, held);
             luck = entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
         }
-        if (wheel) {
+        if (wof) {
             int sequence = BeyonderData.getSequence(entity);
             int cap = capForSequence(sequence) + FateAbility.extraCap(entity);
-            if (sequence != 0 && cap > 0 && luck > cap) {
+            if (!surged && sequence != 0 && cap > 0 && luck > cap) {
                 AbilityUtil.setTargetLuck(entity, entity, cap);
                 luck = entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
             }
-            tickRegen(entity, component, level, sequence, now);
+            if (!surged) tickRegen(entity, component, level, sequence, now, true);
             if (entity instanceof ServerPlayer player) {
                 tickFortune(player, component, level, sequence, now);
                 tickDodgeStock(player, component, level, sequence, now);
@@ -196,12 +200,16 @@ public class LuckHandler {
             tickSpeed(entity, now);
             tickHeal(entity, level, now);
             tickCleanse(entity, level, now);
+        } else if (!surged) {
+            tickRegen(entity, component, level, rateSequence(entity), now, false);
         }
+        if (surged) GlobalLuckAbility.hold(entity);
+        luck = entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
         if (luck <= -75) tickJump(entity, level, luck);
         if (luck < 0) {
             tickHeldMisfortune(entity, level, luck, now);
             if (entity.tickCount >= 40 && entity.tickCount % 20 == 0) tickWorld(entity, level, luck, now);
-            if (luck <= -250) MisfortuneGiftingAbility.release(entity, level);
+            MisfortuneGiftingAbility.release(entity, level, luck);
         }
     }
 
@@ -217,7 +225,6 @@ public class LuckHandler {
             }
             if (event.getSource().is(ModDamageTypes.UNLUCK)) return;
 
-            // Misfortune: incoming damage. A killing blow is left alone: scaling Float.MAX_VALUE overflows.
             event.setAmount(scaled(event.getAmount(), incomingMultiplier(victim, level)));
 
             LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity living ? living : null;
@@ -467,23 +474,30 @@ public class LuckHandler {
     }
 
     // Regen and cap
-    private static void tickRegen(LivingEntity entity, LuckComponent component, ServerLevel level, int sequence, long now) {
+    private static void tickRegen(LivingEntity entity, LuckComponent component, ServerLevel level, int sequence, long now, boolean wof) {
         Regen regen = regenFor(sequence);
         if (regen == null) return;
         if (component.getNextGain() <= 0) component.setNextGain(now + regen.gainTicks());
-        else             if (now >= component.getNextGain()) {
+        else if (now >= component.getNextGain()) {
             component.setNextGain(now + regen.gainTicks());
-            if (!PassiveLuckAbility.luckOff(entity) && now >= component.getRegenPausedUntil() && level.getRandom().nextFloat() < regen.gainChance()) {
-                int gain = SoothsayerMythic.gain(entity, regen.gain());
-                int cap = capForSequence(sequence) + FateAbility.extraCap(entity);
+            if (!PassiveLuckAbility.luckOff(entity) && now >= component.getRegenPausedUntil() && level.getRandom().nextFloat() < GlobalLuckAbility.gainChance(entity, regen.gainChance())) {
+                int amount = wof ? GlobalLuckAbility.personalAmount(entity, regen.gain(), true) : GlobalLuckAbility.passiveGain(level, entity);
+                int gain = SoothsayerMythic.gain(entity, amount);
+                int cap = wof ? capForSequence(sequence) + FateAbility.extraCap(entity) : GlobalLuckAbility.cap(entity);
                 AbilityUtil.setTargetLuck(entity, entity, Math.min(cap, component.getLuck() + gain));
             }
         }
-        if (regen.lossTicks() <= 0) return;
-        if (component.getNextLoss() <= 0) component.setNextLoss(now + regen.lossTicks());
+        float lossChance = GlobalLuckAbility.lossChance(entity, regen.lossChance());
+        int lossTicks = regen.lossTicks();
+        if (lossTicks <= 0) {
+            if (lossChance <= 0f) return;
+            lossTicks = 100;
+        }
+        if (component.getNextLoss() <= 0) component.setNextLoss(now + lossTicks);
         else if (now >= component.getNextLoss()) {
-            component.setNextLoss(now + regen.lossTicks());
-            if (level.getRandom().nextFloat() < regen.lossChance()) AbilityUtil.addTargetLuck(entity, entity, -regen.loss());
+            component.setNextLoss(now + lossTicks);
+            int loss = wof ? GlobalLuckAbility.personalAmount(entity, regen.loss(), false) : GlobalLuckAbility.passiveLoss(level, entity);
+            if (level.getRandom().nextFloat() < lossChance) AbilityUtil.addTargetLuck(entity, entity, -loss);
         }
     }
 
@@ -752,6 +766,80 @@ public class LuckHandler {
             default -> {
             }
         }
+    }
+
+    public static void grantChosen(ServerLevel level, LivingEntity target, int kind, int amount, String pathway, int sequence) {
+        grantChosen(level, target, kind, amount, pathway, sequence, true);
+    }
+
+    public static void grantChosen(ServerLevel level, LivingEntity target, int kind, int amount, String pathway, int sequence, boolean limit) {
+        if (target == null) return;
+        int cap = kind == GIFT_BEYONDER ? 8 : kind == GIFT_POUNDS ? 64 : 16;
+        int count = Math.max(1, Math.min(cap, amount));
+        int floor = 0;
+        if (limit) {
+            floor = switch (kind) {
+                case GIFT_BEYONDER, GIFT_CHARACTERISTIC, GIFT_RECIPE -> 3;
+                case GIFT_SUPPLEMENTARY -> 1;
+                default -> 0;
+            };
+        }
+        int seq = Math.max(floor, Math.min(9, sequence));
+        switch (kind) {
+            case GIFT_POUNDS -> deliver(target, new ItemStack(ModItems.ONE_POUND.get(), count));
+            case GIFT_VALUABLES -> {
+                int tier = Math.max(5, Math.min(9, seq));
+                for (int i = 0; i < count; i++) valuables(target, tier);
+            }
+            case GIFT_CHARACTERISTIC -> {
+                List<BeyonderCharacteristicItem> characteristics = new ArrayList<>(BeyonderCharacteristicItemHandler.characteristicsOfSequence(seq));
+                BeyonderCharacteristicItem chosen = knownPathway(pathway)
+                        ? BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathway, seq) : null;
+                if (chosen != null) {
+                    characteristics.remove(chosen);
+                    shuffle(characteristics, level.getRandom());
+                    characteristics.add(0, chosen);
+                } else shuffle(characteristics, level.getRandom());
+                for (int i = 0; i < Math.min(count, characteristics.size()); i++) deliver(target, new ItemStack(characteristics.get(i)));
+            }
+            case GIFT_RECIPE -> {
+                List<PotionRecipeItem> recipes = new ArrayList<>(PotionRecipeItemHandler.recipesOfSequence(seq));
+                shuffle(recipes, level.getRandom());
+                for (int i = 0; i < Math.min(count, recipes.size()); i++) deliver(target, new ItemStack(recipes.get(i)));
+            }
+            case GIFT_SUPPLEMENTARY -> {
+                for (int i = 0; i < count; i++) deliver(target, supplementary(level, seq));
+            }
+            case GIFT_BEYONDER -> {
+                if (!implementedPathway(pathway)) return;
+                for (int i = 0; i < count; i++) {
+                    BeyonderNPCEntity npc = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false, pathway, seq);
+                    npc.setPos(target.getX() + 1.5 + i, target.getY(), target.getZ());
+                    npc.setShouldDrop(true);
+                    level.addFreshEntity(npc);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static <T> void shuffle(List<T> list, RandomSource random) {
+        for (int i = list.size() - 1; i > 0; i--) {
+            int swap = random.nextInt(i + 1);
+            T item = list.get(i);
+            list.set(i, list.get(swap));
+            list.set(swap, item);
+        }
+    }
+
+    private static boolean knownPathway(String pathway) {
+        return pathway != null && !pathway.isEmpty() && !pathway.equals("none") && !pathway.equals("placeholder")
+                && BeyonderData.pathwayInfos.containsKey(pathway);
+    }
+
+    private static boolean implementedPathway(String pathway) {
+        return BeyonderData.implementedPathways.contains(pathway);
     }
 
     private static void pounds(LivingEntity target, int sequence) {
@@ -1159,7 +1247,7 @@ public class LuckHandler {
     }
 
     private static void spawnBeyonder(ServerLevel level, LivingEntity near, int sequence, boolean hostile, LivingEntity target) {
-        BeyonderNPCEntity npc = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, hostile, randomPathway(level), Math.max(0, Math.min(9, sequence)));
+        BeyonderNPCEntity npc = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, hostile, randomPathway(level), Math.max(2, Math.min(9, sequence)));
         npc.setPos(near.getX() + 1.5, near.getY(), near.getZ());
         npc.setShouldDrop(!hostile);
         level.addFreshEntity(npc);
@@ -1576,6 +1664,52 @@ public class LuckHandler {
         return Math.max(0, sequence - 1 - level.getRandom().nextInt(2));
     }
 
+    public static int rateSequenceOf(LivingEntity entity) {
+        if (iswof(entity)) return BeyonderData.getSequence(entity);
+        return rateSequence(entity);
+    }
+
+    public static float passiveGainChance(int sequence) {
+        Regen regen = regenFor(sequence);
+        return regen == null ? 0f : regen.gainChance();
+    }
+
+    public static float passiveLossChance(int sequence) {
+        Regen regen = regenFor(sequence);
+        return regen == null ? 0f : regen.lossChance();
+    }
+
+    public static boolean sequenceRegen(LivingEntity entity) {
+        return iswof(entity);
+    }
+
+    public static int sequenceGain(int sequence) {
+        Regen regen = regenFor(sequence);
+        return regen == null ? 0 : regen.gain();
+    }
+
+    public static int sequenceLoss(int sequence) {
+        Regen regen = regenFor(sequence);
+        return regen == null ? 0 : regen.loss();
+    }
+
+    public static int outsiderGain() {
+        Regen regen = regenFor(7);
+        return regen == null ? 0 : regen.gain();
+    }
+
+    public static int outsiderLoss() {
+        Regen regen = regenFor(7);
+        return regen == null ? 0 : regen.loss();
+    }
+
+    private static int rateSequence(LivingEntity entity) {
+        if (!BeyonderData.isBeyonder(entity)) return 7;
+        int sequence = BeyonderData.getSequence(entity);
+        if (sequence < 0 || sequence > 7) return 7;
+        return sequence;
+    }
+
     private static int entitySeq(LivingEntity entity) {
         if (!BeyonderData.isBeyonder(entity)) return 9;
         int sequence = BeyonderData.getSequence(entity);
@@ -1644,13 +1778,66 @@ public class LuckHandler {
     }
 
     private static String randomPathway(ServerLevel level) {
-        List<String> paths = new ArrayList<>();
-        for (String path : BeyonderData.pathwayInfos.keySet()) {
-            if (path == null || path.isEmpty() || path.equals("none") || path.equals("placeholder")) continue;
-            paths.add(path);
-        }
+        List<String> paths = BeyonderData.implementedPathways;
         if (paths.isEmpty()) return "wheel_of_fortune";
         return paths.get(level.getRandom().nextInt(paths.size()));
+    }
+
+    /** One second of the River of Fate: the misfortune bundle and the fortune gift, then luck rests on this second's pole. */
+    public static void forceMisfortune(ServerLevel level, LivingEntity entity, String id) {
+        if (entity == null || id == null) return;
+        long now = level.getGameTime();
+        switch (id) {
+            case "trip" -> trip(entity, level);
+            case "debuff" -> {
+                for (int i = 0; i < 5; i++) applyRandomHarmfulEffect(entity, level, 1000);
+            }
+            case "misfire" -> nextMisfire.add(entity.getUUID());
+            case "seal" -> sealNext.add(entity.getUUID());
+            case "seal_all" -> AbilityUtil.sealAllTargetAbilities(entity, entity, "luck", 100);
+            case "calamity" -> spawnCalamity(level, entity, entity.position(), 0, null);
+            case "stray" -> stray(entity, level, strongerSeq(entitySeq(entity), level));
+            case "lightning" -> lightning(entity, level);
+            case "pit" -> {
+                if (canGrief(entity)) openHole(entity, level);
+            }
+            case "sink" -> trySink(entity, level, now);
+            case "hunter" -> spawnHunter(entity, level);
+            case "death" -> {
+                boolean weak = !BeyonderData.isBeyonder(entity) || BeyonderData.getSequence(entity) > 2;
+                if (weak) {
+                    entity.setHealth(0f);
+                    entity.die(ModDamageTypes.source(level, ModDamageTypes.UNLUCK));
+                } else entity.setHealth(Math.max(1f, entity.getHealth() * 0.7f));
+            }
+            case "gaze" -> gaze(entity);
+            case "aggro" -> aggroMonsters(entity, level);
+            default -> {
+            }
+        }
+    }
+
+    public static void riverSecond(ServerLevel level, LivingEntity entity, int low, int high) {
+        int sequence = entitySeq(entity);
+        for (int i = 0; i < 5; i++) applyRandomHarmfulEffect(entity, level, 1000);
+        nextMisfire.add(entity.getUUID());
+        sealNext.add(entity.getUUID());
+        AbilityUtil.sealAllTargetAbilities(entity, entity, "luck", 100);
+        int calamitySeq = low <= -4000 ? 0 : low <= -2000 ? 2 : low <= -1000 ? 4 : low <= -500 ? 6 : -1;
+        if (calamitySeq >= 0) spawnCalamity(level, entity, entity.position(), calamitySeq, null);
+        stray(entity, level, strongerSeq(sequence, level));
+        spawnHunter(entity, level);
+        if (level.getRandom().nextFloat() < 0.3f) {
+            boolean weak = !BeyonderData.isBeyonder(entity) || BeyonderData.getSequence(entity) > 2;
+            if (weak) {
+                entity.setHealth(0f);
+                entity.die(ModDamageTypes.source(level, ModDamageTypes.UNLUCK));
+            } else entity.setHealth(Math.max(1f, entity.getHealth() * 0.7f));
+        }
+        if (entity.isDeadOrDying()) return;
+        grantGift(level, entity, Math.min(9, Math.max(2, sequence)));
+        boolean misfortune = (level.getGameTime() / 20) % 2 == 0;
+        AbilityUtil.setTargetLuck(entity, entity, misfortune ? low : high);
     }
 
     private static void setSpeed(LivingEntity entity, double bonus) {

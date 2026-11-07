@@ -57,6 +57,7 @@ public class RevelationOfFateAbility extends ToggleAbility {
         long now = level.getGameTime();
         Ability ability = LOTMCraft.abilityHandler.getById("revelation_of_fate_ability");
         if (!(ability instanceof RevelationOfFateAbility revelation)) return;
+        if (FateAbility.fateHidden(target)) return;
         for (ServerPlayer player : level.players()) {
             if (player.distanceTo(target) > 48 || !revelation.isActiveForEntity(player)) continue;
             if (now < nextNotice.getOrDefault(player.getUUID(), 0L)) continue;
@@ -130,7 +131,7 @@ public class RevelationOfFateAbility extends ToggleAbility {
     private static void sense(ServerLevel level, ServerPlayer player) {
         int sequence = BeyonderData.getSequence(player);
         for (LivingEntity other : AbilityUtil.getNearbyEntities(player, level, player.position(), 500)) {
-            if (!BeyonderData.isBeyonder(other)) continue;
+            if (!BeyonderData.isBeyonder(other) || FateAbility.fateHidden(other)) continue;
             int otherSequence = BeyonderData.getSequence(other);
             if (Math.abs(otherSequence - sequence) <= 2) {
                 player.sendSystemMessage(Component.translatable("ability.lotmcraft.revelation_of_fate.near").withColor(0xFFc0f6fc));

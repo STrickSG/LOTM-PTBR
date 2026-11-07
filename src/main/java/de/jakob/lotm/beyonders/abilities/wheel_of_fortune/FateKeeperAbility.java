@@ -165,7 +165,9 @@ public class FateKeeperAbility extends SelectableAbility {
         UUID targetId = viewing.get(player.getUUID());
         ServerPlayer target = targetId == null ? null : player.server.getPlayerList().getPlayer(targetId);
         List<String> lines = new ArrayList<>();
-        if (target != null && target.distanceTo(player) <= NEAR) {
+        if (target != null && FateAbility.fateHidden(target)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.hidden").withColor(0xFFc0f6fc));
+        } else if (target != null && target.distanceTo(player) <= NEAR) {
             var data = BeyonderData.playerMap.get(target);
             if (data.isPresent()) {
                 long now = player.serverLevel().getGameTime();
@@ -189,7 +191,7 @@ public class FateKeeperAbility extends SelectableAbility {
         if (!(LOTMCraft.abilityHandler.getById("fate_keeper_ability") instanceof FateKeeperAbility ability) || !ability.hasAbility(player, false)) return;
         UUID targetId = viewing.get(player.getUUID());
         ServerPlayer target = targetId == null ? null : player.server.getPlayerList().getPlayer(targetId);
-        if (target == null || target.distanceTo(player) > NEAR) return;
+        if (target == null || target.distanceTo(player) > NEAR || FateAbility.fateHidden(target)) return;
         var data = BeyonderData.playerMap.get(target);
         if (data.isEmpty()) return;
         List<Prophecy> prophecies = new ArrayList<>(data.get().prophecies());

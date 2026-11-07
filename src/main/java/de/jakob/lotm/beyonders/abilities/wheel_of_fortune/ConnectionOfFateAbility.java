@@ -182,13 +182,27 @@ public class ConnectionOfFateAbility extends SelectableAbility {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.connection_of_fate.out_of_reach").withColor(0xFFc0f6fc));
             return;
         }
-        if (amount < 1 || amount > luck) {
+        int stored = luckOf(found.stack);
+        if (amount > 0) {
+            if (amount > luck) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.connection_of_fate.bad_amount").withColor(0xFFc0f6fc));
+                return;
+            }
+            AbilityUtil.addTargetLuck(player, player, -amount);
+            CustomData.update(DataComponents.CUSTOM_DATA, found.stack, tag -> tag.putInt(LUCK, stored + amount));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.connection_of_fate.invested", amount).withColor(0xFFc0f6fc));
+        } else if (amount < 0) {
+            int cap = (int) (luck * 1.5);
+            if (stored + amount < -cap) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.connection_of_fate.bad_misfortune", cap).withColor(0xFFc0f6fc));
+                return;
+            }
+            CustomData.update(DataComponents.CUSTOM_DATA, found.stack, tag -> tag.putInt(LUCK, stored + amount));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.connection_of_fate.cursed", -amount).withColor(0xFFc0f6fc));
+        } else {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.connection_of_fate.bad_amount").withColor(0xFFc0f6fc));
             return;
         }
-        AbilityUtil.addTargetLuck(player, player, -amount);
-        CustomData.update(DataComponents.CUSTOM_DATA, found.stack, tag -> tag.putInt(LUCK, tag.getInt(LUCK) + amount));
-        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.connection_of_fate.invested", amount).withColor(0xFFc0f6fc));
         openMenu(player);
     }
 
@@ -391,7 +405,10 @@ public class ConnectionOfFateAbility extends SelectableAbility {
         holder.setHealth(holder.getMaxHealth());
         holder.invulnerableTime = 60;
         reboot.put(holder.getUUID(), now + 20 * 60 * 10);
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(LUCK, Math.max(0, tag.getInt(LUCK) - 50)));
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            int current = tag.getInt(LUCK);
+            if (current > 0) tag.putInt(LUCK, Math.max(0, current - 50));
+        });
         AbilityUtil.sendActionBar(holder, Component.translatable("ability.lotmcraft.connection_of_fate.reboot").withColor(0xFFc0f6fc));
     }
 

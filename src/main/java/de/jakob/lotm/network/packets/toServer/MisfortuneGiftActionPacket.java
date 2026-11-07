@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record MisfortuneGiftActionPacket(int action, int bits, boolean together, int choice) implements CustomPacketPayload {
+public record MisfortuneGiftActionPacket(int action, int bits, boolean together, int choice, int line, int[] lines) implements CustomPacketPayload {
     public static final int SAVE = 0;
     public static final int APPLY = 1;
 
@@ -24,8 +24,21 @@ public record MisfortuneGiftActionPacket(int action, int bits, boolean together,
                 buf.writeVarInt(packet.bits());
                 buf.writeBoolean(packet.together());
                 buf.writeVarInt(packet.choice());
+                buf.writeVarInt(packet.line());
+                buf.writeVarInt(packet.lines().length);
+                for (int line : packet.lines()) buf.writeVarInt(line);
             },
-            buf -> new MisfortuneGiftActionPacket(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt())
+            buf -> {
+                int action = buf.readVarInt();
+                int bits = buf.readVarInt();
+                boolean together = buf.readBoolean();
+                int choice = buf.readVarInt();
+                int line = buf.readVarInt();
+                int count = buf.readVarInt();
+                int[] lines = new int[count];
+                for (int i = 0; i < count; i++) lines[i] = buf.readVarInt();
+                return new MisfortuneGiftActionPacket(action, bits, together, choice, line, lines);
+            }
     );
 
     @Override
@@ -39,7 +52,7 @@ public record MisfortuneGiftActionPacket(int action, int bits, boolean together,
             Ability ability = LOTMCraft.abilityHandler.getById("misfortune_gifting_ability");
             if (!(ability instanceof MisfortuneGiftingAbility gift) || !gift.hasAbility(player, false)) return;
             if (BeyonderData.getSequence(player) > 4) return;
-            if (packet.action() == SAVE) gift.saveConfig(player, packet.bits(), packet.together());
+            if (packet.action() == SAVE) gift.saveConfig(player, packet.bits(), packet.together(), packet.line(), packet.lines());
             else if (packet.action() == APPLY) gift.applyFromWheel(player, packet.choice());
         });
     }

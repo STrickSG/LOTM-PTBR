@@ -2,10 +2,9 @@ package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway.FortuneWordsEntity;
 import de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway.MisfortuneWordsEntity;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.AllyUtil;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -69,7 +68,7 @@ public class WordsOfMisfortuneAbility extends SelectableAbility {
     }
 
     private void words(ServerLevel level, LivingEntity entity) {
-        MisfortuneWordsEntity previous = AbilityUtil.getAllNearbyEntities(entity, level, entity.position(), 15)
+        MisfortuneWordsEntity previous = AbilityUtil.getAllNearbyEntities(entity, level, entity.position(), 100)
                 .stream()
                 .filter(e -> e instanceof MisfortuneWordsEntity)
                 .map(e -> (MisfortuneWordsEntity) e).findFirst().orElse(null);
@@ -83,27 +82,25 @@ public class WordsOfMisfortuneAbility extends SelectableAbility {
     }
 
     private void fortune(ServerLevel level, LivingEntity entity) {
-        List<LivingEntity> nearby = AbilityUtil.getNearbyEntities(entity, level, entity.position(), 16);
-        int siphoned = 0;
-        for (LivingEntity other : nearby) {
-            if (AllyUtil.areAllies(entity, other)) continue;
-            int luck = other.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
-            int take = Math.max(100, Math.abs(luck) / 5);
-            AbilityUtil.addTargetLuckWithMin(entity, other, -take, -20000);
-            siphoned += take;
+        FortuneWordsEntity previous = AbilityUtil.getAllNearbyEntities(entity, level, entity.position(), 100)
+                .stream()
+                .filter(e -> e instanceof FortuneWordsEntity)
+                .map(e -> (FortuneWordsEntity) e).findFirst().orElse(null);
+        if (previous != null) {
+            previous.discard();
+            return;
         }
-        long until = level.getGameTime() + 20 * 60;
-        bless(level, entity, entity, siphoned, until);
-        for (LivingEntity other : nearby) {
-            if (AllyUtil.areAllies(entity, other)) bless(level, entity, other, siphoned, until);
-        }
-        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.words_of_misfortune.fortune_done", siphoned).withColor(0xFFc0f6fc));
+        FortuneWordsEntity wordsEntity = new FortuneWordsEntity(level, entity.position().add(0, 1, 0));
+        wordsEntity.setCasterUUID(entity.getUUID());
+        level.addFreshEntity(wordsEntity);
     }
 
-    private void bless(ServerLevel level, LivingEntity source, LivingEntity target, int siphoned, long until) {
-        int luck = target.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
-        if (luck < 0) AbilityUtil.setTargetLuck(source, target, 0);
-        if (siphoned > 0) AbilityUtil.addTargetLuck(source, target, Math.max(1, siphoned / 4));
-        if (target instanceof ServerPlayer player) digestUntil.put(player.getUUID(), until);
+    public static void bless(ServerLevel level, LivingEntity source, LivingEntity target, int amount, boolean fresh) {
+        if (fresh) {
+            int luck = target.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
+            if (luck < 0) AbilityUtil.setTargetLuck(source, target, 0);
+            if (target instanceof ServerPlayer player) digestUntil.put(player.getUUID(), level.getGameTime() + 20 * 60);
+        }
+        if (amount > 0) AbilityUtil.addTargetLuck(source, target, amount);
     }
 }

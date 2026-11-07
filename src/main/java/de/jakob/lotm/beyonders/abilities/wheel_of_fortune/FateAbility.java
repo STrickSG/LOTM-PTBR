@@ -3,7 +3,11 @@ package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.attachments.EntityControllingComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.abilities.fool.marionettes.MarionetteUtils;
+import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryLoosingControlHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.MetaAwarenessAbility;
@@ -14,6 +18,7 @@ import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Calamity;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Earthquake;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Meteor;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Tornado;
+import de.jakob.lotm.dimension.RiverOfFateHandler;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.events.LuckHandler;
 import de.jakob.lotm.util.BeyonderData;
@@ -36,6 +41,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -54,6 +60,7 @@ public class FateAbility extends SelectableAbility {
     private static final Map<UUID, Long> destruction = new HashMap<>();
     private static final Set<UUID> listening = new HashSet<>();
     private static final Map<UUID, List<FateCue>> pending = new HashMap<>();
+    private static final Map<UUID, Long> concealed = new HashMap<>();
 
     private record FateCue(TriggerBase trigger, long deadline, UUID caster) {}
 
@@ -80,10 +87,11 @@ public class FateAbility extends SelectableAbility {
     @Override
     protected String[] getAllAbilityNames() {
         return new String[]{
-                "ability.lotmcraft.fate.prophesy",
+                "ability.lotmcraft.fate.prophecy",
                 "ability.lotmcraft.fate.victory",
                 "ability.lotmcraft.fate.destruction",
-                "ability.lotmcraft.fate.conceal"
+                "ability.lotmcraft.fate.conceal",
+                "ability.lotmcraft.fate.river"
         };
     }
 
@@ -91,12 +99,72 @@ public class FateAbility extends SelectableAbility {
     public String[] getSequenceDependantAbilityNames(int sequence) {
         if (sequence > 1) {
             return new String[]{
-                    "ability.lotmcraft.fate.prophesy",
+                    "ability.lotmcraft.fate.prophecy",
                     "ability.lotmcraft.fate.victory",
                     "ability.lotmcraft.fate.destruction"
             };
         }
+        if (sequence > 0) {
+            return new String[]{
+                    "ability.lotmcraft.fate.prophecy",
+                    "ability.lotmcraft.fate.victory",
+                    "ability.lotmcraft.fate.destruction",
+                    "ability.lotmcraft.fate.conceal"
+            };
+        }
         return getAllAbilityNames();
+    }
+
+    public static boolean commandsFate(LivingEntity entity) {
+        return entity != null && BeyonderData.getSequence(entity) <= 0 && "wheel_of_fortune".equals(BeyonderData.getPathway(entity));
+    }
+
+    public static boolean commandsFate(UUID casterId, Level level) {
+        if (casterId == null || !(level instanceof ServerLevel server)) return false;
+        if (commandsFate(server.getServer().getPlayerList().getPlayer(casterId))) return true;
+        var stored = BeyonderData.playerMap.get(casterId);
+        return stored.isPresent()
+                && "wheel_of_fortune".equals(stored.get().pathway())
+                && stored.get().sequence() != null
+                && stored.get().sequence() <= 0;
+    }
+
+    public static void scramble(List<ServerPlayer> players) {
+        if (players.size() < 2) return;
+        List<List<FateCue>> bags = new ArrayList<>();
+        for (ServerPlayer player : players) {
+            List<FateCue> held = pending.remove(player.getUUID());
+            bags.add(held == null ? new ArrayList<>() : held);
+        }
+        Collections.shuffle(bags);
+        for (int i = 0; i < players.size(); i++) {
+            if (!bags.get(i).isEmpty()) pending.put(players.get(i).getUUID(), bags.get(i));
+        }
+        List<LinkedList<Prophecy>> woven = new ArrayList<>();
+        for (ServerPlayer player : players) {
+            LinkedList<Prophecy> list = new LinkedList<>();
+            var data = BeyonderData.playerMap.get(player.getUUID());
+            if (data.isPresent() && data.get().prophecies() != null) list.addAll(data.get().prophecies());
+            woven.add(list);
+            if (BeyonderData.playerMap.contains(player.getUUID())) BeyonderData.playerMap.setProphecies(player.getUUID(), new LinkedList<>());
+        }
+        Collections.shuffle(woven);
+        for (int i = 0; i < players.size(); i++) {
+            if (BeyonderData.playerMap.contains(players.get(i).getUUID())) {
+                BeyonderData.playerMap.setProphecies(players.get(i).getUUID(), woven.get(i));
+            }
+        }
+    }
+
+    public static boolean fateHidden(LivingEntity entity) {
+        if (entity == null || !(entity.level() instanceof ServerLevel level)) return false;
+        Long until = concealed.get(entity.getUUID());
+        if (until == null) return false;
+        if (level.getGameTime() >= until) {
+            concealed.remove(entity.getUUID());
+            return false;
+        }
+        return true;
     }
 
     public static int extraCap(LivingEntity entity) {
@@ -107,8 +175,17 @@ public class FateAbility extends SelectableAbility {
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
         if (!(level instanceof ServerLevel server)) return;
+        if (selectedAbility == 4) {
+            if (BeyonderData.getSequence(entity) > 0) {
+                if (entity instanceof Player player) AbilityUtil.refund(player, this);
+                return;
+            }
+            if (!RiverOfFateHandler.toggle(server, entity) && entity instanceof Player player) AbilityUtil.refund(player, this);
+            return;
+        }
         if (selectedAbility == 3) {
-            entity.addEffect(new MobEffectInstance(ModEffects.CONCEALMENT, 20 * 60 * 2, 6, false, false, true));
+            concealed.put(entity.getUUID(), server.getGameTime() + 20L * 60 * 2);
+            entity.addEffect(new MobEffectInstance(ModEffects.CONCEALMENT, 20 * 60 * 2, 99, false, true, true));
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate.concealed").withColor(0xFFc0f6fc));
             return;
         }
@@ -123,7 +200,9 @@ public class FateAbility extends SelectableAbility {
             player.sendSystemMessage(Component.translatable("ability.lotmcraft.fate.listening").withColor(0xFFc0f6fc));
             return;
         }
-        LivingEntity target = AbilityUtil.getTargetEntity(entity, 24, 2, true);
+        LivingEntity target = selectedAbility == 1 && !entity.isShiftKeyDown()
+                ? entity
+                : AbilityUtil.getTargetEntity(entity, 24, 2, true);
         if (target == null) {
             if (entity instanceof Player player) AbilityUtil.refund(player, this);
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate.needs_target").withColor(0xFFc0f6fc));
@@ -185,39 +264,46 @@ public class FateAbility extends SelectableAbility {
             return;
         }
 
-        ServerPlayer target = player.serverLevel().getServer().getPlayerList().getPlayer(trigger.getTarget());
-        if (target == null) {
+        LivingEntity named = namedTarget(player, trigger.getTarget());
+        if (named == null) {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.no_target").withColor(0xFFc0f6fc));
             return;
         }
-
-        var data = BeyonderData.playerMap.get(target.getUUID());
-        if (data.isPresent() && sequence > data.get().sequence() && "visionary".equals(data.get().pathway())) {
-            if (data.get().sequence() <= 1) MetaAwarenessAbility.onDivined(player, target);
-            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.unreadable").withColor(0xFFc0f6fc));
-            return;
+        LivingEntity body = prophecyBody(player, named);
+        if (body != named) {
+            AbilityUtil.sendActionBar(player, Component.translatable(body instanceof ServerPlayer ? "ability.lotmcraft.fate.main_body" : "ability.lotmcraft.fate.fooled").withColor(0xFFc0f6fc));
         }
 
-        if (!reaches(player, target, sequence)) {
-            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.too_far").withColor(0xFFc0f6fc));
-            return;
+        if (body instanceof ServerPlayer target) {
+            var data = BeyonderData.playerMap.get(target.getUUID());
+            if (!commandsFate(player) && data.isPresent() && sequence > data.get().sequence() && "visionary".equals(data.get().pathway())) {
+                if (data.get().sequence() <= 1) MetaAwarenessAbility.onDivined(player, target);
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.unreadable").withColor(0xFFc0f6fc));
+                return;
+            }
+
+            if (!reaches(player, target, sequence)) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.too_far").withColor(0xFFc0f6fc));
+                return;
+            }
+
+            MetaAwarenessAbility.sendWithMessage(player, target, "Tried to use cue");
+
+            if (!commandsFate(player) && AbilityUtil.isTargetSignificantlyStronger(sequence, BeyonderData.getSequence(target))) {
+                player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 25, VisionaryLoosingControlHandler.getBasePerSeq(BeyonderData.getSequence(target)), false, false, false));
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.unreadable").withColor(0xFFc0f6fc));
+                return;
+            }
         }
 
-        MetaAwarenessAbility.sendWithMessage(player, target, "Tried to use cue");
-
-        if (AbilityUtil.isTargetSignificantlyStronger(sequence, BeyonderData.getSequence(target))) {
-            player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 25, VisionaryLoosingControlHandler.getBasePerSeq(BeyonderData.getSequence(target)), false, false, false));
-            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.unreadable").withColor(0xFFc0f6fc));
-            return;
-        }
-
-        List<FateCue> list = pending.getOrDefault(target.getUUID(), List.of());
+        List<FateCue> list = pending.getOrDefault(body.getUUID(), List.of());
         if (!instant && crowded(list, player.getUUID(), trigger, sequence)) {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.crowded").withColor(0xFFc0f6fc));
             return;
         }
 
-        int result = trigger.checkTrigger(player.serverLevel(), target, player.getUUID());
+        if (!(body.level() instanceof ServerLevel bodyLevel)) return;
+        int result = trigger.checkTrigger(bodyLevel, body, player.getUUID());
         if (result == -1 || (instant && result != 1)) {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.unreadable").withColor(0xFFc0f6fc));
             return;
@@ -225,13 +311,15 @@ public class FateAbility extends SelectableAbility {
 
         listening.remove(player.getUUID());
         if (result == 1) {
-            AbilityUtil.sendActionBar(target, Component.translatable("ability.lotmcraft.fate.fulfilled").withColor(0xFFc0f6fc));
+            AbilityUtil.sendActionBar(body, Component.translatable("ability.lotmcraft.fate.fulfilled").withColor(0xFFc0f6fc));
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.fulfilled").withColor(0xFFc0f6fc));
             return;
         }
 
-        target.sendSystemMessage(Component.translatable("ability.lotmcraft.fate.bound", triggerPhrase(written.body), written.minutes).withColor(0xFFc0f6fc));
-        pending.computeIfAbsent(target.getUUID(), id -> new ArrayList<>())
+        if (body instanceof ServerPlayer target) {
+            target.sendSystemMessage(Component.translatable("ability.lotmcraft.fate.bound", triggerPhrase(written.body), written.minutes).withColor(0xFFc0f6fc));
+        }
+        pending.computeIfAbsent(body.getUUID(), id -> new ArrayList<>())
                 .add(new FateCue(trigger, player.serverLevel().getGameTime() + (long) written.minutes * 20L * 60, player.getUUID()));
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.set").withColor(0xFFc0f6fc));
     }
@@ -292,7 +380,7 @@ public class FateAbility extends SelectableAbility {
     public static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof LivingEntity entity) || !(entity.level() instanceof ServerLevel level)) return;
         long now = level.getGameTime();
-        if (entity instanceof ServerPlayer player) settle(player, level, now);
+        if (pending.containsKey(entity.getUUID())) settle(entity, level, now);
         Long ruined = destruction.get(entity.getUUID());
         if (ruined != null && now >= ruined) destruction.remove(entity.getUUID());
         if (ruined != null && now < ruined && entity.tickCount % 600 == 0) strike(level, entity);
@@ -300,28 +388,70 @@ public class FateAbility extends SelectableAbility {
         if (blessed != null && now >= blessed) victory.remove(entity.getUUID());
     }
 
-    private static void settle(ServerPlayer player, ServerLevel level, long now) {
-        List<FateCue> list = pending.get(player.getUUID());
+    private static void settle(LivingEntity entity, ServerLevel level, long now) {
+        List<FateCue> list = pending.get(entity.getUUID());
         if (list == null || list.isEmpty()) return;
         List<FateCue> done = new ArrayList<>();
         for (FateCue cue : list) {
-            int result = cue.trigger().checkTrigger(level, player, cue.caster());
+            int result = cue.trigger().checkTrigger(level, entity, cue.caster());
             if (result == 1) {
-                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.fulfilled").withColor(0xFFc0f6fc));
+                AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate.fulfilled").withColor(0xFFc0f6fc));
                 done.add(cue);
                 continue;
             }
             if (result == -1 || now >= cue.deadline()) {
-                if (result != -1) punish(player, cue.caster());
+                if (result != -1) punish(entity, cue.caster());
                 done.add(cue);
             }
         }
         list.removeAll(done);
-        if (list.isEmpty()) pending.remove(player.getUUID());
+        if (list.isEmpty()) pending.remove(entity.getUUID());
     }
 
-    private static void punish(ServerPlayer target, UUID casterId) {
-        ServerPlayer caster = target.server.getPlayerList().getPlayer(casterId);
+    private static LivingEntity namedTarget(ServerPlayer player, UUID id) {
+        ServerPlayer online = player.server.getPlayerList().getPlayer(id);
+        if (online != null) return online;
+        for (ServerLevel world : player.server.getAllLevels()) {
+            if (world.getEntity(id) instanceof LivingEntity living) return living;
+        }
+        return null;
+    }
+
+    private static LivingEntity prophecyBody(LivingEntity caster, LivingEntity named) {
+        if (!commandsFate(caster)) return named;
+        ServerPlayer fool = foolOf(named);
+        if (fool == null || !"fool".equals(BeyonderData.getPathway(fool))) return named;
+        LivingEntity puppet = puppetOf(named, fool);
+        if (BeyonderData.getSequence(fool) <= 0) return puppet != null ? puppet : named;
+        return fool;
+    }
+
+    private static ServerPlayer foolOf(LivingEntity named) {
+        if (MarionetteUtils.isMarionette(named)) {
+            String id = named.getData(ModAttachments.MARIONETTE_COMPONENT).getControllerUUID();
+            try {
+                if (named.getServer() == null) return null;
+                return named.getServer().getPlayerList().getPlayer(UUID.fromString(id));
+            } catch (IllegalArgumentException ignored) {
+                return null;
+            }
+        }
+        if (named instanceof ServerPlayer player) return player;
+        return null;
+    }
+
+    private static LivingEntity puppetOf(LivingEntity named, ServerPlayer fool) {
+        if (MarionetteUtils.isMarionette(named)) return named;
+        if (fool != null && ControllingUtils.isControlling(fool)) {
+            EntityControllingComponent control = fool.getData(ModAttachments.ENTITY_CONTROLLING_COMPONENT);
+            return control.getControlledEntity();
+        }
+        return null;
+    }
+
+    private static void punish(LivingEntity target, UUID casterId) {
+        if (!(target.level() instanceof ServerLevel level)) return;
+        ServerPlayer caster = level.getServer().getPlayerList().getPlayer(casterId);
         LivingEntity source = caster != null ? caster : target;
         AbilityUtil.addTargetLuckWithMin(source, target, -PENALTY, LuckComponent.HARD_MIN);
         AbilityUtil.sendActionBar(target, Component.translatable("ability.lotmcraft.fate.lapsed").withColor(0xFFc0f6fc));

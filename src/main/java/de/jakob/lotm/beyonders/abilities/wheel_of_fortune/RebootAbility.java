@@ -1,6 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.AbilityCooldownComponent;
+import de.jakob.lotm.beyonders.acting.ActingCapHelper;
 import de.jakob.lotm.attachments.EntityControllingComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ParasitationComponent;
@@ -18,9 +20,14 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,11 +36,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class RebootAbility extends SelectableAbility {
     private static final Map<UUID, Snapshot> saved = new HashMap<>();
+    private static final Map<UUID, Long> cycleReady = new HashMap<>();
     private static UUID lastSaved;
 
-    private record Snapshot(float health, float sanity, float spirituality, boolean spirit, ResourceKey<Level> dimension, Vec3 pos, float yRot, float xRot, List<MobEffectInstance> effects) {}
+    private record Snapshot(float health, float sanity, float spirituality, boolean spirit, ResourceKey<Level> dimension, Vec3 pos, float yRot, float xRot, List<MobEffectInstance> effects, float maxHealth, float maxSanity, float maxSpirit) {}
 
     public RebootAbility(String id) {
         super(id, 8);
@@ -52,9 +61,21 @@ public class RebootAbility extends SelectableAbility {
     }
 
     @Override
+    public boolean canUse(LivingEntity entity, boolean hasToHaveAbility, boolean doesConsumeSpirituality, boolean isCopied) {
+        boolean anchor = canAlwaysBeUsed;
+        if (BeyonderData.getSequence(entity) <= 0 && "wheel_of_fortune".equals(BeyonderData.getPathway(entity))) canAlwaysBeUsed = true;
+        try {
+            return super.canUse(entity, hasToHaveAbility, doesConsumeSpirituality, isCopied);
+        } finally {
+            canAlwaysBeUsed = anchor;
+        }
+    }
+
+    @Override
     protected String[] getAllAbilityNames() {
         return new String[]{
                 "ability.lotmcraft.reboot.save",
+                "ability.lotmcraft.reboot.save_self",
                 "ability.lotmcraft.reboot.reboot"
         };
     }
@@ -62,9 +83,25 @@ public class RebootAbility extends SelectableAbility {
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
         if (!(level instanceof ServerLevel server) || !(entity instanceof ServerPlayer caster)) return;
+        if (selectedAbility == 1) {
+            save(caster, caster);
+            return;
+        }
+        if (selectedAbility != 0 && selectedAbility != 2) {
+            AbilityUtil.refund(caster, this);
+            return;
+        }
         LivingEntity looked = AbilityUtil.getTargetEntity(entity, 24, 2, true, true);
-        if (selectedAbility == 0) save(caster, looked != null ? looked : entity);
-        else reboot(server, caster, looked != null ? looked : remembered(server, entity));
+        if (selectedAbility == 0) {
+            if (looked == null) {
+                AbilityUtil.refund(caster, this);
+                AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.fate.needs_target").withColor(0xFFc0f6fc));
+                return;
+            }
+            save(caster, looked);
+            return;
+        }
+        reboot(server, caster, looked != null ? looked : remembered(server, entity));
     }
 
     private void save(ServerPlayer caster, LivingEntity target) {
@@ -77,7 +114,9 @@ public class RebootAbility extends SelectableAbility {
             effects.add(new MobEffectInstance(effect));
         }
         float sanity = target.getData(ModAttachments.SANITY_COMPONENT).getSanity();
-        saved.put(target.getUUID(), new Snapshot(target.getHealth(), sanity, spirituality, spirit, target.level().dimension(), target.position(), target.getYRot(), target.getXRot(), effects));
+        float maxSanity = target instanceof Player player ? ActingCapHelper.getEffectiveCap(player) : 1f;
+        float maxSpirit = target instanceof ServerPlayer savedPlayer ? BeyonderData.getMaxSpirituality(savedPlayer) : 0f;
+        saved.put(target.getUUID(), new Snapshot(target.getHealth(), sanity, spirituality, spirit, target.level().dimension(), target.position(), target.getYRot(), target.getXRot(), effects, target.getMaxHealth(), maxSanity, maxSpirit));
         lastSaved = target.getUUID();
         AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.reboot.saved", target.getName()).withColor(0xFFc0f6fc));
     }
@@ -94,9 +133,13 @@ public class RebootAbility extends SelectableAbility {
         target.removeEffect(ModEffects.LOOSING_CONTROL);
         if (snapshot != null) {
             if (target != caster) target = returnTo(target, snapshot);
-            target.setHealth(Math.min(target.getMaxHealth(), snapshot.health()));
-            target.getData(ModAttachments.SANITY_COMPONENT).setSanityAndSync(snapshot.sanity(), target);
-            if (snapshot.spirit() && target instanceof ServerPlayer player) BeyonderData.setSpirituality(player, snapshot.spirituality());
+            boolean full = target.getUUID().equals(caster.getUUID()) && BeyonderData.getSequence(caster) <= 0 && "wheel_of_fortune".equals(BeyonderData.getPathway(caster));
+            target.setHealth(Math.min(target.getMaxHealth(), full ? snapshot.maxHealth() : snapshot.health()));
+            target.getData(ModAttachments.SANITY_COMPONENT).setSanityAndSync(full ? snapshot.maxSanity() : snapshot.sanity(), target);
+            if (target instanceof ServerPlayer player && (full || snapshot.spirit())) {
+                float spirit = full ? snapshot.maxSpirit() : snapshot.spirituality();
+                BeyonderData.setSpirituality(player, Math.min(BeyonderData.getMaxSpirituality(player), spirit));
+            }
             target.removeAllEffects();
             for (MobEffectInstance effect : snapshot.effects()) target.addEffect(new MobEffectInstance(effect));
         }
@@ -164,5 +207,41 @@ public class RebootAbility extends SelectableAbility {
             control.setControllingPlayerUUID(null);
             if (player.isSpectator()) player.setGameMode(GameType.SURVIVAL);
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (BeyonderData.getSequence(player) > 0 || !"wheel_of_fortune".equals(BeyonderData.getPathway(player))) return;
+        long now = player.serverLevel().getGameTime();
+        if (now < cycleReady.getOrDefault(player.getUUID(), 0L)) return;
+        cycleReady.put(player.getUUID(), now + 20L * 60);
+        event.setCanceled(true);
+        player.setHealth(player.getMaxHealth());
+        renew(player);
+    }
+
+    private static void renew(ServerPlayer player) {
+        Snapshot snapshot = saved.get(player.getUUID());
+        float health = snapshot == null ? player.getMaxHealth() : snapshot.maxHealth();
+        float sanity = snapshot == null ? ActingCapHelper.getEffectiveCap(player) : snapshot.maxSanity();
+        float spirit = snapshot == null ? BeyonderData.getMaxSpirituality(player) : snapshot.maxSpirit();
+        release(player);
+        if (!(current(player) instanceof ServerPlayer live)) return;
+        live.setHealth(Math.max(1f, Math.min(live.getMaxHealth(), health)));
+        live.getData(ModAttachments.SANITY_COMPONENT).setSanityAndSync(sanity, live);
+        BeyonderData.setSpirituality(live, Math.min(BeyonderData.getMaxSpirituality(live), spirit));
+        List<MobEffectInstance> harmful = new ArrayList<>();
+        for (MobEffectInstance effect : live.getActiveEffects()) {
+            if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) harmful.add(effect);
+        }
+        for (MobEffectInstance effect : harmful) live.removeEffect(effect.getEffect());
+        live.removeEffect(ModEffects.LOOSING_CONTROL);
+        live.getData(ModAttachments.COOLDOWN_COMPONENT).removeAllCooldowns();
+        AbilityCooldownComponent.syncToClient(live);
+        MercuryRebootAbility.lift(live);
+        live.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT).enableAllAbilities();
+        live.resetFallDistance();
+        AbilityUtil.sendActionBar(live, Component.translatable("ability.lotmcraft.reboot.cycled").withColor(0xFFc0f6fc));
     }
 }
