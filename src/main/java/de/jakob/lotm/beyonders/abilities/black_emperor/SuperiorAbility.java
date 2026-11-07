@@ -346,8 +346,9 @@ public class SuperiorAbility extends Ability {
     }
 
     @SubscribeEvent
-    public static void onAbilityUsed(AbilityUsedEvent event) {
+    public static void onAbilityUsed(AbilityUseEvent event) {
         LivingEntity player = event.getEntity();
+        if(player == null) return;
         if(!(player.level() instanceof ServerLevel serverLevel)) return;
         if (player.level().isClientSide) return;
         long now = player.level().getGameTime();
