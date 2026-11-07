@@ -30,7 +30,7 @@ public class SinLordAbility extends PassiveAbility {
     public void tick(Level level, LivingEntity entity) {
         if (level.isClientSide()) {return;}
         ServerLevel serverLevel = (ServerLevel) level;
-        for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(RANGE), target -> target != entity && target.isAlive() && hasEnoughKills(target) && !(("abyss".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 2)||("sun".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 4)) && getPlayerKills(target) <= getPlayerKills(entity))) {
+        for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(RANGE), target -> target != entity && target.isAlive() && hasEnoughKills(target) && !(("abyss".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 2)||("sun".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 4)) && getPlayerKills(target) >= getPlayerKills(entity))) {
             if (!AbilityUtil.mayTarget(entity, target)) continue;
             target.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference(SANITY_DAMAGE * getKillMultiplier(target), target, BeyonderData.getSequence(entity), BeyonderData.getSequence(target));
         }
