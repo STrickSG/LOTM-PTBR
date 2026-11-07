@@ -6,6 +6,7 @@ import de.jakob.lotm.addons.rituals.RitualEffectHandlerEvent;
 import de.jakob.lotm.attachments.FogComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.corruption.CorruptionAdvancementPenalty;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.events.custom.StartAdvanceSequencePathwayEvent;
 import de.jakob.lotm.gamerule.ModGameRules;
@@ -180,6 +181,7 @@ public class AdvancementUtil {
         }
 
         int duration = calculateAdvancementDuration(sequence);
+        failureChance = Math.min(1.0, failureChance + CorruptionAdvancementPenalty.getTotalPenalty(entity));
         StartAdvanceSequencePathwayEvent event = postAdvancementEvent(entity, sequence, pathway, failureChance, duration);
 
         String finalPathway = event.getPathway();

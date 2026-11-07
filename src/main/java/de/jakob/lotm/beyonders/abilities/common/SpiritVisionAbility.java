@@ -9,6 +9,7 @@ import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryLoosingControlHandler;
+import de.jakob.lotm.beyonders.corruption.source.BeyonderObservationSource;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonEntityEffectPacket;
 import de.jakob.lotm.network.packets.toClient.SyncSpiritVisionAbilityPacket;
@@ -128,6 +129,7 @@ public class SpiritVisionAbility extends ToggleAbility {
         if (lookedAt != null) {
             if (!allyComponent.isAlly(lookedAt.getUUID())) {
                 if (shouldLooseControl(entity, lookedAt)) {
+                    BeyonderObservationSource.observe(player, lookedAt);
                     VisionaryLoosingControlHandler.applyEffect(lookedAt, entity, this);
                     return;
                 }

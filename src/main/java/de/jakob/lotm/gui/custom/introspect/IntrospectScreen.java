@@ -19,6 +19,7 @@ import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toServer.*;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
+import de.jakob.lotm.util.ClientCorruptionCache;
 import de.jakob.lotm.util.data.*;
 import de.jakob.lotm.util.helper.AbilityBarHelper;
 import de.jakob.lotm.util.helper.AbilityId;
@@ -101,6 +102,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private static final ResourceLocation ICON_HONORIFIC = sprite("icon_honorific");
     private static final ResourceLocation ICON_ALLIES = sprite("icon_allies");
     private static final ResourceLocation ICON_APOTHEOSIS = sprite("icon_apotheosis");
+    private static final ResourceLocation ICON_CORRUPTION = ICON_MISSED;
+
 
     // =====================================================================================
     //  Palette (text)
@@ -135,6 +138,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private static final int TUBE_Y = 97;
     private static final int DIV2_Y = 119;
     private static final int DIAL_Y = 124;
+    private static final int CORRUPTION_DIAL_X = 146;
     private static final int DIV3_Y = 161;
     private static final int PASSIVE_LABEL_Y = 167;
     private static final int PASSIVE_SLOT_Y = 178;
@@ -169,7 +173,11 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private boolean showMissedActing = false;
     private boolean showAllies = false;
 
-    private enum SidePanel {ABILITIES, QUESTS, ACTING, MISSED, ALLIES}
+    private boolean showCorruption = false;
+    private final CorruptionTabPanel corruptionPanel = new CorruptionTabPanel();
+    private float displayCorruption = 0f;
+
+    private enum SidePanel {ABILITIES, QUESTS, ACTING, MISSED, ALLIES, CORRUPTION}
 
     private enum Tab {
         ABILITY_WHEEL,
@@ -633,6 +641,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         PacketHandler.sendToServer(new RequestAbilityBarPacket());
         PacketHandler.sendToServer(new RequestQuestDataPacket());
         PacketHandler.sendToServer(new RequestSharedAbilitiesPacket());
+        PacketHandler.sendToServer(new RequestCorruptionPacket());
 
         sharedWheelSlots.clear();
         sharedWheelSlots.addAll(AbilityWheelClientData.getSharedWheelAbilities());
@@ -682,6 +691,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             case ACTING -> showActing;
             case MISSED -> showMissedActing;
             case ALLIES -> showAllies;
+            case CORRUPTION -> showCorruption;
         };
 
         showAbilities = false;
@@ -689,6 +699,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         showActing = false;
         showMissedActing = false;
         showAllies = false;
+        showCorruption = false;
         allyNameInput.setFocused(false);
 
         if (!wasOpen) {
@@ -698,6 +709,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 case ACTING -> showActing = true;
                 case MISSED -> showMissedActing = true;
                 case ALLIES -> showAllies = true;
+                case CORRUPTION -> showCorruption = true;
             }
         }
         updateButtonPositions();
@@ -728,9 +740,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         addSideTab("Quests", ICON_QUESTS, 35, showQuests, b -> togglePanel(SidePanel.QUESTS));
         addSideTab("Acting", ICON_ACTING, 60, showActing, b -> togglePanel(SidePanel.ACTING));
         addSideTab("Missed", ICON_MISSED, 85, showMissedActing, b -> togglePanel(SidePanel.MISSED));
-
+        addSideTab("Corruption", ICON_CORRUPTION, 110, showCorruption, b -> togglePanel(SidePanel.CORRUPTION));
         if (menu.getSequence() < 4) {
-            addSideTab("Honorific", ICON_HONORIFIC, 110, false, b -> openHonorificNamesMenu());
+            addSideTab("Honorific", ICON_HONORIFIC, 135, false, b -> openHonorificNamesMenu());
         }
 
         if (ClientUniquenessCache.hasUniqueness() && menu.getSequence() == 1) {
@@ -741,7 +753,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             }
             final boolean finalCanApotheosize = canApotheosize;
 
-            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 135, TAB_W, TAB_H,
+            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 160, TAB_W, TAB_H,
                     Component.literal("Apotheosis").withStyle(finalCanApotheosize ? ChatFormatting.GOLD : ChatFormatting.GRAY),
                     ICON_APOTHEOSIS,
                     button -> {
@@ -753,7 +765,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (isCreativeOp()) {
-            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 162, showAllAbilities,
+            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 208, showAllAbilities,
                     button -> {
                         showAllAbilities = !showAllAbilities;
                         initializeAbilities();
@@ -1012,8 +1024,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         if (showQuests) {
             renderQuestItemTooltips(guiGraphics, mouseX, mouseY);
         }
+        if (showCorruption) {
+            corruptionPanel.render(guiGraphics, this.font, this.leftPos + this.imageWidth + 5, this.topPos,
+                    accentRgb(), menu.getSequence(), mouseX, mouseY);
+        }
 
         renderPassiveTooltip(guiGraphics, mouseX, mouseY);
+        renderCorruptionMeterTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
@@ -1033,6 +1050,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         renderHeader(guiGraphics, x, y, t);
         renderDigestion(guiGraphics, x, y, t);
         renderSanity(guiGraphics, x, y, t);
+        renderCorruptionMeter(guiGraphics, x, y, t);
         renderPassiveSection(guiGraphics, x, y, mouseX, mouseY);
         renderBottomRow(guiGraphics, x, y);
 
@@ -1159,6 +1177,17 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 g.drawString(this.font, Component.literal("Acting cap: " + capPct + "%").withStyle(ChatFormatting.GOLD),
                         tx, y + DIAL_Y + 26, 0xFFFFAA00, true);
             }
+        }
+    }
+    private void renderCorruptionMeter(GuiGraphics g, int x, int y, float t) {
+        float target = Mth.clamp(ClientCorruptionCache.getMeterValue() / 100f, 0f, 1f);
+        displayCorruption += (target - displayCorruption) * 0.12f;      // needle eases like the sanity dial
+        CorruptionMeterRenderer.render(g, this.font, x + CORRUPTION_DIAL_X, y + DIAL_Y, displayCorruption, t);
+    }
+
+    private void renderCorruptionMeterTooltip(GuiGraphics g, int mouseX, int mouseY) {
+        if (CorruptionMeterRenderer.isHovered(mouseX, mouseY, this.leftPos + CORRUPTION_DIAL_X, this.topPos + DIAL_Y)) {
+            g.renderTooltip(this.font, CorruptionMeterRenderer.tooltip(menu.getSequence()), java.util.Optional.empty(), mouseX, mouseY);
         }
     }
 
@@ -2275,6 +2304,10 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && showCorruption
+                && corruptionPanel.mouseClicked(mouseX, mouseY, this.leftPos + this.imageWidth + 5, this.topPos)) {
+            return true;
+        }
         if (button == 0 && showAbilities) {
             int baseLeftPos = this.leftPos;
             int panelX = baseLeftPos + this.imageWidth + 5;
@@ -2713,6 +2746,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (showCorruption && corruptionPanel.mouseScrolled(mouseX, mouseY, this.leftPos + this.imageWidth + 5, this.topPos, scrollY)) {
+            return true;
+        }
         if (showAbilities) {
             int baseLeftPos = this.leftPos;
             int panelX = baseLeftPos + this.imageWidth + 5;

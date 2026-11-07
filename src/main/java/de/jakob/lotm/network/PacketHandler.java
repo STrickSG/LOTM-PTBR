@@ -691,6 +691,11 @@ public class PacketHandler {
                 DevilWorshipNetwork.OpenSummonScreen.STREAM_CODEC,
                 DevilWorshipNetwork.OpenSummonScreen::handle
         );
+        registrar.playToClient(
+                SyncCorruptionPacket.TYPE,
+                SyncCorruptionPacket.STREAM_CODEC,
+                SyncCorruptionPacket::handle
+        );
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {
@@ -1194,6 +1199,11 @@ public class PacketHandler {
                 StruggleInFilthPacket.TYPE,
                 StruggleInFilthPacket.STREAM_CODEC,
                 StruggleInFilthPacket::handle
+        );
+        registrar.playToServer(
+                RequestCorruptionPacket.TYPE,
+                RequestCorruptionPacket.STREAM_CODEC,
+                RequestCorruptionPacket::handle
         );
     }
 

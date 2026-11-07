@@ -365,6 +365,12 @@ public class ModAttachments {
                             .copyOnDeath()
                             .build()
     );
+    public static final Supplier<AttachmentType<CorruptionComponent>> CORRUPTION_COMPONENT =
+            ATTACHMENT_TYPES.register("corruption_component", () ->
+                    AttachmentType.builder(CorruptionComponent::new)
+                            .serialize(CorruptionComponent.SERIALIZER)
+                            .copyOnDeath()
+                            .build());
 
 
 
