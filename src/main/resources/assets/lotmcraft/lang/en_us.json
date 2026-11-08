@@ -4576,7 +4576,7 @@
   "ability.lotmcraft.disorder_authority.luck": "Luck Disorder",
   "ability.lotmcraft.disorder_authority.position": "Position Disorder",
   "ability.lotmcraft.disorder_authority.chaos": "Total Chaos",
-  "ability.lotmcraft.disorder_authority.chaos_done": "Disorder takes %s.",
+  "ability.lotmcraft.disorder_authority.chaos_done": "Disorder affects %s.",
   "ability.lotmcraft.reboot.cycled": "The cycle restores you.",
   "ability.lotmcraft.fate.main_body": "The prophecy takes the main body.",
   "ability.lotmcraft.fate.fooled": "Fate is fooled. The prophecy stays on the marionette.",

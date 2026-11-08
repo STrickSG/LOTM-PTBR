@@ -254,12 +254,30 @@ public class DisorderAuthorityAbility extends SelectableAbility {
         if (worlds.isEmpty()) return;
         for (LivingEntity living : targets) {
             ServerLevel dest = worlds.get(caster.getRandom().nextInt(worlds.size()));
-            BlockPos spawn = dest.getSharedSpawnPos();
+            BlockPos spot = landing(dest, caster);
+            living.teleportTo(dest, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), living.getYRot(), living.getXRot());
+            living.resetFallDistance();
+        }
+    }
+
+    private static BlockPos landing(ServerLevel dest, ServerPlayer caster) {
+        BlockPos spawn = dest.getSharedSpawnPos();
+        for (int attempt = 0; attempt < 8; attempt++) {
             int x = spawn.getX() + caster.getRandom().nextInt(65) - 32;
             int z = spawn.getZ() + caster.getRandom().nextInt(65) - 32;
-            int y = dest.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            living.teleportTo(dest, x + 0.5, y, z + 0.5, Set.of(), living.getYRot(), living.getXRot());
+            int y = surface(dest, x, z);
+            if (y > dest.getMinBuildHeight()) return new BlockPos(x, y, z);
         }
+        int y = surface(dest, spawn.getX(), spawn.getZ());
+        if (y <= dest.getMinBuildHeight()) y = Math.max(spawn.getY(), dest.getMinBuildHeight() + 1);
+        return new BlockPos(spawn.getX(), y, spawn.getZ());
+    }
+
+    private static int surface(ServerLevel dest, int x, int z) {
+        dest.getChunk(x >> 4, z >> 4);
+        int y = dest.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (y >= dest.getMaxBuildHeight()) return dest.getMinBuildHeight();
+        return y;
     }
 
     private static void luck(ServerPlayer caster, List<LivingEntity> targets) {
