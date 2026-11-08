@@ -408,7 +408,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
         }
         Ability ability = LOTMCraft.abilityHandler.getById("ability_theft_ability");
         if (ability == null) return;
-        TheftHandler.performAbilityTheft(level, owner, target, CAST_RANDOM, false, ability);
+        TheftHandler.performAbilityTheft(level, owner, target, CAST_RANDOM, false, ability, true, false);
     }
 
     private static void purify(ServerLevel level, LivingEntity target, LivingEntity owner) {

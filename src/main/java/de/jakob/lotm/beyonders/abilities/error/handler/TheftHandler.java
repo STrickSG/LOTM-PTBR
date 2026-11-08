@@ -419,10 +419,14 @@ public class TheftHandler {
     public record TheftLoot(ItemStack loot, int minAmount, int maxAmount) {}
 
     public static void performAbilityTheft(Level level, LivingEntity entity, LivingEntity target, Random random, boolean isLoopHole, Ability skill) {
-        performAbilityTheft(level, entity, target, random, isLoopHole, skill, true);
+        performAbilityTheft(level, entity, target, random, isLoopHole, skill, true, true);
     }
 
     public static boolean performAbilityTheft(Level level, LivingEntity entity, LivingEntity target, Random random, boolean isLoopHole, Ability skill, boolean propagateToMainBody) {
+        return performAbilityTheft(level, entity, target, random, isLoopHole, skill, propagateToMainBody, true);
+    }
+
+    public static boolean performAbilityTheft(Level level, LivingEntity entity, LivingEntity target, Random random, boolean isLoopHole, Ability skill, boolean propagateToMainBody, boolean grantStolen) {
         if (entity instanceof ServerPlayer serverPlayer && !isLoopHole) {
             EffectManager.playEffect(EffectIds.ABILITY_THEFT, target.position().x, target.position().y + target.getEyeHeight(), target.position().z, serverPlayer, entity);
         }
@@ -491,18 +495,14 @@ public class TheftHandler {
             stolen.add(stolenAbility);
             AbilityUtil.sealSpecificTargetAbility(entity, target, stolenAbility.getId(), "theft_" + entity.getUUID(), disableTicks);
 
-            if (entity instanceof ServerPlayer player) {
-                if(entityAbilities.contains(stolenAbility))
-                    continue;
-
-                CopiedAbilityHelper.addAbility(player,
-                        new CopiedAbilityComponent.CopiedAbilityData(
-                                stolenAbility.getId(),
-                                "stolen",
-                                abilityUses,
-                                target.getUUID().toString()
-                        ));
-            }
+            if (!grantStolen || !(entity instanceof ServerPlayer player) || entityAbilities.contains(stolenAbility)) continue;
+            CopiedAbilityHelper.addAbility(player,
+                    new CopiedAbilityComponent.CopiedAbilityData(
+                            stolenAbility.getId(),
+                            "stolen",
+                            abilityUses,
+                            target.getUUID().toString()
+                    ));
         }
 
         if (propagateToMainBody && sequence <= 3 && level instanceof ServerLevel serverLevel) {
@@ -511,14 +511,14 @@ public class TheftHandler {
                 for (Ability ability : stolen) {
                     AbilityUtil.sealSpecificTargetAbility(entity, mainBody, ability.getId(), "theft_" + entity.getUUID(), disableTicks);
                 }
-                performAbilityTheft(level, entity, mainBody, random, true, skill, false);
+                performAbilityTheft(level, entity, mainBody, random, true, skill, false, grantStolen);
                 if (mainBody instanceof ServerPlayer mainPlayer) {
                     mainPlayer.displayClientMessage(Component.translatable("ability.lotmcraft.ability_theft.through_second_body").withColor(0x6d32a8), true);
                 }
             }
         }
 
-        if (entity instanceof ServerPlayer) {
+        if (grantStolen && entity instanceof ServerPlayer) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.ability_theft.success").withColor(0x6d32a8));
         }
         return !stolen.isEmpty();
