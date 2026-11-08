@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ParasitationComponent;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.AvatarEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -116,6 +117,7 @@ public class FateHandler {
 
     public static void startErosion(LivingEntity victim, LivingEntity thief, float fraction, int ticks) {
         erosions.put(victim.getUUID(), new Erosion(thief.getUUID(), victim.level().getGameTime() + ticks, fraction));
+        if (victim instanceof ServerPlayer player) FateKeeperAbility.notifyKind(player, "fate");
     }
 
     public static void stopErosion(UUID victim) {

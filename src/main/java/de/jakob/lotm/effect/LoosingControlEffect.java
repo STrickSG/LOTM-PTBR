@@ -35,7 +35,7 @@ public class LoosingControlEffect extends MobEffect {
 
         if(amplifier >= 1) {
             var sanity = livingEntity.getData(ModAttachments.SANITY_COMPONENT.get());
-            sanity.decreaseSanityAndSync(AbyssMentalResistanceAbility.reduceSanityDrain(livingEntity, (float) (0.0025 * amplifier)), livingEntity);
+            sanity.decreaseSanityAndSync((float) (0.0025 * amplifier), livingEntity);
         }
 
         return true;

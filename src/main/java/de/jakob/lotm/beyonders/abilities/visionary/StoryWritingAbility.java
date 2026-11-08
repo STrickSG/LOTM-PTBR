@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.visionary;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.triggers.TriggerHelper;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
@@ -160,6 +161,7 @@ public class StoryWritingAbility extends ToggleAbility {
             LinkedList<Prophecy> buff2 = new LinkedList<>(prophecies);
 
             for (var obj : buff2) {
+                if (FateKeeperAbility.withheld(obj, player.level().getGameTime())) continue;
                 // The actions look up the caster's data; a caster who left the map can no longer sustain the cue
                 if (!BeyonderData.playerMap.contains(obj.casterId())) {
                     buff1.add(obj);

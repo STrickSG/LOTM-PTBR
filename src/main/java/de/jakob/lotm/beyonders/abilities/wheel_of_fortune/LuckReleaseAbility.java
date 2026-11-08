@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
 import de.jakob.lotm.attachments.LuckAccumulationComponent;
+import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.data.EntityLocation;
@@ -85,12 +86,12 @@ public class LuckReleaseAbility extends Ability {
 
     private int getMaxPerSeq(int seq){
         return switch (seq){
-            case 5 -> 500;
-            case 4 -> 750;
-            case 3 -> 1000;
-            case 2 -> 1500;
-            case 1 -> 2000;
-            case 0 -> 3000;
+            case 5 -> 350;
+            case 4 -> 700;
+            case 3 -> 1050;
+            case 2 -> 2100;
+            case 1 -> 3150;
+            case 0 -> LuckComponent.HARD_MAX;
             default -> 0;
         };
     }

@@ -1,0 +1,442 @@
+{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ancient_well_water",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ankh_gate_ashes",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:another_blood",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:another_tears",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:another_tears_shed_due_to_shattered_ideals",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:autumn_crocus_essence",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:basil",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:black_jimsonweed_juice",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:black_rimmed_sunflower_powder",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:blue_shadow_falcon_feathers",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:celestine",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:chestnut_spore",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:citrine",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:clematis_powder",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cloaked_specter_residual_powder",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:daffodil_juice",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:de_spiritualized_depraved_breath",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deep_grained_walnut",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deep_sea_marlin_blood",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:distilled_liquor",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dragon_blood_grass_powder",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dream_eating_rat_blood",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:droplet_gem_powder",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dust_of_a_lake_spirit",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:elf_dark_leaf",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:elf_flower_petals",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fantasy_grass_essential_oil",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:feynapotter_fly_powder",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fingered_citron_powder",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fire_salamander_blood",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flash_patterned_black_snake_horn",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flower_grown_from_a_corpse",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fragrance_hornet_grass",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:goat_beard_hydrosol",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:gold",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:gold_mint_leaves",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:golden_cloak_grass_powder",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:golden_jimsonweed_juice",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:grapevine_powder",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:honeysuckle_extract",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:hornbeam_essential_oils",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:july_wine_juice",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lake_water_freshly_reflecting_the_cosmos",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lapis_lazuli",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:larch_essential_oil",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lavender_hydrosol",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:liquor",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:magma_pyroxene_powder",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:midsummer_grass",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mirror_dragon_blood",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mist_treant_juice",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mist_watcher_eyelid",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:moonstone",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:nail_fragments_from_different_people",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:night_vanilla_liquids",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:octopus_eyeballs",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:poison_hemlock",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:poplar_tree_leaf_powder",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:pure_white_elf_flowers",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:purified_water",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:red_chestnut_flower",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:red_wine",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sapphire",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:shadowless_demonic_wolf_blood",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:silver_war_bear_right_palm",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:siskun_demon_worm_nest",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:soaking_poplar_bark_extracted",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:soul_bewitching_insect_colony_mucus",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sphinx_blood",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_world_contaminated_soil",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:star_water_from_the_ritual_site",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:string_grass_powder",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:strong_liquor",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:succubus_hair_complete_remnants",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sun_essential_oil",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sun_star_extract",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:terror_demon_worm_eyes",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:tinder",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:tornapple_jimsonweed_juice",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:verbena_powder",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:walnut",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:wandering_skin_pus",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:white_chestnut_balm",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:white_mustard_seeds",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:wild_rose",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:withered_grapevine",
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_sequence": "lotmcraft:shared/ingredients/all_7_9_supp"
+}

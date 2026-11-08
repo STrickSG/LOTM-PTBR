@@ -974,8 +974,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         this.killCount = killCount;
     }
 
-    public void updateMenuData(int sequence, String pathway, float digestionProgress, float sanity, float years) {
-        this.menu.updateData(sequence, pathway, digestionProgress, sanity, years);
+    public void updateMenuData(int sequence, String pathway, float digestionProgress, float sanity, int frenzy, float years) {
+        this.menu.updateData(sequence, pathway, digestionProgress, sanity, frenzy, years);
         initializeAbilities();
     }
     private void refreshPassivesIfChanged() {
@@ -1125,6 +1125,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             g.drawString(this.font, line, x + 16 + (NAMEPLATE_W - lw) / 2, ty, 0xFF000000 | accent, true);
             ty += this.font.lineHeight;
         }
+
     }
 
     private void renderDigestion(GuiGraphics g, int x, int y, float t) {
@@ -1231,6 +1232,11 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         // Red priest kill counter (right aligned)
         if (menu.getPathway().equals("red_priest") && menu.getSequence() <= 3) {
             Component text = Component.literal("Kills: " + killCount).withStyle(ChatFormatting.BOLD);
+            int w = this.font.width(text);
+            g.drawString(this.font, text, x + PAD_X + CONTENT_W - w, y + BOTTOM_Y + 5, TEXT_BODY, true);
+        } else if(menu.getPathway().equals("black_emperor") && menu.getSequence() <= 3) {
+            int stacks = menu.getFrenzyStacks();
+            Component text = Component.literal("Frenzy: " + stacks).withStyle(ChatFormatting.BOLD);
             int w = this.font.width(text);
             g.drawString(this.font, text, x + PAD_X + CONTENT_W - w, y + BOTTOM_Y + 5, TEXT_BODY, true);
         }

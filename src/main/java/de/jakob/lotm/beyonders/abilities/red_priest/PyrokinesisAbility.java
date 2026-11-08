@@ -33,7 +33,7 @@ public class PyrokinesisAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 2, 2, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2400f, 1000f, 800f, 450f, 390f, 250f, 225f, 208f));
+        dynamicSpirituality = new LinkedList<>(List.of(2400f, 800f, 600f, 400f, 350f, 250f, 225f, 190f));
 
         baseDamage = 10f;
     }
@@ -85,7 +85,7 @@ public class PyrokinesisAbility extends SelectableAbility {
         spear.setVariant(PriestFlameVariants.byId(BeyonderData.getSequence(entity)));
         spear.shoot(direction.x, direction.y, direction.z, 3, 0);
         level.addFreshEntity(spear);
-        if(player.isShiftKeyDown() && BeyonderData.getSequence(entity) <= 5) {
+        if(player.isShiftKeyDown() && BeyonderData.getSequence(entity) <= 6) {
             if(player.getVehicle() instanceof FlamingSpearProjectileEntity) return;
             spear.setRide(true);
             player.startRiding(spear, true);

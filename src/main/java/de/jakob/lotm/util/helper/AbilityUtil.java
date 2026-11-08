@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.error.DeceitAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.custom.AvatarEntity;
@@ -804,6 +805,7 @@ public class AbilityUtil {
                 .filter(e -> !(e instanceof Player player) || (!player.isCreative() || allowCreativeMode))
                 .filter(entity -> entity.position().distanceToSqr(center) <= radiusSquared)
                 .filter(entity -> entity != exclude)
+                .filter(entity -> !(entity instanceof LivingEntity living && DisorderAuthorityPassiveAbility.skipsAoe(living)))
                 .filter(entity -> !(entity instanceof ArmorStand))
                 .filter(e -> exclude == null || (!(e instanceof LivingEntity le) || mayTarget(exclude, le, allowAllies, false)))
                 .toList();
@@ -947,6 +949,7 @@ public class AbilityUtil {
         AABB detectionBox = createDetectionBox(center, maxRadius);
         List<LivingEntity> nearbyEntities = level.getEntitiesOfClass(LivingEntity.class, detectionBox)
                 .stream()
+                .filter(e -> !DisorderAuthorityPassiveAbility.skipsAoe(e))
                 .filter(e -> mayTarget(source, e))
                 .toList();
 
@@ -1413,7 +1416,7 @@ public class AbilityUtil {
         LuckComponent comp = target.getData(ModAttachments.LUCK_COMPONENT);
 
         int oldLuck = comp.getLuck();
-        luck = Mth.clamp(luck, -6360, 3000);
+        luck = Mth.clamp(luck, LuckComponent.HARD_MIN, LuckComponent.HARD_MAX);
         boolean isLuckIncreased = luck > oldLuck;
 
         LuckSetEvent event = new LuckSetEvent(source, target, luck, isLuckIncreased);

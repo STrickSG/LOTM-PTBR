@@ -1,8 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.beyonders.abilities.abyss.*;
+import de.jakob.lotm.beyonders.abilities.black_emperor.*;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.ColdBloodedSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.DefilingSeedAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.DevilWorship.DevilWorshipAbility;
-import de.jakob.lotm.beyonders.abilities.abyss.MaliceSeed.MaliceSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.contract.ContractAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Corroder.BloodlineCorroderAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Curseling.BloodlineBloodDropAbility;
@@ -11,7 +14,7 @@ import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBlo
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Phantom.BloodlinePhantomAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Shapeshifter.BloodlineSkinshifterAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.FlameCageAbility;
-import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.FlameSpellsAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.FlameSpellsAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.SwordOfLavaAbility;
 import de.jakob.lotm.beyonders.abilities.common.*;
 import de.jakob.lotm.beyonders.abilities.common.LuckPerceptionAbility;
@@ -22,12 +25,12 @@ import de.jakob.lotm.beyonders.abilities.demoness.*;
 import de.jakob.lotm.beyonders.abilities.door.*;
 import de.jakob.lotm.beyonders.abilities.door.PositionAuthority.*;
 import de.jakob.lotm.beyonders.abilities.error.*;
+import de.jakob.lotm.beyonders.abilities.twilight_giant.*;
 import de.jakob.lotm.beyonders.abilities.fool.*;
 import de.jakob.lotm.beyonders.abilities.mother.*;
 import de.jakob.lotm.beyonders.abilities.red_priest.*;
 import de.jakob.lotm.beyonders.abilities.sun.*;
 import de.jakob.lotm.beyonders.abilities.tyrant.*;
-import de.jakob.lotm.beyonders.abilities.twilight_giant.*;
 import de.jakob.lotm.beyonders.abilities.visionary.*;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.*;
 import net.minecraft.world.entity.LivingEntity;
@@ -175,7 +178,9 @@ public class AbilityHandler {
         abilities.add(new DesireControlAbility("desire_control_ability"));
         abilities.add(new CorruptingVoiceAbility("corrupting_voice_ability"));
         abilities.add(new MaliceSeedAbility("malice_seed_ability"));
+        abilities.add(new ColdBloodedSeedAbility("cold_blooded_seed_ability"));
         abilities.add(new BloodSovereignAbility("blood_sovereign_ability"));
+        abilities.add(new DoorToTheAbyssAbility("door_to_the_abyss_ability"));
         abilities.add(new FearAuraAbility("fear_aura_ability"));
         abilities.add(new TheCorroderAbility("corroder_ability"));
         abilities.add(new FlamesOfTheAbyssAbility("flames_of_the_abyss_ability"));
@@ -236,6 +241,7 @@ public class AbilityHandler {
         abilities.add(new DiseaseAbility("disease_ability"));
         abilities.add(new PlagueAbility("plague_ability"));
         abilities.add(new MirrorWorldTraversalAbility("mirror_world_traversal_ability"));
+        abilities.add(new MirrorSelfAbility("mirror_self_ability"));
         abilities.add(new CurseAbility("curse_ability"));
         abilities.add(new BloodLossAbility("blood_loss_ability"));
         abilities.add(new PetrificationAbility("petrification_ability"));
@@ -343,9 +349,15 @@ public class AbilityHandler {
         abilities.add(new MisfortuneFieldAbility("misfortune_field_ability"));
         abilities.add(new BlessingAbility("blessing_ability"));
         abilities.add(new SpiritualBaptismAbility("spiritual_baptism_ability"));
+        abilities.add(new DisorderAuthorityAbility("disorder_authority_ability"));
+        abilities.add(new ShatterFateAbility("shatter_fate_ability"));
+        abilities.add(new DisorderFateAbility("disorder_fate_ability"));
+        abilities.add(new FateKeeperAbility("fate_keeper_ability"));
         abilities.add(new WordsOfMisfortuneAbility("words_of_misfortune_ability"));
         abilities.add(new ProphecyAbility("prophecy_ability"));
         abilities.add(new CycleOfFateAbility("cycle_of_fate_ability"));
+        abilities.add(new LuckySenseAbility("lucky_sense_ability"));
+        abilities.add(new PassiveLuckMenuAbility("passive_luck_menu_ability"));
 
         // JUSTICIAR PATHWAY
         abilities.add(new AuthorityAbility("authority_ability"));
@@ -387,7 +399,7 @@ public class AbilityHandler {
         abilities.add(new ConceptualTheftAbility("conceptual_theft_ability"));
         abilities.add(new TimeManipulationAbility("time_manipulation_ability"));
         abilities.add(new PickpocketAbility("pickpocket_ability"));
-        abilities.add(new EloquenceAbility("eloquence_ability"));
+        abilities.add(new ErrorEloquenceAbility("error_eloquence_ability"));
         abilities.add(new SuperiorObservationFocusAbility("superior_observation_focus_ability"));
         abilities.add(new StealYourselfAbility("steal_yourself_ability"));
         abilities.add(new TreasureHunterAbility("treasure_hunter_ability"));
@@ -420,7 +432,24 @@ public class AbilityHandler {
         abilities.add(new DeathFlameAbility("death_flame_ability"));
         abilities.add(new NationOfTheDeadAbility("nation_of_the_dead_ability"));
 
-        /*//TWILIGHT
+        // BLACK EMPEROR
+        abilities.add(new EloquenceAbility("eloquence_ability"));
+        abilities.add(new BribeAbility("briber_ability"));
+        abilities.add(new DistortionAbility("distortion_ability"));
+        abilities.add(new SealAbility("seal_ability"));
+        abilities.add(new CorrosionAbility("corrosion_ability"));
+        abilities.add(new DisorderAbility("disorder_ability"));
+        abilities.add(new MajesticAuraAbility("majesty_ability"));
+        abilities.add(new ExploitAbility("exploit_ability"));
+        abilities.add(new MagnifyAbility("magnify_ability"));
+        abilities.add(new BestowmentAbility("bestowment_ability"));
+        abilities.add(new GigantificationAbility("gigantification_ability"));
+        abilities.add(new SuperiorAbility("commanding_presence_ability"));
+        abilities.add(new DistortionAuthorityAbility("distortion_authority_ability"));
+        abilities.add(new DefinitionAuthorityAbility("definition_authority_ability"));
+
+
+        //TWILIGHT
         abilities.add(new LightOfDawnAbility("light_of_dawn_ability"));
         abilities.add(new DawnArmorAbility("dawn_armor_ability"));
         abilities.add(new ArsenalOfDawnAbility("arsenal_of_dawn_ability"));
@@ -444,7 +473,7 @@ public class AbilityHandler {
         abilities.add(new HolinessAuthorityAbility("holiness_authority_ability"));
         abilities.add(new ProxyAbility("proxy_ability"));
         abilities.add(new LastStandAbility("last_stand_ability"));
-        abilities.add(new ServantsAbility("servants_ability"));*/
+        abilities.add(new ServantsAbility("servants_ability"));
 
 
         //abilities.add(new DivineKingdomAbility("divine_kingdom_ability"));
@@ -510,7 +539,7 @@ public class AbilityHandler {
         // filter the pool to remove excluded abilities
         List<Ability> filteredPool = pool.stream()
                 .filter(ability -> !excluded.contains(ability))
-                .collect(Collectors.toList());
+                .toList();
 
         if (filteredPool.isEmpty()) return null;
         return filteredPool.get(random.nextInt(filteredPool.size()));

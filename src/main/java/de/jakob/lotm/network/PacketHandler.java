@@ -34,6 +34,14 @@ public class PacketHandler {
     }
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
+
+        registrar.playToClient(
+                SyncSealPayload.TYPE,
+                SyncSealPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    de.jakob.lotm.network.packets.handlers.ClientHandler.handleSealSync(payload);
+                })
+        );
         registrar.playToClient(
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.TYPE,
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.STREAM_CODEC,
@@ -336,6 +344,36 @@ public class PacketHandler {
                 OpenConcealSecretScreenPacket.TYPE,
                 OpenConcealSecretScreenPacket.STREAM_CODEC,
                 OpenConcealSecretScreenPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenPassiveLuckMenuPacket.TYPE,
+                OpenPassiveLuckMenuPacket.STREAM_CODEC,
+                OpenPassiveLuckMenuPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenMisfortuneGiftPacket.TYPE,
+                OpenMisfortuneGiftPacket.STREAM_CODEC,
+                OpenMisfortuneGiftPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenFateKeeperPacket.TYPE,
+                OpenFateKeeperPacket.STREAM_CODEC,
+                OpenFateKeeperPacket::handle
+        );
+
+        registrar.playToClient(
+                HideCoordinatesPacket.TYPE,
+                HideCoordinatesPacket.STREAM_CODEC,
+                HideCoordinatesPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenBlessingMenuPacket.TYPE,
+                OpenBlessingMenuPacket.STREAM_CODEC,
+                OpenBlessingMenuPacket::handle
         );
 
         registrar.playToClient(
@@ -695,6 +733,11 @@ public class PacketHandler {
                 SyncCorruptionPacket.TYPE,
                 SyncCorruptionPacket.STREAM_CODEC,
                 SyncCorruptionPacket::handle
+        );
+        registrar.playToClient(
+                FearAuraDelayPacket.TYPE,
+                FearAuraDelayPacket.STREAM_CODEC,
+                FearAuraDelayPacket::handle
         );
     }
 
@@ -1104,6 +1147,26 @@ public class PacketHandler {
                 RequestOpenMarionetteMenuPacket.TYPE,
                 RequestOpenMarionetteMenuPacket.STREAM_CODEC,
                 RequestOpenMarionetteMenuPacket::handle);
+
+        registrar.playToServer(
+                SetPassiveLuckPacket.TYPE,
+                SetPassiveLuckPacket.STREAM_CODEC,
+                SetPassiveLuckPacket::handle);
+
+        registrar.playToServer(
+                MisfortuneGiftActionPacket.TYPE,
+                MisfortuneGiftActionPacket.STREAM_CODEC,
+                MisfortuneGiftActionPacket::handle);
+
+        registrar.playToServer(
+                FateKeeperActionPacket.TYPE,
+                FateKeeperActionPacket.STREAM_CODEC,
+                FateKeeperActionPacket::handle);
+
+        registrar.playToServer(
+                BlessingActionPacket.TYPE,
+                BlessingActionPacket.STREAM_CODEC,
+                BlessingActionPacket::handle);
 
         registrar.playToServer(
                 SyncArtifactAbilityWheel.TYPE,

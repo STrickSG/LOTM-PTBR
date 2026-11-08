@@ -61,7 +61,7 @@ public class MisfortuneFieldEffect extends ActiveEffect {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
 
-        float progress = tick / maxDuration;
+        float progress = fieldProgress(tick);
 
 
         if (progress < 0.15f) {
@@ -91,6 +91,14 @@ public class MisfortuneFieldEffect extends ActiveEffect {
         renderDomeShimmer(poseStack, bufferSource, progress);
 
         poseStack.popPose();
+    }
+
+    private float fieldProgress(float tick) {
+        float span = maxDuration > 0 ? maxDuration : 80f;
+        if (!isInfinite()) return tick / span;
+        if (tick < span * 0.15f) return tick / span;
+        float loop = (tick % span) / span;
+        return 0.2f + loop * 0.6f;
     }
 
     private void renderGroundCircle(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float progress) {

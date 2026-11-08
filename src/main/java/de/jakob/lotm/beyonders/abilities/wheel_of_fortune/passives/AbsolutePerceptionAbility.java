@@ -1,0 +1,144 @@
+package de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives;
+
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.common.SpiritVisionAbility;
+import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
+import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.sefirah.SefirahHandler;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.ClientBeyonderCache;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+public class AbsolutePerceptionAbility extends PassiveAbility {
+    private final Map<UUID, UUID> angel = new HashMap<>();
+    private final Map<UUID, Boolean> visionShut = new HashMap<>();
+    private final Map<UUID, Set<String>> noticed = new HashMap<>();
+
+    public AbsolutePerceptionAbility(String id) {
+        super(id);
+    }
+
+    public static int revealRadius(UUID player) {
+        if (!"wheel_of_fortune".equals(ClientBeyonderCache.getPathway(player))) return 0;
+        int sequence = ClientBeyonderCache.getSequence(player);
+        return radius(sequence);
+    }
+
+    private static int radius(int sequence) {
+        return 32 + Math.max(0, 4 - sequence) * 8;
+    }
+
+    public static int lookReach(int sequence) {
+        return (int) Math.clamp(1L << Math.max(0, 9 - sequence), 10, 200);
+    }
+
+    @Override
+    public Map<String, Integer> getRequirements() {
+        return new HashMap<>(Map.of("wheel_of_fortune", 4));
+    }
+
+    @Override
+    public void tick(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
+        int sequence = BeyonderData.getSequence(player);
+        List<LivingEntity> nearby = new ArrayList<>(AbilityUtil.getNearbyEntities(player, serverLevel, player.position(), radius(sequence)));
+        LivingEntity looked = AbilityUtil.getTargetEntity(player, lookReach(sequence), 2, true, true);
+        if (looked != null && !nearby.contains(looked)) nearby.add(looked);
+        warnAngel(player, nearby);
+        closeVision(serverLevel, player, nearby);
+        warnPlayers(player, nearby);
+    }
+
+    private void warnAngel(ServerPlayer player, java.util.List<LivingEntity> nearby) {
+        LivingEntity nearest = null;
+        double best = Double.MAX_VALUE;
+        for (LivingEntity other : nearby) {
+            if (!BeyonderData.isBeyonder(other) || BeyonderData.getSequence(other) > 2) continue;
+            double distance = other.distanceToSqr(player);
+            if (distance < best) {
+                best = distance;
+                nearest = other;
+            }
+        }
+        if (nearest == null) {
+            angel.remove(player.getUUID());
+            return;
+        }
+        if (nearest.getUUID().equals(angel.get(player.getUUID()))) return;
+        angel.put(player.getUUID(), nearest.getUUID());
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.absolute_perception.angel", nearest.getDisplayName()).withColor(0xFFc0f6fc));
+    }
+
+    private void closeVision(ServerLevel level, ServerPlayer player, java.util.List<LivingEntity> nearby) {
+        boolean corrupt = false;
+        for (LivingEntity other : nearby) {
+            if (BeyonderData.isBeyonder(other) && BeyonderData.getSequence(other) <= 1) {
+                corrupt = true;
+                break;
+            }
+            if (other instanceof ServerPlayer subject) {
+                if ("sefirah_castle".equalsIgnoreCase(SefirahHandler.getClaimedSefirot(subject))) {
+                    corrupt = true;
+                    break;
+                }
+            }
+        }
+        if (!corrupt) {
+            visionShut.remove(player.getUUID());
+            return;
+        }
+        if (Boolean.TRUE.equals(visionShut.get(player.getUUID()))) return;
+        if (!(LOTMCraft.abilityHandler.getById("spirit_vision_ability") instanceof SpiritVisionAbility vision)) return;
+        if (!vision.isActiveForEntity(player)) return;
+        vision.onAbilityUse(level, player);
+        visionShut.put(player.getUUID(), true);
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.absolute_perception.vision").withColor(0xFFc0f6fc));
+    }
+
+    private void warnPlayers(ServerPlayer player, java.util.List<LivingEntity> nearby) {
+        List<Notice> present = new ArrayList<>();
+        for (LivingEntity other : nearby) {
+            if (!(other instanceof Player subject)) continue;
+            String id = subject.getUUID().toString();
+            if (subject.getData(ModAttachments.PARASITE_COMPONENT).getParasiteUUID() != null) {
+                present.add(new Notice(id + ":parasite", "ability.lotmcraft.absolute_perception.parasitized", subject));
+            }
+            if (subject.getData(ModAttachments.MARIONETTE_COMPONENT).isMarionette()) {
+                present.add(new Notice(id + ":marionette", "ability.lotmcraft.absolute_perception.marionette", subject));
+            }
+            if (ControllingUtils.isControlling(subject)) {
+                present.add(new Notice(id + ":controlled", "ability.lotmcraft.absolute_perception.controlled", subject));
+            }
+            if (!subject.getData(ModAttachments.SHAPE_SHIFT).getShape().isEmpty()) {
+                present.add(new Notice(id + ":disguised", "ability.lotmcraft.absolute_perception.disguised", subject));
+            }
+        }
+        Set<String> keys = new HashSet<>();
+        for (Notice notice : present) keys.add(notice.key);
+        Set<String> known = noticed.computeIfAbsent(player.getUUID(), id -> new HashSet<>());
+        known.retainAll(keys);
+        for (Notice notice : present) {
+            if (!known.add(notice.key)) continue;
+            AbilityUtil.sendActionBar(player, Component.translatable(notice.lang, notice.subject.getDisplayName()).withColor(0xFFc0f6fc));
+            return;
+        }
+    }
+
+    private record Notice(String key, String lang, Player subject) {
+    }
+}

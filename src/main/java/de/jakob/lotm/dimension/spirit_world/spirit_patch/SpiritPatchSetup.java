@@ -1,6 +1,8 @@
 package de.jakob.lotm.dimension.spirit_world.spirit_patch;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsleWorldgen;
+import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -18,7 +20,7 @@ public class SpiritPatchSetup {
         event.enqueueWork(() -> {
             Regions.register(new SpiritPatchRegion(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "spirit_patch")));
             SurfaceRuleManager.addSurfaceRules(SurfaceRuleManager.RuleCategory.OVERWORLD,
-                    LOTMCraft.MOD_ID, SpiritPatchSurfaceRules.make());
+                    LOTMCraft.MOD_ID, SurfaceRules.sequence(SpiritPatchSurfaceRules.make(), ForsakenIsleWorldgen.surfaceRules()));
         });
     }
 }

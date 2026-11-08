@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 9,
+      "other_set": "lotmcraft:city_of_silver"
+    },
+    "salt": 482910377,
+    "separation": 6,
+    "spacing": 16
+  },
+  "structures": [
+    {
+      "structure": "lotmcraft:forsaken_ruins",
+      "weight": 1
+    }
+  ]
+}

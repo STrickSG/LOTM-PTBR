@@ -215,7 +215,7 @@ public class DivineKingdomAbyssAbility extends Ability {
         }
         if (!(e instanceof Player) && e.isNoGravity()) e.setNoGravity(false);
     }
-    private static void sendToAbyss(MinecraftServer server, LivingEntity e) {
+    public static void sendToAbyss(MinecraftServer server, LivingEntity e) {
         ServerLevel abyss = server.getLevel(ModDimensions.ABYSS_DIMENSION_KEY);
         if (abyss == null || !e.isAlive()) return;
         double x = e.getX();

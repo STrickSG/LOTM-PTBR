@@ -18,29 +18,32 @@ public class IntrospectMenu extends AbstractContainerMenu {
     private String pathway;
     private float digestionProgress;
     private float sanity;
+    private int frenzyStacks;
     private float years;
 
     // Client-side constructor
     public IntrospectMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, playerInventory, buf.readInt(), buf.readUtf(), 0.0f, 1.0f);
+        this(containerId, playerInventory, buf.readInt(), buf.readUtf(), 0.0f, 1.0f, 0);
     }
 
-    public void updateData(int sequence, String pathway, float digestionProgress, float sanity, float years) {
+    public void updateData(int sequence, String pathway, float digestionProgress, float sanity, int frenzyStacks, float years) {
         this.sequence = sequence;
         this.pathway = pathway;
         this.digestionProgress = digestionProgress;
         this.sanity = sanity;
         this.years = years;
+        this.frenzyStacks = frenzyStacks;
     }
 
     // Server-side constructor
-    public IntrospectMenu(int containerId, Inventory playerInventory, int sequence, String pathway, float digestionProgress, float sanity) {
+    public IntrospectMenu(int containerId, Inventory playerInventory, int sequence, String pathway, float digestionProgress, float sanity, int frenzyStacks) {
         super(ModMenuTypes.INTROSPECT_MENU.get(), containerId);
 
         this.sequence = sequence;
         this.pathway = pathway;
         this.digestionProgress = digestionProgress;
         this.sanity = sanity;
+        this.frenzyStacks = frenzyStacks;
     }
 
     @Override
@@ -67,6 +70,9 @@ public class IntrospectMenu extends AbstractContainerMenu {
 
     public float getSanity() {
         return sanity;
+    }
+    public int getFrenzyStacks() {
+        return frenzyStacks;
     }
 
     public float getYears() {

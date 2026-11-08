@@ -10,20 +10,15 @@ import de.jakob.lotm.dimension.ModDimensions;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -37,7 +32,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -51,7 +45,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
@@ -115,7 +108,13 @@ public class IngredientDrops {
                 (v, k) -> v instanceof Slime s && s.getSize() >= 4),
         m (EntityType.ZOMBIE_VILLAGER, "human_skined_shadow_characteristic",0.08f),
         m (EntityType.POLAR_BEAR,      "silver_war_bear_right_palm",        0.25f),
-        m (EntityType.BEE,             "soul_bewitching_insect_colony_adult_insect", 0.08f)
+        m (EntityType.BEE,             "soul_bewitching_insect_colony_adult_insect", 0.08f),
+        m (EntityType.VINDICATOR,      "seal_of_a_corrupt_magistrate",      0.06f),
+        m (EntityType.RAVAGER,         "bell_of_a_broken_law",              0.06f),
+        m (EntityType.HUSK,            "broken_crown_of_a_fallen_noble",    0.05f),
+        m (EntityType.WITCH,           "scorched_grimoire_of_a_frenzied_mage", 0.05f),
+        m (EntityType.WITHER_SKELETON, "withering_entropy_crystal",         0.02f),
+        m (EntityType.WARDEN,          "abolition_edict",                   0.10f)
     );
 
     @SubscribeEvent

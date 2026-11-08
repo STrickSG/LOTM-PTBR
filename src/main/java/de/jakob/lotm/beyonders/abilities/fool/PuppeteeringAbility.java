@@ -388,6 +388,13 @@ public class PuppeteeringAbility extends SelectableAbility {
         massEntitiesBeingManipulated.remove(entity.getUUID());
     }
 
+    public void release(LivingEntity target) {
+        if (target == null) return;
+        UUID id = target.getUUID();
+        entitiesBeingManipulated.entrySet().removeIf(entry -> entry.getValue() != null && entry.getValue().getUUID().equals(id));
+        massEntitiesBeingManipulated.values().forEach(set -> set.remove(id));
+    }
+
     @Override
     public void onHold(Level level, LivingEntity entity) {
         if(!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer serverPlayer)) return;

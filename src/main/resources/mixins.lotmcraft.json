@@ -10,7 +10,9 @@
     "MercuryPushMixin",
     "SignConcealMixin",
     "PlayerPhantomMixin",
-    "EntityPhantomMixin"
+    "EntityPhantomMixin",
+    "RandomStateAccessor",
+    "MultiNoiseBiomeSourceMixin"
   ],
   "client": [
     "EntityGlowMixin",
@@ -20,7 +22,8 @@
     "ErrorParticleMixin",
     "EntityGlowMixin",
     "ConcealmentRenderMixin",
-    "ConcealmentParticleMixin"
+    "ConcealmentParticleMixin",
+    "IsleStormWeatherMixin"
   ],
   "injectors": {
     "defaultRequire": 1

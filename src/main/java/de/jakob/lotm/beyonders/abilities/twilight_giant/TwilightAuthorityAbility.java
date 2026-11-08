@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.abyss.DoorToTheAbyssAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityHoldEvent;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
@@ -516,7 +517,8 @@ public class TwilightAuthorityAbility extends SelectableAbility {
                 || ability instanceof TravelersDoorAbility
                 || ability instanceof TeleportationAuthorityAbility
                 || ability instanceof DoorToTheUnderworldAbility
-                || ability instanceof InternalUnderworldAbility;
+                || ability instanceof InternalUnderworldAbility
+                || ability instanceof DoorToTheAbyssAbility;
     }
 
     private static boolean isEscape(LivingEntity caster, Ability ability) {
