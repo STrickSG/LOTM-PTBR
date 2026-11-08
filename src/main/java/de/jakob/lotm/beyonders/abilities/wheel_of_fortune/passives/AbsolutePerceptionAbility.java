@@ -86,7 +86,7 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         if (god != null) {
             if (god.getUUID().equals(angel.get(player.getUUID()))) return;
             angel.put(player.getUUID(), god.getUUID());
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.absolute_perception.god").withColor(0xFFc0f6fc), false);
+            player.displayClientMessage(Component.translatable("ability.lotmcraft.absolute_perception.god", nearest.getDisplayName()).withColor(0xFFc0f6fc), false);
             return;
         }
         if (nearest == null) {
