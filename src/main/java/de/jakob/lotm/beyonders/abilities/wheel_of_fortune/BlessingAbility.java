@@ -36,6 +36,7 @@ public class BlessingAbility extends SelectableAbility {
     private static final String CONFIG = "lotm_blessing";
     public static final int KIND_COUNT = 6;
     private static final int[] PEOPLE = {3, 2};
+    private static final int[] RECIPE = {9, 8, 7, 6, 5, 4, 3, 2, 1};
     private static final int[] MONEY = {9, 8, 7, 6, 5};
     private static final int[] CRAFT = {9, 8, 7, 6, 5, 4, 3, 2};
     private static final DustParticleOptions dust = new DustParticleOptions(
@@ -75,7 +76,8 @@ public class BlessingAbility extends SelectableAbility {
     public static int[] sequences(int kind, int casterSequence) {
         int[] all = switch (kind) {
             case LuckHandler.GIFT_POUNDS, LuckHandler.GIFT_VALUABLES -> MONEY;
-            case LuckHandler.GIFT_CHARACTERISTIC, LuckHandler.GIFT_RECIPE, LuckHandler.GIFT_SUPPLEMENTARY -> CRAFT;
+            case LuckHandler.GIFT_CHARACTERISTIC, LuckHandler.GIFT_SUPPLEMENTARY -> CRAFT;
+            case LuckHandler.GIFT_RECIPE -> RECIPE;
             case LuckHandler.GIFT_BEYONDER -> PEOPLE;
             default -> new int[0];
         };
