@@ -30,7 +30,7 @@ public class DisorderAuthorityPassiveAbility extends PassiveAbility {
     public static boolean immune(LivingEntity caster, LivingEntity entity) {
         if (!applies(entity)) return false;
         if (caster == null || caster == entity || !BeyonderData.isBeyonder(caster)) return true;
-        return BeyonderData.getSequence(caster) < BeyonderData.getSequence(entity);
+        return BeyonderData.getSequence(caster) >= BeyonderData.getSequence(entity);
     }
 
     public static boolean skipsAoe(LivingEntity entity) {
@@ -52,7 +52,8 @@ public class DisorderAuthorityPassiveAbility extends PassiveAbility {
     public static boolean skipsAoe(LivingEntity caster, LivingEntity entity) {
         if (entity == null || !applies(entity)) return false;
         if (SKIP.get() || caster == null || caster == entity || !BeyonderData.isBeyonder(caster)) return true;
-        return BeyonderData.getSequence(caster) < BeyonderData.getSequence(entity);
+        if ("tyrant".equals(BeyonderData.getPathway(caster)) && BeyonderData.getSequence(caster) == 0) return false;
+        return BeyonderData.getSequence(caster) >= BeyonderData.getSequence(entity);
     }
 
     public static boolean rejectsCue(UUID casterId, LivingEntity target) {

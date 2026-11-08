@@ -30,6 +30,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import static de.jakob.lotm.events.LuckHandler.capForSequence;
+
 public class BlessingAbility extends SelectableAbility {
     private static final String CONFIG = "lotm_blessing";
     public static final int KIND_COUNT = 6;
@@ -140,7 +142,7 @@ public class BlessingAbility extends SelectableAbility {
 
     public static int luckCost(int sequence, int casterSequence) {
         if (casterSequence <= 0) return 0;
-        int pool = LuckHandler.capForSequence(casterSequence);
+        int pool = capForSequence(casterSequence);
         if (pool <= 0) return 0;
         int strong = strongestOffered(casterSequence);
         int weak = weakestOffered(casterSequence);
@@ -274,7 +276,7 @@ public class BlessingAbility extends SelectableAbility {
             int given = each + (i < extra ? 1 : 0);
             LivingEntity target = targets.get(i);
             show(level, target);
-            AbilityUtil.addTargetLuckWithMax(entity, target, given, 3000);
+            AbilityUtil.addTargetLuckWithMax(entity, target, given, capForSequence(BeyonderData.getSequence(entity)));
         }
         posted(level, entity, targets.get(0));
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.blessing.shared").withColor(0xFFc0f6fc));
@@ -290,6 +292,13 @@ public class BlessingAbility extends SelectableAbility {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.blessing.clear_none").withColor(0xFFc0f6fc));
             return;
         }
+        int cost = -luck;
+        int held = entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
+        if (held < cost) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.blessing.full_luck", cost).withColor(0xFFc0f6fc));
+            return;
+        }
+        AbilityUtil.addTargetLuck(entity, entity, -cost);
         show(level, target);
         AbilityUtil.setTargetLuck(entity, target, 0);
         posted(level, entity, target);

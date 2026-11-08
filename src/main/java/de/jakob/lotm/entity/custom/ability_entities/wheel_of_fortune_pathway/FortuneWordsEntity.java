@@ -65,7 +65,7 @@ public class FortuneWordsEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (!(this.level() instanceof ServerLevel level)) return;
+        if (!(this.level() instanceof ServerLevel level) || this.tickCount % 20 != 0) return;
         LivingEntity caster = getCasterEntity();
         int before = siphoned;
         for (LivingEntity other : AbilityUtil.getNearbyEntities(null, level, this.position(), REACH, false, true)) {
@@ -78,15 +78,15 @@ public class FortuneWordsEntity extends Entity {
         }
         int share = siphoned > 0 ? Math.max(1, siphoned / 4) : 0;
         if (caster != null) {
-            grant(level, caster, caster, share);
+            if (caster.distanceToSqr(this) <= REACH * REACH) grant(level, caster, caster, share);
             for (LivingEntity other : AbilityUtil.getNearbyEntities(caster, level, this.position(), REACH, false, true)) {
                 if (AllyUtil.areAllies(caster, other)) grant(level, caster, other, share);
             }
         }
-        if (caster instanceof ServerPlayer owner && (tickCount == 1 || siphoned != before)) {
+        if (caster instanceof ServerPlayer owner && owner.distanceToSqr(this) <= REACH * REACH && siphoned != before) {
             AbilityUtil.sendActionBar(owner, Component.translatable("ability.lotmcraft.words_of_misfortune.fortune_done", siphoned).withColor(0xFFc0f6fc));
         }
-        if (caster instanceof ServerPlayer owner && owner.distanceToSqr(this) <= REACH * REACH && this.tickCount % 20 == 0) {
+        if (caster instanceof ServerPlayer owner && owner.distanceToSqr(this) <= REACH * REACH) {
             WordsOfMisfortuneAbility.near(owner);
             BeyonderData.digest(owner, 0.02f, true);
         }
