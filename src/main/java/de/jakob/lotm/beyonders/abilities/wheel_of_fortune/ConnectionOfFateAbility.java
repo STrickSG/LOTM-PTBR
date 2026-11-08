@@ -118,6 +118,11 @@ public class ConnectionOfFateAbility extends SelectableAbility {
                 CycleOfFateAbility.removeOne(player, markId, slot);
                 ability.openMenu(player);
             }
+            case 5 -> {
+                if (BeyonderData.getSequence(player) > 1) return;
+                CycleOfFateAbility.beginItemCycle(player, markId);
+                ability.openMenu(player);
+            }
             default -> ability.teleport(player, markId, holderId, slot, entityId);
         }
     }

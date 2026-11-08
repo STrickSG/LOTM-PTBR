@@ -12,14 +12,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashMap;
@@ -31,9 +32,10 @@ import java.util.UUID;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class MercuryRebootAbility extends ToggleAbility {
     private static final String SEAL = "mercury_reboot";
-    private static final Map<UUID, Long> slipped = new HashMap<>();
+    private static final Map<UUID, Long> reincarnated = new HashMap<>();
     private static final Map<UUID, Long> cooling = new HashMap<>();
     private static final Map<UUID, Set<String>> sealed = new HashMap<>();
+    private static final Set<UUID> armed = new HashSet<>();
 
     public MercuryRebootAbility(String id) {
         super(id);
@@ -59,27 +61,38 @@ public class MercuryRebootAbility extends ToggleAbility {
 
     @Override
     public void start(Level level, LivingEntity entity) {
+        armed.add(entity.getUUID());
     }
 
     @Override
     public void stop(Level level, LivingEntity entity) {
+        armed.remove(entity.getUUID());
     }
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player) || !(level instanceof ServerLevel server)) return;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel server)) return;
+        if (!(LOTMCraft.abilityHandler.getById("mercury_reboot_ability") instanceof MercuryRebootAbility ability)) return;
+        if (!armed.contains(player.getUUID()) || !ability.isActiveForEntity(player)) return;
+        if (player.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT).isSpecificAbilityDisabled(ability.getId())) return;
         long now = server.getGameTime();
-        if (player.getHealth() >= player.getMaxHealth() / 10f) return;
         if (now < cooling.getOrDefault(player.getUUID(), 0L)) return;
-        if (!flee(player)) return;
+        armed.remove(player.getUUID());
+        event.setCanceled(true);
+        flee(player);
+        player.setHealth(Math.max(1f, player.getMaxHealth() / 10f));
         player.getData(ModAttachments.SANITY_COMPONENT).setSanityAndSync(1f, player);
         player.removeEffect(ModEffects.LOOSING_CONTROL);
         player.addEffect(new MobEffectInstance(ModEffects.CONCEALMENT, 20 * 60 * 3, 8, false, false, true));
-        slipped.put(player.getUUID(), now);
+        reincarnated.put(player.getUUID(), now);
         int minutes = BeyonderData.getSequence(player) <= 0 ? 30 : 20;
         cooling.put(player.getUUID(), now + 20L * 60 * minutes);
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.mercury_reboot.fled").withColor(0xFFc0f6fc));
-        cancel(server, player);
+        if (player.level() instanceof ServerLevel current) ability.cancel(current, player);
     }
 
     @SubscribeEvent
@@ -90,11 +103,11 @@ public class MercuryRebootAbility extends ToggleAbility {
 
     public static void lift(ServerPlayer player) {
         sealed.remove(player.getUUID());
-        slipped.remove(player.getUUID());
+        reincarnated.remove(player.getUUID());
     }
 
     private static void advance(ServerPlayer player) {
-        Long start = slipped.get(player.getUUID());
+        Long start = reincarnated.get(player.getUUID());
         if (start == null) return;
         int steps = (int) ((player.serverLevel().getGameTime() - start) / (20L * 60 * 10));
         int ceiling = 3 - steps;
@@ -103,7 +116,7 @@ public class MercuryRebootAbility extends ToggleAbility {
         if (ceiling <= BeyonderData.getSequence(player)) {
             for (String id : current) component.enableSpecificAbility(id, SEAL);
             sealed.remove(player.getUUID());
-            slipped.remove(player.getUUID());
+            reincarnated.remove(player.getUUID());
             return;
         }
         Set<String> desired = new HashSet<>();
@@ -119,43 +132,45 @@ public class MercuryRebootAbility extends ToggleAbility {
             if (!current.add(id)) continue;
             component.disableSpecificAbility(id, SEAL);
         }
+        if (current.contains("mercury_reboot_ability")
+                && LOTMCraft.abilityHandler.getById("mercury_reboot_ability") instanceof MercuryRebootAbility reboot
+                && reboot.isActiveForEntity(player)) {
+            reboot.cancel(player.serverLevel(), player);
+        }
     }
 
     private static boolean flee(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        for (int attempt = 0; attempt < 32; attempt++) {
-            double angle = player.getRandom().nextDouble() * Math.PI * 2;
-            int x = (int) Math.round(player.getX() + Math.cos(angle) * 1000);
-            int z = (int) Math.round(player.getZ() + Math.sin(angle) * 1000);
-            BlockPos spot = landing(level, x, z);
-            if (spot == null) continue;
-            player.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
-            player.resetFallDistance();
-            return true;
+        ServerLevel level = player.server.getLevel(Level.OVERWORLD);
+        if (level == null) return false;
+        var border = level.getWorldBorder();
+        double minX = border.getMinX() + 1;
+        double maxX = border.getMaxX() - 1;
+        double minZ = border.getMinZ() + 1;
+        double maxZ = border.getMaxZ() - 1;
+        if (maxX <= minX || maxZ <= minZ) return false;
+        var random = level.random;
+        int floor = level.getMinBuildHeight() + 2;
+        for (int attempt = 0; attempt < 48; attempt++) {
+            int x = Mth.floor(Mth.lerp(random.nextDouble(), minX, maxX));
+            int z = Mth.floor(Mth.lerp(random.nextDouble(), minZ, maxZ));
+            level.getChunk(x >> 4, z >> 4);
+            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            for (int y = top; y >= floor; y--) {
+                BlockPos feet = new BlockPos(x, y, z);
+                if (!level.getBlockState(feet).isAir() || !level.getBlockState(feet.above()).isAir()) continue;
+                if (level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) continue;
+                double px = feet.getX() + 0.5;
+                double py = feet.getY();
+                double pz = feet.getZ() + 0.5;
+                player.getInventory().dropAll();
+                player.fallDistance = 0;
+                if (player.serverLevel() != level) {
+                    player.teleportTo(level, px, py, pz, Set.of(), player.getYRot(), player.getXRot());
+                }
+                player.connection.teleport(px, py, pz, player.getYRot(), player.getXRot());
+                return true;
+            }
         }
         return false;
-    }
-
-    private static BlockPos landing(ServerLevel level, int x, int z) {
-        if (!level.getWorldBorder().isWithinBounds(new BlockPos(x, 64, z))) return null;
-        level.getChunk(x >> 4, z >> 4);
-        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        int floor = level.getMinBuildHeight() + 1;
-        for (int y = top; y >= floor && top - y < 6; y--) {
-            BlockPos feet = new BlockPos(x, y, z);
-            BlockState ground = level.getBlockState(feet.below());
-            if (!ground.blocksMotion() || ground.is(Blocks.LAVA) || ground.is(Blocks.MAGMA_BLOCK) || ground.is(Blocks.CACTUS) || !ground.getFluidState().isEmpty()) continue;
-            if (!space(level, feet) || !space(level, feet.above())) continue;
-            return feet;
-        }
-        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-        BlockPos above = new BlockPos(x, surface, z);
-        if (space(level, above) && space(level, above.above())) return above;
-        return null;
-    }
-
-    private static boolean space(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        return state.isAir() || (state.canBeReplaced() && state.getFluidState().isEmpty());
     }
 }

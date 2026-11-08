@@ -34,7 +34,7 @@ import java.util.UUID;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class CycleOfFateAbility extends SelectableAbility {
     private static final int CYCLE_RADIUS = 100;
-    private static final Map<UUID, Loop> loops = new HashMap<>();
+    private static final Map<UUID, List<Loop>> loops = new HashMap<>();
 
     private record Loop(UUID itemId, ResourceKey<Level> dimension, Vec3 origin, Map<UUID, Vec3> places) {}
 
@@ -87,8 +87,7 @@ public class CycleOfFateAbility extends SelectableAbility {
     public static List<OpenConnectionOfFatePacket.MarkLine> rows(ServerPlayer player) {
         List<OpenConnectionOfFatePacket.MarkLine> lines = new ArrayList<>();
         UUID none = new UUID(0L, 0L);
-        Loop loop = loops.get(player.getUUID());
-        if (loop != null) {
+        for (Loop loop : loops.getOrDefault(player.getUUID(), List.of())) {
             Vec3 origin = loop.origin();
             lines.add(new OpenConnectionOfFatePacket.MarkLine(loop.itemId(), none, -2, none, "cycle", "", (int) origin.x, (int) origin.y, (int) origin.z, loop.dimension().location().getPath()));
         }
@@ -102,8 +101,7 @@ public class CycleOfFateAbility extends SelectableAbility {
 
     public static void disable(ServerPlayer player, UUID id, int slot) {
         if (slot == -2) {
-            Loop loop = loops.get(player.getUUID());
-            if (loop != null && loop.itemId().equals(id)) loops.remove(player.getUUID());
+            drop(player.getUUID(), id);
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.disabled").withColor(0xFFc0f6fc));
             return;
         }
@@ -119,7 +117,7 @@ public class CycleOfFateAbility extends SelectableAbility {
 
     public static void removeOne(ServerPlayer player, UUID id, int slot) {
         if (slot == -2) {
-            loops.remove(player.getUUID());
+            drop(player.getUUID(), id);
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.removed").withColor(0xFFc0f6fc));
             return;
         }
@@ -157,6 +155,13 @@ public class CycleOfFateAbility extends SelectableAbility {
         AbilityUtil.sendActionBar(player, Component.translatable(removed > 0 ? "ability.lotmcraft.cycle_of_fate.removed" : "ability.lotmcraft.cycle_of_fate.no_cycle").withColor(0xFFc0f6fc));
     }
 
+    private static void drop(UUID owner, UUID itemId) {
+        List<Loop> list = loops.get(owner);
+        if (list == null) return;
+        list.removeIf(loop -> loop.itemId().equals(itemId));
+        if (list.isEmpty()) loops.remove(owner);
+    }
+
     private static List<CycleOfFateEntity> cycles(ServerLevel level, UUID owner) {
         List<CycleOfFateEntity> found = new java.util.ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
@@ -165,27 +170,26 @@ public class CycleOfFateAbility extends SelectableAbility {
         return found;
     }
 
-    private void cycle(ServerPlayer player) {
-        ConnectionOfFateAbility.Anchor anchor = ConnectionOfFateAbility.first(player);
+    public static void beginItemCycle(ServerPlayer player, UUID markId) {
+        ConnectionOfFateAbility.Anchor anchor = ConnectionOfFateAbility.locate(player, markId);
         if (anchor == null) {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.no_item").withColor(0xFFc0f6fc));
             return;
         }
         Map<UUID, Vec3> places = new HashMap<>();
-        AABB box = player.getBoundingBox().inflate(CYCLE_RADIUS);
-        for (LivingEntity living : player.serverLevel().getEntitiesOfClass(LivingEntity.class, box, candidate -> candidate != player && candidate.isAlive())) {
-            if (living.distanceToSqr(player) > (double) CYCLE_RADIUS * CYCLE_RADIUS) continue;
+        Vec3 origin = anchor.pos();
+        AABB box = new AABB(origin, origin).inflate(CYCLE_RADIUS);
+        for (LivingEntity living : anchor.level().getEntitiesOfClass(LivingEntity.class, box, candidate -> candidate != player && candidate.isAlive())) {
+            if (living.distanceToSqr(origin) > (double) CYCLE_RADIUS * CYCLE_RADIUS) continue;
             places.put(living.getUUID(), living.position());
         }
-        loops.put(player.getUUID(), new Loop(anchor.id(), player.serverLevel().dimension(), player.position(), places));
+        List<Loop> owned = loops.computeIfAbsent(player.getUUID(), key -> new ArrayList<>());
+        owned.removeIf(loop -> loop.itemId().equals(anchor.id()));
+        owned.add(new Loop(anchor.id(), anchor.level().dimension(), origin, places));
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.cycling", places.size()).withColor(0xFFc0f6fc));
     }
 
     private void mark(ServerPlayer player, ServerLevel level) {
-        if (!player.isShiftKeyDown()) {
-            cycle(player);
-            return;
-        }
         BlockPos pos = AbilityUtil.getTargetBlock(player, 32);
         if (pos == null || level.getBlockState(pos).isAir()) {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.no_mark").withColor(0xFFc0f6fc));
@@ -205,30 +209,34 @@ public class CycleOfFateAbility extends SelectableAbility {
     @SubscribeEvent
     public static void onTick(ServerTickEvent.Post event) {
         if (event.getServer().getTickCount() % 40 != 0) return;
-        Iterator<Map.Entry<UUID, Loop>> iterator = loops.entrySet().iterator();
+        Iterator<Map.Entry<UUID, List<Loop>>> iterator = loops.entrySet().iterator();
         while (iterator.hasNext()) {
-            Map.Entry<UUID, Loop> entry = iterator.next();
+            Map.Entry<UUID, List<Loop>> entry = iterator.next();
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(entry.getKey());
-            Loop loop = entry.getValue();
             if (player == null) {
                 iterator.remove();
                 continue;
             }
-            ConnectionOfFateAbility.Anchor anchor = ConnectionOfFateAbility.locate(player, loop.itemId());
-            if (anchor == null || !anchor.level().dimension().equals(loop.dimension()) || anchor.pos().distanceToSqr(loop.origin()) > (double) CYCLE_RADIUS * CYCLE_RADIUS) {
-                iterator.remove();
-                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.ended").withColor(0xFFc0f6fc));
-                continue;
+            Iterator<Loop> cycles = entry.getValue().iterator();
+            while (cycles.hasNext()) {
+                Loop loop = cycles.next();
+                ConnectionOfFateAbility.Anchor anchor = ConnectionOfFateAbility.locate(player, loop.itemId());
+                if (anchor == null || !anchor.level().dimension().equals(loop.dimension()) || anchor.pos().distanceToSqr(loop.origin()) > (double) CYCLE_RADIUS * CYCLE_RADIUS) {
+                    cycles.remove();
+                    AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.ended").withColor(0xFFc0f6fc));
+                    continue;
+                }
+                ServerLevel level = player.server.getLevel(loop.dimension());
+                if (level == null) continue;
+                for (Map.Entry<UUID, Vec3> place : loop.places().entrySet()) {
+                    Entity found = level.getEntity(place.getKey());
+                    if (!(found instanceof LivingEntity living) || !living.isAlive()) continue;
+                    Vec3 spot = place.getValue();
+                    living.teleportTo(spot.x, spot.y, spot.z);
+                    living.setDeltaMovement(Vec3.ZERO);
+                }
             }
-            ServerLevel level = player.server.getLevel(loop.dimension());
-            if (level == null) continue;
-            for (Map.Entry<UUID, Vec3> place : loop.places().entrySet()) {
-                Entity found = level.getEntity(place.getKey());
-                if (!(found instanceof LivingEntity living) || !living.isAlive()) continue;
-                Vec3 spot = place.getValue();
-                living.teleportTo(spot.x, spot.y, spot.z);
-                living.setDeltaMovement(Vec3.ZERO);
-            }
+            if (entry.getValue().isEmpty()) iterator.remove();
         }
     }
 

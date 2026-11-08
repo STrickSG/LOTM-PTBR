@@ -104,7 +104,7 @@ Toggle. While it is on, the caster bends physical approach and escape around the
 **Cooldown:** none (toggle)
 *(Cannot be shared or used by NPCs)*
 
-Toggle. Dropping below a tenth of maximum health throws the caster **1000 blocks** to a safe surface and seals abilities above Sequence 3. One sequence unseals every **10 minutes**.
+Toggle. Dropping below a tenth of maximum health throws the caster to a random safe place inside the overworld world border and seals abilities above Sequence 3. One sequence unseals every **10 minutes**.
 
 ---
 
@@ -130,13 +130,14 @@ Toggle. Dropping below a tenth of maximum health throws the caster **1000 blocks
 **Cooldown:** 1 second
 *(Cannot be copied, replicated, stolen, shared, used by NPCs, or placed in an artifact)*
 
-**Mode 0 — Cycle**
-- Without sneaking, cycles everyone within **100 blocks** until the connected item is destroyed or leaves that place.
-- Sneaking marks the looked-at block. The area rolls back, newcomers are bound to where they entered, and the block must be destroyed to escape.
-- Needs a Connection of Fate item first.
+**Mode 0 — Create Cycle of Fate**
+- Places an unmarked cycle on the caster.
 
-**Mode 1 — Mark**
-- Closes the cycle on the looked-at block.
+**Mode 1 — Trigger Cycle of Fate**
+- Rolls that cycle back.
+
+**Mode 2 — Mark**
+- Closes the cycle on the looked-at block. The area rolls back, newcomers are bound to where they entered, and the block must be destroyed to escape.
 
 ---
 
@@ -228,6 +229,7 @@ Two fields. Each is a toggle: casting again within **100 blocks** of an existing
 
 **Mode 1 — Open Menu**
 - The menu can still a Cycle of Fate or remove its mark.
+- From Sequence 1, each marked item has **Cycle**. It binds everyone within **100 blocks** to that item until the item is destroyed or leaves that place.
 
 **Mode 2 — Invest Luck**
 - Moves luck onto the marked item. The cast fails if the caster does not have that much luck.
