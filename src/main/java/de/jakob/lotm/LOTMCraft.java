@@ -259,6 +259,7 @@ public class LOTMCraft
         ModArmorMaterials.register(modEventBus);
 
         SpiritPatchSetup.init(modEventBus);
+        de.jakob.lotm.dimension.forsaken_land.ForsakenLandRegistries.register(modEventBus);
 
         PotionItemHandler.registerPotions(modEventBus);
 
@@ -395,6 +396,16 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.KNOWLEDGE_DEMON.get(), KnowledgeDemonRenderer::new);
             EntityRenderers.register(ModEntities.STONE_GOLEM.get(), StoneGolemRenderer::new);
             EntityRenderers.register(ModEntities.HEADLESS_BRIDE.get(), HeadlessBrideRenderer::new);
+            EntityRenderers.register(ModEntities.SHADOW_LURKER.get(), de.jakob.lotm.entity.client.forsaken_land.ShadowLurkerRenderer::new);
+            EntityRenderers.register(ModEntities.DEGENERATE.get(), de.jakob.lotm.entity.client.forsaken_land.DegenerateRenderer::new);
+            EntityRenderers.register(ModEntities.DEGENERATED_BEAST.get(), de.jakob.lotm.entity.client.forsaken_land.DegeneratedBeastRenderer::new);
+            EntityRenderers.register(ModEntities.SIX_WINGED_GARGOYLE.get(), de.jakob.lotm.entity.client.forsaken_land.SixWingedGargoyleRenderer::new);
+            EntityRenderers.register(ModEntities.STORM_REMNANT.get(), de.jakob.lotm.entity.client.forsaken_land.StormRemnantRenderer::new);
+            EntityRenderers.register(ModEntities.ANCIENT_WRAITH.get(), de.jakob.lotm.entity.client.forsaken_land.AncientWraithRenderer::new);
+            EntityRenderers.register(ModEntities.BLACK_HUNTING_GIANT_LIZARD.get(), de.jakob.lotm.entity.client.forsaken_land.BlackHuntingGiantLizardRenderer::new);
+            EntityRenderers.register(ModEntities.SWAMP_GIANT.get(), de.jakob.lotm.entity.client.forsaken_land.SwampGiantRenderer::new);
+            EntityRenderers.register(ModEntities.MONSTER_BIRD.get(), de.jakob.lotm.entity.client.forsaken_land.MonsterBirdRenderer::new);
+            EntityRenderers.register(ModEntities.DEEP_SEA_NAGA.get(), de.jakob.lotm.entity.client.forsaken_land.DeepSeaNagaRenderer::new);
 
 
             event.enqueueWork(() -> {

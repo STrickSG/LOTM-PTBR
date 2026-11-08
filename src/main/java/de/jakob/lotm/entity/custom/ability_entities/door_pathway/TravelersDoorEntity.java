@@ -113,6 +113,7 @@ public class TravelersDoorEntity extends Entity {
     }
 
     private void spiritWorldHandling() {
+        if (de.jakob.lotm.dimension.forsaken_land.ForsakenLand.isIn(this.level())) return;
         if (this.level() instanceof ServerLevel serverLevel) {
             ResourceKey<Level> spiritWorld = ResourceKey.create(Registries.DIMENSION,
                     ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "spirit_world"));

@@ -1,0 +1,10 @@
+{
+  "trigger": "structure",
+  "target": "lotmcraft:city_of_silver",
+  "title": { "text": "City of Silver", "color": "white", "bold": true },
+  "subtitle": { "text": "Home of the People of the Dark", "color": "gray", "italic": true },
+  "frequency": "once",
+  "fade_in": 5,
+  "stay": 15,
+  "fade_out": 10
+}
