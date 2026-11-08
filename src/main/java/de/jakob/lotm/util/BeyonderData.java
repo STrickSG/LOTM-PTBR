@@ -107,6 +107,8 @@ public class BeyonderData {
             "wheel_of_fortune",
             "death",
             "justiciar",
+            "black_emperor",
+            "justiciar",
             "twilight_giant"
     );
 

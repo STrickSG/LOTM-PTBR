@@ -192,6 +192,12 @@ public class MeteorEntity extends Entity {
 
     Vec3 direction;
     Vec3 targetPos;
+    private UUID chaseId;
+
+    public void chase(UUID id) {
+        this.chaseId = id;
+        this.maxLifeTicks = 20 * 30;
+    }
 
     public void setPosition(Vec3 pos) {
         targetPos = new Vec3(pos.x, pos.y, pos.z);
@@ -231,7 +237,18 @@ public class MeteorEntity extends Entity {
             return;
         }
 
-        if(direction == null || targetPos == null) {
+        if (chaseId != null) {
+            Entity chased = serverLevel.getEntity(chaseId);
+            if (chased != null) {
+                Vec3 next = chased.position().subtract(position());
+                if (next.lengthSqr() > 0.04) {
+                    direction = next;
+                    targetPos = chased.position();
+                }
+            }
+        }
+
+        if(direction == null || targetPos == null || direction.lengthSqr() < 0.0001) {
             return;
         }
 

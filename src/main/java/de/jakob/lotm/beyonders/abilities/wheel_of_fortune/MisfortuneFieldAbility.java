@@ -1,31 +1,28 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
-import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-public class MisfortuneFieldAbility extends Ability {
+import static de.jakob.lotm.events.LuckHandler.capForSequence;
+
+public class MisfortuneFieldAbility extends ToggleAbility {
+    private final Map<UUID, UUID> effects = new HashMap<>();
+
     public MisfortuneFieldAbility(String id) {
-        super(id, 30);
+        super(id);
         canBeShared = false;
-
-        hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(35000f, 14000f, 8750f, 5800f, 6825f));
-
-        hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(18, 20, 22, 27, 29));
+        tickRate = 20;
+        dynamicSpirituality = new LinkedList<>(List.of(20000f, 15000f, 12000f, 8000f, 5000f));
     }
 
     @Override
@@ -35,37 +32,46 @@ public class MisfortuneFieldAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 600;
+        return 150;
     }
 
     @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
+    public void start(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        effects.put(entity.getUUID(), EffectManager.playMovableEffect(EffectIds.MISFORTUNE_FIELD, serverLevel, entity, EffectParams.asInfinite()));
+    }
 
-        EffectManager.playEffect(EffectIds.MISFORTUNE_FIELD, entity.getX(), entity.getY(), entity.getZ(), serverLevel);
+    @Override
+    public void stop(Level level, LivingEntity entity) {
+        UUID effect = effects.remove(entity.getUUID());
+        if (effect != null && level instanceof ServerLevel serverLevel) EffectManager.cancelEffect(effect, serverLevel);
+    }
 
-        Vec3 startPos = entity.position();
-        float multiplier = multiplier(entity);
-        int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-        int amplifier = getUnluck(entitySeq);
-
-        ServerScheduler.scheduleForDuration(0, 20 * 5, 20 * 15, () -> {
-            AbilityUtil.getNearbyEntities(entity, serverLevel, startPos, 20 * multiplier).forEach(e -> {
-
-                if (!(BeyonderData.getPathway(e).equals("monster") && BeyonderData.getSequence(e) < entitySeq)) {
-                    if (!(BeyonderData.getPathway(e).equals("darkness") && BeyonderData.getSequence(e) + 1 < entitySeq)) {
-                        AbilityUtil.addTargetLuckWithMin(entity, e, -amplifier, -amplifier * 3);
-                    }
-                }
-
-            });
+    @Override
+    public void tick(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        int drip = Math.max(10, unluck(sequence) / 10);
+        double radius = 16 * Math.max(multiplier(entity), 1);
+        int cap = capForSequence(sequence);
+        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), radius).forEach(other -> {
+            if (!AbilityUtil.mayTarget(entity, other)) return;
+            if (spared(other, sequence)) return;
+            AbilityUtil.addTargetLuckWithMin(entity, other, -drip, (int) (-cap * 1.5));
+            other.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.UNLUCK, entity), 1f);
         });
     }
 
-    private static int getUnluck(int seq) {
-        return switch (seq) {
+    private static boolean spared(LivingEntity other, int sequence) {
+        if (!BeyonderData.isBeyonder(other)) return false;
+        String pathway = BeyonderData.getPathway(other);
+        int otherSeq = BeyonderData.getSequence(other);
+        if ("wheel_of_fortune".equals(pathway) && otherSeq <= 2) return true;
+        return "darkness".equals(pathway) && otherSeq + 1 < sequence;
+    }
+
+    private static int unluck(int sequence) {
+        return switch (sequence) {
             case 4 -> 250;
             case 3 -> 500;
             case 2 -> 750;

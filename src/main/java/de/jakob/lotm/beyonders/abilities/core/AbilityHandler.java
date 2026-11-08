@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.beyonders.abilities.abyss.*;
+import de.jakob.lotm.beyonders.abilities.black_emperor.*;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.ColdBloodedSeedAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.DefilingSeedAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.DevilWorship.DevilWorshipAbility;
@@ -346,9 +347,15 @@ public class AbilityHandler {
         abilities.add(new MisfortuneFieldAbility("misfortune_field_ability"));
         abilities.add(new BlessingAbility("blessing_ability"));
         abilities.add(new SpiritualBaptismAbility("spiritual_baptism_ability"));
+        abilities.add(new DisorderAuthorityAbility("disorder_authority_ability"));
+        abilities.add(new ShatterFateAbility("shatter_fate_ability"));
+        abilities.add(new DisorderFateAbility("disorder_fate_ability"));
+        abilities.add(new FateKeeperAbility("fate_keeper_ability"));
         abilities.add(new WordsOfMisfortuneAbility("words_of_misfortune_ability"));
         abilities.add(new ProphecyAbility("prophecy_ability"));
         abilities.add(new CycleOfFateAbility("cycle_of_fate_ability"));
+        abilities.add(new LuckySenseAbility("lucky_sense_ability"));
+        abilities.add(new PassiveLuckMenuAbility("passive_luck_menu_ability"));
 
         // JUSTICIAR PATHWAY
         abilities.add(new AuthorityAbility("authority_ability"));
@@ -390,7 +397,7 @@ public class AbilityHandler {
         abilities.add(new ConceptualTheftAbility("conceptual_theft_ability"));
         abilities.add(new TimeManipulationAbility("time_manipulation_ability"));
         abilities.add(new PickpocketAbility("pickpocket_ability"));
-        abilities.add(new EloquenceAbility("eloquence_ability"));
+        abilities.add(new ErrorEloquenceAbility("error_eloquence_ability"));
         abilities.add(new SuperiorObservationFocusAbility("superior_observation_focus_ability"));
         abilities.add(new StealYourselfAbility("steal_yourself_ability"));
         abilities.add(new TreasureHunterAbility("treasure_hunter_ability"));
@@ -422,6 +429,23 @@ public class AbilityHandler {
         abilities.add(new HandOfDeathAbility("hand_of_death_ability"));
         abilities.add(new DeathFlameAbility("death_flame_ability"));
         abilities.add(new NationOfTheDeadAbility("nation_of_the_dead_ability"));
+
+        // BLACK EMPEROR
+        abilities.add(new EloquenceAbility("eloquence_ability"));
+        abilities.add(new BribeAbility("briber_ability"));
+        abilities.add(new DistortionAbility("distortion_ability"));
+        abilities.add(new SealAbility("seal_ability"));
+        abilities.add(new CorrosionAbility("corrosion_ability"));
+        abilities.add(new DisorderAbility("disorder_ability"));
+        abilities.add(new MajesticAuraAbility("majesty_ability"));
+        abilities.add(new ExploitAbility("exploit_ability"));
+        abilities.add(new MagnifyAbility("magnify_ability"));
+        abilities.add(new BestowmentAbility("bestowment_ability"));
+        abilities.add(new GigantificationAbility("gigantification_ability"));
+        abilities.add(new SuperiorAbility("commanding_presence_ability"));
+        abilities.add(new DistortionAuthorityAbility("distortion_authority_ability"));
+        abilities.add(new DefinitionAuthorityAbility("definition_authority_ability"));
+
 
         //TWILIGHT
         abilities.add(new LightOfDawnAbility("light_of_dawn_ability"));
@@ -513,7 +537,7 @@ public class AbilityHandler {
         // filter the pool to remove excluded abilities
         List<Ability> filteredPool = pool.stream()
                 .filter(ability -> !excluded.contains(ability))
-                .collect(Collectors.toList());
+                .toList();
 
         if (filteredPool.isEmpty()) return null;
         return filteredPool.get(random.nextInt(filteredPool.size()));

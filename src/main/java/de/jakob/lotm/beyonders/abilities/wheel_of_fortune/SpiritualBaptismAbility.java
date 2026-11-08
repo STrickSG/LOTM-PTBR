@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightAging;
+import de.jakob.lotm.beyonders.abilities.abyss.MaliceSeed.MaliceSeedAbility;
 
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
@@ -108,5 +109,7 @@ public class SpiritualBaptismAbility extends SelectableAbility {
         SanityComponent sanityComponent = target.getData(ModAttachments.SANITY_COMPONENT);
         sanityComponent.increaseSanityWithSequenceDifference(.15f, target, AbilityUtil.getSeqWithArt(caster, this), BeyonderData.getSequence(target));
         MaliceSeedAbility.purify(caster, target, AbilityUtil.getSeqWithArt(caster, this), 0);
+        DisorderAuthorityAbility.cleanse(target);
+        DisorderFateAbility.cleanse(target);
     }
 }

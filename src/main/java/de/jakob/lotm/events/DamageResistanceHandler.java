@@ -3,6 +3,7 @@ package de.jakob.lotm.events;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.red_priest.CullAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.DisorderFateAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.passives.WeaponMasteryAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.gamerule.ModGameRules;
@@ -77,10 +78,14 @@ public class DamageResistanceHandler {
 
             boolean sequenceReductionApplies = !sourceIsBeyonder || BeyonderData.getSequence(livingSource) > seq + 2;
             if (!ModDamageTypes.isModDamage(source) && damage < Float.MAX_VALUE / 2 && sequenceReductionApplies) {
-                damage *= mult;
+                damage = mult == 0f ? 0f : damage * mult;
             }
 
-            damage *= AuthorityResistanceManager.getResistance(entity, source, BeyonderData.getPathway(entity), seq);
+            float resistance = AuthorityResistanceManager.getResistance(entity, source, BeyonderData.getPathway(entity), seq);
+            if (DisorderFateAbility.weakened(entity) && DisorderFateAbility.fateAttack(source)) {
+                resistance = DisorderFateAbility.weaken(resistance);
+            }
+            damage = resistance == 0f ? 0f : damage * resistance;
         }
 
         event.setAmount(damage);

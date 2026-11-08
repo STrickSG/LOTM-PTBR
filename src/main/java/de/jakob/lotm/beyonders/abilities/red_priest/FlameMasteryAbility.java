@@ -12,13 +12,11 @@ import de.jakob.lotm.util.data.PriestFlameVariants;
 import de.jakob.lotm.util.helper.*;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.helper.PerformantExplosion;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +43,7 @@ public class FlameMasteryAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 3, 4, 5));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3200f, 1300f, 800f, 600f, 550f));
+        dynamicSpirituality = new LinkedList<>(List.of(2200f, 1000f, 650f, 490f, 360f));
 
         baseDamage = 20f;
     }
@@ -138,7 +136,7 @@ public class FlameMasteryAbility extends SelectableAbility {
 
             PacketHandler.sendToNearbyPlayers(
                     new PlayPhotonBlockEffectPacket("flame_transformation", blockPos, offsetX, offsetY, offsetZ, 2, null, -1, false, true, null),
-                    (ServerLevel) level, pos, 128
+                    level, pos, 128
             );
 
             if(!entity.isShiftKeyDown())
@@ -167,7 +165,7 @@ public class FlameMasteryAbility extends SelectableAbility {
 
         PacketHandler.sendToNearbyPlayers(
                 new PlayPhotonBlockEffectPacket("eruption", blockPos, offsetX, offsetY, offsetZ, 3, null, -1, false, true, null),
-                (ServerLevel) level, targetPos, 128
+                level, targetPos, 128
         );
 
         float damage = baseDamage;

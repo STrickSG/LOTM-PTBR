@@ -29,12 +29,12 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class EloquenceAbility extends ToggleAbility {
+public class ErrorEloquenceAbility extends ToggleAbility {
 
     private static final Map<UUID, Long> typingUntil = new ConcurrentHashMap<>();
     private static final Random RANDOM = new Random();
 
-    public EloquenceAbility(String id) {
+    public ErrorEloquenceAbility(String id) {
         super(id);
         canBeUsedByNPC = false;
         canBeShared = false;
@@ -147,7 +147,7 @@ public class EloquenceAbility extends ToggleAbility {
     @SubscribeEvent
     public static void onChat(ServerChatEvent event) {
         ServerPlayer speaker = event.getPlayer();
-        EloquenceAbility ability = (EloquenceAbility) LOTMCraft.abilityHandler.getById("eloquence_ability");
+        ErrorEloquenceAbility ability = (ErrorEloquenceAbility) LOTMCraft.abilityHandler.getById("error_eloquence_ability");
         if (ability == null || !ability.isActiveForEntity(speaker)) return;
 
         typingUntil.remove(speaker.getUUID());

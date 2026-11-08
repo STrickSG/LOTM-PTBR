@@ -24,9 +24,9 @@ public final class ErrorServerActions {
     public static void handle(ServerPlayer player, String key, CompoundTag data) {
         switch (key) {
             case "typing" -> {
-                EloquenceAbility ability = (EloquenceAbility) LOTMCraft.abilityHandler.getById("eloquence_ability");
+                ErrorEloquenceAbility ability = (ErrorEloquenceAbility) LOTMCraft.abilityHandler.getById("eloquence_ability");
                 if (ability != null && ability.isActiveForEntity(player)) {
-                    EloquenceAbility.setTyping(player, data.getBoolean("typing"));
+                    ErrorEloquenceAbility.setTyping(player, data.getBoolean("typing"));
                 }
             }
             case "thorough_pick" -> ThoroughTheftHandler.pick(player, data.getInt("slot"));

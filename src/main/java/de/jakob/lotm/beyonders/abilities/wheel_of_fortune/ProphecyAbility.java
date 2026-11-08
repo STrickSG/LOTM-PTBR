@@ -79,6 +79,8 @@ public class ProphecyAbility extends SelectableAbility {
 
                 MeteorEntity meteor = new MeteorEntity(level, 3.25f, damage, 4, entity, BeyonderData.isGriefingEnabled(entity), 20, 34);
                 meteor.setPosition(targetLoc);
+                LivingEntity chased = AbilityUtil.getTargetEntity(entity, baseDistance, 3);
+                if (chased != null && DisorderFateAbility.chases(chased)) meteor.chase(chased.getUUID());
                 level.addFreshEntity(meteor);
             }
             case 1 -> {
