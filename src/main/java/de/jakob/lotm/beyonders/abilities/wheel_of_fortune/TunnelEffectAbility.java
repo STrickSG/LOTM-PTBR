@@ -36,7 +36,7 @@ public class TunnelEffectAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 40;
+        return 2500;
     }
 
     @Override

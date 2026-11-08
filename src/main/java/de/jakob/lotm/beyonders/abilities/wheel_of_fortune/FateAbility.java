@@ -71,7 +71,7 @@ public class FateAbility extends SelectableAbility {
         canBeShared = false;
         canBeUsedByNPC = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(4000f, 2500f, 1800f));
+        dynamicSpirituality = new LinkedList<>(List.of(40000f, 35000f, 20000f));
     }
 
     @Override

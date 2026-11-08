@@ -55,7 +55,7 @@ public class DisorderAuthorityAbility extends SelectableAbility {
         super(id, 10);
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(6000f, 4000f, 2800f, 2000f));
+        dynamicSpirituality = new LinkedList<>(List.of(20000f, 12000f, 4000f, 2000f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10, 12, 14));
     }

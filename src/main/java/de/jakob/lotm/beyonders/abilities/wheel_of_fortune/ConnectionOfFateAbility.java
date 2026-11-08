@@ -33,13 +33,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class ConnectionOfFateAbility extends SelectableAbility {
@@ -61,6 +55,8 @@ public class ConnectionOfFateAbility extends SelectableAbility {
         super(id, 6);
         canBeShared = false;
         canBeUsedByNPC = false;
+
+        dynamicSpirituality = new LinkedList<>(List.of(22000f, 16000f, 8000f));
     }
 
     @Override

@@ -29,7 +29,7 @@ public class ProbabilityAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 2800;
+        return 8000;
     }
 
     @Override

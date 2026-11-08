@@ -29,12 +29,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class RebootAbility extends SelectableAbility {
@@ -48,6 +43,7 @@ public class RebootAbility extends SelectableAbility {
         super(id, 8);
         canBeShared = false;
         canBeUsedByNPC = false;
+        dynamicSpirituality = new LinkedList<>(List.of(20000f, 15000f));
     }
 
     @Override
@@ -57,7 +53,7 @@ public class RebootAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 1600;
+        return 15000f;
     }
 
     @Override

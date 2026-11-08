@@ -143,7 +143,7 @@ public class GlobalLuckAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 4000;
+        return 50000;
     }
 
     @Override

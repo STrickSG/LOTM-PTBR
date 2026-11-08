@@ -26,7 +26,7 @@ public class DisorderFateAbility extends Ability {
         super(id, 10);
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(5500f, 3600f, 2600f, 1800f));
+        dynamicSpirituality = new LinkedList<>(List.of(15000f, 8000f, 5600f, 1800f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10, 12, 14));
     }

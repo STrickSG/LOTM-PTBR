@@ -22,7 +22,7 @@ public class MisfortuneFieldAbility extends ToggleAbility {
         super(id);
         canBeShared = false;
         tickRate = 20;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 15000f, 12000f, 8000f, 5000f));
+        //dynamicSpirituality = new LinkedList<>(List.of(20000f, 15000f, 12000f, 8000f, 5000f));
     }
 
     @Override

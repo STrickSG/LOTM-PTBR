@@ -49,7 +49,7 @@ public class FateKeeperAbility extends SelectableAbility {
         canBeShared = false;
         canBeUsedByNPC = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(400f, 300f, 200f, 100f));
+        dynamicSpirituality = new LinkedList<>(List.of(18500f, 15250f, 12000f, 5000f));
     }
 
     @Override

@@ -14,6 +14,7 @@ import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -83,7 +84,9 @@ public class CalamityAttractionAbility extends SelectableAbility {
     }
 
     public static void showLanding(ServerLevel level, LivingEntity entity, Vec3 pos) {
-        level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y + 0.2, pos.z, 6, 0.15, 0.5, 0.15, 0.01);
+        if (entity instanceof ServerPlayer player) {
+            level.sendParticles(player, ParticleTypes.END_ROD, true, pos.x, pos.y + 0.2, pos.z, 6, 0.15, 0.5, 0.15, 0.01);
+        }
         AbilityUtil.sendActionBar(entity, Component.translatable(
                 "ability.lotmcraft.passive_calamity_attraction.landing",
                 (int) pos.x, (int) pos.y, (int) pos.z
@@ -152,7 +155,9 @@ public class CalamityAttractionAbility extends SelectableAbility {
         if (ForesightAbility.sees(entity)) {
             showLanding(serverLevel, entity, targetPos);
             ServerScheduler.scheduleForDuration(0, 10, delay, () -> {
-                serverLevel.sendParticles(ParticleTypes.END_ROD, targetPos.x, targetPos.y + 0.2, targetPos.z, 4, 0.1, 0.4, 0.1, 0.01);
+                if (entity instanceof ServerPlayer player) {
+                    serverLevel.sendParticles(player, ParticleTypes.END_ROD, true, targetPos.x, targetPos.y + 0.2, targetPos.z, 4, 0.1, 0.4, 0.1, 0.01);
+                }
             }, null, serverLevel);
         } else {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.passive_calamity_attraction.approaching_calamity").withColor(0xFFc0f6fc));

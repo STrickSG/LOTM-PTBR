@@ -4400,7 +4400,7 @@
   "ability.lotmcraft.disorder_authority_passive_ability": "Disorder Authority",
   "ability.lotmcraft.disorder_authority_passive_ability.description": "You are so proficient at suffering prophecies and aoe abilities fear you",
   "lotmcraft.shatter_fate_ability": "Shatter Fate",
-  "lotmcraft.shatter_fate_ability.description": "Every prophecy on the target is replaced by a different one and springs at once.",
+  "lotmcraft.shatter_fate_ability.description": "Every prophecy on the target is replaced by a different one and triggered at once.",
   "lotmcraft.disorder_fate_ability": "Disorder Fate",
   "lotmcraft.disorder_fate_ability.description": "For 10 minutes the target barely resists prophecy and fate.",
   "lotmcraft.fate_keeper_ability": "Fate Keeper",

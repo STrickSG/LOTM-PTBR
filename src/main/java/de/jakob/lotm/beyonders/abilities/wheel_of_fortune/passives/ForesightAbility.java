@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
@@ -74,7 +75,9 @@ public class ForesightAbility extends PassiveAbility {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.foresight.safe").withColor(0xFFc0f6fc));
             return;
         }
-        serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 4, 0.2, 0.15, 0.2, 0.01);
+        if (entity instanceof ServerPlayer player) {
+            serverLevel.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, true, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 4, 0.2, 0.15, 0.2, 0.01);
+        }
     }
     /*
     private static int safeTicks(int sequence) {

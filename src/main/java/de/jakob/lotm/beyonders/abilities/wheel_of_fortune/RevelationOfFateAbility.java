@@ -49,7 +49,7 @@ public class RevelationOfFateAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 0;
+        return 150;
     }
 
     public static void woven(ServerPlayer target) {

@@ -27,7 +27,7 @@ public class ShatterFateAbility extends Ability {
         super(id, 12);
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(7000f, 4500f, 3200f, 2400f));
+        dynamicSpirituality = new LinkedList<>(List.of(12000f, 10000f, 5200f, 2400f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10, 12, 16));
     }
@@ -54,7 +54,7 @@ public class ShatterFateAbility extends Ability {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate_keeper.held").withColor(0xFFc0f6fc));
             return;
         }
-        if (DisorderAuthorityPassiveAbility.immune(player)) {
+        if (DisorderAuthorityPassiveAbility.immune(entity, player)) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.shatter_fate.immune").withColor(0xFFc0f6fc));
             return;
         }

@@ -81,7 +81,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
     public MisfortuneGiftingAbility(String id) {
         super(id, 5);
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(8400f, 3500f, 2200f, 1750f, 1500f, 1000f));
+        dynamicSpirituality = new LinkedList<>(List.of(25000f, 20000f, 18000f, 12500f, 10000f, 5000f));
     }
 
     public static void release(LivingEntity target, ServerLevel level, int luck) {
