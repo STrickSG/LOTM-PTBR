@@ -82,8 +82,10 @@ public class SpiritualBaptismAbility extends SelectableAbility {
 
     private void performBaptism(LivingEntity caster, LivingEntity target, ServerLevel serverLevel){
         EffectManager.playEffect(EffectIds.SPIRITUAL_BAPTISM, target.getX(), target.getY(), target.getZ(), serverLevel);
-        target.addEffect(new MobEffectInstance(MobEffects.HEAL, 5, 40, false, false, false));
+        int entitySeq = AbilityUtil.getSeqWithArt(caster, this);
+        float restoredHealth = getAmount(entitySeq);
 
+        target.setHealth(Math.min(target.getMaxHealth(), target.getHealth() + restoredHealth));
         target.setRemainingFireTicks(0);
 
         List<MobEffectInstance> harmfulEffects = target.getActiveEffects()
@@ -109,5 +111,15 @@ public class SpiritualBaptismAbility extends SelectableAbility {
         MaliceSeedAbility.purify(caster, target, AbilityUtil.getSeqWithArt(caster, this), 0);
         DisorderAuthorityAbility.cleanse(target);
         DisorderFateAbility.cleanse(target);
+    }
+
+    private static int getAmount(int seq){
+        return switch (seq){
+            case 3 -> 30;
+            case 2 -> 35;
+            case 1 -> 40;
+            case 0 -> 50;
+            default -> 0;
+        };
     }
 }

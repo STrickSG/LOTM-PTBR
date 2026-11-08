@@ -1784,6 +1784,7 @@
   "ability.lotmcraft.absolute_perception_ability": "Absolute Perception",
   "ability.lotmcraft.absolute_perception_ability.description": "You are told when an angel is nearby, and you can see invisible beings. Looking at a target shows the same things. Spirit vision shuts itself once if something nearby or under your gaze could corrupt you through it. You are warned when a player is parasitized, a marionette, controlled, or disguised.",
   "ability.lotmcraft.absolute_perception.angel": "An angel is nearby: %s",
+  "ability.lotmcraft.absolute_perception.god": "A true god is nearby",
   "ability.lotmcraft.absolute_perception.vision": "Spirit vision closed itself",
   "ability.lotmcraft.absolute_perception.parasitized": "%s is parasitized",
   "ability.lotmcraft.absolute_perception.marionette": "%s is a marionette",

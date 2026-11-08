@@ -1,6 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.CopiedAbilityComponent;
+import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.TheftHandler;
@@ -14,6 +16,7 @@ import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.OpenMisfortuneGiftPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.CopiedAbilityHelper;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -408,7 +411,12 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
         }
         Ability ability = LOTMCraft.abilityHandler.getById("ability_theft_ability");
         if (ability == null) return;
-        TheftHandler.performAbilityTheft(level, owner, target, CAST_RANDOM, false, ability, true, false);
+        CopiedAbilityComponent copied = owner.getData(ModAttachments.COPIED_ABILITY_COMPONENT);
+        int before = copied.getAbilities().size();
+        TheftHandler.performAbilityTheft(level, owner, target, CAST_RANDOM, false, ability);
+        while (copied.getAbilities().size() > before) {
+            CopiedAbilityHelper.removeAbilityIndex(owner, copied.getAbilities().size() - 1);
+        }
     }
 
     private static void purify(ServerLevel level, LivingEntity target, LivingEntity owner) {
