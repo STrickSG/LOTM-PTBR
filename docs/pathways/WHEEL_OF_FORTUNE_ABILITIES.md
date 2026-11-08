@@ -202,7 +202,7 @@ Two fields. Each is a toggle: casting again within **100 blocks** of an existing
 **Mode 0 — Words of Misfortune**
 - Deals **2 Unluck damage** every second to each valid target in the radius.
 - Once per second, also drips luck away with the Misfortune Field amounts for the caster's sequence.
-- A Beyonder of Sequence 2 or stronger at half health or below does not take the 2 damage. A caster with High Spirituality still damages Sequence 1 in that state.
+- A Beyonder of Sequence 2 or stronger at half health or below does not take the 2 damage.
 - High Spirituality, which this sequence has, kills a Beyonder of Sequence 5 or weaker in the radius.
 - Wheel of Fortune Sequences 2 and stronger are skipped only when the caster does not have High Spirituality.
 - Does not grant digestion.
@@ -212,7 +212,8 @@ Two fields. Each is a toggle: casting again within **100 blocks** of an existing
 - One quarter of the gathered total, at least 1, is given to the caster and to allies who are inside the radius.
 - The first time someone receives a share, negative luck on them is cleared.
 - The action bar `Fortune gathers` is sent only while the caster is inside the radius, and only on a second where the gathered total changed.
-- While the caster stands in the radius, digestion advances by 0.02 per second at **×1.3**.
+- While the caster stands in the radius, digestion is multiplied by **×1.3**.
+- If the words were placed by someone stronger than Sequence 2, that same second also adds **0.02** digestion. Words placed at Sequence 2 only keep the multiplier.
 
 ---
 

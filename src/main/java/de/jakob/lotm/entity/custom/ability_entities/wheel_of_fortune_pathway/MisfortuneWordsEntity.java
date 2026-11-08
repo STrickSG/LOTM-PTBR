@@ -81,7 +81,7 @@ public class MisfortuneWordsEntity extends Entity {
                     return;
                 }
 
-                boolean lowSequenceShield = BeyonderData.getSequence(e) <= 2 && e.getHealth() <= e.getMaxHealth() * 0.5 && !(soothsayer && BeyonderData.getSequence(e) == 1);
+                boolean lowSequenceShield = BeyonderData.getSequence(e) <= 2 && e.getHealth() <= e.getMaxHealth() * 0.5;
                 if(!lowSequenceShield) {
                     if (caster != null)
                         e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK, caster), damage);

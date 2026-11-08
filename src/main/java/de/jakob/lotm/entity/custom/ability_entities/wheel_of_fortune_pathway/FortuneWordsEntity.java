@@ -39,6 +39,7 @@ public class FortuneWordsEntity extends Entity {
             SynchedEntityData.defineId(FortuneWordsEntity.class, EntityDataSerializers.INT);
 
     private static final double REACH = 100;
+    private int placedSequence = 2;
     private int siphoned;
     private final Set<UUID> taken = new HashSet<>();
     private final Map<UUID, Integer> granted = new HashMap<>();
@@ -88,7 +89,7 @@ public class FortuneWordsEntity extends Entity {
         }
         if (caster instanceof ServerPlayer owner && owner.distanceToSqr(this) <= REACH * REACH) {
             WordsOfMisfortuneAbility.near(owner);
-            BeyonderData.digest(owner, 0.02f, true);
+            if (placedSequence < 2) BeyonderData.digest(owner, 0.02f, true);
         }
     }
 
@@ -103,6 +104,10 @@ public class FortuneWordsEntity extends Entity {
 
     public void setCasterUUID(UUID uuid) {
         this.entityData.set(OWNER, Optional.ofNullable(uuid));
+    }
+
+    public void rememberSequence(LivingEntity caster) {
+        placedSequence = BeyonderData.getSequence(caster);
     }
 
     public UUID getCasterUUID() {
@@ -129,6 +134,7 @@ public class FortuneWordsEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         setCasterUUID(compound.hasUUID("owner") ? compound.getUUID("owner") : null);
+        if (compound.contains("placedSequence")) placedSequence = compound.getInt("placedSequence");
         entityData.set(AFFECTED, compound.getInt("affected"));
         siphoned = compound.getInt("siphoned");
         taken.clear();
@@ -146,6 +152,7 @@ public class FortuneWordsEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         if (getCasterUUID() != null) compound.putUUID("owner", getCasterUUID());
+        compound.putInt("placedSequence", placedSequence);
         compound.putInt("affected", entityData.get(AFFECTED));
         compound.putInt("siphoned", siphoned);
         ListTag takenList = new ListTag();

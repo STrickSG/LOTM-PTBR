@@ -92,6 +92,7 @@ public class WordsOfMisfortuneAbility extends SelectableAbility {
         }
         FortuneWordsEntity wordsEntity = new FortuneWordsEntity(level, entity.position().add(0, 1, 0));
         wordsEntity.setCasterUUID(entity.getUUID());
+        wordsEntity.rememberSequence(entity);
         level.addFreshEntity(wordsEntity);
     }
 
