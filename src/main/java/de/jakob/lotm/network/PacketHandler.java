@@ -691,6 +691,11 @@ public class PacketHandler {
                 DevilWorshipNetwork.OpenSummonScreen.STREAM_CODEC,
                 DevilWorshipNetwork.OpenSummonScreen::handle
         );
+        registrar.playToClient(
+                FearAuraDelayPacket.TYPE,
+                FearAuraDelayPacket.STREAM_CODEC,
+                FearAuraDelayPacket::handle
+        );
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {

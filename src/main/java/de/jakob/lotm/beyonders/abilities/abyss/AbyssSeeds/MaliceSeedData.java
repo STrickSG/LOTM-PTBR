@@ -1,4 +1,4 @@
-package de.jakob.lotm.beyonders.abilities.abyss.MaliceSeed;
+package de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;

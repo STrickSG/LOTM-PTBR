@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 public class BlockExpiryData extends SavedData {
 
@@ -110,5 +111,24 @@ public class BlockExpiryData extends SavedData {
         }
 
         return data;
+    }
+   // Pushes back the expiry of a block that is already scheduled. Returns false if the block isn't tracked.
+   public boolean extend(ServerLevel level, BlockPos pos, long ticksFromNow) {
+       Entry e = expiries.get(pos);
+       if (e == null) return false;
+       if (!level.getBlockState(pos).equals(e.state())) {
+           expiries.remove(pos);
+           setDirty();
+           return false;
+       }
+       expiries.put(pos.immutable(), new Entry(level.getGameTime() + ticksFromNow, e.state(), e.originalState()));
+       setDirty();
+       return true;
+   }
+    public boolean extend(ServerLevel level, BlockPos pos, long ticksFromNow, Predicate<BlockState> originalFilter) {
+        Entry e = expiries.get(pos);
+        if (e == null) return false;
+        if (e.originalState() == null || !originalFilter.test(e.originalState())) return false;
+        return extend(level, pos, ticksFromNow);
     }
 }

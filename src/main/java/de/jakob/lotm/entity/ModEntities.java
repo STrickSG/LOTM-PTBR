@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
 import de.jakob.lotm.entity.custom.*;
 import de.jakob.lotm.entity.custom.ability_entities.*;
+import de.jakob.lotm.entity.custom.ability_entities.abyss_pathway.AbyssGateEntity;
 import de.jakob.lotm.entity.custom.ability_entities.darkness_pathway.ConcealedDomainEntity;
 import de.jakob.lotm.entity.custom.ability_entities.darkness_pathway.DarknessPourEntity;
 import de.jakob.lotm.entity.custom.ability_entities.darkness_pathway.NightmareBodyEntity;
@@ -606,7 +607,12 @@ public class ModEntities {
                     .clientTrackingRange(32)
                     .updateInterval(1)
                     .build("damage_tracker"));
-
+    public static final DeferredHolder<EntityType<?>, EntityType<AbyssGateEntity>> ABYSS_GATE =
+            ENTITY_TYPES.register("abyss_gate", () -> EntityType.Builder.<AbyssGateEntity>of(AbyssGateEntity::new, MobCategory.MISC)
+                    .sized(1.2F, 2.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("abyss_gate"));
     public static final DeferredHolder<EntityType<?>, EntityType<de.jakob.lotm.entity.custom.uniqueness.UniquenessEntity>> UNIQUENESS_ENTITY =
             ENTITY_TYPES.register("uniqueness_entity", () ->
                     EntityType.Builder.<de.jakob.lotm.entity.custom.uniqueness.UniquenessEntity>of(

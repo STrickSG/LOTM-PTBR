@@ -9,6 +9,7 @@ import de.jakob.lotm.beyonders.abilities.justiciar.LawAbility;
 import de.jakob.lotm.beyonders.abilities.sun.justice.JusticeEnforcement;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.ReviveHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -32,7 +33,6 @@ import java.util.Set;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class DarknessRevivalAbility extends PassiveAbility {
     private static final DustParticleOptions dust = new DustParticleOptions(new Vector3f(20 / 255f, 0 / 255f, 40 / 255f), 2f);
-    private static final Set<String> COUNTER_PATHWAY = Set.of("death","mother");
 
     public DarknessRevivalAbility(String id) {
         super(id);
@@ -74,50 +74,36 @@ public class DarknessRevivalAbility extends PassiveAbility {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
+
         if (!(entity.level() instanceof ServerLevel serverLevel)) return;
-        if (LawAbility.SOLACE_KILLED.contains(entity.getUUID())) return;
         if (JusticeEnforcement.inHalo(entity)) return;
-        if (AbsoluteDeathAbility.isEffectedByAbsoluteDeath(entity)) return;
 
         boolean seq1 = "darkness".equals(BeyonderData.getPathway(entity)) && BeyonderData.getSequence(entity) == 1;
-        if (seq1 && event.getSource().getEntity() instanceof LivingEntity killer
-                && COUNTER_PATHWAY.contains(BeyonderData.getPathway(killer))
-                && BeyonderData.getSequence(killer) == BeyonderData.getSequence(entity)) return;
-
+        // Sequence 1 revival
         if (seq1) {
             var sanity = entity.getData(ModAttachments.SANITY_COMPONENT);
             sanity.increaseSanityAndSync(-5f, entity);
             if (sanity.getSanity() < 0.10f) return;
-            event.setCanceled(true);
             rise(serverLevel, entity, entity.getMaxHealth() / 2);
             return;
         }
-
+        // Other sequences: require the passive ability.
         PassiveAbility revival = PassiveAbilityHandler.getById("darkness_revival_ability");
         if (revival == null || !revival.shouldApplyTo(entity)) return;
-
-        event.setCanceled(true);
         rise(serverLevel, entity, entity.getMaxHealth());
     }
 
     private static void rise(ServerLevel level, LivingEntity entity, float health) {
         BlockPos spot = darkSpot(level);
-        if (spot != null) {
-            double x = spot.getX() + 0.5;
-            double y = spot.getY();
-            double z = spot.getZ() + 0.5;
-            entity.fallDistance = 0;
-            if (entity instanceof ServerPlayer player) {
-                player.connection.teleport(x, y, z, player.getYRot(), player.getXRot());
-            } else {
-                entity.teleportTo(x, y, z);
-            }
-        }
-        entity.setHealth(health);
-        ParticleUtil.spawnParticles(level, dust, entity.position().add(0, entity.getEyeHeight() / 2, 0),
-                40, .5, entity.getEyeHeight() / 2, .5, 0.1);
+        ReviveHelper.ReviveOptions options = ReviveHelper.ReviveOptions.create()
+                .blockedByAbsoluteDeath(true)
+                .blockedBySolace(true)
+                .health(health / entity.getMaxHealth())
+                .resetFall(true)
+                .onRevive(revived -> {ParticleUtil.spawnParticles(level, dust, revived.position().add(0, revived.getEyeHeight() / 2, 0), 40, .5, revived.getEyeHeight() / 2, .5, 0.1);});
+        if (spot != null) options.teleportTo(level, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        ReviveHelper.revive(entity, options);
     }
-
     private static BlockPos darkSpot(ServerLevel level) {
         var border = level.getWorldBorder();
         double minX = border.getMinX() + 1;

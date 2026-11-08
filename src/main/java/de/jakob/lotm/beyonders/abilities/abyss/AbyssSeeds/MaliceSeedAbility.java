@@ -1,4 +1,4 @@
-package de.jakob.lotm.beyonders.abilities.abyss.MaliceSeed;
+package de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.EntityControllingComponent;
@@ -19,6 +19,7 @@ import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AbilityWheelHelper;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.ReviveHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,18 +56,19 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class MaliceSeedAbility extends SelectableAbility {
     private static final String MALICE_IDENTITY_KEY = "lotm_malice_identity";
-    private static final int SCAN_INTERVAL_TICKS = 29;          // seeds are processed about once per second
-    private static final int TICKS_PER_PHASE = 20 * 60 * 10;     // 10 minutes per phase
+    private static final int SCAN_INTERVAL_TICKS = 29;// seeds are processed about once per second
+    private static final int TICKS_PER_PHASE = 20 * 60 * 10;// 10 minutes per phase
     private static final int MAX_IDENTITY_DEPTH = 8;
     public record SeedInfo(UUID hostUUID, String hostName, int phase, int progressPercent, String dimension, boolean isPlayer) {}
-    private static final Set<String> PURIFICATION_PATHWAYS = Set.of("tyrant", "sun", "twilight_giant", "abyss");
-    private static final Set<String> SEED_SIGHT_PATHWAYS = Set.of("sun", "visionary", "twilight_giant");
+    public static final Set<String> PURIFICATION_PATHWAYS = Set.of("tyrant", "sun", "twilight_giant", "abyss");
+    public static final Set<String> SEED_SIGHT_PATHWAYS = Set.of("sun", "visionary", "twilight_giant");
     private static final int RED = 0xFFa3070c;
     private static final Map<UUID, UUID> whisperTarget = new ConcurrentHashMap<>(); // caster -> host
     private static final Map<UUID, UUID> speakAsTarget = new ConcurrentHashMap<>(); // caster -> host
     private static final Map<UUID, UUID> possessingHost = new ConcurrentHashMap<>(); // caster -> host, while taken over
     private static final Set<UUID> detonatingSeed = ConcurrentHashMap.newKeySet();
     private static final DustParticleOptions maliceDust = new DustParticleOptions(new Vector3f(0.4f, 0f, 0.1f), 2f);
+    private static final Set<UUID> seedDamageTargets = ConcurrentHashMap.newKeySet();
     // Caches, rebuilt from MaliceSeedData on server start
     private static final Set<UUID> knownCasters = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Integer> identityPhase = new ConcurrentHashMap<>(); // identity -> highest phase
@@ -74,11 +76,15 @@ public class MaliceSeedAbility extends SelectableAbility {
 
     public MaliceSeedAbility(String id) {
         super(id, 100);
-        this.canBeCopied = false;
-        this.canBeReplicated = false;
-        this.canBeUsedInArtifact = true;
-        this.cannotBeStolen = true;
+        canBeCopied = false;
+        canBeReplicated = true;
+        canBeUsedInArtifact = true;
+        cannotBeStolen = true;
         canBeShared = false;
+        hasDynamicCooldown = true;
+        dynamicCooldown = new LinkedList<>(List.of(60,80,100));
+        hasDynamicSpirituality = true;
+        dynamicSpirituality = new LinkedList<>(List.of(2250f,2000f, 1750f));
     }
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 2));}
@@ -114,6 +120,13 @@ public class MaliceSeedAbility extends SelectableAbility {
     private static void actionBar(LivingEntity entity, String key) {
         AbilityUtil.sendActionBar(entity, Component.translatable(key).withColor(RED));
     }
+    public static boolean isSeedDamage(LivingEntity entity) {return seedDamageTargets.contains(entity.getUUID());}
+    private static void hurtWithSeed(ServerLevel level, LivingEntity host, LivingEntity caster, float damage) {
+        UUID id = host.getUUID();
+        seedDamageTargets.add(id);
+        try {host.hurt(ModDamageTypes.source(level, ModDamageTypes.DEGENERATION, caster), damage);}
+        finally {seedDamageTargets.remove(id);}
+    }
 
     //Planting
     private void plantSeed(Level level, LivingEntity entity) {
@@ -125,6 +138,10 @@ public class MaliceSeedAbility extends SelectableAbility {
         }
         if (BeyonderData.isBeyonder(target) && "sun".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 4) {
             actionBar(entity, "ability.lotmcraft.malice_seed.sun");
+            return;
+        }
+        if(BeyonderData.isBeyonder(target) && "abyss".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= AbilityUtil.getSeqWithArt(entity,this)){
+            actionBar(entity, "ability.lotmcraft.malice_seed.abyss");
             return;
         }
         if (AbilityUtil.isTargetSignificantlyStronger(entity, target)) {
@@ -157,7 +174,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         ParticleUtil.spawnParticles(serverLevel, maliceDust, target.getEyePosition(), 40, .75, 0);
         level.playSound(null, BlockPos.containing(entity.position()), SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1, 1);
     }
-    private static float getInfectionChance(int casterSeq, int targetSeq, LivingEntity target) {
+    public static float getInfectionChance(int casterSeq, int targetSeq, LivingEntity target) {
         float chance = Math.clamp(0.25f + (targetSeq - casterSeq) * 0.25f, 0f, 1f);
         String pathway = BeyonderData.isBeyonder(target) ? BeyonderData.getPathway(target) : null;
         if (pathway != null && PURIFICATION_PATHWAYS.contains(pathway)) chance *= 0.5f;
@@ -229,6 +246,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         detonatingSeed.clear();
         knownCasters.clear();
         identityPhase.clear();
+        seedDamageTargets.clear();
         scanCounter = 0;
     }
     //Phase progression
@@ -281,7 +299,8 @@ public class MaliceSeedAbility extends SelectableAbility {
         LivingEntity caster = event.getEntity();
         if (!(caster.level() instanceof ServerLevel serverLevel)) return;
         MinecraftServer server = serverLevel.getServer();
-        // Corruption, information destruction and losing control permanently bypass the resurrection
+
+        // Corruption, information destruction and losing control permanently bypass resurrection
         String damageId = event.getSource().getMsgId().toLowerCase(Locale.ROOT);
         if (damageId.contains("corruption") || damageId.contains("information_destruction") || damageId.contains("loosing_control")) {
             removeAllSeedsFromCaster(caster.getUUID(), server);
@@ -290,9 +309,11 @@ public class MaliceSeedAbility extends SelectableAbility {
         if (!knownCasters.contains(caster.getUUID())) return;
         String casterKey = caster.getUUID().toString();
         MaliceSeedData data = MaliceSeedData.get(server);
+
         LivingEntity nearest = null;
         UUID nearestIdentity = null;
         double best = Double.MAX_VALUE;
+
         for (UUID identity : data.identities()) {
             if (!data.getSeeds(identity).contains(casterKey)) continue;
             LivingEntity host = findLivingEntity(server, identity);
@@ -311,17 +332,30 @@ public class MaliceSeedAbility extends SelectableAbility {
         CompoundTag seeds = data.getSeeds(nearestIdentity);
         CompoundTag seed = seeds.getCompound(casterKey).copy();
         float damage = calculateSeedDamage(nearest, seed);
-        event.setCanceled(true);
-        caster.setHealth(caster.getMaxHealth() * 0.5f);
-        if (nearest.level() instanceof ServerLevel hostLevel) {
-            if (caster instanceof ServerPlayer player) player.teleportTo(hostLevel, nearest.getX(), nearest.getY(), nearest.getZ(), Set.of(), player.getYRot(), player.getXRot());
-            else if (hostLevel == serverLevel) caster.teleportTo(nearest.getX(), nearest.getY(), nearest.getZ());
-            ModDamageTypes.trueDamage(nearest, damage, serverLevel, caster);
-            ParticleUtil.spawnParticles(hostLevel, new DustParticleOptions(new Vector3f(0.4f, 0f, 0.1f), 2.5f), nearest.getEyePosition(), 60, 2.0, 0);
-            hostLevel.playSound(null, nearest.blockPosition(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.5f, 0.6f);
-        }
+        final LivingEntity targetHost = nearest;
+        final UUID targetIdentity = nearestIdentity;
+        final float finalDamage = damage;
+        final ServerLevel destinationLevel = (ServerLevel) targetHost.level();
+        boolean revived = ReviveHelper.revive(
+                caster,
+                ReviveHelper.ReviveOptions.create()
+                        .blockedByAbsoluteDeath(true)
+                        .blockedBySolace(true)
+                        .dropItems(true)
+                        .health(0.5f)
+                        .resetFall(true)
+                        .teleportTo(destinationLevel, targetHost.position())
+                        .onRevive(revivedEntity -> {
+                            hurtWithSeed(destinationLevel, targetHost, revivedEntity, finalDamage);
+                            ParticleUtil.spawnParticles(destinationLevel, new DustParticleOptions(new Vector3f(0.4f, 0f, 0.1f), 2.5f), targetHost.getEyePosition(), 60, 2.0, 0);
+                            destinationLevel.playSound(null, targetHost.blockPosition(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.5f, 0.6f);
+                        })
+        );
+
+        if (!revived) return;
         seeds.remove(casterKey);
-        saveSeeds(server, nearestIdentity, seeds);
+        saveSeeds(server, targetIdentity, seeds);
+        event.setCanceled(true);
     }
     private static float calculateSeedDamage(LivingEntity host, CompoundTag seed) {
         int phase = seed.getInt("phase");
@@ -506,7 +540,7 @@ public class MaliceSeedAbility extends SelectableAbility {
     }
     public static void endSpeakAs(ServerPlayer caster) {
         speakAsTarget.remove(caster.getUUID());
-        ControllingUtils.endSpiritProjection(caster);
+        ControllingUtils.endSpiritProjection(caster, true);
     }
     public static boolean isSpeakAsHost(UUID casterUUID, UUID entityUUID) {
         UUID host = speakAsTarget.get(casterUUID);
@@ -553,7 +587,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         Vec3 explosionPos = caster.position();
         detonatingSeed.add(caster.getUUID());
         ControllingUtils.cancel(caster, 0, true, false); // triggers cleanupTakeover(...) internally
-        ModDamageTypes.trueDamage(host, damage, hostLevel, caster);
+        hurtWithSeed(hostLevel, host, caster, damage);
         caster.teleportTo(hostLevel, explosionPos.x, explosionPos.y, explosionPos.z, Set.of(), caster.getYRot(), caster.getXRot());
         ParticleUtil.spawnParticles(hostLevel, ParticleTypes.SOUL, explosionPos, 80, 1.0, 1.0);
         hostLevel.playSound(null, BlockPos.containing(explosionPos), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 2f, 0.6f);
@@ -662,6 +696,7 @@ public class MaliceSeedAbility extends SelectableAbility {
     }
     //Identity
     public static boolean canObserverSeeSeed(LivingEntity observer, LivingEntity host) {
+        if (ColdBloodedSeedAbility.canObserverSeeSeed(observer, host) || DefilingSeedAbility.canObserverSeeSeed(observer, host)) return true;
         if (observer == host || host.hasEffect(ModEffects.CONCEALMENT)) return false;
         if (!identityPhase.containsKey(getMaliceIdentity(host))) return false;
         CompoundTag seeds = getSeeds(host);
@@ -714,5 +749,26 @@ public class MaliceSeedAbility extends SelectableAbility {
         CompoundTag recipientSeeds = findSeedsForIdentity(server, recipientIdentity);
         for (String casterKey : ownerSeeds.getAllKeys()) if (!recipientSeeds.contains(casterKey)) recipientSeeds.put(casterKey, ownerSeeds.getCompound(casterKey).copy());
         saveSeeds(server, recipientIdentity, recipientSeeds);
+    }
+    public static boolean plantFromPassive(ServerLevel level, LivingEntity caster, LivingEntity target) {
+        if (target == caster || !target.isAlive()) return false;
+        if (BeyonderData.isBeyonder(target) && ("sun".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 4)) return false;
+        int casterSeq = BeyonderData.getSequence(caster);
+        int targetSeq = BeyonderData.isBeyonder(target) ? BeyonderData.getSequence(target) : 10;
+        if (level.random.nextFloat() >= getInfectionChance(casterSeq, targetSeq, target)) return false;
+        MinecraftServer server = level.getServer();
+        UUID identity = getMaliceIdentity(target);
+        if (identity.equals(getMaliceIdentity(caster))) return false; // the caster's own avatars and marionettes
+        CompoundTag seeds = findSeedsForIdentity(server, identity);
+        String casterKey = caster.getUUID().toString();
+        if (seeds.contains(casterKey)) return false;
+        CompoundTag seed = new CompoundTag();
+        seed.putInt("phase", 1);
+        seed.putInt("progress", 0);
+        seed.putInt("casterSeq", casterSeq);
+        seeds.put(casterKey, seed);
+        saveSeeds(server, identity, seeds);
+        ParticleUtil.spawnParticles(level, maliceDust, target.getEyePosition(), 40, .75, 0);
+        return true;
     }
 }

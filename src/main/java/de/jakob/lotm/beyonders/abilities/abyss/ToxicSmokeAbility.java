@@ -96,7 +96,7 @@ public class ToxicSmokeAbility extends Ability {
                     false,
                     true,
                     0,
-                    ModDamageTypes.source(level, ModDamageTypes.BEYONDER_GENERIC, entity)
+                    ModDamageTypes.source(level, ModDamageTypes.PLAGUE, entity)
             );
             ParticleUtil.spawnParticles((ServerLevel) level, ModParticles.TOXIC_SMOKE.get(), pos, 25, 3, .01);
             ParticleUtil.spawnParticles((ServerLevel) level, dustOptions, pos, 25, 3, .01);

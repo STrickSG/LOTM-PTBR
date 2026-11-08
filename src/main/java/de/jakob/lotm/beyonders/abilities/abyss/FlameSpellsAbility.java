@@ -1,5 +1,6 @@
-package de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil;
+package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -57,10 +58,7 @@ public class FlameSpellsAbility extends SelectableAbility {
     protected float getSpiritualityCost() {
         return 150;
     }
-    @Override
-    public boolean meetsBloodlineRequirement(LivingEntity entity) {
-        return hasFlameDevilBloodline(entity);
-    }
+
     private static boolean hasFlameDevilBloodline(LivingEntity entity) {
         if (entity instanceof AvatarEntity) return false;
         return DevilBloodlineAbility.hasBloodline(entity, DevilBloodlineAbility.Bloodline.FLAME_DEVIL);
@@ -131,7 +129,7 @@ public class FlameSpellsAbility extends SelectableAbility {
         if (level.isClientSide) return;
         ServerLevel serverLevel = (ServerLevel) level;
         Vec3 castPos = entity.getEyePosition();
-        boolean dealsFilth = AbilityUtil.getSeqWithArt(entity, this) <= 5;
+        boolean dealsFilth = AbilityUtil.getSeqWithArt(entity, this) <= 5 && hasFlameDevilBloodline(entity);
         float damage = baseDamage * .95f * BloodlineFilthFlameSpiritAbility.getFireDamageMultiplier(entity);
         for (int i = 0; i < 3; i++) {
             final int index = i;

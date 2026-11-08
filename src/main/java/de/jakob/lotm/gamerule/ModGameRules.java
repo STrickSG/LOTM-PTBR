@@ -25,6 +25,7 @@ public class ModGameRules {
     public static GameRules.Key<GameRules.BooleanValue> PRE_LOAD_EFFECTS;
     public static GameRules.Key<GameRules.BooleanValue> ANGEL_DAMAGE_IMMUNITY;
     public static GameRules.Key<GameRules.BooleanValue> ALLOW_SEFIROT;
+    public static GameRules.Key<GameRules.BooleanValue> LOTM_REVIVE_NO_ITEM_DROPS;
 
     public static GameRules.Key<GameRules.IntegerValue> MAX_ALLY_COUNT;
 
@@ -336,6 +337,11 @@ public class ModGameRules {
                                 value.set(400, server);
                             }
                         })
+        );
+        LOTM_REVIVE_NO_ITEM_DROPS = GameRules.register(
+                "lotmReviveNoItemDrops",
+                GameRules.Category.PLAYER,
+                GameRules.BooleanValue.create(false)
         );
 
     }

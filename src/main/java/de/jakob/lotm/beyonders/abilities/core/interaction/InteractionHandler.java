@@ -1,7 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.core.interaction;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.beyonders.abilities.abyss.DefilingSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.DefilingSeedAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.door.passives.SealingAuthorityPassiveAbility;
@@ -15,7 +15,6 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -56,22 +55,6 @@ public class InteractionHandler {
     }
 
     private static void handlePurificationInteractions(AbilityUsedEvent event) {
-        ServerLevel level = event.getLevel();
-        double radius = event.getInteractionRadius();
-
-        // Purifying Defiling Seed
-        level.getEntitiesOfClass(
-                LivingEntity.class,
-                AABB.ofSize(event.getPosition(), radius * 2, radius * 2, radius * 2),
-                e -> DefilingSeedAbility.getDefiledEntities().containsKey(e.getUUID())
-        ).forEach(afflicted -> {
-            int casterSequence = DefilingSeedAbility.getDefiledEntities()
-                    .get(afflicted.getUUID()).casterSequence();
-
-            if (isInteractionOfSameOrHigherSequence(event, casterSequence)) {
-                DefilingSeedAbility.purify(afflicted, event.getEntity(), level);
-            }
-        });
     }
 
 
