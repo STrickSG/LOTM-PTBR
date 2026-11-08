@@ -1,0 +1,15 @@
+{
+  "type": "lotmcraft:forsaken_dead_tree",
+  "config": {
+    "branch_chance": 0.45,
+    "broken_chance": 0.25,
+    "log": {
+      "Name": "minecraft:dark_oak_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "max_height": 11,
+    "min_height": 5
+  }
+}

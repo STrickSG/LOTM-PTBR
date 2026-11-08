@@ -108,8 +108,8 @@ public class BeyonderData {
             "death",
             "justiciar",
             "black_emperor",
-            "justiciar"
-            //"twilight_giant"
+            "justiciar",
+            "twilight_giant"
     );
 
     public static int getHighestImplementedSequence(String pathway) {

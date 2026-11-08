@@ -62,6 +62,9 @@ import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.SilverRapierE
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.BlinkAfterimageEntity;
 import de.jakob.lotm.entity.custom.npc.ForsWallEntity;
 import de.jakob.lotm.entity.custom.spirits.*;
+import de.jakob.lotm.entity.custom.forsaken_land.*;
+import de.jakob.lotm.entity.client.forsaken_land.*;
+import net.minecraft.world.entity.monster.Monster;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.item.models.HolyArmour;
 import de.jakob.lotm.network.PacketHandler;
@@ -178,6 +181,16 @@ public class ModEvents {
         event.registerLayerDefinition(AsmannModel.LAYER_LOCATION, AsmannModel::createBodyLayer);
         event.registerLayerDefinition(KnowledgeDemonModel.LAYER_LOCATION, KnowledgeDemonModel::createBodyLayer);
         event.registerLayerDefinition(StoneGolemModel.LAYER_LOCATION, StoneGolemModel::createBodyLayer);
+        event.registerLayerDefinition(ShadowLurkerModel.LAYER_LOCATION, ShadowLurkerModel::createBodyLayer);
+        event.registerLayerDefinition(DegenerateModel.LAYER_LOCATION, DegenerateModel::createBodyLayer);
+        event.registerLayerDefinition(DegeneratedBeastModel.LAYER_LOCATION, DegeneratedBeastModel::createBodyLayer);
+        event.registerLayerDefinition(SixWingedGargoyleModel.LAYER_LOCATION, SixWingedGargoyleModel::createBodyLayer);
+        event.registerLayerDefinition(StormRemnantModel.LAYER_LOCATION, StormRemnantModel::createBodyLayer);
+        event.registerLayerDefinition(AncientWraithModel.LAYER_LOCATION, AncientWraithModel::createBodyLayer);
+        event.registerLayerDefinition(BlackHuntingGiantLizardModel.LAYER_LOCATION, BlackHuntingGiantLizardModel::createBodyLayer);
+        event.registerLayerDefinition(SwampGiantModel.LAYER_LOCATION, SwampGiantModel::createBodyLayer);
+        event.registerLayerDefinition(MonsterBirdModel.LAYER_LOCATION, MonsterBirdModel::createBodyLayer);
+        event.registerLayerDefinition(DeepSeaNagaModel.LAYER_LOCATION, DeepSeaNagaModel::createBodyLayer);
         event.registerLayerDefinition(HeadlessBrideModel.LAYER_LOCATION, HeadlessBrideModel::createBodyLayer);
 
         // Mythical Creature Forms
@@ -228,6 +241,17 @@ public class ModEvents {
         event.put(ModEntities.KNOWLEDGE_DEMON.get(), KnowledgeDemonEntity.createAttributes().build());
         event.put(ModEntities.STONE_GOLEM.get(), StoneGolemEntity.createAttributes().build());
         event.put(ModEntities.HEADLESS_BRIDE.get(), HeadlessBrideEntity.createAttributes().build());
+
+        event.put(ModEntities.SHADOW_LURKER.get(), ShadowLurkerEntity.createAttributes().build());
+        event.put(ModEntities.DEGENERATE.get(), DegenerateEntity.createAttributes().build());
+        event.put(ModEntities.DEGENERATED_BEAST.get(), DegeneratedBeastEntity.createAttributes().build());
+        event.put(ModEntities.SIX_WINGED_GARGOYLE.get(), SixWingedGargoyleEntity.createAttributes().build());
+        event.put(ModEntities.STORM_REMNANT.get(), StormRemnantEntity.createAttributes().build());
+        event.put(ModEntities.ANCIENT_WRAITH.get(), AncientWraithEntity.createAttributes().build());
+        event.put(ModEntities.BLACK_HUNTING_GIANT_LIZARD.get(), BlackHuntingGiantLizardEntity.createAttributes().build());
+        event.put(ModEntities.SWAMP_GIANT.get(), SwampGiantEntity.createAttributes().build());
+        event.put(ModEntities.MONSTER_BIRD.get(), MonsterBirdEntity.createAttributes().build());
+        event.put(ModEntities.DEEP_SEA_NAGA.get(), DeepSeaNagaEntity.createAttributes().build());
     }
 
     @SubscribeEvent
@@ -364,6 +388,38 @@ public class ModEvents {
                 Mob::checkMobSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
+
+        // Forsaken Land of the Gods: everything crawls out of the darkness
+        event.register(ModEntities.SHADOW_LURKER.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.DEGENERATE.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.DEGENERATED_BEAST.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.SIX_WINGED_GARGOYLE.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.STORM_REMNANT.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, StormRemnantEntity::checkStormSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.ANCIENT_WRAITH.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.BLACK_HUNTING_GIANT_LIZARD.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.SWAMP_GIANT.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.MONSTER_BIRD.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.DEEP_SEA_NAGA.get(), SpawnPlacementTypes.IN_WATER,
+                Heightmap.Types.OCEAN_FLOOR, DeepSeaNagaEntity::checkNagaSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     @SubscribeEvent

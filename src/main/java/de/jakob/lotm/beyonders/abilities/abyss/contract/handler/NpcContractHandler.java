@@ -14,9 +14,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -26,9 +28,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.UUID;
 
@@ -43,6 +47,11 @@ public class NpcContractHandler {
     }
     private static void msg(ServerPlayer player, String message, int color) {AbilityUtil.sendActionBar(player, Component.literal(message).withColor(color));}
     public static boolean canAccept(ServerPlayer player, LivingEntity npc, ContractData data) {
+        // Target sanity: must be a real, living, non-player creature that isn't the caster.
+        if (npc == null || !npc.isAlive() || npc instanceof Player || npc == player) {
+            msg(player, "You can't offer a contract to that.", 0xFF124D);
+            return false;
+        }
         if (NpcDesire.shouldAggro(npc)) {
             NpcDesire.aggro(npc, player);
             msg(player, "They will not bargain. They attack!", 0xFF124D);
@@ -52,61 +61,63 @@ public class NpcContractHandler {
             msg(player, "Only the contract's Party A can offer it to a creature.", 0xFF124D);
             return false;
         }
+
         boolean isKill = data.isKillContract();
         String kind = data.contractKind();
         if (kind != null && !kind.isEmpty() && !kind.equals("STANDARD") && !isKill) {
             msg(player, "They cannot understand this kind of contract.", 0xFF124D);
             return false;
         }
+
         boolean soulA = data.termAType() == ContractData.TermType.SOUL && !data.termASoulOwnerIsPartyA();
         boolean soulB = data.termBType() == ContractData.TermType.SOUL && !data.termBSoulOwnerIsPartyA();
         if (soulA == soulB) {
             msg(player, "The contract must claim exactly their soul.", 0xFF124D);
             return false;
         }
+
         boolean paymentIsA = !soulA;
         ContractData.TermType paymentType = paymentIsA ? data.termAType() : data.termBType();
         if (paymentType != ContractData.TermType.NONE && paymentType != ContractData.TermType.ITEM) {
             msg(player, "They will only accept items for their soul.", 0xFF124D);
             return false;
         }
+
         if (SoulOwnershipRegistry.isSoulBound(npc.getUUID())) {
             msg(player, "Their soul already belongs to the Abyss.", 0xFF124D);
             return false;
         }
+        // Read this specific mob's desire (persisted on the entity).
         NpcDesire.Desire desire = NpcDesire.get(npc);
-        boolean killDesire = desire != null && desire.kind() == NpcDesire.Kind.KILL_VILLAGER;
-        if (isKill && !killDesire) {
-            msg(player, "They have no blood to ask for.", 0xFF124D);
+        if (desire == null) {
+            msg(player, "They have no interest in this bargain.", 0xFF124D);
             return false;
         }
+        boolean killDesire = desire.kind() == NpcDesire.Kind.KILL_VILLAGER;
 
+        if (isKill != killDesire) {
+            msg(player, "This is not what they want.", 0xFF124D);
+            return false;
+        }
         if (killDesire) {
-            String want = desire.targetName();
-            if (!isKill) {
-                msg(player, "They want blood: " + desire.demand() + ".", 0xFF124D);
-                player.sendSystemMessage(Component.literal("Reason: " + desire.reason()).withColor(0xFFa3070c));
-                return false;
-            }
             if (!data.isKillerPartyA() || "PLAYER".equals(data.victimEntityType())) {
-                msg(player, "You must be the killer, and the victim cannot be a player.", 0xFFa3070c);
+                msg(player, "You must be the killer, and the victim cannot be a player.", 0xFF124D);
                 return false;
             }
-            if (!data.victimName().equalsIgnoreCase(want)) {
-                msg(player, "They want " + want + " dead, not " + data.victimName() + ".", 0xFFa3070c);
+            if (data.victimName() == null || !data.victimName().equalsIgnoreCase(desire.targetName())) {
+                msg(player, "This is not what they want.", 0xFF124D);
                 return false;
             }
             if (paymentType != ContractData.TermType.NONE) {
-                msg(player, "They want blood, not trinkets.", 0xFFa3070c);
+                msg(player, "This is not what they want.", 0xFF124D);
                 return false;
             }
-        } else if (desire != null) {
+        } else {
             String paymentItem = paymentIsA ? data.termAItem() : data.termBItem();
             int paymentCount = paymentIsA ? data.termACount() : data.termBCount();
             boolean correct = paymentType == ContractData.TermType.ITEM && desire.itemId().equals(paymentItem) && paymentCount >= desire.count();
             if (!correct) {
-                msg(player, "They want " + desire.demand() + ".", 0xFF124D);
-                player.sendSystemMessage(Component.literal("Reason: " + desire.reason()).withColor(0xFFa3070c));
+                msg(player, "This is not what they want.", 0xFF124D);
                 return false;
             }
         }
@@ -264,5 +275,30 @@ public class NpcContractHandler {
                 msg(holder, "Your contract dies with its other party.", 0xFF124D);
             }
         }
+    }
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onContractInteract(PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getTarget() instanceof Mob mob)) return;
+
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof ContractItem)) return;
+
+        Player player = event.getEntity();
+        ContractData data = ContractItem.readData(stack);
+
+        // Same gate as interactLivingEntity: only an open contract owned by this player.
+        if (!data.isActive() || data.hasBothParties() || data.contractUUID() == null) return;
+        if (!player.getUUID().equals(data.getPartyA())) return;
+
+        // From here on the contract owns this click, so villagers won't open trading.
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+
+        if (event.getLevel().isClientSide() || !(player instanceof ServerPlayer caster)) return;
+        if (!mob.isAlive()) return;
+
+        // Exact stack in hand, exact mob clicked.
+        if (!canAccept(caster, mob, data)) return;
+        sign(caster, mob, stack, data);
     }
 }
