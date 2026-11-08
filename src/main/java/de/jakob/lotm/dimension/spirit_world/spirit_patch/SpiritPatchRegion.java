@@ -1,6 +1,7 @@
 package de.jakob.lotm.dimension.spirit_world.spirit_patch;
 
 import com.mojang.datafixers.util.Pair;
+import de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsleWorldgen;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -32,5 +33,6 @@ public class SpiritPatchRegion extends Region {
     public void addBiomes(Registry<Biome> registry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
         this.addModifiedVanillaOverworldBiomes(mapper, builder -> { });
         mapper.accept(Pair.of(PATCH_POINT, SpiritPatchBiomes.SPIRIT_WORLD_PATCH));
+        ForsakenIsleWorldgen.addParameterPoints(mapper);
     }
 }

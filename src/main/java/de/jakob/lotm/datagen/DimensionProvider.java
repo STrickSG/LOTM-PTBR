@@ -51,6 +51,7 @@ public class DimensionProvider {
                                 .add(Registries.BIOME, bootstrap -> {
                                     SpiritPatchWorldgen.biome(bootstrap);
                                     ForsakenLandWorldgen.biomes(bootstrap);
+                                    de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsleWorldgen.biomes(bootstrap);
 
                                     bootstrap.register(ModDimensions.DEEP_SPACE_BIOME_KEY,
                                             new Biome.BiomeBuilder()

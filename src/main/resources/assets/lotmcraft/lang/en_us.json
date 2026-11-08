@@ -4491,7 +4491,7 @@
   "gui.lotmcraft.fate_keeper.empty": "No prophecies or cues.",
   "gui.lotmcraft.fate_keeper.shorten": "-",
   "gui.lotmcraft.fate_keeper.prolong": "+",
-  "gui.lotmcraft.fate_keeper.remove": "x"
+  "gui.lotmcraft.fate_keeper.remove": "x",
   "dimension.lotmcraft.forsaken_land": "The Forsaken Land of the Gods",
   "biome.lotmcraft.forsaken_plains": "Forsaken Plains",
   "biome.lotmcraft.withered_forest": "Withered Forest",
@@ -4511,6 +4511,9 @@
   "lotmcraft.forsaken_land.darkness_consumes": "The darkness is swallowing you!",
   "lotmcraft.forsaken_land.fog_barrier": "A wall of grey fog bars the way. Nothing living can pass.",
   "lotmcraft.forsaken_land.spirit_world_sealed": "The connection to the Spirit World is sealed here.",
+  "biome.lotmcraft.forsaken_isle": "Forsaken Isle",
+  "biome.lotmcraft.berserk_sea": "Berserk Sea",
+  "lotmcraft.forsaken_isle.arrival_subtitle": "The fog has closed behind you.",
   "entity.lotmcraft.ancient_wraith": "Ancient Wraith",
   "entity.lotmcraft.black_hunting_giant_lizard": "Black Hunting Giant Lizard",
   "entity.lotmcraft.swamp_giant": "Swamp Giant",
