@@ -1778,7 +1778,7 @@
   "ability.lotmcraft.passive_calamity_attraction.approaching_calamity": "A Calamity is approaching",
   "ability.lotmcraft.passive_calamity_attraction.landing": "Calamity will land at %s %s %s",
   "ability.lotmcraft.passive_calamity_attraction_ability": "Calamity Attraction",
-  "ability.lotmcraft.passive_calamity_attraction_ability.description": "A tornado, earthquake or meteor is drawn to you every four to eight minutes. The landing block is fixed a minute ahead. From Sequence 5 you see that block. From Sequence 4 the attraction can be turned off, and your luck no longer reverses. The strike grows much stronger as your sequence advances.",
+  "ability.lotmcraft.passive_calamity_attraction_ability.description": "A tornado, earthquake or meteor is drawn to you every four to eight minutes. The landing block is fixed a minute ahead. From Sequence 5 you see that block. From Sequence 4 the attraction can be turned off, and your luck no longer reverses.",
   "ability.lotmcraft.mercury_body_ability": "Mercury Body",
   "ability.lotmcraft.mercury_body_ability.description": "Your divination and your resistance to divination both grow stronger, and further with each sequence.",
   "ability.lotmcraft.absolute_perception_ability": "Absolute Perception",
