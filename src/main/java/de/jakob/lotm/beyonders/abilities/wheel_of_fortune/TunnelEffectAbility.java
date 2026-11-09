@@ -1,9 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -23,6 +25,8 @@ public class TunnelEffectAbility extends ToggleAbility {
         canBeUsedByNPC = false;
         tickRate = 20;
     }
+
+    private  static int LUCK_USE = 1000;
 
     public static boolean open(LivingEntity entity) {
         Ability ability = LOTMCraft.abilityHandler.getById("tunnel_effect_ability");
@@ -53,7 +57,9 @@ public class TunnelEffectAbility extends ToggleAbility {
 
     @SubscribeEvent
     public static void onDamage(LivingIncomingDamageEvent event) {
-        if (!open(event.getEntity()) || ignore(event.getSource())) return;
+        LivingEntity entity = event.getEntity();
+        if (!open(entity) || ignore(event.getSource())) return;
+        AbilityUtil.addTargetLuck(entity, entity, -LUCK_USE);
         event.setCanceled(true);
     }
 
@@ -70,6 +76,8 @@ public class TunnelEffectAbility extends ToggleAbility {
                 || source.is(ModDamageTypes.IMAGINATION)
                 || source.is(ModDamageTypes.AWE)
                 || source.is(ModDamageTypes.UNLUCK)
-                || source.is(ModDamageTypes.HORROR);
+                || source.is(ModDamageTypes.HORROR)
+                || source.is(ModDamageTypes.DEGENERATION)
+                || source.is(ModDamageTypes.EVIL_BASED);
     }
 }
