@@ -11,7 +11,6 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
-import de.jakob.lotm.beyonders.abilities.fool.PuppeteeringAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.CalamityAttractionAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
@@ -230,10 +229,6 @@ public class LuckHandler {
             // Reflective calamity
             if (event.getAmount() > 0f && attacker instanceof Player && attacker != victim && iswof(victim) && disastersActive(victim)) {
                 reflectCalamity(level, victim, attacker);
-            }
-            if (event.getAmount() > 0f && iswof(victim) && !PassiveLuckAbility.luckOff(victim)
-                    && LOTMCraft.abilityHandler.getById("puppeteering_ability") instanceof PuppeteeringAbility puppet) {
-                puppet.release(victim);
             }
         } finally {
             state.endHandle();
@@ -1661,6 +1656,10 @@ public class LuckHandler {
     private static boolean disastersActive(LivingEntity entity) {
         if (!iswof(entity)) return false;
         return entity.getData(ModAttachments.LUCK_COMPONENT.get()).isDisastersEnabled();
+    }
+
+    public static boolean slipsThreads(LivingEntity entity) {
+        return iswof(entity) && !PassiveLuckAbility.luckOff(entity);
     }
 
     private static boolean iswof(LivingEntity entity) {
