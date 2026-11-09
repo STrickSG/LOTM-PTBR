@@ -301,10 +301,17 @@ public class DegenerationAbility extends SelectableAbility {
         data.remove(MALICE_SEEDS_KEY);
     }
     private static void setHostileTarget(LivingEntity construct, LivingEntity victim) {
-        if (construct instanceof BeyonderNPCEntity npc) {
+        if (construct instanceof AvatarEntity avatar) {
+            if (avatar.getOriginalOwner() == null) {
+                return;
+            }
+            avatar.setTarget(victim);
+        } else if (construct instanceof BeyonderNPCEntity npc) {
             if (!npc.isHostile()) npc.setHostile(true);
             npc.setTarget(victim);
-        } else if (construct instanceof Mob mob) {mob.setTarget(victim);}
+        } else if (construct instanceof Mob mob) {
+            mob.setTarget(victim);
+        }
     }
     // Tick
     @SubscribeEvent
