@@ -58,7 +58,8 @@ public class TunnelEffectAbility extends ToggleAbility {
     @SubscribeEvent
     public static void onDamage(LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!open(entity) || ignore(event.getSource())) return;
+        int luck = entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
+        if (!open(entity) || ignore(event.getSource()) || luck <= 0) return;
         AbilityUtil.addTargetLuck(entity, entity, -LUCK_USE);
         event.setCanceled(true);
     }
