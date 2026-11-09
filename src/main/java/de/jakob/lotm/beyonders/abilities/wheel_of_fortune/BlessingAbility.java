@@ -176,8 +176,7 @@ public class BlessingAbility extends SelectableAbility {
         if (kind < LuckHandler.GIFT_POUNDS || kind >= KIND_COUNT) return;
         if (!allowed(kind, sequence, caster)) return;
         boolean named = kind == LuckHandler.GIFT_CHARACTERISTIC || kind == LuckHandler.GIFT_BEYONDER;
-        if (named && !known(pathway)) return;
-        if (kind == LuckHandler.GIFT_BEYONDER && !BeyonderData.implementedPathways.contains(pathway)) return;
+        if (named && !BeyonderData.implementedPathways.contains(pathway)) return;
         int luck = player.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
         int cost = luckCost(sequence, caster);
         if (cost > 0 && luck < cost) {
@@ -305,11 +304,6 @@ public class BlessingAbility extends SelectableAbility {
         AbilityUtil.setTargetLuck(entity, target, 0);
         posted(level, entity, target);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.blessing.cleared").withColor(0xFFc0f6fc));
-    }
-
-    private static boolean known(String pathway) {
-        return pathway != null && !pathway.isEmpty() && !pathway.equals("none") && !pathway.equals("placeholder")
-                && BeyonderData.pathwayInfos.containsKey(pathway);
     }
 
     private List<LivingEntity> single(LivingEntity target) {

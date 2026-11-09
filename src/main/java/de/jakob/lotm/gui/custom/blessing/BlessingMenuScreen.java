@@ -44,10 +44,7 @@ public class BlessingMenuScreen extends Screen {
                 }
             }
         }
-        for (String path : BeyonderData.pathwayInfos.keySet()) {
-            if (path == null || path.isEmpty() || path.equals("none") || path.equals("placeholder")) continue;
-            pathways.add(path);
-        }
+        pathways.addAll(BeyonderData.implementedPathways);
         Collections.sort(pathways);
         keepSequence();
     }
@@ -77,10 +74,7 @@ public class BlessingMenuScreen extends Screen {
     }
 
     private List<String> pathwayChoices() {
-        if (kind() != LuckHandler.GIFT_BEYONDER) return pathways;
-        List<String> made = new ArrayList<>();
-        for (String path : pathways) if (BeyonderData.implementedPathways.contains(path)) made.add(path);
-        return made;
+        return pathways;
     }
 
     private void keepSequence() {

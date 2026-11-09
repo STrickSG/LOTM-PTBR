@@ -707,7 +707,7 @@ public class LuckHandler {
             case GIFT_POUNDS -> pounds(target, sequence);
             case GIFT_VALUABLES -> valuables(target, sequence);
             case GIFT_CHARACTERISTIC -> {
-                BeyonderCharacteristicItem characteristic = BeyonderCharacteristicItemHandler.selectRandomCharacteristicOfSequence(level.getRandom(), sequence);
+                BeyonderCharacteristicItem characteristic = implementedCharacteristic(level, sequence);
                 if (characteristic != null) deliver(target, new ItemStack(characteristic));
             }
             case GIFT_RECIPE -> {
@@ -745,9 +745,12 @@ public class LuckHandler {
                 for (int i = 0; i < count; i++) valuables(target, tier);
             }
             case GIFT_CHARACTERISTIC -> {
-                List<BeyonderCharacteristicItem> characteristics = new ArrayList<>(BeyonderCharacteristicItemHandler.characteristicsOfSequence(seq));
-                BeyonderCharacteristicItem chosen = knownPathway(pathway)
-                        ? BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathway, seq) : null;
+                if (!BeyonderData.implementedPathways.contains(pathway)) return;
+                List<BeyonderCharacteristicItem> characteristics = new ArrayList<>();
+                for (BeyonderCharacteristicItem item : BeyonderCharacteristicItemHandler.characteristicsOfSequence(seq)) {
+                    if (BeyonderData.implementedPathways.contains(pathway)) characteristics.add(item);
+                }
+                BeyonderCharacteristicItem chosen = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathway, seq);
                 if (chosen != null) {
                     characteristics.remove(chosen);
                     shuffle(characteristics, level.getRandom());
@@ -764,7 +767,7 @@ public class LuckHandler {
                 for (int i = 0; i < count; i++) deliver(target, supplementary(level, seq));
             }
             case GIFT_BEYONDER -> {
-                if (!implementedPathway(pathway)) return;
+                if (!BeyonderData.implementedPathways.contains(pathway)) return;
                 for (int i = 0; i < count; i++) {
                     BeyonderNPCEntity npc = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false, pathway, seq);
                     npc.setPos(target.getX() + 1.5 + i, target.getY(), target.getZ());
@@ -786,13 +789,13 @@ public class LuckHandler {
         }
     }
 
-    private static boolean knownPathway(String pathway) {
-        return pathway != null && !pathway.isEmpty() && !pathway.equals("none") && !pathway.equals("placeholder")
-                && BeyonderData.pathwayInfos.containsKey(pathway);
-    }
-
-    private static boolean implementedPathway(String pathway) {
-        return BeyonderData.implementedPathways.contains(pathway);
+    private static BeyonderCharacteristicItem implementedCharacteristic(ServerLevel level, int sequence) {
+        List<BeyonderCharacteristicItem> items = new ArrayList<>();
+        for (BeyonderCharacteristicItem item : BeyonderCharacteristicItemHandler.characteristicsOfSequence(sequence)) {
+            if (BeyonderData.implementedPathways.contains(item.getPathway())) items.add(item);
+        }
+        if (items.isEmpty()) return null;
+        return items.get(level.getRandom().nextInt(items.size()));
     }
 
     private static void pounds(LivingEntity target, int sequence) {
@@ -884,7 +887,7 @@ public class LuckHandler {
                 return;
             }
         }
-        BeyonderCharacteristicItem characteristic = BeyonderCharacteristicItemHandler.selectRandomCharacteristicOfSequence(level.getRandom(), sequence);
+        BeyonderCharacteristicItem characteristic = implementedCharacteristic(level, sequence);
         if (characteristic != null) deliver(target, new ItemStack(characteristic));
         else {
             PotionRecipeItem recipe = PotionRecipeItemHandler.selectRandomRecipeOfSequence(level.getRandom(), sequence);
