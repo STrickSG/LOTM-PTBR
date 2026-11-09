@@ -25,7 +25,10 @@ import java.util.Set;
 import java.util.UUID;
 
 public class AbsolutePerceptionAbility extends PassiveAbility {
-    private final Map<UUID, UUID> angel = new HashMap<>();
+    private static final int SCAN_INTERVAL = 10;
+    private static final int ANGEL_INTERVAL = 20 * 60;
+
+    private final Map<UUID, Long> angelWarned = new HashMap<>();
     private final Map<UUID, Boolean> visionShut = new HashMap<>();
     private final Map<UUID, Set<String>> noticed = new HashMap<>();
 
@@ -55,6 +58,7 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
+        if (player.tickCount % SCAN_INTERVAL != 0) return;
         int sequence = BeyonderData.getSequence(player);
         List<LivingEntity> nearby = new ArrayList<>(AbilityUtil.getNearbyEntities(player, serverLevel, player.position(), radius(sequence)));
         LivingEntity looked = AbilityUtil.getTargetEntity(player, lookReach(sequence), 2, true, true);
@@ -83,19 +87,13 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
                 nearest = other;
             }
         }
-        if (god != null) {
-            if (god.getUUID().equals(angel.get(player.getUUID()))) return;
-            angel.put(player.getUUID(), god.getUUID());
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.absolute_perception.god", nearest.getDisplayName()).withColor(0xFFc0f6fc), false);
-            return;
-        }
-        if (nearest == null) {
-            angel.remove(player.getUUID());
-            return;
-        }
-        if (nearest.getUUID().equals(angel.get(player.getUUID()))) return;
-        angel.put(player.getUUID(), nearest.getUUID());
-        player.displayClientMessage(Component.translatable("ability.lotmcraft.absolute_perception.angel", nearest.getDisplayName()).withColor(0xFFc0f6fc), false);
+        if (nearest == null) return;
+        long now = player.level().getGameTime();
+        Long last = angelWarned.get(player.getUUID());
+        if (last != null && now - last < ANGEL_INTERVAL) return;
+        angelWarned.put(player.getUUID(), now);
+        String key = god != null ? "ability.lotmcraft.absolute_perception.god" : "ability.lotmcraft.absolute_perception.angel";
+        player.displayClientMessage(Component.translatable(key, nearest.getDisplayName()).withColor(0xFFc0f6fc), false);
     }
 
     private void closeVision(ServerLevel level, ServerPlayer player, java.util.List<LivingEntity> nearby, int sequence) {
