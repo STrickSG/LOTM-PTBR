@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.common.SpiritVisionAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.sefirah.SefirahHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
@@ -73,7 +74,9 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         double godBest = Double.MAX_VALUE;
         LivingEntity nearest = null;
         double best = Double.MAX_VALUE;
+        int viewerSeq = BeyonderData.getSequence(player);
         for (LivingEntity other : nearby) {
+            if (VisionaryHandler.shouldStayInvisible(viewerSeq, other)) continue;
             if (!BeyonderData.isBeyonder(other)) continue;
             int sequence = BeyonderData.getSequence(other);
             if (sequence > 2) continue;
