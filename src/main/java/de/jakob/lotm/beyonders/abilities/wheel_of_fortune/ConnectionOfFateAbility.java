@@ -50,6 +50,7 @@ public class ConnectionOfFateAbility extends SelectableAbility {
     private static final Set<UUID> dreaming = new HashSet<>();
     private static final Map<UUID, Integer> lent = new HashMap<>();
     private static final Map<UUID, Long> reboot = new HashMap<>();
+    private static final Map<UUID, Long> attackNotice = new HashMap<>();
 
     public ConnectionOfFateAbility(String id) {
         super(id, 6);
@@ -391,6 +392,9 @@ public class ConnectionOfFateAbility extends SelectableAbility {
         if (owner == null || owner.equals(holder.getUUID())) return;
         ServerPlayer soothsayer = holder.server.getPlayerList().getPlayer(owner);
         if (soothsayer == null) return;
+        long now = holder.serverLevel().getGameTime();
+        if (now < attackNotice.getOrDefault(soothsayer.getUUID(), 0L)) return;
+        attackNotice.put(soothsayer.getUUID(), now + 20 * 5);
         soothsayer.sendSystemMessage(Component.translatable("ability.lotmcraft.connection_of_fate.attacked", holder.getName()).withColor(0xFFc0f6fc));
     }
 

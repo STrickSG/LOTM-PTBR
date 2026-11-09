@@ -96,13 +96,7 @@ import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.joml.Vector3f;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class LuckHandler {
@@ -122,33 +116,9 @@ public class LuckHandler {
             MobEffects.WEAKNESS, MobEffects.HUNGER, MobEffects.BLINDNESS, MobEffects.MOVEMENT_SLOWDOWN, MobEffects.DIG_SLOWDOWN
     );
 
-    private static final Map<UUID, Long> lastCombat = new HashMap<>();
-    private static final Map<UUID, UUID> opponent = new HashMap<>();
-    private static final Map<UUID, Integer> bandCap = new HashMap<>();
-    private static final Set<UUID> healed = new HashSet<>();
-    private static final Map<UUID, Integer> luckyLeft = new HashMap<>();
-    private static final Map<UUID, Float> luckyMult = new HashMap<>();
-    private static final Set<UUID> stealReady = new HashSet<>();
-    private static final Map<UUID, Long> speedUntil = new HashMap<>();
-    private static final Map<UUID, Long> lastCleanse = new HashMap<>();
-    private static final Set<UUID> doubleFall = new HashSet<>();
-    private static final Map<UUID, Boolean> wasGrounded = new HashMap<>();
-    private static final Map<UUID, Long> stunnedUntil = new HashMap<>();
-    private static final Map<UUID, Long> sinkUntil = new HashMap<>();
-    private static final Map<UUID, Long> doubleUntil = new HashMap<>();
-    private static final Set<UUID> nextMisfire = new HashSet<>();
-    private static final Set<UUID> sealNext = new HashSet<>();
-    private static final Map<UUID, Long> lastDebuff = new HashMap<>();
-    private static final Map<UUID, Long> lastMisfireFlag = new HashMap<>();
-    private static final Map<UUID, Long> lastSealFlag = new HashMap<>();
-    private static final Map<UUID, Long> lastFullSeal = new HashMap<>();
-    private static final Map<UUID, Long> lastFateCalamity = new HashMap<>();
-    private static final Map<UUID, Long> lastReflect = new HashMap<>();
-    private static final Map<UUID, Long> lastTrip = new HashMap<>();
-    private static final Map<UUID, Long> lastHitGaze = new HashMap<>();
-    private static final Set<UUID> handling = new HashSet<>();
-    private static final Map<UUID, Integer> savedFood = new HashMap<>();
-    private static final Map<UUID, Float> savedSat = new HashMap<>();
+    private static LuckComponent state(LivingEntity entity) {
+        return entity.getData(ModAttachments.LUCK_COMPONENT.get());
+    }
 
     private record Regen(int gainTicks, float gainChance, int gain, int lossTicks, float lossChance, int loss) {}
 
@@ -217,10 +187,11 @@ public class LuckHandler {
     public static void onIncoming(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level)) return;
-        if (!handling.add(victim.getUUID())) return;
+        LuckComponent state = state(victim);
+        if (!state.tryHandle()) return;
         try {
             // Misfortune -75: doubled fall
-            if (event.getSource().is(DamageTypeTags.IS_FALL) && doubleFall.remove(victim.getUUID())) {
+            if (event.getSource().is(DamageTypeTags.IS_FALL) && state.takeDoubleFall()) {
                 event.setAmount(scaled(event.getAmount(), 2f));
             }
             if (event.getSource().is(ModDamageTypes.UNLUCK)) return;
@@ -265,7 +236,7 @@ public class LuckHandler {
                 puppet.release(victim);
             }
         } finally {
-            handling.remove(victim.getUUID());
+            state.endHandle();
         }
     }
 
@@ -277,7 +248,7 @@ public class LuckHandler {
         if (luckOf(attacker) > -1000) return;
         LivingEntity victim = event.getEntity();
         if (!(BeyonderData.isBeyonder(victim) || victim instanceof Villager)) return;
-        if (!ready(lastHitGaze, attacker.getUUID(), level.getGameTime(), 200)) return;
+        if (!state(attacker).readyHitGaze(level.getGameTime(), 200)) return;
         // Misfortune -1000: gaze after hitting a beyonder or villager
         if (level.getRandom().nextFloat() < 0.08f) gaze(attacker);
     }
@@ -292,15 +263,16 @@ public class LuckHandler {
         int luck = luckOf(user);
         long now = level.getGameTime();
 
+        LuckComponent state = state(user);
         // Misfortune -500: next ability sealed
-        if (sealNext.remove(user.getUUID())) {
+        if (state.takeSeal()) {
             payAndCancel(event, level);
             AbilityUtil.sealSpecificTargetAbility(user, user, id, "luck", 200);
             AbilityUtil.sendActionBar(user, Component.translatable("ability.lotmcraft.passive_luck.sealed").withColor(UNLUCK_COLOR));
             return;
         }
         // Misfortune -150: one ability misfires
-        if (nextMisfire.remove(user.getUUID())) {
+        if (state.takeMisfire()) {
             payAndCancel(event, level);
             AbilityUtil.sendActionBar(user, Component.translatable("ability.lotmcraft.passive_luck.misfire").withColor(UNLUCK_COLOR));
             return;
@@ -333,7 +305,7 @@ public class LuckHandler {
         }
         // Combat luck 76-250: Error Steal
         if (!event.isCanceled() && iswof(user) && id.contains("steal") && combatBand(user, now) == 250) {
-            stealReady.add(user.getUUID());
+            state.armSteal();
         }
     }
 
@@ -341,15 +313,13 @@ public class LuckHandler {
     public static void onEatStart(LivingEntityUseItemEvent.Start event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!event.getItem().has(net.minecraft.core.component.DataComponents.FOOD)) return;
-        savedFood.put(player.getUUID(), player.getFoodData().getFoodLevel());
-        savedSat.put(player.getUUID(), player.getFoodData().getSaturationLevel());
+        state(player).rememberFood(player.getFoodData().getFoodLevel(), player.getFoodData().getSaturationLevel());
     }
 
     @SubscribeEvent
     public static void onEatStop(LivingEntityUseItemEvent.Stop event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        savedFood.remove(player.getUUID());
-        savedSat.remove(player.getUUID());
+        state(player).forgetFood();
     }
 
     // Misfortune: Food
@@ -357,18 +327,18 @@ public class LuckHandler {
     public static void onEat(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!(player.level() instanceof ServerLevel level)) return;
-        UUID id = player.getUUID();
-        if (!savedFood.containsKey(id)) return;
+        LuckComponent state = state(player);
+        if (!state.hasFood()) return;
         int luck = luckOf(player);
         if (luck <= -75 && level.getRandom().nextFloat() < 0.35f) {
-            Integer food = savedFood.remove(id);
-            Float sat = savedSat.remove(id);
-            if (food != null) player.getFoodData().setFoodLevel(food);
-            if (sat != null) player.getFoodData().setSaturation(sat);
+            int food = state.foodLevel();
+            float sat = state.saturation();
+            state.forgetFood();
+            player.getFoodData().setFoodLevel(food);
+            player.getFoodData().setSaturation(sat);
             if (level.getRandom().nextBoolean()) player.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
         } else {
-            savedFood.remove(id);
-            savedSat.remove(id);
+            state.forgetFood();
         }
         if (luck <= -250) {
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 1));
@@ -438,39 +408,22 @@ public class LuckHandler {
     }
 
     private static void tickTimers(LivingEntity entity, long now) {
-        UUID id = entity.getUUID();
-        Long stun = stunnedUntil.get(id);
-        if (stun != null) {
-            if (now >= stun) stunnedUntil.remove(id);
-            else {
-                Vec3 move = entity.getDeltaMovement();
-                entity.setDeltaMovement(0, Math.min(0, move.y), 0);
-                entity.hurtMarked = true;
-            }
-        }
-        Long sink = sinkUntil.get(id);
-        if (sink != null) {
-            if (now >= sink) sinkUntil.remove(id);
-            else {
-                Vec3 move = entity.getDeltaMovement();
-                entity.setDeltaMovement(move.x * 0.15, -0.45, move.z * 0.15);
-                entity.hurtMarked = true;
-            }
-        }
-        Long speed = speedUntil.get(id);
-        if (speed != null && now >= speed) {
-            speedUntil.remove(id);
+        LuckComponent state = state(entity);
+        if (state.stunned(now)) {
+            Vec3 move = entity.getDeltaMovement();
+            entity.setDeltaMovement(0, Math.min(0, move.y), 0);
+            entity.hurtMarked = true;
+        } else state.tickStun(now);
+        if (state.sinking(now)) {
+            Vec3 move = entity.getDeltaMovement();
+            entity.setDeltaMovement(move.x * 0.15, -0.45, move.z * 0.15);
+            entity.hurtMarked = true;
+        } else state.tickSink(now);
+        if (state.speedExpired(now)) {
+            state.clearSpeed();
             setSpeed(entity, 0);
         }
-        Long last = lastCombat.get(id);
-        if (last != null && now - last > COMBAT) {
-            lastCombat.remove(id);
-            opponent.remove(id);
-            bandCap.remove(id);
-            healed.remove(id);
-            luckyLeft.remove(id);
-            luckyMult.remove(id);
-        }
+        if (state.combatOver(now, COMBAT)) state.clearCombat();
     }
 
     // Regen and cap
@@ -567,20 +520,20 @@ public class LuckHandler {
 
     // Combat luck: speed
     private static void tickSpeed(LivingEntity entity, long now) {
-        if (speedUntil.containsKey(entity.getUUID())) return;
+        LuckComponent state = state(entity);
+        if (state.speedOn(now)) return;
         int band = combatBand(entity, now);
         double bonus = speedBonus(band);
         if (bonus <= 0) return;
         setSpeed(entity, bonus);
-        speedUntil.put(entity.getUUID(), now + speedTicks(band));
+        state.speedFor(now + speedTicks(band));
     }
 
     // Combat luck: heal
     private static void tickHeal(LivingEntity entity, ServerLevel level, long now) {
-        UUID id = entity.getUUID();
-        if (healed.contains(id)) return;
-        Long last = lastCombat.get(id);
-        if (last == null || now - last > COMBAT) return;
+        LuckComponent state = state(entity);
+        if (state.healed()) return;
+        if (!state.inCombat(now, COMBAT)) return;
         int band = combatBand(entity, now);
         float percent = healPercent(band);
         if (percent <= 0f) return;
@@ -596,7 +549,7 @@ public class LuckHandler {
         if (entity instanceof Player player && maxSpirit > 0f) {
             BeyonderData.setSpirituality(player, Math.min(maxSpirit, BeyonderData.getSpirituality(player) + maxSpirit * percent));
         }
-        healed.add(id);
+        state.markHealed();
         int lowered = switch (band) {
             case 4000 -> 1000;
             case 1000 -> 500;
@@ -604,12 +557,12 @@ public class LuckHandler {
             default -> 0;
         };
         if (lowered > 0) {
-            bandCap.put(id, lowered);
+            state.capBand(lowered);
             int lowerBand = band(lowered);
-            Integer left = luckyLeft.get(id);
+            int left = state.luckyLeft();
             int capHits = hitCount(lowerBand);
-            if (left != null && left > capHits) luckyLeft.put(id, capHits);
-            luckyMult.put(id, hitMult(lowerBand));
+            if (left > capHits) state.setLuckyLeft(capHits);
+            state.setLuckyMult(hitMult(lowerBand));
         }
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.passive_luck.heal").withColor(LUCK_COLOR));
         dust(level, entity, LUCK_DUST);
@@ -619,7 +572,7 @@ public class LuckHandler {
     private static void tickCleanse(LivingEntity entity, ServerLevel level, long now) {
         if (PassiveLuckAbility.luckOff(entity)) return;
         if (combatBand(entity, now) < 250) return;
-        if (!ready(lastCleanse, entity.getUUID(), now, 300)) return;
+        if (!state(entity).readyCleanse(now, 300)) return;
         Holder<MobEffect> harmful = null;
         for (MobEffectInstance effect : entity.getActiveEffects()) {
             if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
@@ -636,43 +589,43 @@ public class LuckHandler {
     // Misfortune -75: a jump can cause fall damage from two blocks
     private static void tickJump(LivingEntity entity, ServerLevel level, int luck) {
         boolean grounded = entity.onGround();
-        Boolean was = wasGrounded.put(entity.getUUID(), grounded);
+        Boolean was = state(entity).noteGround(grounded);
         if (was == null || !was || grounded || entity.getDeltaMovement().y <= 0) return;
         float chance = luck <= -250 ? 0.5f : 0.25f;
         if (level.getRandom().nextFloat() >= chance) return;
         entity.fallDistance = Math.max(entity.fallDistance, 3f);
-        doubleFall.add(entity.getUUID());
+        state(entity).armDoubleFall();
     }
 
     private static void tickHeldMisfortune(LivingEntity entity, ServerLevel level, int luck, long now) {
-        UUID id = entity.getUUID();
+        LuckComponent state = state(entity);
         // Misfortune -4000: constant sanity drain
         if (luck <= -4000 && entity instanceof ServerPlayer player && entity.tickCount % 20 == 0) {
             SanityComponent sanity = player.getData(ModAttachments.SANITY_COMPONENT.get());
             sanity.setSanityAndSync(sanity.getSanity() - 0.01f, player);
         }
         // Trip
-        if (canTrip(entity) && luck <= tripLine(entity) && ready(lastTrip, id, now, 400)) trip(entity, level);
+        if (canTrip(entity) && luck <= tripLine(entity) && state.readyTrip(now, 400)) trip(entity, level);
         if (luck > -50) return;
         int interval = luck <= -1000 ? 200 : 400;
         int duration = luck <= -1000 ? 1000 : 400;
         int count = luck <= -1000 ? 5 : luck <= -500 ? 3 : luck <= -150 ? 2 : 1;
         // Misfortune on whoever hit WOF: debuffs
-        if (ready(lastDebuff, id, now, interval)) {
+        if (state.readyDebuff(now, interval)) {
             for (int i = 0; i < count; i++) applyRandomHarmfulEffect(entity, level, duration);
         }
         // Misfortune -150: one ability misfires
-        if (luck <= -150 && !nextMisfire.contains(id) && ready(lastMisfireFlag, id, now, 500)) nextMisfire.add(id);
+        if (luck <= -150 && !state.misfireArmed() && state.readyMisfireFlag(now, 500)) state.armMisfire();
         // Misfortune -500: next ability sealed
-        if (luck <= -500 && !sealNext.contains(id) && ready(lastSealFlag, id, now, 400)) sealNext.add(id);
+        if (luck <= -500 && !state.sealArmed() && state.readySealFlag(now, 400)) state.armSeal();
         // Misfortune -1000: all abilities sealed
-        if (luck <= -1000 && ready(lastFullSeal, id, now, 600)) {
+        if (luck <= -1000 && state.readyFullSeal(now, 600)) {
             int ticks = luck <= -2000 ? 200 : 100;
             AbilityUtil.sealAllTargetAbilities(entity, entity, "luck", ticks);
         }
         int calamitySeq = luck <= -4000 ? 0 : luck <= -2000 ? 2 : luck <= -1000 ? 4 : luck <= -500 ? 6 : -1;
         // Misfortune on whoever hit WOF: calamity
-        if (calamitySeq >= 0 && ready(lastFateCalamity, id, now, 600)) {
+        if (calamitySeq >= 0 && state.readyFateCalamity(now, 600)) {
             spawnCalamity(level, entity, entity.position(), calamitySeq, null);
         }
     }
@@ -1023,16 +976,14 @@ public class LuckHandler {
 
     private static float applyLuckyHits(LivingEntity attacker, float amount) {
         if (!iswof(attacker)) return amount;
-        UUID id = attacker.getUUID();
-        Integer left = luckyLeft.get(id);
-        if (left != null && left > 0) {
-            amount = scaled(amount, luckyMult.getOrDefault(id, 1f));
-            if (left == 1) {
-                luckyLeft.remove(id);
-                luckyMult.remove(id);
-            } else luckyLeft.put(id, left - 1);
+        LuckComponent state = state(attacker);
+        int left = state.luckyLeft();
+        if (left > 0) {
+            amount = scaled(amount, state.luckyMult());
+            if (left == 1) state.clearLucky();
+            else state.setLuckyLeft(left - 1);
         }
-        if (stealReady.remove(id)) amount = scaled(amount, 1.5f);
+        if (state.takeSteal()) amount = scaled(amount, 1.5f);
         return amount;
     }
 
@@ -1042,22 +993,18 @@ public class LuckHandler {
     }
 
     private static void markOne(LivingEntity self, UUID other, long now) {
-        UUID id = self.getUUID();
-        Long last = lastCombat.get(id);
-        boolean fresh = last == null || now - last > COMBAT;
-        lastCombat.put(id, now);
-        opponent.put(id, other);
+        LuckComponent state = state(self);
+        boolean fresh = state.combatFresh(now, COMBAT);
+        state.touchCombat(other, now);
         if (!fresh || !iswof(self)) return;
-        bandCap.remove(id);
-        healed.remove(id);
+        state.clearBand();
         int band = band(luckOf(self));
         if (band <= 0) return;
-        luckyLeft.put(id, hitCount(band));
-        luckyMult.put(id, hitMult(band));
+        state.setLuckyHits(hitCount(band), hitMult(band));
     }
 
     private static void reflectCalamity(ServerLevel level, LivingEntity victim, LivingEntity attacker) {
-        if (!cooled(lastReflect, victim.getUUID(), level.getGameTime(), 200)) return;
+        if (!state(victim).cooledReflect(level.getGameTime(), 200)) return;
         int sequence = BeyonderData.getSequence(victim);
         int roll = level.getRandom().nextInt(100);
         int delta = roll < 50 ? 0 : roll < 90 ? -1 : -2;
@@ -1212,16 +1159,17 @@ public class LuckHandler {
     }
 
     private static void stun(LivingEntity entity, int ticks) {
-        stunnedUntil.put(entity.getUUID(), entity.level().getGameTime() + ticks);
+        state(entity).stunFor(entity.level().getGameTime() + ticks);
         entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 5, false, false, true));
     }
 
     private static void hurt(LivingEntity entity, ServerLevel level, float amount) {
-        if (!handling.add(entity.getUUID())) return;
+        LuckComponent state = state(entity);
+        if (!state.tryHandle()) return;
         try {
             entity.hurt(ModDamageTypes.source(level, ModDamageTypes.UNLUCK), amount);
         } finally {
-            handling.remove(entity.getUUID());
+            state.endHandle();
         }
     }
 
@@ -1238,9 +1186,9 @@ public class LuckHandler {
     }
 
     private static boolean opponentMisfire(LivingEntity user, ServerLevel level, long now) {
-        UUID otherId = opponent.get(user.getUUID());
-        Long last = lastCombat.get(user.getUUID());
-        if (otherId == null || last == null || now - last > COMBAT) return false;
+        LuckComponent state = state(user);
+        UUID otherId = state.opponent();
+        if (otherId == null || !state.inCombat(now, COMBAT)) return false;
         if (!(level.getEntity(otherId) instanceof LivingEntity other) || !iswof(other)) return false;
         float chance = misfireChance(combatBand(other, now));
         return chance > 0f && level.getRandom().nextFloat() < chance;
@@ -1291,20 +1239,21 @@ public class LuckHandler {
 
     private static void trySink(LivingEntity entity, ServerLevel level, long now) {
         if (BeyonderData.isBeyonder(entity) && "tyrant".equals(BeyonderData.getPathway(entity)) && BeyonderData.getSequence(entity) <= 4) return;
-        if (sinkUntil.containsKey(entity.getUUID())) return;
+        LuckComponent luck = state(entity);
+        if (luck.sinkPending()) return;
         if (!nearWater(entity, level)) return;
         BlockPos pos = entity.blockPosition();
         BlockPos floor = pos;
         for (int i = 1; i <= 16; i++) {
             BlockPos below = pos.below(i);
-            BlockState state = level.getBlockState(below);
-            if (!state.is(Blocks.WATER) && !state.isAir()) {
+            BlockState block = level.getBlockState(below);
+            if (!block.is(Blocks.WATER) && !block.isAir()) {
                 floor = below.above();
                 break;
             }
         }
         entity.teleportTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
-        sinkUntil.put(entity.getUUID(), now + 200);
+        luck.sinkFor(now + 200);
     }
 
     private static boolean nearWater(LivingEntity entity, ServerLevel level) {
@@ -1434,10 +1383,11 @@ public class LuckHandler {
     private static float incomingMultiplier(LivingEntity victim, ServerLevel level) {
         int luck = luckOf(victim);
         long now = level.getGameTime();
-        boolean forced = now < doubleUntil.getOrDefault(victim.getUUID(), 0L);
+        LuckComponent state = state(victim);
+        boolean forced = state.doubleForced(now);
         if (luck <= -4000) {
             if (!forced) {
-                doubleUntil.put(victim.getUUID(), now + 6000);
+                state.forceDouble(now + 6000);
                 forced = true;
             }
             return forced ? 3f : 1.5f;
@@ -1448,24 +1398,6 @@ public class LuckHandler {
         if (luck <= -250 && level.getRandom().nextFloat() < 0.15f) return 1.5f;
         if (luck <= -75 && level.getRandom().nextFloat() < 0.1f) return 1.5f;
         return 1f;
-    }
-
-    private static boolean cooled(Map<UUID, Long> times, UUID id, long now, long interval) {
-        Long last = times.get(id);
-        if (last != null && now - last < interval) return false;
-        times.put(id, now);
-        return true;
-    }
-
-    private static boolean ready(Map<UUID, Long> times, UUID id, long now, int interval) {
-        Long last = times.get(id);
-        if (last == null) {
-            times.put(id, now);
-            return false;
-        }
-        if (now - last < interval) return false;
-        times.put(id, now);
-        return true;
     }
 
     private static int rollTier(int sequence, ServerLevel level) {
@@ -1559,11 +1491,8 @@ public class LuckHandler {
         if (!iswof(entity)) return 0;
         int luck = luckOf(entity);
         if (luck <= 0) return 0;
-        Long last = lastCombat.get(entity.getUUID());
-        if (last != null && now - last <= COMBAT) {
-            Integer cap = bandCap.get(entity.getUUID());
-            if (cap != null) luck = Math.min(luck, cap);
-        }
+        LuckComponent state = state(entity);
+        if (state.inCombat(now, COMBAT) && state.capped()) luck = Math.min(luck, state.bandCap());
         return band(luck);
     }
 
@@ -1792,8 +1721,8 @@ public class LuckHandler {
             case "debuff" -> {
                 for (int i = 0; i < 5; i++) applyRandomHarmfulEffect(entity, level, 1000);
             }
-            case "misfire" -> nextMisfire.add(entity.getUUID());
-            case "seal" -> sealNext.add(entity.getUUID());
+            case "misfire" -> state(entity).armMisfire();
+            case "seal" -> state(entity).armSeal();
             case "seal_all" -> AbilityUtil.sealAllTargetAbilities(entity, entity, "luck", 100);
             case "calamity" -> spawnCalamity(level, entity, entity.position(), 0, null);
             case "stray" -> stray(entity, level, strongerSeq(entitySeq(entity), level));
@@ -1820,8 +1749,8 @@ public class LuckHandler {
     public static void riverSecond(ServerLevel level, LivingEntity entity, int low, int high) {
         int sequence = entitySeq(entity);
         for (int i = 0; i < 5; i++) applyRandomHarmfulEffect(entity, level, 1000);
-        nextMisfire.add(entity.getUUID());
-        sealNext.add(entity.getUUID());
+        state(entity).armMisfire();
+        state(entity).armSeal();
         AbilityUtil.sealAllTargetAbilities(entity, entity, "luck", 100);
         int calamitySeq = low <= -4000 ? 0 : low <= -2000 ? 2 : low <= -1000 ? 4 : low <= -500 ? 6 : -1;
         if (calamitySeq >= 0) spawnCalamity(level, entity, entity.position(), calamitySeq, null);
