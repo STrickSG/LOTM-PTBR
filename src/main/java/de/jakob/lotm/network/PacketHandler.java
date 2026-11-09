@@ -399,6 +399,12 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                SyncCycleVeilPacket.TYPE,
+                SyncCycleVeilPacket.STREAM_CODEC,
+                SyncCycleVeilPacket::handle
+        );
+
+        registrar.playToClient(
                 SyncLivingEntityBeyonderDataPacket.TYPE,
                 SyncLivingEntityBeyonderDataPacket.STREAM_CODEC,
                 SyncLivingEntityBeyonderDataPacket::handle

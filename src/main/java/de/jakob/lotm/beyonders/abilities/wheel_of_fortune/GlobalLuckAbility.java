@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class GlobalLuckAbility extends SelectableAbility {
-    public static final int MAX_RATE = 1000;
+    public static final int MAX_RATE = 500;
     private static final int DEFAULT_CAP = 3000;
     private static final String SURGE = "lotm_global_luck_surge";
     private static final int HELD = 20 * 120;
@@ -55,12 +55,20 @@ public class GlobalLuckAbility extends SelectableAbility {
 
     public static float gainChance(LivingEntity entity, float fallback) {
         Rates.Personal personal = personal(entity);
-        return personal == null ? fallback : personal.luckChance / 100f;
+        if (personal != null) return personal.luckChance / 100f;
+        if (LuckHandler.sequenceRegen(entity)) return fallback;
+        if (!(entity.level() instanceof ServerLevel level) || level.getServer() == null) return fallback;
+        int world = Rates.get(level.getServer()).luckChance;
+        return world < 0 ? fallback : world / 100f;
     }
 
     public static float lossChance(LivingEntity entity, float fallback) {
         Rates.Personal personal = personal(entity);
-        return personal == null ? fallback : personal.misfortuneChance / 100f;
+        if (personal != null) return personal.misfortuneChance / 100f;
+        if (LuckHandler.sequenceRegen(entity)) return fallback;
+        if (!(entity.level() instanceof ServerLevel level) || level.getServer() == null) return fallback;
+        int world = Rates.get(level.getServer()).misfortuneChance;
+        return world < 0 ? fallback : world / 100f;
     }
 
     public static int passiveGain(ServerLevel level, LivingEntity entity) {
@@ -165,7 +173,9 @@ public class GlobalLuckAbility extends SelectableAbility {
         }
         if (selectedAbility == 2) {
             Rates rates = Rates.get(server.getServer());
-            PacketHandler.sendToPlayer(player, new OpenGlobalLuckMenuPacket(0, 0, rates.luckMult, rates.misfortuneMult, true, rates.baseGain));
+            int shownChance = rates.luckChance < 0 ? Math.round(LuckHandler.passiveGainChance(7) * 100) : rates.luckChance;
+            int shownLoss = rates.misfortuneChance < 0 ? Math.round(LuckHandler.passiveLossChance(7) * 100) : rates.misfortuneChance;
+            PacketHandler.sendToPlayer(player, new OpenGlobalLuckMenuPacket(0, 0, rates.luckMult, rates.misfortuneMult, true, rates.baseGain, shownChance, shownLoss));
             return;
         }
         if (selectedAbility == 1) {
@@ -199,12 +209,14 @@ public class GlobalLuckAbility extends SelectableAbility {
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.global_luck.fortune_held").withColor(0xFFc0f6fc));
     }
 
-    public void saveRates(ServerPlayer player, int luck, int misfortune) {
+    public void saveRates(ServerPlayer player, int luck, int misfortune, int luckChance, int misfortuneChance) {
         Rates rates = Rates.get(player.server);
         rates.custom = true;
         rates.multiply = true;
         rates.luckMult = clampMult(luck);
         rates.misfortuneMult = clampMult(misfortune);
+        rates.luckChance = Math.max(0, Math.min(100, luckChance));
+        rates.misfortuneChance = Math.max(0, Math.min(100, misfortuneChance));
         rates.setDirty();
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.global_luck.saved_mult", multiplierText(rates.luckMult), multiplierText(rates.misfortuneMult)).withColor(0xFFc0f6fc));
     }
@@ -217,6 +229,8 @@ public class GlobalLuckAbility extends SelectableAbility {
         rates.misfortune = LuckHandler.outsiderLoss();
         rates.luckMult = 100;
         rates.misfortuneMult = 100;
+        rates.luckChance = -1;
+        rates.misfortuneChance = -1;
         rates.baseGain = 0;
         rates.setDirty();
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.global_luck.reset").withColor(0xFFc0f6fc));
@@ -306,6 +320,8 @@ public class GlobalLuckAbility extends SelectableAbility {
         private int misfortune = LuckHandler.outsiderLoss();
         private int luckMult = 100;
         private int misfortuneMult = 100;
+        private int luckChance = -1;
+        private int misfortuneChance = -1;
         private final Map<UUID, Personal> players = new HashMap<>();
 
         private Personal personal(UUID id) {
@@ -327,6 +343,8 @@ public class GlobalLuckAbility extends SelectableAbility {
             rates.misfortune = Math.max(0, Math.min(MAX_RATE, tag.getInt("misfortune")));
             if (tag.contains("luckMult")) rates.luckMult = clampMult(tag.getInt("luckMult"));
             if (tag.contains("misfortuneMult")) rates.misfortuneMult = clampMult(tag.getInt("misfortuneMult"));
+            rates.luckChance = tag.contains("luckChance") ? Math.max(0, Math.min(100, tag.getInt("luckChance"))) : -1;
+            rates.misfortuneChance = tag.contains("misfortuneChance") ? Math.max(0, Math.min(100, tag.getInt("misfortuneChance"))) : -1;
             for (Tag entry : tag.getList("players", Tag.TAG_COMPOUND)) {
                 CompoundTag saved = (CompoundTag) entry;
                 if (!saved.hasUUID("id")) continue;
@@ -349,6 +367,8 @@ public class GlobalLuckAbility extends SelectableAbility {
             tag.putInt("misfortune", misfortune);
             tag.putInt("luckMult", luckMult);
             tag.putInt("misfortuneMult", misfortuneMult);
+            if (luckChance >= 0) tag.putInt("luckChance", luckChance);
+            if (misfortuneChance >= 0) tag.putInt("misfortuneChance", misfortuneChance);
             ListTag list = new ListTag();
             for (Map.Entry<UUID, Personal> entry : players.entrySet()) {
                 CompoundTag saved = new CompoundTag();

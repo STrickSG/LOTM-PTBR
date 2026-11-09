@@ -20,7 +20,9 @@
     "ErrorParticleMixin",
     "EntityGlowMixin",
     "ConcealmentRenderMixin",
-    "ConcealmentParticleMixin"
+    "ConcealmentParticleMixin",
+    "CycleRenderMixin",
+    "CycleParticleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

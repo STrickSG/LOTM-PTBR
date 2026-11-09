@@ -30,6 +30,7 @@ import de.jakob.lotm.gui.custom.selection_gui.*;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.*;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.DimensionSightEntity;
+import de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway.CycleOfFateEntity;
 import de.jakob.lotm.network.packets.toServer.RemoveSpatialCagePacket;
 import de.jakob.lotm.network.packets.toServer.ShapeShiftingPlayerModelPacket;
 import de.jakob.lotm.beyonders.quest.Quest;
@@ -85,6 +86,8 @@ import java.util.UUID;
 public class ClientHandler {
     public static Boolean isSpectating = false;
     private static final ArrayList<Double> concealmentSpheres = new ArrayList<>();
+    private static final ArrayList<Double> cycleSpheres = new ArrayList<>();
+    private static final ArrayList<HashSet<Integer>> cycleMembers = new ArrayList<>();
     private static final HashSet<Integer> bareConcealment = new HashSet<>();
     private static final HashSet<Integer> concealedOthers = new HashSet<>();
     private static float holdCharge;
@@ -162,8 +165,8 @@ public class ClientHandler {
         Minecraft.getInstance().setScreen(new ConnectionOfFateScreen(lines));
     }
 
-    public static void openGlobalLuckMenu(int luckMult, int misfortuneMult, int baseGain) {
-        Minecraft.getInstance().setScreen(new GlobalLuckMenuScreen(luckMult, misfortuneMult, baseGain));
+    public static void openGlobalLuckMenu(int luckMult, int misfortuneMult, int baseGain, int luckChance, int misfortuneChance) {
+        Minecraft.getInstance().setScreen(new GlobalLuckMenuScreen(luckMult, misfortuneMult, baseGain, luckChance, misfortuneChance));
     }
 
     public static void openPlayerRates(OpenPlayerRatesPacket packet) {
@@ -440,6 +443,87 @@ public class ClientHandler {
             if (insideVeil(i, camera.x, camera.y, camera.z) && !insideVeil(i, x, y, z)) return true;
         }
         return false;
+    }
+
+    public static void setCycleSpheres(List<Double> packed, List<Integer> members) {
+        cycleSpheres.clear();
+        cycleMembers.clear();
+        if (packed != null) cycleSpheres.addAll(packed);
+        int cursor = 0;
+        int spheres = cycleSpheres.size() / 5;
+        for (int i = 0; i < spheres; i++) {
+            HashSet<Integer> ids = new HashSet<>();
+            int count = members != null && cursor < members.size() ? members.get(cursor++) : 0;
+            for (int n = 0; n < count && members != null && cursor < members.size(); n++) ids.add(members.get(cursor++));
+            cycleMembers.add(ids);
+        }
+    }
+
+    public static boolean cycleHides(Entity entity) {
+        Entity viewer = Minecraft.getInstance().getCameraEntity();
+        if (viewer == null || viewer == entity) return false;
+        if (entity instanceof CycleOfFateEntity) {
+            int sphere = sphereHolding(entity);
+            return sphere >= 0 && !inSphere(sphere, viewer);
+        }
+        return sidesDiffer(viewer, entity);
+    }
+
+    public static boolean cycleHidesPoint(double x, double y, double z) {
+        Entity viewer = Minecraft.getInstance().getCameraEntity();
+        if (viewer == null) return false;
+        int spheres = cycleSpheres.size() / 5;
+        for (int i = 0; i < spheres; i++) {
+            if (inSphere(i, viewer) != inPoint(i, x, y, z)) return true;
+        }
+        return false;
+    }
+
+    private static int sphereHolding(Entity entity) {
+        int spheres = cycleSpheres.size() / 5;
+        int found = -1;
+        double best = Double.MAX_VALUE;
+        for (int i = 0; i < spheres; i++) {
+            if (!inPoint(i, entity.getX(), entity.getY(), entity.getZ())) continue;
+            int index = i * 5;
+            double dx = entity.getX() - cycleSpheres.get(index);
+            double dy = entity.getY() - cycleSpheres.get(index + 1);
+            double dz = entity.getZ() - cycleSpheres.get(index + 2);
+            double distance = dx * dx + dy * dy + dz * dz;
+            if (distance < best) {
+                best = distance;
+                found = i;
+            }
+        }
+        return found;
+    }
+
+    private static boolean sidesDiffer(Entity viewer, Entity target) {
+        int spheres = cycleSpheres.size() / 5;
+        for (int i = 0; i < spheres; i++) {
+            if (inSphere(i, viewer) != inSphere(i, target)) return true;
+        }
+        return false;
+    }
+
+    private static boolean inSphere(int sphere, Entity entity) {
+        if (sphere < cycleMembers.size() && cycleMembers.get(sphere).contains(entity.getId())) return true;
+        if (closed(sphere)) return false;
+        return inPoint(sphere, entity.getX(), entity.getY(), entity.getZ());
+    }
+
+    private static boolean closed(int sphere) {
+        int index = sphere * 5 + 4;
+        return index < cycleSpheres.size() && cycleSpheres.get(index) > 0.5;
+    }
+
+    private static boolean inPoint(int sphere, double x, double y, double z) {
+        int index = sphere * 5;
+        double dx = x - cycleSpheres.get(index);
+        double dy = y - cycleSpheres.get(index + 1);
+        double dz = z - cycleSpheres.get(index + 2);
+        double radius = cycleSpheres.get(index + 3);
+        return dx * dx + dy * dy + dz * dz < radius * radius;
     }
 
     private static boolean insideVeil(int index, double x, double y, double z) {

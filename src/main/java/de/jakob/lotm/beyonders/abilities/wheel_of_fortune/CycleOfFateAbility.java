@@ -15,12 +15,22 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
@@ -29,6 +39,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
@@ -73,7 +84,13 @@ public class CycleOfFateAbility extends SelectableAbility {
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
         if (!(entity instanceof ServerPlayer player) || !(level instanceof ServerLevel serverLevel)) return;
-        if (selectedAbility == 0) CycleOfFateHelper.spawnCycleOfFateAtOwner(entity);
+        if (selectedAbility == 0) {
+            if (CycleOfFateEntity.markedOverlap(serverLevel, player.blockPosition())) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.marked_here").withColor(0xFFc0f6fc));
+                return;
+            }
+            CycleOfFateHelper.spawnCycleOfFateAtOwner(entity);
+        }
         else if (selectedAbility == 1) trigger(player, serverLevel);
         else mark(player, serverLevel);
     }
@@ -102,6 +119,7 @@ public class CycleOfFateAbility extends SelectableAbility {
     public static void disable(ServerPlayer player, UUID id, int slot) {
         if (slot == -2) {
             drop(player.getUUID(), id);
+            CycleOfFateEntity.sync(player.server);
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.disabled").withColor(0xFFc0f6fc));
             return;
         }
@@ -118,6 +136,7 @@ public class CycleOfFateAbility extends SelectableAbility {
     public static void removeOne(ServerPlayer player, UUID id, int slot) {
         if (slot == -2) {
             drop(player.getUUID(), id);
+            CycleOfFateEntity.sync(player.server);
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.removed").withColor(0xFFc0f6fc));
             return;
         }
@@ -141,6 +160,7 @@ public class CycleOfFateAbility extends SelectableAbility {
             }
         }
         AbilityUtil.sendActionBar(player, Component.translatable(any || loop ? "ability.lotmcraft.cycle_of_fate.disabled" : "ability.lotmcraft.cycle_of_fate.no_cycle").withColor(0xFFc0f6fc));
+        if (loop) CycleOfFateEntity.sync(player.server);
     }
 
     public static void removeOwned(ServerPlayer player) {
@@ -153,6 +173,7 @@ public class CycleOfFateAbility extends SelectableAbility {
             }
         }
         AbilityUtil.sendActionBar(player, Component.translatable(removed > 0 ? "ability.lotmcraft.cycle_of_fate.removed" : "ability.lotmcraft.cycle_of_fate.no_cycle").withColor(0xFFc0f6fc));
+        CycleOfFateEntity.sync(player.server);
     }
 
     private static void drop(UUID owner, UUID itemId) {
@@ -186,6 +207,7 @@ public class CycleOfFateAbility extends SelectableAbility {
         List<Loop> owned = loops.computeIfAbsent(player.getUUID(), key -> new ArrayList<>());
         owned.removeIf(loop -> loop.itemId().equals(anchor.id()));
         owned.add(new Loop(anchor.id(), anchor.level().dimension(), origin, places));
+        CycleOfFateEntity.sync(player.server);
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.cycle_of_fate.cycling", places.size()).withColor(0xFFc0f6fc));
     }
 
@@ -208,7 +230,7 @@ public class CycleOfFateAbility extends SelectableAbility {
 
     @SubscribeEvent
     public static void onTick(ServerTickEvent.Post event) {
-        if (event.getServer().getTickCount() % 40 != 0) return;
+        boolean rewind = event.getServer().getTickCount() % 40 == 0;
         Iterator<Map.Entry<UUID, List<Loop>>> iterator = loops.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<UUID, List<Loop>> entry = iterator.next();
@@ -228,16 +250,123 @@ public class CycleOfFateAbility extends SelectableAbility {
                 }
                 ServerLevel level = player.server.getLevel(loop.dimension());
                 if (level == null) continue;
-                for (Map.Entry<UUID, Vec3> place : loop.places().entrySet()) {
-                    Entity found = level.getEntity(place.getKey());
-                    if (!(found instanceof LivingEntity living) || !living.isAlive()) continue;
-                    Vec3 spot = place.getValue();
-                    living.teleportTo(spot.x, spot.y, spot.z);
-                    living.setDeltaMovement(Vec3.ZERO);
+                if (rewind) {
+                    for (Map.Entry<UUID, Vec3> place : loop.places().entrySet()) {
+                        Entity found = level.getEntity(place.getKey());
+                        if (!(found instanceof LivingEntity living) || !living.isAlive()) continue;
+                        Vec3 spot = place.getValue();
+                        living.teleportTo(spot.x, spot.y, spot.z);
+                        living.setDeltaMovement(Vec3.ZERO);
+                    }
                 }
+                admit(level, loop, entry.getKey());
+                seal(level, loop);
+                cut(level, loop);
             }
             if (entry.getValue().isEmpty()) iterator.remove();
         }
+        if (event.getServer().getTickCount() % 10 == 0) CycleOfFateEntity.sync(event.getServer());
+    }
+
+    private static void admit(ServerLevel level, Loop loop, UUID ownerId) {
+        double limit = (double) CYCLE_RADIUS * CYCLE_RADIUS;
+        AABB box = new AABB(loop.origin(), loop.origin()).inflate(CYCLE_RADIUS);
+        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (!living.isAlive() || living.getUUID().equals(ownerId) || living.position().distanceToSqr(loop.origin()) >= limit) continue;
+            loop.places().putIfAbsent(living.getUUID(), living.position());
+        }
+    }
+
+    private static void seal(ServerLevel level, Loop loop) {
+        double limit = (double) CYCLE_RADIUS * CYCLE_RADIUS;
+        Vec3 center = loop.origin();
+        for (UUID id : List.copyOf(loop.places().keySet())) {
+            Entity entity = level.getEntity(id);
+            if (entity == null) entity = level.getServer().getPlayerList().getPlayer(id);
+            if (entity == null || !entity.isAlive()) continue;
+            boolean here = entity.level() == level;
+            if (here && entity.position().distanceToSqr(center) < limit) continue;
+            Vec3 spot = center;
+            if (here) {
+                Vec3 direction = entity.position().subtract(center);
+                if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0, 0, 1);
+                else direction = direction.normalize();
+                spot = center.add(direction.scale(CYCLE_RADIUS - 1));
+            }
+            if (entity instanceof ServerPlayer player) player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), player.getYRot(), player.getXRot());
+            else entity.teleportTo(spot.x, spot.y, spot.z);
+            entity.setDeltaMovement(Vec3.ZERO);
+            entity.fallDistance = 0;
+        }
+    }
+
+    private static void cut(ServerLevel level, Loop loop) {
+        double limit = (double) CYCLE_RADIUS * CYCLE_RADIUS;
+        Vec3 center = loop.origin();
+        AABB box = new AABB(center, center).inflate(CYCLE_RADIUS + 16);
+        for (Projectile projectile : level.getEntitiesOfClass(Projectile.class, box)) {
+            Entity shooter = projectile.getOwner();
+            boolean projectileInside = projectile.position().distanceToSqr(center) < limit;
+            if (shooter == null) {
+                if (projectileInside) projectile.discard();
+                continue;
+            }
+            boolean ownerInside = loop.places().containsKey(shooter.getUUID()) || (shooter.level() == level && shooter.position().distanceToSqr(center) < limit);
+            if (ownerInside) {
+                double soft = (CYCLE_RADIUS + 4.0) * (CYCLE_RADIUS + 4.0);
+                if (projectile.position().distanceToSqr(center) > soft) projectile.discard();
+            } else if (projectileInside) projectile.discard();
+        }
+    }
+
+    public static void pack(ServerLevel level, List<Double> packed, List<Integer> members) {
+        double radius = CYCLE_RADIUS;
+        for (List<Loop> list : loops.values()) {
+            for (Loop loop : list) {
+                if (!loop.dimension().equals(level.dimension())) continue;
+                packed.add(loop.origin().x);
+                packed.add(loop.origin().y);
+                packed.add(loop.origin().z);
+                packed.add(radius);
+                packed.add(0.0);
+                int countIndex = members.size();
+                members.add(0);
+                int count = 0;
+                for (UUID id : loop.places().keySet()) {
+                    Entity entity = level.getEntity(id);
+                    if (entity == null) entity = level.getServer().getPlayerList().getPlayer(id);
+                    if (entity == null || entity.level() != level) continue;
+                    members.add(entity.getId());
+                    count++;
+                }
+                members.set(countIndex, count);
+            }
+        }
+    }
+
+    public static boolean splits(Entity first, Entity second) {
+        for (List<Loop> list : loops.values()) {
+            for (Loop loop : list) {
+                if (inside(first, loop) != inside(second, loop)) return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean splits(Entity entity, Vec3 pos) {
+        if (!(entity.level() instanceof ServerLevel level)) return false;
+        for (List<Loop> list : loops.values()) {
+            for (Loop loop : list) {
+                boolean there = level.dimension().equals(loop.dimension()) && pos.distanceToSqr(loop.origin()) < (double) CYCLE_RADIUS * CYCLE_RADIUS;
+                if (inside(entity, loop) != there) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean inside(Entity entity, Loop loop) {
+        if (loop.places().containsKey(entity.getUUID())) return true;
+        return entity.level() instanceof ServerLevel level && level.dimension().equals(loop.dimension()) && entity.position().distanceToSqr(loop.origin()) < (double) CYCLE_RADIUS * CYCLE_RADIUS;
     }
 
     @SubscribeEvent
@@ -286,5 +415,74 @@ public class CycleOfFateAbility extends SelectableAbility {
         CycleOfFateHelper.spawnCycleOfFateAtOwner(player);
 
         event.setNewDamage(0);
+    }
+
+    @SubscribeEvent
+    public static void onAttack(AttackEntityEvent event) {
+        if (CycleOfFateEntity.separated(event.getEntity(), event.getTarget())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onEntityUse(PlayerInteractEvent.EntityInteract event) {
+        if (CycleOfFateEntity.separated(event.getEntity(), event.getTarget())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onEntityUseSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
+        if (CycleOfFateEntity.separated(event.getEntity(), event.getTarget())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onCrossHurt(LivingIncomingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        Entity causing = event.getSource().getEntity();
+        Entity direct = event.getSource().getDirectEntity();
+        Entity owner = leader(direct);
+        if (owner == null) owner = leader(causing);
+        if (owner != null) {
+            if (owner != victim && CycleOfFateEntity.separated(owner, victim)) event.setCanceled(true);
+            return;
+        }
+        if (sameSide(causing, victim) || sameSide(direct, victim)) return;
+        if (apart(causing, victim) || apart(direct, victim)) {
+            event.setCanceled(true);
+            return;
+        }
+        Vec3 pos = event.getSource().getSourcePosition();
+        if (pos != null && CycleOfFateEntity.separated(victim, pos)) event.setCanceled(true);
+    }
+
+    private static Entity leader(Entity entity) {
+        if (entity instanceof Projectile projectile && projectile.getOwner() != null) return projectile.getOwner();
+        if (entity instanceof OwnableEntity ownable && ownable.getOwner() != null) return ownable.getOwner();
+        return null;
+    }
+
+    private static boolean sameSide(Entity actor, Entity victim) {
+        return actor != null && actor != victim && !CycleOfFateEntity.separated(actor, victim);
+    }
+
+    private static boolean apart(Entity actor, Entity victim) {
+        return actor != null && actor != victim && CycleOfFateEntity.separated(actor, victim);
+    }
+
+    @SubscribeEvent
+    public static void onCrossTarget(LivingChangeTargetEvent event) {
+        LivingEntity next = event.getNewAboutToBeSetTarget();
+        if (next != null && CycleOfFateEntity.separated(event.getEntity(), next)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onCrossShot(ProjectileImpactEvent event) {
+        if (event.getProjectile().level().isClientSide()) return;
+        HitResult hit = event.getRayTraceResult();
+        if (hit == null) return;
+        Entity owner = event.getProjectile().getOwner();
+        if (hit instanceof EntityHitResult entityHit) {
+            Entity who = owner != null ? owner : event.getProjectile();
+            if (CycleOfFateEntity.separated(who, entityHit.getEntity())) event.setCanceled(true);
+            return;
+        }
+        if (owner != null && CycleOfFateEntity.separated(owner, hit.getLocation())) event.setCanceled(true);
     }
 }

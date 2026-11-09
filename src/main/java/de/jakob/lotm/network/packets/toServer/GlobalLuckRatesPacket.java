@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record GlobalLuckRatesPacket(int luck, int misfortune, boolean multiply, boolean reset, int baseGain, boolean baseOnly) implements CustomPacketPayload {
+public record GlobalLuckRatesPacket(int luck, int misfortune, boolean multiply, boolean reset, int baseGain, boolean baseOnly, int luckChance, int misfortuneChance) implements CustomPacketPayload {
     public static final Type<GlobalLuckRatesPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "global_luck_rates"));
 
@@ -23,8 +23,10 @@ public record GlobalLuckRatesPacket(int luck, int misfortune, boolean multiply, 
                 buf.writeBoolean(packet.reset());
                 buf.writeVarInt(packet.baseGain());
                 buf.writeBoolean(packet.baseOnly());
+                buf.writeVarInt(packet.luckChance());
+                buf.writeVarInt(packet.misfortuneChance());
             },
-            buf -> new GlobalLuckRatesPacket(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean())
+            buf -> new GlobalLuckRatesPacket(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt())
     );
 
     @Override
@@ -41,7 +43,7 @@ public record GlobalLuckRatesPacket(int luck, int misfortune, boolean multiply, 
             if (!(ability instanceof GlobalLuckAbility luck) || !luck.hasAbility(player, false)) return;
             if (packet.baseOnly()) luck.setBaseGain(player, packet.baseGain());
             else if (packet.reset()) luck.resetRates(player);
-            else luck.saveRates(player, packet.luck(), packet.misfortune());
+            else luck.saveRates(player, packet.luck(), packet.misfortune(), packet.luckChance(), packet.misfortuneChance());
         });
     }
 }
