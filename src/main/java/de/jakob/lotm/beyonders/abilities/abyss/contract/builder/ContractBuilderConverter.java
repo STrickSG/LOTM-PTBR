@@ -71,47 +71,47 @@ public class ContractBuilderConverter {
         };
     }
     private static Result matchGive(List<BuilderToken> t, int verbIdx) {
-        int forIdx = findFirstIndex(t, verbIdx + 1, t.size(), ContractTermKind.FOR);
-        int clause1End = forIdx >= 0 ? forIdx : t.size();
-        ResourceSpec given = parseResourceLenient(t, verbIdx + 1, clause1End);
-        ResourceSpec received = forIdx >= 0 ? parseResourceLenient(t, forIdx + 1, t.size()) : null;
-        if (given == null && received == null) return null;
         Boolean giverIsPartyA = findPartyBefore(t, 0, verbIdx);
         if (giverIsPartyA == null) return null;
+        int forIdx = findFirstIndex(t, verbIdx + 1, t.size(), ContractTermKind.FOR);
+        int clause1End = forIdx >= 0 ? forIdx : t.size();
+        ResourceSpec given    = parseResourceLenient(t, verbIdx + 1, clause1End, giverIsPartyA);
+        ResourceSpec received = forIdx >= 0 ? parseResourceLenient(t, forIdx + 1, t.size(), !giverIsPartyA) : null;
+        if (given == null && received == null) return null;
         ContractData data = ContractData.empty();
         data.setContractKind(given != null && given.type == ContractData.TermType.DIGEST ? "DIGEST" : "STANDARD");
-        applyResourceOrNone(data, given, false);
-        applyResourceOrNone(data, received, true);
+        applyPaired(data, given, received);
         return new Result(data);
     }
 
     private static Result matchGet(List<BuilderToken> t, int verbIdx) {
         int forIdx = findFirstIndex(t, verbIdx + 1, t.size(), ContractTermKind.FOR);
         int clause1End = forIdx >= 0 ? forIdx : t.size();
-        ResourceSpec received = parseResourceLenient(t, verbIdx + 1, clause1End);
-        ResourceSpec given = forIdx >= 0 ? parseResourceLenient(t, forIdx + 1, t.size()) : null;
+        Boolean getterIsPartyA = findPartyBefore(t, 0, verbIdx);
+        if (getterIsPartyA == null) return null;
+        ResourceSpec received = parseResourceLenient(t, verbIdx + 1, clause1End, !getterIsPartyA);
+        ResourceSpec given = forIdx >= 0 ? parseResourceLenient(t, forIdx + 1, t.size(), getterIsPartyA) : null;
         if (given == null && received == null) return null;
         ContractData data = ContractData.empty();
         data.setContractKind("STANDARD");
-        applyResourceOrNone(data, received, true);
-        applyResourceOrNone(data, given, false);
+        applyPaired(data, received, given);
         return new Result(data);
     }
 
     private static Result matchReturn(List<BuilderToken> t, int verbIdx) {
+        Boolean returnerIsPartyA = findPartyBefore(t, 0, verbIdx);
+        if (returnerIsPartyA == null) return null;
         int toIdx = findFirstIndex(t, verbIdx + 1, t.size(), ContractTermKind.TO);
         int forIdx = findFirstIndex(t, verbIdx + 1, t.size(), ContractTermKind.FOR);
         int clause1End = toIdx >= 0 ? toIdx : (forIdx >= 0 ? forIdx : t.size());
-        ResourceSpec returned = parseResourceLenient(t, verbIdx + 1, clause1End);
+        ResourceSpec returned = parseResourceLenient(t, verbIdx + 1, clause1End, returnerIsPartyA);
         if (returned == null) return null;
-        Boolean returnerIsPartyA = findPartyBefore(t, 0, verbIdx);
-        if (returnerIsPartyA == null) return null;
         ContractData data = ContractData.empty();
         data.setContractKind("IOU");
         if (returned.type == ContractData.TermType.SOUL) {
             data.setTermBType(ContractData.TermType.RELEASE_SOUL);
             data.setTermBSoulOwnerIsPartyA(Boolean.TRUE.equals(returned.ownerIsPartyA));
-            if (forIdx >= 0) {ResourceSpec payment = parseResourceLenient(t, forIdx + 1, t.size());
+            if (forIdx >= 0) {ResourceSpec payment = parseResourceLenient(t, forIdx + 1, t.size(), !returnerIsPartyA);
                 if (payment == null) {return null;}
                 applyResourceOrNone(data, payment, true);
             } else {
@@ -289,10 +289,10 @@ public class ContractBuilderConverter {
         if (res == null) {
             if (isTermA) {
                 data.setTermAType(ContractData.TermType.NONE);
-                data.setTermAFulfilled(false);
+                data.setTermAFulfilled(true);
             } else {
                 data.setTermBType(ContractData.TermType.NONE);
-                data.setTermBFulfilled(false);
+                data.setTermBFulfilled(true);
             }
             return;
         }
@@ -324,13 +324,17 @@ public class ContractBuilderConverter {
             }
         }
     }
-
     private static ResourceSpec parseResourceLenient(List<BuilderToken> t, int from, int to) {
+        return parseResourceLenient(t, from, to, null);
+    }
+
+    private static ResourceSpec parseResourceLenient(List<BuilderToken> t, int from, int to, Boolean defaultOwnerIsA) {
         from = Math.max(from, 0);
         to = Math.min(to, t.size());
         for (int idx = from; idx < to; idx++) {
             if (t.get(idx).kind == ContractTermKind.SOUL) {
                 Boolean ownerIsA = findPrecedingParty(t, from, idx);
+                if (ownerIsA == null) ownerIsA = defaultOwnerIsA;
                 if (ownerIsA == null) continue;
                 ResourceSpec spec = new ResourceSpec();
                 spec.type = ContractData.TermType.SOUL;
@@ -341,6 +345,7 @@ public class ContractBuilderConverter {
         for (int idx = from; idx < to; idx++) {
             if (t.get(idx).kind == ContractTermKind.DIGEST) {
                 Boolean ownerIsA = findPrecedingParty(t, from, idx);
+                if (ownerIsA == null) ownerIsA = defaultOwnerIsA;
                 if (ownerIsA == null) continue;
                 ResourceSpec spec = new ResourceSpec();
                 spec.type = ContractData.TermType.DIGEST;
@@ -359,6 +364,7 @@ public class ContractBuilderConverter {
                 var resolved = ItemNameResolver.resolve(itemName);
                 if (resolved == null) continue;
                 Boolean ownerIsA = findPrecedingParty(t, from, idx);
+                if (ownerIsA == null) ownerIsA = defaultOwnerIsA;
                 if (ownerIsA == null) continue;
                 ResourceSpec spec = new ResourceSpec();
                 spec.type = ContractData.TermType.ITEM;
@@ -418,6 +424,19 @@ public class ContractBuilderConverter {
             if (t.get(i).kind == ContractTermKind.PARTY_B) return false;
         }
         return null;
+    }
+    private static void applyPaired(ContractData data, ResourceSpec x, ResourceSpec y) {
+        ResourceSpec termA = null, termB = null;
+        for (ResourceSpec s : new ResourceSpec[]{x, y}) {
+            if (s == null) continue;
+            boolean providedByA = Boolean.TRUE.equals(s.ownerIsPartyA);
+            if (providedByA && termB == null) termB = s;
+            else if (!providedByA && termA == null) termA = s;
+            else if (termB == null) termB = s;
+            else termA = s;
+        }
+        applyResourceOrNone(data, termA, true);
+        applyResourceOrNone(data, termB, false);
     }
     static class ResourceSpec {
         ContractData.TermType type;
