@@ -13,14 +13,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-
 public class CorruptionComponent {
+
     public static final float METER_CAP = 100f;
     private static final float TIE_EPSILON = 0.0001f;
+
     private final Map<String, CorruptionTier> permanent = new LinkedHashMap<>();
     private final Map<String, Float> temporary = new LinkedHashMap<>();
     //permanent
-    public CorruptionTier getTier(String pathway) {return permanent.getOrDefault(pathway, CorruptionTier.NONE);}
+    public CorruptionTier getTier(String pathway) {
+        return permanent.getOrDefault(pathway, CorruptionTier.NONE);
+    }
     public void setTier(String pathway, CorruptionTier tier) {
         if (tier == CorruptionTier.NONE) permanent.remove(pathway);
         else permanent.put(pathway, tier);
@@ -28,7 +31,10 @@ public class CorruptionComponent {
     public Map<String, CorruptionTier> getPermanent() {
         return Collections.unmodifiableMap(permanent);
     }
-
+    public void replacePermanent(Map<String, CorruptionTier> data) {
+        permanent.clear();
+        data.forEach(this::setTier);
+    }
     //temporary
     public void addTemporary(String pathway, float percent) {
         if (percent <= 0f) return;
@@ -42,12 +48,19 @@ public class CorruptionComponent {
         if (remaining <= 0f) temporary.remove(pathway);
         else temporary.put(pathway, remaining);
     }
-
+    public float getTemporary(String pathway) {
+        return temporary.getOrDefault(pathway, 0f);
+    }
     public Map<String, Float> getTemporaryView() {
         return Collections.unmodifiableMap(temporary);
     }
-
-    public void clearTemporary() {temporary.clear();}
+    public void replaceTemporary(Map<String, Float> data) {
+        temporary.clear();
+        temporary.putAll(data);
+    }
+    public void clearTemporary() {
+        temporary.clear();
+    }
     public void clearAll() {
         permanent.clear();
         temporary.clear();
@@ -65,12 +78,9 @@ public class CorruptionComponent {
         for (float v : temporary.values()) max = Math.max(max, v);
         List<String> result = new ArrayList<>();
         if (max <= 0f) return result;
-        for (Map.Entry<String, Float> e : temporary.entrySet()) {
-            if (Math.abs(e.getValue() - max) <= TIE_EPSILON) result.add(e.getKey());
-        }
+        for (Map.Entry<String, Float> e : temporary.entrySet()) if (Math.abs(e.getValue() - max) <= TIE_EPSILON) result.add(e.getKey());
         return result;
     }
-
     //persistence
     public static final IAttachmentSerializer<CompoundTag, CorruptionComponent> SERIALIZER =
             new IAttachmentSerializer<>() {

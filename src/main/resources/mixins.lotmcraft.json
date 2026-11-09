@@ -12,6 +12,8 @@
     "PlayerPhantomMixin",
     "EntityPhantomMixin",
     "RandomStateAccessor",
+    "LivingEntityRendererFregoliMixin",
+    "AbstractClientPlayerFregoliMixin",
     "MultiNoiseBiomeSourceMixin"
   ],
   "client": [

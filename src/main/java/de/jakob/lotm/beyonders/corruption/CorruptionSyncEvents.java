@@ -8,11 +8,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class CorruptionSyncEvents {
-
     @SubscribeEvent
-    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) CorruptionManager.sync(player);
-    }
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {if (event.getEntity() instanceof ServerPlayer player) CorruptionManager.sync(player);}
+
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
@@ -21,5 +19,12 @@ public class CorruptionSyncEvents {
         }
     }
     @SubscribeEvent
-    public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {if (event.getEntity() instanceof ServerPlayer player) CorruptionManager.sync(player);}
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        CorruptionManager.forgetSpiritVision(event.getEntity().getUUID());
+        de.jakob.lotm.beyonders.corruption.effect.hanged_man.HangedManPhantoms.forget(event.getEntity().getUUID());
+    }
+    @SubscribeEvent
+    public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) CorruptionManager.sync(player);
+    }
 }

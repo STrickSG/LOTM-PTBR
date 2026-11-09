@@ -471,7 +471,7 @@ public class MirrorSelfAbility extends SelectableAbility {
         if (hit.getType() == HitResult.Type.BLOCK && isMirrorBlock(level.getBlockState(hit.getBlockPos()))) return new Mirror(level.dimension(), hit.getBlockPos());
         return null;
     }
-    private record Mirror(ResourceKey<Level> dim, BlockPos pos) {
+    public record Mirror(ResourceKey<Level> dim, BlockPos pos) {
         CompoundTag toTag() {
             CompoundTag t = new CompoundTag();
             t.putString("dim", dim.location().toString());

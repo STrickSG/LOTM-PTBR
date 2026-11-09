@@ -14,27 +14,29 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-//Server Side entry point
+// Server-side entry point
 public final class CorruptionManager {
+    private static final Set<UUID> SPIRIT_VISION_USERS = ConcurrentHashMap.newKeySet();
     private CorruptionManager() {}
     public static CorruptionComponent get(LivingEntity entity) {return entity.getData(ModAttachments.CORRUPTION_COMPONENT);}
     //applying
-
     public static void applyCorruption(LivingEntity target, CorruptionSource source) {
         if (!(target instanceof ServerPlayer player)) return;
         if (player.isCreative() || player.isSpectator()) return;
         if (!BeyonderData.isBeyonder(player)) return;
+
         float amount = source.getBaseAmount();
         if (source.getSourceSequence().isPresent()) {
             int targetSeq = BeyonderData.getSequence(player, false, true);
             amount *= CorruptionSequenceScaling.getMultiplier(source.getSourceSequence().getAsInt(), targetSeq);
         }
         if (amount <= 0f) return;
-
         CorruptionComponent component = get(player);
         for (String pathway : resolvePathways(player, source)) component.addTemporary(pathway, amount);
-
         if (component.isMeterFull()) awardPermanentTier(player);
         else sync(player);
     }
@@ -53,13 +55,9 @@ public final class CorruptionManager {
         }
         return result;
     }
-
-    private static boolean isRealPathway(@Nullable String pathway) {
-        return pathway != null && !pathway.isEmpty() && !pathway.equals(LOTMCraft.NON_BEYONDER_PATHWAY) && BeyonderData.pathwayInfos.containsKey(pathway);
-    }
+    private static boolean isRealPathway(@Nullable String pathway) {return pathway != null && !pathway.isEmpty() && !pathway.equals(LOTMCraft.NON_BEYONDER_PATHWAY) && BeyonderData.pathwayInfos.containsKey(pathway);}
 
     //awarding
-
     public static void awardPermanentTier(ServerPlayer player) {
         CorruptionComponent component = get(player);
         String recipient = PathwayPriorityResolver.pickTierRecipient(player, component.getHighestTemporaryPathways(), component);
@@ -69,13 +67,10 @@ public final class CorruptionManager {
         // After the sync so the client sees the new tier even if this kills the player
         if (recipient != null) CorruptionDeathHandler.checkAfterAward(player, recipient, component.getTier(recipient));
     }
-
     //de-sequencing
-
-
     public static void enforceSurvivableTiers(ServerPlayer player) {
         if (!BeyonderData.isBeyonder(player)) return;
-        if (player.isCreative() || player.isSpectator()) return;   // admins can test any tier in creative
+        if (player.isCreative() || player.isSpectator()) return;
         if (CorruptionImmunity.hasImmunity(player)) return;
         CorruptionTier cap = CorruptionDeathHandler.getSurvivableTier(BeyonderData.getSequence(player, false, true));
         CorruptionComponent component = get(player);
@@ -88,21 +83,17 @@ public final class CorruptionManager {
         }
         if (changed) sync(player);
     }
-
     //admin / reset helpers
-
     public static void clearAll(ServerPlayer player) {
         get(player).clearAll();
         sync(player);
     }
-
     public static void setPermanentTier(ServerPlayer player, String pathway, CorruptionTier tier) {
         get(player).setTier(pathway, tier);
         sync(player);
         if (tier != CorruptionTier.NONE) CorruptionDeathHandler.checkAfterAward(player, pathway, tier);
     }
     //reducing / resetting
-
     public static CorruptionTier reduceTier(ServerPlayer player, String pathway) {
         CorruptionComponent component = get(player);
         CorruptionTier reduced = component.getTier(pathway).previous();
@@ -117,18 +108,23 @@ public final class CorruptionManager {
         else for (String p : new ArrayList<>(component.getTemporaryView().keySet())) component.reduceTemporary(p, percent);
         sync(player);
     }
-
     public static void resetMeter(ServerPlayer player) {
         get(player).clearTemporary();
         sync(player);
     }
-
+    //spirit vision flag
+    public static void setSpiritVisionActive(ServerPlayer player, boolean active) {
+        if (active) SPIRIT_VISION_USERS.add(player.getUUID());
+        else SPIRIT_VISION_USERS.remove(player.getUUID());
+        sync(player);
+    }
+    public static void forgetSpiritVision(UUID playerId) {SPIRIT_VISION_USERS.remove(playerId);}
     //sync
     public static void sync(ServerPlayer player) {
         CorruptionComponent component = get(player);
         Map<String, Integer> permanent = new LinkedHashMap<>();
         component.getPermanent().forEach((pathway, tier) -> permanent.put(pathway, tier.level()));
         String beneficial = PathwayPriorityResolver.getBeneficialPathway(player, component);
-        PacketHandler.sendToPlayer(player, new SyncCorruptionPacket(permanent, new LinkedHashMap<>(component.getTemporaryView()), beneficial == null ? "" : beneficial, CorruptionImmunity.hasImmunity(player)));
+        PacketHandler.sendToPlayer(player, new SyncCorruptionPacket(permanent, new LinkedHashMap<>(component.getTemporaryView()), beneficial == null ? "" : beneficial, CorruptionImmunity.hasImmunity(player), SPIRIT_VISION_USERS.contains(player.getUUID())));
     }
 }
