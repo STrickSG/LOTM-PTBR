@@ -402,8 +402,8 @@ public class ConnectionOfFateAbility extends SelectableAbility {
     public static void onReboot(LivingDamageEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer holder)) return;
         if (event.getNewDamage() < holder.getHealth()) return;
-        ItemStack stack = holder.getMainHandItem();
-        if (!canReboot(stack, holder)) return;
+        ItemStack stack = rebootStack(holder);
+        if (stack == null) return;
         long now = holder.serverLevel().getGameTime();
         if (now < reboot.getOrDefault(holder.getUUID(), 0L)) return;
         event.setNewDamage(0);
@@ -415,6 +415,18 @@ public class ConnectionOfFateAbility extends SelectableAbility {
             if (current > 0) tag.putInt(LUCK, Math.max(0, current - 50));
         });
         AbilityUtil.sendActionBar(holder, Component.translatable("ability.lotmcraft.connection_of_fate.reboot").withColor(0xFFc0f6fc));
+    }
+
+    private static ItemStack rebootStack(ServerPlayer holder) {
+        ItemStack hand = holder.getMainHandItem();
+        if (canReboot(hand, holder)) return hand;
+        var inventory = holder.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack == hand) continue;
+            if (canReboot(stack, holder)) return stack;
+        }
+        return null;
     }
 
     private static boolean canReboot(ItemStack stack, ServerPlayer holder) {
