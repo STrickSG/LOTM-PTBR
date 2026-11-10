@@ -312,6 +312,18 @@ public class ClientHandler {
         VFXRenderer.updateEffectPosition(effectId, x, y, z);
     }
 
+    public static void handleDarknessSwordSurge(int entityId, int phase) {
+        var mc = Minecraft.getInstance();
+        if (phase == de.jakob.lotm.beyonders.abilities.darkness.SwordOfDarknessTiming.PHASE_CHARGE) {
+            de.jakob.lotm.rendering.effectRendering.impl.BoneSwordsOfDarknessEffect.beginCharge(entityId);
+        } else {
+            de.jakob.lotm.rendering.effectRendering.impl.BoneSwordsOfDarknessEffect.fire(entityId);
+            if (mc.player != null && mc.player.getId() == entityId && mc.level != null) {
+                applyCameraShakeToPlayersInRadius(2.5f, 14, mc.level, mc.player.position(), 4);
+            }
+        }
+    }
+
     public static void cancelEffect(UUID effectId) {
         VFXRenderer.cancelEffect(effectId);
     }
