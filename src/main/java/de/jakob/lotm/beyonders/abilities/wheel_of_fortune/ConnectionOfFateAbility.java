@@ -426,15 +426,25 @@ public class ConnectionOfFateAbility extends SelectableAbility {
     }
 
     private static void lend(ServerPlayer player) {
-        ItemStack stack = player.getMainHandItem();
-        UUID owner = ownerOf(stack);
-        int portion = owner == null || owner.equals(player.getUUID()) ? 0 : luckOf(stack);
+        int portion = carried(player);
         int previous = lent.getOrDefault(player.getUUID(), 0);
         if (previous == portion) return;
         LuckComponent component = player.getData(ModAttachments.LUCK_COMPONENT.get());
         AbilityUtil.setTargetLuck(player, player, component.getLuck() - previous + portion);
         if (portion == 0) lent.remove(player.getUUID());
         else lent.put(player.getUUID(), portion);
+    }
+
+    private static int carried(ServerPlayer player) {
+        int portion = 0;
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            UUID owner = ownerOf(stack);
+            if (owner == null || owner.equals(player.getUUID())) continue;
+            portion += luckOf(stack);
+        }
+        return portion;
     }
 
     private static boolean holds(Player player, UUID owner) {
