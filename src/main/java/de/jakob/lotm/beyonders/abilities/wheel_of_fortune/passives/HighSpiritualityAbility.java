@@ -35,7 +35,7 @@ public class HighSpiritualityAbility extends PassiveAbility {
     }
 
     public static boolean blocksDream(LivingEntity visionary, LivingEntity target) {
-        return target != null && applies(target) && BeyonderData.getSequence(visionary) == BeyonderData.getSequence(target);
+        return target != null && applies(target) && BeyonderData.getSequence(visionary) >= BeyonderData.getSequence(target);
     }
 
     public static boolean blocksTeleport(LivingEntity traveler) {
