@@ -82,10 +82,10 @@ public class SpiritualBaptismAbility extends SelectableAbility {
 
     private void performBaptism(LivingEntity caster, LivingEntity target, ServerLevel serverLevel){
         EffectManager.playEffect(EffectIds.SPIRITUAL_BAPTISM, target.getX(), target.getY(), target.getZ(), serverLevel);
-        int entitySeq = AbilityUtil.getSeqWithArt(caster, this);
+        /*int entitySeq = AbilityUtil.getSeqWithArt(caster, this);
         float restoredHealth = getAmount(entitySeq);
 
-        target.setHealth(Math.min(target.getMaxHealth(), target.getHealth() + restoredHealth));
+        target.setHealth(Math.min(target.getMaxHealth(), target.getHealth() + restoredHealth));*/
         target.setRemainingFireTicks(0);
 
         List<MobEffectInstance> harmfulEffects = target.getActiveEffects()
@@ -107,7 +107,7 @@ public class SpiritualBaptismAbility extends SelectableAbility {
         }
         TwilightAging.clear(target);
         SanityComponent sanityComponent = target.getData(ModAttachments.SANITY_COMPONENT);
-        sanityComponent.increaseSanityWithSequenceDifference(.15f, target, AbilityUtil.getSeqWithArt(caster, this), BeyonderData.getSequence(target));
+        sanityComponent.setSanity(1);
         MaliceSeedAbility.purify(caster, target, AbilityUtil.getSeqWithArt(caster, this), 0);
         DisorderAuthorityAbility.cleanse(target);
         DisorderFateAbility.cleanse(target);
