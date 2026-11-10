@@ -88,6 +88,7 @@ public class MercuryRebootAbility extends ToggleAbility {
         player.getData(ModAttachments.SANITY_COMPONENT).setSanityAndSync(1f, player);
         player.removeEffect(ModEffects.LOOSING_CONTROL);
         player.addEffect(new MobEffectInstance(ModEffects.CONCEALMENT, 20 * 60 * 3, 8, false, false, true));
+        AbilityUtil.setTargetLuck(player, player, 0);
         reincarnated.put(player.getUUID(), now);
         int minutes = BeyonderData.getSequence(player) <= 0 ? 30 : 20;
         cooling.put(player.getUUID(), now + 20L * 60 * minutes);
