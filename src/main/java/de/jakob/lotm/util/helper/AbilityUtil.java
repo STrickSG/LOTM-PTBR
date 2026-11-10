@@ -2,8 +2,10 @@ package de.jakob.lotm.util.helper;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.*;
+import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.error.DeceitAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.custom.AvatarEntity;
@@ -13,6 +15,7 @@ import de.jakob.lotm.events.custom.*;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
+import de.jakob.lotm.beyonders.abilities.twilight_giant.LastStandAbility;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
@@ -77,6 +80,7 @@ public class AbilityUtil {
     }
 
     public static boolean isTargetSignificantlyWeaker(LivingEntity source, LivingEntity target) {
+        if (LastStandAbility.tramples(source, target)) return true;
         return isTargetSignificantlyWeaker(BeyonderData.getSequence(source), BeyonderData.getSequence(target));
     }
 
@@ -251,6 +255,11 @@ public class AbilityUtil {
         if (source == null || target == null) return true;
 
         if(source == target) return false;
+
+        TransformationComponent transformationComponent = target.getData(ModAttachments.TRANSFORMATION_COMPONENT);
+        if(transformationComponent.isTransformed()
+                && transformationComponent.getTransformationIndex() == TransformationComponent.TransformationType.FOG_OF_HISTORY.getIndex()) return false;
+
 
         if(ignoreAllies.containsKey(source.getUUID())) allowAllies = true;
 
@@ -457,6 +466,7 @@ public class AbilityUtil {
                                                boolean ignoreBlocks) {
         LivingEntity targetEntity = getTargetEntityInternal(entity, radius, entityDetectionRadius,
                 onlyAllowWithLineOfSight, allowAllies, targetMarionettes, ignoreBlocks);
+
 
         if (targetEntity instanceof ArmorStand) return null;
 
@@ -795,6 +805,7 @@ public class AbilityUtil {
                 .filter(e -> !(e instanceof Player player) || (!player.isCreative() || allowCreativeMode))
                 .filter(entity -> entity.position().distanceToSqr(center) <= radiusSquared)
                 .filter(entity -> entity != exclude)
+                .filter(entity -> !(entity instanceof LivingEntity living && DisorderAuthorityPassiveAbility.skipsAoe(living)))
                 .filter(entity -> !(entity instanceof ArmorStand))
                 .filter(e -> exclude == null || (!(e instanceof LivingEntity le) || mayTarget(exclude, le, allowAllies, false)))
                 .toList();
@@ -938,6 +949,7 @@ public class AbilityUtil {
         AABB detectionBox = createDetectionBox(center, maxRadius);
         List<LivingEntity> nearbyEntities = level.getEntitiesOfClass(LivingEntity.class, detectionBox)
                 .stream()
+                .filter(e -> !DisorderAuthorityPassiveAbility.skipsAoe(e))
                 .filter(e -> mayTarget(source, e))
                 .toList();
 
@@ -1404,7 +1416,7 @@ public class AbilityUtil {
         LuckComponent comp = target.getData(ModAttachments.LUCK_COMPONENT);
 
         int oldLuck = comp.getLuck();
-        luck = Mth.clamp(luck, -6360, 3000);
+        luck = Mth.clamp(luck, LuckComponent.HARD_MIN, LuckComponent.HARD_MAX);
         boolean isLuckIncreased = luck > oldLuck;
 
         LuckSetEvent event = new LuckSetEvent(source, target, luck, isLuckIncreased);
@@ -1457,8 +1469,11 @@ public class AbilityUtil {
     }
 
     public static void refund(Player player, Ability ability, boolean cd, boolean sp) {
-        if(cd) player.getData(ModAttachments.COOLDOWN_COMPONENT).setCooldown(ability.getId(), 0);
-        if(sp) BeyonderData.incrementSpirituality(player, ability.spiritualityCost(BeyonderData.getSequence(player)));
+        if(cd) {
+            player.getData(ModAttachments.COOLDOWN_COMPONENT).setCooldown(ability.getId(), 0);
+            AbilityCooldownComponent.syncToClient(player);
+        }
+        if(sp) BeyonderData.incrementSpirituality(player, ability.spiritualityCost(BeyonderData.getSequence(player)) * BeyonderData.getSpiritualityCostMultiplier());
     }
 
 }

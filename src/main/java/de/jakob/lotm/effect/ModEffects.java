@@ -9,11 +9,15 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModEffects {
 
     public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(BuiltInRegistries.MOB_EFFECT, LOTMCraft.MOD_ID);
+
+    public static final Holder<MobEffect> REVERSED_CONTROLS =
+            MOB_EFFECTS.register("reversed_controls", ReversedControlsEffect::new);
 
     public static final Holder<MobEffect> ASLEEP = MOB_EFFECTS.register("asleep",
             () -> new AsleepEffect(MobEffectCategory.HARMFUL, 0x2E2E5C)
@@ -39,7 +43,7 @@ public class ModEffects {
     public static final Holder<MobEffect> LOOSING_CONTROL = MOB_EFFECTS.register("loosing_control",
             () -> new LoosingControlEffect(MobEffectCategory.HARMFUL, 0x493269)
                     .addAttributeModifier(Attributes.MOVEMENT_SPEED, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "loosing_control"), -.45f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-
+    public static final DeferredHolder<MobEffect, MobEffect> CORRODED = MOB_EFFECTS.register("corroded", CorrodedEffect::new);
     public static final Holder<MobEffect> CONCEALMENT = MOB_EFFECTS.register("concealment",
             () -> new ConcealmentEffect(MobEffectCategory.BENEFICIAL, 0x161718));
 
@@ -48,6 +52,9 @@ public class ModEffects {
 
     public static final Holder<MobEffect> FOOLING = MOB_EFFECTS.register("fooling",
             () -> new FoolingEffect(MobEffectCategory.HARMFUL, 0xE040FB));
+
+    public static final Holder<MobEffect> COMBAT_MASTERY = MOB_EFFECTS.register("combat_mastery",
+            () -> new CombatMasteryEffect(MobEffectCategory.BENEFICIAL, 0x944b16));
 
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);

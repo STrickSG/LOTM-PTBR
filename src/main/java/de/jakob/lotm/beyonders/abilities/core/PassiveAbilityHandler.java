@@ -1,28 +1,43 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
-import de.jakob.lotm.beyonders.abilities.abyss.passives.CriminalProficiencyAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.*;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Corroder.BloodlineMindRotterAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.ShadowShifter.BloodlineShadowShiftAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DomainOfBodyAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.FireResistanceAbyssAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.MaliceAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.PhysicalEnhancementsAbyssAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.PoisonResistanceAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.SinLordAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.UndyingBloodAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.WordImmunityAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.LastChanceEmperorAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.MentalResistanceEmperor;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.PhysicalEnhancementsEmperorAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.StrataAbility;
+import de.jakob.lotm.beyonders.abilities.darkness.passives.ConcealmentSenseAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.DarknessRevivalAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.NocturnalityAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.PhysicalEnhancementsDarknessAbility;
 import de.jakob.lotm.beyonders.abilities.death.passives.PhysicalEnhancementsDeathAbility;
 import de.jakob.lotm.beyonders.abilities.death.passives.ReincarnationAbility;
 import de.jakob.lotm.beyonders.abilities.death.passives.SolarSensitivityAbility;
+import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
 import de.jakob.lotm.beyonders.abilities.death.passives.UndeadIgnoranceAbility;
-import de.jakob.lotm.beyonders.abilities.demoness.passives.BloodLossAbility;
+import de.jakob.lotm.beyonders.abilities.twilight_giant.passives.*;
 import de.jakob.lotm.beyonders.abilities.demoness.passives.FeatherFallAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.passives.MirrorRevivalAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.passives.PhysicalEnhancementsDemonessAbility;
 import de.jakob.lotm.beyonders.abilities.door.passives.PhysicalEnhancementsDoorAbility;
 import de.jakob.lotm.beyonders.abilities.door.passives.SpiritWorldAwarenessAbility;
 import de.jakob.lotm.beyonders.abilities.door.passives.VoidImmunityAbility;
+import de.jakob.lotm.beyonders.abilities.door.passives.SealingAuthorityPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.error.passives.*;
 import de.jakob.lotm.beyonders.abilities.fool.passives.*;
 import de.jakob.lotm.beyonders.abilities.justiciar.passives.ChaosHuntingAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.passives.EnhancedMentalAttributesAbility;
-import de.jakob.lotm.beyonders.abilities.justiciar.passives.OrderJusticiarAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.passives.PhysicalEnhancementsJusticiarAbility;
 import de.jakob.lotm.beyonders.abilities.mother.passives.PhysicalEnhancementsMotherAbility;
 import de.jakob.lotm.beyonders.abilities.red_priest.passive.FireResistanceAbility;
@@ -33,9 +48,16 @@ import de.jakob.lotm.beyonders.abilities.sun.passives.PhysicalEnhancementsSunAbi
 import de.jakob.lotm.beyonders.abilities.tyrant.passives.LightningArrowAbility;
 import de.jakob.lotm.beyonders.abilities.tyrant.passives.PhysicalEnhancementsTyrantAbility;
 import de.jakob.lotm.beyonders.abilities.tyrant.passives.RiptideAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.SeaCreaturesAffinityAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.MetaAwarenessAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.PhysicalEnhancementsVisionaryAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.PureIdealism;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.AbsolutePerceptionAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.ForesightAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MercuryBodyAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassivePerceptionAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveCalamityAttraction;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAccumulationAbility;
@@ -69,14 +91,25 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PhysicalEnhancementsWheelOfFortuneAbility("physical_enhancements_wheel_of_fortune_ability"));
         passiveAbilities.add(new PhysicalEnhancementsJusticiarAbility("physical_enhancements_justiciar_ability"));
         passiveAbilities.add(new PhysicalEnhancementsDeathAbility("physical_enhancements_death_ability"));
+        passiveAbilities.add(new PhysicalEnhancementsEmperorAbility("physical_enhancements_black_emperor_ability"));
+
+        passiveAbilities.add(new PhysicalEnhancementsTwilightGiantAbility("physical_enhancements_twilight_giant_ability"));
+        passiveAbilities.add(new ChaosHuntingAbility("chaos_hunting_justiciar_ability"));
+
+        passiveAbilities.add(new FlamingHitAbility("flaming_hit_ability"));
+        passiveAbilities.add(new FireResistanceAbility("fire_resistance_ability"));
 
         // Justiciar
-        passiveAbilities.add(new OrderJusticiarAbility("order_justiciar_ability"));
         passiveAbilities.add(new EnhancedMentalAttributesAbility("enhanced_mental_attributes_justiciar_ability"));
         passiveAbilities.add(new ChaosHuntingAbility("chaos_hunting_justiciar_ability"));
 
         // Sun
         passiveAbilities.add(new InextinguishableLightAbility("inextinguishable_light_ability"));
+
+        // Black Emperor
+        passiveAbilities.add(new MentalResistanceEmperor("mental_resistance_emperor_ability"));
+        passiveAbilities.add(new LastChanceEmperorAbility("last_chance_emperor_ability"));
+        passiveAbilities.add(new StrataAbility("strata_ability"));
 
         // Red priest
         passiveAbilities.add(new FlamingHitAbility("flaming_hit_ability"));
@@ -85,15 +118,35 @@ public class PassiveAbilityHandler {
         // Abyss
         passiveAbilities.add(new CriminalProficiencyAbility("criminal_proficiency_ability"));
         passiveAbilities.add(new FireResistanceAbyssAbility("fire_resistance_abyss_ability"));
+        passiveAbilities.add(new PoisonResistanceAbility("poison_resistance_ability"));
+        passiveAbilities.add(new CurseResistanceAbility("curse_resistance_ability"));
+        passiveAbilities.add(new DevilBloodlineAbility("devil_bloodline_ability"));
+        passiveAbilities.add(new BloodlineShadowShiftAbility("bloodline_shadowshift_ability"));
+        passiveAbilities.add(new BloodlineMindRotterAbility("bloodline_mind_rotter_ability"));
+        passiveAbilities.add(new BloodlineFilthFlameSpiritAbility("bloodline_filth_flame_spirit_ability"));
+        passiveAbilities.add(new AbyssMentalResistanceAbility("abyss_mental_resistance_ability"));
+        passiveAbilities.add(new DemonOfTheBodyAbility("demon_of_the_body_ability"));
         passiveAbilities.add(new WordImmunityAbility("word_immunity_abyss_ability"));
+        passiveAbilities.add(new DomainOfBodyAbility("domain_of_body_ability"));
+        passiveAbilities.add(new UndyingBloodAbility("undying_blood_ability"));
+        passiveAbilities.add(new MaliceAuthorityAbility("malice_authority_ability"));
+        passiveAbilities.add(new SinLordAbility("sin_lord_ability"));
+        passiveAbilities.add(new HeartOfTheAbyssAbility("heart_of_the_abyss_ability"));
 
         // Door
         passiveAbilities.add(new SpiritWorldAwarenessAbility("spirit_world_awareness_ability"));
         passiveAbilities.add(new VoidImmunityAbility("void_immunity_ability"));
+        passiveAbilities.add(new SealingAuthorityPassiveAbility("sealing_authority_passive_ability"));
 
         // Wheel of fortune
+        passiveAbilities.add(new MentalEnhancementsWheelOfFortuneAbility("mental_enhancements_wheel_of_fortune_ability"));
+        passiveAbilities.add(new PassivePerceptionAbility("passive_perception_ability"));
         passiveAbilities.add(new PassiveLuckAbility("passive_luck_ability"));
+        passiveAbilities.add(new ForesightAbility("foresight_ability"));
+        passiveAbilities.add(new MercuryBodyAbility("mercury_body_ability"));
+        passiveAbilities.add(new AbsolutePerceptionAbility("absolute_perception_ability"));
         passiveAbilities.add(new PassiveCalamityAttraction("passive_calamity_attraction_ability"));
+        passiveAbilities.add(new DisorderAuthorityPassiveAbility("disorder_authority_passive_ability"));
         passiveAbilities.add(new PassiveLuckAccumulationAbility("passive_luck_accumulation_ability"));
 
         // Fool
@@ -106,6 +159,7 @@ public class PassiveAbilityHandler {
         // Darkness
         passiveAbilities.add(new NocturnalityAbility("nocturnality_ability"));
         passiveAbilities.add(new DarknessRevivalAbility("darkness_revival_ability"));
+        passiveAbilities.add(new ConcealmentSenseAbility("concealment_sense_ability"));
 
         // Error
         passiveAbilities.add(new AgileHandsAbility("agile_hands_ability"));
@@ -119,17 +173,26 @@ public class PassiveAbilityHandler {
 
         // Demoness
         passiveAbilities.add(new FeatherFallAbility("feather_fall_ability"));
-        passiveAbilities.add(new BloodLossAbility("blood_loss_ability"));
         passiveAbilities.add(new MirrorRevivalAbility("mirror_revival_ability"));
 
         // Tyrant
         passiveAbilities.add(new LightningArrowAbility("lightning_arrow_ability"));
         passiveAbilities.add(new RiptideAbility("riptide_ability"));
+        passiveAbilities.add(new SeaCreaturesAffinityAbility("sea_creatures_affinity_ability"));
 
         // Death
         passiveAbilities.add(new UndeadIgnoranceAbility("undead_ignorance_ability"));
+        passiveAbilities.add(new AbsoluteDeathAbility("absolute_death_ability"));
         passiveAbilities.add(new SolarSensitivityAbility("solar_sensitivity_ability"));
         passiveAbilities.add(new ReincarnationAbility("reincarnation_ability"));
+
+
+        //Twilight
+        passiveAbilities.add(new CombatMasteryAbility("combat_mastery_ability"));
+        passiveAbilities.add(new SupernaturalResistanceAbility("supernatural_resistance_ability"));
+        passiveAbilities.add(new WeaponMasteryAbility("weapon_mastery_ability"));
+        passiveAbilities.add(new StrengthOfGiantsAbility("strength_of_giants_ability"));
+        passiveAbilities.add(new IllusionImmunityAbility("illusion_immunity_ability"));
 
         // Visionary
         passiveAbilities.add(new MetaAwarenessAbility("meta_awareness_ability"));

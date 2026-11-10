@@ -41,7 +41,7 @@ public class HungerTrigger extends TriggerBase {
         int food = player.getFoodData().getFoodLevel();
 
         if(numbers.checkOperation(value, food)){
-            action.action(level, entity, casterId);
+            action.perform(level, entity, casterId);
             return 1;
         }
 

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -17,12 +18,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -36,8 +42,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static de.jakob.lotm.beyonders.abilities.darkness.SwordOfDarknessTiming.*;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class SwordOfDarknessAbility extends Ability {
-    private static final int SUMMON_TICKS = 20 * 30;
+    private static final Set<UUID> STRIKING = new HashSet<>();    private static final int SUMMON_TICKS = 20 * 30;
     private static final int RESURGE_DELAY_TICKS = 40;
 
     private static final double SLASH_RADIUS = 3;
@@ -70,7 +77,7 @@ public class SwordOfDarknessAbility extends Ability {
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(9500f, 6750f, 4400f, 2850f));
 
-        baseDamage = 12;
+        baseDamage = 24;
     }
 
     @Override
@@ -131,6 +138,7 @@ public class SwordOfDarknessAbility extends Ability {
 
     private void fireSlash(ServerLevel serverLevel, LivingEntity entity) {
         Level level = serverLevel;
+        STRIKING.add(entity.getUUID());
         AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, null, 25, entity.position(),
                 new MobEffectInstance(MobEffects.BLINDNESS, 20, 0, false, false, false));
 
@@ -198,7 +206,23 @@ public class SwordOfDarknessAbility extends Ability {
                     }
                 }
             }
-        }, () -> clearArtifactScaling(entity), serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+        }, () -> {
+            STRIKING.remove(entity.getUUID());
+            clearArtifactScaling(entity);
+        }, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+    }
+
+    public static boolean strikes(DamageSource source) {
+        if (!(source.getEntity() instanceof LivingEntity attacker) || !STRIKING.contains(attacker.getUUID())) return false;
+        return source.is(ModDamageTypes.DARKNESS) || source.is(ModDamageTypes.HORROR);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void weaken(LivingIncomingDamageEvent event) {
+        if (!strikes(event.getSource())) return;
+        String path = BeyonderData.getPathway(event.getEntity());
+        if (!path.equals("twilight_giant") && !path.equals("sun") && !path.equals("tyrant")) return;
+        event.setAmount(event.getAmount() * 0.3f);
     }
 
     @Override

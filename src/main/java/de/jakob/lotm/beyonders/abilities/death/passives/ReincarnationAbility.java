@@ -8,7 +8,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
+import de.jakob.lotm.util.helper.ReviveHelper;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -28,6 +28,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+
 import net.minecraft.util.RandomSource;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
@@ -73,86 +75,63 @@ public class ReincarnationAbility extends PassiveAbility {
     public static void onLivingDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
-        // Never trigger on losing-control deaths
         if (event.getSource().is(ModDamageTypes.LOOSING_CONTROL)) return;
 
-        if (!PassiveAbilityHandler.getById("reincarnation_ability").shouldApplyTo(player)) return;
+        if (!Objects.requireNonNull(PassiveAbilityHandler.getById("reincarnation_ability")).shouldApplyTo(player)) return;
         if (!BeyonderData.isBeyonder(player)) return;
 
         int sequence = BeyonderData.getSequence(player);
         long cooldownMs = getCooldownMs(sequence);
         int sealTicks = getSealDurationTicks(sequence);
 
-        // Cooldown check (real-world time so it survives restarts)
+        // Cooldown check
         long now = System.currentTimeMillis();
         long cooldownUntil = player.getPersistentData().getLong(NBT_COOLDOWN_TIME);
         if (now < cooldownUntil) {
             long remainingMinutes = (cooldownUntil - now) / 60000;
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.reincarnation.on_cooldown",
-                    remainingMinutes).withStyle(ChatFormatting.DARK_RED));
+            player.sendSystemMessage(Component.translatable("ability.lotmcraft.reincarnation.on_cooldown", remainingMinutes).withStyle(ChatFormatting.DARK_RED));
             return;
         }
-
-        // Cancel death entirely — inventory, XP, and sequence are all preserved automatically
-        event.setCanceled(true);
-
-        // Restore full health and reset death state so teleportTo works
-        player.setHealth(player.getMaxHealth());
-        player.deathTime = 0;
-        player.hurtTime = 0;
-        player.invulnerableTime = 0;
-
-        // Set cooldown
-        player.getPersistentData().putLong(NBT_COOLDOWN_TIME, now + cooldownMs);
-
-        // Teleport to a random safe location within the world border (deferred 1 tick so death handling finishes first)
-        if (player.level() instanceof ServerLevel serverLevel) {
-            BlockPos safePos = findSafeTeleportPos(serverLevel, player.getRandom(), player.blockPosition());
-            if (safePos == null) {
-                player.sendSystemMessage(Component.literal("[Reincarnation] Could not find a safe teleport position — staying in place.").withStyle(ChatFormatting.RED));
-            }
-            if (safePos != null) {
-                final BlockPos destination = safePos;
-                ServerScheduler.scheduleDelayed(3, () -> {
-                    Vec3 safe = TeleportationUtil.clampToBorder(serverLevel, new Vec3(destination.getX() + 0.5, destination.getY(), destination.getZ() + 0.5));
-                    player.teleportTo(safe.x, safe.y, safe.z);
-
-                    // Visual burst at destination
-                    for (int i = 0; i < 40; i++) {
-                        double ox = (player.getRandom().nextDouble() - 0.5) * 2;
-                        double oy = player.getRandom().nextDouble() * player.getBbHeight();
-                        double oz = (player.getRandom().nextDouble() - 0.5) * 2;
-                        serverLevel.sendParticles(ParticleTypes.SOUL,
-                                player.getX() + ox, player.getY() + oy, player.getZ() + oz,
-                                1, 0, 0.05, 0, 0.05);
-                    }
-                }, serverLevel);
-            }
+        if (!(player.level() instanceof ServerLevel serverLevel)) return;
+        BlockPos safePos = findSafeTeleportPos(serverLevel, player.getRandom(), player.blockPosition());
+        if (safePos == null) {
+            player.sendSystemMessage(Component.literal("[Reincarnation] Could not find a safe teleport position — staying in place.").withStyle(ChatFormatting.RED));
         }
+        boolean revived = ReviveHelper.revive(
+                player,
+                ReviveHelper.ReviveOptions.create()
+                        .blockedByAbsoluteDeath(true)
+                        .blockedBySolace(true)
+                        .health(1.0f)
+                        .resetFall(true)
+                        .teleportTo(serverLevel, safePos != null ? Vec3.atBottomCenterOf(safePos) : player.position())
+        );
+        if (!revived) return;
 
-        // Seal all current-sequence abilities (Reincarnation Debuff)
+        // Set cooldown only after successful revival
+        player.getPersistentData().putLong(NBT_COOLDOWN_TIME, now + cooldownMs);
+        // Seal all current-sequence abilities
         DisabledAbilitiesComponent disabledAbilities = player.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT);
         disabledAbilities.disableAbilityUsageForTime(SEAL_CAUSE, sealTicks, player);
-
-        // Also seal each current-sequence ability individually for clarity
-        if (BeyonderData.isBeyonder(player)) {
-            String pathway = BeyonderData.getPathway(player);
-            LOTMCraft.abilityHandler.getByPathwayAndSequence(pathway, sequence).forEach(ability -> {
-                if (!ability.canAlwaysBeUsed) {
-                    disabledAbilities.disableSpecificAbilityForTime(ability.getId(), SEAL_CAUSE, sealTicks);
-                }
-            });
+        String pathway = BeyonderData.getPathway(player);
+        LOTMCraft.abilityHandler.getByPathwayAndSequence(pathway, sequence).forEach(ability -> {
+            if (!ability.canAlwaysBeUsed) {
+                disabledAbilities.disableSpecificAbilityForTime(ability.getId(), SEAL_CAUSE, sealTicks);
+            }
+        });
+        // Grant 5 minutes of concealment
+        player.addEffect(new MobEffectInstance(ModEffects.CONCEALMENT, CONCEALMENT_TICKS, 0, false, false, false));
+        // Visual burst at destination
+        for (int i = 0; i < 40; i++) {
+            double ox = (player.getRandom().nextDouble() - 0.5) * 2;
+            double oy = player.getRandom().nextDouble() * player.getBbHeight();
+            double oz = (player.getRandom().nextDouble() - 0.5) * 2;
+            serverLevel.sendParticles(ParticleTypes.SOUL, player.getX() + ox, player.getY() + oy, player.getZ() + oz, 1, 0, 0.05, 0, 0.05);
         }
 
-        // Grant 5 minutes of concealment
-        player.addEffect(new MobEffectInstance(ModEffects.CONCEALMENT,
-                CONCEALMENT_TICKS, 0, false, false, false));
-
         int sealMinutes = sealTicks / (20 * 60);
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.reincarnation.triggered")
-                .withStyle(ChatFormatting.DARK_AQUA));
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.reincarnation.debuff_applied", sealMinutes)
-                .withStyle(ChatFormatting.DARK_RED));
+        player.sendSystemMessage(Component.translatable("ability.lotmcraft.reincarnation.triggered").withStyle(ChatFormatting.DARK_AQUA));
+        player.sendSystemMessage(Component.translatable("ability.lotmcraft.reincarnation.debuff_applied", sealMinutes).withStyle(ChatFormatting.DARK_RED));
     }
 
     private static final int MIN_DISTANCE = 500;

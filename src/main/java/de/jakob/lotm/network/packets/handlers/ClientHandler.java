@@ -13,12 +13,21 @@ import de.jakob.lotm.attachments.AllyComponent;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.block.ModBlocks;
+import de.jakob.lotm.gui.custom.conceal_secret.ConcealSecretScreen;
+import de.jakob.lotm.gui.custom.blessing.BlessingWheelScreen;
+import de.jakob.lotm.gui.custom.fate.FateKeeperScreen;
+import de.jakob.lotm.gui.custom.misfortune.MisfortunePrepareScreen;
+import de.jakob.lotm.gui.custom.misfortune.MisfortuneWheelScreen;
+import de.jakob.lotm.gui.custom.passive_luck.PassiveLuckScreen;
 import de.jakob.lotm.gui.custom.coordinate_input.CoordinateInputScreen;
+import de.jakob.lotm.gui.custom.divination_mislead.DivinationMisleadScreen;
 import de.jakob.lotm.gui.custom.introspect.IntrospectScreen;
 import de.jakob.lotm.gui.custom.quest.QuestAcceptanceScreen;
 import de.jakob.lotm.gui.custom.selection_gui.*;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.*;
+import de.jakob.lotm.entity.custom.ability_entities.door_pathway.DimensionSightEntity;
+import de.jakob.lotm.network.packets.toServer.RemoveSpatialCagePacket;
 import de.jakob.lotm.network.packets.toServer.ShapeShiftingPlayerModelPacket;
 import de.jakob.lotm.beyonders.quest.Quest;
 import de.jakob.lotm.beyonders.quest.QuestRegistry;
@@ -34,10 +43,12 @@ import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.helper.RingExpansionRenderer;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,17 +62,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.joml.Random;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -69,11 +84,92 @@ import java.util.UUID;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
 public class ClientHandler {
     public static Boolean isSpectating = false;
+    private static final ArrayList<Double> concealmentSpheres = new ArrayList<>();
+    private static final HashSet<Integer> bareConcealment = new HashSet<>();
+    private static final HashSet<Integer> concealedOthers = new HashSet<>();
+    private static float holdCharge;
+    private static int holdNeeded;
+
+    private static long holdUpdated;
+
+    public static void setHoldCharge(float charge, int needed) {
+        holdCharge = charge;
+        holdNeeded = needed;
+        holdUpdated = System.currentTimeMillis();
+    }
+
+    public static boolean remoteHold() {
+        return holdNeeded > 0 && System.currentTimeMillis() - holdUpdated < 250;
+    }
+
+    public static void syncDimensionSight(SyncDimensionSightPacket packet) {
+        if (Minecraft.getInstance().level == null) return;
+        if (Minecraft.getInstance().level.getEntity(packet.veil()) instanceof DimensionSightEntity veil) {
+            veil.receive(packet);
+        }
+    }
+
+    public static float holdCharge() {
+        return holdCharge;
+    }
+
+    public static int holdNeeded() {
+        return holdNeeded;
+    }
 
     private static final HashMap<UUID, EntityEffectExecutor> activeEffects = new HashMap<>();
     private static final HashMap<UUID, BlockEffectExecutor> activeBlockEffects = new HashMap<>();
     public static void openCoordinateScreen(Player player, String use) {
         Minecraft.getInstance().setScreen(new CoordinateInputScreen(player, use));
+    }
+
+    public static void openSpatialCageScreen(UUID cage, int cost, int seconds) {
+        Component message = cost > 0
+                ? Component.translatable("ability.lotmcraft.spatial_cage.remove_message", seconds, cost)
+                : Component.translatable("ability.lotmcraft.spatial_cage.remove_free", seconds);
+        Minecraft.getInstance().setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed) PacketHandler.sendToServer(new RemoveSpatialCagePacket(cage));
+            Minecraft.getInstance().setScreen(null);
+        }, Component.translatable("ability.lotmcraft.spatial_cage.remove_title"), message));
+    }
+
+    public static void openConcealSecretScreen(List<String> words) {
+        Minecraft.getInstance().setScreen(new ConcealSecretScreen(words));
+    }
+
+    public static void openPassiveLuckMenu(OpenPassiveLuckMenuPacket packet) {
+        Minecraft.getInstance().setScreen(new PassiveLuckScreen(
+                packet.dodge(), packet.disasters(), packet.fortune(), packet.luckOff(), packet.order(), packet.sequence()
+        ));
+    }
+
+    public static long hideCoordinatesUntil;
+
+    public static void hideCoordinates(int ticks) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || ticks <= 0) {
+            hideCoordinatesUntil = 0;
+            return;
+        }
+        hideCoordinatesUntil = minecraft.level.getGameTime() + ticks;
+    }
+
+    public static void openFateKeeper(List<String> lines) {
+        Minecraft.getInstance().setScreen(new FateKeeperScreen(lines));
+    }
+
+    public static void openMisfortuneGift(OpenMisfortuneGiftPacket packet) {
+        Minecraft.getInstance().setScreen(packet.prepare()
+                ? new MisfortunePrepareScreen(packet.bits(), packet.together(), packet.cap())
+                : new MisfortuneWheelScreen(packet.bits(), packet.together()));
+    }
+
+    public static void openBlessingMenu(OpenBlessingMenuPacket packet) {
+        Minecraft.getInstance().setScreen(new BlessingWheelScreen(packet.kind(), packet.sequence(), packet.casterSequence()));
+    }
+
+    public static void openDivinationMisleadScreen(List<String> lines) {
+        Minecraft.getInstance().setScreen(new DivinationMisleadScreen(lines));
     }
 
     public static void syncLivingEntityBeyonderData(SyncLivingEntityBeyonderDataPacket packet) {
@@ -288,9 +384,58 @@ public class ClientHandler {
             return;
         }
 
-        entity.getData(ModAttachments.FOG_COMPONENT.get()).setActive(packet.active());
-        entity.getData(ModAttachments.FOG_COMPONENT.get()).setFogIndex(packet.index());
-        entity.getData(ModAttachments.FOG_COMPONENT.get()).setColor(new Vec3f(packet.red(), packet.green(), packet.blue()));
+        entity.getData(ModAttachments.FOG_COMPONENT.get()).apply(packet.active(), packet.index(), new Vec3f(packet.red(), packet.green(), packet.blue()), packet.durationMillis());
+    }
+
+    public static void setConcealmentSpheres(List<Double> packed, List<Integer> bare, List<Integer> concealed) {
+        concealmentSpheres.clear();
+        bareConcealment.clear();
+        concealedOthers.clear();
+        if (packed != null) concealmentSpheres.addAll(packed);
+        if (bare != null) bareConcealment.addAll(bare);
+        if (concealed != null) concealedOthers.addAll(concealed);
+    }
+
+    public static final int VEIL_STRIDE = 8;
+
+    public static List<Double> concealmentSpheres() {
+        return concealmentSpheres;
+    }
+
+    public static boolean concealmentHides(Entity entity) {
+        if (concealedOthers.contains(entity.getId())) return true;
+        if (bareConcealment.contains(entity.getId())) return false;
+        return concealmentHides(entity.getX(), entity.getY(), entity.getZ());
+    }
+
+    public static boolean concealmentHides(double x, double y, double z) {
+        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        for (int i = 0; i + VEIL_STRIDE - 1 < concealmentSpheres.size(); i += VEIL_STRIDE) {
+            if (concealmentSpheres.get(i + 4) < 0.5 || !insideVeil(i, x, y, z)) continue;
+            boolean ground = concealmentSpheres.get(i + 5) > 0.5;
+            boolean affected = concealmentSpheres.get(i + 7) > 0.5;
+            if (!ground && affected && insideVeil(i, camera.x, camera.y, camera.z)) continue;
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean concealmentMutes(double x, double y, double z) {
+        if (concealmentHides(x, y, z)) return true;
+        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        for (int i = 0; i + VEIL_STRIDE - 1 < concealmentSpheres.size(); i += VEIL_STRIDE) {
+            if (concealmentSpheres.get(i + 5) > 0.5 || concealmentSpheres.get(i + 7) < 0.5) continue;
+            if (insideVeil(i, camera.x, camera.y, camera.z) && !insideVeil(i, x, y, z)) return true;
+        }
+        return false;
+    }
+
+    private static boolean insideVeil(int index, double x, double y, double z) {
+        double dx = x - concealmentSpheres.get(index);
+        double dy = y - concealmentSpheres.get(index + 1);
+        double dz = z - concealmentSpheres.get(index + 2);
+        double radius = concealmentSpheres.get(index + 3);
+        return dx * dx + dy * dy + dz * dz < radius * radius;
     }
 
     public static void addEffect(AddEffectPacket packet) {
@@ -330,6 +475,10 @@ public class ClientHandler {
 
     public static void cancelEffectsNear(double x, double y, double z, double radius) {
         VFXRenderer.cancelEffectsNear(x, y, z, radius);
+    }
+
+    public static void handleReplicationAnalysis(ReplicationAnalysisPacket packet) {
+        ReplicationOverlayRenderer.update(packet);
     }
 
     public static void syncDecryptionAbility(SyncDecryptionLookedAtEntitiesAbilityPacket packet, Player player) {
@@ -453,6 +602,11 @@ public class ClientHandler {
             return;
         }
 
+        if(ability instanceof SelectableAbility selectableAbility) {
+            selectableAbility.onClientAbilityUse(level, living, packet.subAbility());
+            return;
+        }
+
         ability.onAbilityUse(level, living);
     }
 
@@ -460,6 +614,7 @@ public class ClientHandler {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof IntrospectScreen screen) {
             screen.setAbilityWheelSlots(packet.abilityIds());
+            screen.setWheelPage(packet.activeWheel(), packet.wheelCount());
         }
     }
 
@@ -645,7 +800,8 @@ public class ClientHandler {
     public static void handleSyncIntrospectMenuPacket(SyncIntrospectMenuPacket packet, UUID playerUUID) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof IntrospectScreen screen) {
-            screen.updateMenuData(packet.sequence(), packet.pathway(), ClientBeyonderCache.getDigestionProgress(playerUUID), packet.sanity());
+            screen.updateMenuData(packet.sequence(), packet.pathway(), ClientBeyonderCache.getDigestionProgress(playerUUID), packet.sanity(), packet.frenzyStacks(), packet.years());
+//            screen.updateMenuData(packet.sequence(), packet.pathway(), ClientBeyonderCache.getDigestionProgress(playerUUID), packet.sanity(), packet.years());
         }
     }
 
@@ -816,4 +972,26 @@ public class ClientHandler {
         player.getData(ModAttachments.ENTITY_CONTROLLING_COMPONENT).setControlledEntitySequence(packet.controlledEntitySequence());
         player.getData(ModAttachments.ENTITY_CONTROLLING_COMPONENT).setCanUseOwnAbilities(packet.canUseOwnAbilities());
     }
+
+    private static AABB clientSealBounds = null;
+
+    public static void handleSealSync(SyncSealPayload payload) {
+        clientSealBounds = payload.sealed()
+                ? new AABB(payload.minX(), payload.minY(), payload.minZ(),
+                payload.maxX(), payload.maxY(), payload.maxZ())
+                : null;
+    }
+
+    @SubscribeEvent
+    public static void onPlaySound(PlaySoundEvent event) {
+        if (clientSealBounds == null) return;
+        SoundInstance sound = event.getSound();
+        if (sound == null) return;
+
+        if (!clientSealBounds.contains(sound.getX(), sound.getY(), sound.getZ())) {
+            event.setSound(null);
+        }
+    }
+
+    public static void onLogout() { clientSealBounds = null; }
 }

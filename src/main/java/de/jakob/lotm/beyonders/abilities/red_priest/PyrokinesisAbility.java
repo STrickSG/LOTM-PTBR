@@ -9,7 +9,6 @@ import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PriestFlameVariants;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.DamageLookup;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
@@ -34,7 +33,7 @@ public class PyrokinesisAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 2, 2, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2400f, 1000f, 800f, 450f, 390f, 250f, 225f, 208f));
+        dynamicSpirituality = new LinkedList<>(List.of(2400f, 800f, 600f, 400f, 350f, 250f, 225f, 190f));
 
         baseDamage = 10f;
     }
@@ -81,12 +80,12 @@ public class PyrokinesisAbility extends SelectableAbility {
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 1.0f);
         boolean ride = player.isShiftKeyDown() && BeyonderData.getSequence(entity) <= 5;
         if(player.isPassenger()) ride = false;
-        FlamingSpearProjectileEntity spear = new FlamingSpearProjectileEntity(level, entity, DamageLookup.lookupDamage(7, 0.9) * multiplier(entity), BeyonderData.isGriefingEnabled(entity), 2.0f, ride);
+        FlamingSpearProjectileEntity spear = new FlamingSpearProjectileEntity(level, entity, baseDamage * 1.25f, BeyonderData.isGriefingEnabled(entity), 2.0f, ride);
         spear.setPos(startPos.x, startPos.y, startPos.z); // Set initial position
         spear.setVariant(PriestFlameVariants.byId(BeyonderData.getSequence(entity)));
         spear.shoot(direction.x, direction.y, direction.z, 3, 0);
         level.addFreshEntity(spear);
-        if(player.isShiftKeyDown() && BeyonderData.getSequence(entity) <= 5) {
+        if(player.isShiftKeyDown() && BeyonderData.getSequence(entity) <= 6) {
             if(player.getVehicle() instanceof FlamingSpearProjectileEntity) return;
             spear.setRide(true);
             player.startRiding(spear, true);

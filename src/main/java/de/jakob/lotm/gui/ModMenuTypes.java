@@ -3,6 +3,7 @@ package de.jakob.lotm.gui;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.gui.custom.artifact_wheel.ArtifactWheelMenu;
 import de.jakob.lotm.gui.custom.cohort.CohortMenu;
+import de.jakob.lotm.gui.custom.concealed_bundle.ConcealedBundleMenu;
 import de.jakob.lotm.gui.custom.copied_ability_wheel.CopiedAbilityWheelMenu;
 import de.jakob.lotm.gui.custom.encyclopedia.IngredientEncyclopediaMenu;
 import de.jakob.lotm.gui.custom.flaming_jump.FlamingJumpMenu;
@@ -21,6 +22,9 @@ import de.jakob.lotm.gui.custom.ritualistic_table.RitualMenu;
 import de.jakob.lotm.gui.custom.sefirah.SefirahMenu;
 import de.jakob.lotm.gui.custom.trades.BeyonderTradeMenu;
 import de.jakob.lotm.gui.custom.historical_void.HistoricalVoidMenu;
+import de.jakob.lotm.gui.custom.spirit_command.SpiritCommandMenu;
+import de.jakob.lotm.gui.custom.spirit_housing.SpiritManageMenu;
+import de.jakob.lotm.gui.custom.malice_seed.MaliceSeedMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -110,6 +114,14 @@ public class ModMenuTypes {
             MENU_TYPES.register("mass_puppeteering_menu", () ->
                     IMenuTypeExtension.create(MassPuppeteeringMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<SpiritManageMenu>> SPIRIT_MANAGE_MENU =
+            MENU_TYPES.register("spirit_manage_menu", () ->
+                    IMenuTypeExtension.create((containerId, inv, buf) -> new SpiritManageMenu(containerId, inv)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<SpiritCommandMenu>> SPIRIT_COMMAND_MENU =
+            MENU_TYPES.register("spirit_command_menu", () ->
+                    IMenuTypeExtension.create(SpiritCommandMenu::new));
+
     public static final DeferredHolder<MenuType<?>, MenuType<ArtifactWheelMenu>> ARTIFACT_WHEEL_MENU = MENU_TYPES.register(
             "artifact_wheel_menu",
             () -> IMenuTypeExtension.create((windowId, inv, data) -> {
@@ -117,9 +129,16 @@ public class ModMenuTypes {
                 return new ArtifactWheelMenu(windowId, inv, stack);
             })
     );
+    public static final DeferredHolder<MenuType<?>, MenuType<MaliceSeedMenu>> MALICE_SEED_MENU = MENU_TYPES.register(
+            "malice_seed_menu",
+            () -> IMenuTypeExtension.create((windowId, inv, buf) -> new MaliceSeedMenu(windowId, inv, MaliceSeedMenu.readSeeds(buf)))
+    );
 
     public static final DeferredHolder<MenuType<?>, MenuType<JusticePrincipleMenu>> JUSTICE_PRINCIPLES =
             MENU_TYPES.register("justice_principles", () -> IMenuTypeExtension.create((id, inventory, buf) -> new JusticePrincipleMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ConcealedBundleMenu>> CONCEALED_BUNDLE_MENU =
+            MENU_TYPES.register("concealed_bundle_menu", () -> IMenuTypeExtension.create(ConcealedBundleMenu::new));
 
     public static void register(IEventBus eventBus) {
         MENU_TYPES.register(eventBus);

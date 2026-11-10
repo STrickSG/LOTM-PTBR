@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.AbilityWheelComponent;
 import de.jakob.lotm.attachments.AllyComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
@@ -19,10 +20,12 @@ import de.jakob.lotm.network.packets.toServer.*;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import de.jakob.lotm.util.data.*;
+import de.jakob.lotm.util.helper.AbilityBarHelper;
 import de.jakob.lotm.util.helper.AbilityId;
 import de.jakob.lotm.util.helper.ClientTeamData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -196,6 +199,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private final List<Boolean> abilityBarIsCopied = new ArrayList<>();
     private final List<Integer> abilityBarSubIndexes = new ArrayList<>();
     private final List<String> sharedWheelSlots = new ArrayList<>();
+    private int abilityWheelIndex;
+    private int abilityWheelCount = 1;
     private int draggedFromSharedWheelIndex = -1;
     private int draggedFromSharedPoolIndex = -1;
     private Ability draggedAbility = null;
@@ -212,13 +217,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private static final int ABILITIES_PANEL_HEIGHT = 115;
     private static final int ABILITY_WHEEL_HEIGHT = 100;
     // Ability bar: 2 rows x 5 columns (the old single row overlapped its own icons)
-    private static final int BAR_COLS = 5;
-    private static final int BAR_CELL_W = 22;
+    private static final int BAR_COLS = 6;
+    private static final int BAR_CELL_W = 18;
     private static final int BAR_CELL_H = 28;
-    private static final int ABILITY_BAR_HEIGHT = 75;
+    private static final int ABILITY_BAR_HEIGHT = 100;
     private static final int ABILITY_ICON_SIZE = 16;
     private static final int ABILITY_WHEEL_MAX = 24;
-    private static final int ABILITY_BAR_MAX = 10;
+    private static final int ABILITY_BAR_MAX = AbilityBarHelper.MAX_SLOTS;
     private static final int SHARED_POOL_HEIGHT = 50;
     private static final int SHARED_WHEEL_HEIGHT = 60;
 
@@ -239,7 +244,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private static final int ALLY_MAX_ROWS = 8;
     private static final int ALLY_MAX_REQUESTS = 5;
 
-    private static final String[] KEYBIND_LABELS = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0"};
+    private static final String[] KEYBIND_LABELS = new String[ABILITY_BAR_MAX];
 
     private int abilitiesScrollOffset = 0;
     private int maxAbilitiesScroll = 0;
@@ -561,6 +566,16 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         maxCompletedQuestsScroll = Math.max(0, questsCount - visibleLines);
     }
 
+    public void setWheelPage(int index, int count) {
+        this.abilityWheelIndex = index;
+        this.abilityWheelCount = Math.max(1, count);
+        draggedAbility = null;
+        draggedFromWheelIndex = -1;
+        if (allyNameInput != null) {
+            updateButtonPositions();
+        }
+    }
+
     public void setAbilityWheelSlots(ArrayList<String> abilityIds) {
         this.abilityWheelSlots.clear();
         this.abilityWheelSubIndexes.clear();
@@ -622,12 +637,17 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         sharedWheelSlots.clear();
         sharedWheelSlots.addAll(AbilityWheelClientData.getSharedWheelAbilities());
 
-        KEYBIND_LABELS[0] = LOTMCraft.useAbilityBarAbility1.getKey().getDisplayName().getString();
-        KEYBIND_LABELS[1] = LOTMCraft.useAbilityBarAbility2.getKey().getDisplayName().getString();
-        KEYBIND_LABELS[2] = LOTMCraft.useAbilityBarAbility3.getKey().getDisplayName().getString();
-        KEYBIND_LABELS[3] = LOTMCraft.useAbilityBarAbility4.getKey().getDisplayName().getString();
-        KEYBIND_LABELS[4] = LOTMCraft.useAbilityBarAbility5.getKey().getDisplayName().getString();
-        KEYBIND_LABELS[5] = LOTMCraft.useAbilityBarAbility6.getKey().getDisplayName().getString();
+        for (int i = 0; i < KEYBIND_LABELS.length && i < LOTMCraft.useAbilityBarKeys.length; i++) {
+            KeyMapping keyMapping = LOTMCraft.useAbilityBarKeys[i];
+            // slots 10-18 share the number keys with 1-9 but need a modifier, so show it ("^1" = Ctrl+1)
+            String modifier = switch (keyMapping.getKeyModifier()) {
+                case CONTROL -> "^";
+                case SHIFT -> "S";
+                case ALT -> "A";
+                default -> "";
+            };
+            KEYBIND_LABELS[i] = modifier + keyMapping.getKey().getDisplayName().getString();
+        }
 
         int panelX = this.leftPos + this.imageWidth + 5;
         int inputWidth = ALLY_PANEL_WIDTH - 10;
@@ -857,7 +877,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         if (currentTab == Tab.ABILITY_WHEEL) {
             clearButtonY = this.topPos + 15 + ABILITIES_PANEL_HEIGHT + 5 + ABILITY_WHEEL_HEIGHT + 5;
-            this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY, ABILITIES_PANEL_WIDTH, 20,
+            addWheelSwitchButtons(clearButtonX, clearButtonY);
+            this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY + 22, ABILITIES_PANEL_WIDTH, 20,
                     Component.literal("Clear Wheel").withStyle(ChatFormatting.RED), null,
                     button -> {
                         abilityWheelSlots.clear();
@@ -879,6 +900,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         // Copied tabs: clear button for the wheel drop zone
         else if (isCopiedTab(currentTab)) {
             clearButtonY = this.topPos + 15 + COPIED_PANEL_HEIGHT + 5 + ABILITY_WHEEL_HEIGHT + 5;
+            addWheelSwitchButtons(clearButtonX, clearButtonY);
+            clearButtonY += 22;
             this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY, ABILITIES_PANEL_WIDTH / 2 - 1, 20,
                     Component.literal("Clear Wheel").withStyle(ChatFormatting.RED), null,
                     button -> {
@@ -888,6 +911,23 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                         PacketHandler.sendToServer(new SyncAbilityWheelAbilitiesPacket(new ArrayList<>()));
                     }));
         }
+    }
+
+    private void addWheelSwitchButtons(int x, int y) {
+        int mini = 18;
+        this.addRenderableWidget(new BrassButton(x, y, ABILITIES_PANEL_WIDTH - mini * 2 - 4, 20,
+                Component.literal("Wheel " + (abilityWheelIndex + 1) + "/" + abilityWheelCount), null,
+                button -> PacketHandler.sendToServer(new SwitchAbilityWheelPacket(0))));
+        BrassButton remove = new BrassButton(x + ABILITIES_PANEL_WIDTH - mini * 2 - 2, y, mini, 20,
+                Component.literal("−").withStyle(ChatFormatting.RED), null,
+                button -> PacketHandler.sendToServer(new SwitchAbilityWheelPacket(2)));
+        remove.active = abilityWheelCount > 1;
+        this.addRenderableWidget(remove);
+        BrassButton add = new BrassButton(x + ABILITIES_PANEL_WIDTH - mini, y, mini, 20,
+                Component.literal("+"), null,
+                button -> PacketHandler.sendToServer(new SwitchAbilityWheelPacket(1)));
+        add.active = abilityWheelCount < AbilityWheelComponent.MAX_WHEELS;
+        this.addRenderableWidget(add);
     }
 
     private void addQuestButtons(int baseLeftPos) {
@@ -922,8 +962,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         this.killCount = killCount;
     }
 
-    public void updateMenuData(int sequence, String pathway, float digestionProgress, float sanity) {
-        this.menu.updateData(sequence, pathway, digestionProgress, sanity);
+    public void updateMenuData(int sequence, String pathway, float digestionProgress, float sanity, int frenzy, float years) {
+        this.menu.updateData(sequence, pathway, digestionProgress, sanity, frenzy, years);
         initializeAbilities();
     }
     private void refreshPassivesIfChanged() {
@@ -1044,6 +1084,12 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                     x + 50, y + SEQ_COUNTER_Y + 4, TEXT_GOLD, true);
         }
 
+        float years = menu.getYears();
+        String yearsLabel = "Age: " + (years == (int) years ? String.valueOf((int) years) : String.format(java.util.Locale.ROOT, "%.1f", years));
+        int yearsX = x + 50;
+        if (charStackCount > 0) yearsX += this.font.width("+" + charStackCount) + 4;
+        g.drawString(this.font, yearsLabel, yearsX, y + SEQ_COUNTER_Y + 4, TEXT_NORMAL, true);
+
         // --- sequence name on a nameplate (wraps to two lines) ---
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         g.blitSprite(SPR_NAMEPLATE, x + 16, y + NAMEPLATE_Y, NAMEPLATE_W, NAMEPLATE_H);
@@ -1061,6 +1107,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             g.drawString(this.font, line, x + 16 + (NAMEPLATE_W - lw) / 2, ty, 0xFF000000 | accent, true);
             ty += this.font.lineHeight;
         }
+
     }
 
     private void renderDigestion(GuiGraphics g, int x, int y, float t) {
@@ -1156,6 +1203,11 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         // Red priest kill counter (right aligned)
         if (menu.getPathway().equals("red_priest") && menu.getSequence() <= 3) {
             Component text = Component.literal("Kills: " + killCount).withStyle(ChatFormatting.BOLD);
+            int w = this.font.width(text);
+            g.drawString(this.font, text, x + PAD_X + CONTENT_W - w, y + BOTTOM_Y + 5, TEXT_BODY, true);
+        } else if(menu.getPathway().equals("black_emperor") && menu.getSequence() <= 3) {
+            int stacks = menu.getFrenzyStacks();
+            Component text = Component.literal("Frenzy: " + stacks).withStyle(ChatFormatting.BOLD);
             int w = this.font.width(text);
             g.drawString(this.font, text, x + PAD_X + CONTENT_W - w, y + BOTTOM_Y + 5, TEXT_BODY, true);
         }
@@ -1953,7 +2005,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     private void renderAbilityWheelSection(GuiGraphics guiGraphics, int panelX, int wheelY, int mouseX, int mouseY) {
         drawDrawer(guiGraphics, panelX, wheelY, ABILITIES_PANEL_WIDTH, ABILITY_WHEEL_HEIGHT);
-        heading(guiGraphics, Component.literal("Ability Wheel"), panelX + 5, wheelY + 5);
+        heading(guiGraphics, Component.literal("Wheel " + (abilityWheelIndex + 1)), panelX + 5, wheelY + 5);
 
         renderAbilityWheel(guiGraphics, panelX, wheelY + 15, mouseX, mouseY);
     }

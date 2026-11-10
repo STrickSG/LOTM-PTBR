@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.ActionsEnum;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.context.ActionContextBase;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.context.ActionContextEnum;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.context.implementations.ActionStringContext;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.DisorderFateAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Earthquake;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
@@ -91,6 +92,7 @@ public class CalamityAction extends ActionBase {
 
                 MeteorEntity meteor = new MeteorEntity(level, 2.5f,  (float) DamageLookup.lookupDamage(2, 1)  * multiplier, 3, null, griefing, 13, 12);
                 meteor.setPosition(meteorPos);
+                if (DisorderFateAbility.chases(entity)) meteor.chase(entity.getUUID());
                 level.addFreshEntity(meteor);
             }, level, () -> AbilityUtil.getTimeInArea(null, new Location(center, level)));
         }

@@ -2,8 +2,11 @@ package de.jakob.lotm.block.entity;
 
 import de.jakob.lotm.beyonders.potions.*;
 import de.jakob.lotm.block.ModBlockEntities;
+import de.jakob.lotm.events.LuckHandler;
 import de.jakob.lotm.gui.custom.brewing_cauldron.BrewingCauldronMenu;
 import de.jakob.lotm.util.BeyonderData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -23,12 +26,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvider {
     private static final int SLOT_COUNT = 7;
@@ -57,6 +62,8 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
     protected final ContainerData data;
     private int progress = 0;
     private int maxProgress = 144;
+    @Nullable
+    private UUID brewerId;
 
     public BrewingCauldronBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.BREWING_BLOCK_BE.get(), pos, blockState);
@@ -92,6 +99,7 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+        brewerId = player.getUUID();
         return new BrewingCauldronMenu(i, inventory, this, this.data);
     }
 
@@ -151,7 +159,7 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
             setChanged(level, blockPos, blockState);
 
             if(hasCraftingFinished()) {
-                craftItem();
+                craftItem(level);
                 resetProgress();
             }
         } else {
@@ -174,7 +182,7 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
         );
     }
 
-    private void craftItem() {
+    private void craftItem(Level level) {
         BeyonderPotion potion = findPotion();
 
         if(potion == null)
@@ -185,8 +193,36 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
         }
         itemHandler.setStackInSlot(INPUT_SLOT_MAIN, ItemStack.EMPTY);
 
-        if(BeyonderData.playerMap.check(potion.getPathway(), potion.getSequence()))
-            itemHandler.setStackInSlot(OUTPUT_SLOT, new ItemStack(potion, 1));
+        if (!BeyonderData.playerMap.check(potion.getPathway(), potion.getSequence())) return;
+        ItemStack result = new ItemStack(potion, 1);
+        ServerPlayer brewer = brewingPlayer(level);
+        if (brewer != null) LuckHandler.onBeyonderBrew(brewer, result, worldPosition);
+        if (result.isEmpty()) itemHandler.setStackInSlot(INPUT_SLOT_RECIPE, ItemStack.EMPTY);
+        itemHandler.setStackInSlot(OUTPUT_SLOT, result.isEmpty() ? ItemStack.EMPTY : result);
+        if (brewer != null && brewer.containerMenu instanceof BrewingCauldronMenu menu && menu.blockEntity == this) {
+            brewer.containerMenu.broadcastChanges();
+        }
+    }
+
+    @Nullable
+    private ServerPlayer brewingPlayer(Level level) {
+        if (brewerId != null && level.getServer() != null) {
+            ServerPlayer opened = level.getServer().getPlayerList().getPlayer(brewerId);
+            if (opened != null && opened.level() == level) return opened;
+        }
+        if (!(level instanceof ServerLevel server)) return null;
+        AABB area = new AABB(worldPosition).inflate(8);
+        ServerPlayer nearest = null;
+        double best = 64;
+        for (ServerPlayer player : server.getEntitiesOfClass(ServerPlayer.class, area)) {
+            if (player.containerMenu instanceof BrewingCauldronMenu menu && menu.blockEntity == this) return player;
+            double dist = player.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
+            if (dist < best) {
+                best = dist;
+                nearest = player;
+            }
+        }
+        return nearest;
     }
 
     private void resetProgress() {

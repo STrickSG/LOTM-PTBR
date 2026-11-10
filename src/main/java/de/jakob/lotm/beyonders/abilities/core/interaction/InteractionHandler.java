@@ -1,9 +1,10 @@
 package de.jakob.lotm.beyonders.abilities.core.interaction;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.beyonders.abilities.abyss.DefilingSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.DefilingSeedAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.door.passives.SealingAuthorityPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.tyrant.TorrentialDownpourAbility;
 import de.jakob.lotm.attachments.DoorAuthorityData;
 import de.jakob.lotm.util.BeyonderData;
@@ -14,7 +15,8 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
-import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Interaction Flags that exist so far:
@@ -27,7 +29,7 @@ import java.util.HashSet;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class InteractionHandler {
 
-    private static final HashSet<Interaction> recentInteractions = new HashSet<>();
+    private static final Set<Interaction> recentInteractions = ConcurrentHashMap.newKeySet();
 
     @SubscribeEvent
     public static void onAbilityUsed(AbilityUsedEvent event) {
@@ -53,22 +55,6 @@ public class InteractionHandler {
     }
 
     private static void handlePurificationInteractions(AbilityUsedEvent event) {
-        ServerLevel level = event.getLevel();
-        double radius = event.getInteractionRadius();
-
-        // Purifying Defiling Seed
-        level.getEntitiesOfClass(
-                LivingEntity.class,
-                AABB.ofSize(event.getPosition(), radius * 2, radius * 2, radius * 2),
-                e -> DefilingSeedAbility.getDefiledEntities().containsKey(e.getUUID())
-        ).forEach(afflicted -> {
-            int casterSequence = DefilingSeedAbility.getDefiledEntities()
-                    .get(afflicted.getUUID()).casterSequence();
-
-            if (isInteractionOfSameOrHigherSequence(event, casterSequence)) {
-                DefilingSeedAbility.purify(afflicted, event.getEntity(), level);
-            }
-        });
     }
 
 
@@ -82,7 +68,9 @@ public class InteractionHandler {
     }
 
     private static boolean isInteractionOfSameOrHigherSequence(AbilityUsedEvent event, int sequenceToCompare) {
-        return BeyonderData.getSequence(event.getEntity()) <= sequenceToCompare;
+        int sequence = BeyonderData.getSequence(event.getEntity());
+        if (event.getInteractionFlags().contains("sealing")) sequence = SealingAuthorityPassiveAbility.sealingSeq(event.getEntity(), sequence);
+        return sequence <= sequenceToCompare;
     }
 
     public static void cleanupInteractions() {

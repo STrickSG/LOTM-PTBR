@@ -20,19 +20,29 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
+
+import static de.jakob.lotm.events.LuckHandler.capForSequence;
 
 public class CurseOfMisfortuneAbility extends Ability {
     public CurseOfMisfortuneAbility(String id) {
         super(id, 12, "unluck");
         postsUsedAbilityEventManually = true;
         canBeShared = false;
+
+        hasDynamicSpirituality = true;
+        dynamicSpirituality = new LinkedList<>(List.of(9000f, 3800f, 2400f, 1900f, 1650f, 1200f));
+
+        hasDynamicCooldown = true;
+        dynamicCooldown = new LinkedList<>(List.of(6, 6, 7, 9, 10));
     }
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("wheel_of_fortune", 4, "darkness", 4));
+        return new HashMap<>(Map.of("wheel_of_fortune", 5, "darkness", 4));
     }
 
     @Override
@@ -76,16 +86,27 @@ public class CurseOfMisfortuneAbility extends Ability {
         double eyeHeight = target.getEyeHeight();
         ParticleUtil.spawnParticles(serverLevel, dust, target.position().add(0, eyeHeight / 2, 0), 120, .3, eyeHeight / 2, .3, 0);
 
-        double resistance = AbilityUtil.getSequenceResistanceFactor(entitySeq, targetSeq);
-        float multiplier = multiplier(entity);
-        int amplifier = (int) Math.min(Math.round(multiplier * 6.25f * (1.0 - resistance)) * 120, 6500);
+        int amplifier = getLuck(entitySeq);
+        int cap = capForSequence(entitySeq);
 
         if (amplifier <= 0) {
             return; // Full resistance – curse has no meaningful effect
         }
 
         LuckComponent luckComponent = target.getData(ModAttachments.LUCK_COMPONENT);
-        luckComponent.addLuckWithMin(-amplifier, -3000);
+        luckComponent.addLuckWithMin(-amplifier, (int) (-cap*1.5));
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, target.position(), entity, target, this, interactionFlags, interactionRadius, interactionCacheTicks));
+    }
+
+    private static int getLuck(int seq){
+        return switch (seq){
+            case 5 -> 200;
+            case 4 -> 400;
+            case 3 -> 600;
+            case 2 -> 800;
+            case 1 -> 1200;
+            case 0 -> 1700;
+            default -> 0;
+        };
     }
 }

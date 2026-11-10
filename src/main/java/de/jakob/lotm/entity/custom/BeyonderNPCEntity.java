@@ -12,6 +12,7 @@ import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.beyonders.quest.QuestManager;
 import de.jakob.lotm.beyonders.quest.QuestRegistry;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.Config;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.attachments.MarionetteComponent;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.MarionetteUtils;
@@ -93,6 +94,9 @@ public class BeyonderNPCEntity extends PathfinderMob {
     private Boolean _hasTrade = null;
     private boolean defaultHostile;
     private long tickCounter = 0;
+    private boolean shouldDrop = true;
+
+    private boolean shouldIgnoreGamerule = false;
 
     // ========================= Constructors =========================
     public BeyonderNPCEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
@@ -176,8 +180,8 @@ public class BeyonderNPCEntity extends PathfinderMob {
             return false;
         }
 
-        if(pos.getY() >= 100)
-            return false;
+//        if(pos.getY() >= 100)
+//            return false;
 
         int nearby = level.getEntitiesOfClass(
                 BeyonderNPCEntity.class,
@@ -196,12 +200,12 @@ public class BeyonderNPCEntity extends PathfinderMob {
             if (!this.getPersistentData().getBoolean("Initialized")) {
                 this.getPersistentData().putBoolean("Initialized", true);
 
-                if ((random.nextFloat() < QUEST_SPAWN_CHANCE || this._hasQuest == Boolean.TRUE) && this._hasQuest != Boolean.FALSE) {
+                if ((random.nextFloat() < QUEST_SPAWN_CHANCE * Config.BEYONDER_QUEST_CHANCE_MULTIPLIER.get() || this._hasQuest == Boolean.TRUE) && this._hasQuest != Boolean.FALSE) {
                     String randomQuestId = QuestRegistry.getRandomMatchingQuest(this);
                     if (randomQuestId != null) {
                         setQuestId(randomQuestId);
                     }
-                } else if((random.nextFloat() < TRADE_SPAWN_CHANCE || this._hasTrade == Boolean.TRUE) && this._hasTrade != Boolean.FALSE) {
+                } else if((random.nextFloat() < TRADE_SPAWN_CHANCE * Config.BEYONDER_TRADE_CHANCE_MULTIPLIER.get() || this._hasTrade == Boolean.TRUE) && this._hasTrade != Boolean.FALSE) {
                     ListTag trades = new ListTag();
                     for(int i = 0; i < random.nextInt(2, 5); i++) {
                         TradeEntry entry = generateRandomTrade(random);
@@ -263,6 +267,11 @@ public class BeyonderNPCEntity extends PathfinderMob {
         }
     }
 
+    @Override
+    public boolean canRide(Entity vehicle) {
+        return false;
+    }
+
     // ========================= Tick Logic =========================
     @Override
     public void tick() {
@@ -288,6 +297,25 @@ public class BeyonderNPCEntity extends PathfinderMob {
 
         if (tickCounter == 1) {
             this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 255, false, true, true));
+        }
+
+        if(this.isInWall()){
+            BlockPos headPos = BlockPos.containing(
+                    this.getX(),
+                    this.getEyeY(),
+                    this.getZ()
+            );
+
+            if(!this.level().isClientSide)
+                this.level().destroyBlock(headPos, true);
+        }
+
+        if(this.isOnFire()){
+            this.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 15 * 60, 255, false, false, false));
+        }
+
+        if(this.getAirSupply() == 0){
+            this.setAirSupply(20);
         }
 
         tickCounter++;
@@ -318,6 +346,7 @@ public class BeyonderNPCEntity extends PathfinderMob {
     // ========================= Loot and Drops =========================
     @Override
     protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NonNull DamageSource damageSource, boolean recentlyHit) {
+        if (!shouldDrop) return;
         if (!BeyonderData.playerMap.check(_pathway, _sequence)) {
             super.dropCustomDeathLoot(level, damageSource, recentlyHit);
             return;
@@ -350,8 +379,19 @@ public class BeyonderNPCEntity extends PathfinderMob {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
     }
 
+    public void setShouldDrop(Boolean value){
+        shouldDrop = value;
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return shouldDrop && super.shouldDropExperience();
+    }
+
     @Override
     protected void dropFromLootTable(DamageSource damageSource, boolean attackedRecently) {
+        if(!shouldDrop) return;
+
         if (!BeyonderData.playerMap.check(_pathway, _sequence)) {
             return;
         }
@@ -410,10 +450,16 @@ public class BeyonderNPCEntity extends PathfinderMob {
         return result;
     }
 
+    public void setShouldIgnoreGamerule(boolean value){
+        shouldIgnoreGamerule = value;
+    }
 
+    public boolean getShouldIgnoreGamerule(){
+        return shouldIgnoreGamerule;
+    }
 
     private TradeEntry generateRandomTrade(RandomSource random) {
-        int itemSequence = Math.clamp(BeyonderData.getSequence(this) + (random.nextInt(3) - 1), 1, 9);
+        int itemSequence = Math.clamp(BeyonderData.getSequence(this) + (random.nextInt(3) - 1), 3, 9);
         
         float randomFloat = random.nextFloat();
         Item item = randomFloat < .4f ? PotionRecipeItemHandler.selectRandomRecipeOfSequence(random, itemSequence) :

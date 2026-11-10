@@ -1,13 +1,31 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.beyonders.abilities.abyss.*;
+import de.jakob.lotm.beyonders.abilities.black_emperor.*;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.ColdBloodedSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.DefilingSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.DevilWorship.DevilWorshipAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.contract.ContractAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Corroder.BloodlineCorroderAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Curseling.BloodlineBloodDropAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Curseling.BloodlineCurselingAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Curseling.BloodlineDesireSymbiosisAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Phantom.BloodlinePhantomAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Shapeshifter.BloodlineSkinshifterAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.FlameCageAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.FlameSpellsAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.SwordOfLavaAbility;
 import de.jakob.lotm.beyonders.abilities.common.*;
+import de.jakob.lotm.beyonders.abilities.common.LuckPerceptionAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.*;
 import de.jakob.lotm.beyonders.abilities.darkness.*;
 import de.jakob.lotm.beyonders.abilities.death.*;
 import de.jakob.lotm.beyonders.abilities.demoness.*;
 import de.jakob.lotm.beyonders.abilities.door.*;
+import de.jakob.lotm.beyonders.abilities.door.PositionAuthority.*;
 import de.jakob.lotm.beyonders.abilities.error.*;
+import de.jakob.lotm.beyonders.abilities.twilight_giant.*;
 import de.jakob.lotm.beyonders.abilities.fool.*;
 import de.jakob.lotm.beyonders.abilities.mother.*;
 import de.jakob.lotm.beyonders.abilities.red_priest.*;
@@ -24,9 +42,14 @@ public class AbilityHandler {
 
     private final HashSet<Ability> abilities = new HashSet<>();
     private final HashSet<Ability> disabledAbilities = new HashSet<>();
+    // getById() runs several times per tick per player, so it shouldn't scan every registered ability
+    private final HashMap<String, Ability> abilitiesById = new HashMap<>();
 
     public AbilityHandler() {
         registerAbilities();
+        for (Ability ability : abilities) {
+            abilitiesById.put(ability.getId(), ability);
+        }
     }
 
     private void registerAbilities() {
@@ -39,6 +62,7 @@ public class AbilityHandler {
         abilities.add(new AngelAuthorityAbility("angel_authority_ability"));
         abilities.add(new AngelFlightAbility("angel_authority_flight"));
         abilities.add(new MythicalCreatureFormAbility("mythical_creature_form_ability"));
+        abilities.add(new LuckPerceptionAbility("luck_perception_ability"));
 
         // SUN PATHWAY
         abilities.add(new HolySongAbility("holy_song_ability"));
@@ -99,14 +123,18 @@ public class AbilityHandler {
 
         // TYRANT PATHWAY
         abilities.add(new IllusoryScalesAbility("illusory_scales_ability"));
+        abilities.add(new PerfectBalanceAbility("perfect_balance_ability"));
         abilities.add(new WrathAbility("wrath_ability"));
         abilities.add(new RagingBlowsAbility("raging_blows_ability"));
         abilities.add(new WaterManipulationAbility("water_manipulation_ability"));
         abilities.add(new WindManipulationAbility("wind_manipulation_ability"));
+        abilities.add(new FloatAbility("float_ability"));
+        abilities.add(new FloatingWindAbility("floating_wind_ability"));
         abilities.add(new BlessingsOfWIndAbility("blessings_of_wind_ability"));
         abilities.add(new LightningAbility("lightning_ability"));
         abilities.add(new SirenSongAbility("siren_song_ability"));
         abilities.add(new StrongLightningAbility("strong_lightning_ability"));
+        abilities.add(new ScaleArmorAbility("scale_armor_ability"));
         abilities.add(new TsunamiAbility("tsunami_ability"));
         abilities.add(new EarthquakeAbility("earthquake_ability"));
         abilities.add(new HurricaneAbility("hurricane_ability"));
@@ -126,9 +154,18 @@ public class AbilityHandler {
         // ABYSS PATHWAY
         abilities.add(new ToxicSmokeAbility("toxic_smoke_ability"));
         abilities.add(new PoisonousFlameAbility("poisonous_flame_ability"));
+        abilities.add(new DemonicAttributeAbility("demonic_attribute_ability"));
+        abilities.add(new DevilWorshipAbility("devil_worship_ability"));
         abilities.add(new FlameSpellsAbility("flame_spells_ability"));
         abilities.add(new LanguageOfFoulnessAbility("language_of_foulness_ability"));
         abilities.add(new DevilTransformationAbility("devil_transformation_ability"));
+        abilities.add(new ContractAbility("contract_ability"));
+        abilities.add(new BloodlineSkinshifterAbility("bloodline_shapeshifter_ability"));
+        abilities.add(new BloodlineCorroderAbility("bloodline_corroder_ability"));
+        abilities.add(new BloodlineCurselingAbility("bloodline_curseling_ability"));
+        abilities.add(new BloodlineBloodDropAbility("bloodline_blood_drop_ability"));
+        abilities.add(new BloodlineDesireSymbiosisAbility("bloodline_desire_symbiosis_ability"));
+        abilities.add(new BloodlinePhantomAbility("bloodline_phantom_ability"));
         abilities.add(new DangerPremonitionAbility("danger_premonition_ability"));
         abilities.add(new FlameCageAbility("flame_cage_ability"));
         abilities.add(new ShadowShiftAbility("shadow_shift_ability"));
@@ -140,9 +177,15 @@ public class AbilityHandler {
         abilities.add(new DesireControlAbility("desire_control_ability"));
         abilities.add(new CorruptingVoiceAbility("corrupting_voice_ability"));
         abilities.add(new MaliceSeedAbility("malice_seed_ability"));
+        abilities.add(new ColdBloodedSeedAbility("cold_blooded_seed_ability"));
         abilities.add(new BloodSovereignAbility("blood_sovereign_ability"));
+        abilities.add(new DoorToTheAbyssAbility("door_to_the_abyss_ability"));
         abilities.add(new FearAuraAbility("fear_aura_ability"));
+        abilities.add(new TheCorroderAbility("corroder_ability"));
         abilities.add(new FlamesOfTheAbyssAbility("flames_of_the_abyss_ability"));
+        abilities.add(new DegenerationAbility("degeneration_ability"));
+        //abilities.add(new DivineKingdomAbyssAbility("divine_kingdom_abyss_ability"));
+        abilities.add(new AbyssalAwakeningAbility("abyssal_awakening_ability"));
 
 
         // FOOL PATHWAY
@@ -176,9 +219,13 @@ public class AbilityHandler {
         abilities.add(new HorrorAuraAbility("horror_aura_ability"));
         abilities.add(new SurgeOfDarknessAbility("surge_of_darkness_ability"));
         abilities.add(new ConcealmentAbility("concealment_ability"));
+        abilities.add(new ConcealmentAuthorityAbility("concealment_authority_ability"));
         abilities.add(new IdentityConcealmentAbility("identity_concealment_ability"));
         abilities.add(new ConcealedDomainAbility("concealed_domain_ability"));
         abilities.add(new SwordOfDarknessAbility("sword_of_darkness_ability"));
+        abilities.add(new MisfortuneAuthorityAbility("misfortune_authority_ability"));
+        abilities.add(new DarknessAuthorityAbility("darkness_authority_ability"));
+        abilities.add(new SpiritualityTideAbility("spirituality_tide_ability"));
 
         // DEMONESS PATHWAY
         abilities.add(new ShadowConcealmentAbility("shadow_concealment_ability"));
@@ -193,7 +240,9 @@ public class AbilityHandler {
         abilities.add(new DiseaseAbility("disease_ability"));
         abilities.add(new PlagueAbility("plague_ability"));
         abilities.add(new MirrorWorldTraversalAbility("mirror_world_traversal_ability"));
+        abilities.add(new MirrorSelfAbility("mirror_self_ability"));
         abilities.add(new CurseAbility("curse_ability"));
+        abilities.add(new BloodLossAbility("blood_loss_ability"));
         abilities.add(new PetrificationAbility("petrification_ability"));
         abilities.add(new DisasterManifestationAbility("disaster_manifestation_ability"));
         abilities.add(new StructuralCollapseAbility("structural_collapse_ability"));
@@ -229,6 +278,7 @@ public class AbilityHandler {
         abilities.add(new InvisibleHandAbility("invisible_hand_ability"));
         abilities.add(new SpaceConcealmentAbility("space_concealment_ability"));
         abilities.add(new SecretKeepingAbility("secret_keeping_ability"));
+        abilities.add(new ConcealedBundleAbility("concealed_bundle_ability"));
         abilities.add(new DoorTransfigurationAbility("door_transfiguration_ability"));
         abilities.add(new BlinkAfterimageAbility("blink_afterimage_ability"));
         abilities.add(new ExileAbility("exile_ability"));
@@ -237,11 +287,19 @@ public class AbilityHandler {
         abilities.add(new SymbolizationAbility("symbolization_ability"));
         abilities.add(new SealingAbility("sealing_ability"));
         abilities.add(new SpatialCageAbility("spatial_cage_ability"));
+        abilities.add(new PositionSummonAbility("position_summon_ability"));
+        abilities.add(new PositionTravelAbility("position_travel_ability"));
+        abilities.add(new PositionCageAbility("position_cage_ability"));
+        abilities.add(new PositionSealAbility("position_seal_ability"));
+        abilities.add(new PositionTearAbility("position_tear_ability"));
+        abilities.add(new PositionFragmentationAbility("position_fragmentation_ability"));
+        abilities.add(new PositionFlickerAbility("position_flicker_ability"));
         abilities.add(new SpaceTearingAbility("space_tearing_ability"));
         abilities.add(new WaypointAbility("waypoint_ability"));
         abilities.add(new ReplicatingAbility("replicating_ability"));
         abilities.add(new DistortionFieldAbility("distortion_field_ability"));
         abilities.add(new AreaMiniaturizationAbility("area_miniaturization_ability"));
+        abilities.add(new DimensionSightAbility("dimension_sight_ability"));
         abilities.add(new TeleportationAuthorityAbility("teleportation_authority_ability"));
         abilities.add(new SpaceDistortionAbility("space_distortion_ability"));
         abilities.add(new PocketDimensionAbility("pocket_dimension_ability"));
@@ -252,6 +310,7 @@ public class AbilityHandler {
         abilities.add(new SpaceFragmentationAbility("space_fragmentation_ability"));
         abilities.add(new ConceptualizationAbility("conceptualization_ability"));
         abilities.add(new DoorAuthorityAbility("door_authority_ability"));
+        abilities.add(new ConcealNameAbility("conceal_name_ability"));
         abilities.add(new SealingAuthorityAbility("sealing_authority_ability"));
 
         // VISIONARY PATHWAY
@@ -285,14 +344,19 @@ public class AbilityHandler {
         abilities.add(new PsycheStormAbility("psyche_storm_ability"));
         abilities.add(new CalamityAttractionAbility("calamity_attraction_ability"));
         abilities.add(new LuckReleaseAbility("luck_release_ability"));
-        abilities.add(new LuckPerceptionAbility("luck_perception_ability"));
         abilities.add(new MisfortuneGiftingAbility("misfortune_gifting_ability"));
         abilities.add(new MisfortuneFieldAbility("misfortune_field_ability"));
         abilities.add(new BlessingAbility("blessing_ability"));
         abilities.add(new SpiritualBaptismAbility("spiritual_baptism_ability"));
+        abilities.add(new DisorderAuthorityAbility("disorder_authority_ability"));
+        abilities.add(new ShatterFateAbility("shatter_fate_ability"));
+        abilities.add(new DisorderFateAbility("disorder_fate_ability"));
+        abilities.add(new FateKeeperAbility("fate_keeper_ability"));
         abilities.add(new WordsOfMisfortuneAbility("words_of_misfortune_ability"));
         abilities.add(new ProphecyAbility("prophecy_ability"));
         abilities.add(new CycleOfFateAbility("cycle_of_fate_ability"));
+        abilities.add(new LuckySenseAbility("lucky_sense_ability"));
+        abilities.add(new PassiveLuckMenuAbility("passive_luck_menu_ability"));
 
         // JUSTICIAR PATHWAY
         abilities.add(new AuthorityAbility("authority_ability"));
@@ -334,7 +398,7 @@ public class AbilityHandler {
         abilities.add(new ConceptualTheftAbility("conceptual_theft_ability"));
         abilities.add(new TimeManipulationAbility("time_manipulation_ability"));
         abilities.add(new PickpocketAbility("pickpocket_ability"));
-        abilities.add(new EloquenceAbility("eloquence_ability"));
+        abilities.add(new ErrorEloquenceAbility("error_eloquence_ability"));
         abilities.add(new SuperiorObservationFocusAbility("superior_observation_focus_ability"));
         abilities.add(new StealYourselfAbility("steal_yourself_ability"));
         abilities.add(new TreasureHunterAbility("treasure_hunter_ability"));
@@ -362,9 +426,54 @@ public class AbilityHandler {
         abilities.add(new SpiritWorldTraversalAbility("spirit_world_traversal_ability"));
         abilities.add(new DeathSpellsAbility("death_spells_ability"));
         abilities.add(new PaleEyeAbility("pale_eye_ability"));
+        abilities.add(new HandOfLifeAbility("hand_of_life_ability"));
         abilities.add(new HandOfDeathAbility("hand_of_death_ability"));
         abilities.add(new DeathFlameAbility("death_flame_ability"));
         abilities.add(new NationOfTheDeadAbility("nation_of_the_dead_ability"));
+
+        // BLACK EMPEROR
+        abilities.add(new EloquenceAbility("eloquence_ability"));
+        abilities.add(new BribeAbility("briber_ability"));
+        abilities.add(new DistortionAbility("distortion_ability"));
+        abilities.add(new SealAbility("seal_ability"));
+        abilities.add(new CorrosionAbility("corrosion_ability"));
+        abilities.add(new DisorderAbility("disorder_ability"));
+        abilities.add(new MajesticAuraAbility("majesty_ability"));
+        abilities.add(new ExploitAbility("exploit_ability"));
+        abilities.add(new MagnifyAbility("magnify_ability"));
+        abilities.add(new BestowmentAbility("bestowment_ability"));
+        abilities.add(new GigantificationAbility("gigantification_ability"));
+        abilities.add(new SuperiorAbility("commanding_presence_ability"));
+        abilities.add(new DistortionAuthorityAbility("distortion_authority_ability"));
+        abilities.add(new DefinitionAuthorityAbility("definition_authority_ability"));
+
+
+        //TWILIGHT
+        abilities.add(new LightOfDawnAbility("light_of_dawn_ability"));
+        abilities.add(new DawnArmorAbility("dawn_armor_ability"));
+        abilities.add(new ArsenalOfDawnAbility("arsenal_of_dawn_ability"));
+        abilities.add(new HurricaneOfLightAbility("hurricane_of_light_ability"));
+        abilities.add(new ProtectionAbility("protection_ability"));
+        abilities.add(new EyeOfDemonHuntingAbility("eye_of_demon_hunting_ability"));
+        abilities.add(new KnowledgeAbility("knowledge_ability"));
+        abilities.add(new MindConcealmentAbility("mind_concealment_ability"));
+        abilities.add(new LightOfDawnCoatingAbility("light_of_dawn_coating_ability"));
+        abilities.add(new MercuryLiquefactionAbility("mercury_liquefaction_ability"));
+        abilities.add(new MercuryArmoryAbility("mercury_armory_ability"));
+        abilities.add(new SilverRapierAbility("silver_rapier_ability"));
+        abilities.add(new LightConcealmentAbility("light_concealment_ability"));
+        abilities.add(new SilverArmorAbility("silver_armor_ability"));
+        abilities.add(new GiantificationAbility("giantification_ability"));
+        abilities.add(new BasicTwilightAuthorityAbility("basic_twilight_authority_ability"));
+        abilities.add(new TwilightAuthorityAbility("twilight_authority_ability"));
+        abilities.add(new DevastationAuthorityAbility("devastation_authority_ability"));
+        abilities.add(new CombatAuthorityAbility("combat_authority_ability"));
+        abilities.add(new TwilightSwordAbility("twilight_sword_ability"));
+        abilities.add(new HolinessAuthorityAbility("holiness_authority_ability"));
+        abilities.add(new ProxyAbility("proxy_ability"));
+        abilities.add(new LastStandAbility("last_stand_ability"));
+        abilities.add(new ServantsAbility("servants_ability"));
+
 
         //abilities.add(new DivineKingdomAbility("divine_kingdom_ability"));
     }
@@ -381,7 +490,7 @@ public class AbilityHandler {
     }
 
     public Ability getById(String id) {
-        return abilities.stream().filter(ability -> ability.getId().equals(id)).findFirst().orElse(null);
+        return abilitiesById.get(id);
     }
 
     public HashSet<Ability> getByPathwayAndSequenceExact(String pathway, int sequence) {
@@ -429,7 +538,7 @@ public class AbilityHandler {
         // filter the pool to remove excluded abilities
         List<Ability> filteredPool = pool.stream()
                 .filter(ability -> !excluded.contains(ability))
-                .collect(Collectors.toList());
+                .toList();
 
         if (filteredPool.isEmpty()) return null;
         return filteredPool.get(random.nextInt(filteredPool.size()));

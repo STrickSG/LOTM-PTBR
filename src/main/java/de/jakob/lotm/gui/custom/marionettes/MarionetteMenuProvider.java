@@ -11,15 +11,30 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class MarionetteMenuProvider implements MenuProvider {
-    private List<LivingEntity> marionettes;
+    private final List<LivingEntity> marionettes;
+    private final String title;
 
     public MarionetteMenuProvider(List<LivingEntity> marionettes) {
         this.marionettes = marionettes;
+        this.title = "gui.lotm.marionette_control.title";
+    }
+
+    public static MarionetteMenuProvider servants() {
+        return new MarionetteMenuProvider("gui.lotm.servants.title");
+    }
+
+    public static MarionetteMenuProvider flickers() {
+        return new MarionetteMenuProvider("gui.lotm.flickers.title");
+    }
+
+    private MarionetteMenuProvider(String title) {
+        this.marionettes = List.of();
+        this.title = title;
     }
 
     @Override
     public @NotNull Component getDisplayName() {
-        return Component.translatable("gui.lotm.marionette_control.title");
+        return Component.translatable(title);
     }
 
     @Override

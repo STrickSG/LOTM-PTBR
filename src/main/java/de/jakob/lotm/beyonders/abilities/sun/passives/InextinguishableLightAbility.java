@@ -3,16 +3,14 @@ package de.jakob.lotm.beyonders.abilities.sun.passives;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
-import de.jakob.lotm.beyonders.abilities.justiciar.LawAbility;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.ReviveHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -26,6 +24,7 @@ import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
@@ -69,30 +68,30 @@ public class InextinguishableLightAbility extends PassiveAbility {
     }
 
     private static boolean tryEscape(LivingEntity entity) {
-        if(!(entity.level() instanceof ServerLevel serverLevel)) return false;
+        if (!(entity.level() instanceof ServerLevel serverLevel)) return false;
 
-        if(!PassiveAbilityHandler.getById("inextinguishable_light_ability").shouldApplyTo(entity)) return false;
+        if (!Objects.requireNonNull(PassiveAbilityHandler.getById("inextinguishable_light_ability")).shouldApplyTo(entity)) return false;
 
-        if(LawAbility.SOLACE_KILLED.contains(entity.getUUID())) return false;
-
-        if(isOnCooldown(entity)) return false;
-
-        lastTriggered.put(entity.getUUID(), entity.tickCount);
+        if (isOnCooldown(entity)) return false;
 
         Vec3 from = entity.position();
         Vec3 to = findEscapePosition(serverLevel, entity);
 
-        playLightBurst(serverLevel, from, entity);
-
-        entity.stopRiding();
-        entity.teleportTo(to.x, to.y, to.z);
-        entity.resetFallDistance();
-        entity.clearFire();
-        entity.setHealth(Math.max(entity.getHealth(), entity.getMaxHealth() * .25f));
-        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 3, 4, false, false, false));
-
-        playLightBurst(serverLevel, to, entity);
-        return true;
+        return ReviveHelper.revive(entity,
+                ReviveHelper.ReviveOptions.create()
+                        .blockedByAbsoluteDeath(true)
+                        .blockedBySolace(true)
+                        .health(0.25f)
+                        .clearFire(true)
+                        .resetFall(true)
+                        .protection(60)
+                        .teleportTo(serverLevel, to)
+                        .onRevive(revivedEntity -> {
+                            lastTriggered.put(revivedEntity.getUUID(), revivedEntity.tickCount);
+                            playLightBurst(serverLevel, from, revivedEntity);
+                            playLightBurst(serverLevel, to, revivedEntity);
+                        })
+        );
     }
 
     private static boolean isOnCooldown(LivingEntity entity) {

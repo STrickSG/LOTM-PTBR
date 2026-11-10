@@ -1,44 +1,58 @@
 package de.jakob.lotm.events;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.beyonders.abilities.darkness.NightmareAbility;
+import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.data.ClientCorrosionFovCache;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toServer.InventoryOpenedPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.Input;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
 import de.jakob.lotm.rendering.MiniatureCreatureRenderer;
+import de.jakob.lotm.rendering.SpiritTokenRenderer;
 import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.client.settings.KeyModifier;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
 public class ClientEvents {
+
+    @SubscribeEvent
+    public static void onDebugText(CustomizeGuiOverlayEvent.DebugText event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || ClientHandler.hideCoordinatesUntil <= 0 || minecraft.level.getGameTime() > ClientHandler.hideCoordinatesUntil) return;
+        event.getLeft().removeIf(ClientEvents::coordinateLine);
+        event.getRight().removeIf(ClientEvents::coordinateLine);
+    }
+
+    private static boolean coordinateLine(String line) {
+        String text = line.toLowerCase();
+        return text.contains("xyz") || text.startsWith("block:") || text.startsWith("chunk:") || text.contains("facing:");
+    }
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
@@ -50,16 +64,15 @@ public class ClientEvents {
         LOTMCraft.openWheelToggleKey = new KeyMapping("key.beyonders.open_wheel_toggle", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.beyonders");
         LOTMCraft.openWheelHoldKey = new KeyMapping("key.beyonders.open_wheel_hold", GLFW.GLFW_KEY_Y, "key.categories.beyonders");
         LOTMCraft.useSelectedAbilityKey = new KeyMapping("key.beyonders.use_ability", GLFW.GLFW_KEY_M, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility1 = new KeyMapping("key.beyonders.use_ability_bar_ability_1", GLFW.GLFW_KEY_1, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility2 = new KeyMapping("key.beyonders.use_ability_bar_ability_2", GLFW.GLFW_KEY_2, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility3 = new KeyMapping("key.beyonders.use_ability_bar_ability_3", GLFW.GLFW_KEY_3, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility4 = new KeyMapping("key.beyonders.use_ability_bar_ability_4", GLFW.GLFW_KEY_4, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility5 = new KeyMapping("key.beyonders.use_ability_bar_ability_5", GLFW.GLFW_KEY_5, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility6 = new KeyMapping("key.beyonders.use_ability_bar_ability_6", GLFW.GLFW_KEY_6, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility7 = new KeyMapping("key.beyonders.use_ability_bar_ability_7", GLFW.GLFW_KEY_7, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility8 = new KeyMapping("key.beyonders.use_ability_bar_ability_8", GLFW.GLFW_KEY_8, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility9 = new KeyMapping("key.beyonders.use_ability_bar_ability_9", GLFW.GLFW_KEY_9, "key.categories.beyonders");
-        LOTMCraft.useAbilityBarAbility0 = new KeyMapping("key.beyonders.use_ability_bar_ability_0", GLFW.GLFW_KEY_0, "key.categories.beyonders");
+        // Slots 1-9 default to the number keys, slots 10-18 to Ctrl + number keys
+        LOTMCraft.useAbilityBarKeys = new KeyMapping[18];
+        for (int i = 0; i < LOTMCraft.useAbilityBarKeys.length; i++) {
+            int key = GLFW.GLFW_KEY_1 + (i % 9);
+            KeyModifier modifier = i < 9 ? KeyModifier.NONE : KeyModifier.CONTROL;
+            LOTMCraft.useAbilityBarKeys[i] = new KeyMapping("key.beyonders.use_ability_bar_ability_" + (i + 1),
+                    KeyConflictContext.IN_GAME, modifier, InputConstants.Type.KEYSYM, key, "key.categories.beyonders");
+        }
+        LOTMCraft.toggleAbilityHotbarKey = new KeyMapping("key.beyonders.toggle_ability_hotbar", GLFW.GLFW_KEY_R, "key.categories.beyonders");
         LOTMCraft.nextArtifactAbilityKey = new KeyMapping("key.beyonders.next_artifact_ability", GLFW.GLFW_KEY_P, "key.categories.beyonders");
         LOTMCraft.returnToMainBody = new KeyMapping("key.beyonders.return_to_main_body", GLFW.GLFW_KEY_P, "key.categories.beyonders");
         LOTMCraft.openArtifactWheel = new KeyMapping("key.beyonders.openArtifactWheel", GLFW.GLFW_KEY_L, "key.categories.beyonders");
@@ -79,16 +92,10 @@ public class ClientEvents {
         event.register(LOTMCraft.openWheelToggleKey);
         event.register(LOTMCraft.openWheelHoldKey);
         event.register(LOTMCraft.useSelectedAbilityKey);
-        event.register(LOTMCraft.useAbilityBarAbility1);
-        event.register(LOTMCraft.useAbilityBarAbility2);
-        event.register(LOTMCraft.useAbilityBarAbility3);
-        event.register(LOTMCraft.useAbilityBarAbility4);
-        event.register(LOTMCraft.useAbilityBarAbility5);
-        event.register(LOTMCraft.useAbilityBarAbility6);
-        event.register(LOTMCraft.useAbilityBarAbility7);
-        event.register(LOTMCraft.useAbilityBarAbility8);
-        event.register(LOTMCraft.useAbilityBarAbility9);
-        event.register(LOTMCraft.useAbilityBarAbility0);
+        for (KeyMapping keyMapping : LOTMCraft.useAbilityBarKeys) {
+            event.register(keyMapping);
+        }
+        event.register(LOTMCraft.toggleAbilityHotbarKey);
         event.register(LOTMCraft.returnToMainBody);
         event.register(LOTMCraft.openArtifactWheel);
         event.register(LOTMCraft.nextArtifactAbilityKey);
@@ -121,6 +128,12 @@ public class ClientEvents {
                 return MiniatureCreatureRenderer.instance();
             }
         }, ModItems.MINIATURE_CREATURE.get());
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return SpiritTokenRenderer.instance();
+            }
+        }, ModItems.SPIRIT_TOKEN.get());
     }
 
     @SubscribeEvent
@@ -158,7 +171,8 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && (NightmareAbility.hasActiveNightmare(mc.player) || NightmareAbility.isAffectedByNightmare(mc.player))) {
+        if (mc.player != null && mc.player.level().dimension().equals(ModDimensions.DREAM_MAZE_DIMENSION_KEY)
+                && (NightmareAbility.hasActiveNightmare(mc.player) || NightmareAbility.isAffectedByNightmare(mc.player))) {
             int color = 0xFFff2b4f; // ARGB (0xAARRGGBB)
 
             float r = ((color >> 16) & 0xFF) / 255f;
@@ -169,6 +183,16 @@ public class ClientEvents {
             event.setGreen(g);
             event.setBlue(b);
         }
+    }
+    @SubscribeEvent
+    public static void onMovementInput(MovementInputUpdateEvent event) {
+        Player player = event.getEntity();
+        if (!player.hasEffect(ModEffects.REVERSED_CONTROLS)) return;
+
+        Input input = event.getInput();
+        input.forwardImpulse = -input.forwardImpulse;
+        input.leftImpulse    = -input.leftImpulse;
+
     }
 
     @SubscribeEvent

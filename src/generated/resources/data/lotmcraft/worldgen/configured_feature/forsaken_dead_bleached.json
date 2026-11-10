@@ -1,0 +1,15 @@
+{
+  "type": "lotmcraft:forsaken_dead_tree",
+  "config": {
+    "branch_chance": 0.3,
+    "broken_chance": 0.5,
+    "log": {
+      "Name": "minecraft:stripped_spruce_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "max_height": 6,
+    "min_height": 3
+  }
+}

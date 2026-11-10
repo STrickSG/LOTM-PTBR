@@ -1,6 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.DisorderFateAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorUtil;
 import de.jakob.lotm.beyonders.abilities.error.handler.FateHandler;
@@ -29,8 +31,6 @@ public class TamperFateAbility extends SelectableAbility {
 
     public TamperFateAbility(String id) {
         super(id, 6);
-        canBeShared = false;
-        canBeCopied = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(3, 4, 6));
@@ -82,16 +82,20 @@ public class TamperFateAbility extends SelectableAbility {
 
         if (AllyUtil.areAllies(entity, target)) {
             tamperFortune(serverLevel, entity, target);
+            if (target instanceof ServerPlayer tampered) FateKeeperAbility.notifyKind(tampered, "fate");
             return;
         }
 
-        if (AbilityUtil.isTargetSignificantlyStronger(entity, target)
-                || random.nextDouble() < AbilityUtil.getSequenceFailureChance(entity, target)) {
+        boolean stronger = AbilityUtil.isTargetSignificantlyStronger(entity, target) && !DisorderFateAbility.weakened(target);
+        double failure = AbilityUtil.getSequenceFailureChance(entity, target);
+        if (DisorderFateAbility.weakened(target)) failure *= 0.25;
+        if (stronger || random.nextDouble() < failure) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.tamper_fate.resisted").withColor(ErrorUtil.FATE_COLOR));
             return;
         }
 
         tamperMisfortune(serverLevel, entity, target);
+        if (target instanceof ServerPlayer tampered) FateKeeperAbility.notifyKind(tampered, "fate");
     }
 
     private void tamperFortune(ServerLevel level, LivingEntity caster, LivingEntity target) {

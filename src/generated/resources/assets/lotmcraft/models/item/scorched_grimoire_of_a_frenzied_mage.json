@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lotmcraft:item/scorched_grimoire_of_a_frenzied_mage"
+  }
+}

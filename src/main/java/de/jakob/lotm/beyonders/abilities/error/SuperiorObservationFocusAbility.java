@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.error;
 
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorClientFlags;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.LuckySenseAbility;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -14,8 +15,6 @@ public class SuperiorObservationFocusAbility extends ToggleAbility {
     public SuperiorObservationFocusAbility(String id) {
         super(id);
         canBeUsedByNPC = false;
-        canBeShared = false;
-        canBeCopied = false;
         tickRate = 20;
     }
 
@@ -43,6 +42,6 @@ public class SuperiorObservationFocusAbility extends ToggleAbility {
 
     @Override
     public void stop(Level level, LivingEntity entity) {
-        if (level.isClientSide) ErrorClientFlags.observationFocusActive = false;
+        if (level.isClientSide && !LuckySenseAbility.showing(entity)) ErrorClientFlags.observationFocusActive = false;
     }
 }

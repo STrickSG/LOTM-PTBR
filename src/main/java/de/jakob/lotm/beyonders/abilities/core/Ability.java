@@ -1,6 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Phantom.BloodlinePhantomAbility;
+import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
 import de.jakob.lotm.beyonders.abilities.error.ParasitationAbility;
 import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
@@ -8,6 +10,7 @@ import de.jakob.lotm.beyonders.acting.ActingTaskRegistry;
 import de.jakob.lotm.attachments.AbilityCooldownComponent;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.twilight_giant.ProxyAbility;
 import de.jakob.lotm.beyonders.sefirah.SefirahHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.UseAbilityPacket;
@@ -61,6 +64,12 @@ public abstract class Ability {
     protected boolean shouldBeHidden = false;
     public int onHoldTickInverval = 5;
 
+    // Hold to cast
+    public boolean isHoldable = false;
+    public int holdTime = 0;
+    protected final HashMap<Integer, Integer> holdableSubAbilities = new HashMap<>();
+    protected final HashSet<Integer> hiddenHoldBars = new HashSet<>();
+
     // Utility
     protected final Random random = new Random();
 
@@ -80,7 +89,7 @@ public abstract class Ability {
 
     protected boolean hasManualDistance = false;
     public int baseDistance = 0;
-
+    public boolean meetsBloodlineRequirement(LivingEntity entity) {return true;}
     public Ability(String id, float cooldown, String... interactionFlags) {
         this.id = id;
         this.cooldown = Math.round(cooldown * 20);
@@ -124,7 +133,7 @@ public abstract class Ability {
 
         // Consume spirituality
         if(shouldConsumeSpirituality(newUser) && consumeSpirituality) {
-            float cost = getInflatedSpiritualityCost(newUser, serverLevel, seq);
+            float cost = getInflatedSpiritualityCost(newUser, serverLevel, seq) * RequiemAbility.consumption(newUser);
             float current = BeyonderData.getSpirituality(newUser);
 
             // A spirituality shortfall (up to 30%) is paid in sanity: deeper deficits and pricier abilities cost more,
@@ -157,6 +166,7 @@ public abstract class Ability {
 
         int inflatedCooldown = getCooldown(seq);
         component.setCooldown(id, inflatedCooldown);
+        AbilityCooldownComponent.syncToClient(newUser);
 
         // Use ability client and server sided
         final float damageBackup = baseDamage;
@@ -167,11 +177,18 @@ public abstract class Ability {
 
         AuthorityResistanceManager.addToBuffer(entity, seq);
 
-        onAbilityUse(serverLevel, newUser);
+        // Read before casting, since casting consumes a keybind's sub-ability override; the client replays this one
+        int subAbility = this instanceof SelectableAbility selectable && newUser instanceof Player
+                ? selectable.getCastSubAbilityIndex(newUser) : -1;
 
-        baseDamage = damageBackup;
+        try {
+            onAbilityUse(serverLevel, newUser);
+        } finally {
+            // Always restore, otherwise a throwing ability would keep its multiplied damage and compound it on every use
+            baseDamage = damageBackup;
+        }
 
-        if(entity instanceof ServerPlayer player) PacketHandler.sendToPlayer(player, new UseAbilityPacket(getId(), newUser.getId()));
+        if(entity instanceof ServerPlayer player) PacketHandler.sendToPlayer(player, new UseAbilityPacket(getId(), newUser.getId(), subAbility));
 
         if(this.autoClear){
             clearArtifactScaling(entity);
@@ -217,6 +234,56 @@ public abstract class Ability {
 
     }
 
+    /*
+    So basically but ig all of us can read code
+    isHoldable(80, 0); - 80 ability 0
+    isHoldable(120, 1); - 120 ability 1
+    isHoldable(40, 2, 3); - 40 ability 2 and 3
+     */
+    protected void hideHoldBar(int... subAbilities) {
+        if (subAbilities.length == 0) {
+            hiddenHoldBars.add(-1);
+            return;
+        }
+        for (int subAbility : subAbilities) hiddenHoldBars.add(subAbility);
+    }
+
+    protected void isHoldable(int ticks, int... subAbilities) {
+        int time = Math.max(0, ticks);
+        if (subAbilities.length == 0) {
+            isHoldable = time > 0;
+            holdTime = time;
+            return;
+        }
+        for (int subAbility : subAbilities) {
+            if (time > 0) holdableSubAbilities.put(subAbility, time);
+            else holdableSubAbilities.remove(subAbility);
+        }
+    }
+    public boolean hasHold() {
+        return isHoldable || !holdableSubAbilities.isEmpty();
+    }
+
+    public int getHoldTime(LivingEntity entity, int subIndex) {
+        Integer ticks = holdableSubAbilities.get(subIndex);
+        if (ticks != null) return ticks;
+        return isHoldable ? holdTime : 0;
+    }
+
+    public boolean showsHoldBar(LivingEntity entity, int subIndex) {
+        if (holdableSubAbilities.containsKey(subIndex)) return !hiddenHoldBars.contains(subIndex);
+        return !hiddenHoldBars.contains(-1);
+    }
+
+    // Event to play effects while on hold, idk put animations in there
+    public void onHolding(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
+
+    }
+
+    public void onRelease(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
+
+    }
+
     public boolean shouldUseAbility(LivingEntity entity) {
         return true;
     }
@@ -233,6 +300,8 @@ public abstract class Ability {
 
         if(!BeyonderData.isBeyonder(entity)) return false;
 
+        if (!meetsBloodlineRequirement(entity)) {return false;}
+
         String pathway = BeyonderData.getPathway(entity, true);
         int sequence = BeyonderData.getSequence(entity, false, true);
 
@@ -247,6 +316,9 @@ public abstract class Ability {
             boolean hasTargetAbility = getRequirements().containsKey(pathwayData.pathway()) && getRequirements().get(pathwayData.pathway()) >= pathwayData.sequence();
 
             if (!canUseOwnAbilities) {
+                if (ControllingUtils.isAbilityAllowedWhileControlling(player, getId())) {
+                    return true;
+                }
                 return hasTargetAbility;
             }
 
@@ -276,6 +348,14 @@ public abstract class Ability {
                     return true;
                 }
             }
+            String pledged = ProxyAbility.pledgedSefirot(player);
+            if ("river_of_eternal_darkness".equals(pledged)) {
+                for (String pledgedPathway : SefirahHandler.getPathwaysForSefirot(pledged)) {
+                    if (getRequirements().containsKey(pledgedPathway) && getRequirements().get(pledgedPathway) >= sequence) {
+                        return true;
+                    }
+                }
+            }
         }
 
         return false;
@@ -287,11 +367,17 @@ public abstract class Ability {
 
     public boolean canUse(LivingEntity entity, boolean hasToHaveAbility, boolean doesConsumeSpirituality, boolean isCopied) {
         if(!hasAbility(entity, false) && hasToHaveAbility && !isCopied) return false;
+        if (!(this instanceof BloodlinePhantomAbility) && BloodlinePhantomAbility.blocksAbilities(entity)) {
+            if (entity instanceof ServerPlayer player) {
+                AbilityUtil.sendActionBar(player, Component.literal("You can't use abilities in Phantom form.").withColor(0xBFA7FF));
+            }
+            return false;
+        }
 
         AbilityCooldownComponent component = entity.getData(ModAttachments.COOLDOWN_COMPONENT);
         if(component.isOnCooldown(id)) return false;
 
-        if((BeyonderData.getSpirituality(entity) < getSpiritualityCost()) && doesConsumeSpirituality) return false;
+        if((BeyonderData.getSpirituality(entity) < getSpiritualityCost() * BeyonderData.getSpiritualityCostMultiplier()) && doesConsumeSpirituality) return false;
 
         if(!(entity instanceof Player) && !canBeUsedByNPC) return false;
 

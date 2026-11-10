@@ -4,7 +4,10 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
 import de.jakob.lotm.entity.custom.*;
 import de.jakob.lotm.entity.custom.ability_entities.*;
+import de.jakob.lotm.entity.custom.ability_entities.abyss_pathway.AbyssGateEntity;
 import de.jakob.lotm.entity.custom.ability_entities.darkness_pathway.ConcealedDomainEntity;
+import de.jakob.lotm.entity.custom.ability_entities.darkness_pathway.DarknessPourEntity;
+import de.jakob.lotm.entity.custom.ability_entities.darkness_pathway.NightmareBodyEntity;
 import de.jakob.lotm.entity.custom.ability_entities.death_pathway.DeathDivineKingdomEntity;
 import de.jakob.lotm.entity.custom.ability_entities.death_pathway.UnderworldGateEntity;
 import de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.ChaosVortexEntity;
@@ -21,10 +24,18 @@ import de.jakob.lotm.entity.custom.ability_entities.justiciar_pathway.JudgmentSw
 import de.jakob.lotm.entity.custom.ability_entities.sun_pathway.JusticeSwordEntity;
 import de.jakob.lotm.entity.custom.ability_entities.sun_pathway.SunEntity;
 import de.jakob.lotm.entity.custom.ability_entities.sun_pathway.SunKingdomEntity;
+import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.FightingArenaEntity;
+import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.ProtectionBarrierEntity;
+import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.HurricaneOfLightEntity;
+import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.ProtectiveCageEntity;
+import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.SilverRapierEntity;
+import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.TwilightDomeEntity;
+import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.TwilightSlashEntity;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.*;
 import de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway.CycleOfFateEntity;
 import de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway.MisfortuneWordsEntity;
 import de.jakob.lotm.entity.custom.spirits.*;
+import de.jakob.lotm.entity.custom.forsaken_land.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,6 +63,13 @@ public class ModEntities {
     public static final Supplier<EntityType<SpearOfLightProjectileEntity>> SPEAR_OF_LIGHT =
             ENTITY_TYPES.register("spear_of_light", () -> EntityType.Builder.<SpearOfLightProjectileEntity>of(SpearOfLightProjectileEntity::new, MobCategory.MISC)
                     .sized(.35f, .35f).noSave().build("spear_of_light"));
+
+    public static final Supplier<EntityType<BribeProjectile>> BRIBE_PROJECTILE = ENTITY_TYPES.register("bribe_projectile",
+            () -> EntityType.Builder.<BribeProjectile>of(BribeProjectile::new, MobCategory.MISC)
+                            .sized(0.25F, 0.25F)
+                            .clientTrackingRange(4)
+                            .updateInterval(10)
+                            .build("bribe_projectile"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BeyonderSpawnerEntity>> BEYONDER_SPAWNER =
             ENTITY_TYPES.register("beyonder_spawner",
@@ -88,10 +106,6 @@ public class ModEntities {
             ENTITY_TYPES.register("water_bolt", () -> EntityType.Builder.<WaterBoltEntity>of(WaterBoltEntity::new, MobCategory.MISC)
                     .sized(.55f, .55f).noSave().build("water_bolt"));
 
-    public static final Supplier<EntityType<FireballEntity>> GIANT_FIREBALL =
-            ENTITY_TYPES.register("giant_fireball", () -> EntityType.Builder.<FireballEntity>of(FireballEntity::new, MobCategory.MISC)
-                    .sized(1.55f, 1.55f).noSave().build("giant_fireball"));
-
     public static final Supplier<EntityType<FirePlateEntity>> FIRE_PLATE =
             ENTITY_TYPES.register("fire_armor_plate", () -> EntityType.Builder.<FirePlateEntity>of(FirePlateEntity::new, MobCategory.MISC)
                     .sized(1.5f, 4f).build("fire_armor_plate"));
@@ -123,6 +137,10 @@ public class ModEntities {
     public static final Supplier<EntityType<ConcealedDomainEntity>> CONCEALED_DOMAIN =
             ENTITY_TYPES.register("concealed_domain", () -> EntityType.Builder.<ConcealedDomainEntity>of(ConcealedDomainEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(64).updateInterval(1).noSummon().noSave().fireImmune().build("concealed_domain"));
+
+    public static final Supplier<EntityType<DarknessPourEntity>> DARKNESS_POUR =
+            ENTITY_TYPES.register("darkness_pour", () -> EntityType.Builder.<DarknessPourEntity>of(DarknessPourEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(64).updateInterval(1).noSummon().fireImmune().build("darkness_pour"));
     
     // Ability Entities - Door Pathway
 
@@ -133,6 +151,10 @@ public class ModEntities {
     public static final Supplier<EntityType<PortalEntity>> PORTAL =
             ENTITY_TYPES.register("portal", () -> EntityType.Builder.<PortalEntity>of(PortalEntity::new, MobCategory.MISC)
                     .sized(1f, 1f).noSummon().build("portal"));
+
+    public static final Supplier<EntityType<DimensionSightEntity>> DIMENSION_SIGHT =
+            ENTITY_TYPES.register("dimension_sight", () -> EntityType.Builder.<DimensionSightEntity>of(DimensionSightEntity::new, MobCategory.MISC)
+                    .sized(3.5f, 3.5f).clientTrackingRange(64).updateInterval(1).noSave().noSummon().fireImmune().build("dimension_sight"));
 
     public static final Supplier<EntityType<TravelersDoorEntity>> TRAVELERS_DOOR =
             ENTITY_TYPES.register("travelers_door", () -> EntityType.Builder.<TravelersDoorEntity>of(TravelersDoorEntity::new, MobCategory.MISC)
@@ -414,6 +436,48 @@ public class ModEntities {
             ENTITY_TYPES.register("murloc", () -> EntityType.Builder.of(MurlocEntity::new, MobCategory.MONSTER)
                     .sized(1.3f, 1.3f).build("murloc"));
 
+    // Forsaken Land of the Gods
+
+    public static final Supplier<EntityType<ShadowLurkerEntity>> SHADOW_LURKER =
+            ENTITY_TYPES.register("shadow_lurker", () -> EntityType.Builder.of(ShadowLurkerEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 2.4f).clientTrackingRange(10).build("shadow_lurker"));
+
+    public static final Supplier<EntityType<DegenerateEntity>> DEGENERATE =
+            ENTITY_TYPES.register("degenerate", () -> EntityType.Builder.of(DegenerateEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.9f).clientTrackingRange(8).build("degenerate"));
+
+    public static final Supplier<EntityType<DegeneratedBeastEntity>> DEGENERATED_BEAST =
+            ENTITY_TYPES.register("degenerated_beast", () -> EntityType.Builder.of(DegeneratedBeastEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 0.95f).clientTrackingRange(8).build("degenerated_beast"));
+
+    public static final Supplier<EntityType<SixWingedGargoyleEntity>> SIX_WINGED_GARGOYLE =
+            ENTITY_TYPES.register("six_winged_gargoyle", () -> EntityType.Builder.of(SixWingedGargoyleEntity::new, MobCategory.MONSTER)
+                    .sized(1.1f, 1.9f).clientTrackingRange(10).build("six_winged_gargoyle"));
+
+    public static final Supplier<EntityType<StormRemnantEntity>> STORM_REMNANT =
+            ENTITY_TYPES.register("storm_remnant", () -> EntityType.Builder.of(StormRemnantEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 1.4f).fireImmune().clientTrackingRange(10).build("storm_remnant"));
+
+    public static final Supplier<EntityType<AncientWraithEntity>> ANCIENT_WRAITH =
+            ENTITY_TYPES.register("ancient_wraith", () -> EntityType.Builder.of(AncientWraithEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 2.0f).clientTrackingRange(10).build("ancient_wraith"));
+
+    public static final Supplier<EntityType<BlackHuntingGiantLizardEntity>> BLACK_HUNTING_GIANT_LIZARD =
+            ENTITY_TYPES.register("black_hunting_giant_lizard", () -> EntityType.Builder.of(BlackHuntingGiantLizardEntity::new, MobCategory.MONSTER)
+                    .sized(1.5f, 0.9f).clientTrackingRange(10).build("black_hunting_giant_lizard"));
+
+    public static final Supplier<EntityType<SwampGiantEntity>> SWAMP_GIANT =
+            ENTITY_TYPES.register("swamp_giant", () -> EntityType.Builder.of(SwampGiantEntity::new, MobCategory.MONSTER)
+                    .sized(1.8f, 4.0f).clientTrackingRange(12).build("swamp_giant"));
+
+    public static final Supplier<EntityType<MonsterBirdEntity>> MONSTER_BIRD =
+            ENTITY_TYPES.register("monster_bird", () -> EntityType.Builder.of(MonsterBirdEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 0.6f).clientTrackingRange(10).build("monster_bird"));
+
+    public static final Supplier<EntityType<DeepSeaNagaEntity>> DEEP_SEA_NAGA =
+            ENTITY_TYPES.register("deep_sea_naga", () -> EntityType.Builder.of(DeepSeaNagaEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 1.9f).clientTrackingRange(10).build("deep_sea_naga"));
+
     public static final Supplier<EntityType<RabbitOfKnowledgeEntity>> RABBIT_OF_KNOWLEDGE =
             ENTITY_TYPES.register("rabbit_of_knowledge", () -> EntityType.Builder.of(RabbitOfKnowledgeEntity::new, MobCategory.MONSTER)
                     .sized(1.3f, 1.3f).build("rabbit_of_knowledge"));
@@ -484,6 +548,13 @@ public class ModEntities {
                     .noSummon()
                     .build("control_body_double"));
 
+    public static final Supplier<EntityType<NightmareBodyEntity>> NIGHTMARE_BODY =
+            ENTITY_TYPES.register("nightmare_body", () -> EntityType.Builder.<NightmareBodyEntity>of(NightmareBodyEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .noSave()
+                    .noSummon()
+                    .build("nightmare_body"));
+
     // Utility
 
     public static final Supplier<EntityType<UnderworldGateEntity>> UNDERWORLD_GATE =
@@ -539,7 +610,12 @@ public class ModEntities {
                     .clientTrackingRange(32)
                     .updateInterval(1)
                     .build("damage_tracker"));
-
+    public static final DeferredHolder<EntityType<?>, EntityType<AbyssGateEntity>> ABYSS_GATE =
+            ENTITY_TYPES.register("abyss_gate", () -> EntityType.Builder.<AbyssGateEntity>of(AbyssGateEntity::new, MobCategory.MISC)
+                    .sized(1.2F, 2.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("abyss_gate"));
     public static final DeferredHolder<EntityType<?>, EntityType<de.jakob.lotm.entity.custom.uniqueness.UniquenessEntity>> UNIQUENESS_ENTITY =
             ENTITY_TYPES.register("uniqueness_entity", () ->
                     EntityType.Builder.<de.jakob.lotm.entity.custom.uniqueness.UniquenessEntity>of(
@@ -550,10 +626,48 @@ public class ModEntities {
                             .build("uniqueness_entity")
             );
 
+    public static final Supplier<EntityType<SilverRapierEntity>> SILVER_RAPIER =
+            ENTITY_TYPES.register("silver_rapier", () -> EntityType.Builder.of(SilverRapierEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(64).updateInterval(1).noSummon().noSave().build("silver_rapier"));
+
+    public static final Supplier<EntityType<ProtectionBarrierEntity>> PROTECTION_BARRIER =
+            ENTITY_TYPES.register("protection_barrier", () -> EntityType.Builder.of(ProtectionBarrierEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).clientTrackingRange(24).updateInterval(1).fireImmune().noSummon().noSave().build("protection_barrier"));
+
+    public static final Supplier<EntityType<TwilightDomeEntity>> TWILIGHT_DOME =
+            ENTITY_TYPES.register("twilight_dome", () -> EntityType.Builder.of(TwilightDomeEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).clientTrackingRange(24).updateInterval(1).fireImmune().noSummon().noSave().build("twilight_dome"));
+
+    public static final Supplier<EntityType<FightingArenaEntity>> FIGHTING_ARENA =
+            ENTITY_TYPES.register("fighting_arena", () -> EntityType.Builder.of(FightingArenaEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).clientTrackingRange(24).updateInterval(10).fireImmune().noSummon().noSave().build("fighting_arena"));
+
+    public static final Supplier<EntityType<ProtectiveCageEntity>> PROTECTIVE_CAGE =
+            ENTITY_TYPES.register("protective_cage", () -> EntityType.Builder.of(ProtectiveCageEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).clientTrackingRange(24).updateInterval(10).fireImmune().noSummon().noSave().build("protective_cage"));
+
+    public static final Supplier<EntityType<HurricaneOfLightEntity>> HURRICANE_OF_LIGHT =
+            ENTITY_TYPES.register("hurricane_of_light", () -> EntityType.Builder.of(HurricaneOfLightEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).clientTrackingRange(24).updateInterval(1).fireImmune().noSummon().noSave().build("hurricane_of_light"));
+
+    public static final Supplier<EntityType<TwilightSlashEntity>> TWILIGHT_SLASH =
+            ENTITY_TYPES.register("twilight_slash", () -> EntityType.Builder.of(TwilightSlashEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F).clientTrackingRange(24).updateInterval(1).fireImmune().noSummon().noSave().build("twilight_slash"));
+
     public static boolean isBeyonderMob(LivingEntity entity) {
         return entity instanceof MurlocEntity
                 || entity instanceof StoneGolemEntity
                 || entity instanceof AsmannEntity
+                || entity instanceof ShadowLurkerEntity
+                || entity instanceof DegenerateEntity
+                || entity instanceof DegeneratedBeastEntity
+                || entity instanceof SixWingedGargoyleEntity
+                || entity instanceof StormRemnantEntity
+                || entity instanceof AncientWraithEntity
+                || entity instanceof BlackHuntingGiantLizardEntity
+                || entity instanceof SwampGiantEntity
+                || entity instanceof MonsterBirdEntity
+                || entity instanceof DeepSeaNagaEntity
                 || SpiritHandler.isSpirit(entity);
 
     }
@@ -566,6 +680,16 @@ public class ModEntities {
         if (entity instanceof MurlocEntity) return 9;
         else if (entity instanceof AsmannEntity) return 7;
         else if (entity instanceof StoneGolemEntity) return 5;
+        else if (entity instanceof SixWingedGargoyleEntity) return 5;
+        else if (entity instanceof StormRemnantEntity) return 6;
+        else if (entity instanceof ShadowLurkerEntity) return 7;
+        else if (entity instanceof DegenerateEntity) return 8;
+        else if (entity instanceof DegeneratedBeastEntity) return 9;
+        else if (entity instanceof SwampGiantEntity) return 5;
+        else if (entity instanceof AncientWraithEntity) return 6;
+        else if (entity instanceof BlackHuntingGiantLizardEntity) return 6;
+        else if (entity instanceof DeepSeaNagaEntity) return 6;
+        else if (entity instanceof MonsterBirdEntity) return 9;
 
         return LOTMCraft.NON_BEYONDER_SEQ;
     }

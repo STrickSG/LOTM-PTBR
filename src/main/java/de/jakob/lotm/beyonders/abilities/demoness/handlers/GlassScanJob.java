@@ -11,6 +11,7 @@ import net.neoforged.neoforge.common.Tags;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public class GlassScanJob {
 
@@ -21,26 +22,34 @@ public class GlassScanJob {
     private final Vec3 center;
     private final double radiusSqr;
     private final Consumer<BlockPos> callback;
+    private final Predicate<BlockState> matcher;
 
     private final Deque<AABB> pendingRegions = new ArrayDeque<>();
 
     private BlockPos bestCandidate = null;
     private double bestDistSqr = Double.MAX_VALUE;
 
+
     public GlassScanJob(ServerLevel level, Vec3 center, int radius, Consumer<BlockPos> callback) {
+        this(level, center, radius,
+                s -> s.is(Tags.Blocks.GLASS_BLOCKS) || s.is(Tags.Blocks.GLASS_PANES), callback);
+    }
+
+    public GlassScanJob(ServerLevel level, Vec3 center, int radius, Predicate<BlockState> matcher, Consumer<BlockPos> callback) {
         this.level = level;
         this.center = center;
         this.radiusSqr = (double) radius * radius;
+        this.matcher = matcher;
         this.callback = callback;
         buildRegionQueue(radius);
     }
 
     private void buildRegionQueue(int radius) {
         int minX = Mth.floor(center.x - radius);
-        int minY = Mth.floor(center.y - radius);
+        int minY = Math.max(Mth.floor(center.y - radius), level.getMinBuildHeight());
         int minZ = Mth.floor(center.z - radius);
         int maxX = Mth.ceil(center.x + radius);
-        int maxY = Mth.ceil(center.y + radius);
+        int maxY = Math.min(Mth.ceil(center.y + radius), level.getMaxBuildHeight());
         int maxZ = Mth.ceil(center.z + radius);
 
         List<AABB> regions = new ArrayList<>();

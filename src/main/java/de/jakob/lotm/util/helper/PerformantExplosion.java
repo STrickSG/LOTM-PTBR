@@ -1,5 +1,6 @@
 package de.jakob.lotm.util.helper;
 
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -287,6 +288,7 @@ public class PerformantExplosion {
         double   logDenom    = highPower ? Math.log(11 + excessPower) : 1;
 
         for (Entity entity : entities) {
+            if (entity instanceof LivingEntity living && DisorderAuthorityPassiveAbility.skipsAoe(living)) continue;
             if (entity.ignoreExplosion(vanillaExplosion)) continue;
 
             double dx = entity.getX() - cx;

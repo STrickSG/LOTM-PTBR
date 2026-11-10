@@ -48,7 +48,7 @@ public class SanityTrigger extends TriggerBase {
         float sanity = entity.getData(ModAttachments.SANITY_COMPONENT.get()).getSanity();
 
         if(numbers.checkOperation(value, sanity)){
-            action.action(level, entity, casterId);
+            action.perform(level, entity, casterId);
             return 1;
         }
 

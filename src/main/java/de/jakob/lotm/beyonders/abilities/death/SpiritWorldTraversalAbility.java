@@ -44,6 +44,10 @@ public class SpiritWorldTraversalAbility extends Ability {
     public void onAbilityUse(Level level, LivingEntity entity) {
         if(!(entity instanceof ServerPlayer player)) return;
         if (player.level().isClientSide) return;
+        if (de.jakob.lotm.dimension.forsaken_land.ForsakenLand.isIn(player.level())) {
+            AbilityUtil.sendActionBar(player, Component.translatable("lotmcraft.forsaken_land.spirit_world_sealed").withColor(0x8a8f9c));
+            return;
+        }
         ServerLevel targetLevel;
         Vec3 targetPos;
 
@@ -73,9 +77,6 @@ public class SpiritWorldTraversalAbility extends Ability {
                 pos = pos.above();
             }
             BlockPos below = pos.below();
-            if (targetLevel.getBlockState(below).isAir()) {
-                targetLevel.setBlockAndUpdate(below, Blocks.STONE.defaultBlockState());
-            }
             player.teleportTo(targetLevel, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), player.getXRot());
         }
         ParticleUtil.spawnParticles((ServerLevel)player.level(), ParticleTypes.END_ROD, player.position(), 200, 2.0, 0.001);

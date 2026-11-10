@@ -4,11 +4,10 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.AvatarEntity;
-import de.jakob.lotm.network.PacketHandler;
-import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -283,6 +282,7 @@ public class VirtualPersonaAbility extends SelectableAbility {
         }
         else {
             personas.placeBy(player, targetPlayer);
+            MaliceSeedAbility.copyInfectionsToPersonaRecipient(player, targetPlayer);
         }
     }
 
@@ -312,6 +312,7 @@ public class VirtualPersonaAbility extends SelectableAbility {
                 "visionary",
                 avatarSequence
         );
+        MaliceSeedAbility.registerManifestation(MaliceSeedAbility.getMaliceIdentity(entity), avatar);
         avatar.setPos(entity.getX(), entity.getY(), entity.getZ());
         avatar.setPersistenceRequired();
 

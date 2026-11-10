@@ -82,6 +82,14 @@ public class ModAttachments {
             ATTACHMENT_TYPES.register("ability_bar_component", () ->
                     AttachmentType.serializable(AbilityBarComponent::new).copyOnDeath().build()
             );
+    public static final Supplier<AttachmentType<BloodlineComponent>>
+            BLOODLINE_COMPONENT =
+            ATTACHMENT_TYPES.register("bloodline_component", () ->
+                    AttachmentType.serializable(BloodlineComponent::new)
+                            .sync(BloodlineComponent.STREAM_CODEC)
+                            .copyOnDeath()
+                            .build()
+            );
 
     public static final Supplier<AttachmentType<LuckComponent>> LUCK_COMPONENT =
             ATTACHMENT_TYPES.register("luck_component", () ->
@@ -208,6 +216,7 @@ public class ModAttachments {
                             return attachment.saveToNBT();
                         }
                     })
+                    .copyOnDeath()
                     .build()
     );
 
@@ -317,6 +326,14 @@ public class ModAttachments {
                             .copyOnDeath()
                             .build()
             );
+/*
+    public static final Supplier<AttachmentType<RitualsComponent>> RITUALS =
+            ATTACHMENT_TYPES.register("rituals", () ->
+                    AttachmentType.builder(RitualsComponent::new)
+                            .serialize(RitualsComponent.SERIALIZER)
+                            .copyOnDeath()
+                            .build()
+            );*/
 
     public static final Supplier<AttachmentType<MentalPlagueComponent>> MENTAL_PLAGUE =
             ATTACHMENT_TYPES.register("mental_plague", () ->
@@ -340,6 +357,24 @@ public class ModAttachments {
                     .serialize(EnvisionSplitComponent.SERIALIZER)
                     .copyOnDeath()
                     .build()
+    );
+    public static final Supplier<AttachmentType<DemonicAttributeComponent>> DEMONIC_ATTRIBUTE_COMPONENT = ATTACHMENT_TYPES.register(
+            "demonic_attribute_component",
+            () -> AttachmentType.serializable(DemonicAttributeComponent::new)
+                            .sync(DemonicAttributeComponent.STREAM_CODEC)
+                            .copyOnDeath()
+                            .build()
+    );
+
+
+
+    public static final Supplier<AttachmentType<SpiritHousingComponent>> SPIRIT_HOUSING =
+            ATTACHMENT_TYPES.register("spirit_housing", () ->
+                    AttachmentType.serializable(SpiritHousingComponent::new).copyOnDeath().build()
+            );
+    public static final Supplier<AttachmentType<Long>> ABSOLUTE_DEATH_UNTIL = ATTACHMENT_TYPES.register(
+            "absolute_death_until",
+            () -> AttachmentType.builder(() -> 0L).build()
     );
 
     public static void register(IEventBus eventBus) {

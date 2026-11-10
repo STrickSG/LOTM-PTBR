@@ -2,9 +2,11 @@ package de.jakob.lotm.beyonders.abilities.door;
 
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.abyss.TheCorroderAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.beyonders.abilities.door.passives.SealingAuthorityPassiveAbility;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.CancelPhotonBlockEffectPacket;
 import de.jakob.lotm.network.packets.toClient.PlayCancellablePhotonBlockEffectPacket;
@@ -70,16 +72,19 @@ public class SealingAbility extends Ability {
         if (level.isClientSide)
             return;
 
+        Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
+        seal(entity, (ServerLevel) level, targetLoc, AbilityUtil.getSeqWithArt(entity, this));
+    }
+
+    public void seal(LivingEntity entity, ServerLevel level, Vec3 targetLoc, int seq) {
+        int entitySeq = SealingAuthorityPassiveAbility.sealingSeq(entity, seq);
         int radius = 10;
 
-        Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
-
-        int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-
-        NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, targetLoc, entity, this, interactionFlags, interactionRadius, interactionCacheTicks));
+        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(level, targetLoc, entity, this, interactionFlags, interactionRadius, interactionCacheTicks));
 
         List<LivingEntity> sealedEntities = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, targetLoc, radius, false);
         sealedEntities.forEach(e -> {
+            if (TheCorroderAbility.isCorroding(e.getUUID())) return;
             int duration = 0;
 
             if ((BeyonderData.getPathway(e).equals("door") && AbilityUtil.getSequenceDifference(entitySeq, BeyonderData.getSequence(e)) <= 0)) {
@@ -147,6 +152,7 @@ public class SealingAbility extends Ability {
             }
 
             sealedEntities.forEach(e -> {
+                if (TheCorroderAbility.isCorroding(e.getUUID())) return;
                 if(!durationMap.containsKey(e.getUUID())) return;
 
                 int duration = durationMap.get(e.getUUID());

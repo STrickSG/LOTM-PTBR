@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.DeceitHandler;
@@ -92,6 +93,10 @@ public class ParasitationAbility extends SelectableAbility {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.parasitation.no_target").withColor(0x3240bf));
             return;
         };
+        if (BloodlineFilthFlameSpiritAbility.shieldSpirit(BeyonderData.getSequence(player), player, target)) {
+            AbilityUtil.sendActionBar(player, Component.literal("§cTheir spirit burns you away!"));
+            return;
+        }
 
         if (concealedMap.containsKey(player.getUUID())) {
             cancelConcealed(serverLevel, player);
@@ -253,6 +258,10 @@ public class ParasitationAbility extends SelectableAbility {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.parasitation.no_target").withColor(0x3240bf));
             return;
         }
+        if (BloodlineFilthFlameSpiritAbility.shieldSpirit(BeyonderData.getSequence(player), player, target)) {
+            AbilityUtil.sendActionBar(player, Component.literal("§cTheir spirit burns you away!"));
+            return;
+        }
 
         if (!isValidConcealedTarget(player, target)) {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.parasitation.target_too_strong").withColor(0xbf3232));
@@ -369,6 +378,14 @@ public class ParasitationAbility extends SelectableAbility {
         if (hostUUID == null) return null;
         Entity host = serverLevel.getEntity(hostUUID);
         return host instanceof LivingEntity living ? living : null;
+    }
+
+    public static void expel(ServerLevel serverLevel, ServerPlayer player) {
+        if (isControlling(player.getUUID())) {
+            exitControl(serverLevel, player);
+        } else if (isConcealed(player.getUUID()) && LOTMCraft.abilityHandler.getById("parasitation_ability") instanceof ParasitationAbility ability) {
+            ability.cancelConcealed(serverLevel, player);
+        }
     }
 
     public static boolean isConcealed(UUID uuid) {

@@ -5,6 +5,7 @@ import com.lowdragmc.photon.client.fx.FX;
 import com.lowdragmc.photon.client.fx.FXHelper;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
@@ -191,6 +192,12 @@ public class MeteorEntity extends Entity {
 
     Vec3 direction;
     Vec3 targetPos;
+    private UUID chaseId;
+
+    public void chase(UUID id) {
+        this.chaseId = id;
+        this.maxLifeTicks = 20 * 30;
+    }
 
     public void setPosition(Vec3 pos) {
         targetPos = new Vec3(pos.x, pos.y, pos.z);
@@ -230,14 +237,30 @@ public class MeteorEntity extends Entity {
             return;
         }
 
-        if(direction == null || targetPos == null) {
+        if (chaseId != null) {
+            Entity chased = serverLevel.getEntity(chaseId);
+            if (chased != null) {
+                Vec3 next = chased.position().subtract(position());
+                if (next.lengthSqr() > 0.04) {
+                    direction = next;
+                    targetPos = chased.position();
+                }
+            }
+        }
+
+        if(direction == null || targetPos == null || direction.lengthSqr() < 0.0001) {
             return;
         }
 
         moveTo(position().add(direction.normalize().scale(getSpeed())));
 
         if(!level().getBlockState(BlockPos.containing(position())).isAir()) {
-            AbilityUtil.damageNearbyEntities(serverLevel, getCaster() instanceof LivingEntity l ? l : null, getRadius(), getDamage(), position(), true, false);
+            LivingEntity casterLiving = getCaster() instanceof LivingEntity l ? l : null;
+            if (isAbyssImpact()) {
+                AbilityUtil.damageNearbyEntities(serverLevel, casterLiving, getRadius(), getDamage(), position(), true, false,ModDamageTypes.source(serverLevel, ModDamageTypes.FILTH, casterLiving));
+            } else {
+                AbilityUtil.damageNearbyEntities(serverLevel, casterLiving, getRadius(), getDamage(), position(), true, false);
+            }
             ServerScheduler.scheduleDelayed(2, () -> {
                 PacketHandler.sendToNearbyPlayers(
                         new PlayPhotonBlockEffectPacket("explosion", BlockPos.containing(position()), 0, 0, 0, Math.max(1, getExplosionSize() * 0.15), null, -1, false, true, null),

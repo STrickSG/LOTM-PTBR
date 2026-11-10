@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.network.packets.toServer.CreateContractPayload;
 import de.jakob.lotm.network.packets.toClient.*;
 import de.jakob.lotm.network.packets.toServer.*;
+import de.jakob.lotm.beyonders.abilities.twilight_giant.ProxyAbility;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -33,6 +34,14 @@ public class PacketHandler {
     }
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
+
+        registrar.playToClient(
+                SyncSealPayload.TYPE,
+                SyncSealPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    de.jakob.lotm.network.packets.handlers.ClientHandler.handleSealSync(payload);
+                })
+        );
         registrar.playToClient(
                 DarknessSwordSurgeVisualPayload.TYPE,
                 DarknessSwordSurgeVisualPayload.STREAM_CODEC,
@@ -43,6 +52,30 @@ public class PacketHandler {
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.TYPE,
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket::handle
+        );
+
+        registrar.playToClient(
+                BloodSovereignClient.SyncBlood.TYPE,
+                BloodSovereignClient.SyncBlood.STREAM_CODEC,
+                BloodSovereignClient.SyncBlood::handle
+        );
+
+        registrar.playToClient(
+                CameraShakePacket.TYPE,
+                CameraShakePacket.STREAM_CODEC,
+                CameraShakePacket::handle
+        );
+
+        registrar.playToClient(
+                HoldCastProgressPacket.TYPE,
+                HoldCastProgressPacket.STREAM_CODEC,
+                HoldCastProgressPacket::handle
+        );
+
+        registrar.playToClient(
+                SyncDimensionSightPacket.TYPE,
+                SyncDimensionSightPacket.STREAM_CODEC,
+                SyncDimensionSightPacket::handle
         );
 
         registrar.playToClient(
@@ -87,6 +120,12 @@ public class PacketHandler {
                 SyncAbilityBarPacket.TYPE,
                 SyncAbilityBarPacket.STREAM_CODEC,
                 SyncAbilityBarPacket::handle
+        );
+
+        registrar.playToClient(
+                SyncAbilityCooldownsPacket.TYPE,
+                SyncAbilityCooldownsPacket.STREAM_CODEC,
+                SyncAbilityCooldownsPacket::handle
         );
 
         registrar.playToClient(
@@ -199,6 +238,12 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                FlickerClonePacket.TYPE,
+                FlickerClonePacket.STREAM_CODEC,
+                FlickerClonePacket::handle
+        );
+
+        registrar.playToClient(
                 SyncSanityPacket.TYPE,
                 SyncSanityPacket.STREAM_CODEC,
                 SyncSanityPacket::handle
@@ -215,6 +260,12 @@ public class PacketHandler {
                 SyncDecryptionLookedAtEntitiesAbilityPacket.TYPE,
                 SyncDecryptionLookedAtEntitiesAbilityPacket.STREAM_CODEC,
                 SyncDecryptionLookedAtEntitiesAbilityPacket::handle
+        );
+
+        registrar.playToClient(
+                ReplicationAnalysisPacket.TYPE,
+                ReplicationAnalysisPacket.STREAM_CODEC,
+                ReplicationAnalysisPacket::handle
         );
 
         registrar.playToClient(
@@ -293,6 +344,54 @@ public class PacketHandler {
                 SyncFogPacket.TYPE,
                 SyncFogPacket.STREAM_CODEC,
                 SyncFogPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenConcealSecretScreenPacket.TYPE,
+                OpenConcealSecretScreenPacket.STREAM_CODEC,
+                OpenConcealSecretScreenPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenPassiveLuckMenuPacket.TYPE,
+                OpenPassiveLuckMenuPacket.STREAM_CODEC,
+                OpenPassiveLuckMenuPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenMisfortuneGiftPacket.TYPE,
+                OpenMisfortuneGiftPacket.STREAM_CODEC,
+                OpenMisfortuneGiftPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenFateKeeperPacket.TYPE,
+                OpenFateKeeperPacket.STREAM_CODEC,
+                OpenFateKeeperPacket::handle
+        );
+
+        registrar.playToClient(
+                HideCoordinatesPacket.TYPE,
+                HideCoordinatesPacket.STREAM_CODEC,
+                HideCoordinatesPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenBlessingMenuPacket.TYPE,
+                OpenBlessingMenuPacket.STREAM_CODEC,
+                OpenBlessingMenuPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenDivinationMisleadScreenPacket.TYPE,
+                OpenDivinationMisleadScreenPacket.STREAM_CODEC,
+                OpenDivinationMisleadScreenPacket::handle
+        );
+
+        registrar.playToClient(
+                SyncConcealmentVeilsPacket.TYPE,
+                SyncConcealmentVeilsPacket.STREAM_CODEC,
+                SyncConcealmentVeilsPacket::handle
         );
 
         registrar.playToClient(
@@ -598,6 +697,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                SyncDemonHuntingGazePacket.TYPE,
+                SyncDemonHuntingGazePacket.STREAM_CODEC,
+                SyncDemonHuntingGazePacket::handle
+        );
+
+        registrar.playToClient(
+                SyncDawnSpearThrowPacket.TYPE,
+                SyncDawnSpearThrowPacket.STREAM_CODEC,
+                SyncDawnSpearThrowPacket::handle
+        );
+
+        registrar.playToClient(
                 IsPlayerModelPacket.TYPE,
                 IsPlayerModelPacket.STREAM_CODEC,
                 IsPlayerModelPacket::handle
@@ -613,6 +724,21 @@ public class PacketHandler {
                 PlayPhotonEntityEffectPacket.TYPE,
                 PlayPhotonEntityEffectPacket.STREAM_CODEC,
                 PlayPhotonEntityEffectPacket::handle
+        );
+        registrar.playToClient(
+                SyncMaliceSeedsToClient.TYPE,
+                SyncMaliceSeedsToClient.STREAM_CODEC,
+                SyncMaliceSeedsToClient::handle
+        );
+        registrar.playToClient(
+                DevilWorshipNetwork.OpenSummonScreen.TYPE,
+                DevilWorshipNetwork.OpenSummonScreen.STREAM_CODEC,
+                DevilWorshipNetwork.OpenSummonScreen::handle
+        );
+        registrar.playToClient(
+                FearAuraDelayPacket.TYPE,
+                FearAuraDelayPacket.STREAM_CODEC,
+                FearAuraDelayPacket::handle
         );
     }
 
@@ -652,6 +778,12 @@ public class PacketHandler {
                 UseCopiedAbilityPacket.TYPE,
                 UseCopiedAbilityPacket.STREAM_CODEC,
                 UseCopiedAbilityPacket::handle
+        );
+
+        registrar.playToServer(
+                UseSpiritPowerPacket.TYPE,
+                UseSpiritPowerPacket.STREAM_CODEC,
+                UseSpiritPowerPacket::handle
         );
 
         registrar.playToServer(
@@ -830,6 +962,18 @@ public class PacketHandler {
         );
 
         registrar.playToServer(
+                SwitchAbilityWheelPacket.TYPE,
+                SwitchAbilityWheelPacket.STREAM_CODEC,
+                SwitchAbilityWheelPacket::handle
+        );
+
+        registrar.playToServer(
+                SelectAbilityWheelPacket.TYPE,
+                SelectAbilityWheelPacket.STREAM_CODEC,
+                SelectAbilityWheelPacket::handle
+        );
+
+        registrar.playToServer(
                 SyncSharedAbilitiesPacket.TYPE,
                 SyncSharedAbilitiesPacket.STREAM_CODEC,
                 SyncSharedAbilitiesPacket::handle
@@ -845,6 +989,30 @@ public class PacketHandler {
                 UpdateSelectedAbilityPacket.TYPE,
                 UpdateSelectedAbilityPacket.STREAM_CODEC,
                 UpdateSelectedAbilityPacket::handle
+        );
+
+        registrar.playToServer(
+                HoldAbilityPacket.TYPE,
+                HoldAbilityPacket.STREAM_CODEC,
+                HoldAbilityPacket::handle
+        );
+
+        registrar.playToServer(
+                DimensionSightLocationPacket.TYPE,
+                DimensionSightLocationPacket.STREAM_CODEC,
+                DimensionSightLocationPacket::handle
+        );
+
+        registrar.playToServer(
+                RemoveSpatialCagePacket.TYPE,
+                RemoveSpatialCagePacket.STREAM_CODEC,
+                RemoveSpatialCagePacket::handle
+        );
+
+        registrar.playToClient(
+                OpenSpatialCageScreenPacket.TYPE,
+                OpenSpatialCageScreenPacket.STREAM_CODEC,
+                OpenSpatialCageScreenPacket::handle
         );
 
         registrar.playToServer(
@@ -988,6 +1156,26 @@ public class PacketHandler {
                 RequestOpenMarionetteMenuPacket::handle);
 
         registrar.playToServer(
+                SetPassiveLuckPacket.TYPE,
+                SetPassiveLuckPacket.STREAM_CODEC,
+                SetPassiveLuckPacket::handle);
+
+        registrar.playToServer(
+                MisfortuneGiftActionPacket.TYPE,
+                MisfortuneGiftActionPacket.STREAM_CODEC,
+                MisfortuneGiftActionPacket::handle);
+
+        registrar.playToServer(
+                FateKeeperActionPacket.TYPE,
+                FateKeeperActionPacket.STREAM_CODEC,
+                FateKeeperActionPacket::handle);
+
+        registrar.playToServer(
+                BlessingActionPacket.TYPE,
+                BlessingActionPacket.STREAM_CODEC,
+                BlessingActionPacket::handle);
+
+        registrar.playToServer(
                 SyncArtifactAbilityWheel.TYPE,
                 SyncArtifactAbilityWheel.STREAM_CODEC,
                 SyncArtifactAbilityWheel::handle
@@ -1018,6 +1206,30 @@ public class PacketHandler {
         );
 
         registrar.playToServer(
+                SubmitConcealSecretPacket.TYPE,
+                SubmitConcealSecretPacket.STREAM_CODEC,
+                SubmitConcealSecretPacket::handle
+        );
+
+        registrar.playToServer(
+                RemoveConcealSecretPacket.TYPE,
+                RemoveConcealSecretPacket.STREAM_CODEC,
+                RemoveConcealSecretPacket::handle
+        );
+
+        registrar.playToServer(
+                SubmitDivinationMisleadPacket.TYPE,
+                SubmitDivinationMisleadPacket.STREAM_CODEC,
+                SubmitDivinationMisleadPacket::handle
+        );
+
+        registrar.playToServer(
+                RemoveDivinationMisleadPacket.TYPE,
+                RemoveDivinationMisleadPacket.STREAM_CODEC,
+                RemoveDivinationMisleadPacket::handle
+        );
+
+        registrar.playToServer(
                 ShapeShiftingPlayerModelPacket.TYPE,
                 ShapeShiftingPlayerModelPacket.STREAM_CODEC,
                 ShapeShiftingPlayerModelPacket::handle
@@ -1027,6 +1239,36 @@ public class PacketHandler {
                 MassPuppeteeringSelectedEntitiesPacket.TYPE,
                 MassPuppeteeringSelectedEntitiesPacket.STREAM_CODEC,
                 MassPuppeteeringSelectedEntitiesPacket::handle
+        );
+        registrar.playToServer(
+                RequestMaliceSeedSyncPacket.TYPE,
+                RequestMaliceSeedSyncPacket.STREAM_CODEC,
+                RequestMaliceSeedSyncPacket::handle
+        );
+        registrar.playToServer(
+                DevilWorshipNetwork.ChooseMission.TYPE,
+                DevilWorshipNetwork.ChooseMission.STREAM_CODEC,
+                DevilWorshipNetwork.ChooseMission::handle
+        );
+        registrar.playToServer(
+                SetMaliceChannelPacket.TYPE,
+                SetMaliceChannelPacket.STREAM_CODEC,
+                SetMaliceChannelPacket::handle
+        );
+        registrar.playToServer(
+                TakeOverMaliceHostPacket.TYPE,
+                TakeOverMaliceHostPacket.STREAM_CODEC,
+                TakeOverMaliceHostPacket::handle
+        );
+        registrar.playToServer(
+                SubmitContractBuilderPacket.TYPE,
+                SubmitContractBuilderPacket.STREAM_CODEC,
+                SubmitContractBuilderPacket::handle
+        );
+        registrar.playToServer(
+                StruggleInFilthPacket.TYPE,
+                StruggleInFilthPacket.STREAM_CODEC,
+                StruggleInFilthPacket::handle
         );
     }
 
@@ -1048,10 +1290,12 @@ public class PacketHandler {
         float digestionProgress = BeyonderData.getDigestionProgress(player);
         int[] charStacks = BeyonderData.getCharStacks(player);
         int cowardWormAmount = BeyonderData.getCowardWormAmount(player);
+        String pledgedSefirot = BeyonderData.pledgedSefirot(player);
+        boolean hasPatron = BeyonderData.hasPlayerPatron(player);
 
         String[] history = BeyonderData.getPathwayHistory(player);
 
-        SyncBeyonderDataPacket packet = new SyncBeyonderDataPacket(player.getUUID(), pathway, sequence, spirituality, griefingEnabled, digestionProgress, history, charStacks, cowardWormAmount);
+        SyncBeyonderDataPacket packet = new SyncBeyonderDataPacket(player.getUUID(), pathway, sequence, spirituality, griefingEnabled, digestionProgress, history, charStacks, cowardWormAmount, pledgedSefirot, hasPatron);
         sendToPlayer(player, packet);
     }
 
@@ -1108,8 +1352,10 @@ public class PacketHandler {
         float digestionProgress = BeyonderData.getDigestionProgress(targetPlayer);
         int[] charStacks = BeyonderData.getCharStacks(targetPlayer);
         int wormAmount = BeyonderData.getCowardWormAmount(targetPlayer);
+        String pledgedSefirot = BeyonderData.pledgedSefirot(targetPlayer);
+        boolean hasPatron = BeyonderData.hasPlayerPatron(targetPlayer);
 
-        SyncBeyonderDataPacket packet = new SyncBeyonderDataPacket(targetPlayer.getUUID(), pathway, sequence, spirituality, griefingEnabled, digestionProgress, new String[10], charStacks, wormAmount);
+        SyncBeyonderDataPacket packet = new SyncBeyonderDataPacket(targetPlayer.getUUID(), pathway, sequence, spirituality, griefingEnabled, digestionProgress, new String[10], charStacks, wormAmount,pledgedSefirot,hasPatron);
 
         targetPlayer.getServer().getPlayerList().getPlayers().forEach(player -> {
             sendToPlayer(player, packet);

@@ -1,13 +1,15 @@
 package de.jakob.lotm.beyonders.abilities.common;
 
-import com.lowdragmc.lowdraglib2.editor.resource.IResourcePath;
-import com.lowdragmc.photon.client.postfx.PhotonPostFX;
 import de.jakob.lotm.attachments.AllyComponent;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Phantom.PhantomDetectionUtil;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Shapeshifter.SpiritDisguiseUtil;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.MirrorSelfAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryLoosingControlHandler;
-import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonEntityEffectPacket;
 import de.jakob.lotm.network.packets.toClient.SyncSpiritVisionAbilityPacket;
@@ -15,8 +17,13 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.mixin.EntityAccessor;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -24,15 +31,32 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 import org.joml.Vector3f;
 
 import java.util.*;
 
 public class SpiritVisionAbility extends ToggleAbility {
+    private final Map<UUID, Set<Entity>> seedOutlined = new HashMap<>();
+    private final Map<UUID, Map<BlockPos, Integer>> markBlocks = new HashMap<>();
+    private static final EntityDataAccessor<BlockState> DISPLAY_BLOCK = displayAccessor(Display.BlockDisplay.class, "DATA_BLOCK_STATE_ID");
+    private static final EntityDataAccessor<Vector3f> DISPLAY_SCALE = displayAccessor(Display.class, "DATA_SCALE_ID");
+    private static final EntityDataAccessor<Vector3f> DISPLAY_TRANSLATION = displayAccessor(Display.class, "DATA_TRANSLATION_ID");
+    private static final EntityDataAccessor<Integer> DISPLAY_GLOW_COLOR = displayAccessor(Display.class, "DATA_GLOW_COLOR_OVERRIDE_ID");
+    private static final int MARK_GLOW_COLOR = 0x8F34EB; // same purple as Mirror Self's messages
 
+    private static final String MALICE_TEAM = "lotm_malice_black";
+    private static final PlayerTeam MALICE_TEAM_OBJ = new PlayerTeam(new Scoreboard(), MALICE_TEAM);
+    static { MALICE_TEAM_OBJ.setColor(ChatFormatting.BLACK); }
     public SpiritVisionAbility(String id) {
         super(id);
 
@@ -67,7 +91,18 @@ public class SpiritVisionAbility extends ToggleAbility {
         }
         return reqs;
     }
+    public void forceStop(ServerLevel level, LivingEntity entity) {
+        if (isActiveForEntity(entity)) cancel(level, entity);
+    }
 
+    @Override
+    public void onAbilityUse(Level level, LivingEntity entity) {
+        if (!level.isClientSide && RequiemAbility.blocksSpiritVision(entity)) {
+            forceStop((ServerLevel) level, entity);
+            return;
+        }
+        super.onAbilityUse(level, entity);
+    }
     @Override
     public void start(Level level, LivingEntity entity) {
         if (!level.isClientSide) {
@@ -97,7 +132,7 @@ public class SpiritVisionAbility extends ToggleAbility {
         LivingEntity lookedAt = AbilityUtil.getTargetEntity(entity, 40, 1.2f, false, true);
 
         if (lookedAt != null) {
-            if (VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(entity), lookedAt))
+            if (VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(entity), lookedAt)|| PhantomDetectionUtil.isHiddenFromSpiritVision(entity, lookedAt))
                 return;
         }
 
@@ -115,18 +150,19 @@ public class SpiritVisionAbility extends ToggleAbility {
             }
         }
 
-        entity.addEffect(new MobEffectInstance(
-                MobEffects.NIGHT_VISION, 20 * 25, 1, false, false, false));
+        entity.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 25, 1, false, false, false));
+        updateMarkGlow(player);
 
         List<LivingEntity> nearbyEntities = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.getEyePosition(), 30, false, true)
                 .stream()
                 .filter(nearbyEntity -> {
-                    return !VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(entity), nearbyEntity);
+                    return !VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(entity), nearbyEntity) && !PhantomDetectionUtil.isHiddenFromSpiritVision(entity, nearbyEntity);
                 })
                 .toList();
 
 
         for (LivingEntity nearbyEntity : nearbyEntities) {
+            updateSeedOutlines(player, nearbyEntities);
             setGlowingForPlayer(nearbyEntity, (ServerPlayer) entity, true);
         }
 
@@ -141,6 +177,7 @@ public class SpiritVisionAbility extends ToggleAbility {
 
         if (player.getData(ModAttachments.ALLY_COMPONENT.get()).isAlly(target.getUUID()))
             return false;
+        if (SpiritDisguiseUtil.isFooledByDisguise(player, target)) return false;
 
         return AbilityUtil.isTargetSignificantlyStronger(player, target);
     }
@@ -181,6 +218,15 @@ public class SpiritVisionAbility extends ToggleAbility {
             if (glowingEntities.containsKey(entity.getUUID()))
                 glowingEntities.get(entity.getUUID()).forEach(e -> setGlowingForPlayer(e, player, false));
             glowingEntities.remove(entity.getUUID());
+            Set<Entity> outlined = seedOutlined.remove(entity.getUUID());
+            if (outlined != null && !outlined.isEmpty()) {
+                outlined.forEach(e -> setSeedOutline(player, e, false));
+                player.connection.send(ClientboundSetPlayerTeamPacket.createRemovePacket(MALICE_TEAM_OBJ));
+            }
+            Map<BlockPos, Integer> ghosts = markBlocks.remove(entity.getUUID());
+            if (ghosts != null && !ghosts.isEmpty()) {
+                player.connection.send(new ClientboundRemoveEntitiesPacket(ghosts.values().stream().mapToInt(Integer::intValue).toArray()));
+            }
 
             PacketHandler.sendToPlayer(player, new SyncSpiritVisionAbilityPacket(false, -1));
 
@@ -201,6 +247,58 @@ public class SpiritVisionAbility extends ToggleAbility {
     @Override
     protected float getSpiritualityCost() {
         return .5f;
+    }
+    private static void setSeedOutline(ServerPlayer viewer, Entity e, boolean on) {
+        viewer.connection.send(ClientboundSetPlayerTeamPacket.createPlayerPacket(MALICE_TEAM_OBJ, e.getScoreboardName(), on ? ClientboundSetPlayerTeamPacket.Action.ADD : ClientboundSetPlayerTeamPacket.Action.REMOVE));
+    }
+    private void updateSeedOutlines(ServerPlayer viewer, List<LivingEntity> nearby) {
+        Set<Entity> previous = seedOutlined.computeIfAbsent(viewer.getUUID(), k -> new HashSet<>());
+        Set<Entity> current = new HashSet<>();
+        for (LivingEntity e : nearby) {if (MaliceSeedAbility.canObserverSeeSeed(viewer, e)) current.add(e);}
+        if (previous.isEmpty() && !current.isEmpty()) {viewer.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(MALICE_TEAM_OBJ, true));}
+        for (Entity e : current) if (!previous.contains(e)) setSeedOutline(viewer, e, true);
+        for (Entity e : previous) if (!current.contains(e)) setSeedOutline(viewer, e, false);
+        previous.clear();
+        previous.addAll(current);
+    }
+    private void updateMarkGlow(ServerPlayer viewer) {
+        Map<BlockPos, Integer> shown = markBlocks.computeIfAbsent(viewer.getUUID(), k -> new HashMap<>());
+        Set<BlockPos> wanted = new HashSet<>(MirrorSelfAbility.getVisibleMarks(viewer, 64));
+
+        for (var it = shown.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            if (!wanted.contains(e.getKey())) {
+                viewer.connection.send(new ClientboundRemoveEntitiesPacket(e.getValue()));
+                it.remove();
+            }
+        }
+        for (BlockPos pos : wanted) {
+            if (shown.containsKey(pos)) continue;
+            BlockState state = viewer.serverLevel().getBlockState(pos);
+            if (state.isAir()) continue; // item frame marks: nothing to outline
+
+            Display.BlockDisplay ghost = new Display.BlockDisplay(EntityType.BLOCK_DISPLAY, viewer.serverLevel()); // never added to the world, only used for its id
+            int id = ghost.getId();
+            viewer.connection.send(new ClientboundAddEntityPacket(id, ghost.getUUID(),
+                    pos.getX(), pos.getY(), pos.getZ(), 0, 0, EntityType.BLOCK_DISPLAY, 0, Vec3.ZERO, 0));
+            viewer.connection.send(new ClientboundSetEntityDataPacket(id, List.of(
+                    SynchedEntityData.DataValue.create(EntityAccessor.getSharedFlagsId(), (byte) 0x40), // glowing
+                    SynchedEntityData.DataValue.create(DISPLAY_BLOCK, state),
+                    SynchedEntityData.DataValue.create(DISPLAY_SCALE, new Vector3f(1.002f, 1.002f, 1.002f)),
+                    SynchedEntityData.DataValue.create(DISPLAY_TRANSLATION, new Vector3f(-0.001f, -0.001f, -0.001f)),
+                    SynchedEntityData.DataValue.create(DISPLAY_GLOW_COLOR, MARK_GLOW_COLOR))));
+            shown.put(pos, id);
+        }
+    }
+    @SuppressWarnings("unchecked")
+    private static <T> EntityDataAccessor<T> displayAccessor(Class<?> owner, String field) {
+        try {
+            java.lang.reflect.Field f = owner.getDeclaredField(field);
+            f.setAccessible(true);
+            return (EntityDataAccessor<T>) f.get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Display accessor not found: " + field, e);
+        }
     }
 
 }

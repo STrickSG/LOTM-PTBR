@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.sefirah;
 
+import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SefirotData;
@@ -47,6 +48,11 @@ public class SefirahHandler {
 
         if(sefirot.equals("empty")){
             unclaimSefirot(player);
+            return false;
+        }
+
+        if (de.jakob.lotm.beyonders.abilities.twilight_giant.ProxyAbility.blocksAccommodation(player)) {
+            player.sendSystemMessage(Component.translatable("ability.lotmcraft.proxy.cannot_accommodate").withStyle(ChatFormatting.RED));
             return false;
         }
 
@@ -232,7 +238,16 @@ public class SefirahHandler {
         }
     }
 
+    public static boolean isSefirotAllowed(ServerPlayer player) {
+        return player.server.getGameRules().getBoolean(ModGameRules.ALLOW_SEFIROT);
+    }
+
     public static void teleportToSefirot(ServerPlayer player, String sefirot, boolean playTeleportEffect) {
+        if(!isSefirotAllowed(player)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.sefirot.disabled").withColor(0x942de3));
+            return;
+        }
+
         SefirotData sefirotData = SefirotData.get(player.server);
 
         // Set return location
@@ -263,7 +278,7 @@ public class SefirahHandler {
                         yaw,
                         0);
 
-                sefirotLevel.setBlockAndUpdate(BlockPos.containing(21, -58, 0), ModBlocks.SEFIRAH_BLOCK.get().defaultBlockState());
+                //sefirotLevel.setBlockAndUpdate(BlockPos.containing(21, -58, 0), ModBlocks.SEFIRAH_BLOCK.get().defaultBlockState());
 
                 if(playTeleportEffect) {
                     playCorrectEffect(BlockPos.containing(x, y, z), sefirot, isOwner, sefirotLevel);
@@ -451,6 +466,9 @@ public class SefirahHandler {
             }
             case "brood_hive" -> {
                 return new String[]{"mother", "moon"};
+            }
+            case "river_of_eternal_darkness" -> {
+                return new String[]{"darkness", "death", "twilight_giant"};
             }
             default -> {
                 return new String[]{};
