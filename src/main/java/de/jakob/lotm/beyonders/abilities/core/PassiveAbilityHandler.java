@@ -116,6 +116,7 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new FireResistanceAbility("fire_resistance_ability"));
 
         // Abyss
+        passiveAbilities.add(new UnshackledDesireAbility("unshackled_desire_ability"));
         passiveAbilities.add(new CriminalProficiencyAbility("criminal_proficiency_ability"));
         passiveAbilities.add(new FireResistanceAbyssAbility("fire_resistance_abyss_ability"));
         passiveAbilities.add(new PoisonResistanceAbility("poison_resistance_ability"));

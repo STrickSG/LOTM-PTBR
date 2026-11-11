@@ -734,6 +734,12 @@ public class PacketHandler {
                 FearAuraDelayPacket.STREAM_CODEC,
                 FearAuraDelayPacket::handle
         );
+        registrar.playToClient(
+                SyncSanityCapPacket.TYPE,
+                SyncSanityCapPacket.STREAM_CODEC,
+                SyncSanityCapPacket::handle
+        );
+
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {

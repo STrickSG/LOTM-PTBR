@@ -1163,6 +1163,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 int capPct = Math.round((1f - capReduction) * 100);
                 g.drawString(this.font, Component.literal("Acting cap: " + capPct + "%").withStyle(ChatFormatting.GOLD),
                         tx, y + DIAL_Y + 26, 0xFFFFAA00, true);
+            } else {
+                float sanityCap = de.jakob.lotm.util.helper.SanityCapHelper.getCap(minecraft.player);
+                if (sanityCap < 0.999f) {
+                    int pct = Math.round(sanityCap * 100);
+                    g.drawString(this.font, Component.literal("Sanity cap: " + pct + "%").withStyle(ChatFormatting.GOLD),
+                            tx, y + DIAL_Y + 26, 0xFFAA55FF, true);
+                }
             }
         }
     }
