@@ -28,6 +28,16 @@ import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
+import net.minecraft.core.HolderSet;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.GiantKingsCourtPlacement;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.GiantKingsCourtStructure;
+import java.util.Map;
+import de.jakob.lotm.dimension.forsaken_land.ForsakenLand;
+import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 
 import java.util.function.Consumer;
 
@@ -99,6 +109,48 @@ public final class ForsakenIsleWorldgen {
                 .mobSpawnSettings(ocean.getMobSettings())
                 .generationSettings(ocean.getGenerationSettings())
                 .build());
+
+        ctx.register(ForsakenIsle.COURT, new Biome.BiomeBuilder()
+                .hasPrecipitation(false)
+                .temperature(0.8f)
+                .downfall(0.0f)
+                .specialEffects(new BiomeSpecialEffects.Builder()
+                        .skyColor(0xD98A5A)
+                        .fogColor(0xE09A62)
+                        .waterColor(0xC8923C)
+                        .waterFogColor(0x6E4418)
+                        .grassColorOverride(0x9A8A52)
+                        .foliageColorOverride(0x8A7A46)
+                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
+                        .backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_DEEP_DARK))
+                        .build())
+                .mobSpawnSettings(new MobSpawnSettings.Builder().build())
+                .generationSettings(new BiomeGenerationSettings.Builder(placed, carvers).build())
+                .build());
+    }
+
+    public static final ResourceKey<Structure> COURT_STRUCTURE = ResourceKey.create(Registries.STRUCTURE,
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "giant_kings_court"));
+    public static final ResourceKey<StructureSet> COURT_SET = ResourceKey.create(Registries.STRUCTURE_SET,
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "giant_kings_court"));
+
+    public static void structures(BootstrapContext<Structure> ctx) {
+        var biomes = ctx.lookup(Registries.BIOME);
+        var noMonsters = new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create());
+        ctx.register(COURT_STRUCTURE, new GiantKingsCourtStructure(new Structure.StructureSettings(
+                HolderSet.direct(biomes.getOrThrow(ForsakenIsle.COURT),
+                        biomes.getOrThrow(ForsakenLand.SEA_OF_RUINS), biomes.getOrThrow(ForsakenLand.FORSAKEN_PLAINS),
+                        biomes.getOrThrow(ForsakenLand.WITHERED_FOREST), biomes.getOrThrow(ForsakenLand.SHADOWED_HIGHLANDS),
+                        biomes.getOrThrow(ForsakenLand.DEGENERATE_MIRE), biomes.getOrThrow(ForsakenLand.ASHEN_BARRENS),
+                        biomes.getOrThrow(ForsakenLand.BLACKWATER_RIVER)),
+                Map.of(MobCategory.MONSTER, noMonsters),
+                GenerationStep.Decoration.SURFACE_STRUCTURES,
+                TerrainAdjustment.NONE)));
+    }
+
+    public static void structureSets(BootstrapContext<StructureSet> ctx) {
+        ctx.register(COURT_SET, new StructureSet(ctx.lookup(Registries.STRUCTURE).getOrThrow(COURT_STRUCTURE),
+                new GiantKingsCourtPlacement()));
     }
 
     public static void addParameterPoints(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
@@ -107,6 +159,8 @@ public final class ForsakenIsleWorldgen {
                 any, any, any, any, 0f), ForsakenIsle.ISLE));
         mapper.accept(Pair.of(Climate.parameters(Climate.Parameter.point(4.0f), Climate.Parameter.point(-4.0f),
                 any, any, any, any, 0f), ForsakenIsle.BERSERK_SEA));
+        mapper.accept(Pair.of(Climate.parameters(Climate.Parameter.point(4.0f), Climate.Parameter.point(0.0f),
+                any, any, any, any, 0f), ForsakenIsle.COURT));
     }
 
     public static RuleSource surfaceRules() {
@@ -135,7 +189,12 @@ public final class ForsakenIsleWorldgen {
                 ifTrue(ON_FLOOR, sequence(ifTrue(aboveWater, rockTop), seaFloor)),
                 ifTrue(UNDER_FLOOR, sequence(ifTrue(aboveWater, block(Blocks.DEEPSLATE)), block(Blocks.GRAVEL))));
 
+        RuleSource court = sequence(
+                ifTrue(ON_FLOOR, sequence(ifTrue(surfaceAbove(0.4), block(Blocks.ANDESITE)), block(Blocks.STONE))),
+                ifTrue(UNDER_FLOOR, block(Blocks.STONE)));
+
         return ifTrue(abovePreliminarySurface(), sequence(
+                ifTrue(isBiome(ForsakenIsle.COURT), court),
                 ifTrue(isBiome(ForsakenIsle.ISLE), isle),
                 ifTrue(isBiome(ForsakenIsle.BERSERK_SEA), sea)));
     }

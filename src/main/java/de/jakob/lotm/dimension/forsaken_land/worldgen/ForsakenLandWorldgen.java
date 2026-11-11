@@ -3,6 +3,8 @@ package de.jakob.lotm.dimension.forsaken_land.worldgen;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.dimension.forsaken_land.ForsakenLand;
 import de.jakob.lotm.dimension.forsaken_land.ForsakenLandRegistries;
+import de.jakob.lotm.dimension.forsaken_land.chernobyl.ChernobylSites;
+import de.jakob.lotm.dimension.forsaken_land.chernobyl.ChernobylStructure;
 import de.jakob.lotm.entity.ModEntities;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -416,6 +418,15 @@ public final class ForsakenLandWorldgen {
         var noMonsters = new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE,
                 WeightedRandomList.create());
         // the city shapes its own terrain (CityOfSilverFoundationPiece), so no terrain adaptation here
+        ctx.register(ForsakenLand.CHERNOBYL, new ChernobylStructure(new Structure.StructureSettings(
+                HolderSet.direct(
+                        biomes.getOrThrow(ForsakenLand.FORSAKEN_PLAINS), biomes.getOrThrow(ForsakenLand.WITHERED_FOREST),
+                        biomes.getOrThrow(ForsakenLand.SHADOWED_HIGHLANDS), biomes.getOrThrow(ForsakenLand.DEGENERATE_MIRE),
+                        biomes.getOrThrow(ForsakenLand.ASHEN_BARRENS), biomes.getOrThrow(ForsakenLand.BLACKWATER_RIVER)),
+                Map.of(),
+                GenerationStep.Decoration.SURFACE_STRUCTURES,
+                TerrainAdjustment.NONE)));
+
         ctx.register(ForsakenLand.CITY_OF_SILVER, new CityOfSilverStructure(new Structure.StructureSettings(
                 HolderSet.direct(biomes.getOrThrow(ForsakenLand.FORSAKEN_PLAINS)),
                 Map.of(MobCategory.MONSTER, noMonsters),
@@ -431,6 +442,9 @@ public final class ForsakenLandWorldgen {
         ctx.register(ForsakenLand.CITY_OF_SILVER_SET, new StructureSet(
                 structures.getOrThrow(ForsakenLand.CITY_OF_SILVER),
                 new RandomSpreadStructurePlacement(56, 28, RandomSpreadType.LINEAR, 1352_0005)));
+
+        ctx.register(ForsakenLand.CHERNOBYL_SET, new StructureSet(structures.getOrThrow(ForsakenLand.CHERNOBYL),
+                ChernobylSites.PLACEMENT));
 
         // no ruins inside (or right next to) the City of Silver
         ctx.register(ForsakenLand.RUINS_SET, new StructureSet(

@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.entity.client.ability_entities.twilight_giant.twilight_visual.TwilightDomeGeo.UV;
+import de.jakob.lotm.entity.client.ability_entities.vfx.VfxGeo;
+import de.jakob.lotm.entity.client.ability_entities.vfx.VfxRenderTypes;
 import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.HurricaneOfLightEntity;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -109,6 +111,10 @@ public class HurricaneOfLightRenderer extends EntityRenderer<HurricaneOfLightEnt
         PoseStack.Pose pose = poseStack.last();
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         renderParticles(fx, pose, age, fade, entity.twilight(), camera.getLeftVector(), camera.getUpVector(), camera.getLookVector());
+
+        VertexConsumer glow = buffers.getBuffer(VfxRenderTypes.GLOW);
+        renderStructure(glow, pose, age, entity.getAge(partial), fade, entity.twilight(),
+                camera.getLeftVector(), camera.getUpVector(), camera.getLookVector());
         poseStack.popPose();
     }
 
@@ -206,6 +212,110 @@ public class HurricaneOfLightRenderer extends EntityRenderer<HurricaneOfLightEnt
                 }
             }
         }
+    }
+
+    private static final int RIBBONS = 6;
+    private static final int RIBBON_SEGMENTS = 40;
+    private static final int RAYS = 14;
+
+    private void renderStructure(VertexConsumer c, PoseStack.Pose pose, float time, float ticks, float fade, boolean twilight,
+                                 Vector3f left, Vector3f up, Vector3f look) {
+        float baseRadius = HurricaneOfLightEntity.BASE_RADIUS;
+        float topRadius = HurricaneOfLightEntity.TOP_RADIUS;
+        float span = topRadius - baseRadius;
+        float height = HurricaneOfLightEntity.HEIGHT;
+        float form = smooth(Mth.clamp((ticks - 3) / 14.0F, 0, 1));
+        float live = form * (1.0F - fade);
+
+        if (live > 0.01F) {
+            float grow = Mth.clamp((ticks - 3) / 10.0F, 0, 1);
+            for (int r = 0; r < RIBBONS; r++) {
+                float phase = r * Mth.TWO_PI / RIBBONS;
+                float px = 0, py = 0, pz = 0;
+                for (int s = 0; s <= RIBBON_SEGMENTS; s++) {
+                    float h = s / (float) RIBBON_SEGMENTS;
+                    if (h > grow) break;
+                    float radius = (baseRadius + span * (float) Math.pow(h, 1.15F)) * 0.92F * (1.0F + 0.5F * fade);
+                    float theta = phase + h * 4.2F + time * (0.40F - 0.2F * h);
+                    float x = Mth.cos(theta) * radius + Mth.sin(time * 0.045F + h * 2.5F) * 0.8F * h;
+                    float y = h * height * (1.0F + 0.1F * fade);
+                    float z = Mth.sin(theta) * radius + Mth.cos(time * 0.037F + h * 2.0F) * 0.8F * h;
+                    if (s > 0) {
+                        float envelope = (float) Math.pow(Mth.sin(Mth.PI * h), 0.7F);
+                        float wave = 0.55F + 0.45F * Mth.sin(h * 11.0F - time * 0.35F + r * 1.3F);
+                        float alpha = live * envelope * wave;
+                        float w = 0.15F + 0.4F * h;
+                        VfxGeo.beam(c, pose, px, py, pz, x, y, z, w, w,
+                                dye(0.22F * alpha, 1.0F, 0.88F, 0.62F, twilight), dye(0.22F * alpha, 1.0F, 0.88F, 0.62F, twilight), look);
+                        VfxGeo.beam(c, pose, px, py, pz, x, y, z, w * 0.3F, w * 0.3F,
+                                dye(0.5F * alpha, 1.0F, 0.98F, 0.92F, twilight), dye(0.5F * alpha, 1.0F, 0.98F, 0.92F, twilight), look);
+                    }
+                    px = x;
+                    py = y;
+                    pz = z;
+                }
+            }
+        }
+
+        if (live > 0.01F) {
+            for (int i = 0; i < RAYS; i++) {
+                float period = 18.0F + (i * 7) % 11;
+                float t = ((time / period) + i * 0.618F) % 1.0F;
+                float angle = i * 2.39996F + time * 0.12F;
+                float h0 = Math.max(0, t * 1.25F - 0.25F);
+                float h1 = Math.min(1, t * 1.25F);
+                float r0 = baseRadius + span * (float) Math.pow(h0, 1.15F);
+                float r1 = baseRadius + span * (float) Math.pow(h1, 1.15F);
+                float ca = Mth.cos(angle), sa = Mth.sin(angle);
+                float alpha = Mth.sin(Mth.PI * t) * live;
+                VfxGeo.beam(c, pose, ca * r0, h0 * height, sa * r0, ca * r1, h1 * height, sa * r1, 0.02F, 0.22F,
+                        dye(0, 1.0F, 0.95F, 0.8F, twilight), dye(0.7F * alpha, 1.0F, 0.97F, 0.88F, twilight), look);
+            }
+        }
+
+        float ground = 0.08F;
+        if (live > 0.01F) {
+            float pulse = 0.85F + 0.15F * Mth.sin(time * 0.2F);
+            VfxGeo.flatDisc(c, pose, 0, ground, 0, baseRadius * 1.35F,
+                    dye(0.22F * live, 1.0F, 0.93F, 0.75F, twilight), dye(0, 1.0F, 0.93F, 0.75F, twilight), 48);
+            VfxGeo.flatRing(c, pose, 0, ground + 0.01F, 0, baseRadius * 1.05F, 0.45F,
+                    dye(0.5F * live * pulse, 1.0F, 0.95F, 0.82F, twilight), 72);
+            for (int k = 0; k < 9; k++) {
+                VfxGeo.flatArc(c, pose, 0, ground + 0.02F, 0, baseRadius * 1.4F, 0.12F,
+                        -time * 0.05F + k * Mth.TWO_PI / 9, 0.38F, dye(0.45F * live, 1.0F, 0.9F, 0.7F, twilight), 8);
+            }
+            float tp = (time % 30.0F) / 30.0F;
+            float pr = 2.0F + (topRadius - 2.0F) * easeOut(tp);
+            VfxGeo.flatRing(c, pose, 0, ground + 0.03F, 0, pr, 0.6F * (1 - tp) + 0.1F,
+                    dye(0.4F * live * (1 - tp) * (1 - tp), 1.0F, 0.95F, 0.85F, twilight), 72);
+        }
+
+        if (ticks < 16) {
+            float f = ticks / 16.0F;
+            float a = (1 - f) * (1 - f);
+            VfxGeo.flatRing(c, pose, 0, ground + 0.04F, 0, 1.0F + topRadius * 1.15F * easeOut(f), 1.4F * (1 - f) + 0.15F,
+                    dye(0.85F * a, 1.0F, 0.97F, 0.9F, twilight), 80);
+            VfxGeo.glow(c, pose, 0, 1.3F, 0, 3.0F + 9.0F * f, dye(0.6F * a, 1.0F, 0.97F, 0.9F, twilight), left, up);
+            VfxGeo.beam(c, pose, 0, 0, 0, 0, height * 2.2F, 0, 2.2F * (1 - f), 0.2F,
+                    dye(0.6F * a, 1.0F, 0.97F, 0.9F, twilight), dye(0, 1.0F, 0.97F, 0.9F, twilight), look);
+        }
+
+        if (fade > 0) {
+            float a = (1 - fade) * (1 - fade);
+            VfxGeo.flatRing(c, pose, 0, ground + 0.04F, 0, topRadius * (1.0F + 0.8F * easeOut(fade)), 1.0F * (1 - fade) + 0.15F,
+                    dye(0.7F * a, 1.0F, 0.95F, 0.85F, twilight), 80);
+            VfxGeo.flatRing(c, pose, 0, height * 0.5F, 0, topRadius * (0.8F + 1.0F * easeOut(fade)), 0.8F * (1 - fade) + 0.1F,
+                    dye(0.35F * a, 1.0F, 0.95F, 0.85F, twilight), 80);
+        }
+    }
+
+    private static float smooth(float t) {
+        return t * t * (3.0F - 2.0F * t);
+    }
+
+    private static float easeOut(float t) {
+        float u = 1 - t;
+        return 1 - u * u * u;
     }
 
     private static void bill(VertexConsumer consumer, PoseStack.Pose pose, UV uv, float x, float y, float z,

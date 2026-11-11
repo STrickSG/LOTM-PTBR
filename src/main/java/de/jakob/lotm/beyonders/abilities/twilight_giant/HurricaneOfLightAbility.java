@@ -9,6 +9,8 @@ import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.HurricaneOfLi
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -37,6 +40,8 @@ public class HurricaneOfLightAbility extends ToggleAbility {
     private static final float TWILIGHT_YEARS = 120f;
     private static final int LOCK_TICKS = 20 * 5;
     private static final ResourceLocation ROOT_ID = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hurricane_of_light_root");
+    private static final DustParticleOptions DAWN_DUST = new DustParticleOptions(new Vector3f(1.0f, 0.92f, 0.7f), 1.4f);
+    private static final DustParticleOptions TWILIGHT_DUST = new DustParticleOptions(new Vector3f(1.0f, 0.45f, 0.12f), 1.4f);
     private final Map<UUID, Integer> visuals = new HashMap<>();
     private final Map<UUID, Long> lockedUntil = new HashMap<>();
 
@@ -79,7 +84,14 @@ public class HurricaneOfLightAbility extends ToggleAbility {
         lockedUntil.put(entity.getUUID(), level.getGameTime() + LOCK_TICKS);
         setRooted(entity, true);
         level.playSound(null, entity.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_3.value(), entity.getSoundSource(), 2f, 1.2f);
-        if (level instanceof ServerLevel serverLevel) ensureVisual(serverLevel, entity, radius(entity));
+        level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 1.5f, 1.3f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), entity.getSoundSource(), 2f, 0.6f);
+        if (level instanceof ServerLevel serverLevel) {
+            ensureVisual(serverLevel, entity, radius(entity));
+            boolean twilight = BeyonderData.getSequence(entity) <= 2;
+            serverLevel.sendParticles(ParticleTypes.END_ROD, entity.getX(), entity.getY() + 1, entity.getZ(), 60, 0.3, 0.6, 0.3, 0.6);
+            serverLevel.sendParticles(twilight ? TWILIGHT_DUST : DAWN_DUST, entity.getX(), entity.getY() + 0.2, entity.getZ(), 80, 4, 0.1, 4, 0);
+        }
     }
 
     @Override
@@ -104,6 +116,13 @@ public class HurricaneOfLightAbility extends ToggleAbility {
         double radius = twilight ? TWILIGHT_RADIUS : RADIUS;
         ensureVisual(serverLevel, entity, (float) radius);
 
+        if (entity.tickCount % 24 == 0) {
+            level.playSound(null, entity.blockPosition(), SoundEvents.BREEZE_WHIRL, entity.getSoundSource(), 2.0f, 0.55f);
+        }
+        if (entity.tickCount % 60 == 0) {
+            level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_AMBIENT, entity.getSoundSource(), 1.5f, 1.4f);
+        }
+
         float damage = baseDamage;
         DamageSource source = ModDamageTypes.source(serverLevel, ModDamageTypes.PURIFICATION, entity);
         for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), radius)) {
@@ -111,14 +130,14 @@ public class HurricaneOfLightAbility extends ToggleAbility {
             if (BeyonderData.getSequence(entity) == 6 && !ArsenalOfDawnAbility.isEvil(target)) continue;
             float amount = ArsenalOfDawnAbility.isEvil(target) ? damage * EVIL_MULTIPLIER : damage;
             if (!twilight) {
-                target.hurt(source, amount);
+                if (target.hurt(source, amount)) sear(serverLevel, target, false);
                 continue;
             }
             if (target.getHealth() <= amount) {
                 TwilightAging.fade(serverLevel, target, entity);
                 continue;
             }
-            target.hurt(source, amount);
+            if (target.hurt(source, amount)) sear(serverLevel, target, true);
             TwilightAging.age(serverLevel, target, entity, TWILIGHT_YEARS * Math.max(1, 2 - BeyonderData.getSequence(entity)), true);
         }
     }
@@ -132,6 +151,12 @@ public class HurricaneOfLightAbility extends ToggleAbility {
         if (level instanceof ServerLevel serverLevel && id != null && serverLevel.getEntity(id) instanceof HurricaneOfLightEntity hurricane) {
             hurricane.release();
         }
+    }
+
+    private static void sear(ServerLevel level, LivingEntity target, boolean twilight) {
+        double y = target.getY() + target.getBbHeight() * 0.5;
+        level.sendParticles(ParticleTypes.END_ROD, target.getX(), y, target.getZ(), 6, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.08);
+        level.sendParticles(twilight ? TWILIGHT_DUST : DAWN_DUST, target.getX(), y, target.getZ(), 8, target.getBbWidth() * 0.5, target.getBbHeight() * 0.4, target.getBbWidth() * 0.5, 0);
     }
 
     private void ensureVisual(ServerLevel level, LivingEntity entity, float radius) {

@@ -211,6 +211,7 @@ public class LOTMCraft
     public static KeyMapping openMarionetteMenuKey;
     public static KeyMapping nextMarionetteKey;
     public static KeyMapping toggleAbilityHotbarKey;
+    public static KeyMapping toggleTickFreezeKey;
     public static KeyMapping[] useAbilityBarKeys;
 
     public static AbilityHandler abilityHandler;

@@ -1,0 +1,12 @@
+*.mp4
+source/node_modules/
+source/out/
+source/frames/
+cinematic/node_modules/
+cinematic/out/
+cinematic/frames/
+cinematic/footage/_frames/
+cinematic/footage/*.mp4
+cinematic/footage/*.mov
+cinematic/footage/*.mkv
+cinematic/footage/*.webm

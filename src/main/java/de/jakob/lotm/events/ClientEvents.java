@@ -82,6 +82,8 @@ public class ClientEvents {
         LOTMCraft.previousSharedAbilityKey = new KeyMapping("key.beyonders.previous_shared_ability", GLFW.GLFW_KEY_COMMA, "key.categories.beyonders");
         LOTMCraft.openMarionetteMenuKey = new KeyMapping("key.beyonders.open_marionette_menu", GLFW.GLFW_KEY_B, "key.categories.beyonders");
         LOTMCraft.nextMarionetteKey = new KeyMapping("key.beyonders.next_marionette", GLFW.GLFW_KEY_X, "key.categories.beyonders");
+        LOTMCraft.toggleTickFreezeKey = new KeyMapping("key.beyonders.toggle_tick_freeze", KeyConflictContext.IN_GAME,
+                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.beyonders");
 
 
         event.register(LOTMCraft.pathwayInfosKey);
@@ -105,6 +107,7 @@ public class ClientEvents {
         event.register(LOTMCraft.previousSharedAbilityKey);
         event.register(LOTMCraft.openMarionetteMenuKey);
         event.register(LOTMCraft.nextMarionetteKey);
+        event.register(LOTMCraft.toggleTickFreezeKey);
     }
 
     @SubscribeEvent

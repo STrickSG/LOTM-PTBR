@@ -44,6 +44,11 @@ public final class ForsakenLand {
     public static final ResourceKey<StructureSet> CITY_OF_SILVER_SET = ResourceKey.create(Registries.STRUCTURE_SET,
             ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "city_of_silver"));
 
+    public static final ResourceKey<Structure> CHERNOBYL = ResourceKey.create(Registries.STRUCTURE,
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "chernobyl"));
+    public static final ResourceKey<StructureSet> CHERNOBYL_SET = ResourceKey.create(Registries.STRUCTURE_SET,
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "chernobyl"));
+
     public static final TagKey<Item> LIGHT_SOURCES = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "forsaken_land_light_sources"));
 

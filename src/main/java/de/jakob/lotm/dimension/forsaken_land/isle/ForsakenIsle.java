@@ -34,6 +34,8 @@ public final class ForsakenIsle {
             ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "forsaken_isle"));
     public static final ResourceKey<Biome> BERSERK_SEA = ResourceKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "berserk_sea"));
+    public static final ResourceKey<Biome> COURT = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "giant_kings_court"));
 
     private static final int MIN_DISTANCE = 3000;
     private static final int RING_STEP = 300;
@@ -42,7 +44,7 @@ public final class ForsakenIsle {
     private static final double DISTANCE_PENALTY = 0.03;
     private static final double OCEAN = -0.19;
 
-    public record State(IsleShape shape, Holder<Biome> isle, Holder<Biome> sea) {
+    public record State(IsleShape shape, Holder<Biome> isle, Holder<Biome> sea, Holder<Biome> court, RandomState randomState) {
         public IsleGeometry geometry() {
             return shape.geometry();
         }
@@ -91,6 +93,12 @@ public final class ForsakenIsle {
             site.setDirty();
             LOGGER.info("Forsaken Isle placed at {} {}", site.geometry.centerX(), site.geometry.centerZ());
         }
+        // sites chosen before the Giant King's Court existed may have their gap at any angle
+        float snapped = IsleGeometry.snap(site.geometry.gapAngle());
+        if (snapped != site.geometry.gapAngle()) {
+            site.geometry = new IsleGeometry(site.geometry.centerX(), site.geometry.centerZ(), snapped);
+            site.setDirty();
+        }
 
         IsleShape shape = new IsleShape(site.geometry, overworld.getSeed());
         ((RandomStateAccessor) (Object) random).lotm$setRouter(new NoiseRouter(
@@ -111,9 +119,9 @@ public final class ForsakenIsle {
                 router.veinGap()));
 
         Registry<Biome> biomes = overworld.registryAccess().registryOrThrow(Registries.BIOME);
-        state = new State(shape, biomes.getHolderOrThrow(ISLE), biomes.getHolderOrThrow(BERSERK_SEA));
+        state = new State(shape, biomes.getHolderOrThrow(ISLE), biomes.getHolderOrThrow(BERSERK_SEA), biomes.getHolderOrThrow(COURT), random);
         if (generator.getBiomeSource() instanceof IsleBiomeHost host) {
-            host.lotm$setIsleHost(true);
+            host.lotm$setBiomeOverride(ForsakenIsle::biomeAt);
         } else {
             LOGGER.warn("Forsaken Isle: the overworld's biomes are not multi-noise, the isle keeps the overworld's biomes");
         }
@@ -125,13 +133,13 @@ public final class ForsakenIsle {
         if (s == null) return null;
         IsleShape.Kind kind = s.shape.kind(QuartPos.toBlock(quartX) + 2, QuartPos.toBlock(quartZ) + 2);
         if (kind == null) return null;
-        return kind == IsleShape.Kind.ISLE ? s.isle : s.sea;
+        return kind == IsleShape.Kind.ISLE ? s.isle : kind == IsleShape.Kind.COURT ? s.court : s.sea;
     }
 
     static IsleGeometry findSite(NoiseRouter router, long seed) {
         RandomSource random = RandomSource.create(seed ^ 0x1F0C5EED2L);
         double start = random.nextDouble() * Mth.TWO_PI;
-        float gap = random.nextFloat() * Mth.TWO_PI;
+        float gap = random.nextInt(4) * Mth.HALF_PI;
 
         IsleGeometry best = null;
         double bestScore = -1;
