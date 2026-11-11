@@ -43,6 +43,12 @@ public class PacketHandler {
                 })
         );
         registrar.playToClient(
+                DarknessSwordSurgeVisualPayload.TYPE,
+                DarknessSwordSurgeVisualPayload.STREAM_CODEC,
+                DarknessSwordSurgeVisualPayload::handle
+        );
+
+        registrar.playToClient(
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.TYPE,
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket::handle
@@ -737,6 +743,12 @@ public class PacketHandler {
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.TYPE,
+                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload::handle
+        );
+
 
         registrar.playToServer(
                 de.jakob.lotm.network.packets.error.ErrorActionPacket.TYPE,
