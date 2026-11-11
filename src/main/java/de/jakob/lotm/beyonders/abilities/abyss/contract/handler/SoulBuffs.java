@@ -13,7 +13,7 @@ public final class SoulBuffs {
     public static void grant(ServerPlayer holder, PhysicalEnhancementsAbility ability, int seq) {
         if (holder == null || ability == null || seq < 0 || seq > 9) {return;}
         List<PhysicalEnhancement> enhancements = ability.getPhysicalEnhancementsForSequence(seq);
-        long duration = Math.max(1, 10 - seq) * 60L;
+        long duration = Math.max(1, 10 - seq) * 60000L;
         String soulId = "soul_buff_" + UUID.randomUUID();
         int index = 0;
         for (PhysicalEnhancement enhancement : enhancements) {

@@ -39,7 +39,6 @@ import static de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.D
 public class DemonicAttributeAbility extends SelectableAbility {
     // 1 = Toxic Smoke, 2 = Poisonous Flame, 3 = Curse, 4 = Sink Into Ground
     private static final DustParticleOptions SMOKE_DUST = new DustParticleOptions(new Vector3f(35 / 255f, 168 / 255f, 102 / 255f), 3f);
-    private static final DustParticleOptions FLAME_DUST = new DustParticleOptions(new Vector3f(35 / 255f, 168 / 255f, 102 / 255f), 1f);
 
     public DemonicAttributeAbility(String id) {
         super(id, 7);
@@ -97,6 +96,11 @@ public class DemonicAttributeAbility extends SelectableAbility {
             selectedAbilities.put(entity.getUUID(), 0);
         }
         return names[selected];
+    }
+    @Override
+    public String[] getSequenceDependantAbilityNames(LivingEntity entity, int sequence) {
+
+        return getUnlockedAbilityNames(entity);
     }
     private int[] getUnlockedPair(LivingEntity entity) {
         return switch (getPairId(entity)) {
@@ -224,33 +228,43 @@ public class DemonicAttributeAbility extends SelectableAbility {
         target.addEffect(new MobEffectInstance(MobEffects.POISON, 20 * 5, 1, false, false,false));
         target.hurt(ModDamageTypes.source(Level, ModDamageTypes.CURSE, entity), 4f);
     }
-    //4: Sink Into Ground
+
+    // 4: Sink Into Ground
     private void sinkIntoGround(Level level, LivingEntity entity) {
         ServerLevel serverLevel = (ServerLevel) level;
         LivingEntity target = AbilityUtil.getTargetEntity(entity, 20, 2);
         boolean hasSingleTarget = target != null;
         Set<LivingEntity> targets = hasSingleTarget ? Set.of(target) : new HashSet<>(AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 20, false, true));
-        int drainDuration = 20 * 10;
+        int drainDuration = 100;
         float damage = hasSingleTarget ? baseDamage : baseDamage * .85f;
         serverLevel.playSound(null, BlockPos.containing(entity.position()), SoundEvents.WITHER_SPAWN, entity.getSoundSource(), 1f, 1f);
-        for (LivingEntity e : targets) BeyonderData.addModifierWithTimeLimit(e, "sink_into_ground", .8, drainDuration * 500);
+        Map<LivingEntity, Vec3> startPositions = new HashMap<>();
+        for (LivingEntity e : targets) {
+            startPositions.put(e, e.position());
+            BeyonderData.addModifierWithTimeLimit(e, "sink_into_ground", .8, drainDuration * 500);
+        }
         AtomicInteger tickCounter = new AtomicInteger(0);
         ServerScheduler.scheduleForDuration(0, 1, drainDuration, () -> {
-            for (LivingEntity e : targets) {
-                if (tickCounter.get() % 10 == 0) {
-                    e.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.RETURN_TO_EARTH, entity), damage);
-                    serverLevel.playSound(null, BlockPos.containing(e.position()), SoundEvents.WITHER_SHOOT, e.getSoundSource(), .5f, .5f);
-                    if (tickCounter.get() % 20 == 0) {
-                        // Original pulled -.001 per 20 ticks (10 pulls, ~negligible). This pulls -.1 per 20 ticks
-                        // (10 pulls over the full duration) so the total comes to exactly 1 block, per spec.
-                        e.teleportRelative(0, -.1, 0);
+                    int tick = tickCounter.getAndIncrement();
+                    for (LivingEntity e : targets) {
+                        if (!e.isAlive()) continue;
+                        Vec3 start = startPositions.get(e);
+                        if (start == null) continue;
+                        if (tick % 20 == 0) {
+                            e.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.RETURN_TO_EARTH, entity), damage);
+                            serverLevel.playSound(null, BlockPos.containing(e.position()), SoundEvents.WITHER_SHOOT, e.getSoundSource(), .5f, .5f);
+                        }
+                        double sinkAmount = Math.min((tick + 1) * 0.01, 1.0);
+                        e.setPos(e.getX(), start.y - sinkAmount, e.getZ());
+                        e.setDeltaMovement(0, 0, 0);
+                        e.hurtMarked = true;
+                        // Particles
+                        ParticleUtil.spawnCircleParticles(serverLevel, ParticleTypes.SOUL, e.getEyePosition(), 2, 25);
+                        ParticleUtil.spawnCircleParticles(serverLevel, ParticleTypes.SOUL, e.getEyePosition().subtract(0, .75, 0), 2, 25);
+                        ParticleUtil.spawnParticles(serverLevel, ParticleTypes.LARGE_SMOKE, e.position().add(0, e.getEyeHeight() / 2, 0), 40, .3, .8, .3, 0);
                     }
-                }
-                ParticleUtil.spawnCircleParticles(serverLevel, ParticleTypes.SOUL, e.getEyePosition(), 2, 25);
-                ParticleUtil.spawnCircleParticles(serverLevel, ParticleTypes.SOUL, e.getEyePosition().subtract(0, .75, 0), 2, 25);
-                ParticleUtil.spawnParticles(serverLevel, ParticleTypes.LARGE_SMOKE, e.position().add(0, e.getEyeHeight() / 2, 0), 40, .3, .8, .3, 0);
-            }
-            tickCounter.incrementAndGet();
-        }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+                }, null, serverLevel,
+                () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
     }
+
 }

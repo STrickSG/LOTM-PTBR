@@ -45,6 +45,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
@@ -518,7 +519,10 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 expanded.add(ability);
                 subAbilityEntries.add(null);
                 if (ability instanceof SelectableAbility sa) {
-                    String[] names = sa.getSequenceDependantAbilityNames(menu.getSequence());
+                    String[] names = null;
+                    if (minecraft != null) {
+                        names = sa.getSequenceDependantAbilityNames(minecraft.player, menu.getSequence());
+                    }
                     if (names.length > 1) {
                         for (int si = 0; si < names.length; si++) {
                             expanded.add(ability);
@@ -1775,7 +1779,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             List<Component> tooltipLines = new ArrayList<>();
 
             if (hoveredSubIndex >= 0 && hoveredAbility instanceof SelectableAbility sa) {
-                String[] names = sa.getSequenceDependantAbilityNames(menu.getSequence());
+                String[] names = sa.getSequenceDependantAbilityNames(ClientHandler.getPlayer(), menu.getSequence());
                 if (hoveredSubIndex < names.length) {
                     int color = showAllAbilities ? 0xFFFFFF : BeyonderData.pathwayInfos.get(menu.getPathway()).color();
                     tooltipLines.add(Component.translatable(names[hoveredSubIndex]).withStyle(ChatFormatting.BOLD).withColor(color));

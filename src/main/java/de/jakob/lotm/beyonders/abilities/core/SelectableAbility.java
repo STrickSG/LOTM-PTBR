@@ -28,7 +28,7 @@ public abstract class SelectableAbility extends Ability {
     public String[] getSequenceDependantAbilityNames(int sequence) {
         return getAllAbilityNames();
     }
-
+    public String[] getSequenceDependantAbilityNames(LivingEntity entity, int sequence) {return getSequenceDependantAbilityNames(sequence);}
     public String[] getAbilityNamesCopy() {
         return getAllAbilityNames().clone();
     }
