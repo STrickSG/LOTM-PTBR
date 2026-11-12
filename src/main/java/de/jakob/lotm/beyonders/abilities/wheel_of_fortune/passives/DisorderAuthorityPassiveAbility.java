@@ -83,9 +83,9 @@ public class DisorderAuthorityPassiveAbility extends PassiveAbility {
         if (!visionary || casterSeq == null) return -2;
         int advantage = BeyonderData.getSequence(target) - casterSeq;
         if (advantage >= 2) return 0;
-        if (advantage == 1) return 3;
+        if (advantage == 1) return 5;
         if (advantage < 0) return -2;
-        return 5;
+        return 8;
     }
 
     private static boolean applies(LivingEntity entity) {
