@@ -40,6 +40,12 @@ public class RevelationOfFateAbility extends ToggleAbility {
         super(id);
         canBeShared = false;
         canBeUsedByNPC = false;
+        canBeCopied = false;
+        canBeUsedByNPC = false;
+        cannotBeStolen = true;
+        canBeReplicated = false;
+        canBeShared = false;
+        canBeUsedInArtifact = false;
     }
 
     @Override
@@ -49,7 +55,7 @@ public class RevelationOfFateAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 150;
+        return 350;
     }
 
     public static void woven(ServerPlayer target) {

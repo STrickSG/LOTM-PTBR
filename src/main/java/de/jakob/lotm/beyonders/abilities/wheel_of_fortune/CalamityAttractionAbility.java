@@ -34,7 +34,7 @@ public class CalamityAttractionAbility extends SelectableAbility {
         super(id, 10);
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(10000f, 4700f, 3500f, 2500f, 2500f, 2000f, 2000f));
+        dynamicSpirituality = new LinkedList<>(List.of(8000f, 5000f, 5000f, 3000f, 3000f, 2000f, 2000f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(4, 5, 6, 7, 8, 9, 10));

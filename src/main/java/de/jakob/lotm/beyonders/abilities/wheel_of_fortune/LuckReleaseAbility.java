@@ -27,7 +27,7 @@ public class LuckReleaseAbility extends Ability {
         canBeShared = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(70000f, 24000f, 11600f, 5800f, 4550f, 2200f));
+        dynamicSpirituality = new LinkedList<>(List.of(30000f, 24000f, 11600f, 5800f, 4550f, 2200f));
     }
 
     @Override

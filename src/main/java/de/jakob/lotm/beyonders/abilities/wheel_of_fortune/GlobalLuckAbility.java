@@ -39,6 +39,12 @@ public class GlobalLuckAbility extends SelectableAbility {
         super(id, 8);
         canBeShared = false;
         canBeUsedByNPC = false;
+        canBeCopied = false;
+        canBeUsedByNPC = false;
+        cannotBeStolen = true;
+        canBeReplicated = false;
+        canBeShared = false;
+        canBeUsedInArtifact = false;
     }
 
     public static int cap(LivingEntity entity) {
@@ -151,7 +157,7 @@ public class GlobalLuckAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 50000;
+        return 80000;
     }
 
     @Override

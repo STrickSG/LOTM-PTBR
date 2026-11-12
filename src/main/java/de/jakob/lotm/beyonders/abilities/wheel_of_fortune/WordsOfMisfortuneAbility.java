@@ -24,7 +24,7 @@ public class WordsOfMisfortuneAbility extends SelectableAbility {
         canBeUsedByNPC = false;
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 10000f, 7000f));
+        dynamicSpirituality = new LinkedList<>(List.of(25000f, 15000f, 10000f));
         baseDamage = 2f;
     }
 

@@ -51,9 +51,11 @@ public class BlessingAbility extends SelectableAbility {
         postsUsedAbilityEventManually = true;
         interactionRadius = 2;
         canBeShared = false;
-
+        cannotBeStolen = true;
+        canBeReplicated = false;
+        canBeCopied = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(8500f, 5000f, 3500f, 2350f, 2275f));
+        dynamicSpirituality = new LinkedList<>(List.of(35000f, 25000f, 20000f, 15000f, 10000f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 2, 3, 3, 4));

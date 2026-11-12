@@ -68,9 +68,12 @@ public class FateAbility extends SelectableAbility {
 
     public FateAbility(String id) {
         super(id, 8);
-        canBeShared = false;
         canBeUsedByNPC = false;
-        hasDynamicSpirituality = true;
+        canBeCopied = false;
+        canBeReplicated = false;
+        cannotBeStolen = true;
+        canBeShared = false;
+        canBeUsedInArtifact = false;
         dynamicSpirituality = new LinkedList<>(List.of(40000f, 35000f, 20000f));
     }
 

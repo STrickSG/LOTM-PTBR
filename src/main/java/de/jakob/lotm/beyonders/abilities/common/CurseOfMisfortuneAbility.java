@@ -34,7 +34,7 @@ public class CurseOfMisfortuneAbility extends Ability {
         canBeShared = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(9000f, 3800f, 2400f, 1900f, 1650f, 1200f));
+        dynamicSpirituality = new LinkedList<>(List.of(9000f, 4800f, 3000f, 1900f, 1500f, 950f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(6, 6, 7, 9, 10));

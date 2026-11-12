@@ -56,7 +56,11 @@ public class ConnectionOfFateAbility extends SelectableAbility {
         super(id, 6);
         canBeShared = false;
         canBeUsedByNPC = false;
-
+        canBeCopied = false;
+        canBeReplicated = false;
+        cannotBeStolen = true;
+        canBeShared = false;
+        canBeUsedInArtifact = false;
         dynamicSpirituality = new LinkedList<>(List.of(22000f, 16000f, 8000f));
     }
 

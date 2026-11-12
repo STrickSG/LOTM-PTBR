@@ -41,9 +41,13 @@ public class RebootAbility extends SelectableAbility {
 
     public RebootAbility(String id) {
         super(id, 8);
-        canBeShared = false;
+        canBeCopied = false;
         canBeUsedByNPC = false;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 15000f));
+        cannotBeStolen = false;
+        canBeReplicated = false;
+        canBeShared = false;
+        canBeUsedInArtifact = false;
+        dynamicSpirituality = new LinkedList<>(List.of(15000f, 10000f));
     }
 
     @Override

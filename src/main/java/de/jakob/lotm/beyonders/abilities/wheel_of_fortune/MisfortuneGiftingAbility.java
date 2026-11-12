@@ -81,6 +81,10 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
     public MisfortuneGiftingAbility(String id) {
         super(id, 5);
         hasDynamicSpirituality = true;
+        canBeShared = false;
+        cannotBeStolen = true;
+        canBeReplicated = false;
+        canBeCopied = false;
         dynamicSpirituality = new LinkedList<>(List.of(25000f, 20000f, 18000f, 12500f, 10000f, 5000f));
     }
 
