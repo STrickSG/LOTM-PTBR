@@ -1,0 +1,13 @@
+{
+  "vertex": "ldlib2:fast_blit",
+  "fragment": "abysskingdom:postfx/sf_nova_comp",
+  "samplers": [
+    { "name": "DiffuseSampler" },
+    { "name": "BloomA" },
+    { "name": "BloomB" }
+  ],
+  "uniforms": [
+    { "name": "GameTime", "type": "float", "count": 1, "values": [0] },
+    { "name": "Strength", "type": "float", "count": 1, "values": [0] }
+  ]
+}

@@ -9,10 +9,11 @@ import de.jakob.lotm.block.ModBlocks;
 import de.jakob.lotm.block.custom.FilthBlock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.dimension.ModDimensions;
+import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -23,18 +24,11 @@ import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.joml.Vector3f;
 
 import java.util.*;
@@ -42,25 +36,25 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class DivineKingdomAbyssAbility extends Ability {
 
-    private static final int RADIUS = 60;
+    private static final int RADIUS = 99;
     private static final int DEPTH = 3;
     private static final int VERTICAL_REACH = 16;          // how far above/below the caster it looks for ground
-    private static final int DURATION_TICKS = 20 * 60;
+    private static final int DURATION_TICKS = 20 * 30;
     private static final int BUILD_WAVE_SIZE = 300;        // blocks converted per tick
     // downward speed inside the filth
     private static final int DAMAGE_INTERVAL_TICKS = 20;
-    private static final float DAMAGE_PER_PULSE = 1f;
+    private static final float DAMAGE_PER_PULSE = 2f;
 
-    private static final int SINK_INTERVAL_TICKS = 20;   // one sink step per second
-    private static final double SINK_IMPULSE = 0.3;      // downward push on each step (about 0.3 blocks)
-    private static final double JUMP_STRENGTH = 0.25;       // first jump
-    private static final double JUMP_FALLOFF = 0.6;         // each further jump is 60% of the last
-    private static final double MIN_JUMP_STRENGTH = 0.05;   // below this a jump does nothing
+    private static final int SINK_INTERVAL_TICKS = 20;// one sink step per second
+    private static final double SINK_IMPULSE = 0.3;// downward push on each step (about 0.3 blocks)
+    private static final double JUMP_STRENGTH = 0.25;// first jump
+    private static final double JUMP_FALLOFF = 0.6;// each further jump is 60% of the last
+    private static final double MIN_JUMP_STRENGTH = 0.05;// below this a jump does nothing
     private static final int JUMP_COOLDOWN_TICKS = 10;
     private static final Map<UUID, Long> lastJump = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<UUID, Integer> jumpsInFilth = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static final int ENCASE_TICKS = 30;   // time fully encased before the teleport (2 seconds)
+    private static final int ENCASE_TICKS = 10;// time fully encased before the teleport (0.5 seconds)
     private static final Map<UUID, Integer> encasedTicks = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static final DustParticleOptions FILTH_DUST = new DustParticleOptions(new Vector3f(0.04f, 0.02f, 0.05f), 2f);
@@ -71,7 +65,11 @@ public class DivineKingdomAbyssAbility extends Ability {
         final Vec3 center;
         boolean ended = false;
         int waves;
-        Kingdom(UUID casterId, ServerLevel level, Vec3 center) {this.casterId = casterId;this.level = level;this.center = center;}
+        Kingdom(UUID casterId, ServerLevel level, Vec3 center) {
+            this.casterId = casterId;
+            this.level = level;
+            this.center = center;
+        }
     }
     private static final List<Kingdom> ACTIVE = new CopyOnWriteArrayList<>();
     public DivineKingdomAbyssAbility(String id) {
@@ -92,6 +90,25 @@ public class DivineKingdomAbyssAbility extends Ability {
         if (ACTIVE.stream().anyMatch(k -> k.casterId.equals(entity.getUUID()))) return; // one kingdom per caster
         Kingdom kingdom = new Kingdom(entity.getUUID(), serverLevel, entity.position());
         ACTIVE.add(kingdom);
+        Vec3 center = kingdom.center;
+
+        PacketHandler.sendToNearbyPlayers(
+                new PlayPhotonBlockEffectPacket(
+                        "abyss_kingdom",
+                        BlockPos.containing(center),
+                        0, 0, 0,
+                        1.0,
+                        null,
+                        -1,
+                        true,
+                        false,
+                        null
+                ),
+                serverLevel,
+                center,
+                512
+        );
+
         buildFilth(kingdom);
         applyAbyssBiome(kingdom);
         ServerScheduler.scheduleForDuration(0, 1, DURATION_TICKS, () -> tickKingdom(kingdom), () -> endKingdom(kingdom), serverLevel);

@@ -1,0 +1,16 @@
+{
+  "vertex": "abysskingdom:sf_model",
+  "fragment": "abysskingdom:sf_abyss_ground",
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] },
+    { "name": "GameTime", "type": "float", "count": 1, "values": [0] },
+    { "name": "Span", "type": "float", "count": 1, "values": [202] },
+    { "name": "Seed", "type": "float", "count": 1, "values": [3] },
+    { "name": "Opacity", "type": "float", "count": 1, "values": [0.92] },
+    { "name": "CrackA", "type": "float", "count": 4, "values": [1.0, 0.1, 0.42, 1] },
+    { "name": "CrackB", "type": "float", "count": 4, "values": [1.0, 0.62, 0.86, 1] },
+    { "name": "Haze", "type": "float", "count": 4, "values": [0.38, 0.05, 0.42, 1] }
+  ]
+}
