@@ -34,20 +34,24 @@ import net.minecraft.world.level.Level;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class HurricaneOfLightAbility extends ToggleAbility {
 
-    private static final int RADIUS = 5;
+    private static final int RADIUS = 8;
     private static final int EVIL_MULTIPLIER = 2;
-    private static final int TWILIGHT_RADIUS = 9;
-    private static final double CHASE_SPEED = 0.32;
-    private static final double TWILIGHT_CHASE_SPEED = 0.45;
-    private static final double WANDER_SPEED = 0.09;
-    private static final double TARGET_RANGE = 48;
+    private static final int TWILIGHT_RADIUS = 16;
+    private static final int STILL_RADIUS = 20;
+    private static final int STILL_TWILIGHT_RADIUS = 45;
+    private static final double CHASE_SPEED = 0.75;
+    private static final double TWILIGHT_CHASE_SPEED = 1.25;
+    private static final double WANDER_SPEED = 0.45;
+    private static final double TARGET_RANGE = 64;
     private static final float TWILIGHT_YEARS = 120f;
     private static final int LOCK_TICKS = 20 * 5;
     private static final ResourceLocation ROOT_ID = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hurricane_of_light_root");
@@ -56,6 +60,7 @@ public class HurricaneOfLightAbility extends ToggleAbility {
     private final Map<UUID, Integer> visuals = new HashMap<>();
     private final Map<UUID, Long> lockedUntil = new HashMap<>();
     private final Map<UUID, UUID> swordGlow = new HashMap<>();
+    private final Set<UUID> still = new HashSet<>();
 
     public HurricaneOfLightAbility(String id) {
         super(id, "purification");
@@ -93,13 +98,15 @@ public class HurricaneOfLightAbility extends ToggleAbility {
 
     @Override
     public void start(Level level, LivingEntity entity) {
+        if (entity.isShiftKeyDown()) still.add(entity.getUUID());
+        else still.remove(entity.getUUID());
         lockedUntil.put(entity.getUUID(), level.getGameTime() + LOCK_TICKS);
         setRooted(entity, true);
         level.playSound(null, entity.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_3.value(), entity.getSoundSource(), 2f, 1.2f);
         level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 1.5f, 1.3f);
         level.playSound(null, entity.blockPosition(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), entity.getSoundSource(), 2f, 0.6f);
         if (level instanceof ServerLevel serverLevel) {
-            ensureVisual(serverLevel, entity, radius(entity));
+            ensureVisual(serverLevel, entity, radiusOf(entity));
             boolean twilight = BeyonderData.getSequence(entity) <= 2;
             plantSword(serverLevel, entity, twilight);
         }
@@ -124,20 +131,22 @@ public class HurricaneOfLightAbility extends ToggleAbility {
         entity.setDeltaMovement(0, Math.min(entity.getDeltaMovement().y, 0), 0);
         entity.hurtMarked = true;
         boolean twilight = BeyonderData.getSequence(entity) <= 2;
-        double radius = twilight ? TWILIGHT_RADIUS : RADIUS;
+        double radius = radiusOf(entity);
         HurricaneOfLightEntity hurricane = ensureVisual(serverLevel, entity, (float) radius);
         if (hurricane == null) return;
 
-        LivingEntity enemy = findEnemy(serverLevel, entity, hurricane);
-        if (enemy != null) {
-            hurricane.drift(enemy.position(), twilight ? TWILIGHT_CHASE_SPEED : CHASE_SPEED);
-        } else {
-            Vec3 forward = new Vec3(entity.getLookAngle().x, 0, entity.getLookAngle().z);
-            if (forward.lengthSqr() < 1.0E-4) forward = new Vec3(0, 0, 1);
-            Vec3 anchor = entity.position().add(forward.normalize().scale(10));
-            double t = level.getGameTime() * 0.025;
-            Vec3 wander = anchor.add(Math.cos(t) * 4.5, 0, Math.sin(t * 1.3) * 3.5);
-            hurricane.drift(wander, WANDER_SPEED);
+        if (!still(entity)) {
+            LivingEntity enemy = findEnemy(serverLevel, entity, hurricane);
+            if (enemy != null) {
+                hurricane.drift(enemy.position(), twilight ? TWILIGHT_CHASE_SPEED : CHASE_SPEED);
+            } else {
+                Vec3 forward = new Vec3(entity.getLookAngle().x, 0, entity.getLookAngle().z);
+                if (forward.lengthSqr() < 1.0E-4) forward = new Vec3(0, 0, 1);
+                Vec3 anchor = entity.position().add(forward.normalize().scale(10));
+                double t = level.getGameTime() * 0.025;
+                Vec3 wander = anchor.add(Math.cos(t) * 4.5, 0, Math.sin(t * 1.3) * 3.5);
+                hurricane.drift(wander, WANDER_SPEED);
+            }
         }
         Vec3 eye = hurricane.position();
 
@@ -207,6 +216,7 @@ public class HurricaneOfLightAbility extends ToggleAbility {
 
     @Override
     public void stop(Level level, LivingEntity entity) {
+        still.remove(entity.getUUID());
         if (!level.isClientSide()) lockedUntil.remove(entity.getUUID());
         if (level instanceof ServerLevel serverLevel) {
             FxHandler.cancel(serverLevel, swordGlow.remove(entity.getUUID()));
@@ -235,9 +245,12 @@ public class HurricaneOfLightAbility extends ToggleAbility {
             if (hurricane.twilight() != twilight) hurricane.setTwilight(twilight);
             return hurricane;
         }
-        Vec3 forward = new Vec3(entity.getLookAngle().x, 0, entity.getLookAngle().z);
-        if (forward.lengthSqr() < 1.0E-4) forward = new Vec3(0, 0, 1);
-        Vec3 spawn = entity.position().add(forward.normalize().scale(4));
+        Vec3 spawn = entity.position();
+        if (!still(entity)) {
+            Vec3 forward = new Vec3(entity.getLookAngle().x, 0, entity.getLookAngle().z);
+            if (forward.lengthSqr() < 1.0E-4) forward = new Vec3(0, 0, 1);
+            spawn = spawn.add(forward.normalize().scale(4));
+        }
         HurricaneOfLightEntity hurricane = new HurricaneOfLightEntity(ModEntities.HURRICANE_OF_LIGHT.get(), level);
         hurricane.setPos(spawn.x, entity.getY(), spawn.z);
         hurricane.setOwner(entity);
@@ -248,8 +261,14 @@ public class HurricaneOfLightAbility extends ToggleAbility {
         return hurricane;
     }
 
-    private static float radius(LivingEntity entity) {
-        return BeyonderData.getSequence(entity) <= 2 ? TWILIGHT_RADIUS : RADIUS;
+    private boolean still(LivingEntity entity) {
+        return still.contains(entity.getUUID());
+    }
+
+    private float radiusOf(LivingEntity entity) {
+        boolean twilight = BeyonderData.getSequence(entity) <= 2;
+        if (still(entity)) return twilight ? STILL_TWILIGHT_RADIUS : STILL_RADIUS;
+        return twilight ? TWILIGHT_RADIUS : RADIUS;
     }
 
     private static boolean holdsSword(LivingEntity entity) {
