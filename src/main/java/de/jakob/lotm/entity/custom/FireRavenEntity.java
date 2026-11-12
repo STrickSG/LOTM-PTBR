@@ -3,7 +3,12 @@ package de.jakob.lotm.entity.custom;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.util.helper.FxHandler;
+import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
+import com.lowdragmc.photon.client.fx.FX;
+import com.lowdragmc.photon.client.fx.FXHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +41,29 @@ public class FireRavenEntity extends Animal {
     private int trackingStartDelay = 22;
 
     private boolean hasTarget = false;
+
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> VARIANT =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(FireRavenEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private boolean trailStarted = false;
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(VARIANT, -1);
+    }
+
+    public de.jakob.lotm.util.data.PriestFlameVariants getVariant() {
+        int id = this.entityData.get(VARIANT);
+        return id < 0 ? de.jakob.lotm.util.data.PriestFlameVariants.DEFAULT : de.jakob.lotm.util.data.PriestFlameVariants.byId(id);
+    }
+
+    public void setVariant(de.jakob.lotm.util.data.PriestFlameVariants variant) {
+        this.entityData.set(VARIANT, variant.getId());
+    }
+
+    public String variantName() {
+        return getVariant().name().toLowerCase(java.util.Locale.ROOT);
+    }
     private boolean isTrackingEntity = false;
     private Vec3 targetPosition;
     private LivingEntity targetEntity;
@@ -58,6 +86,7 @@ public class FireRavenEntity extends Animal {
         isTrackingEntity = true;
         targetEntity = target;
         sourceEntity = source;
+        if (source != null) setVariant(de.jakob.lotm.util.data.PriestFlameVariants.byId(de.jakob.lotm.util.BeyonderData.getSequence(source)));
         this.damage = damage;
         this.griefing = griefing;
 
@@ -76,6 +105,7 @@ public class FireRavenEntity extends Animal {
         isTrackingEntity = false;
         targetPosition = target;
         sourceEntity = source;
+        if (source != null) setVariant(de.jakob.lotm.util.data.PriestFlameVariants.byId(de.jakob.lotm.util.BeyonderData.getSequence(source)));
         this.damage = damage;
         this.griefing = griefing;
 
@@ -179,12 +209,35 @@ public class FireRavenEntity extends Animal {
     }
 
     @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide) {
+            FxHandler.play((ServerLevel) level(), "fire_raven_burst_" + variantName(), position().add(0, .5, 0), 0.6);
+        }
+    }
+
+    private void startTrail() {
+        if (trailStarted || this.entityData.get(VARIANT) < 0 && tickCount < 3) return;
+        trailStarted = true;
+        FX fx = FXHelper.getFX(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "fire_raven_trail_" + variantName()));
+        if (fx == null) return;
+        EntityEffectExecutor executor = new EntityEffectExecutor(fx, level(), this, EntityEffectExecutor.AutoRotate.NONE);
+        executor.setForcedDeath(true);
+        executor.setOffset(0, 0.59 - getEyeHeight(), 0);
+        try {
+            executor.start();
+        } catch (java.util.ConcurrentModificationException ignored) {
+        }
+    }
+
+    @Override
     public void tick() {
         super.tick();
 
         Level level = this.level();
 
         if(level.isClientSide) {
+            startTrail();
             this.setupAnimationStates();
         }
         else {
@@ -196,7 +249,6 @@ public class FireRavenEntity extends Animal {
             if(!hasTarget)
                 return;
 
-            ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.FLAME, position().add(0, .4, 0), 2, .4, .04);
 
             Vec3 target = isTrackingEntity ?
                     targetEntity.position().add(0, .4, 0) :
@@ -233,6 +285,7 @@ public class FireRavenEntity extends Animal {
                         if(sourceEntity != null)
                             NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, targetEntity.position(), sourceEntity, null, new String[]{"burning"}, 2, 10));
                     } else {
+                        de.jakob.lotm.util.helper.FxHandler.play((ServerLevel) level, "fire_raven_burst_" + variantName(), target, 1.3);
                         level.explode(null, target.x, target.y, target.z, 2.2f, griefing, griefing ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
                         if(sourceEntity != null)
                             NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, new Vec3(target.x, target.y, target.z), sourceEntity, null, new String[]{"burning", "explosion"}, 2.2, 10));

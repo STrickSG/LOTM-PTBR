@@ -28,7 +28,10 @@ import java.util.Random;
 public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity> {
 
     private final UnderworldGateModel<UnderworldGateEntity> model;
-    private static final float SCALE_FACTOR = 3.5f;
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/underworld_gate/underworld_gate_v2.png");
+    private static final ResourceLocation GLOW_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/underworld_gate/underworld_gate_v2_glow.png");
 
     private static final ResourceLocation SOFT_TEX =
             ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/twilight_visual/hurricane_of_light.png");
@@ -76,28 +79,21 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
 
         float ageInTicks = entity.tickCount + partialTicks;
 
-        model.setupAnim(entity, 0, 0, ageInTicks, 0, 0);
+        model.setupAnim(ageInTicks, entity.hasTentacles());
 
         float rise = easeOut(Mth.clamp(ageInTicks / 12.0F, 0, 1));
 
         poseStack.pushPose();
-
-        poseStack.translate(0, (rise - 1) * 2.5F, 0);
+        poseStack.translate(0, GROUND_Y, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(-entity.getYRot()));
-        poseStack.mulPose(Axis.XP.rotationDegrees(entity.getXRot()));
-
         poseStack.mulPose(Axis.XP.rotationDegrees(180.0f));
 
-        poseStack.scale(SCALE_FACTOR, SCALE_FACTOR, SCALE_FACTOR);
-        poseStack.translate(0, -1.35f, 0);
-
-        RenderType renderType = RenderType.entityTranslucent(this.getTextureLocation(entity));
-        VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
-
-        int color = 0xFFFFFFFF;
-
-        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, color);
+        this.model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), packedLight,
+                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        float pulse = 0.75F + 0.25F * Mth.sin(ageInTicks * 0.15F);
+        int glow = ((int) (255 * pulse) << 24) | 0xFFFFFF;
+        this.model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.eyes(GLOW_TEXTURE)), LightTexture.FULL_BRIGHT,
+                OverlayTexture.NO_OVERLAY, glow);
 
         poseStack.popPose();
 
@@ -108,7 +104,7 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
 
     private void renderEffects(UnderworldGateEntity entity, float age, float rise, PoseStack poseStack, MultiBufferSource buffer) {
         UnderworldGateEntity.Mode mode = entity.getMode();
-        float open = smooth(Mth.clamp((age - 4) / 22.0F, 0, 1));
+        float open = smooth(Mth.clamp((age - UnderworldGateModel.OPEN_START - 2) / 16.0F, 0, 1));
         float breath = 0.8F + 0.2F * Mth.sin(age * 0.12F);
 
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
@@ -128,7 +124,7 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
 
         VertexConsumer glow = buffer.getBuffer(VfxRenderTypes.GLOW);
 
-        float runes = Mth.clamp((age - 6) / 18.0F, 0, 1) * breath;
+        float runes = Mth.clamp((age - 12) / 18.0F, 0, 1) * breath;
         if (runes > 0) {
             int soul = VfxGeo.argb(0.55F * runes, 0.35F, 0.95F, 0.85F);
             int dim = VfxGeo.argb(0.3F * runes, 0.25F, 0.7F, 0.6F);
@@ -149,8 +145,8 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
             }
         }
 
-        if (age < 22) {
-            float f = age / 22.0F;
+        if (age > 9 && age < 31) {
+            float f = (age - 9) / 22.0F;
             VfxGeo.flatRing(glow, pose, 0, GROUND_Y + 0.05F, 0, 0.5F + 6.5F * easeOut(f), 0.5F * (1 - f) + 0.1F,
                     VfxGeo.argb(0.6F * (1 - f) * (1 - f), 0.4F, 1.0F, 0.85F), 64);
         }
@@ -165,7 +161,7 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
             }
         }
 
-        float souls = Mth.clamp((age - 10) / 20.0F, 0, 1);
+        float souls = Mth.clamp((age - UnderworldGateModel.OPEN_END) / 20.0F, 0, 1);
         if (souls > 0) {
             float vy = VOID_Y - (1 - rise) * 2.5F;
             for (int i = 0; i < WISPS; i++) {
@@ -181,8 +177,8 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
             }
         }
 
-        if (mode == UnderworldGateEntity.Mode.TENTACLES && age > 22) {
-            float t = ((age - 22) % 10) / 10.0F;
+        if (mode == UnderworldGateEntity.Mode.TENTACLES && age > UnderworldGateModel.TENTACLE_START) {
+            float t = ((age - UnderworldGateModel.TENTACLE_START) % 10) / 10.0F;
             VfxGeo.flatRing(glow, pose, 0, GROUND_Y + 0.06F, 2.0F, 1 + 5.5F * easeOut(t), 0.35F * (1 - t) + 0.05F,
                     VfxGeo.argb(0.4F * (1 - t), 0.5F, 0.9F, 0.45F), 56);
         }
@@ -272,8 +268,6 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull UnderworldGateEntity entity) {
-        if(entity.hasTentacles() && entity.tickCount >= 21)
-            return ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/underworld_gate/underworld_gate.png");
-        return ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/underworld_gate/underworld_gate_no_tentacles.png");
+        return TEXTURE;
     }
 }

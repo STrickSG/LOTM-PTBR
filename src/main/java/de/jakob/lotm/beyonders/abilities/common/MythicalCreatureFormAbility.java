@@ -1,5 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.common;
 
+import net.minecraft.sounds.SoundEvents;
+
+import de.jakob.lotm.util.scheduling.ServerScheduler;
+
+import de.jakob.lotm.util.helper.FxHandler;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
@@ -107,6 +113,12 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
             additionalData = "door_high";
         }
         transformationComponent.setAdditionalDataAndSync(additionalData, entity);
+
+        String pathway = BeyonderData.getPathway(entity);
+        String fx = BeyonderData.pathways.contains(pathway) ? "mythical_form_" + pathway : "mythical_form_fool";
+        FxHandler.play(serverLevel, fx, entity.position().add(0, 0.05, 0), 2.0);
+        serverLevel.playSound(null, entity.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, entity.getSoundSource(), 1.2f, 0.8f);
+        serverLevel.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), entity.getSoundSource(), 1.0f, 0.6f);
 
         if(additionalData.equals("visionary") || additionalData.equals("sun") || additionalData.equals("death")) {
             if(entity instanceof Player player) {

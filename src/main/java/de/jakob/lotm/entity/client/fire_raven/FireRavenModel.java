@@ -1,10 +1,5 @@
-package de.jakob.lotm.entity.client.fire_raven;// Made with Blockbench 4.12.5
-// Exported for Minecraft version 1.17 or later with Mojang mappings
-// Paste this class into your mod and generate all required imports
+package de.jakob.lotm.entity.client.fire_raven;
 
-
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.entity.custom.FireRavenEntity;
 import net.minecraft.client.model.HierarchicalModel;
@@ -16,117 +11,82 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 public class FireRavenModel<T extends FireRavenEntity> extends HierarchicalModel<T> {
-	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "fire_raven"), "main");
 
 	private final ModelPart root;
-	private final ModelPart body;
-	private final ModelPart wing1;
-	private final ModelPart wing2;
-	private final ModelPart head;
-	private final ModelPart tail;
-	private final ModelPart foot1;
-	private final ModelPart foot2;
+	public final ModelPart body;
+	public final ModelPart head;
+	public final ModelPart wing_l;
+	public final ModelPart wing_l_tip;
+	public final ModelPart wing_r;
+	public final ModelPart wing_r_tip;
+	public final ModelPart tail;
 
 	public FireRavenModel(ModelPart root) {
-		this.root = root.getChild("root");
-		this.body = this.root.getChild("body");
-		this.wing1 = this.root.getChild("wing1");
-		this.wing2 = this.root.getChild("wing2");
-		this.head = this.root.getChild("head");
-		this.tail = this.root.getChild("tail");
-		this.foot1 = this.root.getChild("foot1");
-		this.foot2 = this.root.getChild("foot2");
+		this.root = root;
+		this.body = root.getChild("body");
+		this.head = root.getChild("body").getChild("head");
+		this.wing_l = root.getChild("body").getChild("wing_l");
+		this.wing_l_tip = root.getChild("body").getChild("wing_l").getChild("wing_l_tip");
+		this.wing_r = root.getChild("body").getChild("wing_r");
+		this.wing_r_tip = root.getChild("body").getChild("wing_r").getChild("wing_r_tip");
+		this.tail = root.getChild("body").getChild("tail");
 	}
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition root = partdefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -1.1F));
+		PartDefinition body = partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-3F, -3F, -5F, 6F, 6F, 10F).texOffs(0, 36).addBox(-3.5F, -2F, -6F, 7F, 5F, 4F).texOffs(36, 54).addBox(-2F, 2.5F, -2F, 4F, 1F, 5F), PartPose.offsetAndRotation(0F, 17F, 0F, -0.12F, 0F, 0F));
+		PartDefinition legs = body.addOrReplaceChild("legs", CubeListBuilder.create().texOffs(28, 62).addBox(-1.5F, 0F, -1F, 1F, 3F, 1F).texOffs(18, 68).addBox(-2F, 2.5F, -2F, 2F, 1F, 2F).texOffs(32, 62).addBox(0.5F, 0F, -1F, 1F, 3F, 1F).texOffs(26, 68).addBox(0F, 2.5F, -2F, 2F, 1F, 2F), PartPose.offset(0F, 3F, 0F));
+		PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create().texOffs(32, 0).addBox(-2.5F, -4F, -5F, 5F, 5F, 5F).texOffs(12, 62).addBox(-3F, -4.5F, -2F, 6F, 3F, 2F).texOffs(0, 62).addBox(-1F, -2.5F, -9F, 2F, 2F, 4F).texOffs(36, 62).addBox(-0.5F, -0.5F, -8F, 1F, 1F, 3F), PartPose.offsetAndRotation(0F, -2F, -6F, 0.12F, 0F, 0F));
+		PartDefinition crest = head.addOrReplaceChild("crest", CubeListBuilder.create().texOffs(28, 54).addBox(-0.5F, -4F, 0F, 1F, 4F, 3F), PartPose.offsetAndRotation(0F, -4.5F, -1F, 0.5F, 0F, 0F));
+		PartDefinition wing_l = body.addOrReplaceChild("wing_l", CubeListBuilder.create().texOffs(22, 36).addBox(0F, -0.5F, -1F, 8F, 1F, 8F).texOffs(44, 62).addBox(0F, -1F, -1F, 6F, 1F, 3F), PartPose.offset(3F, -2F, -2F));
+		PartDefinition wing_l_tip = wing_l.addOrReplaceChild("wing_l_tip", CubeListBuilder.create().texOffs(32, 45).addBox(0F, -0.5F, -1F, 7F, 1F, 7F), PartPose.offset(8F, 0F, 0F));
+		PartDefinition wing_l_p0 = wing_l_tip.addOrReplaceChild("wing_l_p0", CubeListBuilder.create().texOffs(34, 68).addBox(0F, -0.5F, -1F, 7F, 1F, 2F), PartPose.offsetAndRotation(6F, 0F, 1F, 0F, -0.25F, 0F));
+		PartDefinition wing_l_p1 = wing_l_tip.addOrReplaceChild("wing_l_p1", CubeListBuilder.create().texOffs(0, 72).addBox(0F, -0.5F, -1F, 7F, 1F, 2F), PartPose.offsetAndRotation(6F, 0F, 3F, 0F, 0.05F, 0F));
+		PartDefinition wing_l_p2 = wing_l_tip.addOrReplaceChild("wing_l_p2", CubeListBuilder.create().texOffs(18, 72).addBox(0F, -0.5F, -1F, 7F, 1F, 2F), PartPose.offsetAndRotation(6F, 0F, 5F, 0F, 0.35F, 0F));
+		PartDefinition wing_r = body.addOrReplaceChild("wing_r", CubeListBuilder.create().texOffs(0, 45).addBox(-8F, -0.5F, -1F, 8F, 1F, 8F).texOffs(0, 68).addBox(-6F, -1F, -1F, 6F, 1F, 3F), PartPose.offset(-3F, -2F, -2F));
+		PartDefinition wing_r_tip = wing_r.addOrReplaceChild("wing_r_tip", CubeListBuilder.create().texOffs(0, 54).addBox(-7F, -0.5F, -1F, 7F, 1F, 7F), PartPose.offset(-8F, 0F, 0F));
+		PartDefinition wing_r_p0 = wing_r_tip.addOrReplaceChild("wing_r_p0", CubeListBuilder.create().texOffs(36, 72).addBox(-7F, -0.5F, -1F, 7F, 1F, 2F), PartPose.offsetAndRotation(-6F, 0F, 1F, 0F, 0.25F, 0F));
+		PartDefinition wing_r_p1 = wing_r_tip.addOrReplaceChild("wing_r_p1", CubeListBuilder.create().texOffs(0, 75).addBox(-7F, -0.5F, -1F, 7F, 1F, 2F), PartPose.offsetAndRotation(-6F, 0F, 3F, 0F, -0.05F, 0F));
+		PartDefinition wing_r_p2 = wing_r_tip.addOrReplaceChild("wing_r_p2", CubeListBuilder.create().texOffs(18, 75).addBox(-7F, -0.5F, -1F, 7F, 1F, 2F), PartPose.offsetAndRotation(-6F, 0F, 5F, 0F, -0.35F, 0F));
+		PartDefinition tail = body.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offsetAndRotation(0F, -1F, 5F, -0.3F, 0F, 0F));
+		PartDefinition tail_0 = tail.addOrReplaceChild("tail_0", CubeListBuilder.create().texOffs(0, 16).addBox(-1F, -0.5F, 0F, 2F, 1F, 9F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, -0.38F, 0F));
+		PartDefinition tail_1 = tail.addOrReplaceChild("tail_1", CubeListBuilder.create().texOffs(22, 16).addBox(-1F, -0.5F, 0F, 2F, 1F, 9F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, -0.13F, 0F));
+		PartDefinition tail_2 = tail.addOrReplaceChild("tail_2", CubeListBuilder.create().texOffs(0, 26).addBox(-1F, -0.5F, 0F, 2F, 1F, 9F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0.13F, 0F));
+		PartDefinition tail_3 = tail.addOrReplaceChild("tail_3", CubeListBuilder.create().texOffs(22, 26).addBox(-1F, -0.5F, 0F, 2F, 1F, 9F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0.38F, 0F));
 
-		PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-
-		PartDefinition body_r1 = body.addOrReplaceChild("body_r1", CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -4.0F, -4.0F, 4.0F, 4.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.9163F, 0.0F, 0.0F));
-
-		PartDefinition wing1 = root.addOrReplaceChild("wing1", CubeListBuilder.create(), PartPose.offsetAndRotation(4.4F, 0.6F, 0.5F, 0.1289F, 0.0227F, -0.1731F));
-
-		PartDefinition cube_r1 = wing1.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(22, 0).addBox(0.0F, -7.0F, -4.0F, 0.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
-				.texOffs(0, 11).addBox(-1.0F, -4.0F, -4.0F, 1.0F, 3.0F, 5.0F, new CubeDeformation(0.0F))
-				.texOffs(24, 14).addBox(0.0F, -4.0F, 1.0F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.9163F, 0.0F, 0.0F));
-
-		PartDefinition wing2 = root.addOrReplaceChild("wing2", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.4F, 0.6F, 0.5F, 0.1289F, -0.0227F, 0.1731F));
-
-		PartDefinition cube_r2 = wing2.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(22, 0).addBox(0.0F, -7.0F, -4.0F, 0.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
-				.texOffs(0, 11).addBox(0.0F, -4.0F, -4.0F, 1.0F, 3.0F, 5.0F, new CubeDeformation(0.0F))
-				.texOffs(24, 14).addBox(0.0F, -4.0F, 1.0F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.9163F, 0.0F, 0.0F));
-
-		PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 19).addBox(-1.0F, -4.0F, -1.0F, 3.0F, 4.0F, 3.0F, new CubeDeformation(0.0F))
-				.texOffs(24, 11).addBox(-1.0F, -4.0F, -3.0F, 3.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
-				.texOffs(6, 26).addBox(0.0F, -3.0F, -3.0F, 1.0F, 2.0F, 2.0F, new CubeDeformation(0.0F))
-				.texOffs(24, 20).addBox(0.0F, -3.0F, -5.0F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.5F, -3.0F, -1.4F));
-
-		PartDefinition cube_r3 = head.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(20, 26).addBox(-1.0F, -1.0F, 0.0F, 0.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.6F, -4.0F, 0.0F, -0.2182F, 0.0F, 0.0F));
-
-		PartDefinition tail = root.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offset(1.0F, 1.7F, 4.1F));
-
-		PartDefinition cube_r4 = tail.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(20, 23).addBox(-1.0F, -2.0F, 3.0F, 2.0F, 0.0F, 3.0F, new CubeDeformation(0.0F))
-				.texOffs(22, 7).addBox(-1.0F, -2.0F, 0.0F, 2.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.3665F, 0.0F, 0.0F));
-
-		PartDefinition cube_r5 = tail.addOrReplaceChild("cube_r5", CubeListBuilder.create().texOffs(12, 19).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 0.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -0.3F, 2.2F, 0.7243F, 0.0F, 0.0F));
-
-		PartDefinition foot1 = root.addOrReplaceChild("foot1", CubeListBuilder.create(), PartPose.offsetAndRotation(0.3F, 2.7F, -0.5F, 0.4363F, 0.0F, 0.0F));
-
-		PartDefinition cube_r6 = foot1.addOrReplaceChild("cube_r6", CubeListBuilder.create().texOffs(3, 36).addBox(1.0F, -2.0F, 0.0F, 0.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -1.5708F, -0.9599F, 1.5708F));
-
-		PartDefinition cube_r7 = foot1.addOrReplaceChild("cube_r7", CubeListBuilder.create().texOffs(3, 36).addBox(1.0F, -1.0F, 0.0F, 0.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 1.4F, 0.3F, 1.5708F, -0.6109F, -1.5708F));
-
-		PartDefinition foot2 = root.addOrReplaceChild("foot2", CubeListBuilder.create(), PartPose.offsetAndRotation(2.7F, 2.7F, -0.5F, 0.4363F, 0.0F, 0.0F));
-
-		PartDefinition cube_r8 = foot2.addOrReplaceChild("cube_r8", CubeListBuilder.create().texOffs(3, 36).addBox(1.0F, -2.0F, 0.0F, 0.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -1.5708F, -0.9599F, 1.5708F));
-
-		PartDefinition cube_r9 = foot2.addOrReplaceChild("cube_r9", CubeListBuilder.create().texOffs(3, 36).addBox(1.0F, -1.0F, 0.0F, 0.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 1.4F, 0.3F, 1.5708F, -0.6109F, -1.5708F));
-
-		return LayerDefinition.create(meshdefinition, 64, 64);
+		return LayerDefinition.create(meshdefinition, 64, 128);
 	}
 
-
 	@Override
-	public void setupAnim(FireRavenEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float age, float netHeadYaw, float headPitch) {
 		this.root().getAllParts().forEach(ModelPart::resetPose);
-		this.applyHeadRotation(netHeadYaw, headPitch);
-
-		if (entity.isFlying()) {
-			this.animate(entity.FLY_ANIMATION, FireRavenAnimations.FLY, ageInTicks, 1f);
-
-			float flyingBob = Mth.sin(ageInTicks * 0.1f) * 0.05f;
-			this.body.y += flyingBob;
+		boolean flying = entity.isFlying() || !entity.onGround();
+		float beat = age * 0.75F + entity.getId();
+		if (flying) {
+			float down = Mth.sin(beat);
+			float lag = Mth.sin(beat - 0.9F);
+			wing_l.zRot = -0.15F - 0.85F * down;
+			wing_r.zRot = 0.15F + 0.85F * down;
+			wing_l_tip.zRot = -0.45F * lag;
+			wing_r_tip.zRot = 0.45F * lag;
+			wing_l.yRot = 0.1F * Mth.cos(beat);
+			wing_r.yRot = -0.1F * Mth.cos(beat);
+			body.y += Mth.sin(beat + 1.4F) * 0.9F;
+			body.xRot = 0.1F;
+			tail.xRot += 0.12F * Mth.sin(beat - 1.6F);
 		} else {
-			this.animate(entity.IDLE_ANIMATION, FireRavenAnimations.IDLE, ageInTicks, 1f);
-
-			if (limbSwingAmount > 0.01f) {
-				this.animateWalk(FireRavenAnimations.FLY, limbSwing, limbSwingAmount, 2f, 2.5f);
-			}
+			wing_l.zRot = 1.2F;
+			wing_r.zRot = -1.2F;
+			wing_l.yRot = -0.6F;
+			wing_r.yRot = 0.6F;
+			wing_l_tip.yRot = -1.2F;
+			wing_r_tip.yRot = 1.2F;
+			head.xRot += 0.08F * Mth.sin(age * 0.1F);
 		}
-	}
-
-	private void applyHeadRotation(float headYaw, float headPitch) {
-		headYaw = Mth.clamp(headYaw, -30f, 30f);
-		headPitch = Mth.clamp(headPitch, -25f, 45);
-
-		this.head.yRot = headYaw * ((float)Math.PI / 180f);
-		this.head.xRot = headPitch *  ((float)Math.PI / 180f);
-	}
-
-	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-		body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-		wing1.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-		wing2.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-		head.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-		tail.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-		foot1.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-		foot2.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		head.yRot = netHeadYaw * Mth.DEG_TO_RAD * 0.6F;
 	}
 
 	@Override

@@ -12,6 +12,7 @@ import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.data.PriestFlameVariants;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
@@ -99,8 +100,9 @@ public class FlameSpellsAbility extends SelectableAbility {
             e.setDeltaMovement(new Vec3(dir.x, .75, dir.z).normalize().scale(.5));
         });
 
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.FLAME, startPos.add(0, 1, 0), 600, .75, 1.25, .75, .025);
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.EXPLOSION, startPos.add(0, 1, 0), 20, .75, 1.25, .75, .025);
+        FxHandler.play((ServerLevel) level, "volcanic_eruption", startPos, 1.0);
+        level.playSound(null, BlockPos.containing(startPos), SoundEvents.LAVA_POP, SoundSource.BLOCKS, 3, 0.5f);
+        level.playSound(null, BlockPos.containing(startPos), SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 3, 0.5f);
 
         AbilityUtil.getBlocksInCircleOutline((ServerLevel) level, startPos.subtract(0, 1, 0), 5).forEach(b -> spawnFallingBlocks(level, startPos, b, griefing));
         AbilityUtil.getBlocksInCircleOutline((ServerLevel) level, startPos.subtract(0, 1, 0), 3).forEach(b -> spawnFallingBlocks(level, startPos, b, griefing));
@@ -140,7 +142,7 @@ public class FlameSpellsAbility extends SelectableAbility {
     private void shootSulfurFireball(ServerLevel level, LivingEntity entity, int index, boolean dealsFilth, float damage) {
         Vec3 eyePos = entity.getEyePosition();
         Vec3 lookDir = entity.getLookAngle();
-        Vec3 targetPos = AbilityUtil.getTargetLocation(entity, 50, 1.4f);
+        Vec3 targetPos = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f);
         double horizontalOffset = (index - 1) * 1.5;
         Vec3 startPos = VectorUtil.getRelativePosition(eyePos.add(lookDir.normalize()), lookDir.normalize(), 0, horizontalOffset, 0.25);
         Vec3 direction = targetPos.subtract(startPos).normalize();

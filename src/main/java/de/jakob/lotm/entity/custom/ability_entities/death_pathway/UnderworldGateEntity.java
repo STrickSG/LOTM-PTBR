@@ -1,5 +1,7 @@
 package de.jakob.lotm.entity.custom.ability_entities.death_pathway;
 
+import de.jakob.lotm.util.helper.FxHandler;
+
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.util.BeyonderData;
@@ -187,16 +189,17 @@ public class UnderworldGateEntity extends Entity {
         Vec3 threshold = ground.add(getLookAngle().normalize().scale(.85));
 
         if (tickCount == 1) {
-            level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_DOOR_OPEN, SoundSource.HOSTILE, 2.0f, 0.4f);
+            FxHandler.play(level, "underworld_gate_spawn", ground, 1.0, FxHandler.yawTowards(getLookAngle()));
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 1.6f, 0.7f);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 1.6f, 0.5f);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 0.8f, 0.5f);
+        }
+        if (tickCount == 10) {
+            level.playSound(null, getX(), getY() + 4, getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.2f, 0.4f);
+        }
+        if (tickCount == 17) {
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_DOOR_OPEN, SoundSource.HOSTILE, 2.0f, 0.4f);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.HOSTILE, 1.0f, 0.6f);
-            for (int i = 0; i < 40; i++) {
-                double a = i / 40.0 * Math.PI * 2;
-                level.sendParticles(ParticleTypes.LARGE_SMOKE, ground.x + Math.cos(a) * 1.2, ground.y + 0.1, ground.z + Math.sin(a) * 1.2,
-                        0, Math.cos(a), 0.15, Math.sin(a), 0.35);
-            }
-            level.sendParticles(ParticleTypes.SCULK_SOUL, ground.x, ground.y + 1.5, ground.z, 25, 1.2, 1.2, 1.2, 0.08);
-            level.sendParticles(SHADOW_DUST, ground.x, ground.y + 0.3, ground.z, 60, 2.2, 0.2, 2.2, 0);
         }
 
         if (tickCount % 70 == 35) {
@@ -221,6 +224,7 @@ public class UnderworldGateEntity extends Entity {
 
     private void spawnClosingEffects(ServerLevel level) {
         Vec3 ground = position().add(0, 0.65, 0);
+        FxHandler.play(level, "underworld_gate_close", ground, 1.0, FxHandler.yawTowards(getLookAngle()));
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.HOSTILE, 2.0f, 0.4f);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.HOSTILE, 1.4f, 0.6f);
         for (int i = 0; i < 36; i++) {

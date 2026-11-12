@@ -45,6 +45,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class AbilityUtil {
 
+    public static final int PROJECTILE_AIM_DISTANCE = 96;
+
+
     private static final ThreadLocal<Boolean> INSIDE_GET_TARGET_LOCATION = ThreadLocal.withInitial(() -> false);
 
     //if map contains entiy - ignore ally

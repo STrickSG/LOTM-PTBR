@@ -1,5 +1,7 @@
 package de.jakob.lotm.rendering;
 
+import net.minecraft.client.renderer.PostChain;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ActiveShaderComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -30,7 +32,14 @@ public class ShaderManager {
             }
             
             if (shouldApplySanityShader(player)) {
-                applyShader(mc, "sanity_loss");
+                applyShader(mc, "insanity");
+                PostChain chain = mc.gameRenderer.currentEffect();
+                if (chain != null && chain.getName().endsWith("insanity.json")) {
+                    chain.setUniform("Intensity", LoosingControlOverlayRenderer.intensity());
+                    chain.setUniform("Clock", LoosingControlOverlayRenderer.clock());
+                    chain.setUniform("Heart", LoosingControlOverlayRenderer.heart());
+                    chain.setUniform("Flash", LoosingControlOverlayRenderer.flash());
+                }
             } else if (shouldApplyAbyssalDistortion(player)) {
                 applyShader(mc, "abyssal_distortion");
             } else if (shouldApplyHolyEffect(player)) {
@@ -56,7 +65,7 @@ public class ShaderManager {
     }
 
     private static boolean shouldApplySanityShader(Player player) {
-        return player.getData(ModAttachments.SANITY_COMPONENT.get()).getSanity() < .5f;
+        return LoosingControlOverlayRenderer.intensity() > 0.01f;
     }
 
     private static boolean shouldApplyDrought(Player player) {
@@ -91,7 +100,8 @@ public class ShaderManager {
     
     private static void applyShader(Minecraft mc, String shaderName) {
         if (mc.gameRenderer.currentEffect() == null ||
-            !mc.gameRenderer.currentEffect().getName().equals(shaderName)) {
+            !mc.gameRenderer.currentEffect().getName().equals(shaderName)
+                    && !mc.gameRenderer.currentEffect().getName().endsWith("/" + shaderName + ".json")) {
             try {
                 mc.gameRenderer.loadEffect(
                     ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "shaders/post/" + shaderName + ".json")

@@ -84,9 +84,29 @@ public final class FxHandler {
         return id;
     }
 
+    private static double eyeToFeet(Entity entity) {
+        return -entity.getEyeHeight();
+    }
+
     /** Plays an effect centred on the entity, sized to its height (authored for a 1.8 block tall body). */
     public static UUID playOnBody(ServerLevel level, String fx, Entity entity) {
-        return playOnEntity(level, fx, entity, entity.getBbHeight() * 0.5, Math.max(0.6, entity.getBbHeight() / 1.8));
+        return playOnEntity(level, fx, entity, eyeToFeet(entity) + entity.getBbHeight() * 0.5, bodyScale(entity));
+    }
+
+    public static UUID playAtFeet(ServerLevel level, String fx, Entity entity) {
+        return playAtFeet(level, fx, entity, bodyScale(entity));
+    }
+
+    public static UUID playAtFeet(ServerLevel level, String fx, Entity entity, double scale) {
+        return playOnEntity(level, fx, entity, eyeToFeet(entity), scale);
+    }
+
+    public static UUID playAtHead(ServerLevel level, String fx, Entity entity) {
+        return playOnEntity(level, fx, entity, 0, bodyScale(entity));
+    }
+
+    public static double bodyScale(Entity entity) {
+        return Math.max(0.6, entity.getBbHeight() / 1.8);
     }
 
     public static void cancelOnEntity(ServerLevel level, UUID id) {

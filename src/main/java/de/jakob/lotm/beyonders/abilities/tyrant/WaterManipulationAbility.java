@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -215,10 +216,8 @@ public class WaterManipulationAbility extends SelectableAbility {
         double offsetY = pos.y - (blockPos.getY() + 0.5) + 1.7;
         double offsetZ = pos.z - (blockPos.getZ() + 0.5);
 
-        PacketHandler.sendToNearbyPlayers(
-                new PlayPhotonBlockEffectPacket("water_surge", blockPos, offsetX, offsetY, offsetZ, 1.5, null, -1, false, true, null),
-                (ServerLevel) level, pos, 128
-        );
+        FxHandler.play((ServerLevel) level, "water_surge", pos, 1.0);
+        ServerScheduler.scheduleDelayed(17, () -> level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_SPLASH, entity.getSoundSource(), 2.0f, 0.6f), (ServerLevel) level);
     }
 
     private void corrosiveRain(Level level, LivingEntity entity) {
@@ -259,7 +258,7 @@ public class WaterManipulationAbility extends SelectableAbility {
             return;
 
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, (int) (50 * multiplier(entity)), 1.4f).subtract(startPos).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
 
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.PLAYER_SPLASH, entity.getSoundSource(), 2.0f, 1.0f);
 

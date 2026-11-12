@@ -208,7 +208,7 @@ public class FlameMasteryAbility extends SelectableAbility {
             ServerScheduler.scheduleDelayed(i * 3, () -> {
                 Vec3 pos2 = entity.getEyePosition();
                 Vec3 dir = entity.getLookAngle();
-                Vec3 targetPos = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f);
+                Vec3 targetPos = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f);
                 fireball(level, entity, pos2, dir, targetPos);
             }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(pos, level)));
         }

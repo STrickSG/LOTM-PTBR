@@ -26,7 +26,9 @@ import java.util.Random;
 public class JudgmentSwordRenderer extends EntityRenderer<JudgmentSwordEntity> {
 
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            LOTMCraft.MOD_ID, "textures/entity/judgment_sword/judgment_sword.png");
+            LOTMCraft.MOD_ID, "textures/entity/judgment_sword/judgment_sword_v2.png");
+    private static final ResourceLocation GLOW_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            LOTMCraft.MOD_ID, "textures/entity/judgment_sword/judgment_sword_v2_glow.png");
 
     private static final float TIP_Y = -1.0F;
     private static final float GUARD_Y = 5.7F;
@@ -160,6 +162,9 @@ public class JudgmentSwordRenderer extends EntityRenderer<JudgmentSwordEntity> {
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(TEXTURE));
         this.model.renderToBuffer(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 VfxGeo.withAlpha(rgb, alpha));
+        int g = (int) (255 * Mth.clamp(alpha, 0, 1));
+        this.model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.eyes(GLOW_TEXTURE)), LightTexture.FULL_BRIGHT,
+                OverlayTexture.NO_OVERLAY, 0xFF000000 | (g << 16) | (g << 8) | g);
         poseStack.popPose();
     }
 
