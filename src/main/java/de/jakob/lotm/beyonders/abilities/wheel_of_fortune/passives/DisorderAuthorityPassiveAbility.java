@@ -64,23 +64,16 @@ public class DisorderAuthorityPassiveAbility extends PassiveAbility {
         if (target == null || !immune(target)) return -1;
         if (casterId == null) return -2;
         Integer casterSeq = null;
-        boolean visionary = false;
         if (target.level() instanceof ServerLevel level) {
             ServerPlayer caster = level.getServer().getPlayerList().getPlayer(casterId);
-            if (caster != null) {
-                casterSeq = BeyonderData.getSequence(caster);
-                visionary = "visionary".equals(BeyonderData.getPathway(caster));
-            }
+            if (caster != null) casterSeq = BeyonderData.getSequence(caster);
         }
-        if (!visionary) {
+        if (casterSeq == null) {
             var stored = BeyonderData.playerMap.get(casterId);
-            if (stored.isPresent() && "visionary".equals(stored.get().pathway())) {
-                visionary = true;
-                if (casterSeq == null) casterSeq = stored.get().sequence() == null ? 9 : stored.get().sequence();
-            }
+            if (stored.isPresent()) casterSeq = stored.get().sequence() == null ? 9 : stored.get().sequence();
         }
-        if (casterSeq != null && casterSeq <= 0 && FateAbility.commandsFate(casterId, target.level())) return 0;
-        if (!visionary || casterSeq == null) return -2;
+        if (casterSeq == null) return -2;
+        if (casterSeq <= 0 && FateAbility.commandsFate(casterId, target.level())) return 0;
         int advantage = BeyonderData.getSequence(target) - casterSeq;
         if (advantage >= 2) return 0;
         if (advantage == 1) return 5;
