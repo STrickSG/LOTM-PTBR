@@ -216,7 +216,10 @@ public class WaterManipulationAbility extends SelectableAbility {
         double offsetY = pos.y - (blockPos.getY() + 0.5) + 1.7;
         double offsetZ = pos.z - (blockPos.getZ() + 0.5);
 
-        FxHandler.play((ServerLevel) level, "water_surge", pos, 1.0);
+        PacketHandler.sendToNearbyPlayers(
+                new PlayPhotonBlockEffectPacket("water_surge", blockPos, offsetX, offsetY, offsetZ, 1.5, null, -1, false, true, null),
+                (ServerLevel) level, pos, 128
+        );
         ServerScheduler.scheduleDelayed(17, () -> level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_SPLASH, entity.getSoundSource(), 2.0f, 0.6f), (ServerLevel) level);
     }
 
