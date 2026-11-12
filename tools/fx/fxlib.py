@@ -316,7 +316,7 @@ class Emitter:
         self.c['physics'] = p
         return self
 
-    def trail(self, time=8, width=1.0, tex=G + 'circle.png', rgb_keys=None, a_keys=None, inherit=True):
+    def trail(self, time=8, width=1.0, tex=G + 'circle.png', rgb_keys=None, a_keys=None, inherit=True, additive=True):
         t = nb.clone(_TRAILS)
         cfg = t['config']
         cfg['time'] = i(time)
@@ -324,7 +324,7 @@ class Emitter:
         cfg['colorOverTrail'] = gradient(rgb_keys or [(0, (1, 1, 1)), (1, (1, 1, 1))], a_keys or [(0, 0), (1, 1)])
         mat = nb.clone(_BASE['data']['config']['renderer']['materials'])
         mat['payload'][0]['material']['data']['texture'] = s(tex)
-        mat['payload'][0]['blendMode']['dstColorFactor'] = s('ONE')
+        mat['payload'][0]['blendMode']['dstColorFactor'] = s('ONE' if additive else 'ONE_MINUS_SRC_ALPHA')
         mat['payload'][0]['cull'] = b(0)
         cfg['renderer']['materials'] = mat
         t['inheritParticleColor'] = b(inherit)

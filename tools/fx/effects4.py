@@ -1,4 +1,5 @@
 """Water surge, blood surge, holy light summoning, light of holiness."""
+import math
 from effects_base import *
 
 WATER = hexc('3aa8ff'); WATER_LIGHT = hexc('a8e6ff'); FOAM = hexc('eef9ff'); DEEP = hexc('0b3f8a')
@@ -6,87 +7,169 @@ BLOOD = hexc('7a0008'); BLOOD_D = hexc('3a0004'); BLOOD_L = hexc('d0101e'); CRIM
 HOLY = hexc('fff1c4'); HOLY_GOLD = hexc('ffcf4a')
 
 # =====================================================================================
-# WATER SURGE  (origin: caster's feet; crash at tick 18, damage radius 5.5)
+# WATER SURGE  (origin: caster's feet; damage radius 5.5 at tick 18)
+# Water pours out of the caster in continuous ribbons, floods the ground and surges at the end.
+# Built from translucent water textures (ribbon trails, droplet streaks, caustic surface, crown splashes).
 # =====================================================================================
-CRASH = 17
+SURGE = 17
+RIBBON = TEX + 'water_ribbon.png'; STREAK = TEX + 'water_streak.png'
+SURFACE = TEX + 'water_surface.png'; SPLASH = TEX + 'water_splash_sheet.png'
+WATER_KEYS = [(0, hexc('5fb4f0')), (1, hexc('dff4ff'))]
 fx = FX('water_surge')
-# water drawn up from the ground, spiralling around the caster
-e = Emitter('spiral', G + 'water_blob.png', additive=False)
-e.set(duration=CRASH, lifetime=(12, 18), size=(0.14, 0.26), rate=14).col(WATER_LIGHT, rgb2=WATER)
-e.shape('circle', radius=1.6, thickness=0.2, pos=(0, 0.1, 0)).velocity(linear=(0, (2.5, 4), 0), orbital=(0, 7, 0), radial=-0.4, space='Local')
-e.trail(time=5, width=0.18, rgb_keys=[(0, DEEP), (1, WATER_LIGHT)], a_keys=[(0, 0), (1, 0.7)])
-e.fade(WHITE_KEYS, [(0, 0), (0.15, 1), (1, 0.8)])
+
+
+def pour(name, y, speed, rate, width, angle, delay=0, duration=SURGE + 2, life=(10, 16)):
+    """Invisible carriers whose trails draw continuous ribbons of water arcing out and down."""
+    e = Emitter(name, STREAK, additive=False)
+    e.set(duration=duration, lifetime=life, size=(0.04, 0.06), rate=rate, speed=speed, delay=delay).col(WHITE)
+    e.shape('cone', radius=0.3, angle=angle, pos=(0, y, 0)).gravity(2.4)
+    e.trail(time=9, width=width, tex=RIBBON, rgb_keys=WATER_KEYS, a_keys=[(0, 0), (0.3, 0.75), (1, 0.95)], inherit=False, additive=False)
+    e.fade(WHITE_KEYS, [(0, 0.9), (0.85, 0.9), (1, 0)])
+    return e
+
+
+fx.add(pour('pour_chest', 1.25, (5, 7.5), 9, 0.42, 75))
+fx.add(pour('pour_low', 0.8, (3.5, 6), 7, 0.36, 82))
+fx.add(pour('pour_high', 1.6, (6, 8.5), 5, 0.3, 60))
+# fine droplets flung off the streams
+e = Emitter('droplets', STREAK, additive=False)
+e.set(duration=SURGE + 2, lifetime=(8, 14), size=(0.05, 0.09), rate=24, speed=(5, 9)).col(hexc('cfeeff'))
+e.shape('cone', radius=0.35, angle=80, pos=(0, 1.2, 0)).gravity(2.6).stretch(3.0, 0.06)
+e.fade(WHITE_KEYS, [(0, 0.9), (1, 0.4)])
 fx.add(e)
-e = Emitter('column', TEX + 'water_curtain.png', 'VerticalBillboard', additive=False)
-e.set(duration=CRASH, lifetime=(10, 14), rate=1.2).col(hexc('6fc4f5')).pos(0, 1.6, 0).size((0.6, 0.9), 1.8, 1)
-e.shape('circle', radius=1.2, thickness=0.2).velocity(orbital=(0, 6, 0), space='Local')
-e.fade(WHITE_KEYS, [(0, 0), (0.3, 0.5), (1, 0)])
+# water sheeting down the body
+e = Emitter('sheeting', STREAK, 'VerticalBillboard', additive=False)
+e.set(duration=SURGE, lifetime=(6, 10), rate=6).col(hexc('bfe6ff')).size((0.12, 0.2), (0.5, 0.8), 1)
+e.shape('cylinder', radius=0.42, thickness=0.1, rotation=(90, 0, 0), pos=(0, 1.0, 0)).velocity(linear=(0, -3.5, 0), space='World')
+e.fade(WHITE_KEYS, [(0, 0), (0.2, 0.7), (1, 0.3)])
 fx.add(e)
-e = Emitter('rim', G + 'ring_soft.png', 'Horizontal')
-e.set(duration=CRASH, lifetime=CRASH, size=2.0).burst(1).col(WATER_LIGHT).pos(0, 0.05, 0).spin(roll=300)
-e.grow([(0, 0.3), (1, 1.0)]).fade(WHITE_KEYS, [(0, 0), (0.5, 0.6), (1, 0.9)])
+# the flood: two shimmering caustic layers spreading over the ground
+for j, (spin, alpha, scale) in enumerate([(14, 0.85, 1.0), (-22, 0.45, 0.82)]):
+    e = Emitter(f'flood_{j}', SURFACE, 'Horizontal', additive=False)
+    e.set(duration=70, lifetime=60, size=6.0 * scale, delay=1 + j).burst(1).col(WHITE).pos(0, 0.04 + j * 0.01, 0).spin(roll=spin)
+    e.grow([(0, 0.06), (0.3, 1.0), (1, 1.04)]).fade(WHITE_KEYS, [(0, 0), (0.06, alpha), (0.7, alpha * 0.8), (1, 0)])
+    fx.add(e)
+e = Emitter('glints', G + 'star_4pt.png')
+e.set(duration=60, lifetime=(6, 12), size=(0.05, 0.1), rate=4, delay=4).col(WHITE)
+e.shape('circle', radius=5, thickness=1.0, pos=(0, 0.12, 0)).fade(WHITE_KEYS, [(0, 0), (0.5, 0.9), (1, 0)])
 fx.add(e)
-# the crash: a ring wave of water racing outwards
+e = Emitter('ripples', G + 'ring_soft.png', 'Horizontal')
+e.set(duration=SURGE + 14, lifetime=(16, 22), size=(1.0, 5.0), rate=0.7).col(hexc('dff4ff')).pos(0, 0.08, 0)
+e.shape('circle', radius=2.5, thickness=1.0)
+e.grow([(0, 0.15), (1, 1.0)]).fade(WHITE_KEYS, [(0, 0.5), (1, 0)])
+fx.add(e)
+# where the streams land: crown splashes and foam riding the flood's edge
+e = Emitter('splashes', SPLASH, 'VerticalBillboard', additive=False)
+e.set(duration=SURGE + 4, lifetime=(10, 14), rate=3, delay=4).col(WHITE).size((0.45, 0.8), (0.45, 0.8), 1).sheet(4, 1)
+e.shape('circle', radius=3.0, thickness=0.7, pos=(0, 0.35, 0)).fade(WHITE_KEYS, [(0, 0.9), (0.8, 0.8), (1, 0)])
+fx.add(e)
 for k in range(1, 7):
     r = 0.9 * k
-    d = CRASH + k
-    e = Emitter(f'wave_{k}', G + 'water_blob.png', additive=False)
-    e.set(duration=d + 20, lifetime=(12, 20), size=(0.15, 0.3), speed=(3, 6), delay=d).burst(int(14 + r * 9)).col(WATER_LIGHT, rgb2=WATER)
-    e.shape('circle', radius=r, thickness=0.1, pos=(0, 0.2, 0)).velocity(linear=(0, 4, 0), space='World').gravity(2.0)
-    e.fade(WHITE_KEYS, [(0, 1), (0.8, 0.8), (1, 0)])
+    d = int(k * 2.6)
+    e = smoke(f'edge_{k}', FOAM, int(4 + r * 2.5), (0.3, 1.0), life=(14, 24), size=(0.3, 0.55), radius=0.3, alpha=0.6, rise=0.1, delay=d)
+    e.shape('circle', radius=r, thickness=0.06, pos=(0, 0.1, 0))
     fx.add(e)
-    e = smoke(f'foam_{k}', FOAM, int(4 + r * 3), (1, 2.5), life=(14, 24), size=(0.45, 0.8), radius=0.3, alpha=0.55, rise=0.4, delay=d)
-    e.shape('circle', radius=r, thickness=0.1, pos=(0, 0.2, 0))
-    fx.add(e)
-e = Emitter('crest', G + 'ring_soft.png', 'Horizontal')
-e.set(duration=CRASH + 20, lifetime=12, size=6, delay=CRASH).burst(1).col(WATER_LIGHT).pos(0, 0.1, 0)
-e.grow(ease_out(6, 1, 0.1)).fade(WHITE_KEYS, [(0, 1), (1, 0)])
+# the final surge: a burst of water ribbons, spray and splashes around the whole flood
+fx.add(pour('surge', 1.0, (8, 12), 0, 0.5, 85, delay=SURGE, duration=SURGE + 2, life=(12, 18)))
+fx.objs[-1].burst(40)
+e = Emitter('surge_spray', STREAK, additive=False)
+e.set(duration=SURGE + 20, lifetime=(10, 16), size=(0.06, 0.1), speed=(9, 14), delay=SURGE).burst(70).col(hexc('dff4ff'))
+e.shape('cone', radius=0.5, angle=85, pos=(0, 0.6, 0)).gravity(2.4).stretch(3.5, 0.06).fade(WHITE_KEYS, [(0, 0.95), (1, 0)])
 fx.add(e)
-e = Emitter('spray', G + 'rain_drop.png')
-e.set(duration=CRASH + 20, lifetime=(10, 16), size=(0.06, 0.1), speed=(8, 14), delay=CRASH).burst(60).col(FOAM)
-e.shape('cone', radius=1.2, angle=70, pos=(0, 0.3, 0)).stretch(3, 0.06).gravity(1.8).fade(WHITE_KEYS, [(0, 0.9), (1, 0)])
+e = Emitter('surge_splashes', SPLASH, 'VerticalBillboard', additive=False)
+e.set(duration=SURGE + 20, lifetime=(12, 16), delay=SURGE + 3).burst(18).col(WHITE).size((0.8, 1.2), (0.8, 1.2), 1).sheet(4, 1)
+e.shape('circle', radius=5.2, thickness=0.1, pos=(0, 0.5, 0)).fade(WHITE_KEYS, [(0, 0.95), (1, 0)])
 fx.add(e)
-fx.add(flash('flash', WATER_LIGHT, 2.5, life=8, delay=CRASH))
+e = Emitter('surge_wave', G + 'ring_soft.png', 'Horizontal')
+e.set(duration=SURGE + 20, lifetime=12, size=6.5, delay=SURGE).burst(1).col(hexc('dff4ff')).pos(0, 0.12, 0)
+e.grow(ease_out(6, 1, 0.1)).fade(WHITE_KEYS, [(0, 0.8), (1, 0)])
+fx.add(e)
 fx.save()
 
 # =====================================================================================
-# BLOOD SURGE  (origin: caster + 1 block; ground at -1; tide reaches range 25 at tick ~10)
+# BLOOD SURGE  (origin: caster + 1 block; ground at -1; tide reaches range 25 at tick ~10, damage at 12)
+# A towering geyser, two tidal walls of blood racing out, blood pillars bursting across the field,
+# the sky darkening red and blood raining back down.
 # =====================================================================================
 RANGE = 25.0
 GND = -0.95
 fx = FX('blood_surge')
-e = Emitter('geyser', G + 'water_blob.png', additive=False)
-e.set(duration=14, lifetime=(16, 28), size=(0.2, 0.45), speed=(14, 24), rate=26).col(BLOOD, rgb2=BLOOD_L)
-e.shape('cone', radius=0.8, angle=12, pos=(0, GND, 0)).gravity(2.4).stretch(1.4, 0.04)
-e.fade([(0, BLOOD_L), (1, BLOOD_D)], [(0, 1), (0.85, 0.9), (1, 0)])
+# --- the geyser: two pulses, far higher than before
+for k, (d, spd, n) in enumerate([(0, (22, 34), 40), (6, (16, 26), 30)]):
+    e = Emitter(f'geyser_{k}', G + 'water_blob.png', additive=False)
+    e.set(duration=d + 10, lifetime=(20, 34), size=(0.3, 0.6), speed=spd, rate=n, delay=d).col(BLOOD, rgb2=BLOOD_L)
+    e.shape('cone', radius=1.2, angle=10, pos=(0, GND, 0)).gravity(2.2).stretch(1.6, 0.04)
+    e.trail(time=5, width=0.4, rgb_keys=[(0, BLOOD_D), (1, BLOOD_L)], a_keys=[(0, 0), (1, 0.8)])
+    e.fade([(0, BLOOD_L), (1, BLOOD_D)], [(0, 1), (0.85, 0.9), (1, 0)])
+    fx.add(e)
+e = Emitter('crown', G + 'water_blob.png', additive=False)            # crown splash where it falls back
+e.set(duration=40, lifetime=(14, 22), size=(0.25, 0.45), speed=(8, 13), delay=14).burst(80).col(BLOOD, rgb2=BLOOD_L)
+e.shape('circle', radius=2.5, thickness=0.2, pos=(0, GND + 0.2, 0)).velocity(linear=(0, 6, 0), space='World').gravity(2.4)
+e.fade(WHITE_KEYS, [(0, 1), (0.85, 0.85), (1, 0)])
 fx.add(e)
 e = Emitter('column_glow', G + 'holy_beam_godray.png', 'VerticalBillboard')
-e.set(duration=20, lifetime=16).burst(1).col(CRIMSON_GLOW).pos(0, 6, 0).size(2.0, 7, 1)
-e.grow([(0, 0.2), (0.15, 1), (1, 0)], [(0, 1), (1, 1)]).fade(WHITE_KEYS, [(0, 0), (0.15, 0.6), (1, 0)])
+e.set(duration=30, lifetime=26).burst(1).col(CRIMSON_GLOW).pos(0, 10, 0).size(3.2, 11, 1)
+e.grow([(0, 0.2), (0.12, 1), (1, 0)], [(0, 1), (1, 1)]).fade(WHITE_KEYS, [(0, 0), (0.12, 0.75), (1, 0)])
 fx.add(e)
-fx.add(flash('flash', CRIMSON_GLOW, 4, life=10))
+fx.add(flash('flash', CRIMSON_GLOW, 8, life=12))
+fx.add(flash('flash_dark', BLOOD_L, 18, life=24))
+# --- the sky darkens red over the whole area
+e = Emitter('sky', G + 'glow.png', additive=False)
+e.set(duration=80, lifetime=70, size=RANGE * 1.4).burst(1).col(hexc('3a0006')).pos(0, 12, 0)
+e.fade(WHITE_KEYS, [(0, 0), (0.15, 0.45), (0.7, 0.35), (1, 0)])
+fx.add(e)
+e = Emitter('dome', G + 'ring_soft.png', 'Model', model='ring')
+e.set(duration=40, lifetime=16, size=RANGE * 2.2, delay=1).burst(1).col(CRIMSON_GLOW).pos(0, 2, 0)
+e.grow(ease_out(6, 1, 0.05)).fade(WHITE_KEYS, [(0, 0.8), (1, 0)])
+fx.add(e)
+# --- the ground: a spreading pool and cracks
 e = Emitter('stain', G + 'glow.png', 'Horizontal', additive=False)
-e.set(duration=80, lifetime=70, size=RANGE).burst(1).col(BLOOD_D).pos(0, GND + 0.05, 0)
-e.grow([(0, 0.05), (0.15, 1.0), (1, 1.0)]).fade(WHITE_KEYS, [(0, 0), (0.12, 0.65), (0.7, 0.5), (1, 0)])
+e.set(duration=100, lifetime=90, size=RANGE * 1.05).burst(1).col(BLOOD_D).pos(0, GND + 0.05, 0)
+e.grow([(0, 0.05), (0.12, 1.0), (1, 1.0)]).fade(WHITE_KEYS, [(0, 0), (0.1, 0.75), (0.75, 0.6), (1, 0)])
 fx.add(e)
-e = Emitter('tide_front', G + 'ring_soft.png', 'Horizontal')
-e.set(duration=30, lifetime=12, size=RANGE).burst(1).col(CRIMSON_GLOW).pos(0, GND + 0.1, 0)
-e.grow([(0, 0.04), (0.85, 1.0), (1, 1.05)]).fade(WHITE_KEYS, [(0, 1), (0.8, 0.8), (1, 0)])
+e = Emitter('cracks', G + 'ground_cracks.png', 'Horizontal')
+e.set(duration=100, lifetime=80, size=RANGE * 0.7).burst(1).col(CRIMSON_GLOW).pos(0, GND + 0.07, 0).rot(0, 0, (0, 360))
+e.grow([(0, 0.1), (0.12, 1.0), (1, 1.0)]).fade(WHITE_KEYS, [(0, 0), (0.1, 0.8), (0.7, 0.5), (1, 0)])
 fx.add(e)
-for k in range(1, 11):
-    r = k * RANGE / 10
-    e = Emitter(f'tide_{k}', G + 'water_blob.png', additive=False)
-    e.set(duration=k + 24, lifetime=(12, 22), size=(0.2, 0.4), speed=(4, 8), delay=k).burst(int(10 + r * 4)).col(BLOOD, rgb2=BLOOD_L)
-    e.shape('circle', radius=r, thickness=0.06, pos=(0, GND + 0.2, 0)).velocity(linear=(0, 5, 0), space='World').gravity(2.2)
-    e.fade([(0, BLOOD_L), (1, BLOOD_D)], [(0, 1), (0.85, 0.85), (1, 0)])
-    fx.add(e)
-    if k % 2 == 0:
-        e = smoke(f'mist_{k}', hexc('4a0008'), int(6 + r), (0.5, 1.5), life=(26, 40), size=(1.0, 1.6), radius=0.5, alpha=0.45, rise=0.6, delay=k)
-        e.shape('circle', radius=r, thickness=0.1, pos=(0, GND + 0.3, 0))
+# --- two tidal walls of blood racing out (the first one matches the damage)
+for wave, (lag, height, alpha) in enumerate([(0, 3.2, 0.85), (5, 2.0, 0.6)]):
+    for k in range(1, 11):
+        r = k * RANGE / 10
+        d = k + lag
+        e = Emitter(f'wall_{wave}_{k}', TEX + 'water_curtain.png', 'VerticalBillboard', additive=False)
+        e.set(duration=d + 20, lifetime=(8, 12), delay=d).burst(int(8 + r * 2.2)).col(hexc('9a0010'), rgb2=BLOOD)
+        e.size((0.8, 1.3), height, 1).shape('circle', radius=r, thickness=0.05, pos=(0, GND + height, 0))
+        e.grow([(0, 0.3), (0.3, 1.0), (1, 0.7)], [(0, 0.2), (0.3, 1.0), (1, 0.4)])
+        e.fade(WHITE_KEYS, [(0, 0), (0.2, alpha), (1, 0)])
         fx.add(e)
+        e = Emitter(f'spray_{wave}_{k}', G + 'water_blob.png', additive=False)
+        e.set(duration=d + 24, lifetime=(12, 22), size=(0.22, 0.42), speed=(5, 10), delay=d).burst(int(10 + r * 4 * alpha)).col(BLOOD, rgb2=BLOOD_L)
+        e.shape('circle', radius=r, thickness=0.06, pos=(0, GND + 0.2, 0)).velocity(linear=(0, 7 * alpha, 0), space='World').gravity(2.4)
+        e.fade([(0, BLOOD_L), (1, BLOOD_D)], [(0, 1), (0.85, 0.85), (1, 0)])
+        fx.add(e)
+    e = Emitter(f'front_{wave}', G + 'ring_soft.png', 'Horizontal')
+    e.set(duration=30 + lag, lifetime=12, size=RANGE, delay=lag).burst(1).col(CRIMSON_GLOW).pos(0, GND + 0.12, 0)
+    e.grow([(0, 0.04), (0.85, 1.0), (1, 1.05)]).fade(WHITE_KEYS, [(0, alpha), (0.8, alpha * 0.8), (1, 0)])
+    fx.add(e)
+for k in (2, 5, 8):
+    r = k * RANGE / 10
+    e = smoke(f'mist_{k}', hexc('4a0008'), int(10 + r), (0.5, 1.5), life=(30, 46), size=(1.4, 2.2), radius=0.5, alpha=0.5, rise=0.8, delay=k)
+    e.shape('circle', radius=r, thickness=0.1, pos=(0, GND + 0.4, 0))
+    fx.add(e)
+# --- blood pillars bursting up across the field after the tide passes
+for i in range(9):
+    a = math.tau * i / 9 + 0.3
+    r = RANGE * (0.35 + 0.5 * ((i * 0.618) % 1))
+    d = int(r / RANGE * 10) + 3
+    e = Emitter(f'pillar_{i}', G + 'water_blob.png', additive=False)
+    e.set(duration=d + 30, lifetime=(14, 24), size=(0.25, 0.45), speed=(12, 20), delay=d).burst(36).col(BLOOD, rgb2=BLOOD_L)
+    e.shape('cone', radius=0.5, angle=8, pos=(math.cos(a) * r, GND, math.sin(a) * r)).gravity(2.4).stretch(1.5, 0.04)
+    e.fade([(0, BLOOD_L), (1, BLOOD_D)], [(0, 1), (0.85, 0.9), (1, 0)])
+    fx.add(e)
+# --- blood raining back down
 e = Emitter('rain', G + 'rain_drop.png', additive=False)
-e.set(duration=40, lifetime=(10, 16), size=(0.07, 0.12), rate=30, delay=10).col(BLOOD, rgb2=BLOOD_L)
-e.shape('circle', radius=RANGE * 0.8, thickness=1.0, pos=(0, 14, 0)).velocity(linear=(0, -22, 0), space='World').stretch(3, 0.05)
+e.set(duration=60, lifetime=(10, 16), size=(0.09, 0.15), rate=55, delay=12).col(BLOOD, rgb2=BLOOD_L)
+e.shape('circle', radius=RANGE * 0.9, thickness=1.0, pos=(0, 16, 0)).velocity(linear=(0, -24, 0), space='World').stretch(3.5, 0.05)
 e.fade(WHITE_KEYS, [(0, 0), (0.15, 0.9), (1, 0.6)])
 fx.add(e)
 fx.save()
