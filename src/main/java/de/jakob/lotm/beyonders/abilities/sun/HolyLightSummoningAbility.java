@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -69,7 +70,11 @@ public class HolyLightSummoningAbility extends Ability {
 
         level.playSound(null, initialPos.x, initialPos.y - 18, initialPos.z, SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 3.0f, 1.0f);
 
-        EffectManager.playEffect(EffectIds.HOLY_LIGHT_SMALL, initialPos.x, initialPos.y - 18, initialPos.z, (ServerLevel) level, entity);
+        FxHandler.play((ServerLevel) level, "holy_light_summon", initialPos.add(0, 2, 0), 1.0);
+        ServerScheduler.scheduleDelayed(7, () -> {
+            level.playSound(null, initialPos.x, initialPos.y - 18, initialPos.z, SoundEvents.TRIDENT_THUNDER.value(), entity.getSoundSource(), 2.0f, 1.5f);
+            level.playSound(null, initialPos.x, initialPos.y - 18, initialPos.z, SoundEvents.AMETHYST_BLOCK_RESONATE, entity.getSoundSource(), 3.0f, 0.7f);
+        }, (ServerLevel) level);
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
 

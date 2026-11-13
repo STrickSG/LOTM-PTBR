@@ -1,5 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.util.helper.FxHandler;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import java.util.UUID;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.effect.ModEffects;
@@ -25,6 +31,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class HolySongAbility extends SelectableAbility {
     public HolySongAbility(String id) {
         super(id, 20, "purification", "light_weak", "morale_boost");
@@ -49,10 +56,12 @@ public class HolySongAbility extends SelectableAbility {
         return 24;
     }
 
-    DustParticleOptions dustOptions = new DustParticleOptions(
-            new Vector3f(255 / 255f, 180 / 255f, 66 / 255f),
-            1.5f
-    );
+    private static final int DURATION = 20 * 20;
+    private static final ResourceLocation SONG_SOUND = ResourceLocation.fromNamespaceAndPath("minecraft", "music_disc.pigstep");
+
+    private static final Map<UUID, Song> ACTIVE = new HashMap<>();
+
+    private record Song(UUID task, UUID fx) {}
 
     @Override
     protected String[] getAllAbilityNames() {
@@ -61,92 +70,72 @@ public class HolySongAbility extends SelectableAbility {
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
         switch (selectedAbility) {
-            case 0 -> courageSong(level, entity);
-            case 1 -> recoverySong(level, entity);
+            case 0 -> courageSong(serverLevel, entity);
+            case 1 -> recoverySong(serverLevel, entity);
         }
     }
 
-    private void recoverySong(Level level, LivingEntity entity) {
-        if (!level.isClientSide) {
-            int duration = 20 * 20;
-            ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
-                if(entity.level().isClientSide)
-                    return;
-                for(int i = 0; i < 6; i++) {
-                    ((ServerLevel) entity.level()).sendParticles(
-                            ParticleTypes.NOTE,
-                            entity.getX() + random.nextFloat(-1.5f, 1.5f), entity.getY() + entity.getEyeHeight() + random.nextFloat(-.5f, .5f), entity.getZ() + random.nextFloat(-1.5f, 1.5f),
-                            1,
-                            0f, 0f, 0f, 1f
-                    );
-                }
-
-                ParticleUtil.spawnParticles((ServerLevel) entity.level(), dustOptions, entity.getEyePosition().subtract(0, entity.getEyeHeight() / 2, 0), 8, .6, .8, .6, 0);
-                BeyonderData.incrementSpirituality(entity, 4);
-                entity.getData(ModAttachments.SANITY_COMPONENT).increaseSanityAndSync(.05f, entity);
-            });
-
-            level.playSound(null, entity, SoundEvents.MUSIC_DISC_PIGSTEP.value(), entity.getSoundSource(), 1.0f, 1.0f);
-
-            ServerScheduler.scheduleDelayed(duration, () -> {
-                if (level instanceof ServerLevel serverLevel) {
-                    for (ServerPlayer player : serverLevel.getServer().getPlayerList().getPlayers()) {
-                        if (player.distanceToSqr(entity) <= 64 * 64) { // Within hearing range
-                            player.connection.send(new ClientboundStopSoundPacket(
-                                    ResourceLocation.fromNamespaceAndPath("minecraft", "music_disc.pigstep"),
-                                    entity.getSoundSource()
-                            ));
-                        }
-                    }
-                }
-            });
-        }
+    private void recoverySong(ServerLevel level, LivingEntity entity) {
+        sing(level, entity, "holy_song_recover", () -> {
+            BeyonderData.incrementSpirituality(entity, 4);
+            entity.getData(ModAttachments.SANITY_COMPONENT).increaseSanityAndSync(.05f, entity);
+        });
     }
 
-    private void courageSong(Level level, LivingEntity entity) {
-        if (!level.isClientSide) {
-            if(entity.hasEffect(ModEffects.LOOSING_CONTROL)) {
-                entity.removeEffect(ModEffects.LOOSING_CONTROL);
+    private void courageSong(ServerLevel level, LivingEntity entity) {
+        if (entity.hasEffect(ModEffects.LOOSING_CONTROL)) {
+            entity.removeEffect(ModEffects.LOOSING_CONTROL);
+        }
+        AbilityUtil.getNearbyEntities(entity, level, entity.position(), 10, false, true).forEach(e -> {
+            if (e.hasEffect(ModEffects.LOOSING_CONTROL)) {
+                e.removeEffect(ModEffects.LOOSING_CONTROL);
             }
-            AbilityUtil.getNearbyEntities(entity, (ServerLevel) entity.level(), entity.position(), 10, false, true).forEach(e -> {
-                if(e.hasEffect(ModEffects.LOOSING_CONTROL)) {
-                    e.removeEffect(ModEffects.LOOSING_CONTROL);
-                }
-            });
-            int duration = 20 * 20;
-            entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, duration, 0, false, false, false));
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration, 1, false, false, false));
+        });
+        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, DURATION, 0, false, false, false));
+        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, DURATION, 1, false, false, false));
 
-            ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
-                if(entity.level().isClientSide)
-                    return;
-                for(int i = 0; i < 6; i++) {
-                    ((ServerLevel) entity.level()).sendParticles(
-                            ParticleTypes.NOTE,
-                            entity.getX() + random.nextFloat(-1.5f, 1.5f), entity.getY() + entity.getEyeHeight() + random.nextFloat(-.5f, .5f), entity.getZ() + random.nextFloat(-1.5f, 1.5f),
-                            1,
-                            0f, 0f, 0f, 1f
-                    );
-                }
+        sing(level, entity, "holy_song_courage", () -> {});
+    }
 
-                ParticleUtil.spawnParticles((ServerLevel) entity.level(), dustOptions, entity.getEyePosition().subtract(0, entity.getEyeHeight() / 2, 0), 8, .6, .8, .6, 0);
-            });
+    private void sing(ServerLevel level, LivingEntity entity, String fx, Runnable everyQuarterSecond) {
+        stopSong(level, entity);
 
-            level.playSound(null, entity, SoundEvents.MUSIC_DISC_PIGSTEP.value(), entity.getSoundSource(), 1.0f, 1.0f);
+        UUID fxId = FxHandler.playAtFeet(level, fx, entity);
+        level.playSound(null, entity, SoundEvents.MUSIC_DISC_PIGSTEP.value(), entity.getSoundSource(), 1.0f, 1.0f);
 
-            ServerScheduler.scheduleDelayed(duration, () -> {
-                if (level instanceof ServerLevel serverLevel) {
-                    for (ServerPlayer player : serverLevel.getServer().getPlayerList().getPlayers()) {
-                        if (player.distanceToSqr(entity) <= 64 * 64) { // Within hearing range
-                            player.connection.send(new ClientboundStopSoundPacket(
-                                    ResourceLocation.fromNamespaceAndPath("minecraft", "music_disc.pigstep"),
-                                    entity.getSoundSource()
-                            ));
-                        }
-                    }
-                }
-            });
+        UUID[] task = new UUID[1];
+        task[0] = ServerScheduler.scheduleForDuration(0, 5, DURATION, () -> {
+            if (!entity.isAlive() || entity.isRemoved()) {
+                stopSong(level, entity);
+                return;
+            }
+            everyQuarterSecond.run();
+        }, () -> {
+            Song song = ACTIVE.get(entity.getUUID());
+            if (song != null && song.task().equals(task[0])) stopSong(level, entity);
+        }, level);
+
+        ACTIVE.put(entity.getUUID(), new Song(task[0], fxId));
+    }
+
+    public static void stopSong(ServerLevel level, LivingEntity entity) {
+        Song song = ACTIVE.remove(entity.getUUID());
+        if (song == null) return;
+        ServerScheduler.cancel(song.task());
+        FxHandler.cancelOnEntity(level, song.fx());
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(entity) <= 64 * 64) {
+                player.connection.send(new ClientboundStopSoundPacket(SONG_SOUND, entity.getSoundSource()));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity().level() instanceof ServerLevel level) {
+            stopSong(level, event.getEntity());
         }
     }
 }

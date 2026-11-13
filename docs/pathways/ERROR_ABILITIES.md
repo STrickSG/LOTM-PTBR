@@ -50,8 +50,8 @@ Spirituality regenerates at **0.06% of max per tick** (1.2% per second) passivel
 
 ### Time Manipulation
 **Sequence Requirement:** 1
-**Spirituality Cost:** 20000 / 10000 (Seq 0 / 1)
-**Cooldown:** 10 / 15 seconds
+**Spirituality Cost:** Seq 1: 10,000 · Seq 0: 20,000
+**Cooldown:** Seq 1: 15 s · Seq 0: 10 s
 
 Every use calls the phantom of an **ancient stone clock infested with worms of time** (Photon effect). Its hands show what happens to time: frozen when stopped, racing when accelerated, crawling when slowed, and turning back when time reverses.
 
@@ -68,6 +68,8 @@ Every use calls the phantom of an **ancient stone clock infested with worms of t
 **Steal Time**
 - The target's time is stolen for `30 × multiplier` seconds: Slowness II, Mining Fatigue II, cooldowns progress at half speed, digestion and sanity drain are halved. The stolen seconds can be gifted (**Gift Time**), which returns time to someone it was stolen from or speeds anyone else up.
 
+**Time fields:** while standing inside a time field (Time Manipulation, Sealing Authority, Space Fragmentation, …), held/charged abilities charge at that field's time speed.
+
 **Steal Day/Night** (moved here from Conceptual Theft)
 - Steals the day (making it midnight) or the night (making it noon) and gives a **Sun** or **Moon** item.
 
@@ -75,10 +77,10 @@ Every use calls the phantom of an **ancient stone clock infested with worms of t
 
 ### Conceptual Theft
 **Sequence Requirement:** 1
-**Spirituality Cost:** 7500 (12000 at Seq 0) for Area, Digestion and Sanity
-**Cooldown:** 5 / 8 seconds
+**Spirituality Cost:** 0
+**Cooldown:** Seq 1: 8 s · Seq 0: 5 s
 
-Four selectable modes (Steal Day/Night moved to Time Manipulation):
+Five selectable modes (Steal Day/Night moved to Time Manipulation):
 
 **Area Theft**
 - **Target Range:** 50 blocks; **Radius:** 24×9 ellipsoid (requires griefing)
@@ -88,12 +90,16 @@ Four selectable modes (Steal Day/Night moved to Time Manipulation):
 - **Target Range:** `15 × multiplier²` blocks
 - Drains the target's digestion, spirituality or sanity and partially restores the caster's. Subject to theft failure.
 
+**Age Theft** *(Sequence 0 only)*
+- **Target Range:** `15 × multiplier²` blocks
+- Ages the target by **10 years** and makes the caster **10 years younger** (Twilight aging).
+
 ---
 
 ### Fate Siphoning
 **Sequence Requirement:** 2
-**Spirituality Cost:** 4000
-**Cooldown:** 20 seconds
+**Spirituality Cost:** Seq 2: 6,700 · Seq 1: 10,000 · Seq 0: 24,000
+**Cooldown:** Seq 2: 20 s · Seq 1: 15 s · Seq 0: 10 s
 *(Cannot be copied)*
 
 - **Target Range:** 30 blocks
@@ -103,13 +109,14 @@ Four selectable modes (Steal Day/Night moved to Time Manipulation):
   - **All negative potion effects** applied to the caster are blocked and redirected to the target instead.
 - **Resistance:** Higher-sequence targets may resist the link being established. Error Beyonders of lower sequence always resist.
 - Only one link can be active per caster at a time.
+- Failure chance is cut to 25% against targets weakened by **Disorder Fate**; siphoned players are notified by Fate Keeper.
 
 ---
 
-### Loopholes
+### Loophole Creation
 **Sequence Requirement:** 2
-**Spirituality Cost:** 6700–24000
-**Cooldown:** 7–16 seconds
+**Spirituality Cost:** Seq 2: 6,700 · Seq 1: 10,000 · Seq 0: 24,000
+**Cooldown:** Seq 2: 16 s · Seq 1: 13 s · Seq 0: 7 s
 
 - **Create Loophole** – the original area loophole: entities within 3 blocks are dragged to its center, robbed of abilities and their abilities are cast by the caster instead.
 - **Find Loophole** – on a second body (avatar, marionette, body double, void summon) below **50% health**: reveals where its true body is. On a true body: for 60 seconds its resistance against your theft and deceit is greatly lowered.
@@ -122,8 +129,8 @@ Four selectable modes (Steal Day/Night moved to Time Manipulation):
 
 ### Deceit
 **Sequence Requirement:** 2
-**Spirituality Cost:** 3400–9000
-**Cooldown:** 5–9 seconds
+**Spirituality Cost:** Seq 2: 3,400 · Seq 1: 4,400 · Seq 0: 9,000
+**Cooldown:** Seq 2: 9 s · Seq 1: 7 s · Seq 0: 5 s
 
 - **Deceive Laws** – every prohibition of a Justiciar within 90 blocks (not cast by someone significantly stronger) works in reverse for its remaining time: forbidden abilities grant Strength and spirituality, forbidden combat grants Strength II and Resistance, forbidden flight grants Slow Falling, Jump Boost and Speed, and so on.
 - **Deceive Ability** – grab the manifested ability (tornado, meteor, portal, time field, ...) closest to your crosshair; use again within 30 seconds to put it where you look.
@@ -134,8 +141,8 @@ Four selectable modes (Steal Day/Night moved to Time Manipulation):
 
 ### Avatar Creation
 **Sequence Requirement:** 4
-**Spirituality Cost:** 1500
-**Cooldown:** 5 seconds
+**Spirituality Cost:** Seq 4: 1,600 · Seq 3: 1,700 · Seq 2: 2,000 · Seq 1: 3,000 · Seq 0: 6,700
+**Cooldown:** 1 second
 *(Cannot be copied, replicated, used by NPCs, or used in artifacts)*
 
 - Spawns an **Error Avatar** entity at the caster's position.
@@ -145,7 +152,7 @@ Four selectable modes (Steal Day/Night moved to Time Manipulation):
 
 ### Parasitation
 **Sequence Requirement:** 4
-**Spirituality Cost:** 4000
+**Spirituality Cost:** 2,500
 **Cooldown:** 5 seconds
 *(Cannot be copied, replicated, used by NPCs, or used in artifacts)*
 
@@ -160,6 +167,7 @@ Four selectable modes (Steal Day/Night moved to Time Manipulation):
   - The host's fire is cleared on the caster each tick.
   - The host follows the caster's last attack target.
 - Deactivates if the host dies, is removed, or moves more than ~11 blocks away.
+- Blocked by the target's **Filth Flame Spirit**.
 
 **Trojan Horse of Destiny (Seq 2+):**
 - The worms no longer alert the target (no initial damage that would trigger substitutes) and control is **20% more likely** to succeed.
@@ -178,7 +186,7 @@ Four selectable modes (Steal Day/Night moved to Time Manipulation):
 Two selectable modes:
 
 **Mode 0 — Drain Health**
-- Deals **~19.4 damage × caster multiplier** to the host and heals the caster for the same amount.
+- Deals **21.5 × multiplier** damage to the host and heals the caster for the same amount.
 
 **Mode 1 — Kill**
 - Sets the host's health to 0.5 and deals 1000 damage, instantly killing it.
@@ -187,8 +195,8 @@ Two selectable modes:
 
 ### Mundane Conceptual Theft
 **Sequence Requirement:** 5
-**Spirituality Cost:** 50
-**Cooldown:** 1 second
+**Spirituality Cost:** Seq 5: 430 · Seq 4: 650 · Seq 3: 670 · Seq 2: 1,000 · Seq 1: 1,600 · Seq 0: 4,000
+**Cooldown:** Seq 5: 3 s · Seq 4–3: 2 s · Seq 2–0: 1 s
 
 Four selectable modes (Mode 0–2 require a target within `15 × multiplier²` blocks; subject to theft failure against Beyonders):
 
@@ -220,8 +228,8 @@ Everything stolen with Walk, Sight, Thoughts, Distance and excess Health is stor
 
 ### Ability Theft
 **Sequence Requirement:** 6
-**Spirituality Cost:** 200
-**Cooldown:** 3 seconds
+**Spirituality Cost:** Seq 6: 400 · Seq 5: 430 · Seq 4: 650 · Seq 3: 670 · Seq 2: 1,000 · Seq 1: 1,600 · Seq 0: 4,000
+**Cooldown:** Seq 6–5: 3 s · Seq 4–3: 2 s · Seq 2–0: 1 s
 *(Cannot be copied or replicated)*
 
 Two selectable modes:
@@ -237,8 +245,8 @@ Two selectable modes:
 
 ### Gift
 **Sequence Requirement:** 6
-**Spirituality Cost:** 60
-**Cooldown:** 1–3 seconds
+**Spirituality Cost:** Seq 6: 400 · Seq 5: 430 · Seq 4: 650 · Seq 3: 670 · Seq 2: 1,000 · Seq 1: 1,600 · Seq 0: 4,000
+**Cooldown:** Seq 6–5: 3 s · Seq 4–3: 2 s · Seq 2–0: 1 s
 
 - **Gift Item** – gives the off-hand item to the target. TNT, anvils, ender pearls, fire charges, lava and water buckets have special effects.
 - **Gifting Menu** – lists everything that was stolen and gives the chosen thing to whoever you look at:
@@ -251,12 +259,13 @@ Two selectable modes:
   - **Vitality** – heals the target
   - **Effects** stolen from yourself and **stolen abilities** (players receive the remaining uses)
 - **Gift Health** (Seq 5–2), **Gift Digestion** and **Gift Luck** (Seq 1–0) as before.
+- **Gift Age** *(Sequence 0)* – takes **10 years** of age from the target (needs at least 10) and adds them to the caster.
 
 ---
 
 ### Decryption
 **Sequence Requirement:** 7
-**Spirituality Cost:** 0.25 per tick (toggle)
+**Spirituality Cost:** 0.25 every 5 ticks while active (1/s, toggle)
 
 - **No longer sees through walls.** Night Vision while active.
 - The longer you look at a target (40 blocks, line of sight), the more is revealed: **1** Beyonder or not, **2** sequence, **3** pathway, **4** true body or second body, **5** true name (and honorific name). Abilities the target uses make decryption faster; stronger targets are slower.
@@ -269,8 +278,8 @@ Two selectable modes:
 
 ### Mental Disruption
 **Sequence Requirement:** 8
-**Spirituality Cost:** 40
-**Cooldown:** 2 seconds
+**Spirituality Cost:** Seq 8: 130 · Seq 7: 220 · Seq 6: 300 · Seq 5: 422 · Seq 4: 550 · Seq 3: 580 · Seq 2: 1,000 · Seq 1: 1,400 · Seq 0: 3,000
+**Cooldown:** Seq 8–7: 3 s · Seq 6–5: 2 s · Seq 4–0: 1 s
 
 - **Target Range:** 20 blocks
 - **Hits:** **1 hit** per cast
@@ -282,8 +291,8 @@ Two selectable modes:
 
 ### Theft
 **Sequence Requirement:** 8
-**Spirituality Cost:** 130–3000
-**Cooldown:** 1–3 seconds
+**Spirituality Cost:** Seq 8: 130 · Seq 7: 220 · Seq 6: 300 · Seq 5: 422 · Seq 4: 550 · Seq 3: 580 · Seq 2: 1,000 · Seq 1: 1,400 · Seq 0: 3,000
+**Cooldown:** Seq 8–7: 3 s · Seq 6–5: 2 s · Seq 4–0: 1 s
 
 - **Swindler / Cryptologist – Theft:** only things that carry spirituality can be stolen (characteristics, potions, ingredients, recipes, artifacts, stolen abilities, conceptual items). Spiritual items on the ground within 7 blocks can be taken as well.
 - **Prometheus and above – Quick Theft:** steals a random item (inventory or equipment) from a target within 50 blocks, or an item lying on the ground. While Quick Theft is selected, a small red **X** marks what would be stolen.
@@ -295,19 +304,19 @@ Two selectable modes:
 ## New Active Abilities
 
 ### Pickpocket
-**Sequence Requirement:** 9 · Toggle
+**Sequence Requirement:** 9
 
 - An empty hand no longer strikes: no damage, no punch sound, no knockback, no aggro. Instead there is a 60% chance (on a fully charged swing) to lift something from the target.
 - With something in the hand you attack normally and have a 30% chance to steal at the same time.
 
 ### Eloquence / Deceiving Words
-**Sequence Requirement:** 8 · Toggle
+**Sequence Requirement:** 8
 
 - **Eloquence:** every chat message has a chance to forcefully make the people in front of you (180°, 12 blocks) one-way allies for 3 minutes (30% for non-Beyonders, 20% ± 6% per sequence for Beyonders).
 - **Deceiving Words (Seq 3):** while you are typing, everyone in front of you (24 blocks) cannot take their eyes off you, with a small chance per second to be bound; allies last 6 minutes.
 
 ### Superior Observation (toggle)
-**Sequence Requirement:** 6 · Toggle
+**Sequence Requirement:** 6
 
 - Every container and every item lying on the ground within 32 blocks is highlighted.
 
@@ -317,7 +326,7 @@ Two selectable modes:
 - Takes fire, frost and harmful effects off your body and stores them for the Gifting Menu.
 
 ### Treasure Hunter
-**Sequence Requirement:** 6 · Toggle
+**Sequence Requirement:** 6
 
 - Looking at a creature (32 blocks) shows a window next to it with its equipment, hotbar, valuables and estimated value. Items on the ground (including shulker box contents) are appraised as well.
 
@@ -355,6 +364,7 @@ Two selectable modes:
 **Sequence Requirement:** 2
 
 - **Tamper** – small accidents for enemies (fumbling their item, tripping, losing luck, lightning, confusion) and small fortunes for allies.
+- Failure chance is cut to 25% (and the "significantly stronger" block is lifted) against targets weakened by **Disorder Fate**. Tampered players are notified by Fate Keeper.
 - **Counter-Tamper** – sends every prophecy a weaker being made about you back to its maker. Any Tamper does this automatically while such a prophecy is pending.
 
 ### Steal Fate
@@ -397,7 +407,7 @@ Low sanity (<30%), low health (<20%) or sealed abilities count as one sequence w
 - Every ability resting on the authority of the target's pathway is sealed for 2–8 minutes (Fool: change, Door: teleportation, Sun: light, ...). You keep 2 uses of two of them.
 
 ### Steal Uniqueness
-**Sequence Requirement:** 1 (King of Angels)
+**Sequence Requirement:** 1
 
 - A Worm of Time counts as a King of Angels with at least 2 additional Sequence 1 characteristics. 1% chance to steal the target's uniqueness, 30% right after stealing their fate.
 
@@ -410,20 +420,20 @@ Low sanity (<30%), low health (<20%) or sealed abilities count as one sequence w
 ### Physical Enhancements (Error)
 **Sequence Requirement:** 9
 
-Mining efficiency moved to **Agile Hands**.
+Passive potion-style buffs (effect levels) that scale with the current sequence:
 
-| Sequence | Speed | Bonus Health | Regeneration |
-|----------|-------|--------------|--------------|
-| 9        | +1    | —            | —            |
-| 8        | +2    | +3           | —            |
-| 7        | +3    | +3           | —            |
-| 6        | +3    | +4           | —            |
-| 5        | +3    | +5           | —            |
-| 4        | +5    | +12          | +1           |
-| 3        | +5    | +13          | +1           |
-| 2        | +6    | +21          | +2           |
-| 1        | +6    | +26          | +2           |
-| 0        | +7    | +36          | +3           |
+| Sequence | Strength | Resistance | Speed | Bonus Health | Regeneration |
+|---|---|---|---|---|---|
+| 9 | — | — | +1 | — | — |
+| 8 | +1 | — | +2 | +3 | — |
+| 7 | +1 | — | +3 | +3 | — |
+| 6 | +1 | +1 | +3 | +4 | — |
+| 5 | +2 | +2 | +3 | +5 | — |
+| 4 | +1 | +4 | +5 | +12 | +1 |
+| 3 | +2 | +5 | +5 | +13 | +1 |
+| 2 | +3 | +8 | +6 | +21 | +2 |
+| 1 | +3 | +8 | +6 | +26 | +2 |
+| 0 | +4 | +10 | +7 | +36 | +3 |
 
 ---
 

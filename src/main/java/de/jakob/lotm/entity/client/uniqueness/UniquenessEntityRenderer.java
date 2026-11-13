@@ -1,5 +1,9 @@
 package de.jakob.lotm.entity.client.uniqueness;
 
+import net.minecraft.client.renderer.LightTexture;
+
+import net.minecraft.util.Mth;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import de.jakob.lotm.LOTMCraft;
@@ -34,12 +38,20 @@ public class UniquenessEntityRenderer extends EntityRenderer<UniquenessEntity> {
         String pathway = entity.getPathway();
         if (pathway.isEmpty()) return;
 
+        float tick = entity.getTicksExisted() + partialTick;
+        if (UniquenessRelicRenderer.has(pathway)) {
+            poseStack.pushPose();
+            poseStack.translate(0, 1.35 + Mth.sin(tick * 0.06F) * 0.12, 0);
+            poseStack.mulPose(Axis.YP.rotationDegrees(tick * 0.4F));
+            UniquenessRelicRenderer.render(pathway, poseStack, bufferSource, LightTexture.FULL_BRIGHT, tick, 2.2F, entity.getId());
+            poseStack.popPose();
+            return;
+        }
+
         ItemStack stack = getUniquenessItemStack(pathway);
         if (stack.isEmpty()) return;
 
         poseStack.pushPose();
-
-        float tick = entity.getTicksExisted() + partialTick;
 
         poseStack.scale(1, 1, 1);
         poseStack.translate(0, .75, 0);

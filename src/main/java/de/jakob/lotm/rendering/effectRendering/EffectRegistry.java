@@ -101,5 +101,7 @@ public class EffectRegistry {
         register(EffectIds.RING_PULSE, RingPulseEffect::new, 20 * 2);
         register(EffectIds.CHAOS_VORTEX, ChaosVortexEffect::new, 20 * 6);
         register(EffectIds.MARIONETTE_THREADS, MarionetteThreadsEffect::new, 20 * 6);
+        register(EffectIds.BONE_SWORDS_OF_DARKNESS, BoneSwordsOfDarknessEffect::new, 100);
+        register(EffectIds.DARKNESS_WORLD_CUT, DarknessWorldCutEffect::new, 100);
     }
 }

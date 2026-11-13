@@ -1,0 +1,13 @@
+{
+  "type": "lotmcraft:chernobyl",
+  "biomes": [
+    "lotmcraft:forsaken_plains",
+    "lotmcraft:withered_forest",
+    "lotmcraft:shadowed_highlands",
+    "lotmcraft:degenerate_mire",
+    "lotmcraft:ashen_barrens",
+    "lotmcraft:blackwater_river"
+  ],
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

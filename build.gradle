@@ -104,6 +104,15 @@ neoForge {
             programArguments.addAll '--uuid', 'b2c3d4e5-f6a7-8901-bcde-f12345678901', '--username', 'Player3'
         }
 
+        cine {
+            client()
+            gameDirectory = project.file('runs/cine')
+            systemProperty 'lotm.cine', 'true'
+            systemProperty 'lotm.cine.ffmpeg', project.file('run/ffmpeg-9.0.2-essentials_build/bin/ffmpeg.exe').absolutePath
+            jvmArgument '-Xmx6G'
+            programArguments.addAll '--username', 'Dev', '--width', '960', '--height', '540'
+        }
+
         data {
             data()
 

@@ -82,6 +82,8 @@ public class ClientEvents {
         LOTMCraft.previousSharedAbilityKey = new KeyMapping("key.beyonders.previous_shared_ability", GLFW.GLFW_KEY_COMMA, "key.categories.beyonders");
         LOTMCraft.openMarionetteMenuKey = new KeyMapping("key.beyonders.open_marionette_menu", GLFW.GLFW_KEY_B, "key.categories.beyonders");
         LOTMCraft.nextMarionetteKey = new KeyMapping("key.beyonders.next_marionette", GLFW.GLFW_KEY_X, "key.categories.beyonders");
+        LOTMCraft.toggleTickFreezeKey = new KeyMapping("key.beyonders.toggle_tick_freeze", KeyConflictContext.IN_GAME,
+                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.beyonders");
 
 
         event.register(LOTMCraft.pathwayInfosKey);
@@ -105,6 +107,7 @@ public class ClientEvents {
         event.register(LOTMCraft.previousSharedAbilityKey);
         event.register(LOTMCraft.openMarionetteMenuKey);
         event.register(LOTMCraft.nextMarionetteKey);
+        event.register(LOTMCraft.toggleTickFreezeKey);
     }
 
     @SubscribeEvent
@@ -134,6 +137,16 @@ public class ClientEvents {
                 return SpiritTokenRenderer.instance();
             }
         }, ModItems.SPIRIT_TOKEN.get());
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return de.jakob.lotm.entity.client.uniqueness.UniquenessItemRenderer.instance();
+            }
+        }, ModItems.RED_PRIEST_UNIQUENESS.get(), ModItems.TYRANT_UNIQUENESS.get(), ModItems.SUN_UNIQUENESS.get(),
+                ModItems.FOOL_UNIQUENESS.get(), ModItems.ERROR_UNIQUENESS.get(), ModItems.VISIONARY_UNIQUENESS.get(),
+                ModItems.DOOR_UNIQUENESS.get(), ModItems.DARKNESS_UNIQUENESS.get(), ModItems.WHEEL_OF_FORTUNE_UNIQUENESS.get(),
+                ModItems.ABYSS_UNIQUENESS.get(), ModItems.MOTHER_UNIQUENESS.get(), ModItems.DEMONESS_UNIQUENESS.get(),
+                ModItems.JUSTICIAR_UNIQUENESS.get());
     }
 
     @SubscribeEvent

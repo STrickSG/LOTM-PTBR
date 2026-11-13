@@ -1,5 +1,14 @@
 package de.jakob.lotm.entity.custom.ability_entities.door_pathway;
 
+import java.util.ConcurrentModificationException;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.resources.ResourceLocation;
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.LOTMCraft;
+import com.lowdragmc.photon.client.fx.FXHelper;
+import com.lowdragmc.photon.client.fx.FX;
+import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -117,8 +126,19 @@ public class BlackHoleEntity extends Entity {
     public void tick() {
         super.tick();
 
-        if(level().isClientSide)
+        if(level().isClientSide) {
+            tickEffect();
             return;
+        }
+
+        if (tickCount == 1) {
+            FxHandler.play((ServerLevel) level(), "black_hole_form", position(), getRadius() / 10.0);
+            level().playSound(null, blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 3.0f, 0.4f);
+            level().playSound(null, blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 2.0f, 0.5f);
+        }
+        if (tickCount % 40 == 0) {
+            level().playSound(null, blockPosition(), SoundEvents.PORTAL_AMBIENT, SoundSource.HOSTILE, 3.0f, 0.3f);
+        }
 
         if(age == 0) {
             if(shouldSuckBlocks()) {
@@ -152,6 +172,38 @@ public class BlackHoleEntity extends Entity {
         //suckUpBlocks();
     }
     
+    private EntityEffectExecutor executor;
+
+    private void tickEffect() {
+        boolean petrified = getTags().contains("petrified");
+        if (petrified) {
+            if (executor != null && executor.getRuntime() != null) executor.getRuntime().destroy(true);
+            executor = null;
+            return;
+        }
+        if (executor != null || tickCount < 2) return;
+        FX fx = FXHelper.getFX(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "black_hole"));
+        if (fx == null) return;
+        executor = new EntityEffectExecutor(fx, level(), this, EntityEffectExecutor.AutoRotate.NONE);
+        executor.setForcedDeath(true);
+        executor.setOffset(0, -getEyeHeight(), 0);
+        float scale = getRadius() / 10f;
+        executor.setScale(scale, scale, scale);
+        try {
+            executor.start();
+        } catch (ConcurrentModificationException ignored) {
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide && reason.shouldDestroy() && !isRemoved() && !getTags().contains("petrified")) {
+            FxHandler.play((ServerLevel) level(), "black_hole_collapse", position(), getRadius() / 10.0);
+            level().playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3.0f, 0.4f);
+        }
+        super.remove(reason);
+    }
+
     private void pullEntities() {
         float radius = getRadius() * 10;
         

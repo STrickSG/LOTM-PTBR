@@ -97,7 +97,6 @@ public class UniquenessEntity extends Entity {
         String pathway = getPathway();
         if (pathway.isEmpty()) return;
 
-        ParticleUtil.spawnParticles((ServerLevel) level(), new DustParticleOptions(getPathwayColor(), 1), position(), 100, 1, .1, 1, 0);
 
         // Check nearby entities for hitbox interactions
         AABB hitbox = this.getBoundingBox().inflate(0.5);

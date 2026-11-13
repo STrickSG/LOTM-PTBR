@@ -1,6 +1,5 @@
 package de.jakob.lotm.util.mixin;
 
-import de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsle;
 import de.jakob.lotm.dimension.forsaken_land.isle.IsleBiomeHost;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
@@ -16,23 +15,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MultiNoiseBiomeSourceMixin implements IsleBiomeHost {
 
     @Unique
-    private boolean lotm$isleHost;
+    private IsleBiomeHost.BiomeOverride lotm$override;
 
     @Override
-    public boolean lotm$isIsleHost() {
-        return lotm$isleHost;
+    public IsleBiomeHost.BiomeOverride lotm$biomeOverride() {
+        return lotm$override;
     }
 
     @Override
-    public void lotm$setIsleHost(boolean host) {
-        lotm$isleHost = host;
+    public void lotm$setBiomeOverride(IsleBiomeHost.BiomeOverride override) {
+        lotm$override = override;
     }
 
     @Inject(method = "getNoiseBiome(IIILnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/core/Holder;",
             at = @At("HEAD"), cancellable = true)
     private void lotm$forsakenIsle(int x, int y, int z, Climate.Sampler sampler, CallbackInfoReturnable<Holder<Biome>> cir) {
-        if (!lotm$isleHost) return;
-        Holder<Biome> biome = ForsakenIsle.biomeAt(x, z);
+        IsleBiomeHost.BiomeOverride override = lotm$override;
+        if (override == null) return;
+        Holder<Biome> biome = override.at(x, z);
         if (biome != null) cir.setReturnValue(biome);
     }
 }

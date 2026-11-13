@@ -4,10 +4,9 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,11 +49,10 @@ public class RagingBlowsAbility extends Ability {
 
             ServerScheduler.scheduleForDuration(0, 6, 6 * 9, () -> {
                 Vec3 pos = VectorUtil.getRelativePosition(entity.getEyePosition(), entity.getLookAngle().normalize(), random.nextDouble(1, 2), random.nextDouble(-1.5, 1.5), random.nextDouble(-.5, .5));
-                ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.POOF, pos, 4, 0, 0.125);
-                ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CLOUD, pos, 10, 0, 0.125);
-                ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CRIT, pos, 13, 0, 0.115);
+                FxHandler.play((ServerLevel) level, "raging_blow", pos, 0.9 + random.nextDouble() * 0.3, FxHandler.facing(entity, random.nextFloat() * 30 - 15));
 
-                level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE.value(), entity.getSoundSource(), 1, 1);
+                level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.PLAYER_ATTACK_STRONG, entity.getSoundSource(), 1.2f, 0.7f + random.nextFloat() * 0.2f);
+                level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE.value(), entity.getSoundSource(), .5f, 1.5f);
 
                 AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 2.75f, ModDamageTypes.IMPACT,damage, pos, true, false);
             }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));

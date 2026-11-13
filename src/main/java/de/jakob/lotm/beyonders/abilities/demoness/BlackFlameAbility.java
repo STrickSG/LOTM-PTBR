@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.custom.projectiles.FxProjectileEntity;
+
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -87,8 +89,6 @@ public class BlackFlameAbility extends SelectableAbility {
         Vec3 targetPos = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f);
         level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 2.0f, .5f);
 
-        ParticleUtil.spawnParticles((ServerLevel) level, ModParticles.BLACK_FLAME.get(), targetPos.subtract(0, .75, 0), 700, .3, 1.3, .3, .01);
-        ParticleUtil.spawnParticles((ServerLevel) level, dust, targetPos.subtract(0, .75, 0), 190, .3, 1.3, .3, .02);
 
         AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 2.5, ModDamageTypes.BLACK_FLAME, baseDamage, targetPos, true, false);
 
@@ -106,13 +106,16 @@ public class BlackFlameAbility extends SelectableAbility {
 
         ServerScheduler.scheduleDelayed(2, () -> {
             PacketHandler.sendToNearbyPlayers(
-                    new PlayPhotonBlockEffectPacket("black_flame_burn", blockPos, offsetX, offsetY, offsetZ, 2.75, null, -1, false, true, null),
+                    new PlayPhotonBlockEffectPacket("black_flame_burn", blockPos, offsetX, offsetY, offsetZ, 1, null, -1, false, true, null),
                     (ServerLevel) level, targetPos, 128
             );
         });
 
 
-        ServerScheduler.scheduleDelayed(51, () -> level.setBlockAndUpdate(BlockPos.containing(targetPos), Blocks.AIR.defaultBlockState()));
+        ServerScheduler.scheduleDelayed(60, () -> {
+            if (level.getBlockState(BlockPos.containing(targetPos)).is(Blocks.LIGHT))
+                level.setBlockAndUpdate(BlockPos.containing(targetPos), Blocks.AIR.defaultBlockState());
+        });
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, targetPos, entity, this, interactionFlags, 4, 10));
     }
 
@@ -149,64 +152,34 @@ public class BlackFlameAbility extends SelectableAbility {
     }
 
     private void shoot(Level level, LivingEntity entity) {
-        if(level.isClientSide)
+        if(!(level instanceof ServerLevel serverLevel))
             return;
 
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(-.65, .65), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f).subtract(startPos).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
 
-        AtomicReference<Vec3> currentPos = new AtomicReference<>(startPos);
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 0.6f);
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.SOUL_ESCAPE.value(), entity.getSoundSource(), 1.0f, 0.5f);
 
-        AtomicBoolean hasHit = new AtomicBoolean(false);
-
-        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 1.0f);
-
-        ServerScheduler.scheduleForDuration(0, 1, 20 * 40, () -> {
-            if(hasHit.get())
-                return;
-
-            Vec3 pos = currentPos.get();
-
-            if(AbilityUtil.damageNearbyEntities(
-                    (ServerLevel) level,
-                    entity,
-                    2.5f,
-                    baseDamage,
-                    pos,
-                    true,
-                    false,
-                    true,
-                    0,
-                    20 * 5,
-                    ModDamageTypes.source(level, ModDamageTypes.BLACK_FLAME, entity)
-            )) {
-                NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, pos, entity, this, interactionFlags, 2.5, 10));
-                hasHit.set(true);
-                return;
-            }
-
-            if(!level.getBlockState(BlockPos.containing(pos.x, pos.y, pos.z)).isAir()) {
-                NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, pos, entity, this, interactionFlags, 2.5, 10));
-                if(BeyonderData.isGriefingEnabled(entity)) {
-                    pos = pos.subtract(direction);
-                    level.setBlockAndUpdate(BlockPos.containing(pos.x, pos.y, pos.z), Blocks.FIRE.defaultBlockState());
-                }
-                hasHit.set(true);
-                return;
-            }
-
-            BlockPos blockPos = BlockPos.containing(pos);
-
-            double offsetX = pos.x - (blockPos.getX() + 0.5);
-            double offsetY = pos.y - (blockPos.getY() + 0.5);
-            double offsetZ = pos.z - (blockPos.getZ() + 0.5);
-
-            PacketHandler.sendToNearbyPlayers(
-                    new PlayPhotonBlockEffectPacket("black_flame_particle", blockPos, offsetX, offsetY, offsetZ, 1, null, -1, false, true, null),
-                    (ServerLevel) level, pos, 128
-            );
-
-            currentPos.set(pos.add(direction));
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+        float damage = baseDamage;
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
+        FxProjectileEntity bolt = new FxProjectileEntity(level, entity, startPos, direction.scale(1.2), "black_flame_bolt", 1.0f)
+                .impact("black_flame_hit", 1.0)
+                .maxAge(20 * 6)
+                .onEntityHit(pos -> {
+                    if (!AbilityUtil.damageNearbyEntities(serverLevel, entity, 2.5f, damage, pos, true, false, true, 0, 20 * 5,
+                            ModDamageTypes.source(level, ModDamageTypes.BLACK_FLAME, entity)))
+                        return false;
+                    NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, pos, entity, this, interactionFlags, 2.5, 10));
+                    return true;
+                })
+                .onBlockHit(hit -> {
+                    Vec3 pos = hit.getLocation();
+                    NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, pos, entity, this, interactionFlags, 2.5, 10));
+                    BlockPos firePos = hit.getBlockPos().relative(hit.getDirection());
+                    if (griefing && level.getBlockState(firePos).canBeReplaced())
+                        level.setBlockAndUpdate(firePos, Blocks.FIRE.defaultBlockState());
+                });
+        level.addFreshEntity(bolt);
     }
 }

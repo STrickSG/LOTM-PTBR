@@ -1,5 +1,7 @@
 package de.jakob.lotm.dimension.forsaken_land.isle;
 
+import de.jakob.lotm.dimension.forsaken_land.isle.court.CourtFrame;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.CourtGround;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
@@ -9,10 +11,12 @@ public final class IsleShape {
 
     public static final int SEA_SURFACE = 63;
     private static final double SEA_DEPTH = 33;
+    private static final int COURT_MARGIN = 6;
 
-    public enum Kind { ISLE, SEA }
+    public enum Kind { ISLE, SEA, COURT }
 
     private final IsleGeometry geo;
+    private final CourtFrame court;
     private final SimplexNoise coast;
     private final SimplexNoise coves;
     private final SimplexNoise hills;
@@ -23,6 +27,7 @@ public final class IsleShape {
 
     public IsleShape(IsleGeometry geo, long seed) {
         this.geo = geo;
+        this.court = CourtFrame.of(geo);
         RandomSource random = RandomSource.create(seed ^ 0x5F0E5A1E15L);
         this.coast = new SimplexNoise(random);
         this.coves = new SimplexNoise(random);
@@ -55,6 +60,17 @@ public final class IsleShape {
     }
 
     public double height(double x, double z) {
+        double natural = natural(x, z);
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        int cx = court.courtX(bx, bz), cz = court.courtZ(bx, bz);
+        int top = CourtGround.top(cx, cz);
+        if (top == 0) return natural;
+        if (CourtGround.inside(cx, cz)) return top + 1;
+        double rough = 0.5 + 0.5 * detail.getValue(x / 9.0, z / 9.0);
+        return Math.max(natural, top + 1 - 2.5 * rough);
+    }
+
+    private double natural(double x, double z) {
         double t = inland(x, z);
         if (t >= 0) {
             double beach = 2.5 * smooth(t / 10.0);
@@ -86,12 +102,20 @@ public final class IsleShape {
         double r2 = dx * dx + dz * dz;
         double outer = BLEND_END;
         if (r2 > outer * outer) return null;
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        int cx = court.courtX(bx, bz), cz = court.courtZ(bx, bz);
+        if (CourtGround.near(cx, cz, COURT_MARGIN)) return Kind.COURT;
+        if (cx < 0 && CourtGround.top(cx, cz) >= SEA_SURFACE) return Kind.ISLE;
         if (r2 < (double) WALL_INNER * WALL_INNER) return inland(x, z) > -5 ? Kind.ISLE : Kind.SEA;
         double r = Math.sqrt(r2);
         return r < BLEND_END - 45 + 40 * edge.getValue(x / 200.0, z / 200.0) ? Kind.SEA : null;
     }
 
     public boolean isIsleGround(double x, double z) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        int cx = court.courtX(bx, bz), cz = court.courtZ(bx, bz);
+        if (CourtGround.near(cx, cz, COURT_MARGIN)) return false;
+        if (cx < 0 && CourtGround.top(cx, cz) >= SEA_SURFACE) return true;
         return geo.distance(x, z) < WALL_INNER && inland(x, z) > -5;
     }
 

@@ -1,5 +1,10 @@
 package de.jakob.lotm.entity.custom.ability_entities.door_pathway;
 
+import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
+import com.lowdragmc.photon.client.fx.FX;
+import com.lowdragmc.photon.client.fx.FXHelper;
+import de.jakob.lotm.util.helper.FxHandler;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.dimension.spirit_world.SpiritWorldHandler;
@@ -91,11 +96,31 @@ public class TravelersDoorEntity extends Entity {
     }
 
     @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide) return;
+        FX fx = FXHelper.getFX(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "travelers_door_ambient"));
+        if (fx == null) return;
+        EntityEffectExecutor executor = new EntityEffectExecutor(fx, level(), this, EntityEffectExecutor.AutoRotate.NONE);
+        executor.setForcedDeath(true);
+        executor.setOffset(0, -getEyeHeight(), 0);
+        executor.setRotation(FxHandler.yawTowards(getLookAngle()));
+        try {
+            executor.start();
+        } catch (java.util.ConcurrentModificationException ignored) {
+        }
+    }
+
+    @Override
     public void tick() {
         super.tick();
 
         if(!(level() instanceof ServerLevel serverLevel)) {
             return;
+        }
+
+        if (tickCount == 2) {
+            FxHandler.play(serverLevel, "travelers_door_open", position(), 1.0, FxHandler.yawTowards(getLookAngle()));
         }
 
         serverLevel.setChunkForced(chunkPosition().x, chunkPosition().z, true);
@@ -201,6 +226,7 @@ public class TravelersDoorEntity extends Entity {
         for (Entity entity : this.level().getEntities(this, this.getBoundingBox().inflate(TELEPORT_RANGE), e -> e != this && e.isAlive())) {
             if(!(entity instanceof LivingEntity living) || casterSeq <= 2) {
                 entity.teleportTo(level, destX, destY, destZ, Set.of(), entity.getYRot(), entity.getXRot());
+                FxHandler.play(level, "teleport_arrive", new Vec3(destX, destY, destZ), 1.0);
                 continue;
             }
 
@@ -221,7 +247,10 @@ public class TravelersDoorEntity extends Entity {
                 ParticleUtil.spawnParticles(level, ParticleTypes.END_ROD, currentEntityPos[0].add(0, .5, 0), 35, .4, .1);
                 ParticleUtil.spawnParticles(level, ParticleTypes.PORTAL, currentEntityPos[0].add(0, .5, 0), 35, .7, .1);
 
-            }, () -> entity.teleportTo((ServerLevel) this.level(), destX, destY, destZ, Set.of(), entity.getYRot(), entity.getXRot()), level);
+            }, () -> {
+                entity.teleportTo((ServerLevel) this.level(), destX, destY, destZ, Set.of(), entity.getYRot(), entity.getXRot());
+                FxHandler.play((ServerLevel) this.level(), "teleport_arrive", new Vec3(destX, destY, destZ), 1.0);
+            }, level);
         }
     }
 

@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.util.helper.FxHandler;
+
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.FireRavenEntity;
@@ -75,7 +77,7 @@ public class PyrokinesisAbility extends SelectableAbility {
             return;
 
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f).subtract(startPos).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
 
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 1.0f);
         boolean ride = player.isShiftKeyDown() && BeyonderData.getSequence(entity) <= 5;
@@ -98,6 +100,9 @@ public class PyrokinesisAbility extends SelectableAbility {
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
         float damage = baseDamage/2;
+
+        level.playSound(null, entity.blockPosition(), SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 0.6f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.PHANTOM_FLAP, entity.getSoundSource(), 1.5f, 0.8f);
 
         for(int i = 0; i < 7 - entitySeq; i++) {
             Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), random.nextDouble(.5, 11f), random.nextDouble(-10.5, 10.5), random.nextDouble(.1, 9));
@@ -141,10 +146,10 @@ public class PyrokinesisAbility extends SelectableAbility {
                 new Vector3f((float) lookAngle.x, (float) lookAngle.y, (float) lookAngle.z)
         );
 
-        PacketHandler.sendToNearbyPlayers(
-                new PlayPhotonBlockEffectPacket("flame_wall", blockPos, offsetX, offsetY, offsetZ, 3, rotation, -1, false, true, null),
-                (ServerLevel) level, flamePos, 128
-        );
+        String variant = PriestFlameVariants.byId(AbilityUtil.getSeqWithArt(entity, this)).name().toLowerCase(java.util.Locale.ROOT);
+        Quaternionf wallRotation = FxHandler.yawTowards(lookAngle);
+        java.util.UUID wallFx = FxHandler.playCancellable((ServerLevel) level, "flame_wall_" + variant, targetPos, 1.0, wallRotation);
+        level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.FIRECHARGE_USE, entity.getSoundSource(), 2.0f, 0.5f);
 
         float damage = baseDamage/6;
 
@@ -164,7 +169,10 @@ public class PyrokinesisAbility extends SelectableAbility {
                     }
                 }
             }
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(targetPos, level)));
+        }, () -> {
+            FxHandler.cancel((ServerLevel) level, wallFx);
+            FxHandler.play((ServerLevel) level, "flame_wall_end_" + variant, targetPos, 1.0, wallRotation);
+        }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(targetPos, level)));
     }
 
     //TODO: PLace flame blocks on griefing

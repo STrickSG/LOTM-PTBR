@@ -488,10 +488,12 @@ public class DimensionProvider {
                                 .add(Registries.STRUCTURE, bootstrap -> {
                                     SpiritPatchWorldgen.structures(bootstrap);
                                     ForsakenLandWorldgen.structures(bootstrap);
+                                    de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsleWorldgen.structures(bootstrap);
                                 })
                                 .add(Registries.STRUCTURE_SET, bootstrap -> {
                                     SpiritPatchWorldgen.structureSets(bootstrap);
                                     ForsakenLandWorldgen.structureSets(bootstrap);
+                                    de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsleWorldgen.structureSets(bootstrap);
                                 })
                                 .add(Registries.NOISE_SETTINGS, ForsakenLandWorldgen::noiseSettings)
 

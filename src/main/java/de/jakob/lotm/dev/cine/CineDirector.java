@@ -1,0 +1,751 @@
+package de.jakob.lotm.dev.cine;
+
+import com.google.gson.Gson;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.AbilityCooldownComponent;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
+import de.jakob.lotm.util.BeyonderData;
+import net.minecraft.Util;
+import net.minecraft.client.Camera;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL21;
+import org.lwjgl.opengl.GL30;
+import org.lwjgl.system.MemoryUtil;
+import org.slf4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.locks.LockSupport;
+import java.util.stream.Stream;
+
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
+public final class CineDirector {
+    public static final boolean ENABLED = Boolean.getBoolean("lotm.cine");
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Gson GSON = new Gson();
+    private static final String WORLD = "cine";
+
+    private enum Phase {BOOT, IDLE, SETUP, SETTLE, RUN, COOLDOWN}
+
+    private static volatile Phase phase = Phase.BOOT;
+    private static boolean bootStarted;
+    private static int ticker;
+
+    private static volatile CineScene scene;
+    private static volatile double[] origin;
+    private static volatile boolean setupDone;
+    private static volatile Throwable setupError;
+    private static final Map<String, Entity> actors = new HashMap<>();
+
+    private static int loadedChunks;
+    private static int stableTicks;
+    private static int frame;
+    private static int prerollFrames;
+    private static int captureFrames;
+    private static double fov = 70;
+    private static CineEncoder encoder;
+    private static ByteBuffer readback;
+
+    private static volatile long fakeNanos;
+    private static long fakeBase;
+    private static long lastFrameReal;
+    private static volatile boolean serverRunning;
+    private static volatile int serverTick;
+    private static volatile int serverTicksDone;
+
+    private static Method cameraSetPosition;
+    private static Field nextTickTime;
+
+    private CineDirector() {
+    }
+
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (!ENABLED) return;
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            tick(mc);
+        } catch (Throwable t) {
+            fail(mc, t);
+        }
+    }
+
+    private static void tick(Minecraft mc) throws Exception {
+        ticker++;
+        switch (phase) {
+            case BOOT -> {
+                if (mc.level != null && mc.player != null && mc.getSingleplayerServer() != null) {
+                    onWorldReady(mc);
+                    phase = Phase.IDLE;
+                } else if (!bootStarted && mc.getOverlay() == null && mc.screen instanceof TitleScreen) {
+                    bootStarted = true;
+                    createWorld(mc);
+                }
+                return;
+            }
+            case IDLE -> {
+                if (ticker % 10 == 0) pollQueue(mc);
+            }
+            case SETUP -> {
+                if (!setupDone) break;
+                if (setupError != null) throw new RuntimeException("staging failed", setupError);
+                if (scene.scan != null) {
+                    Files.writeString(statusFile(mc, scene), "ok scan");
+                    log("scanned " + scene.name);
+                    phase = Phase.IDLE;
+                    break;
+                }
+                ticker = 0;
+                stableTicks = 0;
+                loadedChunks = -1;
+                phase = Phase.SETTLE;
+            }
+            case SETTLE -> {
+                applyWindow(mc);
+                int loaded = mc.level.getChunkSource().getLoadedChunksCount();
+                if (loaded != loadedChunks) {
+                    loadedChunks = loaded;
+                    stableTicks = 0;
+                } else {
+                    stableTicks++;
+                }
+                int radius = mc.options.getEffectiveRenderDistance();
+                boolean built = loaded >= 0.85 * Math.PI * radius * radius && stableTicks >= 40 && mc.levelRenderer.hasRenderedAllSections();
+                if (ticker >= scene.settle && (built || ticker >= scene.settle + 1500)) startRun(mc);
+            }
+            case COOLDOWN -> {
+                if (ticker >= scene.cooldown) finish(mc);
+            }
+            default -> {
+            }
+        }
+
+        mc.options.hideGui = true;
+        if (mc.screen != null) mc.setScreen(null);
+        if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();
+    }
+
+    private static void createWorld(Minecraft mc) throws IOException {
+        Path save = mc.gameDirectory.toPath().resolve("saves").resolve(WORLD);
+        if (Files.exists(save)) {
+            try (Stream<Path> walk = Files.walk(save)) {
+                walk.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+            }
+        }
+
+        GameRules rules = new GameRules();
+        rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+        rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+        rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+        LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.EASY, true, rules, WorldDataConfiguration.DEFAULT);
+        long seed = Long.getLong("lotm.cine.seed", 20261110L);
+        log("creating world, seed " + seed);
+        mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(seed, true, false), WorldPresets::createNormalWorldDimensions, mc.screen);
+    }
+
+    private static void onWorldReady(Minecraft mc) throws Exception {
+        cameraSetPosition = Camera.class.getDeclaredMethod("setPosition", Vec3.class);
+        cameraSetPosition.setAccessible(true);
+        nextTickTime = MinecraftServer.class.getDeclaredField("nextTickTimeNanos");
+        nextTickTime.setAccessible(true);
+
+        mc.options.hideGui = true;
+        mc.options.pauseOnLostFocus = false;
+        mc.options.bobView().set(false);
+        mc.options.enableVsync().set(false);
+        mc.options.framerateLimit().set(260);
+        mc.getWindow().updateVsync(false);
+
+        Path root = root(mc);
+        Files.createDirectories(root.resolve("queue"));
+        Files.createDirectories(root.resolve("done"));
+        Files.createDirectories(root.resolve("out"));
+
+        MinecraftServer server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            for (String rule : List.of("doMobSpawning false", "doDaylightCycle false", "doWeatherCycle false", "allowBeyonderSpawning false",
+                    "doFireTick false", "mobGriefing false", "doTraderSpawning false", "doPatrolSpawning false", "doInsomnia false",
+                    "spawnWithCharacteristic false", "applyNotActingPenalty false", "sendCommandFeedback false")) {
+                command(server, player, "gamerule " + rule);
+            }
+        });
+        log("world ready, waiting for scenes in " + root.resolve("queue"));
+        Files.writeString(root.resolve("ready.txt"), "ready");
+    }
+
+    private static void pollQueue(Minecraft mc) throws IOException {
+        Path queue = root(mc).resolve("queue");
+        Path next;
+        try (Stream<Path> files = Files.list(queue)) {
+            next = files.filter(p -> p.toString().endsWith(".json")).sorted().findFirst().orElse(null);
+        }
+        if (next == null) return;
+
+        String json = Files.readString(next);
+        Files.move(next, root(mc).resolve("done").resolve(next.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+        CineScene parsed = GSON.fromJson(json, CineScene.class);
+        if (parsed.name == null) parsed.name = next.getFileName().toString().replace(".json", "");
+        if (parsed.quit) {
+            log("quit requested");
+            mc.stop();
+            return;
+        }
+        Files.deleteIfExists(statusFile(mc, parsed));
+
+        scene = parsed;
+        origin = null;
+        setupDone = false;
+        setupError = null;
+        phase = Phase.SETUP;
+        log("staging " + parsed.name);
+
+        MinecraftServer server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            try {
+                if (parsed.scan != null) scan(server, parsed, root(mc).resolve("out").resolve(parsed.name + ".csv"));
+                else stage(server, parsed);
+            } catch (Throwable t) {
+                setupError = t;
+            } finally {
+                setupDone = true;
+            }
+        });
+    }
+
+    private static void startRun(Minecraft mc) throws IOException {
+        CineScene s = scene;
+        applyWindow(mc);
+        RenderTarget target = mc.getMainRenderTarget();
+        if (target.width != s.width || target.height != s.height) {
+            throw new IOException("render target is " + target.width + "x" + target.height + ", wanted " + s.width + "x" + s.height);
+        }
+
+        Path root = root(mc);
+        String ffmpeg = System.getProperty("lotm.cine.ffmpeg", "ffmpeg");
+        encoder = new CineEncoder(ffmpeg, s.width, s.height, s.fps, s.crf, root.resolve("out").resolve(s.name + ".mp4").toFile(), root.resolve("out").resolve(s.name + ".ffmpeg.log").toFile());
+        if (readback == null || readback.capacity() != s.width * s.height * 4) {
+            if (readback != null) MemoryUtil.memFree(readback);
+            readback = MemoryUtil.memAlloc(s.width * s.height * 4);
+        }
+
+        frame = 0;
+        prerollFrames = s.preroll * s.fps / 20;
+        captureFrames = s.duration * s.fps / 20;
+        serverTick = 0;
+        fakeBase = Util.getNanos();
+        fakeNanos = fakeBase;
+        lastFrameReal = System.nanoTime();
+        Util.timeSource = () -> fakeNanos;
+        serverRunning = true;
+        phase = Phase.RUN;
+        log("rolling " + s.name + ": " + prerollFrames + " preroll + " + captureFrames + " frames");
+    }
+
+    @SubscribeEvent
+    public static void onFrameEnd(RenderFrameEvent.Post event) {
+        if (!ENABLED) return;
+        Minecraft mc = Minecraft.getInstance();
+        Phase current = phase;
+        if (current != Phase.RUN && current != Phase.SETTLE && current != Phase.COOLDOWN) return;
+
+        try {
+            if (current == Phase.RUN) {
+                if (frame >= prerollFrames) capture(mc);
+                frame++;
+                if (frame >= prerollFrames + captureFrames) {
+                    stopRun();
+                } else {
+                    advanceClock(mc);
+                }
+            }
+            double[] focus = scene.camera.focus != null ? scene.camera.focus : new double[]{0, 1, 0};
+            cameraSetPosition.invoke(mc.gameRenderer.getMainCamera(), toWorld(focus));
+        } catch (Throwable t) {
+            fail(mc, t);
+        }
+    }
+
+    private static void capture(Minecraft mc) throws IOException, InterruptedException {
+        CineScene s = scene;
+        RenderTarget target = mc.getMainRenderTarget();
+        if (target.width != s.width || target.height != s.height) throw new IOException("window was resized during the take");
+
+        GlStateManager._glBindBuffer(GL21.GL_PIXEL_PACK_BUFFER, 0);
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, target.frameBufferId);
+        GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
+        readback.clear();
+        GL11.glReadPixels(0, 0, s.width, s.height, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, readback);
+        target.bindWrite(false);
+
+        byte[] pixels = encoder.buffer();
+        readback.get(0, pixels, 0, pixels.length);
+        encoder.submit(pixels);
+    }
+
+    private static void advanceClock(Minecraft mc) throws IllegalAccessException {
+        long frameNanos = 1_000_000_000L / scene.fps;
+        long wait = lastFrameReal + frameNanos - System.nanoTime();
+        if (wait > 0 && scene.throttle) LockSupport.parkNanos(wait);
+        lastFrameReal = System.nanoTime();
+
+        long now = fakeBase + frame * 1_000_000_000L / scene.fps;
+        MinecraftServer server = mc.getSingleplayerServer();
+        int done = serverTicksDone;
+        fakeNanos = now;
+        if (server != null && now - nextTickTime.getLong(server) >= 0) {
+            long deadline = System.nanoTime() + 5_000_000_000L;
+            while (serverTicksDone == done && System.nanoTime() < deadline) LockSupport.parkNanos(200_000L);
+        }
+    }
+
+    private static void stopRun() throws IOException, InterruptedException {
+        serverRunning = false;
+        releaseClock();
+        int exit = encoder.finish();
+        encoder = null;
+        if (exit != 0) throw new IOException("ffmpeg exited with " + exit);
+        ticker = 0;
+        phase = Phase.COOLDOWN;
+    }
+
+    private static void releaseClock() {
+        long offset = fakeNanos - System.nanoTime();
+        Util.timeSource = () -> System.nanoTime() + offset;
+    }
+
+    private static void finish(Minecraft mc) throws IOException {
+        CineScene s = scene;
+        double[] o = origin;
+        MinecraftServer server = mc.getSingleplayerServer();
+        server.execute(() -> clearStage(server));
+        clearTasks("de.jakob.lotm.util.scheduling.ClientScheduler");
+        mc.particleEngine.setLevel(mc.level);
+        Files.writeString(statusFile(mc, s), "ok origin=" + o[0] + "," + o[1] + "," + o[2] + " frames=" + captureFrames);
+        log("finished " + s.name);
+        phase = Phase.IDLE;
+    }
+
+    private static void fail(Minecraft mc, Throwable t) {
+        LOGGER.error("[cine] take failed", t);
+        if (serverRunning) {
+            serverRunning = false;
+            releaseClock();
+        }
+        if (encoder != null) {
+            encoder.abort();
+            encoder = null;
+        }
+        CineScene s = scene;
+        try {
+            log("FAILED " + (s == null ? "?" : s.name) + ": " + t);
+            if (s != null) Files.writeString(statusFile(mc, s), "error " + t + (t.getCause() != null ? " / " + t.getCause() : ""));
+        } catch (IOException ignored) {
+        }
+        if (phase != Phase.BOOT) phase = Phase.IDLE;
+    }
+
+
+    @SubscribeEvent
+    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        CineScene.Pose pose = currentPose();
+        if (pose == null) return;
+        Vec3 from = toWorld(new double[]{pose.x(), pose.y(), pose.z()});
+        Vec3 to = toWorld(new double[]{pose.lx(), pose.ly(), pose.lz()});
+        double dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        float roll = pose.roll();
+
+        float shake = scene.camera.shake;
+        if (shake > 0) {
+            double t = sceneTime();
+            yaw += shake * (float) (Math.sin(t * 0.31) + 0.6 * Math.sin(t * 0.73 + 1.3));
+            pitch += shake * (float) (Math.sin(t * 0.27 + 0.5) + 0.6 * Math.sin(t * 0.61 + 2.1));
+            roll += shake * 0.4f * (float) Math.sin(t * 0.19 + 0.9);
+        }
+        event.setYaw(yaw);
+        event.setPitch(pitch);
+        event.setRoll(roll);
+    }
+
+    @SubscribeEvent
+    public static void onFov(ViewportEvent.ComputeFov event) {
+        CineScene.Pose pose = currentPose();
+        if (pose == null) return;
+        try {
+            cameraSetPosition.invoke(event.getCamera(), toWorld(new double[]{pose.x(), pose.y(), pose.z()}));
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+        event.setFOV(pose.fov());
+    }
+
+    private static CineScene.Pose currentPose() {
+        if (!ENABLED || scene == null || origin == null || cameraSetPosition == null) return null;
+        Phase current = phase;
+        if (current != Phase.RUN && current != Phase.SETTLE && current != Phase.COOLDOWN) return null;
+        return scene.evalCamera(sceneTime());
+    }
+
+    private static double sceneTime() {
+        return switch (phase) {
+            case RUN -> -scene.preroll + frame * 20.0 / scene.fps;
+            case COOLDOWN -> scene.duration;
+            default -> 0;
+        };
+    }
+
+    private static void applyWindow(Minecraft mc) {
+        Window window = mc.getWindow();
+        if (window.getWidth() != scene.width || window.getHeight() != scene.height) {
+            window.setWidth(scene.width);
+            window.setHeight(scene.height);
+            mc.resizeDisplay();
+        }
+        CameraType wanted = scene.caster.hidden ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK;
+        if (mc.options.getCameraType() != wanted) mc.options.setCameraType(wanted);
+    }
+
+
+    @SubscribeEvent
+    public static void onServerTickStart(ServerTickEvent.Pre event) {
+        if (!ENABLED || !serverRunning) return;
+        CineScene s = scene;
+        int t = serverTick++ - s.preroll;
+        for (CineScene.Event e : s.events) {
+            if (e.t != t) continue;
+            try {
+                play(event.getServer(), s, e);
+            } catch (Throwable error) {
+                LOGGER.error("[cine] event at t={} failed", t, error);
+                log("event at t=" + t + " failed: " + error);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTickEnd(ServerTickEvent.Post event) {
+        if (ENABLED) serverTicksDone++;
+    }
+
+    private static void stage(MinecraftServer server, CineScene s) throws Exception {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+        clearStage(server);
+
+        if (s.world.time != null) level.setDayTime(s.world.time);
+        String weather = s.world.weather == null ? "clear" : s.world.weather;
+        command(server, player, "weather " + weather);
+        command(server, player, "gamerule allowAbilityGriefing " + s.world.griefing);
+
+        double[] o = locate(level, player, s.world);
+        log("origin " + o[0] + " " + o[1] + " " + o[2]);
+
+        Vec3 at = place(level, o, s.world.heading, s.caster.pos, s.caster.snap);
+        player.setGameMode(GameType.CREATIVE);
+        player.removeAllEffects();
+        player.setHealth(player.getMaxHealth());
+        String pathway = s.caster.pathway == null ? "none" : s.caster.pathway;
+        BeyonderData.setBeyonder(player, pathway, s.caster.sequence, true, true, true, true);
+        player.getAbilities().flying = s.caster.fly;
+        player.onUpdateAbilities();
+        player.teleportTo(level, at.x, at.y, at.z, s.caster.yaw + s.world.heading, s.caster.pitch);
+        player.setYHeadRot(s.caster.yaw + s.world.heading);
+
+        for (CineScene.Actor a : s.actors) {
+            Entity entity;
+            if (a.pathway != null) {
+                String skin = a.skin != null ? a.skin : BeyonderNPCEntity.getRandomBeyonderSkin();
+                entity = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, a.hostile, skin, a.pathway, a.sequence, false, false);
+            } else {
+                entity = EntityType.byString(a.type).orElseThrow(() -> new IllegalArgumentException("unknown entity " + a.type)).create(level);
+            }
+            if (entity == null) throw new IllegalArgumentException("could not create " + a.type);
+            Vec3 p = place(level, o, s.world.heading, a.pos, a.snap);
+            entity.moveTo(p.x, p.y, p.z, a.yaw + s.world.heading, 0);
+            entity.setYHeadRot(a.yaw + s.world.heading);
+            if (entity instanceof Mob mob) {
+                mob.setNoAi(a.noai);
+                mob.setPersistenceRequired();
+                mob.yBodyRot = a.yaw + s.world.heading;
+            }
+            if (a.nbt != null) {
+                CompoundTag tag = entity.saveWithoutId(new CompoundTag());
+                tag.merge(TagParser.parseTag(a.nbt));
+                entity.load(tag);
+            }
+            entity.setSilent(true);
+            level.addFreshEntity(entity);
+            if (a.id != null) actors.put(a.id, entity);
+        }
+
+        origin = o;
+    }
+
+    private static void scan(MinecraftServer server, CineScene s, Path out) throws IOException {
+        ServerLevel level = server.overworld();
+        var generator = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        StringBuilder csv = new StringBuilder("x,z,surface,floor,biome").append(System.lineSeparator());
+        int cx = (int) s.scan.center[0], cz = (int) s.scan.center[1];
+        for (int x = cx - s.scan.radius; x <= cx + s.scan.radius; x += s.scan.step) {
+            for (int z = cz - s.scan.radius; z <= cz + s.scan.radius; z += s.scan.step) {
+                int surface = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                int floor = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+                String biome = generator.getBiomeSource().getNoiseBiome(x >> 2, surface >> 2, z >> 2, random.sampler())
+                        .unwrapKey().map(key -> key.location().toString()).orElse("?");
+                csv.append(x).append(',').append(z).append(',').append(surface).append(',').append(floor).append(',').append(biome).append(System.lineSeparator());
+            }
+        }
+        Files.writeString(out, csv);
+    }
+
+    private static void clearStage(MinecraftServer server) {
+        List<Entity> stale = new ArrayList<>();
+        for (Entity entity : server.overworld().getAllEntities()) {
+            if (entity != null && !(entity instanceof Player)) stale.add(entity);
+        }
+        stale.forEach(Entity::discard);
+        actors.clear();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            try {
+                ToggleAbility.cleanUp(player.serverLevel(), player);
+            } catch (RuntimeException e) {
+                LOGGER.warn("[cine] could not stop toggled abilities", e);
+            }
+        }
+        clearTasks("de.jakob.lotm.util.scheduling.ServerScheduler");
+    }
+
+    private static void clearTasks(String scheduler) {
+        try {
+            Field tasks = Class.forName(scheduler).getDeclaredField("tasks");
+            tasks.setAccessible(true);
+            ((Map<?, ?>) tasks.get(null)).clear();
+        } catch (ReflectiveOperationException e) {
+            LOGGER.warn("[cine] could not clear {}", scheduler, e);
+        }
+    }
+
+    private static double[] locate(ServerLevel level, ServerPlayer player, CineScene.World world) {
+        if (world.origin != null) {
+            double x = world.origin[0], z = world.origin[world.origin.length - 1];
+            double y = world.origin.length == 3 ? world.origin[1] : ground(level, x, z, world);
+            return new double[]{x, y, z};
+        }
+
+        BlockPos from = world.searchFrom != null ? BlockPos.containing(world.searchFrom[0], 80, world.searchFrom[1]) : player.blockPosition();
+        BlockPos found = from;
+        if (world.biome != null) {
+            ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.parse(world.biome));
+            Pair<BlockPos, Holder<Biome>> result = level.findClosestBiome3d(holder -> holder.is(key), from, 6400, 32, 64);
+            if (result == null) throw new IllegalStateException("no " + world.biome + " within range");
+            found = result.getFirst();
+        }
+
+        double bestX = found.getX() + 0.5, bestZ = found.getZ() + 0.5;
+        if (world.flat > 0) {
+            double best = Double.MAX_VALUE;
+            for (int dx = -world.flat; dx <= world.flat; dx += 8) {
+                for (int dz = -world.flat; dz <= world.flat; dz += 8) {
+                    double x = found.getX() + dx + 0.5, z = found.getZ() + dz + 0.5;
+                    double sum = 0, sumSq = 0;
+                    boolean wet = false;
+                    for (int sx = -12; sx <= 12; sx += 6) {
+                        for (int sz = -12; sz <= 12; sz += 6) {
+                            double h = ground(level, x + sx, z + sz, world);
+                            sum += h;
+                            sumSq += h * h;
+                            wet |= !level.getFluidState(BlockPos.containing(x + sx, h - 1, z + sz)).isEmpty();
+                        }
+                    }
+                    double variance = sumSq / 25 - (sum / 25) * (sum / 25) + (wet ? 1000 : 0) + (dx * dx + dz * dz) * 1e-4;
+                    if (variance < best) {
+                        best = variance;
+                        bestX = x;
+                        bestZ = z;
+                    }
+                }
+            }
+        }
+        return new double[]{bestX, ground(level, bestX, bestZ, world), bestZ};
+    }
+
+    private static double ground(ServerLevel level, double x, double z, CineScene.World world) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        level.getChunk(bx >> 4, bz >> 4);
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+    }
+
+    private static Vec3 place(ServerLevel level, double[] o, float heading, double[] local, boolean snap) {
+        double[] w = toWorld(o, heading, local);
+        if (snap) {
+            int bx = (int) Math.floor(w[0]), bz = (int) Math.floor(w[2]);
+            level.getChunk(bx >> 4, bz >> 4);
+            w[1] = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) + local[1];
+        }
+        return new Vec3(w[0], w[1], w[2]);
+    }
+
+    private static void play(MinecraftServer server, CineScene s, CineScene.Event e) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+        LivingEntity who = e.who == null ? player : (LivingEntity) actors.get(e.who);
+        if (who == null) throw new IllegalArgumentException("unknown actor " + e.who);
+        double[] o = origin;
+
+        if (e.move != null) {
+            Vec3 p = place(level, o, s.world.heading, e.move, e.snap);
+            if (who == player) player.connection.teleport(p.x, p.y, p.z, player.getYRot(), player.getXRot());
+            else who.moveTo(p.x, p.y, p.z, who.getYRot(), who.getXRot());
+        }
+
+        Float yaw = e.yaw == null ? null : e.yaw + s.world.heading;
+        Float pitch = e.pitch;
+        Vec3 aim = null;
+        if (e.aimAt != null) {
+            Entity target = actors.get(e.aimAt);
+            if (target != null) aim = target.getEyePosition();
+        } else if (e.aim != null) {
+            double[] w = toWorld(o, s.world.heading, e.aim);
+            aim = new Vec3(w[0], w[1], w[2]);
+        }
+        if (aim != null) {
+            Vec3 d = aim.subtract(who.getEyePosition());
+            yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+            pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+        }
+        if (yaw != null || pitch != null) {
+            float y = yaw != null ? yaw : who.getYRot();
+            float p = pitch != null ? pitch : who.getXRot();
+            if (who == player) {
+                player.connection.teleport(player.getX(), player.getY(), player.getZ(), y, p);
+            } else {
+                who.setYRot(y);
+                who.setXRot(p);
+                who.yBodyRot = y;
+            }
+            who.setYHeadRot(y);
+        }
+
+        if (e.vel != null) {
+            double[] v = toWorld(new double[]{0, 0, 0}, s.world.heading, e.vel);
+            who.setDeltaMovement(v[0], v[1], v[2]);
+            who.hurtMarked = true;
+        }
+        if (e.target != null && who instanceof Mob mob && actors.get(e.target) instanceof LivingEntity target) {
+            mob.setTarget(target);
+        }
+        if (e.swing) who.swing(InteractionHand.MAIN_HAND, true);
+        if (e.command != null) command(server, player, e.command);
+
+        if (e.cast != null) {
+            Ability ability = LOTMCraft.abilityHandler.getById(e.cast);
+            if (ability == null) throw new IllegalArgumentException("unknown ability " + e.cast);
+            who.getData(ModAttachments.COOLDOWN_COMPONENT).removeAllCooldowns();
+            AbilityCooldownComponent.syncToClient(who);
+            if (ability instanceof SelectableAbility selectable && e.sub >= 0) selectable.addSubAbilityOverride(who, e.sub);
+            ability.useAbility(level, who, false, false, false, false);
+        }
+    }
+
+    private static void command(MinecraftServer server, ServerPlayer player, String command) {
+        server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command);
+    }
+
+
+    private static Vec3 toWorld(double[] local) {
+        double[] w = toWorld(origin, scene.world.heading, local);
+        return new Vec3(w[0], w[1], w[2]);
+    }
+
+    private static double[] toWorld(double[] o, float heading, double[] local) {
+        double rad = Math.toRadians(heading);
+        double cos = Math.cos(rad), sin = Math.sin(rad);
+        return new double[]{
+                o[0] + local[0] * cos - local[2] * sin,
+                o[1] + local[1],
+                o[2] + local[0] * sin + local[2] * cos
+        };
+    }
+
+    private static Path root(Minecraft mc) {
+        return mc.gameDirectory.toPath().resolve("cine");
+    }
+
+    private static Path statusFile(Minecraft mc, CineScene s) {
+        return root(mc).resolve("done").resolve(s.name + ".txt");
+    }
+
+    private static void log(String message) {
+        LOGGER.info("[cine] {}", message);
+        try {
+            Path file = root(Minecraft.getInstance()).resolve("log.txt");
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, message + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException ignored) {
+        }
+    }
+}

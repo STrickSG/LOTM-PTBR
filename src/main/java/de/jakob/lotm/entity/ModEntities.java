@@ -106,6 +106,10 @@ public class ModEntities {
             ENTITY_TYPES.register("water_bolt", () -> EntityType.Builder.<WaterBoltEntity>of(WaterBoltEntity::new, MobCategory.MISC)
                     .sized(.55f, .55f).noSave().build("water_bolt"));
 
+    public static final Supplier<EntityType<FxProjectileEntity>> FX_PROJECTILE =
+            ENTITY_TYPES.register("fx_projectile", () -> EntityType.Builder.<FxProjectileEntity>of(FxProjectileEntity::new, MobCategory.MISC)
+                    .sized(.4f, .4f).clientTrackingRange(10).updateInterval(1).noSave().build("fx_projectile"));
+
     public static final Supplier<EntityType<FirePlateEntity>> FIRE_PLATE =
             ENTITY_TYPES.register("fire_armor_plate", () -> EntityType.Builder.<FirePlateEntity>of(FirePlateEntity::new, MobCategory.MISC)
                     .sized(1.5f, 4f).build("fire_armor_plate"));

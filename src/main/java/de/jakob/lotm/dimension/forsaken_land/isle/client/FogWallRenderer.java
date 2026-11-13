@@ -43,6 +43,8 @@ public final class FogWallRenderer {
     private static final float[] BAND_ALPHA = {1f, 1f, 1f, 0.8f, 0f};
     private static final float GAP_FADE = 8f;
     private static final int SIDE_PLANES = 4;
+    private static final float RANGE = 112f;
+    private static final float RANGE_FADE = 40f;
 
     static float brightness(float partialTick) {
         ClientLevel level = Minecraft.getInstance().level;
@@ -69,7 +71,7 @@ public final class FogWallRenderer {
         if (geo == null) return;
 
         Vec3 cam = event.getCamera().getPosition();
-        float far = mc.gameRenderer.getDepthFar();
+        float far = Math.min(mc.gameRenderer.getDepthFar(), RANGE);
         double r = geo.distance(cam.x, cam.z);
         if (r - WALL_OUTER > far + SEGMENT) return;
 
@@ -184,6 +186,9 @@ public final class FogWallRenderer {
         float rx0 = (float) (x0 - cam.x), rz0 = (float) (z0 - cam.z);
         float rx1 = (float) (x1 - cam.x), rz1 = (float) (z1 - cam.z);
         float cr = Mth.clamp(red, 0f, 1f), cg = Mth.clamp(green, 0f, 1f), cb = Mth.clamp(blue, 0f, 1f);
+        alpha0 *= rangeFade(rx0, rz0);
+        alpha1 *= rangeFade(rx1, rz1);
+        if (alpha0 <= 0f && alpha1 <= 0f) return;
         for (int band = 0; band < BAND_Y.length - 1; band++) {
             float y0 = BAND_Y[band], y1 = BAND_Y[band + 1];
             float ry0 = (float) (y0 - cam.y), ry1 = (float) (y1 - cam.y);
@@ -194,6 +199,12 @@ public final class FogWallRenderer {
             b.addVertex(mat, rx1, ry1, rz1).setUv(u1, v1).setColor(cr, cg, cb, alpha1 * a1);
             b.addVertex(mat, rx0, ry1, rz0).setUv(u0, v1).setColor(cr, cg, cb, alpha0 * a1);
         }
+    }
+
+    private static float rangeFade(float dx, float dz) {
+        float f = (Mth.sqrt(dx * dx + dz * dz) - (RANGE - RANGE_FADE)) / RANGE_FADE;
+        f = 1f - Mth.clamp(f, 0f, 1f);
+        return f * f * (3f - 2f * f);
     }
 
     private static float gapFade(IsleGeometry geo, double x, double z) {
