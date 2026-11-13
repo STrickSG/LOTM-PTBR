@@ -14,7 +14,7 @@ import java.util.OptionalInt;
 
 public record RecipeCorruptionSource(String recipePathway, int recipeSequence, CorruptionTarget mode) implements CorruptionSource {
 
-    public static final float BASE_PER_SECOND = 0.25f;
+    public static final float BASE_PER_SECOND =  1.0f;
 
     public RecipeCorruptionSource(String recipePathway, int recipeSequence) {
         this(recipePathway, recipeSequence, CorruptionTarget.SPECIFIC_PATHWAY);

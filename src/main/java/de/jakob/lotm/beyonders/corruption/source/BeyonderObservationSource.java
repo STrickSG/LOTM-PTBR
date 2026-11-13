@@ -12,7 +12,7 @@ import java.util.OptionalInt;
 
 public record BeyonderObservationSource(String observedPathway, int observedSequence) implements CorruptionSource {
 
-    public static final float BASE_PER_SECOND = 0.25f;
+    public static final float BASE_PER_SECOND = 4.0f;
 
     @Override public float getBaseAmount() { return BASE_PER_SECOND; }
     @Override public CorruptionTarget getTargetMode() { return CorruptionTarget.SPECIFIC_PATHWAY; }

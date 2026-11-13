@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.corruption;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.corruption.source.AbilityCorruptionSource;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncCorruptionPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -32,7 +33,8 @@ public final class CorruptionManager {
         float amount = source.getBaseAmount();
         if (source.getSourceSequence().isPresent()) {
             int targetSeq = BeyonderData.getSequence(player, false, true);
-            amount *= CorruptionSequenceScaling.getMultiplier(source.getSourceSequence().getAsInt(), targetSeq);
+            if (source instanceof AbilityCorruptionSource) amount *= CorruptionSequenceScaling.getAbilityMultiplier(source.getSourceSequence().getAsInt(), targetSeq);
+            else amount *= CorruptionSequenceScaling.getMultiplier(source.getSourceSequence().getAsInt(), targetSeq);
         }
         if (amount <= 0f) return;
         CorruptionComponent component = get(player);
