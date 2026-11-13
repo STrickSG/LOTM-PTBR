@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "lotmcraft:block/block_of_filth"
-    }
+    "": [
+      {
+        "model": "lotmcraft:block/block_of_filth_0"
+      },
+      {
+        "model": "lotmcraft:block/block_of_filth_1"
+      },
+      {
+        "model": "lotmcraft:block/block_of_filth_2"
+      },
+      {
+        "model": "lotmcraft:block/block_of_filth_3"
+      }
+    ]
   }
 }
