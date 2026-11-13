@@ -8,7 +8,7 @@ public record IsleGeometry(int centerX, int centerZ, float gapAngle) {
     public static final int COAST_VARIATION = 55;
     public static final int WALL_INNER = 440;
     public static final int WALL_OUTER = 480;
-    public static final int GAP_HALF_WIDTH = 30;
+    public static final int GAP_HALF_WIDTH = 40;
     public static final int STORM_RADIUS = 1000;
     public static final int BLEND_START = 1050;
     public static final int BLEND_END = 1300;
@@ -17,9 +17,23 @@ public record IsleGeometry(int centerX, int centerZ, float gapAngle) {
 
     public enum Zone { INSIDE, GAP, WALL, OUTSIDE }
 
-    public double gapX() { return Math.cos(gapAngle); }
+    public int quarter() {
+        return Math.floorMod(Math.round(gapAngle / Mth.HALF_PI), 4);
+    }
 
-    public double gapZ() { return Math.sin(gapAngle); }
+    public static float snap(float angle) {
+        return Math.floorMod(Math.round(angle / Mth.HALF_PI), 4) * Mth.HALF_PI;
+    }
+
+    public double gapX() {
+        int q = quarter();
+        return q == 0 ? 1 : q == 2 ? -1 : 0;
+    }
+
+    public double gapZ() {
+        int q = quarter();
+        return q == 1 ? 1 : q == 3 ? -1 : 0;
+    }
 
     public double distance(double x, double z) {
         double dx = x - centerX, dz = z - centerZ;

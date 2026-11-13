@@ -236,6 +236,8 @@ public final class ForsakenLandEvents {
             int x = Mth.floor(player.getX() + Mth.cos(angle) * dist);
             int z = Mth.floor(player.getZ() + Mth.sin(angle) * dist);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            var court = de.jakob.lotm.dimension.forsaken_land.isle.court.ForsakenCourt.frame();
+            if (court != null && court.distance(x, z) < 40) continue;
             strike(level, new BlockPos(x, y, z), true);
         }
     }

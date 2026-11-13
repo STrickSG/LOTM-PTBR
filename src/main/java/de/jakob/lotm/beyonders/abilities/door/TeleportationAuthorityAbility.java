@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.util.helper.FxHandler;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.MysticalDoorEntity;
@@ -52,8 +54,8 @@ public class TeleportationAuthorityAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.teleportation_authority.self",
                 "ability.lotmcraft.teleportation_authority.self_and_nearby",
-                "ability.lotmcraft.teleportation_authority.targets"
-                //"ability.lotmcraft.teleportation_authority.banish"
+                "ability.lotmcraft.teleportation_authority.targets",
+                "ability.lotmcraft.teleportation_authority.banish"
         };
     }
 
@@ -69,7 +71,7 @@ public class TeleportationAuthorityAbility extends SelectableAbility {
             case 0 -> openCoordinateScreen((ServerPlayer) entity, "teleportation_authority_self");
             case 1 -> openCoordinateScreen((ServerPlayer) entity, "teleportation_authority_self_and_nearby");
             case 2 -> openCoordinateScreen((ServerPlayer) entity, "teleportation_authority_targets");
-            //case 3 -> banishTargets((ServerLevel) level, entity);
+            case 3 -> banishTargets((ServerLevel) level, entity);
         }
     }
 
@@ -142,7 +144,7 @@ public class TeleportationAuthorityAbility extends SelectableAbility {
     public static void teleportSelfAndOthers(ServerPlayer player, Vec3 coordinates) {
         List<LivingEntity> teleportEntities = AbilityUtil.getNearbyEntities(null, player.serverLevel(), player.position(), 20);
 
-        ParticleUtil.spawnParticles(player.serverLevel(), ModParticles.STAR.get(), player.position(), 900, 8, .2, 8, .075);
+        FxHandler.play(player.serverLevel(), "teleport_field", player.position(), 2.2);
 
         teleportEntities(player.serverLevel(), coordinates, teleportEntities, player.getSoundSource());
     }
@@ -151,7 +153,7 @@ public class TeleportationAuthorityAbility extends SelectableAbility {
         Vec3 targetLoc = AbilityUtil.getTargetLocation(player, 30, 2, true, true);
         List<LivingEntity> targets = AbilityUtil.getNearbyEntities(player, player.serverLevel(), targetLoc, 9);
 
-        ParticleUtil.spawnParticles(player.serverLevel(), ModParticles.STAR.get(), targetLoc, 900, 8, .2, 8, .075);
+        FxHandler.play(player.serverLevel(), "teleport_field", targetLoc, 1.0);
 
         teleportEntities(player.serverLevel(), coordinates, targets, player.getSoundSource());
     }
@@ -160,18 +162,17 @@ public class TeleportationAuthorityAbility extends SelectableAbility {
         coordinates = TeleportationUtil.clampToBorder(level, coordinates);
 
         for(LivingEntity entity : targets) {
-            EffectManager.playEffect(EffectIds.TELEPORTATION, entity.getX(), entity.getY(), entity.getZ(), level);
-            level.playSound(null, BlockPos.containing(entity.position()), SoundEvents.ENDERMAN_TELEPORT, entity.getSoundSource(), 1, 1);
-            ParticleUtil.spawnSphereParticles(level, ParticleTypes.ENCHANTED_HIT, entity.position().add(0, entity.getEyeHeight() / 2, 0), 3, 400);
-            ParticleUtil.spawnSphereParticles(level, ParticleTypes.END_ROD, entity.position().add(0, entity.getEyeHeight() / 2, 0), 2, 200);
+            double scale = Math.max(0.7, entity.getBbHeight() / 1.8);
+            FxHandler.play(level, "teleport_depart", entity.position(), scale);
+            level.playSound(null, BlockPos.containing(entity.position()), SoundEvents.ENDERMAN_TELEPORT, entity.getSoundSource(), 1, 0.7f);
+            level.playSound(null, BlockPos.containing(entity.position()), SoundEvents.AMETHYST_BLOCK_RESONATE, entity.getSoundSource(), 1.5f, 1.6f);
 
             entity.teleportTo(coordinates.x, coordinates.y, coordinates.z);
+            FxHandler.play(level, "teleport_arrive", coordinates, scale);
         }
 
-        level.playSound(null, BlockPos.containing(coordinates), SoundEvents.ENDERMAN_TELEPORT, soundSource, 1, 1);
-        EffectManager.playEffect(EffectIds.TELEPORTATION, coordinates.x, coordinates.y, coordinates.z, level);
-        ParticleUtil.spawnSphereParticles(level, ParticleTypes.ENCHANTED_HIT, coordinates.add(0, .9, 0), 3, 400);
-        ParticleUtil.spawnSphereParticles(level, ParticleTypes.END_ROD, coordinates.add(0, .9, 0), 2, 200);
+        level.playSound(null, BlockPos.containing(coordinates), SoundEvents.ENDERMAN_TELEPORT, soundSource, 1, 1.2f);
+        level.playSound(null, BlockPos.containing(coordinates), SoundEvents.AMETHYST_BLOCK_CHIME, soundSource, 2f, 1.4f);
     }
 
 

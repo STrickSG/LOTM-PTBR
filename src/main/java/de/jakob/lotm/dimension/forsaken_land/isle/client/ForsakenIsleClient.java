@@ -4,6 +4,9 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsle;
 import de.jakob.lotm.dimension.forsaken_land.isle.IsleGeometry;
 import de.jakob.lotm.dimension.forsaken_land.isle.IsleWeather;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.CourtFrame;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.ForsakenCourt;
+import de.jakob.lotm.dimension.forsaken_land.ForsakenLand;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -44,6 +47,7 @@ public final class ForsakenIsleClient {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ForsakenIsle.setClientGeometry(null);
+        ForsakenCourt.setClientFrame(null);
         IsleWeather.reset();
         lastZone = null;
     }
@@ -54,13 +58,32 @@ public final class ForsakenIsleClient {
         if (mc.isPaused()) return;
         IsleGeometry geo = geometry(mc.level);
         if (geo == null || mc.player == null) {
-            IsleWeather.reset();
             lastZone = null;
+            CourtFrame far = ForsakenCourt.clientFrame();
+            if (mc.player != null && far != null && ForsakenLand.isIn(mc.level)) {
+                Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+                IsleWeather.tick(0f);
+                IsleWeather.tickDusk(duskAt(far, cam));
+            } else {
+                IsleWeather.reset();
+            }
             return;
         }
         Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
-        IsleWeather.tick(geo.storm(cam.x, cam.z));
+        float dusk = duskAt(geo, cam);
+        IsleWeather.tick(geo.storm(cam.x, cam.z) * (1f - 0.92f * dusk));
+        IsleWeather.tickDusk(dusk);
         wallMist(mc.level, geo, cam);
+    }
+
+    private static float duskAt(IsleGeometry geo, Vec3 cam) {
+        return duskAt(CourtFrame.of(geo), cam);
+    }
+
+    private static float duskAt(CourtFrame frame, Vec3 cam) {
+        float f = 1f - (float) (frame.distance(cam.x, cam.z) / 100.0);
+        f = Mth.clamp(f, 0f, 1f);
+        return f * f * (3f - 2f * f);
     }
 
     @SubscribeEvent
@@ -165,13 +188,15 @@ public final class ForsakenIsleClient {
         Vec3 cam = camera.getPosition();
         if (geo.zone(cam.x, cam.z) == IsleGeometry.Zone.INSIDE) storm *= 0.3f;
         float wall = wallFog(geo, cam);
-        if (storm <= 0.001f && wall <= 0.001f) return;
+        float dusk = IsleWeather.dusk((float) event.getPartialTick());
+        if (storm <= 0.001f && wall <= 0.001f && dusk <= 0.001f) return;
 
         float far = event.getFarPlaneDistance();
         float near = event.getNearPlaneDistance();
         float stormFar = Math.min(far, 120f);
         far = Mth.lerp(storm, far, stormFar);
         near = Mth.lerp(storm, near, stormFar * 0.08f);
+        near = Mth.lerp(dusk * 0.8f, near, far * 0.12f);
         event.setFarPlaneDistance(Mth.lerp(wall, far, 10f));
         event.setNearPlaneDistance(Mth.lerp(wall, near, 0f));
         event.setCanceled(true);
@@ -185,13 +210,17 @@ public final class ForsakenIsleClient {
         float partial = (float) event.getPartialTick();
         float storm = IsleWeather.storm(partial);
         float wall = wallFog(geo, camera.getPosition());
-        if (storm <= 0.001f && wall <= 0.001f) return;
+        float dusk = IsleWeather.dusk(partial);
+        if (storm <= 0.001f && wall <= 0.001f && dusk <= 0.001f) return;
 
         float day = Mth.clamp(Mth.cos(camera.getEntity().level().getTimeOfDay(partial) * Mth.TWO_PI) * 2f + 0.5f, 0f, 1f);
         float lift = storm * 0.45f * day;
         float red = Mth.lerp(lift, event.getRed(), 0.21f);
         float green = Mth.lerp(lift, event.getGreen(), 0.24f);
         float blue = Mth.lerp(lift, event.getBlue(), 0.28f);
+        red = Mth.lerp(dusk * 0.9f, red, 0.86f);
+        green = Mth.lerp(dusk * 0.9f, green, 0.50f);
+        blue = Mth.lerp(dusk * 0.9f, blue, 0.27f);
 
         float light = FogWallRenderer.brightness(partial);
         float k = wall * 0.85f;

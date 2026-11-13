@@ -32,6 +32,10 @@ public class ForsakenRuinsStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
         ChunkPos chunk = ctx.chunkPos();
+        var court = de.jakob.lotm.dimension.forsaken_land.isle.court.ForsakenCourt.frameFor(ctx.randomState());
+        if (court != null && court.distance(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ()) < 260) return Optional.empty();
+        if (de.jakob.lotm.dimension.forsaken_land.chernobyl.ChernobylSites.isFor(ctx.randomState())
+                && de.jakob.lotm.dimension.forsaken_land.chernobyl.ChernobylSites.near(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ()) != null) return Optional.empty();
         WorldgenRandom random = ctx.random();
         ChunkGenerator gen = ctx.chunkGenerator();
         LevelHeightAccessor height = ctx.heightAccessor();

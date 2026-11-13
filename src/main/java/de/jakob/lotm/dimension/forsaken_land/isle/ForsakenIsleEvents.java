@@ -3,6 +3,8 @@ package de.jakob.lotm.dimension.forsaken_land.isle;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.dimension.forsaken_land.ForsakenLand;
 import net.minecraft.ChatFormatting;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.CourtFrame;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.ForsakenCourt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -62,11 +64,16 @@ public final class ForsakenIsleEvents {
         if (event.getLevel() instanceof ServerLevel level && level.dimension().equals(Level.OVERWORLD)) {
             ForsakenIsle.install(level);
         }
+        if (event.getLevel() instanceof ServerLevel level && level.dimension().equals(ForsakenLand.DIMENSION)) {
+            ForsakenCourt.install(level);
+        }
     }
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         ForsakenIsle.reset();
+        ForsakenCourt.reset();
+        de.jakob.lotm.dimension.forsaken_land.chernobyl.ChernobylSites.reset();
         TRACKS.clear();
     }
 
@@ -95,6 +102,10 @@ public final class ForsakenIsleEvents {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.level().dimension().equals(ForsakenLand.DIMENSION)) {
+            throughThroneDoor(player);
+            return;
+        }
         ForsakenIsle.State state = ForsakenIsle.state();
         if (state == null || !player.level().dimension().equals(Level.OVERWORLD) || player.isSpectator()) return;
 
@@ -178,12 +189,17 @@ public final class ForsakenIsleEvents {
         ServerLevel dest = player.server.getLevel(ForsakenLand.DIMENSION);
         if (dest == null) return;
 
-        Vec3 pos = landing(dest, Mth.floor(player.getX() - geo.centerX()), Mth.floor(player.getZ() - geo.centerZ()));
+        Vec3 pos = ForsakenCourt.arrival(dest);
+        float yaw = player.getYRot();
+        if (pos != null) {
+            yaw = ForsakenCourt.frame().yaw(false);
+        } else {
+            pos = landing(dest, Mth.floor(player.getX() - geo.centerX()), Mth.floor(player.getZ() - geo.centerZ()));
+        }
         player.getPersistentData().remove(CAME_THROUGH_GAP);
         TRACKS.remove(player.getUUID());
 
-        player.changeDimension(new DimensionTransition(dest, pos, Vec3.ZERO, player.getYRot(), player.getXRot(),
-                DimensionTransition.DO_NOTHING));
+        player.changeDimension(new DimensionTransition(dest, pos, Vec3.ZERO, yaw, 0f, DimensionTransition.DO_NOTHING));
 
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, false, false));
@@ -194,6 +210,27 @@ public final class ForsakenIsleEvents {
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
         player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("dimension.lotmcraft.forsaken_land")
                 .withStyle(ChatFormatting.DARK_GRAY)));
+    }
+
+    private static void throughThroneDoor(ServerPlayer player) {
+        CourtFrame far = ForsakenCourt.frame();
+        ForsakenIsle.State isle = ForsakenIsle.state();
+        if (far == null || isle == null || player.isSpectator() || player.isPassenger() || !player.isAlive()) return;
+        if (!far.inThroneDoor(player.getX(), player.getY(), player.getZ())) return;
+
+        ServerLevel overworld = player.server.overworld();
+        CourtFrame home = CourtFrame.of(isle.geometry());
+        int x = home.worldX(8, 73), z = home.worldZ(8, 73);
+        Vec3 pos = new Vec3(x + 0.5, CourtFrame.THRONE_FLOOR + 1, z + 0.5);
+        player.getPersistentData().putBoolean(CAME_THROUGH_GAP, true);
+        player.changeDimension(new DimensionTransition(overworld, pos, Vec3.ZERO, home.yaw(true), 0f, DimensionTransition.DO_NOTHING));
+
+        player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, false));
+        overworld.playSound(null, BlockPos.containing(pos), SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD.value(), SoundSource.AMBIENT, 1.0f, 0.9f);
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(20, 60, 30));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("lotmcraft.giant_kings_court.return_subtitle")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC)));
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.literal("")));
     }
 
     static Vec3 landing(ServerLevel dest, int x, int z) {
@@ -246,6 +283,7 @@ public final class ForsakenIsleEvents {
         int x = Mth.floor(near.getX() + Mth.cos(angle) * distance);
         int z = Mth.floor(near.getZ() + Mth.sin(angle) * distance);
         if (geo.storm(x, z) < 0.5f) return;
+        if (de.jakob.lotm.dimension.forsaken_land.isle.court.CourtFrame.of(geo).distance(x, z) < 24) return;
         BlockPos pos = new BlockPos(x, 0, z);
         if (!level.isLoaded(pos)) return;
         pos = pos.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z));

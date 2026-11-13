@@ -1,5 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.custom.projectiles.FxProjectileEntity;
+import de.jakob.lotm.util.helper.FxHandler;
+import net.minecraft.sounds.SoundEvents;
+
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -81,6 +85,9 @@ public class FrostAbility extends SelectableAbility {
         Vec3 startPos = entity.position();
         level.playSound(null, startPos.x, startPos.y, startPos.z, Blocks.ICE.getSoundType(Blocks.ICE.defaultBlockState(), level, BlockPos.containing(startPos.x, startPos.y, startPos.z), null).getBreakSound(), entity.getSoundSource(), 1.0f, 1.0f);
 
+        UUID frostFx = FxHandler.playCancellable((ServerLevel) level, "frost_freeze_area", startPos, 1.0);
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.PLAYER_HURT_FREEZE, entity.getSoundSource(), 1.5f, 0.6f);
+
         AtomicDouble radius = new AtomicDouble(.5);
         float damage = baseDamage;
 
@@ -91,10 +98,10 @@ public class FrostAbility extends SelectableAbility {
 
             if (InteractionHandler.isInteractionPossible(freezeLoc, "burning", seq)) {
                 if (taskIdHolder[0] != null) ServerScheduler.cancel(taskIdHolder[0]);
+                FxHandler.cancel((ServerLevel) level, frostFx);
                 return;
             }
 
-            ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.SNOWFLAKE, startPos, 70, radius.get(), 0.3, radius.get(), 0);
 
             AbilityUtil.damageNearbyEntities((ServerLevel) level,
                     entity, radius.get() - .4,
@@ -143,7 +150,7 @@ public class FrostAbility extends SelectableAbility {
             return;
 
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f).subtract(startPos).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
 
         level.playSound(null, startPos.x, startPos.y, startPos.z, Blocks.ICE.getSoundType(Blocks.ICE.defaultBlockState(), level, BlockPos.containing(startPos.x, startPos.y, startPos.z), null).getBreakSound(), entity.getSoundSource(), 1.0f, 1.0f);
 
@@ -155,42 +162,35 @@ public class FrostAbility extends SelectableAbility {
 
 
     private void shoot(Level level, LivingEntity entity) {
-        if (level.isClientSide)
+        if (!(level instanceof ServerLevel serverLevel))
             return;
 
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(-.65, .65), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, 20, 1.4f).subtract(startPos).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
 
-        AtomicReference<Vec3> currentPos = new AtomicReference<>(startPos);
+        level.playSound(null, startPos.x, startPos.y, startPos.z, Blocks.ICE.getSoundType(Blocks.ICE.defaultBlockState(), level, BlockPos.containing(startPos.x, startPos.y, startPos.z), null).getBreakSound(), SoundSource.BLOCKS, 1.0f, 1.4f);
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.PLAYER_HURT_FREEZE, SoundSource.PLAYERS, 0.8f, 1.6f);
 
-        AtomicBoolean hasHit = new AtomicBoolean(false);
+        float damage = baseDamage;
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
 
-        level.playSound(null, startPos.x, startPos.y, startPos.z, Blocks.ICE.getSoundType(Blocks.ICE.defaultBlockState(), level, BlockPos.containing(startPos.x, startPos.y, startPos.z), null).getBreakSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
-
-        ServerScheduler.scheduleForDuration(0, 1, 20 * 40, () -> {
-            if (hasHit.get())
-                return;
-
-            Vec3 pos = currentPos.get();
-
-            if (AbilityUtil.damageNearbyEntities((ServerLevel) level, entity,
-                    2.5f, baseDamage, pos, true, false, true,
-                    0, ModDamageTypes.source(level, ModDamageTypes.WATER, entity))) {
-                hasHit.set(true);
-                AbilityUtil.addPotionEffectToNearbyEntities((ServerLevel) level, entity, 2.5f, pos, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 3, 5, false, false, false));
-                return;
-            }
-
-            if (!level.getBlockState(BlockPos.containing(pos.x, pos.y, pos.z)).isAir()) {
-                if (BeyonderData.isGriefingEnabled(entity))
-                    level.setBlockAndUpdate(BlockPos.containing(pos.x, pos.y, pos.z), Blocks.PACKED_ICE.defaultBlockState());
-                hasHit.set(true);
-                return;
-            }
-
-            ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.SNOWFLAKE, pos, 45, 0.25, 0.02);
-
-            currentPos.set(pos.add(direction));
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+        FxProjectileEntity shard = new FxProjectileEntity(level, entity, startPos, direction.scale(1.4), "frost_shard", 1.0f)
+                .impact("frost_shard_hit", 1.0)
+                .maxAge(20 * 4)
+                .onEntityHit(pos -> {
+                    if (!AbilityUtil.damageNearbyEntities(serverLevel, entity, 2.5f, damage, pos, true, false, true,
+                            0, ModDamageTypes.source(level, ModDamageTypes.WATER, entity)))
+                        return false;
+                    AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, entity, 2.5f, pos, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 3, 5, false, false, false));
+                    level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8f, 1.5f);
+                    return true;
+                })
+                .onBlockHit(hit -> {
+                    BlockPos pos = hit.getBlockPos();
+                    level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.8f, 1.5f);
+                    if (griefing && level.getBlockState(pos).getDestroySpeed(level, pos) >= 0)
+                        level.setBlockAndUpdate(pos, Blocks.PACKED_ICE.defaultBlockState());
+                });
+        level.addFreshEntity(shard);
     }
 }

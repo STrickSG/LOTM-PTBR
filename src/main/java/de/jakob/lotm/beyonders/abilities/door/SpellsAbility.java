@@ -9,6 +9,7 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
@@ -88,7 +89,8 @@ public class SpellsAbility extends SelectableAbility {
         if(level.isClientSide)
             return;
 
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.FLAME, entity.getEyePosition().subtract(0, .25, 0), 30, .4, .25);
+        FxHandler.playOnEntity((ServerLevel) level, "spells_burning", entity, entity.getBbHeight() * 0.42 - entity.getEyeHeight(), FxHandler.bodyScale(entity));
+        level.playSound(null, entity.blockPosition(), SoundEvents.FIRECHARGE_USE, entity.getSoundSource(), 0.8f, 1.3f);
         entity.getPersistentData().putBoolean("lotm_trickmaster_burning", true);
     }
 
@@ -106,7 +108,8 @@ public class SpellsAbility extends SelectableAbility {
                 break;
         }
 
-        ParticleUtil.spawnCircleParticles((ServerLevel) level, ParticleTypes.CLOUD, targetLoc, 6, 40);
+        FxHandler.play((ServerLevel) level, "spells_tumble", targetLoc, 1.0);
+        level.playSound(null, BlockPos.containing(targetLoc), SoundEvents.BREEZE_IDLE_GROUND, entity.getSoundSource(), 1.5f, 0.8f);
 
         Vec3 finalTargetLoc = targetLoc;
         ServerScheduler.scheduleForDuration(0, 5, 20 * 2, () -> {
@@ -157,7 +160,8 @@ public class SpellsAbility extends SelectableAbility {
         Vec3 targetPos = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
         level.playSound(null, targetPos.x, targetPos.y, targetPos.z, Blocks.ICE.getSoundType(Blocks.ICE.defaultBlockState(), level, BlockPos.containing(targetPos.x, targetPos.y, targetPos.z), null).getBreakSound(), entity.getSoundSource(), 1.0f, 1.0f);
 
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.SNOWFLAKE, targetPos, 120, .5, .175);
+        FxHandler.play((ServerLevel) level, "spells_freeze", targetPos, 1.0);
+        level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.PLAYER_HURT_FREEZE, entity.getSoundSource(), 1.0f, 1.2f);
 
         AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 2.5, ModDamageTypes.WATER, baseDamage, targetPos, true, false);
 
@@ -171,7 +175,9 @@ public class SpellsAbility extends SelectableAbility {
             BlockState lightBlock = Blocks.LIGHT.defaultBlockState();
             level.setBlock(BlockPos.containing(targetLoc.x, targetLoc.y, targetLoc.z), lightBlock, 3);
 
-            ParticleUtil.spawnParticlesForDuration((ServerLevel) level, ParticleTypes.FLASH, targetLoc, 10, 2, 2, 0);
+            FxHandler.play((ServerLevel) level, "spells_flash", targetLoc, 1.0);
+            level.playSound(null, BlockPos.containing(targetLoc), SoundEvents.FIREWORK_ROCKET_BLAST, entity.getSoundSource(), 1.5f, 1.8f);
+            level.playSound(null, BlockPos.containing(targetLoc), SoundEvents.AMETHYST_BLOCK_CHIME, entity.getSoundSource(), 2.0f, 2.0f);
             AbilityUtil.addPotionEffectToNearbyEntities((ServerLevel) level, entity, 5, targetLoc, new MobEffectInstance(MobEffects.BLINDNESS, 20 * 2, 50, false, false, false), new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 2, 5, false, false, false));
 
             ServerScheduler.scheduleDelayed(20, () -> {
@@ -187,7 +193,7 @@ public class SpellsAbility extends SelectableAbility {
             return;
 
         Vec3 start = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f).subtract(start).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(start).normalize();
 
         level.playSound(null, start.x, start.y, start.z, Blocks.ICE.getSoundType(Blocks.COPPER_GRATE.defaultBlockState(), level, BlockPos.containing(start.x, start.y, start.z), null).getStepSound(), entity.getSoundSource(), 5.0f, 1.0f);
 
@@ -218,11 +224,8 @@ public class SpellsAbility extends SelectableAbility {
             if(random.nextBoolean())
                 level.playSound(null, entity.position().x, entity.position().y, entity.position().z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.BLOCKS, .8f, 1);
 
-            for(int i = 0; i < 10; i++) {
-                Vec3 pos = VectorUtil.getRelativePosition(entity.getEyePosition(), dir, random.nextDouble(-2, 2.5), random.nextDouble(-7, 7), random.nextDouble(-3, 3));
-
-                ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CLOUD, pos, 0, dir.x, dir.y, dir.z, 1);
-            }
+            if(entity.tickCount % 8 == 0)
+                FxHandler.play((ServerLevel) level, "spells_wind", entity.getEyePosition(), 1.0, FxHandler.facing(entity, 0));
 
         }, () -> {
             isCastingWind.remove(entity.getUUID());
@@ -256,8 +259,7 @@ public class SpellsAbility extends SelectableAbility {
 
         level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
 
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.FLAME, pos.above().getBottomCenter(), 100, .5, .5, .5, 0.05);
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.SMOKE, pos.above().getBottomCenter(), 50, .5, .5, .5, 0.05);
+        FxHandler.play((ServerLevel) level, "spells_burning_ignite", pos.above().getBottomCenter(), 1.0);
 
         if(level.getBlockState(pos.above()).canBeReplaced() || level.getBlockState(pos.above()).isEmpty()) {
             level.setBlockAndUpdate(pos.above(), Blocks.FIRE.defaultBlockState());
@@ -278,8 +280,7 @@ public class SpellsAbility extends SelectableAbility {
 
         level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
 
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.FLAME, pos.above().getBottomCenter(), 100, .5, .5, .5, 0.05);
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.SMOKE, pos.above().getBottomCenter(), 50, .5, .5, .5, 0.05);
+        FxHandler.play((ServerLevel) level, "spells_burning_ignite", pos.above().getBottomCenter(), 1.0);
 
         if(level.getBlockState(pos.above()).canBeReplaced() || level.getBlockState(pos.above()).isEmpty()) {
             level.setBlockAndUpdate(pos.above(), Blocks.FIRE.defaultBlockState());

@@ -28,6 +28,7 @@ public class BlackHoleRenderer extends EntityRenderer<BlackHoleEntity> {
     @Override
     public void render(BlackHoleEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         boolean petrified = entity.getTags().contains("petrified");
+        if (!petrified) return;
 
         poseStack.pushPose();
 

@@ -1,5 +1,6 @@
 package de.jakob.lotm.entity.custom.ability_entities.door_pathway;
 
+import de.jakob.lotm.entity.client.ability_entities.door_pathway.apprentice_door.ApprenticeDoorEffects;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -34,6 +35,10 @@ public class ApprenticeDoorEntity extends Entity {
     private static final EntityDataAccessor<Integer> DATA_FACING = SynchedEntityData.defineId(ApprenticeDoorEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(ApprenticeDoorEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> MAX_RADIUS = SynchedEntityData.defineId(ApprenticeDoorEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> TOTAL_DURATION = SynchedEntityData.defineId(ApprenticeDoorEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> VISUAL_ONLY = SynchedEntityData.defineId(ApprenticeDoorEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final double EXIT_FACE_GAP = 0.01;
 
     private int duration = 20 * 10;
     private Vec3 teleportPos;
@@ -51,6 +56,7 @@ public class ApprenticeDoorEntity extends Entity {
         this(entityType, level);
         this.setFacing(facing);
         this.duration = duration;
+        this.entityData.set(TOTAL_DURATION, duration);
 
         Vec3 doorPosition = calculateDoorPosition(blockCenter, facing);
         this.setPos(doorPosition.x, doorPosition.y, doorPosition.z);
@@ -60,6 +66,38 @@ public class ApprenticeDoorEntity extends Entity {
         this.setMaxRadius(maxRadius);
 
         calculateTeleportPos();
+    }
+
+    private ApprenticeDoorEntity(EntityType<?> entityType, Level level, Direction facing, Vec3 position, int duration, UUID ownerUUID) {
+        this(entityType, level);
+        this.setFacing(facing);
+        this.duration = duration;
+        this.entityData.set(TOTAL_DURATION, duration);
+        this.entityData.set(VISUAL_ONLY, true);
+        this.setOwnerUUID(ownerUUID);
+
+        this.setPos(position.x, position.y, position.z);
+        this.setYRot(facing.toYRot());
+        this.setXRot(0);
+    }
+
+    public ApprenticeDoorEntity createExitDoor() {
+        BlockPos arrival = BlockPos.containing(teleportPos.x, teleportPos.y, teleportPos.z);
+        if (!level().getBlockState(arrival).isAir())
+            return null;
+
+        Direction exitNormal = getFacing().getOpposite();
+        int step = exitNormal.getAxis() == Direction.Axis.X ? exitNormal.getStepX() : exitNormal.getStepZ();
+
+        double arrivalCoord = exitNormal.getAxis() == Direction.Axis.X ? arrival.getX() : arrival.getZ();
+        double faceCoord = step < 0 ? arrivalCoord + 1 : arrivalCoord;
+        double axisCoord = faceCoord + step * EXIT_FACE_GAP;
+
+        Vec3 exitPos = exitNormal.getAxis() == Direction.Axis.X
+                ? new Vec3(axisCoord, this.getY(), this.getZ())
+                : new Vec3(this.getX(), this.getY(), axisCoord);
+
+        return new ApprenticeDoorEntity(getType(), level(), exitNormal, exitPos, duration, getOwnerUUID());
     }
 
     public void setOnlyVisibleForCertainPlayer(UUID playerUUID) {
@@ -93,8 +131,10 @@ public class ApprenticeDoorEntity extends Entity {
     public void tick() {
         super.tick();
 
-        if(this.level().isClientSide)
+        if(this.level().isClientSide) {
+            ApprenticeDoorEffects.tick(this);
             return;
+        }
 
         // Handle duration and removal
         if (--duration <= 0) {
@@ -104,6 +144,9 @@ public class ApprenticeDoorEntity extends Entity {
 
         // Prevent the entity from moving
         this.setDeltaMovement(Vec3.ZERO);
+
+        if (isVisualOnly())
+            return;
 
         for(LivingEntity e : AbilityUtil.getNearbyEntities(null, (ServerLevel) level(), this.position(), 1, true)) {
             if(haveTeleported.contains(e.getUUID()))
@@ -146,6 +189,8 @@ public class ApprenticeDoorEntity extends Entity {
         builder.define(DATA_FACING, Direction.NORTH.get3DDataValue());
         builder.define(OWNER_UUID, Optional.empty());
         builder.define(MAX_RADIUS, 5);
+        builder.define(TOTAL_DURATION, 0);
+        builder.define(VISUAL_ONLY, false);
     }
 
     @Override
@@ -156,6 +201,8 @@ public class ApprenticeDoorEntity extends Entity {
         }
         this.duration = compound.getInt("Duration");
         this.setMaxRadius(compound.getInt("MaxRadius"));
+        this.entityData.set(TOTAL_DURATION, compound.contains("TotalDuration") ? compound.getInt("TotalDuration") : this.duration);
+        this.entityData.set(VISUAL_ONLY, compound.getBoolean("VisualOnly"));
     }
 
     @Override
@@ -167,6 +214,16 @@ public class ApprenticeDoorEntity extends Entity {
         }
         compound.putInt("Duration", this.duration);
         compound.putInt("MaxRadius", this.getMaxRadius());
+        compound.putInt("TotalDuration", this.getTotalDuration());
+        compound.putBoolean("VisualOnly", this.isVisualOnly());
+    }
+
+    public int getTotalDuration() {
+        return this.entityData.get(TOTAL_DURATION);
+    }
+
+    public boolean isVisualOnly() {
+        return this.entityData.get(VISUAL_ONLY);
     }
 
     public Direction getFacing() {

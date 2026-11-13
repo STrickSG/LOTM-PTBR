@@ -1,5 +1,7 @@
 package de.jakob.lotm.entity.custom.ability_entities.death_pathway;
 
+import de.jakob.lotm.util.helper.FxHandler;
+
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.util.BeyonderData;
@@ -82,6 +84,8 @@ public class UnderworldGateEntity extends Entity {
 
     private static final DustParticleOptions DARK_DUST =
             new DustParticleOptions(new Vector3f(0.05f, 0.0f, 0.15f), 2.0f);
+    private static final DustParticleOptions SHADOW_DUST =
+            new DustParticleOptions(new Vector3f(0.02f, 0.04f, 0.05f), 2.5f);
 
     private static final Map<UUID, UnderworldGateEntity> OPEN_GATES = new HashMap<>();
     private static final Map<UUID, List<Mob>> SUMMONS = new HashMap<>();
@@ -171,15 +175,67 @@ public class UnderworldGateEntity extends Entity {
         ServerLevel serverLevel = (ServerLevel) level();
         Mode mode = getMode();
 
-        ParticleUtil.spawnParticles(serverLevel, ParticleTypes.SOUL, position().add(getLookAngle().normalize().scale(.85)), 12, .8, 0.25, .8, 0);
-        ParticleUtil.spawnParticles(serverLevel, ParticleTypes.ENCHANT, getEyePosition().subtract(0, .2, 0), 8, 1.5, 1.5, 1.5, 0);
-        ParticleUtil.spawnParticles(serverLevel, ParticleTypes.SMOKE, getEyePosition().subtract(0, .2, 0), 8, 1.5, 1.5, 1.5, 0);
+        tickAmbience(serverLevel);
 
         switch (mode) {
             case SPIRITS -> tickSpirits(serverLevel);
             case TENTACLES -> tickTentacles(serverLevel);
             case GATE -> tickGate(serverLevel);
         }
+    }
+
+    private void tickAmbience(ServerLevel level) {
+        Vec3 ground = position().add(0, 0.65, 0);
+        Vec3 threshold = ground.add(getLookAngle().normalize().scale(.85));
+
+        if (tickCount == 1) {
+            FxHandler.play(level, "underworld_gate_spawn", ground, 1.0, FxHandler.yawTowards(getLookAngle()));
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 1.6f, 0.7f);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 1.6f, 0.5f);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 0.8f, 0.5f);
+        }
+        if (tickCount == 10) {
+            level.playSound(null, getX(), getY() + 4, getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.2f, 0.4f);
+        }
+        if (tickCount == 17) {
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_DOOR_OPEN, SoundSource.HOSTILE, 2.0f, 0.4f);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.HOSTILE, 1.0f, 0.6f);
+        }
+
+        if (tickCount % 70 == 35) {
+            level.playSound(null, getX(), getY() + 2, getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.5f, 0.5f + random.nextFloat() * 0.3f);
+        }
+        if (tickCount % 90 == 10) {
+            level.playSound(null, getX(), getY() + 2, getZ(), SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD.value(), SoundSource.HOSTILE, 1.0f, 0.8f);
+        }
+
+        ParticleUtil.spawnParticles(level, ParticleTypes.SOUL, threshold.add(0, 0.2, 0), 2, .9, 0.2, .9, 0.01);
+        if (tickCount % 2 == 0) {
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, threshold.x, threshold.y + 0.1, threshold.z, 1, 1.6, 0.05, 1.6, 0.005);
+        }
+        if (tickCount % 3 == 0) {
+            level.sendParticles(SHADOW_DUST, ground.x, ground.y + 0.15, ground.z, 4, 2.6, 0.05, 2.6, 0);
+            level.sendParticles(ParticleTypes.SMOKE, ground.x, ground.y + 0.3, ground.z, 2, 2.0, 0.1, 2.0, 0.01);
+        }
+        if (tickCount % 6 == 0) {
+            level.sendParticles(ParticleTypes.SCULK_SOUL, getX(), getY() + 3.2, getZ(), 1, 1.0, 1.4, 1.0, 0.02);
+        }
+    }
+
+    private void spawnClosingEffects(ServerLevel level) {
+        Vec3 ground = position().add(0, 0.65, 0);
+        FxHandler.play(level, "underworld_gate_close", ground, 1.0, FxHandler.yawTowards(getLookAngle()));
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.HOSTILE, 2.0f, 0.4f);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.HOSTILE, 1.4f, 0.6f);
+        for (int i = 0; i < 36; i++) {
+            double a = i / 36.0 * Math.PI * 2;
+            double r = 3.5;
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, ground.x + Math.cos(a) * r, ground.y + 0.3, ground.z + Math.sin(a) * r,
+                    0, -Math.cos(a), 0.35, -Math.sin(a), 0.25);
+        }
+        level.sendParticles(ParticleTypes.SCULK_SOUL, getX(), getY() + 3, getZ(), 30, 0.8, 1.6, 0.8, 0.05);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 2.5, getZ(), 30, 1.0, 1.8, 1.0, 0.03);
+        level.sendParticles(SHADOW_DUST, ground.x, ground.y + 0.2, ground.z, 50, 2.0, 0.3, 2.0, 0);
     }
 
     private void tickSpirits(ServerLevel level) {
@@ -229,6 +285,9 @@ public class UnderworldGateEntity extends Entity {
         ParticleUtil.spawnSphereParticles(level, DARK_DUST, groundPos.add(0, 1, 0), 0.8, 20);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                 groundPos.x, groundPos.y + 0.5, groundPos.z, 8, 0.3, 0.4, 0.3, 0.05);
+        level.sendParticles(ParticleTypes.SCULK_SOUL, groundPos.x, groundPos.y + 0.2, groundPos.z, 10, 0.4, 0.1, 0.4, 0.06);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, groundPos.x, groundPos.y + 0.1, groundPos.z, 8, 0.5, 0.05, 0.5, 0.02);
+        level.playSound(null, groundPos.x, groundPos.y, groundPos.z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.2f, 0.6f);
 
         ServerScheduler.scheduleDelayed(MOB_LIFETIME_TICKS, () -> {
             if (mob.isAlive()) {
@@ -422,6 +481,9 @@ public class UnderworldGateEntity extends Entity {
 
     @Override
     public void remove(RemovalReason reason) {
+        if (!level().isClientSide && reason.shouldDestroy() && !isRemoved()) {
+            spawnClosingEffects((ServerLevel) level());
+        }
         if (!level().isClientSide && ownerUUID != null && OPEN_GATES.get(ownerUUID) == this) {
             OPEN_GATES.remove(ownerUUID);
         }

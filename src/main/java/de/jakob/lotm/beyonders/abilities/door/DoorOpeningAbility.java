@@ -103,6 +103,10 @@ public class DoorOpeningAbility extends Ability {
 
         level.addFreshEntity(door);
 
+        ApprenticeDoorEntity exitDoor = door.createExitDoor();
+        if (exitDoor != null)
+            level.addFreshEntity(exitDoor);
+
         level.playSound(null, blockCenter.x, blockCenter.y, blockCenter.z, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1, 1);
     }
 

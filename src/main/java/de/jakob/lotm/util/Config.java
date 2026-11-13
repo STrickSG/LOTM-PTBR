@@ -99,6 +99,10 @@ public class Config
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event)
     {
+        // Other configs of this mod (e.g. the client config) fire this event too,
+        // possibly before this spec is loaded.
+        if (event.getConfig().getSpec() != SPEC || event instanceof ModConfigEvent.Unloading) return;
+
         biomes = Config.BANNED_BIOMES.get().stream()
                 .map(ResourceLocation::parse)
                 .collect(Collectors.toSet());

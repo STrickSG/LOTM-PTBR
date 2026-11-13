@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.util.helper.FxHandler;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -102,49 +104,7 @@ public class BloodSovereignAbility extends SelectableAbility {
                 level.playSound(null, BlockPos.containing(center),
                         SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 3.0f, 0.55f), level);
 
-        ParticleUtil.spawnSphereParticles(level, BLOOD_RED,  center, 4,  300);
-        ParticleUtil.spawnSphereParticles(level, BLOOD_DARK, center, 6,  200);
-        ParticleUtil.spawnParticles(level, ParticleTypes.DAMAGE_INDICATOR, center, 120, 5, 0.12);
-
-        for (int y = 0; y < 12; y++) {
-            final int yFinal = y;
-            ServerScheduler.scheduleDelayed(y, () -> {
-                Vec3 top = center.add(0, yFinal, 0);
-                ParticleUtil.spawnParticles(level, BLOOD_RED, top, 12, 0.8, 0.12);
-                ParticleUtil.spawnParticles(level, BLOOD_MID, top, 8,  0.6, 0.10);
-                level.sendParticles(ParticleTypes.LAVA, top.x, top.y, top.z, 6, 0.5, 0.1, 0.5, 0.0);
-            }, level);
-        }
-
-        for (int ring = 0; ring < 10; ring++) {
-            final int r = ring;
-            ServerScheduler.scheduleDelayed(r, () -> {
-                double ringRadius = (r + 1) * (range / 10.0);
-                int ringPoints = (int) (ringRadius * 7);
-                for (int i = 0; i < ringPoints; i++) {
-                    double angle = (2.0 * Math.PI * i) / ringPoints;
-                    double px = center.x + Math.cos(angle) * ringRadius;
-                    double pz = center.z + Math.sin(angle) * ringRadius;
-                    level.sendParticles(BLOOD_RED, px, center.y, pz, 1, 0, 0.35, 0, 0.0);
-                    if (i % 3 == 0)
-                        level.sendParticles(BLOOD_DARK, px, center.y + 0.3, pz, 1, 0, 0.2, 0, 0.0);
-                }
-                level.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
-                        center.x, center.y, center.z,
-                        ringPoints / 5, ringRadius * 0.5, 0.2, ringRadius * 0.5, 0.02);
-            }, level);
-        }
-
-        BlockPos blockPos = BlockPos.containing(center);
-
-        double offsetX = center.x - (blockPos.getX() + 0.5);
-        double offsetY = center.y - (blockPos.getY() + 0.5) - 1.2;
-        double offsetZ = center.z - (blockPos.getZ() + 0.5);
-
-        PacketHandler.sendToNearbyPlayers(
-                new PlayPhotonBlockEffectPacket("blood_surge", blockPos, offsetX, offsetY, offsetZ, 1, null, -1, false, true, null),
-                (ServerLevel) level, center, 128
-        );
+        FxHandler.play(level, "blood_surge", center, range / 25.0);
 
         ServerScheduler.scheduleDelayed(12, () -> {
             AbilityUtil.getNearbyEntities(entity, level, entity.position(), range)

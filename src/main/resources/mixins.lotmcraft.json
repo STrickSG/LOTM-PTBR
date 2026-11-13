@@ -14,7 +14,9 @@
     "RandomStateAccessor",
     "LivingEntityRendererFregoliMixin",
     "AbstractClientPlayerFregoliMixin",
-    "MultiNoiseBiomeSourceMixin"
+    "MultiNoiseBiomeSourceMixin",
+    "StructureTemplateAccessor",
+    "ChernobylCarverMixin"
   ],
   "client": [
     "EntityGlowMixin",
@@ -25,7 +27,9 @@
     "EntityGlowMixin",
     "ConcealmentRenderMixin",
     "ConcealmentParticleMixin",
-    "IsleStormWeatherMixin"
+    "IsleStormWeatherMixin",
+    "IsleDuskSkyMixin",
+    "SpectatorFocusPauseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

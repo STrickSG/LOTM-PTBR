@@ -211,6 +211,7 @@ public class LOTMCraft
     public static KeyMapping openMarionetteMenuKey;
     public static KeyMapping nextMarionetteKey;
     public static KeyMapping toggleAbilityHotbarKey;
+    public static KeyMapping toggleTickFreezeKey;
     public static KeyMapping[] useAbilityBarKeys;
 
     public static AbilityHandler abilityHandler;
@@ -321,6 +322,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.WIND_BLADE.get(), WindBladeRenderer::new);
             EntityRenderers.register(ModEntities.FIREBALL.get(), FireballRenderer::new);
             EntityRenderers.register(ModEntities.WATER_BOLT.get(), WaterBoltRenderer::new);
+            EntityRenderers.register(ModEntities.FX_PROJECTILE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             EntityRenderers.register(ModEntities.PAPER_DAGGER.get(), PaperDaggerProjectileRenderer::new);
             EntityRenderers.register(ModEntities.FIRE_RAVEN.get(), FireRavenRenderer::new);
             EntityRenderers.register(ModEntities.APPRENTICE_DOOR.get(), ApprenticeDoorRenderer::new);

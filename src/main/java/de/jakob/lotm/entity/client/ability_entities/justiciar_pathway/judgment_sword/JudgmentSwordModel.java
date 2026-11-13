@@ -23,58 +23,23 @@ public class JudgmentSwordModel<T extends Entity> extends EntityModel<T> {
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition part = mesh.getRoot();
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
 
-        // ── Core sword (same proportions as JusticeSword) ────────────────────
-        PartDefinition bb_main = part.addOrReplaceChild("bb_main", CubeListBuilder.create()
-                // Pommel cap (bottom nub)
-                .texOffs(34, 36).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F))
-                // Grip adapter
-                .texOffs(30, 14).addBox(-1.0F, -6.0F, -2.0F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
-                // Main blade body
-                .texOffs(0, 0).addBox(-1.0F, -49.0F, -3.0F, 2.0F, 43.0F, 6.0F, new CubeDeformation(0.0F))
-                // Handle / grip
-                .texOffs(1, 49).addBox(-2.0F, -63.0F, -2.5F, 4.0F, 9.0F, 5.0F, new CubeDeformation(0.0F))
-                // Pommel block
-                .texOffs(34, 50).addBox(-4.0F, -70.0F, -3.5F, 8.0F, 7.0F, 7.0F, new CubeDeformation(0.0F))
+		PartDefinition bb_main = partdefinition.addOrReplaceChild("bb_main", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -24F, -0.8F, 7F, 40F, 1.6F).texOffs(40, 42).addBox(-2.8F, 16F, -0.7F, 5.6F, 3F, 1.4F).texOffs(102, 48).addBox(-2F, 19F, -0.7F, 4F, 2F, 1.4F).texOffs(114, 48).addBox(-1.2F, 21F, -0.7F, 2.4F, 2F, 1.4F).texOffs(20, 57).addBox(-0.5F, 23F, -0.7F, 1F, 1F, 1.4F).texOffs(18, 0).addBox(-4F, -24F, -0.5F, 0.6F, 40F, 1F).texOffs(22, 0).addBox(3.4F, -24F, -0.5F, 0.6F, 40F, 1F).texOffs(26, 0).addBox(-0.8F, -23F, -0.95F, 1.6F, 34F, 1.9F).texOffs(56, 42).addBox(-0.6F, -21.2F, -1F, 1.2F, 2.4F, 2F).texOffs(64, 42).addBox(-0.4F, -17F, -1F, 0.8F, 2.4F, 2F).texOffs(70, 42).addBox(-0.6F, -12.8F, -1F, 1.2F, 2.4F, 2F).texOffs(78, 42).addBox(-0.4F, -8.6F, -1F, 0.8F, 2.4F, 2F).texOffs(84, 42).addBox(-0.6F, -4.4F, -1F, 1.2F, 2.4F, 2F).texOffs(92, 42).addBox(-0.4F, -0.2F, -1F, 0.8F, 2.4F, 2F).texOffs(98, 42).addBox(-0.6F, 4F, -1F, 1.2F, 2.4F, 2F).texOffs(106, 42).addBox(-0.4F, 8.2F, -1F, 0.8F, 2.4F, 2F).texOffs(84, 0).addBox(-4.5F, -24.25F, -1.1F, 9F, 2.5F, 2.2F).texOffs(34, 0).addBox(-1.2F, -37F, -1.2F, 2.4F, 8F, 2.4F).texOffs(0, 53).addBox(-1.5F, -36.9F, -1.5F, 3F, 0.8F, 3F).texOffs(12, 53).addBox(-1.5F, -33.4F, -1.5F, 3F, 0.8F, 3F).texOffs(24, 53).addBox(-1.5F, -29.9F, -1.5F, 3F, 0.8F, 3F).texOffs(108, 0).addBox(-2F, -39F, -2F, 4F, 2F, 4F).texOffs(46, 0).addBox(-2.5F, -43F, -2.5F, 5F, 4F, 5F).texOffs(36, 53).addBox(-1.2F, -42.2F, -2.8F, 2.4F, 2.4F, 0.4F).texOffs(44, 53).addBox(-1.2F, -42.2F, 2.4F, 2.4F, 2.4F, 0.4F).texOffs(52, 53).addBox(0.9142F, -45.4F, 0.9142F, 1F, 2.4F, 1F).texOffs(56, 53).addBox(-1.9142F, -45.4F, 0.9142F, 1F, 2.4F, 1F).texOffs(60, 53).addBox(-1.9142F, -45.4F, -1.9142F, 1F, 2.4F, 1F).texOffs(64, 53).addBox(0.9142F, -45.4F, -1.9142F, 1F, 2.4F, 1F).texOffs(68, 53).addBox(-0.8F, -46F, -0.8F, 1.6F, 2F, 1.6F), PartPose.offset(0F, 0F, 0F));
+		PartDefinition guard = bb_main.addOrReplaceChild("guard", CubeListBuilder.create().texOffs(0, 48).addBox(-12F, -1F, -1.3F, 24F, 2F, 2.6F).texOffs(66, 0).addBox(-2.5F, -2F, -1.7F, 5F, 4F, 3.4F).texOffs(76, 53).addBox(-1.2F, -1.2F, -2.2F, 2.4F, 2.4F, 0.6F).texOffs(54, 48).addBox(-12.8F, -1.5F, -0.8F, 1.6F, 3F, 1.6F).texOffs(26, 57).addBox(-12.25F, 2.05F, -0.25F, 0.5F, 1.1F, 0.5F).texOffs(30, 57).addBox(-12.25F, 3.35F, -0.25F, 0.5F, 1.1F, 0.5F).texOffs(34, 57).addBox(-12.25F, 4.65F, -0.25F, 0.5F, 1.1F, 0.5F).texOffs(38, 57).addBox(-12.25F, 5.95F, -0.25F, 0.5F, 1.1F, 0.5F).texOffs(0, 42).addBox(-14.5F, 7.6F, -2.5F, 5F, 0.8F, 5F).texOffs(62, 48).addBox(-13.8F, 7.1F, -1.8F, 3.6F, 0.6F, 3.6F).texOffs(78, 48).addBox(11.2F, -1.5F, -0.8F, 1.6F, 3F, 1.6F).texOffs(42, 57).addBox(11.75F, 2.05F, -0.25F, 0.5F, 1.1F, 0.5F).texOffs(46, 57).addBox(11.75F, 3.35F, -0.25F, 0.5F, 1.1F, 0.5F).texOffs(50, 57).addBox(11.75F, 4.65F, -0.25F, 0.5F, 1.1F, 0.5F).texOffs(54, 57).addBox(11.75F, 5.95F, -0.25F, 0.5F, 1.1F, 0.5F).texOffs(20, 42).addBox(9.5F, 7.6F, -2.5F, 5F, 0.8F, 5F).texOffs(86, 48).addBox(10.2F, 7.1F, -1.8F, 3.6F, 0.6F, 3.6F), PartPose.offset(0F, -27F, 0F));
+		PartDefinition wing_l = guard.addOrReplaceChild("wing_l", CubeListBuilder.create().texOffs(84, 53).addBox(-3.3F, -1.7F, -0.8F, 2.6F, 1.4F, 1.6F).texOffs(94, 53).addBox(-5.7F, -2.225F, -0.7F, 2.6F, 1.25F, 1.4F).texOffs(104, 53).addBox(-8.1F, -2.75F, -0.6F, 2.6F, 1.1F, 1.2F).texOffs(58, 57).addBox(-10.5F, -3.275F, -0.5F, 2.6F, 0.95F, 1F), PartPose.offsetAndRotation(-2.5F, -1F, 0F, 0F, 0F, -0.2F));
+		PartDefinition wing_r = guard.addOrReplaceChild("wing_r", CubeListBuilder.create().texOffs(114, 53).addBox(0.7F, -1.7F, -0.8F, 2.6F, 1.4F, 1.6F).texOffs(0, 57).addBox(3.1F, -2.225F, -0.7F, 2.6F, 1.25F, 1.4F).texOffs(10, 57).addBox(5.5F, -2.75F, -0.6F, 2.6F, 1.1F, 1.2F).texOffs(66, 57).addBox(7.9F, -3.275F, -0.5F, 2.6F, 0.95F, 1F), PartPose.offsetAndRotation(2.5F, -1F, 0F, 0F, 0F, 0.2F));
 
-                // ── Scales of Justice ─────────────────────────────────────────
-                // Balance beam: wide horizontal bar extending left-right at guard level
-                .texOffs(64, 0).addBox(-10.0F, -55.0F, -1.0F, 20.0F, 2.0F, 2.0F, new CubeDeformation(0.0F))
-                // Left pan chain (thin vertical connector)
-                .texOffs(64, 4).addBox(-10.5F, -53.0F, -0.5F, 1.0F, 5.0F, 1.0F, new CubeDeformation(0.0F))
-                // Right pan chain
-                .texOffs(64, 4).addBox(9.5F, -53.0F, -0.5F, 1.0F, 5.0F, 1.0F, new CubeDeformation(0.0F))
-                // Left scale pan (flat plate)
-                .texOffs(64, 6).addBox(-13.0F, -48.0F, -3.0F, 6.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
-                // Right scale pan (flat plate)
-                .texOffs(64, 6).addBox(7.0F, -48.0F, -3.0F, 6.0F, 1.0F, 6.0F, new CubeDeformation(0.0F)),
-
-                PartPose.offset(0.0F, 24.0F, 0.0F));
-
-        // ── Traditional cross-guard (same as JusticeSword, extends in Z) ─────
-        bb_main.addOrReplaceChild("guard_end",
-                CubeListBuilder.create()
-                        .texOffs(48, 26).addBox(-2.0F, 8.5F, -2.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F)),
-                PartPose.offsetAndRotation(0.0F, -52.0F, -21.0F, 1.5708F, 0.0F, 0.0F));
-
-        bb_main.addOrReplaceChild("guard_bar",
-                CubeListBuilder.create()
-                        .texOffs(48, 36).addBox(-2.0F, 9.5F, -2.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
-                        .texOffs(46, 1).addBox(-2.0F, -9.5F, -3.0F, 4.0F, 19.0F, 5.0F, new CubeDeformation(0.0F)),
-                PartPose.offsetAndRotation(0.0F, -52.0F, 0.0F, 1.5708F, 0.0F, 0.0F));
-
-        return LayerDefinition.create(mesh, 128, 64);
+        return LayerDefinition.create(meshdefinition, 128, 64);
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount,
-                          float ageInTicks, float netHeadYaw, float headPitch) {}
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer,
-                               int packedLight, int packedOverlay, int color) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
         bb_main.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 }

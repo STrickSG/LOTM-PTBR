@@ -9,6 +9,7 @@ import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -125,30 +126,15 @@ public class SunSpellsAbility extends SelectableAbility {
 
         level.playSound(null, BlockPos.containing(targetLoc), SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 1, 1);
 
-        ServerScheduler.scheduleDelayed(3, () -> {
-            BlockPos blockPos = BlockPos.containing(targetLoc);
-
-            double offsetX = targetLoc.x - (blockPos.getX() + 0.5);
-            double offsetY = targetLoc.y - (blockPos.getY() + 0.5);
-            double offsetZ = targetLoc.z - (blockPos.getZ() + 0.5);
-
-
-            PacketHandler.sendToNearbyPlayers(
-                    new PlayPhotonBlockEffectPacket(
-                            "sunshine", blockPos, offsetX, offsetY, offsetZ, 3.5, null, -1, true, true, null
-                    ),
-                    (ServerLevel) level, targetLoc, 128
-            );
-        });
+        FxHandler.play((ServerLevel) level, "sun_sunshine", targetLoc, 1.0);
+        level.playSound(null, BlockPos.containing(targetLoc), SoundEvents.AMETHYST_BLOCK_RESONATE, entity.getSoundSource(), 2, 0.6f);
 
         ServerScheduler.scheduleForDuration(0, 5, 20 * 12, () -> {
-            ParticleUtil.spawnSphereParticles((ServerLevel) level, goldenDust, targetLoc, 2f, 20);
-            ParticleUtil.spawnSphereParticles((ServerLevel) level, ParticleTypes.END_ROD, targetLoc, 2f, 10);
-
             AbilityUtil.getNearbyEntities(null, (ServerLevel) level, targetLoc, 10).forEach(e -> {
                 if(!AbilityUtil.isUndeadOrEvil(e)) return;
 
-                e.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHT, entity),  baseDamage);
+                if(e.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHT, entity),  baseDamage))
+                    ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.END_ROD, e.position().add(0, e.getBbHeight() / 2, 0), 4, .3, .3, .3, .03);
             });
         }, () -> {
             if(level.getBlockState(BlockPos.containing(targetLoc)).is(Blocks.LIGHT)) {
@@ -167,16 +153,13 @@ public class SunSpellsAbility extends SelectableAbility {
 
         level.playSound(null, BlockPos.containing(targetEntity.position()), SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 1, 1);
         targetEntity.getTags().add("light_supplicant_blessing");
-        ParticleUtil.spawnCircleParticles((ServerLevel) level, goldenDust, targetEntity.getEyePosition(), new Vec3(0, 1, 0), 1.5, 40);
-        ParticleUtil.spawnCircleParticles((ServerLevel) level, goldenDust, targetEntity.getEyePosition(), new Vec3(1, 0, 0), 1.5, 40);
-        ParticleUtil.spawnCircleParticles((ServerLevel) level, goldenDust, targetEntity.getEyePosition(), new Vec3(0, 0, 1), 1.5, 40);
+        FxHandler.playOnBody((ServerLevel) level, "sun_blessing", targetEntity);
+        level.playSound(null, BlockPos.containing(targetEntity.position()), SoundEvents.AMETHYST_BLOCK_CHIME, entity.getSoundSource(), 2, 1.2f);
 
         LivingEntity finalTargetEntity = targetEntity;
         ServerScheduler.scheduleDelayed(20 * 30, () -> {
             if(!finalTargetEntity.isAlive()) return;
-            ParticleUtil.spawnCircleParticles((ServerLevel) level, goldenDust, finalTargetEntity.getEyePosition(), new Vec3(0, 1, 0), 1, 40);
-            ParticleUtil.spawnCircleParticles((ServerLevel) level, goldenDust, finalTargetEntity.getEyePosition(), new Vec3(1, 0, 0), 1, 40);
-            ParticleUtil.spawnCircleParticles((ServerLevel) level, goldenDust, finalTargetEntity.getEyePosition(), new Vec3(0, 0, 1), 1, 40);
+            FxHandler.playOnBody((ServerLevel) level, "sun_blessing_end", finalTargetEntity);
             finalTargetEntity.getTags().remove("light_supplicant_blessing");
         });
     }
