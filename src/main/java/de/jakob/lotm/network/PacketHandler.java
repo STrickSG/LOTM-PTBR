@@ -745,6 +745,11 @@ public class PacketHandler {
                 FearAuraDelayPacket.STREAM_CODEC,
                 FearAuraDelayPacket::handle
         );
+        registrar.playToClient(
+                SyncControlsInversionPacket.TYPE,
+                SyncControlsInversionPacket.STREAM_CODEC,
+                SyncControlsInversionPacket::handle
+        );
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {

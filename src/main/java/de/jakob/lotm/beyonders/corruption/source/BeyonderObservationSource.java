@@ -1,6 +1,6 @@
 package de.jakob.lotm.beyonders.corruption.source;
 
-import de.jakob.lotm.beyonders.corruption.CorruptionExposureHandler;
+import de.jakob.lotm.beyonders.corruption.handlers.CorruptionExposureHandler;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionSource;
 import de.jakob.lotm.beyonders.corruption.CorruptionTarget;

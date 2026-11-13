@@ -1,6 +1,9 @@
-package de.jakob.lotm.beyonders.corruption;
+package de.jakob.lotm.beyonders.corruption.handlers;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.corruption.CorruptionImmunity;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
+import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,7 +54,8 @@ public final class CorruptionDeathHandler {
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         String cause = pendingCause.remove(player.getUUID());
-        if (cause != null && event.getSource().is(ModDamageTypes.CORRUPTION)) {CorruptionManager.reduceTier(player, cause);}
+        if (cause != null && event.getSource().is(ModDamageTypes.CORRUPTION)) {
+            CorruptionManager.reduceTier(player, cause);}
         CorruptionManager.resetMeter(player);
         CorruptionManager.enforceSurvivableTiers(player);
     }

@@ -3,6 +3,7 @@ package de.jakob.lotm.network.packets.toServer;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.AbilityWheelComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.corruption.effect.black_emperor.BlackEmperorNormalEffects;
 import de.jakob.lotm.util.helper.AbilityWheelHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -37,8 +38,10 @@ public record SelectAbilityWheelPacket(int index) implements CustomPacketPayload
                 AbilityWheelHelper.syncToClient(player);
                 return;
             }
-            if (packet.index() != component.getActiveWheel()) {
-                component.setActiveWheel(packet.index());
+            int index = packet.index();
+            if (index != component.getActiveWheel()) {
+                index = BlackEmperorNormalEffects.redirectWheel(player, index, component.getWheelCount());
+                component.setActiveWheel(index);
                 AbilityWheelHelper.syncToClient(player);
             }
         });

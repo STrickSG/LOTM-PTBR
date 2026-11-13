@@ -47,6 +47,7 @@ public class SanityComponent {
             if (BeyonderData.isBeyonder(entity)) {
                 amount *= (float) BeyonderData.getSanityDecreaseMultiplierForSequence(BeyonderData.getSequence(entity, false, true));
                 amount *= MentalEnhancementsWheelOfFortuneAbility.sanityDrain(entity);
+                amount *= de.jakob.lotm.beyonders.corruption.effect.CorruptionModifiers.sanityDamageMultiplier(entity);
             }
 
             amount *= AbyssMentalResistanceAbility.reduceSanityDrain(entity);
@@ -90,6 +91,7 @@ public class SanityComponent {
 
             if (entity instanceof ServerPlayer player && BeyonderData.isBeyonder(player)) {
                 amount *= (float) BeyonderData.getSanityDecreaseMultiplierForSequence(BeyonderData.getSequence(player, false, true));
+                amount *= de.jakob.lotm.beyonders.corruption.effect.CorruptionModifiers.sanityDamageMultiplier(entity);
             }
             amount *= MentalEnhancementsWheelOfFortuneAbility.sanityDrain(entity);
         }

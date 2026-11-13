@@ -1,6 +1,7 @@
-package de.jakob.lotm.beyonders.corruption;
+package de.jakob.lotm.beyonders.corruption.handlers;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.source.RecipeCorruptionSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;

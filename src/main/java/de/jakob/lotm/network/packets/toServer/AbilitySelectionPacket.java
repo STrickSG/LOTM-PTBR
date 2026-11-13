@@ -3,6 +3,7 @@ package de.jakob.lotm.network.packets.toServer;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.corruption.effect.black_emperor.BlackEmperorNormalEffects;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -40,6 +41,7 @@ public record AbilitySelectionPacket(String abilityId, int selectedAbility) impl
     }
 
     private static void updatePlayerAbilitySelection(ServerPlayer player, int selectedAbility, SelectableAbility ability) {
+        selectedAbility = BlackEmperorNormalEffects.redirectSelection(player, ability, selectedAbility);
         ability.setSelectedAbility(player, selectedAbility);
     }
 }

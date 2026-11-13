@@ -2,21 +2,42 @@
 package de.jakob.lotm.beyonders.corruption;
 
 public final class CorruptionSequenceScaling {
-    private static final float DIFF_GROWTH = 4.0f;
-    private static final float MAX_MULTIPLIER = 100f;
+    private static final float NONE = 0f;
+    private static final float FIFTEEN_SECONDS = 100f / 15f;
+    private static final float FIVE_SECONDS = 100f / 5f;
+    private static final float INSTANT = 100f;
     private CorruptionSequenceScaling() {}
     public static float getMultiplier(int sourceSequence, int targetSequence) {
-        if (sourceSequence < 1 || sourceSequence > 4) return 0f;
-        float multiplier = rankWeight(sourceSequence) * (float) Math.pow(DIFF_GROWTH, targetSequence - 5);
-        return Math.min(multiplier, MAX_MULTIPLIER);
-    }
-    public static float rankWeight(int sequence) {
-        return switch (sequence) {
-            case 1 -> 100f;
-            case 2 -> 1f;
-            case 3 -> 0.25f;
-            case 4 -> 0.0625f;
-            default -> 0.0f;
+        if (sourceSequence < 1 || sourceSequence > 4) return NONE;
+
+        return switch (targetSequence) {
+            case 1, 2 -> NONE;
+            case 3 -> switch (sourceSequence) {
+                case 1 -> FIFTEEN_SECONDS;
+                default -> NONE;
+            };
+            case 4 -> switch (sourceSequence) {
+                case 1 -> FIVE_SECONDS;
+                case 2 -> FIFTEEN_SECONDS;
+                default -> NONE;
+            };
+            case 5 -> switch (sourceSequence) {
+                case 1, 2 -> INSTANT;
+                case 3 -> FIFTEEN_SECONDS;
+                default -> NONE;
+            };
+            case 6 -> switch (sourceSequence) {
+                case 1, 2 -> INSTANT;
+                case 3 -> FIVE_SECONDS;
+                case 4 -> FIFTEEN_SECONDS;
+                default -> NONE;
+            };
+            case 7 -> switch (sourceSequence) {
+                case 1, 2, 3 -> INSTANT;
+                case 4 -> FIVE_SECONDS;
+                default -> NONE;
+            };
+            default -> INSTANT;
         };
     }
     public static float getAbilityMultiplier(int sourceSequence, int targetSequence) {
