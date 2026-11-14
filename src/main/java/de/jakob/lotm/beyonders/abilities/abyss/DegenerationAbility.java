@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.AllyComponent;
 import de.jakob.lotm.attachments.HistoricalVoidComponent;
@@ -84,6 +85,7 @@ public class DegenerationAbility extends SelectableAbility {
     private static int aiCounter = 0;
     public DegenerationAbility(String id) {
         super(id, 600);
+        optimalDistance = 12.0f;
         this.canBeCopied = false;
         this.canBeReplicated = false;
         this.canBeUsedInArtifact = false;
@@ -412,4 +414,10 @@ public class DegenerationAbility extends SelectableAbility {
     public static void onCloneDrops(LivingDropsEvent event) {if (isClone(event.getEntity())) event.setCanceled(true);}
     @SubscribeEvent
     public static void onCloneXp(LivingExperienceDropEvent event) {if (isClone(event.getEntity())) event.setCanceled(true);}
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 25)) return -1;
+        return NPCAI.enemiesNearTarget(entity, 8) >= 2 ? npcFirst(entity, 1, 0) : npcFirst(entity, 0);
+    }
 }

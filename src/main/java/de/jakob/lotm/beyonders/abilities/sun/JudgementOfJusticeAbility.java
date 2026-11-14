@@ -90,4 +90,9 @@ public class JudgementOfJusticeAbility extends SelectableAbility {
             targetPlayer.sendSystemMessage(Component.translatable("justice.lotmcraft.judgement.bound", principle.title()).withStyle(ChatFormatting.GOLD));
         }
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

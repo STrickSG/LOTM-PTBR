@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
@@ -28,6 +29,7 @@ import java.util.Map;
 public class ProvokingAbility extends Ability {
     public ProvokingAbility(String id) {
         super(id, 5, "morale_boost");
+        optimalDistance = 8.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3, 4));
@@ -88,5 +90,10 @@ public class ProvokingAbility extends Ability {
             });
 
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.block.ModBlocks;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -30,6 +31,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class SpaceTimeStormAbility extends SelectableAbility {
     public SpaceTimeStormAbility(String id) {
         super(id, 10, "explosion", "destruction");
+        optimalDistance = 20.0f;
         canBeCopied = false;
         interactionRadius = 60;
         interactionCacheTicks = 20 * 12;
@@ -129,5 +131,11 @@ public class SpaceTimeStormAbility extends SelectableAbility {
                 blocks.stream().filter(b -> random.nextInt(60) == 0 && !serverLevel.getBlockState(b).isAir()).forEach(b -> serverLevel.setBlockAndUpdate(b, ModBlocks.VOID.get().defaultBlockState()));
             }
         }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(center, serverLevel)));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.worthy(entity, 60) || !NPCAI.canSee(entity)) return -1;
+        return npcPick(entity, 0, 1);
     }
 }

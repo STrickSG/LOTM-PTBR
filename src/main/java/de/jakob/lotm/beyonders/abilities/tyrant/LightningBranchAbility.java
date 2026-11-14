@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.LightningBranchEntity;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,6 +15,7 @@ import java.util.Map;
 public class LightningBranchAbility extends Ability {
     public LightningBranchAbility(String id) {
         super(id, 5f);
+        optimalDistance = 12.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -45,5 +47,10 @@ public class LightningBranchAbility extends Ability {
 
         LightningBranchEntity branch = new LightningBranchEntity(level, entity, startPos, dir, 30, baseDamage);
         level.addFreshEntity(branch);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 30);
     }
 }

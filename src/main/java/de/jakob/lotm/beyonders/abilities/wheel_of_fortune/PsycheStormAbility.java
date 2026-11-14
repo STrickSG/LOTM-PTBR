@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryLoosingControlHandler;
@@ -32,6 +33,7 @@ import java.util.Map;
 public class PsycheStormAbility extends Ability {
     public PsycheStormAbility(String id) {
         super(id, 7);
+        optimalDistance = 6.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(20, 20, 20, 20, 20, 20, 20));
@@ -122,5 +124,10 @@ public class PsycheStormAbility extends Ability {
             if (!(target.level() instanceof ServerLevel live) || !target.isAlive()) return;
             CalamityAttractionAbility.spawnAt(live, target.position(), seq, BeyonderData.isGriefingEnabled(caster), null);
         }, level);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 12);
     }
 }

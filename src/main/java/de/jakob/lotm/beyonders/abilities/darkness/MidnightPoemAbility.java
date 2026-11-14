@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -34,6 +35,7 @@ public class MidnightPoemAbility extends SelectableAbility {
 
     public MidnightPoemAbility(String id) {
         super(id, 4f, "calming");
+        optimalDistance = 8.0f;
         interactionRadius = 20;
 
         hasDynamicCooldown = true;
@@ -309,5 +311,14 @@ public class MidnightPoemAbility extends SelectableAbility {
                 e.hurtMarked = true;
             });
         });
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.hasHarmfulEffect(entity) && NPCAI.chance(entity, 0.5f) && npcHasSub(entity, 3)) return 3;
+        if (!NPCAI.within(entity, 16)) return -1;
+        if (!NPCAI.targetHas(entity, ModEffects.ASLEEP) && NPCAI.chance(entity, 0.5f)) return npcFirst(entity, 0);
+        return npcPick(entity, 1, 2);
     }
 }

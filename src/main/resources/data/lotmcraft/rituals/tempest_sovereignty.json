@@ -1,0 +1,60 @@
+{
+  "id": "lotmcraft:tempest_sovereignty",
+  "discovered_from": "lotmcraft:thunder_gods_decree",
+  "candle": "minecraft:blue_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 2
+    },
+    {
+      "item": "minecraft:heart_of_the_sea",
+      "count": 1
+    },
+    {
+      "item": "minecraft:prismarine_crystals",
+      "count": 4
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Thunder God whose roar splits the sky asunder",
+      "Tyrant of the seas who commands every storm",
+      "Gather the tempest and strike down all who stand against me."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 5
+  },
+  "particle_color": {
+    "r": 0.2,
+    "g": 0.5,
+    "b": 1.0
+  },
+  "book_color": "BLUE",
+  "duration_ticks": 350,
+  "failure_chance": 0.15,
+  "backlash": {
+    "type": "lightning",
+    "power": 7
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "rain",
+          "target": "self",
+          "max_distance": -1,
+          "power": 6
+        },
+        {
+          "effect": "storm",
+          "target": "nearby",
+          "max_distance": 24,
+          "power": 7
+        }
+      ]
+    }
+  }
+}

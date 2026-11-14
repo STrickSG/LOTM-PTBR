@@ -44,6 +44,9 @@ public class ModItems {
     public static final DeferredItem<Item> PAPER_FIGURINE_SUBSTITUTE = ITEMS.registerItem("paper_figurine_substitute", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> MIRROR = ITEMS.registerItem("mirror", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BLOOD = ITEMS.registerItem("blood", Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> SHADOW_BLADE = ITEMS.registerItem("shadow_blade", p -> new de.jakob.lotm.item.custom.ConjuredWeaponItem(de.jakob.lotm.item.custom.ConjuredWeaponItem.Kind.SHADOW, p), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BONE_BLADE = ITEMS.registerItem("bone_blade", p -> new de.jakob.lotm.item.custom.ConjuredWeaponItem(de.jakob.lotm.item.custom.ConjuredWeaponItem.Kind.BONE, p), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> CULL_GREATSWORD = ITEMS.registerItem("cull_greatsword", p -> new de.jakob.lotm.item.custom.ConjuredWeaponItem(de.jakob.lotm.item.custom.ConjuredWeaponItem.Kind.CULL, p), new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> STORY_BOOK = ITEMS.registerItem("story_book", StoryBookItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> CONTRACT_ITEM = ITEMS.registerItem("contract", ContractItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> SKIN_MASK = ITEMS.registerItem("skin_mask", SkinMaskItem::new, new Item.Properties().stacksTo(1));
@@ -151,6 +154,12 @@ public class ModItems {
 
     public static final Supplier<Item> INGREDIENT_ENCYCLOPEDIA = ITEMS.register("ingredient_encyclopedia",
             () -> new IngredientEncyclopediaItem(new Item.Properties()
+                    .stacksTo(1)
+            )
+    );
+
+    public static final Supplier<Item> RITUAL_BOOK = ITEMS.register("ritual_book",
+            () -> new de.jakob.lotm.beyonders.rituals.RitualBookItem(new Item.Properties()
                     .stacksTo(1)
             )
     );

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -27,6 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class PoisonCreationAbility extends SelectableAbility {
     public PoisonCreationAbility(String id) {
         super(id, 3, "poison");
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 4));
@@ -162,5 +164,11 @@ public class PoisonCreationAbility extends SelectableAbility {
             AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, entity, radius.get(), startPos, new MobEffectInstance(MobEffects.POISON, 20 * 3, 8));
 
             }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(startPos, serverLevel)));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 16)) return -1;
+        return npcPick(entity, 0, 1);
     }
 }

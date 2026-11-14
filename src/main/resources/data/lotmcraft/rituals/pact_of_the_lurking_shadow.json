@@ -1,0 +1,47 @@
+{
+  "id": "lotmcraft:pact_of_the_lurking_shadow",
+  "discovered_from": "lotmcraft:secrets_suppliant_knowledge",
+  "candle": "minecraft:black_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:ink_sac",
+      "count": 4
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 1
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "The lord of the shadows beneath every light",
+      "The true kin who walks within the depravity of all living things",
+      "Send me a shadow that will kneel and serve."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 7
+  },
+  "particle_color": {
+    "r": 0.25,
+    "g": 0.1,
+    "b": 0.45
+  },
+  "book_color": "BLACK",
+  "duration_ticks": 400,
+  "failure_chance": 0.2,
+  "backlash": {
+    "type": "darkness",
+    "power": 5
+  },
+  "result": {
+    "type": "hanged_man_rite",
+    "params": {
+      "rite": "pact_of_the_lurking_shadow"
+    }
+  }
+}

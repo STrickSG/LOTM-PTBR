@@ -1,0 +1,69 @@
+{
+  "id": "lotmcraft:balance_of_order",
+  "discovered_from": "lotmcraft:arbiters_codex",
+  "candle": "minecraft:white_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 1
+    },
+    {
+      "item": "minecraft:book",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 2
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Justiciar who upholds the law of the world",
+      "Scales that weigh every crime and every virtue",
+      "Restore order and bind those who defy it."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 6
+  },
+  "particle_color": {
+    "r": 0.95,
+    "g": 0.9,
+    "b": 0.7
+  },
+  "book_color": "WHITE",
+  "duration_ticks": 300,
+  "failure_chance": 0.1,
+  "backlash": {
+    "type": "judgment",
+    "power": 5
+  },
+  "result": {
+    "type": "potion_effect",
+    "params": {
+      "effects": [
+        {
+          "id": "minecraft:slowness",
+          "duration_ticks": 600,
+          "amplifier": 3,
+          "target": "nearby",
+          "max_distance": 16
+        },
+        {
+          "id": "minecraft:weakness",
+          "duration_ticks": 600,
+          "amplifier": 2,
+          "target": "nearby",
+          "max_distance": 16
+        },
+        {
+          "id": "minecraft:resistance",
+          "duration_ticks": 1200,
+          "amplifier": 1,
+          "target": "self",
+          "max_distance": -1
+        }
+      ]
+    }
+  }
+}

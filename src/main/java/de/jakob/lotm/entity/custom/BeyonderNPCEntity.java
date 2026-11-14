@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.potions.*;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.goals.AbilityUseGoal;
+import de.jakob.lotm.entity.goals.BeyonderCombatGoal;
 import de.jakob.lotm.entity.goals.RangedCombatGoal;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.gui.custom.trades.BeyonderTradeMenu;
@@ -246,17 +247,14 @@ public class BeyonderNPCEntity extends PathfinderMob {
         this.goalSelector.removeAllGoals(goal -> goal instanceof MeleeAttackGoal ||
                 goal instanceof WaterAvoidingRandomStrollGoal ||
                 goal instanceof MoveThroughVillageGoal ||
-                goal instanceof RangedCombatGoal);
+                goal instanceof RangedCombatGoal ||
+                goal instanceof BeyonderCombatGoal);
         this.targetSelector.removeAllGoals(goal -> goal instanceof NearestAttackableTargetGoal ||
                 goal instanceof HurtByTargetGoal);
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
 
-        if (AbilityUseGoal.hasRangedOption(this)) {
-            this.goalSelector.addGoal(3, new RangedCombatGoal(this, 1.0D, 8.0F, 16.0F));
-        } else {
-            this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0D, false));
-        }
+        this.goalSelector.addGoal(3, new BeyonderCombatGoal(this, 1.0D));
 
         if(!hasTrades()) this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
 

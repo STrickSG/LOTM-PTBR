@@ -240,4 +240,9 @@ public class DeceiveWorldAbility extends SelectableAbility {
         player.teleportTo(voidLevel, destination.x, destination.y, destination.z, Set.of(), player.getYRot(), player.getXRot());
         voidLevel.playSound(null, BlockPos.containing(destination), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 0.6f);
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

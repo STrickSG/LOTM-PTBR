@@ -33,6 +33,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.*;
+import de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility;
 
 public class DivinationAbility extends SelectableAbility {
     public static final Set<UUID> DIVINATION_IMMUNE = Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
@@ -64,6 +65,8 @@ public class DivinationAbility extends SelectableAbility {
                         "darkness", 4,
                         "twilight_giant", 4
         ));
+
+        reqs.put("hanged_man", 9);
 
         for(String pathway : BeyonderData.pathways) {
             if (!reqs.containsKey(pathway) && !pathway.equalsIgnoreCase("death"))
@@ -180,6 +183,7 @@ public class DivinationAbility extends SelectableAbility {
                 .filter(p -> p != player)
                 .filter(p -> !ConcealmentAbility.peaceful(p))
                 .filter(p -> !ConcealmentAuthorityAbility.undivinable(p))
+                .filter(p -> !LordOfShadowsAbility.concealed(p))
                 .filter(p -> !DIVINATION_IMMUNE.contains(p.getUUID()))
                 .map(p -> new PlayerInfo(p.getUUID(), p.getGameProfile().getName()))
                 .toList();

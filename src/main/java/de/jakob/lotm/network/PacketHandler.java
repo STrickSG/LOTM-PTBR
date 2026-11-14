@@ -36,6 +36,12 @@ public class PacketHandler {
     private static void registerClientPackets(PayloadRegistrar registrar) {
 
         registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket::handle
+        );
+
+        registrar.playToClient(
                 SyncSealPayload.TYPE,
                 SyncSealPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
@@ -46,6 +52,21 @@ public class PacketHandler {
                 DarknessSwordSurgeVisualPayload.TYPE,
                 DarknessSwordSurgeVisualPayload.STREAM_CODEC,
                 DarknessSwordSurgeVisualPayload::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.HangedManSensePayload.TYPE,
+                de.jakob.lotm.network.packets.toClient.HangedManSensePayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.HangedManSensePayload::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.OpenFlockPayload.TYPE,
+                de.jakob.lotm.network.packets.toClient.OpenFlockPayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.OpenFlockPayload::handle
+        );
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.FlockActionPayload.TYPE,
+                de.jakob.lotm.network.packets.toServer.FlockActionPayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.FlockActionPayload::handle
         );
 
         registrar.playToClient(

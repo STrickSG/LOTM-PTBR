@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
@@ -24,6 +25,7 @@ public class ShatterFateAbility extends Ability {
 
     public ShatterFateAbility(String id) {
         super(id, 12);
+        optimalDistance = 12.0f;
         canBeShared = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(7000f, 4500f, 3200f, 2400f));
@@ -70,5 +72,10 @@ public class ShatterFateAbility extends Ability {
         context.string = kind;
         UUID caster = prophecy.casterId() == null ? target.getUUID() : prophecy.casterId();
         new CalamityAction(context).action(level, target, caster);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 24) && NPCAI.worthy(entity);
     }
 }

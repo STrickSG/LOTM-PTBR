@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -21,6 +22,7 @@ import java.util.Map;
 public class InvisibleHandAbility extends SelectableAbility {
     public InvisibleHandAbility(String id) {
         super(id, 1.5f);
+        optimalDistance = 4.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 2, 2));
@@ -72,5 +74,12 @@ public class InvisibleHandAbility extends SelectableAbility {
                 new Vector3f(99 / 255f, 255 / 255f, 250 / 255f),
                 1
         ), pos, 35, .4, .1);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        if (NPCAI.within(entity, 5)) return npcFirst(entity, 0);
+        return NPCAI.distance(entity) > 15 && NPCAI.chance(entity, 0.3f) ? npcFirst(entity, 1) : -1;
     }
 }

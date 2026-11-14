@@ -17,6 +17,8 @@
   "particle_color": { "r": 0.7, "g": 0.7, "b": 0.9 },
   "book_color": "LIGHT_GRAY",
   "duration_ticks": 250,
+  "failure_chance": 0.0,
+  "backlash": { "type": "spatial_rift", "power": 2 },
   "result": {
     "type": "potion_effect",
     "params": {

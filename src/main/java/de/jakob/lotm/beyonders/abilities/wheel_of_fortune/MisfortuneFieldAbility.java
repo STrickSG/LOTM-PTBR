@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
@@ -20,6 +21,7 @@ public class MisfortuneFieldAbility extends ToggleAbility {
 
     public MisfortuneFieldAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeShared = false;
         tickRate = 20;
         dynamicSpirituality = new LinkedList<>(List.of(20000f, 15000f, 12000f, 8000f, 5000f));
@@ -79,5 +81,10 @@ public class MisfortuneFieldAbility extends ToggleAbility {
             case 0 -> 1500;
             default -> 0;
         };
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
@@ -25,6 +26,7 @@ public class SolarEnvoyAbility extends ToggleAbility {
 
     public SolarEnvoyAbility(String id) {
         super(id, "light_strong", "light_weak");
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         canBeUsedInArtifact = false;
@@ -170,5 +172,10 @@ public class SolarEnvoyAbility extends ToggleAbility {
         }
 
         clearArtifactScaling(entity);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 30);
     }
 }

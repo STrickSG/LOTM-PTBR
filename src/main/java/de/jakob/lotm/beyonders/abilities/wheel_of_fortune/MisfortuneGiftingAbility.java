@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -67,6 +68,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
 
     public MisfortuneGiftingAbility(String id) {
         super(id, 5);
+        optimalDistance = 8.0f;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(8400f, 3500f, 2200f, 1750f, 1500f, 1000f));
     }
@@ -356,5 +358,10 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
         private final List<String> events = new ArrayList<>();
         private UUID owner;
         private long nextFire;
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.attack(entity, 15) ? 0 : -1;
     }
 }

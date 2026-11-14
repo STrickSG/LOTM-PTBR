@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -46,6 +47,7 @@ public class WaterManipulationAbility extends SelectableAbility {
 
     public WaterManipulationAbility(String id) {
         super(id, 1.25f, "water");
+        optimalDistance = 10.0f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(3000f, 1500f, 1000f, 650f, 650f, 380f, 300f, 260f));
@@ -302,5 +304,12 @@ public class WaterManipulationAbility extends SelectableAbility {
     }
 
     private void waterWhip(Level level, LivingEntity entity) {
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 25)) return -1;
+        if (NPCAI.within(entity, 5) && npcHasSub(entity, 4)) return 4;
+        return npcPick(entity, 0, 2, 5);
     }
 }

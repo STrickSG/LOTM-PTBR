@@ -29,6 +29,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.UUID;
 
 import static de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler.checkAsleep;
+import de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility;
 
 public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSelectionWorkType types) implements CustomPacketPayload {
     public static final Type<PlayerDivinationSelectedPacket> TYPE =
@@ -127,7 +128,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             return;
         }
 
-        if (ConcealmentAuthorityAbility.undivinable(targetPlayer)) {
+        if (ConcealmentAuthorityAbility.undivinable(targetPlayer) || LordOfShadowsAbility.concealed(targetPlayer)) {
             player.sendSystemMessage(Component.literal("§cDivination failed"));
             return;
         }

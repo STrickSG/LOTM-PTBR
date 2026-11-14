@@ -28,7 +28,7 @@ import java.util.Map;
 
 public class ChernobylRuinPiece extends StructurePiece {
 
-    public enum Kind { STACK, SARCOPHAGUS, VENT, PYLON, RUBBLE, MOUTH }
+    public enum Kind { STACK, SARCOPHAGUS, VENT, PYLON, RUBBLE, MOUTH, COOLING_TOWER, CRANE, FERRIS_WHEEL, SIGN, FENCE, TRUCK }
 
     private final Kind kind;
     private final int x, y, z;
@@ -77,6 +77,12 @@ public class ChernobylRuinPiece extends StructurePiece {
             case PYLON -> new BoundingBox(x - 7, y, z - 7, x + 7, y + 30, z + 7);
             case RUBBLE -> new BoundingBox(x - size - 8, y - 1, z - size - 8, x + size + 8, y + 6, z + size + 8);
             case MOUTH -> new BoundingBox(x - 18, y - 2, z - 18, x + 18, y + 9, z + 18);
+            case COOLING_TOWER -> new BoundingBox(x - 17, y - 12, z - 17, x + 17, y + size + 2, z + 17);
+            case CRANE -> new BoundingBox(x - 28, y - 12, z - 28, x + 28, y + size + 10, z + 28);
+            case FERRIS_WHEEL -> new BoundingBox(x - 15, y - 12, z - 15, x + 15, y + 32, z + 15);
+            case SIGN -> new BoundingBox(x - 3, y - 12, z - 3, x + 3, y + 9, z + 3);
+            case FENCE -> new BoundingBox(x - size - 1, y - 40, z - size - 1, x + size + 1, y + 40, z + size + 1);
+            case TRUCK -> new BoundingBox(x - 8, y - 2, z - 8, x + 8, y + 5, z + 8);
         };
     }
 
@@ -109,8 +115,15 @@ public class ChernobylRuinPiece extends StructurePiece {
             case PYLON -> pylon();
             case RUBBLE -> rubble(level);
             case MOUTH -> mouth(level);
+            case COOLING_TOWER -> coolingTower();
+            case CRANE -> crane();
+            case FERRIS_WHEEL -> ferrisWheel();
+            case SIGN -> sign();
+            case FENCE -> fence(level, chunkBox);
+            case TRUCK -> truck();
         }
         connect();
+        if (kind != Kind.RUBBLE && kind != Kind.MOUTH && kind != Kind.FENCE) foundation(level, chunkBox);
         for (Map.Entry<BlockPos, BlockState> e : blocks.entrySet()) {
             if (chunkBox.isInside(e.getKey())) level.setBlock(e.getKey(), e.getValue(), 2);
         }
@@ -355,6 +368,261 @@ public class ChernobylRuinPiece extends StructurePiece {
             int a = b < 0 ? 1 : -1;
             int bx = x + side.getStepX() * b + out.getStepX() * a, bz = z + side.getStepZ() * b + out.getStepZ() * a;
             put(bx, y, bz, (b & 1) == 0 ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE);
+        }
+    }
+
+
+    private void coolingTower() {
+        int h = size;
+        for (int k = 0; k <= h; k++) {
+            double t = Math.min(k / (h * 0.75), 1.0);
+            double r = 13.5 - 4.5 * Math.sin(t * Math.PI / 2) + Math.max(0, k - h * 0.75) * 0.3;
+            for (int dx = -15; dx <= 15; dx++) {
+                for (int dz = -15; dz <= 15; dz++) {
+                    double d = Math.sqrt(dx * dx + dz * dz);
+                    if (d > r + 0.5 || d < r - 0.7) continue;
+                    double angle = Math.atan2(dz, dx);
+                    double rim = h - 9 * (0.5 + 0.5 * Math.sin(angle * 2 + seed % 7)) - 4 * hash((int) (angle * 8), 0, 0, 30);
+                    if (k > rim) continue;
+                    if (k < 5 && Math.abs(Math.sin(angle * 6)) < 0.25 && k < 4 - Math.abs(Math.sin(angle * 6)) * 8) continue;
+                    Block b = k % 7 == 0 ? Blocks.LIGHT_GRAY_CONCRETE : hash(dx, k, dz, 31) < 0.08 ? Blocks.CRACKED_STONE_BRICKS
+                            : hash(dx, k, dz, 32) < 0.05 ? Blocks.BLACK_CONCRETE : Blocks.GRAY_CONCRETE;
+                    put(x + dx, y + k, z + dz, b);
+                    double arc = angle - (facing * Math.PI / 2);
+                    while (arc > Math.PI) arc -= 2 * Math.PI;
+                    while (arc < -Math.PI) arc += 2 * Math.PI;
+                    if (Math.abs(arc) < 0.6 && k <= rim + 2) {
+                        int sx = (int) Math.round(dx * (r + 1.6) / Math.max(d, 0.1)), sz = (int) Math.round(dz * (r + 1.6) / Math.max(d, 0.1));
+                        if (hash(sx, k, sz, 33) > 0.12) put(x + sx, y + k, z + sz, Blocks.SCAFFOLDING);
+                    }
+                }
+            }
+        }
+    }
+
+    private void crane() {
+        Direction jib = Direction.from2DDataValue(facing);
+        Direction across = jib.getClockWise();
+        int h = size;
+
+        for (int k = 0; k <= h; k++) {
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    put(x + sx, y + k, z + sz, rusty(sx, k, sz));
+                }
+            }
+            int phase = k % 4;
+            if (phase == 0) {
+                put(x, y + k, z - 1, Blocks.IRON_BARS);
+                put(x, y + k, z + 1, Blocks.IRON_BARS);
+                put(x - 1, y + k, z, Blocks.IRON_BARS);
+                put(x + 1, y + k, z, Blocks.IRON_BARS);
+            } else if (phase == 2) {
+                put(x, y + k, z - 1, Blocks.IRON_BARS);
+                put(x + 1, y + k, z, Blocks.IRON_BARS);
+            }
+        }
+
+        int deck = y + h + 1;
+        for (int i = -2; i <= 2; i++) {
+            for (int s = -1; s <= 1; s++) {
+                put(x + jib.getStepX() * i + across.getStepX() * s, deck, z + jib.getStepZ() * i + across.getStepZ() * s,
+                        Blocks.YELLOW_CONCRETE.defaultBlockState());
+            }
+        }
+        int cx = x + across.getStepX() * 2 + jib.getStepX(), cz = z + across.getStepZ() * 2 + jib.getStepZ();
+        for (int i = 0; i <= 1; i++) {
+            int bx = cx + jib.getStepX() * i, bz = cz + jib.getStepZ() * i;
+            put(bx, deck, bz, Blocks.YELLOW_CONCRETE.defaultBlockState());
+            put(bx, deck + 1, bz, i == 1 ? Blocks.GRAY_STAINED_GLASS_PANE.defaultBlockState() : Blocks.YELLOW_CONCRETE.defaultBlockState());
+            put(bx, deck + 2, bz, Blocks.YELLOW_CONCRETE.defaultBlockState());
+        }
+
+        for (int k = 1; k <= 6; k++) put(x, deck + k, z, k == 6 ? Blocks.YELLOW_CONCRETE.defaultBlockState() : Blocks.IRON_BARS.defaultBlockState());
+        put(x, deck + 7, z, Blocks.LIGHTNING_ROD.defaultBlockState());
+
+        int length = 22 + (int) (hash(0, 2, 0, 35) * 4);
+        int broken = length - 1 - (int) (hash(0, 3, 0, 35) * 3);
+        for (int i = 3; i <= broken; i++) {
+            int bx = x + jib.getStepX() * i, bz = z + jib.getStepZ() * i;
+            for (int s = -1; s <= 1; s += 2) {
+                put(bx + across.getStepX() * s, deck, bz + across.getStepZ() * s, rusty(i, s, 0));
+            }
+            put(bx, deck + 2, bz, rusty(i, 2, 0));
+            if ((i & 1) == 0) {
+                put(bx + across.getStepX(), deck + 1, bz + across.getStepZ(), Blocks.IRON_BARS.defaultBlockState());
+            } else {
+                put(bx - across.getStepX(), deck + 1, bz - across.getStepZ(), Blocks.IRON_BARS.defaultBlockState());
+            }
+        }
+
+        for (int i = -3; i >= -9; i--) {
+            int bx = x + jib.getStepX() * i, bz = z + jib.getStepZ() * i;
+            for (int s = -1; s <= 1; s += 2) put(bx + across.getStepX() * s, deck, bz + across.getStepZ() * s, rusty(i, s, 1));
+            if (i % 2 == 0) put(bx, deck, bz, Blocks.IRON_BARS.defaultBlockState());
+        }
+        for (int i = -7; i >= -9; i--) {
+            for (int s = -1; s <= 1; s++) {
+                int bx = x + jib.getStepX() * i + across.getStepX() * s, bz = z + jib.getStepZ() * i + across.getStepZ() * s;
+                put(bx, deck - 1, bz, Blocks.GRAY_CONCRETE.defaultBlockState());
+                put(bx, deck - 2, bz, Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState());
+            }
+        }
+
+        for (int sign = -1; sign <= 1; sign += 2) {
+            int reach = sign > 0 ? 18 : 8;
+            for (int i = 1; i <= reach; i++) {
+                int drop = (int) Math.round(i * 4.0 / reach);
+                put(x + jib.getStepX() * i * sign, deck + 6 - drop, z + jib.getStepZ() * i * sign, Blocks.CHAIN.defaultBlockState());
+            }
+        }
+
+        int hookAt = 12 + (int) (hash(0, 4, 0, 36) * 6);
+        int tx = x + jib.getStepX() * hookAt, tz = z + jib.getStepZ() * hookAt;
+        put(tx, deck - 1, tz, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        int drop = 8 + (int) (hash(0, 1, 0, 36) * 12);
+        for (int k = 2; k <= drop; k++) put(tx, deck - k, tz, Blocks.CHAIN.defaultBlockState());
+        put(tx, deck - drop - 1, tz, Blocks.IRON_BLOCK.defaultBlockState());
+        put(tx, deck - drop - 2, tz, Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState());
+    }
+
+    private BlockState rusty(int a, int b, int c) {
+        double r = hash(a, b, c, 34);
+        return (r < 0.18 ? Blocks.ORANGE_TERRACOTTA : r < 0.24 ? Blocks.BROWN_TERRACOTTA : Blocks.YELLOW_CONCRETE).defaultBlockState();
+    }
+
+    private void ferrisWheel() {
+        Direction out = Direction.from2DDataValue(facing);
+        Direction side = out.getClockWise();
+        int r = 12, hubY = y + r + 4;
+        for (int w = -2; w <= 2; w += 4) {
+            for (int k = 0; k <= hubY - y; k++) {
+                for (int leg = -1; leg <= 1; leg += 2) {
+                    int spread = (int) Math.round((hubY - y - k) * 0.45);
+                    int bx = x + out.getStepX() * w + side.getStepX() * leg * spread;
+                    int bz = z + out.getStepZ() * w + side.getStepZ() * leg * spread;
+                    put(bx, y + k, bz, Blocks.WHITE_CONCRETE);
+                }
+            }
+        }
+        for (int w = -2; w <= 2; w++) put(x + out.getStepX() * w, hubY, z + out.getStepZ() * w, Blocks.IRON_BLOCK);
+        for (int w = -1; w <= 1; w += 2) {
+            for (int a = -r - 1; a <= r + 1; a++) {
+                for (int b = -r - 1; b <= r + 1; b++) {
+                    double d = Math.sqrt(a * a + b * b);
+                    int bx = x + out.getStepX() * w + side.getStepX() * a, bz = z + out.getStepZ() * w + side.getStepZ() * a;
+                    if (Math.abs(d - r) < 0.55) {
+                        if (hash(a, b, w, 37) < 0.05) continue;
+                        put(bx, hubY + b, bz, hash(a, b, w, 38) < 0.3 ? Blocks.RED_TERRACOTTA : Blocks.WHITE_TERRACOTTA);
+                    } else if (d < r) {
+                        double angle = Math.atan2(b, a);
+                        double spoke = angle / (Math.PI / 8);
+                        if (Math.abs(spoke - Math.round(spoke)) * d < 0.45) put(bx, hubY + b, bz, Blocks.IRON_BARS);
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < 16; i++) {
+            if (hash(i, 9, 0, 39) < 0.12) continue;
+            double angle = i * Math.PI / 8;
+            int a = (int) Math.round(Math.cos(angle) * r), b = (int) Math.round(Math.sin(angle) * r);
+            for (int da = 0; da <= 1; da++) {
+                for (int w = -1; w <= 1; w++) {
+                    int bx = x + out.getStepX() * w + side.getStepX() * (a + da);
+                    int bz = z + out.getStepZ() * w + side.getStepZ() * (a + da);
+                    put(bx, hubY + b - 1, bz, Blocks.YELLOW_CONCRETE);
+                    put(bx, hubY + b - 2, bz, w == 0 ? Blocks.YELLOW_STAINED_GLASS_PANE : Blocks.YELLOW_CONCRETE);
+                    put(bx, hubY + b - 3, bz, Blocks.YELLOW_TERRACOTTA);
+                }
+            }
+        }
+    }
+
+    private void sign() {
+        Direction faces = Direction.from2DDataValue(facing);
+        Direction across = faces.getClockWise();
+        String[] art = {
+                "YBYBY",
+                "BBYBB",
+                "YYBYY",
+                "YYBYY",
+                "YBBBY"};
+        boolean tilted = hash(0, 0, 0, 40) < 0.4;
+        for (int p = -2; p <= 2; p += 4) {
+            for (int k = 0; k < 3; k++) put(x + across.getStepX() * p, y + k, z + across.getStepZ() * p, Blocks.ANDESITE_WALL);
+        }
+        for (int row = 0; row < 5; row++) {
+            for (int col = -2; col <= 2; col++) {
+                int lean = tilted && row > 2 ? 1 : 0;
+                int bx = x + across.getStepX() * col - faces.getStepX() * lean, bz = z + across.getStepZ() * col - faces.getStepZ() * lean;
+                if (hash(row, col, 0, 41) < 0.06) continue;
+                char c = art[4 - row].charAt(col + 2);
+                put(bx, y + 3 + row, bz, c == 'B' ? Blocks.BLACK_CONCRETE : Blocks.YELLOW_CONCRETE);
+            }
+        }
+    }
+
+    private void fence(WorldGenLevel level, BoundingBox chunkBox) {
+        Direction along = Direction.from2DDataValue(facing);
+        for (int i = 0; i <= size; i++) {
+            int bx = x + along.getStepX() * i, bz = z + along.getStepZ() * i;
+            if (!chunkBox.isInside(new BlockPos(bx, chunkBox.minY(), bz))) continue;
+            int gy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, bx, bz);
+            boolean down = hash(i / 6, 0, 0, 42) < 0.25;
+            if (i % 3 == 0) {
+                int ph = down ? 1 : 3;
+                for (int k = 0; k < ph; k++) put(bx, gy + k, bz, Blocks.ANDESITE_WALL);
+            } else if (!down) {
+                for (int k = 1; k <= 2; k++) {
+                    if (hash(i, k, 0, 43) < 0.15) continue;
+                    put(bx, gy + k, bz, hash(i, k, 1, 44) < 0.12 ? Blocks.COBWEB : Blocks.IRON_BARS);
+                }
+            } else if (hash(i, 0, 2, 45) < 0.5) {
+                put(bx, gy, bz, Blocks.COBWEB);
+            }
+        }
+    }
+
+    private void truck() {
+        Direction fwd = Direction.from2DDataValue(facing);
+        Direction side = fwd.getClockWise();
+        for (int i = 0; i < 7; i++) {
+            for (int s = -1; s <= 1; s++) {
+                int bx = x + fwd.getStepX() * i + side.getStepX() * s, bz = z + fwd.getStepZ() * i + side.getStepZ() * s;
+                boolean wheel = Math.abs(s) == 1 && (i == 1 || i == 5);
+                put(bx, y, bz, wheel ? Blocks.BLACK_CONCRETE : Blocks.POLISHED_DEEPSLATE);
+                double r = hash(i, 0, s, 46);
+                Block rust = r < 0.35 ? Blocks.OXIDIZED_COPPER : r < 0.7 ? Blocks.WEATHERED_COPPER : Blocks.EXPOSED_COPPER;
+                if (i >= 5) {
+                    put(bx, y + 1, bz, rust);
+                    put(bx, y + 2, bz, i == 6 ? Blocks.GRAY_STAINED_GLASS_PANE : (s == 0 ? Blocks.AIR : Blocks.GRAY_STAINED_GLASS_PANE));
+                    put(bx, y + 3, bz, rust);
+                } else {
+                    if (Math.abs(s) == 1 || i == 0 || i == 4) put(bx, y + 1, bz, rust);
+                    else if (hash(i, 1, s, 47) < 0.6) put(bx, y + 1, bz, Blocks.GRAVEL);
+                }
+            }
+        }
+    }
+
+    private void foundation(WorldGenLevel level, BoundingBox chunkBox) {
+        Map<Long, Integer> lowest = new HashMap<>();
+        for (BlockPos p : blocks.keySet()) {
+            long key = (long) p.getX() << 32 | (p.getZ() & 0xFFFFFFFFL);
+            lowest.merge(key, p.getY(), Math::min);
+        }
+        for (Map.Entry<Long, Integer> e : lowest.entrySet()) {
+            int bx = (int) (e.getKey() >> 32), bz = (int) (long) e.getKey().intValue();
+            if (e.getValue() > y + 3) continue;
+            BlockState base = blocks.get(new BlockPos(bx, e.getValue(), bz));
+            if (base == null || !base.isSolid() && !(base.getBlock() instanceof WallBlock)) continue;
+            for (int k = 1; k <= 12; k++) {
+                BlockPos below = new BlockPos(bx, e.getValue() - k, bz);
+                if (!chunkBox.isInside(below)) break;
+                BlockState there = level.getBlockState(below);
+                if (!there.isAir() && !there.canBeReplaced()) break;
+                level.setBlock(below, k <= 2 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+            }
         }
     }
 

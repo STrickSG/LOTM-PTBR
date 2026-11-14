@@ -42,6 +42,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import de.jakob.lotm.beyonders.abilities.hanged_man.SinBearingAbility;
 
 public class AbilityUtil {
 
@@ -146,6 +147,7 @@ public class AbilityUtil {
         if (opponent == null || !BeyonderData.isBeyonder(opponent)) return 0.0;
 
         int casterSeq = (caster != null && BeyonderData.isBeyonder(caster)) ? BeyonderData.getSequence(caster) : 10;
+        if (caster != null && BeyonderData.isBeyonder(caster)) casterSeq = Math.max(0, casterSeq - de.jakob.lotm.beyonders.abilities.hanged_man.SelfProclamationAbility.sequenceBonus(caster));
         int opponentSeq = BeyonderData.getSequence(opponent);
 
         return getSequenceResistanceFactor(casterSeq, opponentSeq);
@@ -181,6 +183,7 @@ public class AbilityUtil {
         if (opponent == null || !BeyonderData.isBeyonder(opponent)) return 0.0;
 
         int casterSeq = (caster != null && BeyonderData.isBeyonder(caster)) ? BeyonderData.getSequence(caster) : LOTMCraft.NON_BEYONDER_SEQ;
+        if (caster != null && BeyonderData.isBeyonder(caster)) casterSeq = Math.max(0, casterSeq - de.jakob.lotm.beyonders.abilities.hanged_man.SelfProclamationAbility.sequenceBonus(caster));
         int opponentSeq = BeyonderData.getSequence(opponent);
 
         return getSequenceFailureChance(casterSeq, opponentSeq);
@@ -280,6 +283,8 @@ public class AbilityUtil {
         if(target.hasEffect(ModEffects.PETRIFICATION)){
             return false;
         }
+
+        if (SinBearingAbility.shieldedFromJudgement(source, target)) return false;
 
         // When allowing allies, skip controller/subordinate checks as they're allies
         if (allowAllies) {

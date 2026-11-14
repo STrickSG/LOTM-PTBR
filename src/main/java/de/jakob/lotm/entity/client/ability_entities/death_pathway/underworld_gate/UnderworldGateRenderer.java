@@ -29,37 +29,61 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
 
     private final UnderworldGateModel<UnderworldGateEntity> model;
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/underworld_gate/underworld_gate_v2.png");
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/underworld_gate/underworld_gate_v3.png");
     private static final ResourceLocation GLOW_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/underworld_gate/underworld_gate_v2_glow.png");
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/underworld_gate/underworld_gate_v3_glow.png");
 
     private static final ResourceLocation SOFT_TEX =
             ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/twilight_visual/hurricane_of_light.png");
     private static final float SOFT_U0 = 0, SOFT_V0 = 0, SOFT_U1 = 32 / 256F, SOFT_V1 = 32 / 128F;
 
     private static final float GROUND_Y = 0.62F;
-    private static final float VOID_Y = 3.0F;
-    private static final float VOID_RX = 1.55F;
-    private static final float VOID_RY = 2.05F;
-    private static final float VOID_Z = 0.11F;
+    private static final float PX = 1 / 16F;
+    private static final float DOOR_HALF = 22 * PX;
+    private static final float DOOR_BOTTOM = GROUND_Y + 5 * PX;
+    private static final float DOOR_TOP = GROUND_Y + 66 * PX;
+    private static final float INTERIOR_Z = -2.8F * PX;
+    private static final float STEP_TOP = GROUND_Y + 3 * PX;
+    private static final float SLAB_TOP = GROUND_Y + 2 * PX;
+    private static final float LAMP_X = 29 * PX, LAMP_Y = GROUND_Y + 45 * PX, LAMP_Z = 14 * PX;
 
-    private static final int WISPS = 34;
-    private static final float[] W_ANGLE = new float[WISPS];
-    private static final float[] W_RADIUS = new float[WISPS];
-    private static final float[] W_OFFSET = new float[WISPS];
-    private static final float[] W_PERIOD = new float[WISPS];
-    private static final float[] W_SIZE = new float[WISPS];
-    private static final float[] W_SWIRL = new float[WISPS];
+    private static final int MIST = 18;
+    private static final float[] M_X = new float[MIST];
+    private static final float[] M_OFFSET = new float[MIST];
+    private static final float[] M_PERIOD = new float[MIST];
+    private static final float[] M_SPREAD = new float[MIST];
+    private static final float[] M_SIZE = new float[MIST];
+
+    private static final int SOULS = 9;
+    private static final float[] S_ANGLE = new float[SOULS];
+    private static final float[] S_RADIUS = new float[SOULS];
+    private static final float[] S_OFFSET = new float[SOULS];
+    private static final float[] S_PERIOD = new float[SOULS];
+    private static final float[] S_HEIGHT = new float[SOULS];
+
+    private static final int GUST = 12;
+    private static final float[] G_ANGLE = new float[GUST];
+    private static final float[] G_SPEED = new float[GUST];
 
     static {
         Random random = new Random(50117L);
-        for (int i = 0; i < WISPS; i++) {
-            W_ANGLE[i] = random.nextFloat() * Mth.TWO_PI;
-            W_RADIUS[i] = 2.4F + random.nextFloat() * 2.6F;
-            W_OFFSET[i] = random.nextFloat();
-            W_PERIOD[i] = 45 + random.nextFloat() * 35;
-            W_SIZE[i] = 0.18F + random.nextFloat() * 0.22F;
-            W_SWIRL[i] = (0.6F + random.nextFloat() * 0.8F) * (random.nextBoolean() ? 1 : -1);
+        for (int i = 0; i < MIST; i++) {
+            M_X[i] = (random.nextFloat() * 2 - 1) * 1.1F;
+            M_OFFSET[i] = random.nextFloat();
+            M_PERIOD[i] = 70 + random.nextFloat() * 50;
+            M_SPREAD[i] = 0.6F + random.nextFloat() * 1.2F;
+            M_SIZE[i] = 0.8F + random.nextFloat() * 0.6F;
+        }
+        for (int i = 0; i < SOULS; i++) {
+            S_ANGLE[i] = Mth.PI * (0.18F + 0.64F * random.nextFloat());
+            S_RADIUS[i] = 6 + random.nextFloat() * 4;
+            S_OFFSET[i] = random.nextFloat();
+            S_PERIOD[i] = 150 + random.nextFloat() * 90;
+            S_HEIGHT[i] = 1.45F + random.nextFloat() * 0.35F;
+        }
+        for (int i = 0; i < GUST; i++) {
+            G_ANGLE[i] = Mth.PI * (0.05F + 0.9F * (i + random.nextFloat() * 0.6F) / GUST);
+            G_SPEED[i] = 2.2F + random.nextFloat() * 1.8F;
         }
     }
 
@@ -81,8 +105,6 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
 
         model.setupAnim(ageInTicks, entity.hasTentacles());
 
-        float rise = easeOut(Mth.clamp(ageInTicks / 12.0F, 0, 1));
-
         poseStack.pushPose();
         poseStack.translate(0, GROUND_Y, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(-entity.getYRot()));
@@ -90,161 +112,195 @@ public class UnderworldGateRenderer extends EntityRenderer<UnderworldGateEntity>
 
         this.model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-        float pulse = 0.75F + 0.25F * Mth.sin(ageInTicks * 0.15F);
-        int glow = ((int) (255 * pulse) << 24) | 0xFFFFFF;
+        float open = doorOpen(ageInTicks);
+        float glowAlpha = 0.35F + 0.65F * open * (0.85F + 0.15F * Mth.sin(ageInTicks * 0.05F));
+        int glow = ((int) (255 * glowAlpha) << 24) | 0xFFFFFF;
         this.model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.eyes(GLOW_TEXTURE)), LightTexture.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY, glow);
 
         poseStack.popPose();
 
-        renderEffects(entity, ageInTicks, rise, poseStack, buffer);
+        renderEffects(entity, ageInTicks, poseStack, buffer);
 
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    private void renderEffects(UnderworldGateEntity entity, float age, float rise, PoseStack poseStack, MultiBufferSource buffer) {
+    private static float doorOpen(float age) {
+        return smooth(Mth.clamp((age - UnderworldGateModel.OPEN_START - 2) / 16.0F, 0, 1));
+    }
+
+    private void renderEffects(UnderworldGateEntity entity, float age, PoseStack poseStack, MultiBufferSource buffer) {
         UnderworldGateEntity.Mode mode = entity.getMode();
-        float open = smooth(Mth.clamp((age - UnderworldGateModel.OPEN_START - 2) / 16.0F, 0, 1));
-        float breath = 0.8F + 0.2F * Mth.sin(age * 0.12F);
+        float open = doorOpen(age);
 
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         Quaternionf toLocal = new Quaternionf().rotateY((float) Math.toRadians(entity.getYRot()));
         Vector3f left = toLocal.transform(new Vector3f(camera.getLeftVector()));
         Vector3f up = toLocal.transform(new Vector3f(camera.getUpVector()));
-        Vector3f look = toLocal.transform(new Vector3f(camera.getLookVector()));
+        Vector3f flatLeft = new Vector3f(left.x, 0, left.z);
+        if (flatLeft.lengthSquared() < 1.0E-4F) flatLeft.set(1, 0, 0);
+        flatLeft.normalize();
 
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(-entity.getYRot()));
         PoseStack.Pose pose = poseStack.last();
 
-        float poolRadius = 4.6F * easeOut(Mth.clamp(age / 26.0F, 0, 1)) * (0.97F + 0.03F * Mth.sin(age * 0.07F));
-        VertexConsumer pool = buffer.getBuffer(RenderType.entityTranslucent(SOFT_TEX));
-        softQuad(pool, pose, 0, GROUND_Y, 0.4F, poolRadius * 2.3F, VfxGeo.argb(0.9F, 0.0F, 0.0F, 0.02F));
-        softQuad(pool, pose, 0, GROUND_Y + 0.02F, 0.4F, poolRadius * 1.4F, VfxGeo.argb(0.85F, 0.0F, 0.02F, 0.03F));
+        VertexConsumer soft = buffer.getBuffer(RenderType.entityTranslucent(SOFT_TEX));
+        float stain = easeOut(Mth.clamp(age / 30.0F, 0, 1));
+        if (stain > 0) {
+            flatSoft(soft, pose, -0.6F, GROUND_Y + 0.005F, 1.1F, 3.4F * stain, VfxGeo.argb(0.55F, 0.02F, 0.02F, 0.03F));
+            flatSoft(soft, pose, 0.9F, GROUND_Y + 0.008F, 0.3F, 2.8F * stain, VfxGeo.argb(0.45F, 0.02F, 0.03F, 0.03F));
+            flatSoft(soft, pose, 0.1F, GROUND_Y + 0.011F, 2.4F, 2.4F * stain, VfxGeo.argb(0.35F, 0.03F, 0.03F, 0.04F));
+        }
+
+        if (open > 0) renderMist(soft, pose, age, open);
+
+        renderGust(soft, pose, age, left, up);
+
+        if (mode != UnderworldGateEntity.Mode.TENTACLES) {
+            float souls = Mth.clamp((age - UnderworldGateModel.OPEN_END) / 30.0F, 0, 1);
+            if (souls > 0) renderSouls(soft, pose, age, souls, flatLeft);
+        } else if (age > UnderworldGateModel.TENTACLE_START) {
+            float k = Mth.clamp((age - UnderworldGateModel.TENTACLE_START) / 20.0F, 0, 1);
+            float throb = 0.85F + 0.15F * Mth.sin(age * 0.09F);
+            flatSoft(soft, pose, 0, SLAB_TOP + 0.01F, 1.2F, 2.2F * k * throb, VfxGeo.argb(0.5F * k, 0.04F, 0.01F, 0.03F));
+        }
 
         VertexConsumer glow = buffer.getBuffer(VfxRenderTypes.GLOW);
-
-        float runes = Mth.clamp((age - 12) / 18.0F, 0, 1) * breath;
-        if (runes > 0) {
-            int soul = VfxGeo.argb(0.55F * runes, 0.35F, 0.95F, 0.85F);
-            int dim = VfxGeo.argb(0.3F * runes, 0.25F, 0.7F, 0.6F);
-            float y = GROUND_Y + 0.04F;
-            VfxGeo.flatRing(glow, pose, 0, y, 0.4F, 3.6F, 0.08F, dim, 64);
-            for (int k = 0; k < 7; k++) {
-                float start = age * 0.015F + k * Mth.TWO_PI / 7;
-                VfxGeo.flatArc(glow, pose, 0, y, 0.4F, 3.25F, 0.1F, start, 0.55F, soul, 10);
-            }
-            for (int k = 0; k < 5; k++) {
-                float start = -age * 0.025F + k * Mth.TWO_PI / 5;
-                VfxGeo.flatArc(glow, pose, 0, y, 0.4F, 2.4F, 0.07F, start, 0.9F, dim, 12);
-            }
-            for (int k = 0; k < 12; k++) {
-                float a = age * 0.015F + k * Mth.TWO_PI / 12;
-                float ca = Mth.cos(a), sa = Mth.sin(a);
-                VfxGeo.flatLine(glow, pose, y, ca * 2.5F, 0.4F + sa * 2.5F, ca * 3.15F, 0.4F + sa * 3.15F, 0.05F, dim);
-            }
-        }
-
-        if (age > 9 && age < 31) {
-            float f = (age - 9) / 22.0F;
-            VfxGeo.flatRing(glow, pose, 0, GROUND_Y + 0.05F, 0, 0.5F + 6.5F * easeOut(f), 0.5F * (1 - f) + 0.1F,
-                    VfxGeo.argb(0.6F * (1 - f) * (1 - f), 0.4F, 1.0F, 0.85F), 64);
-        }
-
+        renderLamps(glow, pose, age, left, up);
         if (open > 0) {
-            float strength = (mode == UnderworldGateEntity.Mode.GATE ? 1.25F : 1.0F) * open * breath;
-            float spin = age * (mode == UnderworldGateEntity.Mode.GATE ? 0.09F : 0.06F);
-            float vy = VOID_Y - (1 - rise) * 2.5F;
-            for (int face = -1; face <= 1; face += 2) {
-                float z = VOID_Z + face * 0.08F;
-                renderVortex(glow, pose, z, vy, spin, strength, open, look);
-            }
-        }
-
-        float souls = Mth.clamp((age - UnderworldGateModel.OPEN_END) / 20.0F, 0, 1);
-        if (souls > 0) {
-            float vy = VOID_Y - (1 - rise) * 2.5F;
-            for (int i = 0; i < WISPS; i++) {
-                float t = ((age / W_PERIOD[i]) + W_OFFSET[i]) % 1.0F;
-                float px = wispX(i, t), py = wispY(i, t, vy), pz = wispZ(i, t);
-                float alpha = Mth.sin(Mth.PI * t) * souls;
-                if (alpha < 0.03F) continue;
-                float tt = Math.max(0, t - 0.05F);
-                float qx = wispX(i, tt), qy = wispY(i, tt, vy), qz = wispZ(i, tt);
-                VfxGeo.beam(glow, pose, qx, qy, qz, px, py, pz, 0.02F, W_SIZE[i] * 0.45F,
-                        VfxGeo.argb(0, 0.4F, 0.95F, 0.9F), VfxGeo.argb(0.45F * alpha, 0.4F, 0.95F, 0.9F), look);
-                VfxGeo.glow(glow, pose, px, py, pz, W_SIZE[i], VfxGeo.argb(0.6F * alpha, 0.65F, 1.0F, 0.95F), left, up);
-            }
-        }
-
-        if (mode == UnderworldGateEntity.Mode.TENTACLES && age > UnderworldGateModel.TENTACLE_START) {
-            float t = ((age - UnderworldGateModel.TENTACLE_START) % 10) / 10.0F;
-            VfxGeo.flatRing(glow, pose, 0, GROUND_Y + 0.06F, 2.0F, 1 + 5.5F * easeOut(t), 0.35F * (1 - t) + 0.05F,
-                    VfxGeo.argb(0.4F * (1 - t), 0.5F, 0.9F, 0.45F), 56);
+            float strength = (mode == UnderworldGateEntity.Mode.GATE ? 1.3F : 1.0F) * open;
+            renderInterior(glow, pose, age, strength);
         }
 
         poseStack.popPose();
     }
 
-    private static void renderVortex(VertexConsumer c, PoseStack.Pose p, float z, float cy, float spin,
-                                     float strength, float open, Vector3f look) {
-        float rx = VOID_RX * open, ry = VOID_RY * open;
-        VfxGeo.disc(c, p, 0, cy, z, rx, 0, 0, 0, ry, 0, 1.0F,
-                VfxGeo.argb(0.35F * strength, 0.3F, 0.85F, 0.8F), VfxGeo.argb(0.05F * strength, 0.1F, 0.4F, 0.4F), 32);
-        VfxGeo.disc(c, p, 0, cy, z, rx, 0, 0, 0, ry, 0, 0.35F,
-                VfxGeo.argb(0.7F * strength, 0.75F, 1.0F, 0.95F), VfxGeo.argb(0, 0.4F, 1.0F, 0.9F), 24);
-        VfxGeo.arc(c, p, 0, cy, z, rx, 0, 0, 0, ry, 0, 1.0F, 0.05F, 0, Mth.TWO_PI,
-                VfxGeo.argb(0.45F * strength * (0.8F + 0.2F * Mth.sin(spin * 13)), 0.4F, 1.0F, 0.85F), 48);
+    private static void renderLamps(VertexConsumer c, PoseStack.Pose p, float age, Vector3f left, Vector3f up) {
+        float lit = Mth.clamp((age - 12) / 8.0F, 0, 1);
+        if (lit <= 0) return;
+        for (int side = -1; side <= 1; side += 2) {
+            float seed = side < 0 ? 0 : 3.1F;
+            float f = 0.12F * Mth.sin(age * 0.53F + seed) + 0.07F * Mth.sin(age * 1.31F + seed * 2);
+            float x = side * LAMP_X;
+            float y = LAMP_Y - 2 * PX;
+            VfxGeo.glow(c, p, x, y, LAMP_Z, 0.22F * (1 + f), VfxGeo.argb(0.45F * lit, 0.95F, 0.93F, 0.85F), left, up);
+            VfxGeo.glow(c, p, x, y, LAMP_Z, 0.95F * (1 + f * 0.5F), VfxGeo.argb(0.07F * lit, 0.75F, 0.8F, 0.82F), left, up);
+        }
+    }
 
-        int arms = 5;
-        int steps = 14;
-        for (int a = 0; a < arms; a++) {
-            float base = spin + a * Mth.TWO_PI / arms;
-            float prevX = 0, prevY = 0;
-            for (int s = 0; s <= steps; s++) {
-                float r = 1 - s / (float) steps;
-                float theta = base + (1 - r) * 3.2F;
-                float x = Mth.cos(theta) * r * rx * 0.95F;
-                float y = cy + Mth.sin(theta) * r * ry * 0.95F;
-                if (s > 0) {
-                    float inward = 1 - r;
-                    float alpha = strength * (0.15F + 0.55F * inward) * Mth.clamp(r * 4, 0, 1);
-                    float w = 0.04F + 0.1F * (1 - inward);
-                    VfxGeo.beam(c, p, prevX, prevY, z, x, y, z, w, w * 0.8F,
-                            VfxGeo.argb(alpha * 0.8F, 0.35F, 0.95F, 0.85F), VfxGeo.argb(alpha, 0.55F, 1.0F, 0.9F), look);
-                }
-                prevX = x;
-                prevY = y;
+    private static void renderInterior(VertexConsumer c, PoseStack.Pose p, float age, float strength) {
+        float breath = 0.85F + 0.1F * Mth.sin(age * 0.045F) + 0.05F * Mth.sin(age * 0.17F);
+        float z = INTERIOR_Z;
+        float vanishY = DOOR_BOTTOM + 1.25F;
+
+        VfxGeo.disc(c, p, 0, vanishY, z, 1.25F, 0, 0, 0, 0.55F, 0, 1.0F,
+                VfxGeo.argb(0.22F * strength * breath, 0.62F, 0.7F, 0.76F), VfxGeo.argb(0, 0.3F, 0.35F, 0.4F), 24);
+        VfxGeo.disc(c, p, 0, vanishY - 0.1F, z, 0.5F, 0, 0, 0, 0.18F, 0, 1.0F,
+                VfxGeo.argb(0.3F * strength * breath, 0.85F, 0.88F, 0.88F), VfxGeo.argb(0, 0.6F, 0.65F, 0.7F), 16);
+
+        int steps = 9;
+        for (int k = 0; k < steps; k++) {
+            float d = k / (float) steps;
+            float persp = 1 - 1 / (1 + k * 0.42F);
+            float y = DOOR_BOTTOM + 0.04F + persp * (vanishY - DOOR_BOTTOM - 0.15F);
+            float half = DOOR_HALF * (1 - persp * 0.7F);
+            float thick = 0.05F * (1 - persp * 0.7F);
+            float a = 0.2F * strength * breath * (0.35F + 0.65F * d);
+            int col = VfxGeo.argb(a, 0.6F, 0.66F, 0.7F);
+            quad(c, p, -half, y, half, y + thick, z, col, col & 0xFFFFFF);
+        }
+        quad(c, p, -DOOR_HALF, DOOR_BOTTOM, DOOR_HALF, DOOR_BOTTOM + 0.6F, z,
+                VfxGeo.argb(0.1F * strength * breath, 0.55F, 0.62F, 0.68F), 0);
+    }
+
+    private static void renderMist(VertexConsumer c, PoseStack.Pose p, float age, float open) {
+        float t0 = age - UnderworldGateModel.OPEN_START;
+        for (int i = 0; i < MIST; i++) {
+            float t = ((t0 / M_PERIOD[i]) + M_OFFSET[i]) % 1.0F;
+            float zPos = 0.05F + t * 3.6F;
+            float x = M_X[i] * (1 + t * M_SPREAD[i]);
+            float drop = smooth(Mth.clamp((zPos - 0.55F) / 0.5F, 0, 1));
+            float y = Mth.lerp(drop, DOOR_BOTTOM + 0.03F, SLAB_TOP + 0.03F) + i * 0.003F;
+            float fadeIn = Mth.clamp(t / 0.15F, 0, 1);
+            float alpha = 0.2F * open * fadeIn * (1 - t) * (1 - t);
+            if (alpha < 0.01F) continue;
+            float size = M_SIZE[i] * (0.5F + 1.5F * t);
+            flatSoft(c, p, x, y, zPos, size, VfxGeo.argb(alpha, 0.66F, 0.71F, 0.74F));
+        }
+    }
+
+    private static void renderGust(VertexConsumer c, PoseStack.Pose p, float age, Vector3f left, Vector3f up) {
+        float g = (age - UnderworldGateModel.OPEN_START - 3) / 24.0F;
+        if (g > 0 && g < 1) {
+            float travel = easeOut(g);
+            float alpha = 0.32F * (1 - g) * (1 - g) * Mth.clamp(g * 6, 0, 1);
+            for (int i = 0; i < GUST; i++) {
+                float r = 0.6F + G_SPEED[i] * travel;
+                float x = Mth.cos(G_ANGLE[i]) * r;
+                float z = 0.4F + Mth.sin(G_ANGLE[i]) * r;
+                flatSoft(c, p, x, SLAB_TOP + 0.04F + i * 0.002F, z, 0.7F + 1.3F * travel, VfxGeo.argb(alpha, 0.42F, 0.4F, 0.38F));
+            }
+        }
+        float land = (age - 16) / 22.0F;
+        if (land > 0 && land < 1) {
+            float alpha = 0.3F * (1 - land) * Mth.clamp(land * 8, 0, 1);
+            for (int i = 0; i < 6; i++) {
+                float x = -2.2F + i * 0.88F;
+                float y = GROUND_Y + 68 * PX - land * (1.2F + 0.3F * (i % 3));
+                billboard(c, p, x, y, -0.1F + 0.7F, 0.35F + land * 0.5F, 0.35F + land * 0.5F,
+                        VfxGeo.argb(alpha, 0.45F, 0.43F, 0.41F), left, up);
             }
         }
     }
 
-    private static float wispX(int i, float t) {
-        float e = t * t;
-        float a = W_ANGLE[i] + W_SWIRL[i] * t * 2.5F;
-        float r = W_RADIUS[i] * (1 - e);
-        return Mth.cos(a) * r;
+    private static void renderSouls(VertexConsumer c, PoseStack.Pose p, float age, float souls, Vector3f flatLeft) {
+        Vector3f worldUp = new Vector3f(0, 1, 0);
+        for (int i = 0; i < SOULS; i++) {
+            float t = ((age / S_PERIOD[i]) + S_OFFSET[i]) % 1.0F;
+            float walk = smooth(t);
+            float sx = Mth.cos(S_ANGLE[i]) * S_RADIUS[i];
+            float sz = Mth.sin(S_ANGLE[i]) * S_RADIUS[i];
+            float ex = (i % 3 - 1) * 0.4F;
+            float ez = 0.15F;
+            float sway = 0.12F * Mth.sin(age * 0.05F + i * 2.1F) * (1 - walk);
+            float x = Mth.lerp(walk, sx, ex) + sway;
+            float z = Mth.lerp(walk, sz, ez);
+            float descend = smooth(Mth.clamp((t - 0.82F) / 0.18F, 0, 1));
+            float h = S_HEIGHT[i];
+            float y = SLAB_TOP + h * 0.5F - descend * h * 0.9F;
+            float alpha = 0.16F * souls * Mth.clamp(t / 0.2F, 0, 1) * (1 - descend);
+            if (alpha < 0.01F) continue;
+            billboard(c, p, x, y, z, 0.42F, h, VfxGeo.argb(alpha, 0.78F, 0.83F, 0.85F), flatLeft, worldUp);
+            billboard(c, p, x, y + h * 0.12F, z, 0.2F, h * 0.55F, VfxGeo.argb(alpha * 0.8F, 0.88F, 0.91F, 0.92F), flatLeft, worldUp);
+        }
     }
 
-    private static float wispY(int i, float t, float voidY) {
-        float e = t * t;
-        float arc = Mth.sin(Mth.PI * t) * 1.2F;
-        return Mth.lerp(e, GROUND_Y + 0.3F, voidY) + arc;
+    private static void quad(VertexConsumer c, PoseStack.Pose p, float x0, float y0, float x1, float y1, float z,
+                             int bottom, int top) {
+        c.addVertex(p, x0, y0, z).setColor(bottom);
+        c.addVertex(p, x1, y0, z).setColor(bottom);
+        c.addVertex(p, x1, y1, z).setColor(top);
+        c.addVertex(p, x0, y1, z).setColor(top);
     }
 
-    private static float wispZ(int i, float t) {
-        float e = t * t;
-        float a = W_ANGLE[i] + W_SWIRL[i] * t * 2.5F;
-        float r = W_RADIUS[i] * (1 - e);
-        return Mth.lerp(e, 0.4F, VOID_Z) + Mth.sin(a) * r;
-    }
-
-    private static void softQuad(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, float half, int color) {
+    private static void flatSoft(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, float half, int color) {
         int light = LightTexture.FULL_BRIGHT;
         vertex(c, p, x - half, y, z - half, SOFT_U0, SOFT_V0, color, light);
         vertex(c, p, x - half, y, z + half, SOFT_U0, SOFT_V1, color, light);
         vertex(c, p, x + half, y, z + half, SOFT_U1, SOFT_V1, color, light);
         vertex(c, p, x + half, y, z - half, SOFT_U1, SOFT_V0, color, light);
+    }
+
+    private static void billboard(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, float width, float height,
+                                  int color, Vector3f left, Vector3f up) {
+        int light = LightTexture.FULL_BRIGHT;
+        float lx = left.x * width * 0.5F, ly = left.y * width * 0.5F, lz = left.z * width * 0.5F;
+        float ux = up.x * height * 0.5F, uy = up.y * height * 0.5F, uz = up.z * height * 0.5F;
+        vertex(c, p, x + lx - ux, y + ly - uy, z + lz - uz, SOFT_U0, SOFT_V1, color, light);
+        vertex(c, p, x - lx - ux, y - ly - uy, z - lz - uz, SOFT_U1, SOFT_V1, color, light);
+        vertex(c, p, x - lx + ux, y - ly + uy, z - lz + uz, SOFT_U1, SOFT_V0, color, light);
+        vertex(c, p, x + lx + ux, y + ly + uy, z + lz + uz, SOFT_U0, SOFT_V0, color, light);
     }
 
     private static void vertex(VertexConsumer c, PoseStack.Pose p, float x, float y, float z, float u, float v, int color, int light) {

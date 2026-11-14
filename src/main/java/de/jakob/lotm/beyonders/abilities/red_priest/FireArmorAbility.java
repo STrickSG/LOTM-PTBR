@@ -332,5 +332,8 @@ public class FireArmorAbility extends ToggleAbility {
         }
     }
 
-
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

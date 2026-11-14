@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.particle.ModParticles;
@@ -24,6 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class ThunderclapAbility extends Ability {
     public ThunderclapAbility(String id) {
         super(id, 4);
+        optimalDistance = 20.0f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(9500f, 4500f, 2800f, 2500f));
@@ -84,5 +86,10 @@ public class ThunderclapAbility extends Ability {
             entity.setDeltaMovement(0, 0, 0);
             entity.hurtMarked = true;
         }, (ServerLevel) level);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.inRange(entity, 6, 50) && NPCAI.canSee(entity);
     }
 }

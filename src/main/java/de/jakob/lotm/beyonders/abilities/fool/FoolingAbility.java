@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.fool;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.FoolingComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -84,5 +85,10 @@ public class FoolingAbility extends Ability {
                     3, 0, 0.5, 0, 0.05
             );
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 10);
     }
 }

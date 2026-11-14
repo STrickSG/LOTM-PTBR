@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -28,6 +29,7 @@ public class MindFogAbility extends ToggleAbility {
 
     public MindFogAbility(String id) {
         super(id, "fog");
+        hasOptimalDistance = false;
         autoClear = false;
         interactionRadius = 20;
     }
@@ -108,5 +110,10 @@ public class MindFogAbility extends ToggleAbility {
             case 4 -> entity.addEffect(new MobEffectInstance(MobEffects.HUNGER, duration, 2, false, false));
             case 5 -> entity.addEffect(new MobEffectInstance(MobEffects.WITHER, duration, 0, false, false));
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 12);
     }
 }

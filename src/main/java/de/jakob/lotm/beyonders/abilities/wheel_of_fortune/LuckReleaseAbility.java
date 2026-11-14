@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.LuckAccumulationComponent;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -21,6 +22,7 @@ import java.util.Map;
 public class LuckReleaseAbility extends Ability {
     public LuckReleaseAbility(String id) {
         super(id, 120);
+        hasOptimalDistance = false;
         canBeUsedInArtifact = false;
         canBeShared = false;
 
@@ -94,5 +96,10 @@ public class LuckReleaseAbility extends Ability {
             case 0 -> LuckComponent.HARD_MAX;
             default -> 0;
         };
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity);
     }
 }

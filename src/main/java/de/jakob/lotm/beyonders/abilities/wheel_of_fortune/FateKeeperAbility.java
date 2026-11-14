@@ -132,4 +132,9 @@ public class FateKeeperAbility extends Ability {
         ServerPlayer caster = player.server.getPlayerList().getPlayer(prophecy.casterId());
         return caster == null ? "?" : caster.getGameProfile().getName();
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -25,6 +26,7 @@ import java.util.*;
 public class WrathOfNatureAbility extends SelectableAbility {
     public WrathOfNatureAbility(String id) {
         super(id, 3);
+        optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
 
@@ -171,5 +173,12 @@ public class WrathOfNatureAbility extends SelectableAbility {
             GiantLightningEntity lightning = new GiantLightningEntity(level, entity, targetLoc, 50, 6, damage, BeyonderData.isGriefingEnabled(entity), 0, 200, 0x6522a8);
             level.addFreshEntity(lightning);
         });
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        if (!NPCAI.worthy(entity)) return npcFirst(entity, 0);
+        return npcPick(entity, 0, 1, 2);
     }
 }

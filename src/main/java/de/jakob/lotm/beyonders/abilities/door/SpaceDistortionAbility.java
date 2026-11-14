@@ -22,6 +22,7 @@ import java.util.Map;
 public class SpaceDistortionAbility extends Ability {
     public SpaceDistortionAbility(String id) {
         super(id, 45);
+        optimalDistance = 12.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;

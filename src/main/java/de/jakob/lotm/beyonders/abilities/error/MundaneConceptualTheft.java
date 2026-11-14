@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.ConceptStorage;
@@ -36,6 +37,7 @@ public class MundaneConceptualTheft extends SelectableAbility {
 
     public MundaneConceptualTheft(String id) {
         super(id, 1);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3));
@@ -196,5 +198,13 @@ public class MundaneConceptualTheft extends SelectableAbility {
                 movementSpeedInner.removeModifier(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mundane_conceptual_theft_walk"));
             }
         });
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        if (NPCAI.health(entity) < 0.6f && npcHasSub(entity, 2)) return 2;
+        if (NPCAI.distance(entity) > 12 && NPCAI.chance(entity, 0.3f) && npcHasSub(entity, 3)) return 3;
+        return npcPick(entity, 0, 1, 4);
     }
 }

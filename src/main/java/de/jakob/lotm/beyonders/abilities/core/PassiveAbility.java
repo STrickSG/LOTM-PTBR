@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.ChatFormatting;
@@ -90,6 +91,11 @@ public abstract class PassiveAbility {
                     return true;
                 }
             }
+        }
+
+        if (GrazingHandler.grantsPassive(entity, this)) {
+            cached.put(entity.getUUID(), true);
+            return true;
         }
 
         cached.put(entity.getUUID(), false);

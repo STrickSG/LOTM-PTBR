@@ -87,6 +87,18 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PhysicalEnhancementsDarknessAbility("physical_enhancements_darkness_ability"));
         passiveAbilities.add(new PhysicalEnhancementsDoorAbility("physical_enhancements_door_ability"));
         passiveAbilities.add(new PhysicalEnhancementsMotherAbility("physical_enhancements_mother_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.PhysicalEnhancementsHangedManAbility("physical_enhancements_hanged_man_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.RitualisticMagicAbility("ritualistic_magic_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.SpiritualPerceptionAbility("spiritual_perception_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.WhispersAbility("whispers_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.FleshRegenerationAbility("flesh_regeneration_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.FleshSofteningAbility("flesh_softening_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.ShadowSubstituteAbility("shadow_substitute_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.FleshBloodImmortalityAbility("flesh_blood_immortality_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.ShadowRulerAbility("shadow_ruler_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.DepravedDependentsAbility("depraved_dependents_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility("lord_of_shadows_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.GrazingAuthorityAbility("grazing_authority_ability"));
         passiveAbilities.add(new PhysicalEnhancementsVisionaryAbility("physical_enhancements_visionary_ability"));
         passiveAbilities.add(new PhysicalEnhancementsWheelOfFortuneAbility("physical_enhancements_wheel_of_fortune_ability"));
         passiveAbilities.add(new PhysicalEnhancementsJusticiarAbility("physical_enhancements_justiciar_ability"));

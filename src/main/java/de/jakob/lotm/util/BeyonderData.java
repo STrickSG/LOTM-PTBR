@@ -109,12 +109,14 @@ public class BeyonderData {
             "justiciar",
             "black_emperor",
             "justiciar",
-            "twilight_giant"
+            "twilight_giant",
+            "hanged_man"
     );
 
     public static int getHighestImplementedSequence(String pathway) {
         return switch (pathway) {
             case "mother", "darkness", "fool", "wheel_of_fortune", "error", "visionary", "demoness", "red_priest", "sun", "tyrant", "door", "abyss", "death","justiciar" -> 1;
+            case "hanged_man" -> 1;
             default -> 9;
         };
     }
@@ -587,8 +589,8 @@ public class BeyonderData {
         return switch (path){
             case "darkness", "fool", "wheel_of_fortune" -> getMaxSpirituality(seq, 3.5f);
             case "door", "death" -> getMaxSpirituality(seq, 3);
-            case "twilight_giant", "hermit", "error" -> getMaxSpirituality(seq, 2);
-            case "demoness", "white_tower", "visionary", "sun", "tyrant", "hanged_man", "moon",
+            case "twilight_giant", "hermit", "error", "hanged_man" -> getMaxSpirituality(seq, 2);
+            case "demoness", "white_tower", "visionary", "sun", "tyrant", "moon",
                  "mother", "abyss", "black_emperor", "justiciar", "chained"
                     -> getMaxSpirituality(seq, 1);
             case "red_priest" -> getMaxSpirituality(seq, 0.8f);

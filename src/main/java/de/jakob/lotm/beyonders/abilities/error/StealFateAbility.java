@@ -235,4 +235,9 @@ public class StealFateAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.4f, 1.2f);
         message(thief, "ability.lotmcraft.steal_fate.given", fate.targetName, target.getName());
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

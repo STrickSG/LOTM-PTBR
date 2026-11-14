@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
@@ -38,6 +39,7 @@ public class FlameSpellsAbility extends SelectableAbility {
 
     public FlameSpellsAbility(String id) {
         super(id, 10f, "burning");
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(4, 4, 5, 6, 7, 8, 10));
@@ -153,5 +155,12 @@ public class FlameSpellsAbility extends SelectableAbility {
         fireball.setSecondaryDamageType(dealsFilth ? ModDamageTypes.FILTH : ModDamageTypes.FIRE);
         fireball.shoot(direction.x, direction.y, direction.z, 1.2f, 0);
         level.addFreshEntity(fireball);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.within(entity, 5) && npcHasSub(entity, 1)) return 1;
+        return NPCAI.attack(entity, 40) ? npcFirst(entity, 0) : -1;
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -32,6 +33,7 @@ import java.util.*;
 public class PetrificationAbility extends SelectableAbility {
     public PetrificationAbility(String id) {
         super(id, 60);
+        optimalDistance = 10.0f;
         autoClear = false;
 
         hasDynamicCooldown = true;
@@ -179,5 +181,16 @@ public class PetrificationAbility extends SelectableAbility {
         if(entity.hasEffect(ModEffects.PETRIFICATION)){
             event.setCanceled(true);
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 15)) return -1;
+        return NPCAI.enemiesNear(entity, 12) >= 2 ? npcFirst(entity, 1, 0) : npcFirst(entity, 0);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return !NPCAI.targetHas(entity, ModEffects.PETRIFICATION) && super.shouldUseAbility(entity);
     }
 }

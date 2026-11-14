@@ -44,6 +44,7 @@ import net.minecraft.world.scores.Scoreboard;
 import org.joml.Vector3f;
 
 import java.util.*;
+import de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility;
 
 public class SpiritVisionAbility extends ToggleAbility {
     private final Map<UUID, Set<Entity>> seedOutlined = new HashMap<>();
@@ -84,6 +85,8 @@ public class SpiritVisionAbility extends ToggleAbility {
                         "abyss", 9,
                         "red_priest", 8
                 ));
+
+        reqs.put("hanged_man", 9);
 
         for (String pathway : BeyonderData.pathways) {
             if (!reqs.containsKey(pathway))
@@ -156,7 +159,7 @@ public class SpiritVisionAbility extends ToggleAbility {
         List<LivingEntity> nearbyEntities = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.getEyePosition(), 30, false, true)
                 .stream()
                 .filter(nearbyEntity -> {
-                    return !VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(entity), nearbyEntity) && !PhantomDetectionUtil.isHiddenFromSpiritVision(entity, nearbyEntity);
+                    return !VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(entity), nearbyEntity) && !PhantomDetectionUtil.isHiddenFromSpiritVision(entity, nearbyEntity) && !LordOfShadowsAbility.concealed(nearbyEntity);
                 })
                 .toList();
 

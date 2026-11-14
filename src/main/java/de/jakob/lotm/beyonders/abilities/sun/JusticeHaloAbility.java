@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.sun.justice.JusticeEnforcement;
 import de.jakob.lotm.beyonders.abilities.sun.justice.JusticeManager;
@@ -37,6 +38,7 @@ public class JusticeHaloAbility extends Ability {
 
     public JusticeHaloAbility(String id) {
         super(id, 90, "light_source", "purification", "light_strong");
+        optimalDistance = 6.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(60, 75, 90, 120));
@@ -75,5 +77,10 @@ public class JusticeHaloAbility extends Ability {
         ServerScheduler.scheduleDelayed(duration, () -> {
             JusticeEnforcement.endHalo(player.getUUID());
         }, serverLevel, () -> AbilityUtil.getTimeInArea(player, new Location(center, level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 12);
     }
 }

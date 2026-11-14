@@ -9,6 +9,7 @@ import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.sound.ModSounds;
+import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
@@ -87,83 +88,57 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
         return null;
     }
 
-    private static ItemStack createBookItemStack(RitualRecipe ritual) {
-        String bookTitle = Component.translatable("ritual.lotmcraft." + ritual.discoveredFrom().split(":")[1]).getString();
-        if(bookTitle.length() > 30) {
-            bookTitle = bookTitle.substring(0, 30);
+    @Nullable
+    public static Map.Entry<ResourceLocation, RitualRecipe> findRitual(
+            ItemStack candle,
+            List<ItemStack> sacrifices,
+            List<String> honorificLines
+    ) {
+        for (Map.Entry<ResourceLocation, RitualRecipe> entry : rituals.entrySet()) {
+            if (entry.getValue().matchesIgnoringSequence(candle, sacrifices, honorificLines)) {
+                return entry;
+            }
         }
-        String candleName = BuiltInRegistries.ITEM.get(ResourceLocation.parse(ritual.candle())).getDescription().getString();
-        List<String> sacrificeNames = ritual.sacrifices().stream()
-                .map(sacrifice -> {
-                    String name = "lotmcraft:beyonder_characteristic".equals(sacrifice.item())
-                            ? Component.translatable("lotm.beyonder_characteristic").getString()
-                            : BuiltInRegistries.ITEM.get(ResourceLocation.parse(sacrifice.item())).getDescription().getString();
-                    return name + " x" + sacrifice.count();
-                })
-                .toList();
-        List<String> honorificLines = ritual.honorific().lines();
+        return null;
+    }
 
-        ChatFormatting color = ChatFormatting.getByName(ritual.bookColor());
-        if (color == null) {
-            color = ChatFormatting.WHITE;
+    public static void attemptRitual(@Nullable Map.Entry<ResourceLocation, RitualRecipe> entry, ServerPlayer player, BlockPos tablePos, List<ItemStack> sacrifices) {
+        if (entry == null) {
+            performRitual(null, player, tablePos, sacrifices);
+            return;
+        }
+        ResourceLocation id = entry.getKey();
+        RitualRecipe ritual = entry.getValue();
+
+        int sequence = BeyonderData.getSequence(player);
+        int required = ritual.conditions().minSequence();
+        if (sequence > required) {
+            playRitualVisuals(ritual, player, tablePos);
+            int gap = sequence - required;
+            ServerScheduler.scheduleDelayed(30, () -> RitualBacklash.apply(ritual, id, player, tablePos, RitualBacklash.Cause.SEQUENCE_TOO_LOW, gap - 1));
+            return;
         }
 
-        Component generalDescription = Component.translatable("ritual.lotmcraft.general_description")
-                .withStyle(ChatFormatting.ITALIC, color);
+        if (ritual.failureChance() > 0 && player.getRandom().nextFloat() < ritual.failureChance()) {
+            playRitualVisuals(ritual, player, tablePos);
+            ServerScheduler.scheduleDelayed(30, () -> RitualBacklash.apply(ritual, id, player, tablePos, RitualBacklash.Cause.FAILURE_CHANCE, 0));
+            return;
+        }
 
-        Component candles = Component.literal("")
-                .append(Component.translatable("ritual.lotmcraft.candles")
-                        .withStyle(ChatFormatting.BOLD, color))
-                .append(Component.literal(candleName));
-
-        Component sacrifices = Component.literal("")
-                .append(Component.translatable("ritual.lotmcraft.sacrifices")
-                        .withStyle(ChatFormatting.BOLD, color))
-                .append(Component.literal(String.join(", ", sacrificeNames)));
-
-        Component honorifics = Component.literal("")
-                .append(Component.translatable("ritual.lotmcraft.honorifics")
-                        .withStyle(ChatFormatting.BOLD, color))
-                .append(Component.literal("\n"))
-                .append(Component.literal(String.join("\n", honorificLines.stream().map(s -> " - " + s).toList())));
-
-        Component minSequence = Component.literal("")
-                .append(Component.translatable("ritual.lotmcraft.min_sequence")
-                        .withStyle(ChatFormatting.BOLD, color))
-                .append(Component.literal(String.valueOf(ritual.conditions().minSequence() > 9 ? "none" : ritual.conditions().minSequence())));
-
-        Component pageOne = Component.literal("")
-                .append(generalDescription).append(Component.literal("\n\n"))
-                .append(candles).append(Component.literal("\n\n"))
-                .append(sacrifices).append(Component.literal("\n\n"))
-                .append(minSequence);
-
-        Component pageTwo = honorifics;
-
-        List<Filterable<Component>> pages = List.of(Filterable.passThrough(pageOne), Filterable.passThrough(pageTwo));
-
-        WrittenBookContent bookContentObj = new WrittenBookContent(
-                Filterable.passThrough(bookTitle),
-                "Unknown",
-                0,
-                pages,
-                false
-        );
-
-        ItemStack bookStack = new ItemStack(Items.WRITTEN_BOOK);
-        bookStack.set(DataComponents.WRITTEN_BOOK_CONTENT, bookContentObj);
-        return bookStack;
+        performRitual(ritual, player, tablePos, sacrifices);
+        if (!ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, FAILURE_RITUAL_ID).equals(id)) {
+            RitualMemory.memorize(player, id);
+        }
     }
 
     public static ItemStack getRandomRitualBook() {
-        if (rituals.isEmpty()) {
+        List<ResourceLocation> ids = rituals.keySet().stream()
+                .filter(id -> !id.getPath().equals(FAILURE_RITUAL_ID))
+                .toList();
+        if (ids.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        RitualRecipe randomRitual = rituals.values().stream().skip((int) (rituals.size() * Math.random())).findFirst().orElse(null);
-        if (randomRitual == null) {
-            return ItemStack.EMPTY;
-        }
-        return createBookItemStack(randomRitual);
+        return RitualBookItem.create(ids.get((int) (ids.size() * Math.random())));
     }
 
     private static Vec3 rotateForFacing(Direction facing, Vec3 local) {
@@ -202,6 +177,11 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
             return;
         }
 
+        playRitualVisuals(ritual, player, tablePos);
+        handler.perform(result.params(), player, tablePos, sacrifices);
+    }
+
+    private static void playRitualVisuals(RitualRecipe ritual, ServerPlayer player, BlockPos tablePos) {
         ServerLevel level = player.serverLevel();
         BlockState state = level.getBlockState(tablePos);
         Direction facing = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
@@ -238,8 +218,6 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
                         ritual.particleColor().b()
                 )
         );
-
-        handler.perform(result.params(), player, tablePos, sacrifices);
     }
 
     public static Map<ResourceLocation, RitualRecipe> getRituals() {

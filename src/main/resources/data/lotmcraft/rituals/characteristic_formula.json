@@ -16,6 +16,8 @@
   "particle_color": { "r": 0.75, "g": 0.55, "b": 0.95 },
   "book_color": "LIGHT_PURPLE",
   "duration_ticks": 200,
+  "failure_chance": 0.0,
+  "backlash": { "type": "spiritual_recoil", "power": 3 },
   "result": {
     "type": "higher_sequence_recipe",
     "params": {}

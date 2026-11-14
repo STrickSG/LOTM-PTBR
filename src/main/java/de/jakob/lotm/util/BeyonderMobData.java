@@ -8,7 +8,7 @@ import de.jakob.lotm.beyonders.potions.PotionRecipeItemHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.entity.goals.AbilityUseGoal;
-import de.jakob.lotm.entity.goals.RangedCombatGoal;
+import de.jakob.lotm.entity.goals.BeyonderCombatGoal;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -256,9 +256,9 @@ public final class BeyonderMobData {
 
     private static void allowBeyonderAbilities(Mob mob) {
         if (!hasGoal(mob, AbilityUseGoal.class)) mob.goalSelector.addGoal(4, new AbilityUseGoal(mob));
-        if (AbilityUseGoal.hasRangedOption(mob) && !hasGoal(mob, RangedCombatGoal.class)) {
+        if (mob instanceof PathfinderMob pathfinder && AbilityUseGoal.hasRangedOption(mob) && !hasGoal(mob, BeyonderCombatGoal.class)) {
             mob.goalSelector.removeAllGoals(goal -> goal instanceof MeleeAttackGoal);
-            mob.goalSelector.addGoal(3, new RangedCombatGoal(mob, 1.0D, 8.0F, 16.0F));
+            mob.goalSelector.addGoal(3, new BeyonderCombatGoal(pathfinder, 1.0D));
         }
         retaliate(mob);
     }

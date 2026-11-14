@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.tyrant.LightningStormAbility;
@@ -60,6 +61,7 @@ public class MagnifyAbility extends SelectableAbility {
 
     public MagnifyAbility(String id) {
         super(id, 0);
+        optimalDistance = 6.0f;
         hasDynamicCooldown = true;
         hasDynamicSpirituality = true;
         canBeShared = false;
@@ -399,5 +401,14 @@ public class MagnifyAbility extends SelectableAbility {
 
             boomCancelled.set(true);
         }, 1, null, boomCancelled);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.within(entity, 5) && NPCAI.targetHealth(entity) < 0.35f && npcHasSub(entity, 4)) return 4;
+        if (NPCAI.distance(entity) > 10 && NPCAI.canSee(entity) && NPCAI.chance(entity, 0.4f) && npcHasSub(entity, 1)) return 1;
+        if (NPCAI.attack(entity, 25) && NPCAI.chance(entity, 0.5f) && npcHasSub(entity, 3)) return 3;
+        return NPCAI.within(entity, 12) ? npcFirst(entity, 0) : -1;
     }
 }

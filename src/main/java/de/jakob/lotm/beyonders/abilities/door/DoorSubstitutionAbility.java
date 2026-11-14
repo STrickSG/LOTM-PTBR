@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -10,7 +11,7 @@ import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.events.ProhibitionHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.SubstitutionHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -27,6 +28,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import org.joml.Vector3f;
 
 import java.util.*;
@@ -38,6 +40,7 @@ public class DoorSubstitutionAbility extends Ability {
 
     public DoorSubstitutionAbility(String id) {
         super(id, 5f);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         canBeUsedInArtifact = false;
@@ -71,19 +74,17 @@ public class DoorSubstitutionAbility extends Ability {
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
 
-        if(!figurineNumbers.containsKey(entity.getUUID())) {
-            figurineNumbers.put(entity.getUUID(), 1);
+        int max = getMax(entitySeq);
+        int stock = figurineNumbers.getOrDefault(entity.getUUID(), 0);
+        if(!SubstitutionHelper.mayPrepare(getId(), entity, stock, max)) {
+            AbilityUtil.sendActionBar(entity, Component.
+                    translatable("ability.lotmcraft.paper_figure_substitute_ability.out_of_slots")
+                    .withColor(getColorForPathway("door")));
+            return;
         }
-        else {
-            if(figurineNumbers.get(entity.getUUID()) >= getMax(entitySeq)){
-                AbilityUtil.sendActionBar(entity, Component.
-                        translatable("ability.lotmcraft.paper_figure_substitute_ability.out_of_slots")
-                        .withColor(getColorForPathway("fool")));
-                return;
-            }
 
-            figurineNumbers.replace(entity.getUUID(), figurineNumbers.get(entity.getUUID()) + 1);
-        }
+        figurineNumbers.put(entity.getUUID(), stock + 1);
+        SubstitutionHelper.recordPrepared(getId(), entity);
 
         if(entity instanceof Player player) {
             player.addItem(new ItemStack(Items.OAK_DOOR));
@@ -137,8 +138,6 @@ public class DoorSubstitutionAbility extends Ability {
 
         Level level = entity.level();
 
-        ParticleUtil.spawnParticles((ServerLevel) level, dust, entity.getEyePosition().subtract(0, .4, 0), 35, .3, .8, .3, 0);
-
         Random r = new Random();
         Vec3 newPos = pos.add(r.nextDouble(-7, 7), r.nextDouble(-1, 3), r.nextDouble(-7, 7));
 
@@ -150,18 +149,35 @@ public class DoorSubstitutionAbility extends Ability {
         }
 
         entity.teleportTo(newPos.x, newPos.y, newPos.z);
+        SubstitutionHelper.playSubstitution((ServerLevel) level, entity, "door_substitute", pos, entity.position());
 
         if(entity instanceof Player player) {
             int index = player.getInventory().findSlotMatchingItem(new ItemStack(Items.OAK_DOOR));
             if(index != -1)
                 player.getInventory().removeItem(index, 1);
         }
-        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.ARMOR_STAND_HIT, SoundSource.BLOCKS, 3, 1);
+        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 1, 1.2f);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, .6f, 1);
 
     }
 
     public static void setFigurineNumber(UUID uuid, int number) {
         figurineNumbers.put(uuid, number);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        return SubstitutionHelper.npcShouldPrepare(getId(), entity, figurineNumbers.getOrDefault(entity.getUUID(), 0), getMax(seq));
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return SubstitutionHelper.npcPreparePriority(figurineNumbers.getOrDefault(entity.getUUID(), 0));
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if(!(event.getEntity() instanceof Player)) figurineNumbers.remove(event.getEntity().getUUID());
     }
 }

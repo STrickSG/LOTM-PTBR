@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
@@ -46,6 +47,7 @@ public class PsychologicalInvisibilityAbility extends ToggleAbility {
 
     public PsychologicalInvisibilityAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         cannotBeStolen = true;
@@ -346,4 +348,8 @@ public class PsychologicalInvisibilityAbility extends ToggleAbility {
         }
     }
 
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && (NPCAI.recentlyHurt(entity, 40) || NPCAI.shouldEscape(entity));
+    }
 }

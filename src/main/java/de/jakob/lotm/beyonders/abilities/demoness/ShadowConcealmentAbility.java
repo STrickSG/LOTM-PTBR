@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
@@ -33,6 +34,7 @@ public class ShadowConcealmentAbility extends Ability {
 
     public ShadowConcealmentAbility(String id) {
         super(id, 45);
+        hasOptimalDistance = false;
         autoClear = false;
     }
 
@@ -108,5 +110,15 @@ public class ShadowConcealmentAbility extends Ability {
 
             event.setCanceled(true);
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && !entity.hasEffect(MobEffects.INVISIBILITY) && (NPCAI.shouldEscape(entity) || NPCAI.recentlyHurt(entity, 40));
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.shouldEscape(entity) ? 3f : 1f;
     }
 }

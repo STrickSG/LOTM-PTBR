@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -29,7 +30,7 @@ public class ToxicSmokeAbility extends Ability {
         super(id, 5.5f, "poison");
 
         hasOptimalDistance = true;
-        optimalDistance = 7;
+        optimalDistance = 7.0f;
 
         baseDamage = 8f;
     }
@@ -105,5 +106,10 @@ public class ToxicSmokeAbility extends Ability {
                     new MobEffectInstance(MobEffects.POISON, 30, 1),
                     new MobEffectInstance(MobEffects.BLINDNESS, 10, 0));
             }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(pos, level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 12);
     }
 }

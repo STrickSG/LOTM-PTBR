@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.BlockExpiryData;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.ModEntities;
@@ -23,6 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class DistortionFieldAbility extends Ability {
     public DistortionFieldAbility(String id) {
         super(id, 60);
+        optimalDistance = 12.0f;
         canBeCopied = false;
         autoClear = false;
         canBeShared = false;
@@ -117,6 +119,6 @@ public class DistortionFieldAbility extends Ability {
 
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {
-        return random.nextInt(10) == 0;
+        return NPCAI.within(entity, 30) && NPCAI.chance(entity, 0.15f);
     }
 }

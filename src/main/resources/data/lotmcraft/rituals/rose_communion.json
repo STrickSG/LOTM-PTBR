@@ -1,0 +1,47 @@
+{
+  "id": "lotmcraft:rose_communion",
+  "discovered_from": "lotmcraft:secrets_suppliant_knowledge",
+  "candle": "minecraft:red_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:beef",
+      "count": 4
+    },
+    {
+      "item": "minecraft:porkchop",
+      "count": 4
+    },
+    {
+      "item": "minecraft:rose_bush",
+      "count": 1
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "The writhing flesh beneath the black shadow",
+      "The true kin who devours and is never sated",
+      "Let my flesh drink deep and bloom like the rose."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 6
+  },
+  "particle_color": {
+    "r": 0.7,
+    "g": 0.05,
+    "b": 0.1
+  },
+  "book_color": "RED",
+  "duration_ticks": 400,
+  "failure_chance": 0.15,
+  "backlash": {
+    "type": "decay",
+    "power": 5
+  },
+  "result": {
+    "type": "hanged_man_rite",
+    "params": {
+      "rite": "rose_communion"
+    }
+  }
+}

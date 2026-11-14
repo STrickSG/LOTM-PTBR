@@ -332,4 +332,9 @@ public class OrderProxyAbility extends SelectableAbility {
             this.displayName = name;
         }
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

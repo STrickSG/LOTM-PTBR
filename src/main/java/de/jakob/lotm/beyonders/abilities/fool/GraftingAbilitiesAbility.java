@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.fool;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -40,6 +41,7 @@ public class GraftingAbilitiesAbility extends ToggleAbility {
 
     public GraftingAbilitiesAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
     }
 
     @Override
@@ -305,5 +307,10 @@ public class GraftingAbilitiesAbility extends ToggleAbility {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
             newTarget.addEffect(newEffect);
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity);
     }
 }

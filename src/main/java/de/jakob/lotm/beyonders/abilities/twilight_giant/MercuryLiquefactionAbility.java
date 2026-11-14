@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.passives.SupernaturalResistanceAbility;
@@ -47,6 +48,7 @@ public class MercuryLiquefactionAbility extends ToggleAbility {
 
     public MercuryLiquefactionAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(160f, 110f, 80f, 55f));
     }
@@ -148,5 +150,10 @@ public class MercuryLiquefactionAbility extends ToggleAbility {
     private static void removeModifier(LivingEntity entity, Holder<Attribute> attribute, ResourceLocation id) {
         AttributeInstance instance = entity.getAttribute(attribute);
         if (instance != null) instance.removeModifier(id);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.health(entity) < 0.6f;
     }
 }

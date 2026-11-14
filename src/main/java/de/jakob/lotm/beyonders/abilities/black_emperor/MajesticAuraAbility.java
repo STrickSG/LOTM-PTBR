@@ -162,4 +162,9 @@ public class MajesticAuraAbility extends Ability {
     protected float getSpiritualityCost() {
         return 0;
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

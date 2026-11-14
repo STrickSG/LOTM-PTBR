@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.helper.ParticleUtil;
@@ -15,6 +16,7 @@ import java.util.Map;
 public class ScaleArmorAbility extends ToggleAbility {
     public ScaleArmorAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
     }
@@ -48,5 +50,10 @@ public class ScaleArmorAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         if(level.isClientSide) return;
         PhysicalEnhancementsAbility.removeEnhancementBoost(entity, "Scale_Armor");
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

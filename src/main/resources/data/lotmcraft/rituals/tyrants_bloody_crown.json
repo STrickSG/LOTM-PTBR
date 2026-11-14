@@ -18,6 +18,8 @@
   "particle_color": { "r": 0.5, "g": 0.0, "b": 0.0 },
   "book_color": "RED",
   "duration_ticks": 250,
+  "failure_chance": 0.0,
+  "backlash": { "type": "lightning", "power": 3 },
   "result": {
     "type": "potion_effect",
     "params": {

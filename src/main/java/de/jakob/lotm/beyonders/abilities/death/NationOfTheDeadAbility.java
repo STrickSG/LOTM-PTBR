@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -60,6 +61,7 @@ public class NationOfTheDeadAbility extends Ability {
 
     public NationOfTheDeadAbility(String id) {
         super(id, 180f, "death");
+        optimalDistance = 12.0f;
         canBeCopied = false;
         canBeReplicated = false;
         cannotBeStolen = true;
@@ -436,5 +438,10 @@ public class NationOfTheDeadAbility extends Ability {
             this.level = level;
             this.subordinateMobs = subordinateMobs;
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 30);
     }
 }

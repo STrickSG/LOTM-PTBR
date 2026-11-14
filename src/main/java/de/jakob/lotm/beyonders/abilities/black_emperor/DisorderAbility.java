@@ -862,4 +862,8 @@ public class DisorderAbility extends SelectableAbility {
         return tasks[randomIndex];
     }
 
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

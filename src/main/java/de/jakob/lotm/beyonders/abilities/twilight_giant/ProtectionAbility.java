@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.common.CurseOfMisfortuneAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -74,6 +75,7 @@ public class ProtectionAbility extends ToggleAbility {
 
     public ProtectionAbility(String id) {
         super(id, "purification", "light_source");
+        hasOptimalDistance = false;
         instance = this;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(32f, 24f, 18f, 14f, 10f, 8f));
@@ -474,5 +476,10 @@ public class ProtectionAbility extends ToggleAbility {
     }
 
     private record Stay(boolean inside, Vec3 last) {
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

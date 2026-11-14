@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -24,6 +25,7 @@ import java.util.Map;
 public class MentalDisruptionAbility extends Ability {
     public MentalDisruptionAbility(String id) {
         super(id, 2);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3, 3));
@@ -72,5 +74,10 @@ public class MentalDisruptionAbility extends Ability {
             target.setDeltaMovement(new Vec3(0, 0, 0));
             target.hurtMarked = true;
         });
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

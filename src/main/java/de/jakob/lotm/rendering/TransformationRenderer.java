@@ -300,6 +300,8 @@ public class TransformationRenderer {
                     packedLight, entity, partialTick);
             case "black_emperor" -> renderBlackEmperorMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
+            case "hanged_man" -> de.jakob.lotm.rendering.hanged_man.HangedManMythicalRenderer.render(poseStack, multiBufferSource,
+                    packedLight, entity, partialTick);
             default -> {
                 return false;
             }

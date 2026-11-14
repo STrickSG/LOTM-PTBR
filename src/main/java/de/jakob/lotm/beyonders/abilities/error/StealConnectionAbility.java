@@ -192,4 +192,9 @@ public class StealConnectionAbility extends SelectableAbility {
         FxHandler.playOnEntity(level, "fate_threads", target, target.getBbHeight() * 0.5, Math.max(1, target.getBbHeight() / 1.6));
         message(player, "ability.lotmcraft.steal_connection.bonds_stolen", target.getName());
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

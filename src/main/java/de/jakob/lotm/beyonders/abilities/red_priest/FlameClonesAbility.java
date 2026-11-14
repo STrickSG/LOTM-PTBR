@@ -94,4 +94,9 @@ public class FlameClonesAbility extends Ability {
     public int getNpcCount(int seq) {
         return npcDetails.get(seq);
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

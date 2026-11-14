@@ -39,6 +39,7 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
 
     public MythicalCreatureFormAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
 
         this.canBeCopied = false;
         this.cannotBeStolen = true;

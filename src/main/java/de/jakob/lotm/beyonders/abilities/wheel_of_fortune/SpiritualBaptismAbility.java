@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -27,6 +28,7 @@ import java.util.Map;
 public class SpiritualBaptismAbility extends SelectableAbility {
     public SpiritualBaptismAbility(String id) {
         super(id, 5, "cleansing");
+        hasOptimalDistance = false;
         canBeShared = false;
 
         hasDynamicSpirituality = true;
@@ -110,5 +112,16 @@ public class SpiritualBaptismAbility extends SelectableAbility {
         MaliceSeedAbility.purify(caster, target, AbilityUtil.getSeqWithArt(caster, this), 0);
         DisorderAuthorityAbility.cleanse(target);
         DisorderFateAbility.cleanse(target);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (NPCAI.hasHarmfulEffect(entity) || NPCAI.health(entity) < 0.5f) return npcFirst(entity, 0);
+        return NPCAI.attack(entity, 15) && AbilityUtil.isUndead(NPCAI.target(entity)) ? npcFirst(entity, 1) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 3f : 1f;
     }
 }

@@ -3,6 +3,7 @@ package de.jakob.lotm.entity.goals;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.attachments.MarionetteComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -10,18 +11,16 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
-
 
 public class AbilityUseGoal extends Goal {
     private final Mob entity;
     private final Random random = new Random();
 
-    private int abilityCooldown = 0;
-    private static final int MIN_ABILITY_COOLDOWN = 8;
-    private static final int MAX_ABILITY_COOLDOWN = 35;
+    private int castDelay = 0;
+    private Ability lastUsed = null;
 
     private static final int OUT_OF_COMBAT_CHECK_INTERVAL = 100;
     private int outOfCombatTimer = 0;
@@ -32,26 +31,27 @@ public class AbilityUseGoal extends Goal {
     public AbilityUseGoal(Mob entity) {
         this.entity = entity;
         this.ignoreUsageConditions = false;
-        this.setFlags(EnumSet.of(Flag.TARGET));
+        this.setFlags(EnumSet.noneOf(Flag.class));
     }
 
     public AbilityUseGoal(Mob entity, List<Ability> usableAbilities) {
         this.entity = entity;
         this.presetAbilities = usableAbilities;
         this.ignoreUsageConditions = true;
-        this.setFlags(EnumSet.of(Flag.TARGET));
+        this.setFlags(EnumSet.noneOf(Flag.class));
     }
 
     @Override
     public boolean canUse() {
-        if (entity.getTarget() != null) {
+        if (NPCAI.hasTarget(entity)) {
             return true;
         }
 
         outOfCombatTimer++;
         if (outOfCombatTimer >= OUT_OF_COMBAT_CHECK_INTERVAL) {
             outOfCombatTimer = 0;
-            return random.nextInt(100) < 2;
+            boolean needsRecovery = NPCAI.health(entity) < 0.8f || NPCAI.hasHarmfulEffect(entity);
+            return random.nextInt(100) < (needsRecovery ? 50 : 2);
         }
 
         return false;
@@ -59,121 +59,127 @@ public class AbilityUseGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return entity.getTarget() != null || canUse();
+        return NPCAI.hasTarget(entity);
     }
 
     @Override
     public void start() {
-        abilityCooldown = 0;
+        castDelay = NPCAI.hasTarget(entity) ? 5 + random.nextInt(10) : 0;
     }
 
     @Override
     public void tick() {
-        if (abilityCooldown > 0) {
-            abilityCooldown--;
+        if (castDelay > 0) {
+            castDelay--;
             return;
         }
 
-        List<Ability> usableAbilities = presetAbilities == null ? getUsableAbilities(entity) : presetAbilities;
-        if (usableAbilities.isEmpty()) {
+        if (!(entity.level() instanceof ServerLevel level)) {
             return;
         }
 
-        boolean inCombat = entity.getTarget() != null;
+        List<Ability> abilities = presetAbilities == null ? getUsableAbilities(entity) : presetAbilities;
+        boolean inCombat = NPCAI.hasTarget(entity);
+
+        Ability used = abilities.isEmpty() ? null : useAbility(level, abilities);
+        if (used != null) lastUsed = used;
 
         if (inCombat) {
-            if (random.nextInt(100) < 60) {
-                tryUseAbility(usableAbilities);
-                abilityCooldown = MIN_ABILITY_COOLDOWN + random.nextInt(MAX_ABILITY_COOLDOWN - MIN_ABILITY_COOLDOWN);
-            }
+            castDelay = combatCastDelay(used != null);
         } else {
-            tryUseAbility(usableAbilities);
-            abilityCooldown = 100 + random.nextInt(100);
+            castDelay = 100 + random.nextInt(100);
         }
     }
 
-    private void tryUseAbility(List<Ability> usableAbilities) {
-        if(!usableAbilities.isEmpty()) {
-            useAbility(entity.level(), usableAbilities);
-        }
+    private int combatCastDelay(boolean cast) {
+        if (!cast) return 4 + random.nextInt(6);
+        int sequence = Math.clamp(BeyonderData.getSequence(entity), 0, 9);
+        int base = 12 + sequence * 3;
+        return base + random.nextInt(base / 2 + 1);
     }
 
-    private void useAbility(Level level, List<Ability> usableAbilities) {
-        if (level.isClientSide) {
-            return;
-        }
+    private Ability useAbility(ServerLevel level, List<Ability> abilities) {
+        LivingEntity target = NPCAI.target(entity);
+        boolean canSeeTarget = target != null && entity.hasLineOfSight(target);
 
-        List<Ability> availableAbilities = ignoreUsageConditions ? usableAbilities : usableAbilities.stream()
-                .filter(a -> a.canUse(entity))
-                .toList();
+        List<Ability> candidates = new ArrayList<>();
+        for (Ability ability : abilities) {
+            if (!ignoreUsageConditions && !ability.canUse(entity)) continue;
 
-        if (availableAbilities.isEmpty()) {
-            return;
-        }
-
-        List<Ability> combatAbilities = availableAbilities.stream()
-                .filter(a -> a.shouldUseAbility(entity))
-                .sorted(Comparator.comparing(Ability::lowestSequenceUsable))
-                .toList();
-
-        List<Ability> toSelect;
-        if (entity.getTarget() != null && !combatAbilities.isEmpty()) {
-            toSelect = combatAbilities;
-        } else if (entity.getTarget() == null) {
-            List<Ability> nonCombatAbilities = availableAbilities.stream()
-                    .filter(a -> !a.shouldUseAbility(entity))
-                    .toList();
-
-            if (nonCombatAbilities.isEmpty()) {
-                return;
+            if (ability instanceof ToggleAbility toggle && toggle.isActiveForEntity(entity)) {
+                if (toggle.shouldNPCStop(entity)) candidates.add(ability);
+                continue;
             }
-            toSelect = nonCombatAbilities;
-        } else {
-            toSelect = availableAbilities;
+
+            if (target != null && ability.hasOptimalDistance && !canSeeTarget) continue;
+
+            if (!ability.shouldUseAbility(entity)) continue;
+
+            candidates.add(ability);
         }
 
-        Ability selectedAbility = selectWeightedAbility(toSelect, new Random());
-        if(selectedAbility == null) return;
+        Ability selected = selectWeightedAbility(candidates);
+        if (selected == null) return null;
 
-        if(!ignoreUsageConditions)
-            selectedAbility.useAbility((ServerLevel) level, entity);
+        if (target != null) aimAt(target);
+
+        if (!ignoreUsageConditions)
+            selected.useAbility(level, entity);
         else
-            selectedAbility.useAbility((ServerLevel) level, entity, false, false, false, false);
+            selected.useAbility(level, entity, false, false, false, false);
+        return selected;
     }
 
-    private Ability selectWeightedAbility(List<Ability> abilities, Random random) {
+    private void aimAt(LivingEntity target) {
+        Vec3 eye = entity.getEyePosition();
+        Vec3 aim = target.getEyePosition().subtract(0, target.getEyeHeight() * 0.4, 0);
+        Vec3 delta = aim.subtract(eye);
+        double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+        float yaw = (float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
+        float pitch = (float) -Math.toDegrees(Math.atan2(delta.y, horizontal));
+        entity.setYRot(yaw);
+        entity.setXRot(pitch);
+        entity.yRotO = yaw;
+        entity.xRotO = pitch;
+        entity.setYHeadRot(yaw);
+        entity.yBodyRot = yaw;
+    }
+
+    private Ability selectWeightedAbility(List<Ability> abilities) {
         if (abilities.isEmpty()) {
             return null;
         }
 
-        if (entity.getTarget() != null) {
-            double distance = entity.distanceTo(entity.getTarget());
+        double distance = NPCAI.distance(entity);
+        boolean hasTarget = distance != Double.MAX_VALUE;
 
-            List<Ability> distanceAppropriate = abilities.stream()
-                    .filter(a -> !a.hasOptimalDistance ||
-                            Math.abs(distance - a.optimalDistance) <= 5.0)
-                    .toList();
+        double[] weights = new double[abilities.size()];
+        double total = 0;
+        for (int i = 0; i < abilities.size(); i++) {
+            Ability ability = abilities.get(i);
+            double weight = Math.max(0.05, ability.getNPCPriority(entity));
 
-            if (!distanceAppropriate.isEmpty()) {
-                abilities = distanceAppropriate;
+            int tier = Math.clamp(ability.lowestSequenceUsable(), 0, 9);
+            weight *= 1.0 + (9 - tier) * 0.12;
+
+            if (hasTarget && ability.hasOptimalDistance) {
+                double tolerance = Math.max(3.0, ability.optimalDistance * 0.5);
+                double offset = Math.abs(distance - ability.optimalDistance) / tolerance;
+                weight *= Math.max(0.15, 1.0 / (1.0 + offset * offset));
             }
+
+            if (ability == lastUsed) weight *= 0.35;
+
+            weights[i] = weight;
+            total += weight;
         }
 
-        int size = abilities.size();
-        int totalWeight = (size * (size + 1)) / 2;
-        int randomValue = random.nextInt(totalWeight);
-
-        int cumulativeWeight = 0;
-        for (int i = 0; i < size; i++) {
-            int weight = size - i;
-            cumulativeWeight += weight;
-
-            if (randomValue < cumulativeWeight) {
-                return abilities.get(i);
-            }
+        double roll = random.nextDouble() * total;
+        for (int i = 0; i < abilities.size(); i++) {
+            roll -= weights[i];
+            if (roll <= 0) return abilities.get(i);
         }
-
-        return abilities.getFirst();
+        return abilities.getLast();
     }
 
     public static boolean hasRangedOption(Mob mob) {
@@ -182,11 +188,10 @@ public class AbilityUseGoal extends Goal {
             return false;
         }
 
-        return usableAbilities.stream().anyMatch(ability -> ability.hasOptimalDistance);
+        return usableAbilities.stream().anyMatch(ability -> ability.hasOptimalDistance && ability.optimalDistance > 4);
     }
 
-
-    private static ArrayList<Ability> getUsableAbilities(LivingEntity entity) {
+    public static ArrayList<Ability> getUsableAbilities(LivingEntity entity) {
 
         String pathway = BeyonderData.getPathway(entity);
         int sequence = BeyonderData.getSequence(entity);
@@ -205,6 +210,7 @@ public class AbilityUseGoal extends Goal {
                 int controllerSequence = BeyonderData.getSequence(controller);
                 LOTMCraft.abilityHandler.getByPathwayAndSequence(controllerPathway, controllerSequence).stream()
                         .filter(a -> a.canBeUsedByNPC)
+                        .filter(a -> !usableAbilities.contains(a))
                         .forEach(usableAbilities::add);
             }
         }

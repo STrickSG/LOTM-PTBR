@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -42,6 +43,7 @@ public class CorrosionAbility extends Ability {
     public static final RandomSource RANDOM = RandomSource.create();
     public CorrosionAbility(String id) {
         super(id, 0);
+        optimalDistance = 4.0f;
         hasDynamicCooldown = true;
         hasDynamicSpirituality = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 3, 4, 4, 5, 5));
@@ -165,5 +167,10 @@ public class CorrosionAbility extends Ability {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         CorrosionUtil.remove(event.getEntity().getUUID());
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 8);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -19,6 +20,7 @@ import java.util.Map;
 public class SecretKeepingAbility extends Ability {
     public SecretKeepingAbility(String id) {
         super(id, 20);
+        hasOptimalDistance = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 7, 8, 10, 13));
@@ -53,5 +55,10 @@ public class SecretKeepingAbility extends Ability {
     @Override
     protected float getSpiritualityCost() {
         return 1500;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return !NPCAI.hasTarget(entity) && !entity.hasEffect(ModEffects.CONCEALMENT);
     }
 }

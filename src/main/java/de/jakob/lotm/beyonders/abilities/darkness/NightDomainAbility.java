@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -24,6 +25,7 @@ import java.util.*;
 public class NightDomainAbility extends Ability {
     public NightDomainAbility(String id) {
         super(id, 30, "darkness");
+        optimalDistance = 12.0f;
         autoClear = false;
         interactionRadius = 35;
         interactionCacheTicks = 20 * 25;
@@ -98,5 +100,10 @@ public class NightDomainAbility extends Ability {
 
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 2, 2, false, false, false));
         }, () -> this.clearArtifactScaling(entity), serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(startPos, level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 30);
     }
 }
