@@ -74,7 +74,7 @@ public class CorruptionTabPanel {
         return lines;
     }
     private static Component effectText(CorruptionTier tier, CorruptionTier current, Component real) {
-        boolean readable = current.level() >= tier.level() - 1;
+        boolean readable = current.level() >= tier.level();
         MutableComponent line = Component.literal(CorruptionMeterRenderer.tierLabel(tier) + ": ");
         if (readable) return line.append(real);
         return line.append(Component.literal("Unknown effect").withStyle(ChatFormatting.OBFUSCATED));
@@ -142,16 +142,15 @@ public class CorruptionTabPanel {
         }
         renderDetail(g, font, px, py, beneficial);
     }
-
     private void renderDetail(GuiGraphics g, Font font, int px, int py, String beneficial) {
         if (selected == null) return;
         CorruptionTier tier = ClientCorruptionCache.getTier(selected);
         g.fill(px + 4, py + DETAIL_RULE_Y, px + WIDTH - 4, py + DETAIL_RULE_Y + 1, RULE);
-        // name (left) + this pathway's share of the meter (right)
         g.drawString(font, Component.literal(CorruptionMeterRenderer.pathwayName(selected)).withStyle(ChatFormatting.BOLD), px + 5, py + DETAIL_Y, 0xFF000000 | CorruptionMeterRenderer.pathwayColor(selected), true);
         String share = String.format(Locale.ROOT, "%.1f%%", ClientCorruptionCache.getTemporary(selected));
         g.drawString(font, share, px + WIDTH - 5 - font.width(share), py + DETAIL_Y, 0xFFC9A0FF, false);
-        g.drawString(font, "Tier: " + CorruptionMeterRenderer.tierLabel(tier) + " (-" + Math.round(tier.advancementPenalty() * 100) + "%)", px + 5, py + DETAIL_Y + 10, CorruptionMeterRenderer.tierColor(tier), false);
+        g.drawString(font, "Tier: " + CorruptionMeterRenderer.tierLabel(tier) + " (-" + Math.round(tier.advancementPenalty() * 100) + "%)",
+                px + 5, py + DETAIL_Y + 10, CorruptionMeterRenderer.tierColor(tier), false);
         int y = py + EFFECTS_Y;
         for (EffectLine line : buildNegativeLines(selected, tier)) {
             g.drawString(font, line.text(), px + 6, y, line.color(), false);
