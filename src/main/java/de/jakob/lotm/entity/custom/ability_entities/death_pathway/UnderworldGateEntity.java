@@ -269,7 +269,7 @@ public class UnderworldGateEntity extends Entity {
         mob.setPos(groundPos.x, groundPos.y, groundPos.z);
         level.addFreshEntity(mob);
 
-        SubordinateUtils.turnEntityIntoSubordinate(mob, owner, false);
+        SubordinateUtils.turnEntityIntoSubordinate(mob, owner);
 
         SUMMONS.computeIfAbsent(owner.getUUID(), k -> new ArrayList<>()).add(mob);
 

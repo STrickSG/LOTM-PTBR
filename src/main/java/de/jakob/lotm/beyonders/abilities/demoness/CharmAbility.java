@@ -14,7 +14,7 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -124,13 +124,8 @@ public class CharmAbility extends Ability {
 
         // Charm can break puppet soldier loyalty
         if(target instanceof BeyonderNPCEntity npc && npc.isPuppetWarrior()) {
-            SubordinateComponent subComp = target.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
-            if(subComp.isSubordinate()) {
-                subComp.setSubordinate(false);
-                subComp.setControllerUUID("");
-                if(target instanceof Mob mob) {
-                    mob.setTarget(null);
-                }
+            if(SubordinateUtils.isSubordinate(target)) {
+                SubordinateUtils.release(target);
             }
         }
 

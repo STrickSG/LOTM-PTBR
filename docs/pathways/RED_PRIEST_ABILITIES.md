@@ -197,16 +197,19 @@ Three selectable modes:
 Four selectable modes (manages the caster's **cohort**):
 
 **Mode 0 — Invite Soldier** (range 3)
-- Players are added to the caster's cohort (team); only the team leader can invite.
-- Non-player entities that are not Beyonders or are weaker become **subordinates**.
+- Players are invited into the caster's cohort (team); a member of another cohort cannot recruit.
+- Non-player entities that are not Beyonders or are weaker become **subordinates** (refunded if it fails).
 
-**Mode 1 — Damage Focus** *(toggle, 20 spirituality every 5 ticks)*
-- Concentrates the cohort's damage (see cohort mechanics).
+**Mode 1 — Damage Focus** *(toggle, 20 spirituality every 5 ticks; leader with at least one player member)*
+- The leader deals double damage; other cohort members deal `1 − 0.5 / memberCount` of their damage.
 
-**Mode 2 — Damage Alleviation** *(toggle, 20 spirituality every 5 ticks)*
-- Damage taken by the caster is shared out among the cohort.
+**Mode 2 — Damage Alleviation** *(toggle, 20 spirituality every 5 ticks; leader with members or subordinates)*
+- Damage taken by the caster is split evenly with online members and loaded subordinates within 48 blocks in the same dimension.
+- Both toggles end when spirituality runs out and are reset on login.
 
-**Mode 3 — Manage** — opens the cohort member menu.
+**Mode 3 — Command Menu** *(free)* — opens the Command Menu on the Cohort tab.
+
+**Subordinates** are managed in the Command Menu (default key **G**): Follow / Hold, attack on/off, locate (glow for 5 s) and Release. Releasing ends the bond only: the entity lives on, is no longer an ally and gets its own AI back. Subordinates cannot be teleported by their controller; following ones catch up on their own when more than 24 blocks behind. Subordinates in unloaded chunks are still listed and can be released.
 
 ---
 

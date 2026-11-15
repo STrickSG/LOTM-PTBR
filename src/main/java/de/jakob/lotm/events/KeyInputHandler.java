@@ -333,6 +333,9 @@ public class KeyInputHandler {
         if(LOTMCraft.openMarionetteMenuKey != null && LOTMCraft.openMarionetteMenuKey.consumeClick()) {
             PacketHandler.sendToServer(new RequestOpenMarionetteMenuPacket());
         }
+        if(LOTMCraft.openSubordinateMenuKey != null && LOTMCraft.openSubordinateMenuKey.consumeClick()) {
+            PacketHandler.sendToServer(new de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket(-1));
+        }
         if(LOTMCraft.nextMarionetteKey != null && LOTMCraft.nextMarionetteKey.consumeClick()) {
             PacketHandler.sendToServer(new NextMarionettePacket());
         }

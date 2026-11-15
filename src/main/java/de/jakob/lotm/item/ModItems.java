@@ -116,8 +116,6 @@ public class ModItems {
     public static final DeferredItem<Item> NOTARY_SEAL = ITEMS.register("notary_seal",
             () -> new NotarySealItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
-    public static final Supplier<Item> SUBORDINATE_CONTROLLER = ITEMS.register("subordinate_controller",
-            () -> new SubordinateControllerItem(new Item.Properties().stacksTo(1)));
 
     public static final Supplier<Item> EXCAVATED_AREA_ITEM = ITEMS.register("excavated_area",
             () -> new ExcavatedAreaItem(new Item.Properties()

@@ -994,4 +994,15 @@ public class ClientHandler {
     }
 
     public static void onLogout() { clientSealBounds = null; }
+
+    public static void handleCommandMenuData(boolean open, int tab, de.jakob.lotm.gui.custom.command.CommandMenuData data) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof de.jakob.lotm.gui.custom.command.CommandScreen screen) {
+            screen.setData(data);
+            if (open && tab >= 0) screen.selectTab(tab);
+            return;
+        }
+        if (!open) return;
+        mc.setScreen(new de.jakob.lotm.gui.custom.command.CommandScreen(data, tab));
+    }
 }

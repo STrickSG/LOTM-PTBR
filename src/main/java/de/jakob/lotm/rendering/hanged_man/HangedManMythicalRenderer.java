@@ -37,6 +37,7 @@ public final class HangedManMythicalRenderer {
         int glow = (int) ((0.55f + 0.45f * FleshBodyLayer.heartbeat(age)) * 255);
         model.renderToBuffer(poseStack, buffers.getBuffer(RenderType.eyes(GLOW)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 FastColor.ARGB32.color(255, glow, glow, glow));
+        de.jakob.lotm.rendering.MythicalAura.shell(model, poseStack, buffers, entity, partialTick);
         poseStack.popPose();
     }
 }

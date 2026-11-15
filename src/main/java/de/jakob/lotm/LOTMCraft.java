@@ -114,7 +114,6 @@ import de.jakob.lotm.gui.ModMenuTypes;
 import de.jakob.lotm.gui.custom.ability_wheel.AbilityWheelScreen;
 import de.jakob.lotm.gui.custom.artifact_wheel.ArtifactWheelScreen;
 import de.jakob.lotm.gui.custom.brewing_cauldron.BrewingCauldronScreen;
-import de.jakob.lotm.gui.custom.cohort.CohortScreen;
 import de.jakob.lotm.gui.custom.copied_ability_wheel.CopiedAbilityWheelScreen;
 import de.jakob.lotm.gui.custom.malice_seed.MaliceSeedScreen;
 import de.jakob.lotm.gui.custom.concealed_bundle.ConcealedBundleScreen;
@@ -209,6 +208,7 @@ public class LOTMCraft
     public static KeyMapping nextSharedAbilityKey;
     public static KeyMapping previousSharedAbilityKey;
     public static KeyMapping openMarionetteMenuKey;
+    public static KeyMapping openSubordinateMenuKey;
     public static KeyMapping nextMarionetteKey;
     public static KeyMapping toggleAbilityHotbarKey;
     public static KeyMapping toggleTickFreezeKey;
@@ -459,7 +459,6 @@ public class LOTMCraft
             event.register(ModMenuTypes.BEYONDER_TRADE_MENU.get(), BeyonderTradeScreen::new);
             event.register(ModMenuTypes.HONORIFIC_NAMES_MENU.get(), HonorificNamesScreen::new);
             event.register(ModMenuTypes.RECIPE_MENU.get(), RecipeScreen::new);
-            event.register(ModMenuTypes.COHORT_MENU.get(), CohortScreen::new);
             event.register(ModMenuTypes.BREWING_CAULDRON_MENU.get(), BrewingCauldronScreen::new);
             event.register(ModMenuTypes.RITUAL_MENU.get(), RitualScreen::new);
             event.register(ModMenuTypes.SEFIRAH_MENU.get(), SefirahScreen::new);

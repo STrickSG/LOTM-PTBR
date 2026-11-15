@@ -114,7 +114,7 @@ public class RestructionAbility extends SelectableAbility {
             skeleton.setHealth(skeleton.getMaxHealth());
 
             serverLevel.addFreshEntity(skeleton);
-            SubordinateUtils.turnEntityIntoSubordinate(skeleton, entity, false);
+            SubordinateUtils.turnEntityIntoSubordinate(skeleton, entity);
             mobs.add(skeleton);
         }
 
@@ -139,7 +139,7 @@ public class RestructionAbility extends SelectableAbility {
             zombie.setHealth(zombie.getMaxHealth());
 
             serverLevel.addFreshEntity(zombie);
-            SubordinateUtils.turnEntityIntoSubordinate(zombie, entity, false);
+            SubordinateUtils.turnEntityIntoSubordinate(zombie, entity);
             mobs.add(zombie);
         }
 

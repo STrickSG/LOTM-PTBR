@@ -20,6 +20,7 @@ public class FxPreloader {
 
     @SubscribeEvent
     public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(de.jakob.lotm.entity.client.uniqueness.UniquenessRelicRenderer.RELOAD_LISTENER);
         event.registerReloadListener((ResourceManagerReloadListener) rm -> {
             if(!PacketHandler.sendToServer(new RequestAbilityBarPacket()))
                 return;

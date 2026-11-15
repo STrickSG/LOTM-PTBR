@@ -25,13 +25,13 @@ Manage your ally list. Allies are not harmed by your own abilities.
 
 ### `/rteam`
 
-Manage a Red Priest subordinate team. Only **Red Priest Beyonders at Sequence 3 or stronger** can lead a team. Max team size scales with the leader's sequence.
+Manage a Red Priest cohort (team). Only **Red Priest Beyonders at Sequence 4 or stronger** can lead a cohort. Max size scales with the leader's sequence. Members and the leader can also see and manage the cohort in the Command Menu (default key **G**).
 
 | Subcommand | Description |
 |---|---|
 | `/rteam add <player>` | Sends a team invite to a player. If they have already invited you, both sides are joined automatically. Invite expires after 30 seconds. |
 | `/rteam remove <player>` | Removes a member from your team (leader only). |
-| `/rteam leave` | Leave the team you are currently a member of. |
+| `/rteam leave` | Leave the team you are currently a member of. A leader leaving disbands the team. |
 | `/rteam disband` | Disband your entire team, removing all members (leader only). |
 
 ---

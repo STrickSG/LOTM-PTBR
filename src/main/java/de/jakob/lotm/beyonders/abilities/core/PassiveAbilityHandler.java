@@ -108,9 +108,6 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PhysicalEnhancementsTwilightGiantAbility("physical_enhancements_twilight_giant_ability"));
         passiveAbilities.add(new ChaosHuntingAbility("chaos_hunting_justiciar_ability"));
 
-        passiveAbilities.add(new FlamingHitAbility("flaming_hit_ability"));
-        passiveAbilities.add(new FireResistanceAbility("fire_resistance_ability"));
-
         // Justiciar
         passiveAbilities.add(new EnhancedMentalAttributesAbility("enhanced_mental_attributes_justiciar_ability"));
         passiveAbilities.add(new ChaosHuntingAbility("chaos_hunting_justiciar_ability"));

@@ -375,7 +375,7 @@ public final class GrazingHandler {
         data.setReleasedSoul(true, pathwayColor(soul));
         level.addFreshEntity(body);
         data.sync(body);
-        SubordinateUtils.turnEntityIntoSubordinate(body, owner, false);
+        SubordinateUtils.turnEntityIntoSubordinate(body, owner);
         int seconds = BeyonderData.getSequence(owner) <= 3 ? 90 : 60;
         RELEASED.put(body.getUUID(), new Released(owner.getUUID(), soulId, level.getGameTime() + seconds * 20L));
         wear(owner, soul, 10f);

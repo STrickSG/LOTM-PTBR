@@ -74,7 +74,7 @@ public class FlameClonesAbility extends Ability {
             clones.add(flameClone);
             serverLevel.addFreshEntity(flameClone);
             flameClone.getAttribute(Attributes.MAX_HEALTH).setBaseValue(4D);
-            SubordinateUtils.turnEntityIntoSubordinate(flameClone, entity, false);
+            SubordinateUtils.turnEntityIntoSubordinate(flameClone, entity);
 
             BeyonderData.addModifier(flameClone, "puppet_soldier", 0.3f);
         }

@@ -34,6 +34,10 @@ public class PacketHandler {
     }
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket::handle);
 
         registrar.playToClient(
                 de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket.TYPE,
@@ -764,6 +768,18 @@ public class PacketHandler {
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket::handle);
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.SubordinateActionPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.SubordinateActionPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.SubordinateActionPacket::handle);
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.CohortActionPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.CohortActionPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.CohortActionPacket::handle);
         registrar.playToServer(
                 de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.TYPE,
                 de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.STREAM_CODEC,

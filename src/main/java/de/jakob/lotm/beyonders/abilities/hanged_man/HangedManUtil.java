@@ -233,7 +233,7 @@ public final class HangedManUtil {
         monster.addTag(REVIVE_TAG);
         monster.setPersistenceRequired();
         level.addFreshEntity(monster);
-        if (owner != null) SubordinateUtils.turnEntityIntoSubordinate(monster, owner, false);
+        if (owner != null) SubordinateUtils.turnEntityIntoSubordinate(monster, owner);
         return monster;
     }
 

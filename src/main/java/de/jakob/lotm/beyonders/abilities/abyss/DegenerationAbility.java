@@ -15,14 +15,12 @@ import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.AvatarEntity;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.entity.goals.EntityLoadChunksGoal;
-import de.jakob.lotm.entity.goals.SubordinateFollowGoal;
-import de.jakob.lotm.entity.goals.SubordinateTargetGoal;
-import de.jakob.lotm.entity.goals.SuordinateStayGoal;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -286,15 +284,8 @@ public class DegenerationAbility extends SelectableAbility {
             data.remove("VoidSlotCost");
             data.remove("VoidDrainPerSecond");
         }
-        SubordinateComponent sc = construct.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
-        if (sc.isSubordinate()) {
-            sc.setSubordinate(false);
-            sc.setControllerUUID("");
-            sc.setShouldAttack(true);
-            if (construct instanceof Mob mob) {
-                mob.goalSelector.removeAllGoals(g -> g instanceof SubordinateFollowGoal || g instanceof SuordinateStayGoal || g instanceof EntityLoadChunksGoal);
-                mob.targetSelector.removeAllGoals(g -> g instanceof SubordinateTargetGoal);
-            }
+        if (SubordinateUtils.isSubordinate(construct)) {
+            SubordinateUtils.release(construct);
         }
     }
     private static void resetMaliceIdentity(LivingEntity entity) {

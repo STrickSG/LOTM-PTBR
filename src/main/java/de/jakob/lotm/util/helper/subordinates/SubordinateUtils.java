@@ -1,101 +1,213 @@
 package de.jakob.lotm.util.helper.subordinates;
 
+import de.jakob.lotm.attachments.MarionetteComponent;
 import de.jakob.lotm.attachments.ModAttachments;
-import de.jakob.lotm.entity.goals.EntityLoadChunksGoal;
+import de.jakob.lotm.attachments.TeamComponent;
 import de.jakob.lotm.entity.goals.SubordinateFollowGoal;
+import de.jakob.lotm.entity.goals.SubordinateStayGoal;
 import de.jakob.lotm.entity.goals.SubordinateTargetGoal;
-import de.jakob.lotm.entity.goals.SuordinateStayGoal;
-import de.jakob.lotm.item.ModItems;
-import de.jakob.lotm.util.BeyonderData;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
+import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.mixin.EntityAccessor;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemLore;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
+import java.util.*;
 
 public class SubordinateUtils {
-    public static void turnEntityIntoSubordinate(LivingEntity entity, LivingEntity controller) {
-        turnEntityIntoSubordinate(entity, controller, true);
-    }
 
-    public static void turnEntityIntoSubordinate(LivingEntity entity, LivingEntity controller, boolean giveControllerItem) {
-        if (entity instanceof Player) {
-            return; // Players cannot be turned into marionettes
-        }
-        
+    private static final Map<Mob, List<SuspendedGoal>> SUSPENDED_TARGET_GOALS = new WeakHashMap<>();
+
+    private record SuspendedGoal(int priority, Goal goal) {}
+
+    public static boolean turnEntityIntoSubordinate(LivingEntity entity, LivingEntity controller) {
+        if (entity == null || controller == null || entity == controller) return false;
+        if (entity instanceof Player) return false;
+
         SubordinateComponent component = entity.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
         if (component.isSubordinate()) {
-            return; // Already a marionette
+            return component.isControlledBy(controller.getStringUUID());
         }
-        
-        // Set marionette data
+
+        component.clear();
         component.setSubordinate(true);
         component.setControllerUUID(controller.getStringUUID());
-        component.setFollowMode(true);
-        component.setShouldAttack(true);
-        
-        // Clear existing goals and add marionette goals
+
         if (entity instanceof Mob mob) {
-            // Remove hostile targeting goals
-            mob.targetSelector.removeAllGoals(goal ->
-                    goal instanceof StrollThroughVillageGoal ||
-                    goal instanceof BreedGoal ||
-                    goal instanceof MoveToBlockGoal ||
-                    goal instanceof PanicGoal ||
-                    goal instanceof RandomStrollGoal ||
-                    goal instanceof TargetGoal
-            );
-
-            mob.goalSelector.addGoal(0, new SubordinateFollowGoal(mob));
-            mob.goalSelector.addGoal(0, new EntityLoadChunksGoal(mob));
-            mob.goalSelector.addGoal(1, new SuordinateStayGoal(mob));
-            mob.targetSelector.addGoal(0, new SubordinateTargetGoal(mob));
-            mob.setTarget(null);
+            applyGoals(mob);
+            // Otherwise hostile subordinates despawn as soon as their controller walks away
+            mob.setPersistenceRequired();
         }
 
-        if (!giveControllerItem) return;
-
-        ItemStack controllerItem = createController(entity);
-
-        if(!(controller instanceof Player player)) {
-            return;
+        MinecraftServer server = entity.getServer();
+        if (server != null) {
+            SubordinateIndex index = SubordinateIndex.get(server);
+            index.clearPendingRelease(entity.getUUID());
+            index.update(entity, component);
         }
-
-        if (!player.getInventory().add(controllerItem)) {
-            player.drop(controllerItem, false);
-        }
-
+        return true;
     }
-    
-    public static ItemStack createController(LivingEntity marionette) {
-        ItemStack controller = new ItemStack(ModItems.SUBORDINATE_CONTROLLER.get());
-        CompoundTag tag = new CompoundTag();
-        tag.putString("SubordinateUUID", marionette.getStringUUID());
-        tag.putString("SubordinateType", marionette.getType().getDescription().getString());
-        controller.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        controller.set(DataComponents.CUSTOM_NAME, Component.literal("Subordinate Controller (" +
-                marionette.getType().getDescription().getString() + ")"));
 
-        if(BeyonderData.isBeyonder(marionette)) {
-            if (BeyonderData.isBeyonder(marionette)) {
-                controller.set(
-                        DataComponents.LORE,
-                        new ItemLore(List.of(
-                                Component.literal("-------------------").withStyle(style -> style.withColor(0xFFf54242).withItalic(false)),
-                                Component.translatable("lotm.pathway").append(Component.literal(": ")).append(Component.literal(BeyonderData.pathwayInfos.get(BeyonderData.getPathway(marionette)).getSequenceName(9))).withColor(0xc96f6f).withStyle(style -> style.withItalic(false)),
-                                Component.translatable("lotm.sequence").append(Component.literal(": ")).append(Component.literal(BeyonderData.getSequence(marionette) + "")).withColor(0xc96f6f).withStyle(style -> style.withItalic(false))
-                        )));
+    public static void release(LivingEntity entity) {
+        if (entity == null) return;
+        SubordinateComponent component = entity.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
+        component.clear();
+
+        if (entity instanceof Mob mob) {
+            removeGoals(mob);
+            mob.setTarget(null);
+            mob.getNavigation().stop();
+        }
+
+        MinecraftServer server = entity.getServer();
+        if (server != null) {
+            SubordinateIndex.get(server).remove(entity.getUUID());
+        }
+    }
+
+    public static boolean release(MinecraftServer server, UUID entityId, UUID controller) {
+        SubordinateIndex index = SubordinateIndex.get(server);
+        LivingEntity loaded = findLoaded(server, entityId);
+        if (loaded != null) {
+            if (!isSubordinateOf(loaded, controller)) return false;
+            release(loaded);
+            return true;
+        }
+        SubordinateIndex.Entry entry = index.getEntry(entityId);
+        if (entry == null || !controller.equals(entry.controller)) return false;
+        index.markPendingRelease(entityId);
+        return true;
+    }
+
+    public static void applyGoals(Mob mob) {
+        mob.goalSelector.removeAllGoals(g -> g instanceof SubordinateFollowGoal || g instanceof SubordinateStayGoal);
+        mob.targetSelector.removeAllGoals(g -> g instanceof SubordinateTargetGoal);
+
+        List<SuspendedGoal> suspended = SUSPENDED_TARGET_GOALS.computeIfAbsent(mob, m -> new ArrayList<>());
+        for (WrappedGoal wrapped : new ArrayList<>(mob.targetSelector.getAvailableGoals())) {
+            if (wrapped.getGoal() instanceof TargetGoal) {
+                suspended.add(new SuspendedGoal(wrapped.getPriority(), wrapped.getGoal()));
             }
         }
+        mob.targetSelector.removeAllGoals(g -> g instanceof TargetGoal);
 
-        return controller;
+        mob.goalSelector.addGoal(0, new SubordinateFollowGoal(mob));
+        mob.goalSelector.addGoal(1, new SubordinateStayGoal(mob));
+        mob.targetSelector.addGoal(0, new SubordinateTargetGoal(mob));
+        mob.setTarget(null);
+    }
+
+    private static void removeGoals(Mob mob) {
+        mob.goalSelector.removeAllGoals(g -> g instanceof SubordinateFollowGoal || g instanceof SubordinateStayGoal);
+        mob.targetSelector.removeAllGoals(g -> g instanceof SubordinateTargetGoal);
+        List<SuspendedGoal> suspended = SUSPENDED_TARGET_GOALS.remove(mob);
+        if (suspended == null) return;
+        for (SuspendedGoal goal : suspended) {
+            mob.targetSelector.addGoal(goal.priority(), goal.goal());
+        }
+    }
+
+    public static boolean isSubordinate(LivingEntity entity) {
+        return entity != null && entity.getData(ModAttachments.SUBORDINATE_COMPONENT.get()).isSubordinate();
+    }
+
+    public static boolean isSubordinateOf(LivingEntity entity, UUID controller) {
+        return entity != null && controller != null
+                && entity.getData(ModAttachments.SUBORDINATE_COMPONENT.get()).isControlledBy(controller.toString());
+    }
+
+    @Nullable
+    public static UUID getControllerUUID(LivingEntity entity) {
+        SubordinateComponent component = entity.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
+        if (!component.isSubordinate()) return null;
+        try {
+            return UUID.fromString(component.getControllerUUID());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public static List<LivingEntity> getLoadedSubordinates(LivingEntity controller) {
+        MinecraftServer server = controller.getServer();
+        if (server == null) return new ArrayList<>();
+        List<LivingEntity> result = new ArrayList<>();
+        for (UUID id : SubordinateIndex.get(server).forController(controller.getUUID()).keySet()) {
+            LivingEntity entity = findLoaded(server, id);
+            if (entity != null && entity.isAlive() && isSubordinateOf(entity, controller.getUUID())) {
+                result.add(entity);
+            }
+        }
+        return result;
+    }
+
+    @Nullable
+    public static LivingEntity findLoaded(MinecraftServer server, UUID id) {
+        SubordinateIndex.Entry entry = SubordinateIndex.get(server).getEntry(id);
+        if (entry != null) {
+            for (ServerLevel level : server.getAllLevels()) {
+                if (!level.dimension().location().toString().equals(entry.dimension)) continue;
+                if (level.getEntity(id) instanceof LivingEntity living) return living;
+            }
+        }
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.getEntity(id) instanceof LivingEntity living) return living;
+        }
+        return null;
+    }
+
+    public static boolean isFriendly(UUID controllerUUID, @Nullable LivingEntity controller, LivingEntity target) {
+        if (target == null || controllerUUID == null) return false;
+        if (target.getUUID().equals(controllerUUID)) return true;
+
+        SubordinateComponent targetSub = target.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
+        if (targetSub.isControlledBy(controllerUUID.toString())) return true;
+
+        MarionetteComponent marionette = target.getData(ModAttachments.MARIONETTE_COMPONENT.get());
+        if (marionette.isMarionette() && controllerUUID.toString().equals(marionette.getControllerUUID())) return true;
+
+        if (controller != null && AllyUtil.isAlly(controller, target.getUUID())) return true;
+
+        if (target instanceof Player && controller instanceof Player) {
+            TeamComponent mine = controller.getData(ModAttachments.TEAM_COMPONENT.get());
+            TeamComponent theirs = target.getData(ModAttachments.TEAM_COMPONENT.get());
+            String me = controllerUUID.toString();
+            String them = target.getStringUUID();
+            if (mine.hasMember(them) || theirs.hasMember(me)) return true;
+            if (me.equals(theirs.leaderUUID()) || them.equals(mine.leaderUUID())) return true;
+            return !mine.leaderUUID().isEmpty() && mine.leaderUUID().equals(theirs.leaderUUID());
+        }
+        return false;
+    }
+
+    public static void highlightFor(LivingEntity entity, ServerPlayer player, int ticks) {
+        for (int t = 0; t < ticks; t += 20) {
+            int delay = t;
+            ServerScheduler.scheduleDelayed(delay, () -> {
+                if (entity.isAlive() && player.connection != null) setGlowingForPlayer(entity, player, true);
+            });
+        }
+        ServerScheduler.scheduleDelayed(ticks, () -> {
+            if (player.connection != null) setGlowingForPlayer(entity, player, entity.isCurrentlyGlowing());
+        });
+    }
+
+    private static void setGlowingForPlayer(Entity entity, ServerPlayer player, boolean glowing) {
+        EntityDataAccessor<Byte> flagsId = EntityAccessor.getSharedFlagsId();
+        byte flags = entity.getEntityData().get(flagsId);
+        flags = glowing ? (byte) (flags | 0x40) : (byte) (flags & ~0x40);
+        List<SynchedEntityData.DataValue<?>> values = List.of(SynchedEntityData.DataValue.create(flagsId, flags));
+        player.connection.send(new ClientboundSetEntityDataPacket(entity.getId(), values));
     }
 }

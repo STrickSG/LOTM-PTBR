@@ -420,7 +420,7 @@ public class NationOfTheDeadAbility extends Ability {
         serverLevel.addFreshEntity(skeleton);
 
         if (caster != null) {
-            SubordinateUtils.turnEntityIntoSubordinate(skeleton, caster, false);
+            SubordinateUtils.turnEntityIntoSubordinate(skeleton, caster);
         }
 
         domain.subordinateMobs.add(skeleton.getUUID());
