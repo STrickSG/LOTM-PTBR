@@ -1,20 +1,26 @@
 package de.jakob.lotm.gui.custom.passive_luck;
 
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAbility;
+import de.jakob.lotm.gui.custom.fortune.FortuneButton;
+import de.jakob.lotm.gui.custom.fortune.FortuneGui;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.SetPassiveLuckPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public class PassiveLuckScreen extends Screen {
+    private static final int PANEL_WIDTH = 240;
+    private static final int PANEL_HEIGHT = 150;
+
     private boolean dodge;
     private boolean disasters;
     private int fortune;
     private boolean luckOff;
     private int order;
     private final int sequence;
+    private int panelX;
+    private int panelY;
 
     public PassiveLuckScreen(boolean dodge, boolean disasters, int fortune, boolean luckOff, int order, int sequence) {
         super(Component.translatable("gui.lotmcraft.passive_luck"));
@@ -32,48 +38,70 @@ public class PassiveLuckScreen extends Screen {
             fortune = PassiveLuckAbility.FORTUNE_AUTO;
             send(SetPassiveLuckPacket.FORTUNE, fortune);
         }
-        int x = this.width / 2 - 100;
-        int y = this.height / 2 - 78;
+        panelX = this.width / 2 - PANEL_WIDTH / 2;
+        panelY = this.height / 2 - PANEL_HEIGHT / 2;
+        int x = panelX + 10;
+        int y = panelY + 26;
 
-        addRenderableWidget(Button.builder(dodgeLabel(), button -> {
+        addRenderableWidget(new FortuneButton(x, y, 220, 20, dodgeLabel(), button -> {
             dodge = !dodge;
             button.setMessage(dodgeLabel());
+            ((FortuneButton) button).accent(toggleAccent(dodge));
             send(SetPassiveLuckPacket.DODGE, dodge ? 1 : 0);
-        }).bounds(x, y, 200, 20).build());
+        }).accent(toggleAccent(dodge)));
         y += 24;
 
-        addRenderableWidget(Button.builder(disasterLabel(), button -> {
+        addRenderableWidget(new FortuneButton(x, y, 220, 20, disasterLabel(), button -> {
             disasters = !disasters;
             button.setMessage(disasterLabel());
+            ((FortuneButton) button).accent(toggleAccent(disasters));
             send(SetPassiveLuckPacket.DISASTERS, disasters ? 1 : 0);
-        }).bounds(x, y, 200, 20).build());
+        }).accent(toggleAccent(disasters)));
         y += 24;
 
-        addRenderableWidget(Button.builder(fortuneLabel(), button -> {
+        addRenderableWidget(new FortuneButton(x, y, 220, 20, fortuneLabel(), button -> {
             fortune = nextFortune();
             button.setMessage(fortuneLabel());
+            ((FortuneButton) button).accent(fortuneAccent());
             send(SetPassiveLuckPacket.FORTUNE, fortune);
-        }).bounds(x, y, 200, 20).build());
+        }).accent(fortuneAccent()));
         y += 24;
 
-        addRenderableWidget(Button.builder(luckLabel(), button -> {
+        addRenderableWidget(new FortuneButton(x, y, 220, 20, luckLabel(), button -> {
             luckOff = !luckOff;
             button.setMessage(luckLabel());
+            ((FortuneButton) button).accent(toggleAccent(!luckOff));
             send(SetPassiveLuckPacket.LUCK, luckOff ? 1 : 0);
-        }).bounds(x, y, 200, 20).build());
+        }).accent(toggleAccent(!luckOff)));
         y += 24;
 
-        addRenderableWidget(Button.builder(orderLabel(), button -> {
+        addRenderableWidget(new FortuneButton(x, y, 220, 20, orderLabel(), button -> {
             order = (order + 1) % 3;
             button.setMessage(orderLabel());
             send(SetPassiveLuckPacket.ORDER, order);
-        }).bounds(x, y, 200, 20).build());
+        }).accent(FortuneGui.GOLD));
+    }
+
+    private static int toggleAccent(boolean on) {
+        return on ? FortuneGui.LUCK : FortuneGui.MISFORTUNE;
+    }
+
+    private int fortuneAccent() {
+        if (fortune == PassiveLuckAbility.FORTUNE_OFF) return FortuneGui.MISFORTUNE;
+        if (fortune == PassiveLuckAbility.FORTUNE_AUTO) return FortuneGui.LUCK;
+        return FortuneGui.CYAN_DIM;
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        FortuneGui.backdrop(graphics, width, height);
+        FortuneGui.panel(graphics, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 102, 0xFFC0F6FC);
+        FortuneGui.header(graphics, this.font, this.title, panelX, panelY + 9, PANEL_WIDTH);
     }
 
     @Override

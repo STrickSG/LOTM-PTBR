@@ -288,7 +288,8 @@ public class PerformantExplosion {
         double   logDenom    = highPower ? Math.log(11 + excessPower) : 1;
 
         for (Entity entity : entities) {
-            if (entity instanceof LivingEntity living && DisorderAuthorityPassiveAbility.skipsAoe(living)) continue;
+            LivingEntity caster = source instanceof LivingEntity livingSource ? livingSource : null;
+            if (entity instanceof LivingEntity living && DisorderAuthorityPassiveAbility.skipsAoe(caster, living)) continue;
             if (entity.ignoreExplosion(vanillaExplosion)) continue;
 
             double dx = entity.getX() - cx;

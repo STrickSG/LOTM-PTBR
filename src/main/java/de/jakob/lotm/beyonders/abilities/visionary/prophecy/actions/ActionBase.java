@@ -2,7 +2,6 @@ package de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions;
 
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.context.ActionContextBase;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.implementations.*;
-import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,12 +28,7 @@ public abstract class ActionBase {
 
     public abstract int getRequiredSeq();
 
-    public void perform(Level level, LivingEntity entity, UUID casterId) {
-        if (DisorderAuthorityPassiveAbility.immune(entity)) return;
-        action(level, entity, casterId);
-    }
-
-    abstract public void action(Level level, LivingEntity entity, UUID casterId);
+    public abstract void action(Level level, LivingEntity entity, UUID casterId);
 
     public static ActionBase load(ActionsEnum type, CompoundTag tag, HolderLookup.Provider provider) {
         return switch (type) {

@@ -1,10 +1,9 @@
 package de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway;
 
-import de.jakob.lotm.attachments.LuckComponent;
-import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MisfortuneFieldAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritualityAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +15,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,6 +34,7 @@ public class MisfortuneWordsEntity extends Entity {
     private static final EntityDataAccessor<Integer> AFFECTED_ENTITIES_COUNT =
             SynchedEntityData.defineId(MisfortuneWordsEntity.class, EntityDataSerializers.INT);
 
+    private static final double REACH = 100;
     private float damage = 0.5f;
 
     private final ArrayList<UUID> affectedEntities = new ArrayList<>();
@@ -65,23 +64,27 @@ public class MisfortuneWordsEntity extends Entity {
         super.tick();
 
         if(this.level() instanceof ServerLevel serverLevel) {
-            AbilityUtil.getNearbyEntities(null, serverLevel, this.position(), this.getBoundingBox().getXsize()).forEach(e -> {
-                if(BeyonderData.isBeyonder(e) && BeyonderData.getPathway(e).equalsIgnoreCase("wheel_of_fortune") && BeyonderData.getSequence(e) <= 2)
+            LivingEntity caster = getCasterEntity();
+            boolean soothsayer = caster != null && HighSpiritualityAbility.applies(caster);
+            int sequence = caster == null ? 9 : BeyonderData.getSequence(caster);
+            AbilityUtil.getNearbyEntities(null, serverLevel, this.position(), REACH).forEach(e -> {
+                if(!soothsayer && BeyonderData.isBeyonder(e) && BeyonderData.getPathway(e).equalsIgnoreCase("wheel_of_fortune") && BeyonderData.getSequence(e) <= 2)
                     return;
 
-                if(getCasterEntity() != null && !AbilityUtil.mayTarget(getCasterEntity(), e))
+                if(caster != null && !AbilityUtil.mayTarget(caster, e))
                     return;
 
-//                LuckComponent luckComponent = e.getData(ModAttachments.LUCK_COMPONENT.get());
-//                int luck = luckComponent.getLuck();
-//
-//                if(luck < 1000 && luck > -3000) {
-//                    luckComponent.setLuck(-3000);
-//                }
+                if (caster != null && this.tickCount % 20 == 0) MisfortuneFieldAbility.drip(caster, e, sequence);
 
-                if(!(BeyonderData.getSequence(e) <= 2 && e.getHealth() <= e.getMaxHealth() * 0.5)) {
-                    if (getCasterEntity() != null)
-                        e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK, getCasterEntity()), damage);
+                if (soothsayer && BeyonderData.isBeyonder(e) && BeyonderData.getSequence(e) > 4) {
+                    e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK, caster), e.getMaxHealth() * 20f);
+                    return;
+                }
+
+                boolean lowSequenceShield = BeyonderData.getSequence(e) <= 2 && e.getHealth() <= e.getMaxHealth() * 0.5;
+                if(!lowSequenceShield) {
+                    if (caster != null)
+                        e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK, caster), damage);
                     else
                         e.hurt(ModDamageTypes.source(level(), ModDamageTypes.UNLUCK), damage);
 
@@ -91,10 +94,6 @@ public class MisfortuneWordsEntity extends Entity {
                     }
                 }
             });
-
-            if(getAffectedEntitiesCount() >= 30) {
-                this.discard();
-            }
         }
     }
 

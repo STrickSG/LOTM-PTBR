@@ -384,15 +384,39 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenLightConeWorldPacket.TYPE,
+                OpenLightConeWorldPacket.STREAM_CODEC,
+                OpenLightConeWorldPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenMisfortuneGiftPacket.TYPE,
                 OpenMisfortuneGiftPacket.STREAM_CODEC,
                 OpenMisfortuneGiftPacket::handle
         );
 
         registrar.playToClient(
+                OpenGlobalLuckMenuPacket.TYPE,
+                OpenGlobalLuckMenuPacket.STREAM_CODEC,
+                OpenGlobalLuckMenuPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenPlayerRatesPacket.TYPE,
+                OpenPlayerRatesPacket.STREAM_CODEC,
+                OpenPlayerRatesPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenFateKeeperPacket.TYPE,
                 OpenFateKeeperPacket.STREAM_CODEC,
                 OpenFateKeeperPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenConnectionOfFatePacket.TYPE,
+                OpenConnectionOfFatePacket.STREAM_CODEC,
+                OpenConnectionOfFatePacket::handle
         );
 
         registrar.playToClient(
@@ -417,6 +441,12 @@ public class PacketHandler {
                 SyncConcealmentVeilsPacket.TYPE,
                 SyncConcealmentVeilsPacket.STREAM_CODEC,
                 SyncConcealmentVeilsPacket::handle
+        );
+
+        registrar.playToClient(
+                SyncCycleVeilPacket.TYPE,
+                SyncCycleVeilPacket.STREAM_CODEC,
+                SyncCycleVeilPacket::handle
         );
 
         registrar.playToClient(
@@ -1198,14 +1228,34 @@ public class PacketHandler {
                 SetPassiveLuckPacket::handle);
 
         registrar.playToServer(
+                LightConeWorldSettingsPacket.TYPE,
+                LightConeWorldSettingsPacket.STREAM_CODEC,
+                LightConeWorldSettingsPacket::handle);
+
+        registrar.playToServer(
                 MisfortuneGiftActionPacket.TYPE,
                 MisfortuneGiftActionPacket.STREAM_CODEC,
                 MisfortuneGiftActionPacket::handle);
 
         registrar.playToServer(
+                GlobalLuckRatesPacket.TYPE,
+                GlobalLuckRatesPacket.STREAM_CODEC,
+                GlobalLuckRatesPacket::handle);
+
+        registrar.playToServer(
+                PlayerRatesPacket.TYPE,
+                PlayerRatesPacket.STREAM_CODEC,
+                PlayerRatesPacket::handle);
+
+        registrar.playToServer(
                 FateKeeperActionPacket.TYPE,
                 FateKeeperActionPacket.STREAM_CODEC,
                 FateKeeperActionPacket::handle);
+
+        registrar.playToServer(
+                ConnectionOfFateActionPacket.TYPE,
+                ConnectionOfFateActionPacket.STREAM_CODEC,
+                ConnectionOfFateActionPacket::handle);
 
         registrar.playToServer(
                 BlessingActionPacket.TYPE,

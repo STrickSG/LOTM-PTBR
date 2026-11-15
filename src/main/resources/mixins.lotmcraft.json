@@ -25,6 +25,8 @@
     "EntityGlowMixin",
     "ConcealmentRenderMixin",
     "ConcealmentParticleMixin",
+    "CycleRenderMixin",
+    "CycleParticleMixin",
     "IsleStormWeatherMixin",
     "IsleDuskSkyMixin",
     "SpectatorFocusPauseMixin"

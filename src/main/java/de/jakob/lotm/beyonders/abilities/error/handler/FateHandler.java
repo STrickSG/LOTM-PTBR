@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ParasitationComponent;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.AvatarEntity;
@@ -73,6 +74,7 @@ public class FateHandler {
         if (prophecy.casterId() != null && prophecy.casterId().equals(targetId)) return;
 
         ServerPlayer caster = prophecy.casterId() == null ? null : onlinePlayer(prophecy.casterId());
+        if (FateAbility.commandsFate(caster)) return;
         int targetSeq = BeyonderData.getSequence(target);
         int casterSeq = caster == null ? LOTMCraft.NON_BEYONDER_SEQ : BeyonderData.getSequence(caster);
         if (casterSeq < targetSeq) return;

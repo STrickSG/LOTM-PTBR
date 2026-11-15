@@ -18,6 +18,7 @@ public class LuckySenseAbility extends ToggleAbility {
     private static final long MINUTE = 1200L;
     private static final Map<UUID, Long> nextRoll = new HashMap<>();
     private static final Map<UUID, Boolean> showing = new HashMap<>();
+    private static final int ORE_RADIUS_CAP = 32;
 
     public LuckySenseAbility(String id) {
         super(id);
@@ -89,5 +90,9 @@ public class LuckySenseAbility extends ToggleAbility {
     private static boolean superiorOn(LivingEntity entity) {
         Ability ability = LOTMCraft.abilityHandler.getById("superior_observation_focus_ability");
         return ability instanceof ToggleAbility toggle && toggle.isActiveForEntity(entity);
+    }
+
+    public static int oreRadius(LivingEntity entity) {
+        return Math.min(ORE_RADIUS_CAP, radiusFor(BeyonderData.getSequence(entity)));
     }
 }

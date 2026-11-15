@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.common;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -183,6 +184,8 @@ public class DivinationAbility extends SelectableAbility {
                 .filter(p -> p != player)
                 .filter(p -> !ConcealmentAbility.peaceful(p))
                 .filter(p -> !ConcealmentAuthorityAbility.undivinable(p))
+                .filter(p -> FateAbility.commandsFate(player) || !FateAbility.fateHidden(p))
+                .filter(p -> FateAbility.commandsFate(player) || !DIVINATION_IMMUNE.contains(p.getUUID()))
                 .filter(p -> !LordOfShadowsAbility.concealed(p))
                 .filter(p -> !DIVINATION_IMMUNE.contains(p.getUUID()))
                 .map(p -> new PlayerInfo(p.getUUID(), p.getGameProfile().getName()))
