@@ -10,6 +10,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import de.jakob.lotm.beyonders.corruption.BeyonderCorruptionData;
 
 /**
  * Handles anvil recipes for creating sealed artifacts
@@ -23,6 +24,10 @@ public class SealedArtifactAnvilRecipe {
         ItemStack right = event.getRight();
 
         if (!(right.getItem() instanceof BeyonderCharacteristicItem characteristic)) {
+            return;
+        }
+
+        if (BeyonderCorruptionData.isSealed(right)) {
             return;
         }
 

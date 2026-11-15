@@ -298,6 +298,8 @@ public abstract class Ability {
             }
         }
 
+        if (entity.getData(ModAttachments.CONSUMED_ABILITIES).containsKey(getId())) return true;
+
         if(!BeyonderData.isBeyonder(entity)) return false;
 
         if (!meetsBloodlineRequirement(entity)) {return false;}

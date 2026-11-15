@@ -36,6 +36,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import de.jakob.lotm.beyonders.corruption.BeyonderCorruptionData;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -247,12 +249,15 @@ public class BeyonderEventHandler {
         var data = playerMap.get(player).get();
 
         BeyonderCharacteristicItem charItem = null;
+        CompoundTag imprint = null;
 
         if(!regressInvul.containsKey(player.getUUID())) {
             charItem = BeyonderCharacteristicItemHandler
                     .selectCharacteristicOfPathwayAndSequence(BeyonderData.getPathway(player), dropSequence);
 
+            imprint = BeyonderCorruptionData.takeImprint(player, dropSequence);
             BeyonderData.setBeyonder(player, data.pathway(), data.sequence(), true, false, false, false);
+            BeyonderCorruptionData.pruneConsumed(player);
             // The sequence regressed to was already digested once; setBeyonder resets digestion, so restore it
             if (BeyonderData.isBeyonder(player)) {
                 BeyonderData.setDigestionProgress(player, 1.0f);
@@ -271,12 +276,14 @@ public class BeyonderEventHandler {
             return;
         }
         else {
+            ItemStack dropped = new ItemStack(charItem.asItem());
+            BeyonderCorruptionData.imprint(dropped, imprint);
             ItemEntity itemEntity = new ItemEntity(
                     player.level(),
                     player.getX(),
                     player.getY(),
                     player.getZ(),
-                    new ItemStack(charItem.asItem())
+                    dropped
             );
 
             event.getDrops().add(itemEntity);

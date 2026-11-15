@@ -1,5 +1,6 @@
 package de.jakob.lotm.block.entity;
 
+import de.jakob.lotm.beyonders.corruption.BeyonderCorruptionData;
 import de.jakob.lotm.beyonders.potions.*;
 import de.jakob.lotm.block.ModBlockEntities;
 import de.jakob.lotm.events.LuckHandler;
@@ -169,9 +170,11 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
 
     @Nullable
     private BeyonderPotion findPotion() {
+        if (BeyonderCorruptionData.isSealed(itemHandler.getStackInSlot(INPUT_SLOT_MAIN))) return null;
         List<ItemStack> supplementaryStacks = new ArrayList<>();
         for (int slot : SUPPLEMENTARY_SLOTS) {
             ItemStack stack = itemHandler.getStackInSlot(slot);
+            if (BeyonderCorruptionData.isSealed(stack)) return null;
             if (!stack.isEmpty()) {
                 supplementaryStacks.add(stack);
             }
@@ -188,6 +191,12 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
         if(potion == null)
             return;
 
+        List<ItemStack> ingredients = new ArrayList<>();
+        ingredients.add(itemHandler.getStackInSlot(INPUT_SLOT_MAIN).copy());
+        for (int slot : SUPPLEMENTARY_SLOTS) {
+            ingredients.add(itemHandler.getStackInSlot(slot).copy());
+        }
+
         for (int slot : SUPPLEMENTARY_SLOTS) {
             itemHandler.setStackInSlot(slot, ItemStack.EMPTY);
         }
@@ -195,6 +204,7 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
 
         if (!BeyonderData.playerMap.check(potion.getPathway(), potion.getSequence())) return;
         ItemStack result = new ItemStack(potion, 1);
+        BeyonderCorruptionData.inherit(result, ingredients);
         ServerPlayer brewer = brewingPlayer(level);
         if (brewer != null) LuckHandler.onBeyonderBrew(brewer, result, worldPosition);
         if (result.isEmpty()) itemHandler.setStackInSlot(INPUT_SLOT_RECIPE, ItemStack.EMPTY);

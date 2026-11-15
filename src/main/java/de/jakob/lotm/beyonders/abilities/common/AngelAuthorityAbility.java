@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
+import de.jakob.lotm.beyonders.corruption.BeyonderCorruptionData;
 
 public class AngelAuthorityAbility extends SelectableAbility {
     private AngelFlightAbility flightSkill;
@@ -99,6 +100,16 @@ public class AngelAuthorityAbility extends SelectableAbility {
     }
 
     public void artifactShattering(Player player, Level level, double x, double y, double z){
+        for (InteractionHand hand : new InteractionHand[]{InteractionHand.OFF_HAND, InteractionHand.MAIN_HAND}) {
+            ItemStack sealed = player.getItemInHand(hand);
+            if (!BeyonderCorruptionData.isSealed(sealed)) continue;
+            level.addFreshEntity(new ItemEntity(level, x, y, z, BeyonderCorruptionData.unseal(sealed)));
+            sealed.shrink(1);
+            ParticleUtil.spawnParticles((ServerLevel)player.level(), ModParticles.STAR.get(), player.position(), 200, 2.0, 0.001);
+            level.playSound(null, x, y, z, SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 1.0f, 1.0f);
+            return;
+        }
+
         BeyonderCharacteristicItem selectedCharacteristic = null;
         ItemStack handStack = player.getInventory().offhand.getFirst();
         var item = handStack.getItem();

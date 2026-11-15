@@ -8,6 +8,12 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.effect.ModEffects;
+import de.jakob.lotm.beyonders.corruption.BeyonderCorruptionData;
+import de.jakob.lotm.beyonders.corruption.CorruptionTier;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
+import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.data.ModDataComponents;
+import net.minecraft.network.chat.Component;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
@@ -33,6 +39,10 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.ItemStack;
 
 public class DivinationAbility extends SelectableAbility {
     public static final Set<UUID> DIVINATION_IMMUNE = Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
@@ -86,7 +96,8 @@ public class DivinationAbility extends SelectableAbility {
                 "ability.lotmcraft.divination.structure_divination",
                 "ability.lotmcraft.divination.biome_divination",
                 "ability.lotmcraft.divination.player_divination",
-                "ability.lotmcraft.divination.anti_divination"
+                "ability.lotmcraft.divination.anti_divination",
+                "ability.lotmcraft.divination.characteristic_divination"
         };
     }
 
@@ -99,6 +110,7 @@ public class DivinationAbility extends SelectableAbility {
             case 3 -> biomeDivination(level, entity);
             case 4 -> playerDivination(level, entity);
             case 5 -> antiDivination(level, entity);
+            case 6 -> characteristicDivination(level, entity);
         }
     }
 
@@ -221,6 +233,68 @@ public class DivinationAbility extends SelectableAbility {
                 SoundSource.BLOCKS,
                 10.0f,
                 1.0f);
+    }
+
+    private void characteristicDivination(Level level, LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return;
+
+        ItemStack stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof BeyonderCharacteristicItem)) stack = player.getOffhandItem();
+        if (!(stack.getItem() instanceof BeyonderCharacteristicItem characteristic)) {
+            player.sendSystemMessage(Component.translatable("ability.lotmcraft.divination.characteristic.no_item").withColor(0xFF9b6bd6));
+            return;
+        }
+
+        String pathway = characteristic.getPathway();
+        int sequence = characteristic.getSequence();
+        String corrupted = BeyonderCorruptionData.corruptionOf(stack);
+        CompoundTag imprint = stack.get(ModDataComponents.DEATH_IMPRINT.get());
+
+        player.sendSystemMessage(Component.translatable("ability.lotmcraft.divination.characteristic.header",
+                Component.translatable("lotm.sequence." + BeyonderData.pathwayInfos.get(pathway).getRawSequenceName(sequence)), Component.translatable("lotm.pathway." + pathway), sequence).withColor(0xFFb58cff));
+
+        List<String> abilities = LOTMCraft.abilityHandler.getByPathwayAndSequenceExact(pathway, sequence).stream()
+                .map(ability -> ability.getId()).sorted().toList();
+        player.sendSystemMessage(Component.translatable("ability.lotmcraft.divination.characteristic.abilities",
+                joinAbilities(abilities)).withColor(0xFF9b6bd6));
+
+        player.sendSystemMessage(corrupted == null
+                ? Component.translatable("ability.lotmcraft.divination.characteristic.clean").withColor(0xFF9b6bd6)
+                : Component.translatable("ability.lotmcraft.divination.characteristic.corrupted", Component.translatable("lotm.pathway." + corrupted)).withColor(0xFFd63a3a));
+
+        if (imprint != null) {
+            player.sendSystemMessage(Component.translatable("ability.lotmcraft.divination.characteristic.imprint").withColor(0xFFd63a3a));
+            CompoundTag permanent = imprint.getCompound("permanent");
+            for (String key : permanent.getAllKeys()) {
+                player.sendSystemMessage(Component.literal(" - ").append(Component.translatable("lotm.pathway." + key)).append(Component.literal(": "))
+                        .append(Component.literal(CorruptionTier.fromLevel(permanent.getInt(key)).name())).withColor(0xFFd63a3a));
+            }
+            CompoundTag temporary = imprint.getCompound("temporary");
+            float meter = 0;
+            for (String key : temporary.getAllKeys()) meter += temporary.getFloat(key);
+            if (meter > 0) player.sendSystemMessage(Component.translatable("ability.lotmcraft.divination.characteristic.meter", (int) meter).withColor(0xFFd63a3a));
+            CompoundTag consumed = imprint.getCompound("abilities");
+            if (!consumed.isEmpty()) {
+                player.sendSystemMessage(Component.translatable("ability.lotmcraft.divination.characteristic.consumed", joinAbilities(consumed.getAllKeys().stream().sorted().toList())).withColor(0xFFd63a3a));
+            }
+        }
+
+        int casterSequence = BeyonderData.getSequence(player);
+        int gap = casterSequence - sequence + (corrupted != null ? 1 : 0) + (imprint != null ? 1 : 0);
+        if (gap <= 0) return;
+        player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 5 * gap, Math.min(gap - 1, 4), false, true));
+        if (gap >= 3) player.hurt(ModDamageTypes.source(level, ModDamageTypes.LOOSING_CONTROL), 2f * (gap - 2));
+        player.sendSystemMessage(Component.translatable("ability.lotmcraft.divination.characteristic.losing_control").withColor(0xFFd63a3a));
+    }
+
+    private static Component joinAbilities(List<String> ids) {
+        if (ids.isEmpty()) return Component.literal("-");
+        MutableComponent joined = Component.empty();
+        for (int i = 0; i < ids.size(); i++) {
+            if (i > 0) joined.append(Component.literal(", "));
+            joined.append(Component.translatable("lotmcraft." + ids.get(i)));
+        }
+        return joined;
     }
 
     private void biomeDivination(Level level, Entity entity) {
