@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
@@ -32,6 +33,7 @@ import java.util.Map;
 public class AweAbility extends Ability {
     public AweAbility(String id) {
         super(id, 10);
+        optimalDistance = 8.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 3, 5, 7, 8, 9, 9, 10, 10, 10));
@@ -115,5 +117,10 @@ public class AweAbility extends Ability {
             }, (ServerLevel) level);
 
         });
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, Math.min(NPCAI.castRange(entity), 75));
     }
 }

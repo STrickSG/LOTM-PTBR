@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Calamity;
@@ -32,6 +33,7 @@ public class CalamityAttractionAbility extends SelectableAbility {
 
     public CalamityAttractionAbility(String id) {
         super(id, 10);
+        optimalDistance = 10.0f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(8000f, 5000f, 5000f, 3000f, 3000f, 2000f, 2000f));
@@ -165,5 +167,11 @@ public class CalamityAttractionAbility extends SelectableAbility {
         ServerScheduler.scheduleDelayed(delay, () -> {
             spawnOwned(serverLevel, entity, targetPos, sequence, BeyonderData.isGriefingEnabled(entity));
         }, serverLevel);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        return npcPick(entity, 0, 1);
     }
 }

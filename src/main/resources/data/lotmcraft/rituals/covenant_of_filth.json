@@ -1,0 +1,54 @@
+{
+  "id": "lotmcraft:covenant_of_filth",
+  "discovered_from": "lotmcraft:demonic_contract_scroll",
+  "candle": "minecraft:brown_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:rotten_flesh",
+      "count": 6
+    },
+    {
+      "item": "minecraft:crimson_fungus",
+      "count": 2
+    },
+    {
+      "item": "minecraft:poisonous_potato",
+      "count": 2
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Abyss that devours every virtue",
+      "Demon who feasts on desire and filth",
+      "Bind my enemies to your covenant of rot."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 6
+  },
+  "particle_color": {
+    "r": 0.35,
+    "g": 0.1,
+    "b": 0.05
+  },
+  "book_color": "DARK_RED",
+  "duration_ticks": 300,
+  "failure_chance": 0.15,
+  "backlash": {
+    "type": "corruption",
+    "power": 5
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "degeneracy",
+          "target": "nearby",
+          "max_distance": 12,
+          "power": 4
+        }
+      ]
+    }
+  }
+}

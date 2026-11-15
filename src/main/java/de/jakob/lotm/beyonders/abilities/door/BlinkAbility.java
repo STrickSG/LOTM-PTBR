@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CopiedAbilityComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -38,6 +39,7 @@ public class BlinkAbility extends SelectableAbility {
 
     public BlinkAbility(String id) {
         super(id, .1f, "blink_escape", "escape");
+        optimalDistance = 12.0f;
         interactionRadius = 3;
         interactionCacheTicks = 40;
 
@@ -211,5 +213,12 @@ public class BlinkAbility extends SelectableAbility {
         if(target == null) target = AbilityUtil.getTargetEntity(entity, 20, 2);
 
         return target;
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.attack(entity, 20) && npcHasSub(entity, 1)) return NPCAI.chance(entity, 0.75f) ? 1 : 0;
+        return NPCAI.distance(entity) > 20 && NPCAI.canSee(entity) ? npcFirst(entity, 0) : -1;
     }
 }

@@ -21,6 +21,7 @@ import de.jakob.lotm.dimension.abyss.Flith.ModFilth;
 import de.jakob.lotm.dimension.spirit_world.spirit_patch.SpiritPatchSetup;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.entity.client.ability_entities.abyss_pathway.AbyssDoorRenderer;
 import de.jakob.lotm.entity.client.ability_entities.big_moon.BigMoonRenderer;
 import de.jakob.lotm.entity.client.ability_entities.big_sun.BigSunRenderer;
 import de.jakob.lotm.entity.client.ability_entities.body_double.ControlBodyDoubleRenderer;
@@ -114,7 +115,6 @@ import de.jakob.lotm.gui.ModMenuTypes;
 import de.jakob.lotm.gui.custom.ability_wheel.AbilityWheelScreen;
 import de.jakob.lotm.gui.custom.artifact_wheel.ArtifactWheelScreen;
 import de.jakob.lotm.gui.custom.brewing_cauldron.BrewingCauldronScreen;
-import de.jakob.lotm.gui.custom.cohort.CohortScreen;
 import de.jakob.lotm.gui.custom.copied_ability_wheel.CopiedAbilityWheelScreen;
 import de.jakob.lotm.gui.custom.malice_seed.MaliceSeedScreen;
 import de.jakob.lotm.gui.custom.concealed_bundle.ConcealedBundleScreen;
@@ -160,6 +160,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -208,8 +209,10 @@ public class LOTMCraft
     public static KeyMapping nextSharedAbilityKey;
     public static KeyMapping previousSharedAbilityKey;
     public static KeyMapping openMarionetteMenuKey;
+    public static KeyMapping openSubordinateMenuKey;
     public static KeyMapping nextMarionetteKey;
     public static KeyMapping toggleAbilityHotbarKey;
+    public static KeyMapping toggleTickFreezeKey;
     public static KeyMapping[] useAbilityBarKeys;
 
     public static AbilityHandler abilityHandler;
@@ -260,6 +263,7 @@ public class LOTMCraft
         ModArmorMaterials.register(modEventBus);
 
         SpiritPatchSetup.init(modEventBus);
+        de.jakob.lotm.dimension.forsaken_land.ForsakenLandRegistries.register(modEventBus);
 
         PotionItemHandler.registerPotions(modEventBus);
 
@@ -319,6 +323,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.WIND_BLADE.get(), WindBladeRenderer::new);
             EntityRenderers.register(ModEntities.FIREBALL.get(), FireballRenderer::new);
             EntityRenderers.register(ModEntities.WATER_BOLT.get(), WaterBoltRenderer::new);
+            EntityRenderers.register(ModEntities.FX_PROJECTILE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             EntityRenderers.register(ModEntities.PAPER_DAGGER.get(), PaperDaggerProjectileRenderer::new);
             EntityRenderers.register(ModEntities.FIRE_RAVEN.get(), FireRavenRenderer::new);
             EntityRenderers.register(ModEntities.APPRENTICE_DOOR.get(), ApprenticeDoorRenderer::new);
@@ -379,6 +384,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.NIGHTMARE_BODY.get(), NightmareBodyRenderer::new);
             EntityRenderers.register(ModEntities.RABBIT_OF_KNOWLEDGE.get(), RabbitOfKnowledgeRenderer::new);
             EntityRenderers.register(ModEntities.FORS_WALL.get(), BeyonderNPCRenderer::new);
+            EntityRenderers.register(ModEntities.ABYSS_GATE.get(), AbyssDoorRenderer::new);
 
             // Spirits
             EntityRenderers.register(ModEntities.SPIRIT_DERVISH_ENTITY.get(), SpiritDervishRenderer::new);
@@ -397,6 +403,16 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.KNOWLEDGE_DEMON.get(), KnowledgeDemonRenderer::new);
             EntityRenderers.register(ModEntities.STONE_GOLEM.get(), StoneGolemRenderer::new);
             EntityRenderers.register(ModEntities.HEADLESS_BRIDE.get(), HeadlessBrideRenderer::new);
+            EntityRenderers.register(ModEntities.SHADOW_LURKER.get(), de.jakob.lotm.entity.client.forsaken_land.ShadowLurkerRenderer::new);
+            EntityRenderers.register(ModEntities.DEGENERATE.get(), de.jakob.lotm.entity.client.forsaken_land.DegenerateRenderer::new);
+            EntityRenderers.register(ModEntities.DEGENERATED_BEAST.get(), de.jakob.lotm.entity.client.forsaken_land.DegeneratedBeastRenderer::new);
+            EntityRenderers.register(ModEntities.SIX_WINGED_GARGOYLE.get(), de.jakob.lotm.entity.client.forsaken_land.SixWingedGargoyleRenderer::new);
+            EntityRenderers.register(ModEntities.STORM_REMNANT.get(), de.jakob.lotm.entity.client.forsaken_land.StormRemnantRenderer::new);
+            EntityRenderers.register(ModEntities.ANCIENT_WRAITH.get(), de.jakob.lotm.entity.client.forsaken_land.AncientWraithRenderer::new);
+            EntityRenderers.register(ModEntities.BLACK_HUNTING_GIANT_LIZARD.get(), de.jakob.lotm.entity.client.forsaken_land.BlackHuntingGiantLizardRenderer::new);
+            EntityRenderers.register(ModEntities.SWAMP_GIANT.get(), de.jakob.lotm.entity.client.forsaken_land.SwampGiantRenderer::new);
+            EntityRenderers.register(ModEntities.MONSTER_BIRD.get(), de.jakob.lotm.entity.client.forsaken_land.MonsterBirdRenderer::new);
+            EntityRenderers.register(ModEntities.DEEP_SEA_NAGA.get(), de.jakob.lotm.entity.client.forsaken_land.DeepSeaNagaRenderer::new);
 
 
             event.enqueueWork(() -> {
@@ -445,7 +461,6 @@ public class LOTMCraft
             event.register(ModMenuTypes.BEYONDER_TRADE_MENU.get(), BeyonderTradeScreen::new);
             event.register(ModMenuTypes.HONORIFIC_NAMES_MENU.get(), HonorificNamesScreen::new);
             event.register(ModMenuTypes.RECIPE_MENU.get(), RecipeScreen::new);
-            event.register(ModMenuTypes.COHORT_MENU.get(), CohortScreen::new);
             event.register(ModMenuTypes.BREWING_CAULDRON_MENU.get(), BrewingCauldronScreen::new);
             event.register(ModMenuTypes.RITUAL_MENU.get(), RitualScreen::new);
             event.register(ModMenuTypes.SEFIRAH_MENU.get(), SefirahScreen::new);
@@ -470,6 +485,8 @@ public class LOTMCraft
         @SubscribeEvent
         public static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(ModBlockEntities.RITUALISTIC_TABLE_BE.get(), RitualisticTableBlockEntityRenderer::new);
+            event.registerEntityRenderer(ModEntities.BRIBE_PROJECTILE.get(),
+                    ThrownItemRenderer::new);
         }
     }
 

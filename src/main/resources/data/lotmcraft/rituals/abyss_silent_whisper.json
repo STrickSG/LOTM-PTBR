@@ -18,6 +18,8 @@
   "particle_color": { "r": 0.15, "g": 0.05, "b": 0.2 },
   "book_color": "GRAY",
   "duration_ticks": 250,
+  "failure_chance": 0.0,
+  "backlash": { "type": "madness", "power": 3 },
   "result": {
     "type": "area_effect",
     "params": {

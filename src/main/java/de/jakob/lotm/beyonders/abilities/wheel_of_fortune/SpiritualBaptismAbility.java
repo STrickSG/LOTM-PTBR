@@ -1,11 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightAging;
-import de.jakob.lotm.beyonders.abilities.abyss.MaliceSeed.MaliceSeedAbility;
+
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
@@ -26,6 +28,7 @@ import java.util.Map;
 public class SpiritualBaptismAbility extends SelectableAbility {
     public SpiritualBaptismAbility(String id) {
         super(id, 5, "cleansing");
+        hasOptimalDistance = false;
         canBeShared = false;
 
         hasDynamicSpirituality = true;
@@ -121,5 +124,14 @@ public class SpiritualBaptismAbility extends SelectableAbility {
             case 0 -> 50;
             default -> 0;
         };
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (NPCAI.hasHarmfulEffect(entity) || NPCAI.health(entity) < 0.5f) return npcFirst(entity, 0);
+        return NPCAI.attack(entity, 15) && AbilityUtil.isUndead(NPCAI.target(entity)) ? npcFirst(entity, 1) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 3f : 1f;
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Corroder.BloodlineMindRotterAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -33,6 +34,7 @@ import java.util.*;
 public class BattleHypnosisAbility extends SelectableAbility {
     public BattleHypnosisAbility(String id) {
         super(id, 2);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 3, 10, 10, 10));
@@ -247,5 +249,11 @@ public class BattleHypnosisAbility extends SelectableAbility {
         //AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.battle_hypnosis.confuse").withColor(0xf5c56c));
 
         AbilityUtil.ignoreAllies.put(target.getUUID(), false);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        return NPCAI.enemiesNear(entity, 15) >= 2 ? npcFirst(entity, 1, 0) : npcFirst(entity, 0);
     }
 }

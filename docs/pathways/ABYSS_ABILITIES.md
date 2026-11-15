@@ -25,7 +25,7 @@ Spirituality regenerates at **0.06% of max per tick** (1.2% per second) passivel
 
 ### Abyssal Awakening
 **Sequence Requirement:** 0
-**Spirituality Cost:** 200
+**Spirituality Cost:** 200 every 5 ticks while active (800/s, toggle)
 
 *(Cannot be copied, replicated, used in artifacts, stolen, or shared)*
 
@@ -47,8 +47,8 @@ Spirituality regenerates at **0.06% of max per tick** (1.2% per second) passivel
 
 ### Degeneration
 **Sequence Requirement:** 0
-**Spirituality Cost:** 8000
-**Cooldown:** 600 seconds
+**Spirituality Cost:** 8,000
+**Cooldown:** 10 minutes
 
 *(Cannot be copied, replicated, used in artifacts, stolen, or shared)*
 
@@ -92,8 +92,8 @@ Two selectable modes:
 
 ### Flames of the Abyss
 **Sequence Requirement:** 1
-**Spirituality Cost:** 800
-**Cooldown:** 10 seconds
+**Spirituality Cost:** Seq 1: 800 · Seq 0: 1,400
+**Cooldown:** Seq 1: 10 s · Seq 0: 8 s
 
 Two selectable modes:
 
@@ -118,14 +118,15 @@ Two selectable modes:
 
 ### Malice Seed
 **Sequence Requirement:** 2
-**Spirituality Cost:** 1750
-**Cooldown:** 100 seconds
-*(Cannot be copied, or replicated)*
+**Spirituality Cost:** Seq 2: 1,750 · Seq 1: 2,000 · Seq 0: 2,250
+**Cooldown:** Seq 2: 100 s · Seq 1: 80 s · Seq 0: 60 s
+*(Cannot be copied or shared)*
 
 - **Range:** 25 blocks
 - Plants an invisible seed inside a target. Each caster can have one seed per target.
 - **Infection Chance:** 25% base, increased by 25% per Sequence the target is weaker and decreased by 25% per Sequence the target is stronger. Halved against Tyrant, Sun, Twilight Giant, and Abyss pathways.
-- **Sun Immunity:** Sun pathway Beyonders of Sequence 4 or higher cannot be infected.
+- **Sun Immunity:** Sun pathway Beyonders of Sequence 4 or lower cannot be infected.
+- **Abyss Immunity:** Abyss Beyonders of the caster's sequence or lower cannot be infected.
 - **Backfire:** If the target is significantly stronger, the caster takes **10 damage** and **Losing Control (Level 4, 5 seconds)**.
 - **Growth Interval:** One phase every 10 minutes normally, up to 3× faster depending on the target's sanity.
 - **Maximum Phases:** Phase 3 (Sequences 2-1), Phase 4 (Sequence 0).
@@ -134,7 +135,7 @@ Two selectable modes:
 - **Phase 4(Sequence 0 only):** Allows possession of the target and direct control.
 - **Detonation:** Deals degeneration damage based on target max health, Sequence difference, and growth phase. Ends possession and drains 5% sanity from nearby entities within 6 blocks.
 - **Resurrection:** If the caster dies while a seed is active:
-    - Death is cancelled and the caster is healed to 50% max health.
+    - Death is cancelled and the caster is healed to 50% max health (the caster's items are dropped). Blocked by **Absolute Death** and **Solace**.
     - The caster teleports to the infected target.
     - The target takes degeneration damage based on growth and Sequence difference.
     - The seed is removed.
@@ -145,29 +146,69 @@ Two selectable modes:
 
 ---
 
+### Cold-Blooded Seed
+**Sequence Requirement:** 2
+**Spirituality Cost:** Seq 2: 1,750 · Seq 1: 2,000 · Seq 0: 2,250
+**Cooldown:** Seq 2: 100 s · Seq 1: 80 s · Seq 0: 60 s
+*(Cannot be copied or shared)*
+
+- **Range:** 25 blocks. Plants a seed using the same infection chance and **backfire** rules as Malice Seed (one seed per caster per target).
+- **Immune:** Sun Beyonders of Sequence 4 or lower, and Abyss Beyonders of Sequence 8 or lower.
+- While seeded, the host's **sanity is capped** at `100% − (15% − 5% × (casterSeq − hostSeq))`.
+- **Depravity:** once the host kills **1 player**, **5 Beyonders/Beyonder NPCs**, or **25 peaceful mobs**, all Cold-Blooded seeds in them are consumed: the host loses **20% sanity** and is dragged into the **Abyss** dimension.
+- Purification at the host removes the seed.
+
+---
+
+### Blood Sovereign
+**Sequence Requirement:** 2
+**Spirituality Cost:** Seq 2: 500 · Seq 1: 710 · Seq 0: 1,200
+**Cooldown:** Seq 2: 12 s · Seq 1: 10 s · Seq 0: 9 s
+*(Cannot be used in artifacts; interaction flags: blood, corruption)*
+
+Two selectable modes (NPCs use Surge against groups, Corrosion against single targets):
+
+**Mode 0 — Blood Surge**
+- After a short wind-up, hits every damageable entity within `25 × multiplier` blocks (except significantly stronger ones) for **52 × multiplier** corrosion damage.
+- Applies **Poison V (8 s)**, **Wither III (6 s)**, **Darkness IV (5 s)**, **Slowness IV (4 s)**, and drains **30% × multiplier** sanity (scaled by sequence difference).
+
+**Mode 1 — Blood Corrosion**
+- Targets one entity within 30 blocks for **20 seconds** (a target can only be corroded once at a time).
+- Every 2 seconds, deals escalating corrosion damage (`4.33 × multiplier × (1 + 0.3 × stage)`) and applies Poison and Weakness that grow stronger each stage. Significantly stronger targets take no damage but still get the effects.
+
+---
+
+### Door to the Abyss
+**Sequence Requirement:** 2
+**Spirituality Cost:** 2,000
+**Cooldown:** 20 seconds
+*(Cannot be copied or used by NPCs)*
+
+**Mode 0 — Open**
+- The caster must **stand still** for `15 × sequence` seconds (30 s at Seq 2, 15 s at Seq 1, instant at Seq 0); moving or changing dimension cancels it.
+- Then opens an **Abyss Gate** on the targeted block (within 5 blocks) for **20 seconds**.
+
+**Mode 1 — Warp** *(Sequence 0 only)* — not yet implemented.
+
+---
+
 ### Fear Aura
 **Sequence Requirement:** 2
-**Spirituality Cost:** 1000
-**Cooldown:** 30 seconds
-*(Cannot be copied)*
+**Spirituality Cost:** 50 every 10 ticks while active (100/s, toggle)
+*(Cannot be copied or shared)*
 
-- **Radius:** 20 blocks
-- **Duration:** 30 seconds (600 ticks)
-- **Effect Interval:** Every tick
-- Applies to all nearby entities each tick:
-    - **Darkness:** Level 5, 1.5 seconds
-    - **Blindness:** Level 4, 1 second
-    - **Slowness:** Level 4, 1 second
-    - **−60% damage modifier**
-- **Sanity Drain:** −0.0033 per tick per entity.
-- **Damage (vs. weaker targets only):** **~10.9 damage every 10 ticks** — **60 hits** over the full duration (~21.8 base DPS).
-- **Purification Interaction:** Fully suppressed.
+- Now a **toggle** that stays active until cancelled (ends while a **purification** or **sealing** interaction is possible at the caster).
+- **Radius:** `20 × multiplier` blocks. Every 0.5 seconds, affects all non-allied entities in range.
+- **Immune:** stronger Beyonders (lower sequence), Beyonders of the same sequence from the Abyss, Red Priest, Darkness or Twilight Giant pathways, creative/spectator players, and anyone protected by a **morale boost** interaction.
+- **Ability input delay:** affected entities' ability casts are delayed by `10 + 5 × (sequence gap − 1)` ticks (max **3 seconds**).
+- **Looking at the caster** (within 10 blocks) inflicts **Nausea VI for 5 seconds** and drains sanity (**0.062 × multiplier** per check, scaled by sequence difference).
+- The old damage, darkness/blindness/slowness and damage-reduction effects were removed.
 
 ---
 
 ### Corrupting Voice
 **Sequence Requirement:** 3
-**Spirituality Cost:** 0 (toggle)
+**Spirituality Cost:** None (free toggle)
 *(Cannot be copied, replicated, or used by NPCs)*
 
 - **Range:** 50 blocks
@@ -180,8 +221,8 @@ Two selectable modes:
 
 ### Demonic Spells
 **Sequence Requirement:** 4
-**Spirituality Cost:** 400
-**Cooldown:** 3 seconds
+**Spirituality Cost:** Seq 4: 400 · Seq 3: 450 · Seq 2: 640 · Seq 1: 910 · Seq 0: 1,550
+**Cooldown:** Seq 4–3: 3 s · Seq 2–0: 2 s
 
 Three selectable modes:
 
@@ -247,7 +288,7 @@ Two selectable modes:
 
 ### Mind Fog
 **Sequence Requirement:** 4
-**Spirituality Cost:** 25 per tick (toggle)
+**Spirituality Cost:** 16 every 5 ticks while active (64/s, toggle)
 *(Cannot be copied, replicated, or used by NPCs)*
 
 - **Radius:** 20 blocks
@@ -261,7 +302,7 @@ Two selectable modes:
 
 ### Avatar of Desire
 **Sequence Requirement:** 5
-**Spirituality Cost:** 0 (toggle)
+**Spirituality Cost:** None (free toggle)
 *(Cannot be copied, replicated, or used in artifacts)*
 
 - Transforms the caster into a miniaturized form (scale 0.3×).
@@ -277,15 +318,27 @@ Two selectable modes:
 
 ### Defiling Seed
 **Sequence Requirement:** 5
-**Spirituality Cost:** 60
-**Cooldown:** 7 seconds
-*(Cannot be copied)*
+**Spirituality Cost:** Seq 5–4: 600 · Seq 3: 700 · Seq 2–1: 800 · Seq 0: 900
+**Cooldown:** Seq 5–4: 60 s · Seq 3: 50 s · Seq 2–1: 40 s · Seq 0: 30 s
+*(Cannot be shared)*
 
-- **Range:** 25 blocks
-- Plants a seed in the target. Cannot be applied if already defiled.
-- **Backfire:** If the target is significantly stronger, the caster takes **10 damage** and **Losing Control (Level 3, 5 seconds)**.
-- **Duration:** 2 minutes (2400 ticks); ticks every 8 ticks.
-- Each interval has a random chance (~14%) of dealing **~2 × sequence multiplier damage**, or inflicting **Losing Control** or **Slowness (Level 2–6, 9 seconds)**.
+Two selectable modes:
+
+**Mode 0 — Plant**
+- **Range:** 25 blocks. Plants a seed of a random desire — **Fear**, **Anger**, or **Despair** — in the target (one seed per caster per target).
+- Uses the same **infection chance** as Malice Seed. Sun Beyonders of Sequence 4 or lower are immune.
+- Above Sequence 4, the target's sanity must be **70% or lower** to be infected.
+- **Backfire:** If the target is significantly stronger, the caster takes **10 degeneration damage** and **Losing Control IV (5 seconds)**.
+- **Growth:** every seed grows slowly on its own (100% in 20 minutes). **Fear** seeds also grow quickly while the caster is within 10 blocks (as fast as 2 minutes when right next to them). Growth is scaled by the sequence difference (`1 + 0.25 × (hostSeq − casterSeq)`, clamped 0.25–1.5).
+- Abyss Beyonders looking at an infected target see the seed's desire and growth.
+- Purification at the host removes the seed.
+
+**Mode 1 — Detonate** *(Abyss pathway only)*
+- Sprouts all seeds in the targeted host (range 25). The host takes degeneration damage up to **20% of max health** and loses up to **15% sanity** (scaled by growth and power).
+- The sprouted desire then takes over the host for **15 s** (Fear), **10 s** (Anger) or **5 s** (Despair), scaled by power; detonating before 100% growth shortens it (min 25%):
+  - **Fear:** the host is forced to flee from the caster.
+  - **Anger:** the host is forced to charge and attack the caster, ignoring allies.
+  - **Despair:** the host's abilities are progressively locked; after 60% of the duration they cannot use abilities at all.
 
 ---
 
@@ -315,8 +368,8 @@ Two selectable modes:
 
 ---
 ### Contract
-**Sequence Requirement:** 6  
-**Spirituality Cost:** 0
+**Sequence Requirement:** 6
+**Spirituality Cost:** 100
 *(Cannot be copied, replicated, shared, or stolen)*
 
 Three selectable modes:
@@ -416,8 +469,8 @@ Look at a non-player creature within **8 blocks** to inspect its desires.
 
 ### Flame Cage
 **Sequence Requirement:** 6
-**Spirituality Cost:**  150 
-**Cooldown:** 60 seconds
+**Spirituality Cost:** Seq 6: 150 · Seq 5: 190 · Seq 4: 270 · Seq 3: 310 · Seq 2: 430 · Seq 1: 610 · Seq 0: 1,050
+**Cooldown:** Seq 6: 60 s · Seq 5: 51 s · Seq 4: 43 s · Seq 3: 37 s · Seq 2: 31 s · Seq 1: 27 s · Seq 0: 23 s
 *(Requires the Flame Devil bloodline.)*
 
 - **Range:** 20 blocks .
@@ -432,8 +485,8 @@ Look at a non-player creature within **8 blocks** to inspect its desires.
 
 ### Flame Spells
 **Sequence Requirement:** 6
-**Spirituality Cost:** 30
-**Cooldown:** 1.75 seconds
+**Spirituality Cost:** Seq 6: 150 · Seq 5: 190 · Seq 4: 270 · Seq 3: 310 · Seq 2: 430 · Seq 1: 610 · Seq 0: 1,050
+**Cooldown:** Seq 6: 10 s · Seq 5: 8 s · Seq 4: 7 s · Seq 3: 6 s · Seq 2: 5 s · Seq 1–0: 4 s
 
 *(Requires the Flame Devil bloodline)*
 
@@ -458,8 +511,8 @@ Two selectable modes:
 
 ### Language of Foulness
 **Sequence Requirement:** 6
-**Spirituality Cost:** 100
-**Cooldown:** 6 seconds
+**Spirituality Cost:** Seq 6: 100 · Seq 5: 130 · Seq 4: 180 · Seq 3: 200 · Seq 2: 290 · Seq 1: 410 · Seq 0: 710
+**Cooldown:** Seq 6: 6 s · Seq 5: 5 s · Seq 4–3: 4 s · Seq 2–1: 3 s · Seq 0: 2 s
 
 - **Range:** 15 blocks
 
@@ -513,7 +566,15 @@ Six selectable modes. Sequences 6–5 unlock the first three modes; Sequence 4 a
 
 ---
 
-### Corrodling Ability
+### Toxic Smoke / Poisonous Flame
+*(Requirement `abyss -1` — not obtainable directly; these are the sub-abilities granted through **Demonic Attribute**.)*
+
+- **Toxic Smoke** (5.5 s cooldown, 22 spirituality): a poison cloud that deals **8/3** plague damage every 6 ticks in 6.5 blocks and applies Poison II and Blindness, for `5 × multiplier` seconds. Ignited by burning (bursts for 10 plague damage in 9 blocks) and cleared by purification.
+- **Poisonous Flame** (0.8 s cooldown, 12 spirituality): a short-range poisonous fire attack.
+
+---
+
+### Corroder Bloodline
 **Sequence Requirement:** 6
 **Spirituality Cost:** 80
 **Cooldown:** 5 seconds
@@ -545,7 +606,7 @@ Two selectable modes:
 
 ---
 
-### Curseling Curse
+### Curseling Bloodline
 **Sequence Requirement:** 6
 **Spirituality Cost:** 300
 **Cooldown:** 120 seconds
@@ -567,7 +628,7 @@ Two selectable modes:
 
 ### Blood Drop
 **Sequence Requirement:** 6
-**Spirituality Cost:** 0
+**Spirituality Cost:** None (free toggle)
 *(Requires the Curseling bloodline)*
 
 - While active, each hit that deals damage to a target within **2 blocks** has a **40% chance** to drop a **Blood** item on the victim.
@@ -575,8 +636,8 @@ Two selectable modes:
 
 ### Sword of Lava
 **Sequence Requirement:** 6
-**Spirituality Cost:** 300
-**Cooldown:** 60 seconds
+**Spirituality Cost:** Seq 6: 300 · Seq 5: 380 · Seq 4: 540 · Seq 3: 610 · Seq 2: 870 · Seq 1: 1,200 · Seq 0: 2,100
+**Cooldown:** Seq 6: 60 s · Seq 5: 51 s · Seq 4: 43 s · Seq 3: 37 s · Seq 2: 31 s · Seq 1: 27 s · Seq 0: 23 s
 *(Requires the Flame Devil bloodline)*
 
 - **Conjure:** Places a **Lava Sword** in an empty hotbar slot (fails if the hotbar is full).
@@ -595,7 +656,7 @@ Two selectable modes:
 
 ---
 
-### Phantom Form
+### Phantom Bloodline
 **Sequence Requirement:** 6
 **Spirituality Cost:** 35
 **Cooldown:** 60 seconds (starts when the form ends)
@@ -614,7 +675,7 @@ Two selectable modes:
 
 ---
 
-### Skin Harvest
+### Shapeshifter Bloodline
 **Sequence Requirement:** 6
 **Spirituality Cost:** 10
 *(Requires the Shapeshifter bloodline)*
@@ -694,8 +755,8 @@ Other players can answer certain Devil Worship rituals using Projection.
 ---
 ### Demonic Attribute
 **Sequence Requirement:** 8
-**Spirituality Cost:** 17
-**Cooldown:** 7 seconds
+**Spirituality Cost:** Seq 8: 17 · Seq 7: 35 · Seq 6: 40 · Seq 5: 50 · Seq 4: 75 · Seq 3: 85 · Seq 2: 120 · Seq 1: 170 · Seq 0: 290
+**Cooldown:** Seq 8: 7 s · Seq 7: 6 s · Seq 6: 5 s · Seq 5–4: 4 s · Seq 3–2: 3 s · Seq 1–0: 2 s
 - **Unlocked Abilities:** Slow + 2 randomly assigned abilities from Toxic Smoke, Poisonous Flame, Curse, and Sink Into Ground.
 - **Range:** 20 blocks (targeted abilities).
 
@@ -733,15 +794,26 @@ One of four randomly assigned abilities:
 
 - **Sink Into Ground**
   - **Range:** 20 blocks (single target or AOE).
-  - **Duration:** 10 seconds
-  - **Hit Interval:** Every 10 ticks
+  - **Duration:** 5 seconds
+  - **Hit Interval:** Every 20 ticks (5 hits)
   - **Damage:** 8.5 per hit against a single target, or 85% of base damage per hit against multiple targets.
   - Applies a **−80% damage modifier**.
-  - Gradually pulls targets **1 block underground** over the duration.
+  - Pulls targets **1 block underground** over the first 5 seconds (0.01 blocks/tick) and holds them in place.
 
 **Mode 2 — Random Ability 2**
 - Unlocks a second randomly assigned ability from the same four abilities.
 - Cannot be the same ability as Mode 1.
+---
+
+### The Corroder
+**Sequence Requirement:** 1
+**Spirituality Cost:** 70 every 5 ticks while active (280/s, toggle)
+*(Cannot be copied, replicated, shared, stolen, or used in artifacts)*
+
+- While active, the caster **cannot be held**: sealing damage modifiers are removed, Slowness XI or higher is removed and cannot be applied, and at Sequence 0 ability sealing is also lifted. Sealing and Spatial Cage don't affect the caster.
+- Barrier blocks of **Spatial Cages** within 16 blocks are eaten away (2 blocks per corroder every 4 ticks).
+- Every hit by the caster, and all corrosion damage, inflicts **Corroded** for 10 seconds; the caster's hits on players also damage their gear (30 durability).
+
 ---
 
 ## Passive Abilities
@@ -751,20 +823,20 @@ One of four randomly assigned abilities:
 ### Physical Enhancements (Abyss)
 **Sequence Requirement:** 9
 
-Includes **Fire Resistance** at Seq 6 and below. No Night Vision at any sequence.
+Passive potion-style buffs (effect levels) that scale with the current sequence:
 
-| Sequence | Strength | Resistance | Speed | Bonus Health | Regeneration | Other |
-|----------|----------|------------|-------|--------------|--------------|-------|
-| 9        | +1       | —          | +1    | —            | —            | — |
-| 8        | +2       | —          | +2    | +5           | —            | — |
-| 7        | +2       | —          | +2    | +6           | +1           | — |
-| 6        | +3       | +3         | +3    | +7           | +2           | Fire Resistance +1 |
-| 5        | +3       | +4         | +3    | +9           | +2           | Fire Resistance +2 |
-| 4        | +4       | +8         | +4    | +18          | +3           | Fire Resistance +2 |
-| 3        | +4       | +9         | +4    | +19          | +3           | Fire Resistance +3 |
-| 2        | +5       | +12        | +5    | +27          | +4           | Fire Resistance +3 |
-| 1        | +5       | +13        | +5    | +32          | +4           | Fire Resistance +4 |
-| 0        | +6       | +14        | +6    | +47          | +6           | Fire Resistance +6 |
+| Sequence | Strength | Resistance | Speed | Bonus Health | Regeneration | Fire Resistance |
+|---|---|---|---|---|---|---|
+| 9 | +1 | — | +1 | — | — | — |
+| 8 | +2 | — | +2 | +5 | — | — |
+| 7 | +2 | — | +2 | +6 | +1 | — |
+| 6 | +3 | +3 | +3 | +7 | +2 | +1 |
+| 5 | +3 | +4 | +3 | +9 | +2 | +2 |
+| 4 | +4 | +8 | +4 | +18 | +3 | +2 |
+| 3 | +4 | +9 | +4 | +19 | +3 | +3 |
+| 2 | +5 | +12 | +5 | +27 | +4 | +3 |
+| 1 | +5 | +13 | +5 | +32 | +4 | +4 |
+| 0 | +6 | +14 | +6 | +47 | +6 | +6 |
 
 ---
 
@@ -829,7 +901,7 @@ Includes **Fire Resistance** at Seq 6 and below. No Night Vision at any sequence
 | 1        | 1,500 |
 | 0        | 2,000 |
 
-- **Resurrection:** When killed, automatically resurrects if sufficient blood is available.
+- **Resurrection:** When killed, automatically resurrects if sufficient blood is available. Blocked by **Absolute Death** and **Solace**.
   - Restores **50% maximum health**.
   - Removes fire and fall damage buildup.
   - Restores air supply.
@@ -856,6 +928,21 @@ Includes **Fire Resistance** at Seq 6 and below. No Night Vision at any sequence
 - **Restrictions:**
   - Cannot gain blood from killing summoned Devils.
   - Resurrection is unavailable if the blood reserve is insufficient.
+
+---
+
+### Heart of the Abyss
+**Sequence Requirement:** 0
+
+The owner spreads all three Abyss seeds (Malice, Defiling, Cold-Blooded — a random one that can be planted) to non-allies through:
+- **Aura:** each entity within **5 blocks** has a **15% chance per second** to be infected.
+- **Gaze:** a player who stares directly at the owner (within 24 blocks, line of sight) for **20 seconds**.
+- **Touch:** anyone who hits the owner in melee or interacts with them.
+- **Naming:** any player who says "abyss" in chat or writes the owner's name (any 5-character part of it).
+
+Also:
+- **Immune to corruption damage.**
+- Liquid filth around the owner (radius 4) solidifies into **Blocks of Filth** for 3 seconds, letting them walk on it.
 
 ---
 
@@ -908,7 +995,7 @@ Includes **Fire Resistance** at Seq 6 and below. No Night Vision at any sequence
 *(Requires the Shadow Shifter bloodline)*
 
 - **Passive:** Triggers when a hit leaves the caster at **20% health or lower**.
-- **Cooldown:** 10 minutes.
+- **Cooldown:** 18 seconds
 - **Escape:** Teleports the caster **100 blocks** directly away from where they are facing, to the nearest safe spot.
 - **Shadow Clone:** Leaves an Avatar clone with the caster's name for **60 seconds**, then it is destroyed.
 - **Mob Redirect:** Mobs within 24 blocks targeting the caster switch to the clone.

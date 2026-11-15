@@ -14,6 +14,9 @@ import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -69,6 +72,7 @@ public class WaterBoltEntity extends AbstractArrow {
         this.level = level;
         this.owner = owner;
         this.damage = damage;
+        this.setOwner(owner);
         this.griefing = griefing;
         this.setSize(1.0f);
         init();
@@ -104,20 +108,13 @@ public class WaterBoltEntity extends AbstractArrow {
 
         executor = new EntityEffectExecutor(fx, level(), this, EntityEffectExecutor.AutoRotate.NONE);
         executor.setForcedDeath(true);
-        executor.setScale(.55, .55, .55);
+        float scale = Math.max(0.8F, getSize());
+        executor.setScale(scale, scale, scale);
+        executor.setOffset(0, getBbHeight() / 2 - getEyeHeight(), 0);
+        if (getDeltaMovement().lengthSqr() > 1.0E-6) executor.setRotation(FxHandler.pointing(getDeltaMovement()));
 
         try {
             executor.start();
-
-            var runtime = executor.getRuntime();
-            if (runtime != null) {
-                for (IFXObject obj : runtime.findObjects("ara_trail_emitter")) {
-                    if (obj instanceof AraTrailEmitter ara) {
-                        var values = ara.runtime();
-                        values.thickness.set((float) (values.thickness.get() * .55));
-                    }
-                }
-            }
         } catch (ConcurrentModificationException | NullPointerException ignored) {
 
         }
@@ -139,8 +136,16 @@ public class WaterBoltEntity extends AbstractArrow {
         lastPos = position();
     }
 
+    private void splash(Vec3 at) {
+        if (level instanceof ServerLevel serverLevel) {
+            FxHandler.play(serverLevel, "water_bolt_hit", at, Math.max(1.0, getSize()));
+            serverLevel.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_SPLASH, getSoundSource(), 1.2f, 0.9f);
+        }
+    }
+
     @Override
     protected void onHitEntity(EntityHitResult result) {
+        splash(result.getLocation());
         this.discard();
         if(!(result.getEntity() instanceof LivingEntity target) || result.getEntity() == owner)
             return;
@@ -155,8 +160,7 @@ public class WaterBoltEntity extends AbstractArrow {
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
-        if(level.isClientSide && executor != null) {
-        }
+        if (!level.isClientSide) splash(result.getLocation());
         this.discard();
         if(griefing && level instanceof ServerLevel serverLevel) {
             List<BlockPos> waterBlocks = AbilityUtil.getBlocksInSphereRadius(serverLevel, result.getBlockPos().getCenter(), 2, true);

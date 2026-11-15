@@ -69,4 +69,9 @@ public class FlightAbility extends ToggleAbility {
             player.onUpdateAbilities();
         }
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

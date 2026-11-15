@@ -1,0 +1,62 @@
+{
+  "id": "lotmcraft:paper_doppelganger",
+  "discovered_from": "lotmcraft:clowns_folding_guide",
+  "candle": "minecraft:white_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:paper",
+      "count": 8
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 2
+    },
+    {
+      "item": "minecraft:string",
+      "count": 2
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Fool that no one remembers",
+      "Faceless one who wears a thousand paper skins",
+      "Fold a likeness of me to take the blows meant for me."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 7
+  },
+  "particle_color": {
+    "r": 0.9,
+    "g": 0.9,
+    "b": 0.85
+  },
+  "book_color": "WHITE",
+  "duration_ticks": 250,
+  "failure_chance": 0.1,
+  "backlash": {
+    "type": "madness",
+    "power": 4
+  },
+  "result": {
+    "type": "potion_effect",
+    "params": {
+      "effects": [
+        {
+          "id": "minecraft:absorption",
+          "duration_ticks": 2400,
+          "amplifier": 3,
+          "target": "self",
+          "max_distance": -1
+        },
+        {
+          "id": "minecraft:invisibility",
+          "duration_ticks": 1200,
+          "amplifier": 0,
+          "target": "self",
+          "max_distance": -1
+        }
+      ]
+    }
+  }
+}

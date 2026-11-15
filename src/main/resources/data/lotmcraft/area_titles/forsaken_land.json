@@ -1,0 +1,7 @@
+{
+  "trigger": "dimension",
+  "target": "lotmcraft:forsaken_land",
+  "title": { "text": "The Forsaken Land of the Gods", "color": "gray", "bold": true },
+  "subtitle": { "text": "Never let your light go out", "color": "dark_gray", "italic": true },
+  "frequency": "every_time"
+}

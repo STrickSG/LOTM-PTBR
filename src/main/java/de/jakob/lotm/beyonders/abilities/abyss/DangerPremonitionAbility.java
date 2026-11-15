@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -31,6 +32,7 @@ public class DangerPremonitionAbility extends ToggleAbility {
 
     public DangerPremonitionAbility(String id) {
         super(id, "malice");
+        hasOptimalDistance = false;
         doesNotIncreaseDigestion = true;
         tickRate = 10;
     }
@@ -147,5 +149,10 @@ public class DangerPremonitionAbility extends ToggleAbility {
         if (relative < 247.5) return "↙ SW";
         if (relative < 292.5) return "← W";
         return "↖ NW";
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

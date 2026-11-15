@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -11,6 +12,7 @@ import java.util.UUID;
 public class MythicalCreatureFormDoorAbility extends ToggleAbility {
     public MythicalCreatureFormDoorAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
     }
 
     @Override
@@ -107,5 +109,10 @@ public class MythicalCreatureFormDoorAbility extends ToggleAbility {
 //            transformationComponent.setTransformedAndSync(false, entity);
 //        }
 
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity) && NPCAI.health(entity) < 0.6f;
     }
 }

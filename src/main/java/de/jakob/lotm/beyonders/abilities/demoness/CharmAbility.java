@@ -1,9 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.MarionetteComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.MaliceAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
@@ -12,19 +14,22 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -38,6 +43,7 @@ public class CharmAbility extends Ability {
 
     public CharmAbility(String id) {
         super(id, 2, "charm");
+        optimalDistance = 8.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 3));
@@ -118,13 +124,8 @@ public class CharmAbility extends Ability {
 
         // Charm can break puppet soldier loyalty
         if(target instanceof BeyonderNPCEntity npc && npc.isPuppetWarrior()) {
-            SubordinateComponent subComp = target.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
-            if(subComp.isSubordinate()) {
-                subComp.setSubordinate(false);
-                subComp.setControllerUUID("");
-                if(target instanceof Mob mob) {
-                    mob.setTarget(null);
-                }
+            if(SubordinateUtils.isSubordinate(target)) {
+                SubordinateUtils.release(target);
             }
         }
 
@@ -143,6 +144,7 @@ public class CharmAbility extends Ability {
                 }
             }
         }
+        boolean maliceAuthority = MaliceAuthorityAbility.isActiveFor(target);
 
         ServerScheduler.scheduleForDuration(0, 5, 20 * 5, () -> {
            if(!charmed.containsKey(target.getUUID()))
@@ -151,6 +153,14 @@ public class CharmAbility extends Ability {
             if(InteractionHandler.isInteractionPossible(new Location(target.position(), target.level()), "purification", casterSequence)) {
                 charmed.remove(target.getUUID());
                 target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                return;
+            }
+            if (maliceAuthority) {
+                charmed.remove(target.getUUID());
+                ServerScheduler.scheduleForDuration(0, 1, 20 * 10,
+                        () -> forceLookAt(target, entity),
+                        () -> {},
+                        (ServerLevel) level);
                 return;
             }
 
@@ -180,5 +190,22 @@ public class CharmAbility extends Ability {
             ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.literal("The enemy was charmed and the hit didnt hurt you.").withColor(0xFFf980ff));
             player.connection.send(packet);
         }
+    }
+    private static void forceLookAt(LivingEntity target, LivingEntity caster) {
+        if (!(target instanceof ServerPlayer player)) return;
+        if (caster == null || caster.level() != target.level()) return;
+        Vec3 direction = caster.getEyePosition().subtract(player.getEyePosition());
+        double horizontal = Math.sqrt(direction.x * direction.x + direction.z * direction.z);
+        float yaw = (float) (Mth.atan2(direction.z, direction.x) * (180.0 / Math.PI)) - 90.0F;
+        float pitch = (float) -(Mth.atan2(direction.y, horizontal) * (180.0 / Math.PI));
+        player.setYRot(yaw);
+        player.setXRot(pitch);
+        player.setYHeadRot(yaw);
+        player.connection.send(new ClientboundPlayerLookAtPacket(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, caster, net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 15);
     }
 }

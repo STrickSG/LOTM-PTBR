@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.TheCorroderAbility;
 import de.jakob.lotm.attachments.BlockExpiryData;
@@ -51,6 +52,7 @@ public class SpatialCageAbility extends SelectableAbility {
 
     public SpatialCageAbility(String id) {
         super(id, 35);
+        optimalDistance = 10.0f;
         isHoldable(60, 0, 1);
 
         hasDynamicCooldown = true;
@@ -373,5 +375,11 @@ public class SpatialCageAbility extends SelectableAbility {
             }
             activeCages.remove(playerUUID);
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity)) || NPCAI.targetHas(entity, MobEffects.MOVEMENT_SLOWDOWN)) return -1;
+        return npcPick(entity, 0, 1);
     }
 }

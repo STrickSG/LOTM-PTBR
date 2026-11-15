@@ -46,6 +46,7 @@ public class FrostSpearProjectileEntity extends AbstractArrow {
         this.owner = owner;
         this.damage = damage;
         this.griefing = griefing;
+        this.setOwner(owner);
         init();
     }
 

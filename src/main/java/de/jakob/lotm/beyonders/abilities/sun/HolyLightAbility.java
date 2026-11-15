@@ -1,12 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AnimationUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -27,6 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class HolyLightAbility extends Ability {
     public HolyLightAbility(String id) {
         super(id, 1.25f, "purification", "light_source", "light_weak");
+        optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
         interactionRadius = 6;
 
@@ -68,11 +70,15 @@ public class HolyLightAbility extends Ability {
             level.playSound(null, initialPos.x, initialPos.y - 14, initialPos.z, SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 3.0f, 1.0f);
 
             int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
+            FxHandler.play((ServerLevel) level, "holy_light", initialPos.subtract(0, 14, 0), 1.0);
+            ServerScheduler.scheduleDelayed(6, () -> {
+                Vec3 ground = initialPos.subtract(0, 14, 0);
+                level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.TRIDENT_THUNDER.value(), entity.getSoundSource(), 1.2f, 1.6f);
+                level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.AMETHYST_BLOCK_RESONATE, entity.getSoundSource(), 2.0f, 0.8f);
+            }, (ServerLevel) level);
 
             ServerScheduler.scheduleForDuration(0, 1, 18, () -> {
                 Vec3 pos = currentPos.get();
-                ParticleUtil.spawnCircleParticles((ServerLevel) level, ParticleTypes.FIREWORK, pos, 1.4, 20);
-                ParticleUtil.spawnCircleParticles((ServerLevel) level, dustOptions, pos, 1.4, 20);
 
                 BlockPos blockPos = BlockPos.containing(pos);
                 if (level.getBlockState(blockPos).isAir()) {
@@ -102,5 +108,10 @@ public class HolyLightAbility extends Ability {
 
             if(entity instanceof Player player) AnimationUtil.playOpenArmAnimation(player);
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

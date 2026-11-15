@@ -35,6 +35,45 @@ public class PacketHandler {
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
         registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket::handle);
+
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket::handle
+        );
+
+        registrar.playToClient(
+                SyncSealPayload.TYPE,
+                SyncSealPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    de.jakob.lotm.network.packets.handlers.ClientHandler.handleSealSync(payload);
+                })
+        );
+        registrar.playToClient(
+                DarknessSwordSurgeVisualPayload.TYPE,
+                DarknessSwordSurgeVisualPayload.STREAM_CODEC,
+                DarknessSwordSurgeVisualPayload::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.HangedManSensePayload.TYPE,
+                de.jakob.lotm.network.packets.toClient.HangedManSensePayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.HangedManSensePayload::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.OpenFlockPayload.TYPE,
+                de.jakob.lotm.network.packets.toClient.OpenFlockPayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.OpenFlockPayload::handle
+        );
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.FlockActionPayload.TYPE,
+                de.jakob.lotm.network.packets.toServer.FlockActionPayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.FlockActionPayload::handle
+        );
+
+        registrar.playToClient(
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.TYPE,
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket::handle
@@ -751,9 +790,32 @@ public class PacketHandler {
                 DevilWorshipNetwork.OpenSummonScreen.STREAM_CODEC,
                 DevilWorshipNetwork.OpenSummonScreen::handle
         );
+        registrar.playToClient(
+                FearAuraDelayPacket.TYPE,
+                FearAuraDelayPacket.STREAM_CODEC,
+                FearAuraDelayPacket::handle
+        );
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket::handle);
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.SubordinateActionPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.SubordinateActionPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.SubordinateActionPacket::handle);
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.CohortActionPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.CohortActionPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.CohortActionPacket::handle);
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.TYPE,
+                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload::handle
+        );
+
 
         registrar.playToServer(
                 de.jakob.lotm.network.packets.error.ErrorActionPacket.TYPE,

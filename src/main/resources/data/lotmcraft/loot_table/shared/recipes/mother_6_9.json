@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:planter",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:doctor",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:harvest_priest",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:biologist",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "lotmcraft:shared/recipes/mother_6_9"
+}

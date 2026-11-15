@@ -2,6 +2,7 @@ package de.jakob.lotm.datagen;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.dimension.*;
+import de.jakob.lotm.dimension.forsaken_land.worldgen.ForsakenLandWorldgen;
 import de.jakob.lotm.dimension.spirit_world.SpiritWorldBiomeSource;
 import de.jakob.lotm.dimension.spirit_world.SpiritWorldChunkGenerator;
 import de.jakob.lotm.dimension.spirit_world.spirit_patch.SpiritPatchWorldgen;
@@ -39,10 +40,18 @@ public class DimensionProvider {
                         packOutput,
                         lookupProvider,
                         new RegistrySetBuilder()
-                                .add(Registries.CONFIGURED_FEATURE, SpiritPatchWorldgen::configuredFeatures)
-                                .add(Registries.PLACED_FEATURE,     SpiritPatchWorldgen::placedFeatures)
+                                .add(Registries.CONFIGURED_FEATURE, bootstrap -> {
+                                    SpiritPatchWorldgen.configuredFeatures(bootstrap);
+                                    ForsakenLandWorldgen.configuredFeatures(bootstrap);
+                                })
+                                .add(Registries.PLACED_FEATURE, bootstrap -> {
+                                    SpiritPatchWorldgen.placedFeatures(bootstrap);
+                                    ForsakenLandWorldgen.placedFeatures(bootstrap);
+                                })
                                 .add(Registries.BIOME, bootstrap -> {
                                     SpiritPatchWorldgen.biome(bootstrap);
+                                    ForsakenLandWorldgen.biomes(bootstrap);
+                                    de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsleWorldgen.biomes(bootstrap);
 
                                     bootstrap.register(ModDimensions.DEEP_SPACE_BIOME_KEY,
                                             new Biome.BiomeBuilder()
@@ -493,10 +502,21 @@ public class DimensionProvider {
                                     underworldBiomes(bootstrap);
 
                                 })
-                                .add(Registries.STRUCTURE,     SpiritPatchWorldgen::structures)
-                                .add(Registries.STRUCTURE_SET, SpiritPatchWorldgen::structureSets)
+                                .add(Registries.STRUCTURE, bootstrap -> {
+                                    SpiritPatchWorldgen.structures(bootstrap);
+                                    ForsakenLandWorldgen.structures(bootstrap);
+                                    de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsleWorldgen.structures(bootstrap);
+                                })
+                                .add(Registries.STRUCTURE_SET, bootstrap -> {
+                                    SpiritPatchWorldgen.structureSets(bootstrap);
+                                    ForsakenLandWorldgen.structureSets(bootstrap);
+                                    de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsleWorldgen.structureSets(bootstrap);
+                                })
+                                .add(Registries.NOISE_SETTINGS, ForsakenLandWorldgen::noiseSettings)
 
                                 .add(Registries.DIMENSION_TYPE, bootstrap -> {
+                                    ForsakenLandWorldgen.dimensionType(bootstrap);
+
                                     bootstrap.register(ModDimensions.DREAM_MAZE_TYPE_KEY, new DimensionType(
                                             OptionalLong.of(18000), false, false, false, false,
                                             1.0, false, false, 0, 256, 256,
@@ -604,6 +624,8 @@ public class DimensionProvider {
                                 })
 
                                 .add(Registries.LEVEL_STEM, bootstrap -> {
+                                    ForsakenLandWorldgen.levelStem(bootstrap);
+
                                     var biomeRegistry   = bootstrap.lookup(Registries.BIOME);
                                     var dimensionTypes  = bootstrap.lookup(Registries.DIMENSION_TYPE);
 

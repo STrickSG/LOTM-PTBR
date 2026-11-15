@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 13520005,
+    "separation": 28,
+    "spacing": 56
+  },
+  "structures": [
+    {
+      "structure": "lotmcraft:city_of_silver",
+      "weight": 1
+    }
+  ]
+}

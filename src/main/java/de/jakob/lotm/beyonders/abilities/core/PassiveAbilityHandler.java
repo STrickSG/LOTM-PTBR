@@ -1,9 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
-import de.jakob.lotm.beyonders.abilities.abyss.passives.AbyssMentalResistanceAbility;
-import de.jakob.lotm.beyonders.abilities.abyss.passives.CriminalProficiencyAbility;
-import de.jakob.lotm.beyonders.abilities.abyss.passives.CurseResistanceAbility;
-import de.jakob.lotm.beyonders.abilities.abyss.passives.DemonOfTheBodyAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.*;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Corroder.BloodlineMindRotterAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.ShadowShifter.BloodlineShadowShiftAbility;
@@ -16,6 +13,10 @@ import de.jakob.lotm.beyonders.abilities.abyss.passives.PoisonResistanceAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.SinLordAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.UndyingBloodAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.WordImmunityAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.LastChanceEmperorAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.MentalResistanceEmperor;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.PhysicalEnhancementsEmperorAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.StrataAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.ConcealmentSenseAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.DarknessRevivalAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.NocturnalityAbility;
@@ -88,15 +89,26 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PhysicalEnhancementsDarknessAbility("physical_enhancements_darkness_ability"));
         passiveAbilities.add(new PhysicalEnhancementsDoorAbility("physical_enhancements_door_ability"));
         passiveAbilities.add(new PhysicalEnhancementsMotherAbility("physical_enhancements_mother_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.PhysicalEnhancementsHangedManAbility("physical_enhancements_hanged_man_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.RitualisticMagicAbility("ritualistic_magic_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.SpiritualPerceptionAbility("spiritual_perception_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.WhispersAbility("whispers_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.FleshRegenerationAbility("flesh_regeneration_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.FleshSofteningAbility("flesh_softening_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.ShadowSubstituteAbility("shadow_substitute_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.FleshBloodImmortalityAbility("flesh_blood_immortality_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.ShadowRulerAbility("shadow_ruler_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.DepravedDependentsAbility("depraved_dependents_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility("lord_of_shadows_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.GrazingAuthorityAbility("grazing_authority_ability"));
         passiveAbilities.add(new PhysicalEnhancementsVisionaryAbility("physical_enhancements_visionary_ability"));
         passiveAbilities.add(new PhysicalEnhancementsWheelOfFortuneAbility("physical_enhancements_wheel_of_fortune_ability"));
         passiveAbilities.add(new PhysicalEnhancementsJusticiarAbility("physical_enhancements_justiciar_ability"));
         passiveAbilities.add(new PhysicalEnhancementsDeathAbility("physical_enhancements_death_ability"));
+        passiveAbilities.add(new PhysicalEnhancementsEmperorAbility("physical_enhancements_black_emperor_ability"));
+
         passiveAbilities.add(new PhysicalEnhancementsTwilightGiantAbility("physical_enhancements_twilight_giant_ability"));
         passiveAbilities.add(new ChaosHuntingAbility("chaos_hunting_justiciar_ability"));
-
-        passiveAbilities.add(new FlamingHitAbility("flaming_hit_ability"));
-        passiveAbilities.add(new FireResistanceAbility("fire_resistance_ability"));
 
         // Justiciar
         passiveAbilities.add(new EnhancedMentalAttributesAbility("enhanced_mental_attributes_justiciar_ability"));
@@ -104,6 +116,11 @@ public class PassiveAbilityHandler {
 
         // Sun
         passiveAbilities.add(new InextinguishableLightAbility("inextinguishable_light_ability"));
+
+        // Black Emperor
+        passiveAbilities.add(new MentalResistanceEmperor("mental_resistance_emperor_ability"));
+        passiveAbilities.add(new LastChanceEmperorAbility("last_chance_emperor_ability"));
+        passiveAbilities.add(new StrataAbility("strata_ability"));
 
         // Red priest
         passiveAbilities.add(new FlamingHitAbility("flaming_hit_ability"));
@@ -125,6 +142,7 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new UndyingBloodAbility("undying_blood_ability"));
         passiveAbilities.add(new MaliceAuthorityAbility("malice_authority_ability"));
         passiveAbilities.add(new SinLordAbility("sin_lord_ability"));
+        passiveAbilities.add(new HeartOfTheAbyssAbility("heart_of_the_abyss_ability"));
 
         // Door
         passiveAbilities.add(new SpiritWorldAwarenessAbility("spirit_world_awareness_ability"));

@@ -101,6 +101,7 @@ public class ModDamageTypes {
     public static final ResourceKey<DamageType> CORROSION = key("corrosion");
     public static final ResourceKey<DamageType> ABYSS = key("abyss");
     public static final ResourceKey<DamageType> DEGENERATION = key("degeneration");
+    public static final ResourceKey<DamageType> FORSAKEN_DARKNESS = key("forsaken_darkness");
 
     // -------------------------------------------------------------------------
     // Utility

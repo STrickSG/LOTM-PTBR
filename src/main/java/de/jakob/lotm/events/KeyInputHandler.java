@@ -121,6 +121,12 @@ public class KeyInputHandler {
 
         tickHold(mc);
 
+        if (LOTMCraft.toggleTickFreezeKey != null && LOTMCraft.toggleTickFreezeKey.consumeClick()
+                && mc.player != null && mc.level != null) {
+            // Runs the vanilla /tick command, so it needs the usual permission level (op 3 / cheats on)
+            mc.player.connection.sendCommand(mc.level.tickRateManager().isFrozen() ? "tick unfreeze" : "tick freeze");
+        }
+
         if(LOTMCraft.toggleGriefingKey != null && LOTMCraft.toggleGriefingKey.consumeClick()) {
             Player player = Minecraft.getInstance().player;
             if (player != null) {
@@ -326,6 +332,9 @@ public class KeyInputHandler {
         }
         if(LOTMCraft.openMarionetteMenuKey != null && LOTMCraft.openMarionetteMenuKey.consumeClick()) {
             PacketHandler.sendToServer(new RequestOpenMarionetteMenuPacket());
+        }
+        if(LOTMCraft.openSubordinateMenuKey != null && LOTMCraft.openSubordinateMenuKey.consumeClick()) {
+            PacketHandler.sendToServer(new de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket(-1));
         }
         if(LOTMCraft.nextMarionetteKey != null && LOTMCraft.nextMarionetteKey.consumeClick()) {
             PacketHandler.sendToServer(new NextMarionettePacket());

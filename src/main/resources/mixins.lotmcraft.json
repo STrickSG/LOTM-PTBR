@@ -10,7 +10,11 @@
     "MercuryPushMixin",
     "SignConcealMixin",
     "PlayerPhantomMixin",
-    "EntityPhantomMixin"
+    "EntityPhantomMixin",
+    "RandomStateAccessor",
+    "MultiNoiseBiomeSourceMixin",
+    "StructureTemplateAccessor",
+    "ChernobylCarverMixin"
   ],
   "client": [
     "EntityGlowMixin",
@@ -22,7 +26,10 @@
     "ConcealmentRenderMixin",
     "ConcealmentParticleMixin",
     "CycleRenderMixin",
-    "CycleParticleMixin"
+    "CycleParticleMixin",
+    "IsleStormWeatherMixin",
+    "IsleDuskSkyMixin",
+    "SpectatorFocusPauseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

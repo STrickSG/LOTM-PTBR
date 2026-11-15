@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.util.helper.FxHandler;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -44,6 +47,7 @@ public class RequiemAbility extends SelectableAbility {
 
     public RequiemAbility(String id) {
         super(id, 3, "calming");
+        optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
 
         hasDynamicCooldown = true;
@@ -103,16 +107,7 @@ public class RequiemAbility extends SelectableAbility {
         if(level.isClientSide)
             return;
 
-        for(int i = 0; i < 8; i++) {
-            Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(),  random.nextDouble(-4.5, 3f), random.nextDouble(-7, 7), random.nextDouble(-2, 5));
-            Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, 16, 1.4f);
-
-            final float step = .15f;
-            final float length = (float) startPos.distanceTo(targetLoc);
-            final int duration = (int) Math.ceil(length / step) + 20 * 3;
-
-            animateParticleLine(new Location(startPos, level), targetLoc, 2, 0, duration);
-        }
+        FxHandler.playAtHead(serverLevel, "requiem_cast", entity);
 
         float multiplier = multiplier(entity);
         level.playSound(null, BlockPos.containing(entity.position()), ModSounds.MIDNIGHT_POEM.get(), SoundSource.BLOCKS, 1, 1);
@@ -168,14 +163,14 @@ public class RequiemAbility extends SelectableAbility {
         Location loc = new Location(targetEntity.position(), targetEntity.level());
 
         int finalDuration = duration;
-        ServerScheduler.scheduleDelayed(20, () -> {
-            ParticleUtil.createParticleSpirals(bigDust, loc, .8, .8, targetEntity.getEyeHeight(), .35, 5, finalDuration, 15, 5);
-        });
+        UUID sleepFx = FxHandler.playAtHead(serverLevel, "requiem_sleep", targetEntity);
+        ServerScheduler.scheduleDelayed(finalDuration + 10, () -> FxHandler.cancelOnEntity(serverLevel, sleepFx), serverLevel);
 
         final UUID[] taskIdHolder = new UUID[1];
         taskIdHolder[0] = ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
             if(InteractionHandler.isInteractionPossible(loc, "explosion", entitySeq)) {
                 if(taskIdHolder[0] != null) ServerScheduler.cancel(taskIdHolder[0]);
+                FxHandler.cancelOnEntity(serverLevel, sleepFx);
 
                 targetEntity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 targetEntity.removeEffect(MobEffects.WEAKNESS);
@@ -226,6 +221,7 @@ public class RequiemAbility extends SelectableAbility {
             vision.forceStop(serverLevel, target);
         }
         level.playSound(null, target.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), SoundSource.PLAYERS, 1, 1.2f);
+        FxHandler.playAtFeet(serverLevel, "requiem_soothe", target);
     }
 
     private void soothSouls(Level level, LivingEntity entity) {
@@ -241,6 +237,8 @@ public class RequiemAbility extends SelectableAbility {
         long until = serverLevel.getGameTime() + duration;
         for (LivingEntity target : targets) {
             if (target instanceof Mob mob) mob.setNoAi(true);
+            UUID sleepFx = FxHandler.playAtHead(serverLevel, "requiem_sleep", target);
+            ServerScheduler.scheduleDelayed(duration, () -> FxHandler.cancelOnEntity(serverLevel, sleepFx), serverLevel);
             target.addEffect(new MobEffectInstance(ModEffects.ASLEEP, duration, 4, false, false, true));
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 6, false, false, false));
             if (SpiritHandler.isCapturableSpirit(target)) {
@@ -255,6 +253,7 @@ public class RequiemAbility extends SelectableAbility {
             }, serverLevel);
         }
         level.playSound(null, entity.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), SoundSource.PLAYERS, 1, 0.8f);
+        FxHandler.playAtFeet(serverLevel, "requiem_soothe", entity, 3.5);
     }
 
     private void soothMind(Level level, LivingEntity entity) {
@@ -269,6 +268,8 @@ public class RequiemAbility extends SelectableAbility {
         target.getData(ModAttachments.SANITY_COMPONENT).increaseSanityAndSync(0.15f, target);
         target.removeEffect(ModEffects.LOOSING_CONTROL);
         level.playSound(null, target.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), SoundSource.PLAYERS, 1, 1.4f);
+        if (level instanceof ServerLevel serverLevel)
+            FxHandler.playAtFeet(serverLevel, "requiem_soothe", target);
     }
 
     private void refund(LivingEntity entity) {
@@ -296,5 +297,18 @@ public class RequiemAbility extends SelectableAbility {
 
             tick.addAndGet(1);
         }, null, level, () -> AbilityUtil.getTimeInArea(null, startLoc));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (entity.hasEffect(ModEffects.LOOSING_CONTROL) && npcHasSub(entity, 4)) return 4;
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.within(entity, 16) && AbilityUtil.isUndead(NPCAI.target(entity)) && npcHasSub(entity, 2)) return 2;
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) ? npcPick(entity, 0, 1) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return entity.hasEffect(ModEffects.LOOSING_CONTROL) ? 4f : 1f;
     }
 }

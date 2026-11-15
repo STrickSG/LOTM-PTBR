@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.util.BeyonderData;
@@ -140,5 +141,10 @@ public class IndividualBalanceAbility extends Ability {
             RingEffectManager.createRingForAll(target.position(), 3f, 50,
                     1.0f, 0.92f, 0.6f, 0.6f, 1.5f, 5f, serverLevel);
         }, serverLevel);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 20);
     }
 }

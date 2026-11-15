@@ -3,7 +3,7 @@ package de.jakob.lotm.beyonders.abilities.visionary;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.VirtualPersonaComponent;
-import de.jakob.lotm.beyonders.abilities.abyss.MaliceSeed.MaliceSeedAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
@@ -25,6 +25,7 @@ import java.util.Map;
 public class PlacateAbility extends SelectableAbility {
     public PlacateAbility(String id) {
         super(id, 5, "morale_boost");
+        hasOptimalDistance = false;
         interactionRadius = 18;
         interactionCacheTicks = 20 * 5;
         canAlwaysBeUsed = true;
@@ -255,14 +256,19 @@ public class PlacateAbility extends SelectableAbility {
                     (ServerLevel) targetPlayer.level(), targetPlayer.getName().getString(), entitySeq);
         }
         int casterEffSeq = AbilityUtil.getSeqWithArt(caster, this) + ("visionary".equals(BeyonderData.getPathway(caster)) ? 0 : 2);
-        MaliceSeedAbility.purify(caster, entity, casterEffSeq, 2);
+        MaliceSeedAbility.purify(caster, entity, casterEffSeq, 1);
 
 //        if(caster instanceof ServerPlayer player)
 //            RingEffectManager.createRingForPlayer(entity.getEyePosition().subtract(0, .4, 0), 2, 60, 255 / 255f, 211 / 255f, 92 / 255f, 1, .5f, .75f, (ServerLevel) caster.level(), player);
     }
 
     @Override
-    public boolean shouldUseAbility(LivingEntity entity) {
-        return entity.hasEffect(ModEffects.LOOSING_CONTROL);
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return entity.hasEffect(ModEffects.LOOSING_CONTROL) ? npcFirst(entity, 0) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return 4f;
     }
 }

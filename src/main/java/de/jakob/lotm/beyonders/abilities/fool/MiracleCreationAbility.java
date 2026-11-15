@@ -89,4 +89,9 @@ public class MiracleCreationAbility extends SelectableAbility {
             case 3 -> ClientHandler.openCoordinateScreen(player, "teleportation");
         }
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

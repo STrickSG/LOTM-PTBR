@@ -1,0 +1,342 @@
+{
+  "type": "lotmcraft:forsaken_land",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "lotmcraft:sea_of_ruins",
+          "parameters": {
+            "continentalness": [
+              -1.2,
+              -0.19
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:blackwater_river",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -0.375,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -0.05,
+              0.05
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:shadowed_highlands",
+          "parameters": {
+            "continentalness": [
+              -0.11,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -1.0,
+              -0.375
+            ],
+            "humidity": [
+              -1.0,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:ashen_barrens",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -0.375,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.1
+            ],
+            "offset": 0.0,
+            "temperature": [
+              0.2,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:forsaken_plains",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -0.375,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.1
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              0.2
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:withered_forest",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -0.375,
+              0.45
+            ],
+            "humidity": [
+              0.1,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:degenerate_mire",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              0.45,
+              1.0
+            ],
+            "humidity": [
+              0.1,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              -1.0,
+              -0.05
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:ashen_barrens",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -0.375,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.1
+            ],
+            "offset": 0.0,
+            "temperature": [
+              0.2,
+              1.0
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:forsaken_plains",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -0.375,
+              1.0
+            ],
+            "humidity": [
+              -1.0,
+              0.1
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              0.2
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:withered_forest",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              -0.375,
+              0.45
+            ],
+            "humidity": [
+              0.1,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ]
+          }
+        },
+        {
+          "biome": "lotmcraft:degenerate_mire",
+          "parameters": {
+            "continentalness": [
+              -0.19,
+              1.0
+            ],
+            "depth": [
+              -1.0,
+              1.0
+            ],
+            "erosion": [
+              0.45,
+              1.0
+            ],
+            "humidity": [
+              0.1,
+              1.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -1.0,
+              1.0
+            ],
+            "weirdness": [
+              0.05,
+              1.0
+            ]
+          }
+        }
+      ]
+    },
+    "settings": "lotmcraft:forsaken_land"
+  }
+}

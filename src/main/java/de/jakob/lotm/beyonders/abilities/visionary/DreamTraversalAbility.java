@@ -410,4 +410,9 @@ public class DreamTraversalAbility extends SelectableAbility {
     public static boolean isHiding(UUID uuid) {
         return hideMap.containsKey(uuid);
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

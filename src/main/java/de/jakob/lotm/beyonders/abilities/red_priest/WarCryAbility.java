@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -27,6 +28,7 @@ import java.util.Map;
 public class WarCryAbility extends Ability {
     public WarCryAbility(String id) {
         super(id, 18, "morale_boost");
+        optimalDistance = 8.0f;
         interactionRadius = 19;
         interactionCacheTicks = 20 * 12;
         canBeShared = false;
@@ -102,5 +104,10 @@ public class WarCryAbility extends Ability {
             level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
         }
         block.hurtMarked = true;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15);
     }
 }

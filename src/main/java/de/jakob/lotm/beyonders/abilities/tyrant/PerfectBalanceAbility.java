@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.BeyonderData;
@@ -21,7 +22,8 @@ import java.util.UUID;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class PerfectBalanceAbility extends ToggleAbility{
     private static final Map<UUID, UUID> currentHitAttacker = new HashMap<>();
-    public PerfectBalanceAbility(String id) {super(id);}
+    public PerfectBalanceAbility(String id) {super(id);
+        hasOptimalDistance = false;}
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("tyrant", 9));}
     protected float getSpiritualityCost() {return 0;}
@@ -55,5 +57,10 @@ public class PerfectBalanceAbility extends ToggleAbility{
         if (!(((ToggleAbility) LOTMCraft.abilityHandler.getById("perfect_balance_ability")).isActiveForEntity(entity))) {return;}
         if (event.getEffectInstance().getEffect() == MobEffects.CONFUSION && event.getEffectInstance().getAmplifier() <= 1) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);}
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

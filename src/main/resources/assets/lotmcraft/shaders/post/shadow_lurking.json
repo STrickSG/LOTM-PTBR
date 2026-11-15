@@ -1,0 +1,32 @@
+{
+  "targets": [
+    "swap",
+    "shadow_lurking_temp"
+  ],
+  "passes": [
+    {
+      "name": "lotmcraft:shadow_lurking",
+      "intarget": "minecraft:main",
+      "outtarget": "shadow_lurking_temp",
+      "auxtargets": [
+        {
+          "name": "DiffuseSampler",
+          "id": "minecraft:main"
+        }
+      ],
+      "uniforms": [
+        {
+          "name": "Time",
+          "type": "float",
+          "count": 1,
+          "values": [ 0.0 ]
+        }
+      ]
+    },
+    {
+      "name": "blit",
+      "intarget": "shadow_lurking_temp",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}

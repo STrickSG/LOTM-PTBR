@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import net.minecraft.world.effect.MobEffects;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -28,6 +30,7 @@ public class WindManipulationAbility extends SelectableAbility {
 
     public WindManipulationAbility(String id) {
         super(id, 1.5f);
+        optimalDistance = 12.0f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(3000f, 1250f, 900f, 400f, 400f, 250f, 200f));
@@ -188,7 +191,7 @@ public class WindManipulationAbility extends SelectableAbility {
             return;
 
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, 50, 1.4f).subtract(startPos).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
 
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BREEZE_WIND_CHARGE_BURST, entity.getSoundSource(), 1.0f, 1.0f);
 
@@ -198,5 +201,13 @@ public class WindManipulationAbility extends SelectableAbility {
         blade.setPos(startPos.x, startPos.y, startPos.z); // Set initial position
         blade.shoot(direction.x, direction.y, direction.z, 2.4f* multiplier(entity), 0);
         level.addFreshEntity(blade);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.distance(entity) > 15 && NPCAI.canSee(entity) && NPCAI.chance(entity, 0.3f) && npcHasSub(entity, 2)) return 2;
+        if (!NPCAI.attack(entity, 25)) return -1;
+        return NPCAI.targetHas(entity, MobEffects.MOVEMENT_SLOWDOWN) ? npcFirst(entity, 0) : npcPick(entity, 0, 1);
     }
 }

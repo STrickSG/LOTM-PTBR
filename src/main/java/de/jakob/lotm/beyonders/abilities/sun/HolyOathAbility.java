@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.FxHandler;
@@ -21,6 +22,7 @@ import java.util.UUID;
 public class HolyOathAbility extends ToggleAbility {
     public HolyOathAbility(String id) {
         super(id, "morale_boost");
+        hasOptimalDistance = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(40f, 35f, 30f, 15f, 11.5f, 8.5f, 6.5f, 5f));
@@ -74,5 +76,10 @@ public class HolyOathAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         if(level instanceof ServerLevel serverLevel)
             FxHandler.cancelOnEntity(serverLevel, auras.remove(entity.getUUID()));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

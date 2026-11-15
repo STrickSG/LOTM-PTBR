@@ -62,11 +62,15 @@ import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.SilverRapierE
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.BlinkAfterimageEntity;
 import de.jakob.lotm.entity.custom.npc.ForsWallEntity;
 import de.jakob.lotm.entity.custom.spirits.*;
+import de.jakob.lotm.entity.custom.forsaken_land.*;
+import de.jakob.lotm.entity.client.forsaken_land.*;
+import net.minecraft.world.entity.monster.Monster;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.item.models.HolyArmour;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSharedAbilitiesDataPacket;
+import de.jakob.lotm.rendering.models.black_emperor.BlackEmperorMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.darkness.DarknessMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.death.DeathMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.demoness.DemonessMythicalCreatureModel;
@@ -177,6 +181,16 @@ public class ModEvents {
         event.registerLayerDefinition(AsmannModel.LAYER_LOCATION, AsmannModel::createBodyLayer);
         event.registerLayerDefinition(KnowledgeDemonModel.LAYER_LOCATION, KnowledgeDemonModel::createBodyLayer);
         event.registerLayerDefinition(StoneGolemModel.LAYER_LOCATION, StoneGolemModel::createBodyLayer);
+        event.registerLayerDefinition(ShadowLurkerModel.LAYER_LOCATION, ShadowLurkerModel::createBodyLayer);
+        event.registerLayerDefinition(DegenerateModel.LAYER_LOCATION, DegenerateModel::createBodyLayer);
+        event.registerLayerDefinition(DegeneratedBeastModel.LAYER_LOCATION, DegeneratedBeastModel::createBodyLayer);
+        event.registerLayerDefinition(SixWingedGargoyleModel.LAYER_LOCATION, SixWingedGargoyleModel::createBodyLayer);
+        event.registerLayerDefinition(StormRemnantModel.LAYER_LOCATION, StormRemnantModel::createBodyLayer);
+        event.registerLayerDefinition(AncientWraithModel.LAYER_LOCATION, AncientWraithModel::createBodyLayer);
+        event.registerLayerDefinition(BlackHuntingGiantLizardModel.LAYER_LOCATION, BlackHuntingGiantLizardModel::createBodyLayer);
+        event.registerLayerDefinition(SwampGiantModel.LAYER_LOCATION, SwampGiantModel::createBodyLayer);
+        event.registerLayerDefinition(MonsterBirdModel.LAYER_LOCATION, MonsterBirdModel::createBodyLayer);
+        event.registerLayerDefinition(DeepSeaNagaModel.LAYER_LOCATION, DeepSeaNagaModel::createBodyLayer);
         event.registerLayerDefinition(HeadlessBrideModel.LAYER_LOCATION, HeadlessBrideModel::createBodyLayer);
 
         // Mythical Creature Forms
@@ -185,6 +199,7 @@ public class ModEvents {
         event.registerLayerDefinition(FoolMythicalCreatureModel.LAYER_LOCATION, FoolMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(WheelOfFortuneMythicalCreatureModel.LAYER_LOCATION, WheelOfFortuneMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(RedPriestMythicalCreatureModel.LAYER_LOCATION, RedPriestMythicalCreatureModel::createBodyLayer);
+        event.registerLayerDefinition(BlackEmperorMythicalCreatureModel.LAYER_LOCATION, BlackEmperorMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(SunMythicalCreatureModel.LAYER_LOCATION, SunMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(DoorHighMythicalCreatureModel.LAYER_LOCATION, DoorHighMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(MotherMythicalCreatureModel.LAYER_LOCATION, MotherMythicalCreatureModel::createBodyLayer);
@@ -226,6 +241,17 @@ public class ModEvents {
         event.put(ModEntities.KNOWLEDGE_DEMON.get(), KnowledgeDemonEntity.createAttributes().build());
         event.put(ModEntities.STONE_GOLEM.get(), StoneGolemEntity.createAttributes().build());
         event.put(ModEntities.HEADLESS_BRIDE.get(), HeadlessBrideEntity.createAttributes().build());
+
+        event.put(ModEntities.SHADOW_LURKER.get(), ShadowLurkerEntity.createAttributes().build());
+        event.put(ModEntities.DEGENERATE.get(), DegenerateEntity.createAttributes().build());
+        event.put(ModEntities.DEGENERATED_BEAST.get(), DegeneratedBeastEntity.createAttributes().build());
+        event.put(ModEntities.SIX_WINGED_GARGOYLE.get(), SixWingedGargoyleEntity.createAttributes().build());
+        event.put(ModEntities.STORM_REMNANT.get(), StormRemnantEntity.createAttributes().build());
+        event.put(ModEntities.ANCIENT_WRAITH.get(), AncientWraithEntity.createAttributes().build());
+        event.put(ModEntities.BLACK_HUNTING_GIANT_LIZARD.get(), BlackHuntingGiantLizardEntity.createAttributes().build());
+        event.put(ModEntities.SWAMP_GIANT.get(), SwampGiantEntity.createAttributes().build());
+        event.put(ModEntities.MONSTER_BIRD.get(), MonsterBirdEntity.createAttributes().build());
+        event.put(ModEntities.DEEP_SEA_NAGA.get(), DeepSeaNagaEntity.createAttributes().build());
     }
 
     @SubscribeEvent
@@ -362,11 +388,44 @@ public class ModEvents {
                 Mob::checkMobSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
+
+        // Forsaken Land of the Gods: everything crawls out of the darkness
+        event.register(ModEntities.SHADOW_LURKER.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.DEGENERATE.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.DEGENERATED_BEAST.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.SIX_WINGED_GARGOYLE.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.STORM_REMNANT.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, StormRemnantEntity::checkStormSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.ANCIENT_WRAITH.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.BLACK_HUNTING_GIANT_LIZARD.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.SWAMP_GIANT.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.MONSTER_BIRD.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.DEEP_SEA_NAGA.get(), SpawnPlacementTypes.IN_WATER,
+                Heightmap.Types.OCEAN_FLOOR, DeepSeaNagaEntity::checkNagaSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         BeyonderCommand.register(event.getDispatcher());
+        de.jakob.lotm.beyonders.rituals.RitualBookCommand.register(event.getDispatcher());
         SpawnBeyonderSpawnerCommand.register(event.getDispatcher());
         LuckCheckCommand.register(event.getDispatcher());
         EnablePlayerAbilitiesCommand.register(event.getDispatcher());
@@ -403,35 +462,6 @@ public class ModEvents {
     }
 
     @SubscribeEvent
-    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer leavingPlayer)) return;
-
-        TeamComponent team = leavingPlayer.getData(ModAttachments.TEAM_COMPONENT.get());
-        MinecraftServer server = leavingPlayer.getServer();
-        if (server == null) return;
-
-        if (team.memberCount() > 0) {
-            // Leaving player is a leader — clear the shared tab for all online members
-            SyncSharedAbilitiesDataPacket clearPacket = new SyncSharedAbilitiesDataPacket(
-                    "", new ArrayList<>(), new ArrayList<>(), new HashMap<>(), 0, 0);
-            for (String memberUUID : team.memberUUIDs()) {
-                ServerPlayer member = server.getPlayerList().getPlayer(
-                        java.util.UUID.fromString(memberUUID));
-                if (member != null) {
-                    PacketHandler.sendToPlayer(member, clearPacket);
-                }
-            }
-        } else if (team.isInTeam()) {
-            // Leaving player is a member — re-sync the team so their abilities vanish from the pool
-            ServerPlayer leader = server.getPlayerList().getPlayer(
-                    java.util.UUID.fromString(team.leaderUUID()));
-            if (leader != null) {
-                TeamUtils.syncToTeam(leader);
-            }
-        }
-    }
-
-    @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
@@ -441,54 +471,47 @@ public class ModEvents {
         // Sync uniqueness data on login
         PacketHandler.syncUniquenessToPlayer(player);
 
-        TeamComponent team = player.getData(ModAttachments.TEAM_COMPONENT.get());
-
         ControllingUtils.handleRejoin(player);
 
-        if (team.isInTeam()) {
-            // Player is a member — check if their leader still has them listed
-            ServerPlayer leader = server.getPlayerList().getPlayer(java.util.UUID.fromString(team.leaderUUID()));
-            if (leader != null) {
-                if(team.isLeader(player)) {
-                    TeamComponent current = team;
-                    for (String memberUUID : new ArrayList<>(current.memberUUIDs())) {
-                        ServerPlayer member = server.getPlayerList().getPlayer(java.util.UUID.fromString(memberUUID));
-                        if (member != null && !member.getData(ModAttachments.TEAM_COMPONENT.get()).leaderUUID().equals(player.getStringUUID())) {
-                            player.sendSystemMessage(Component.literal("removed"));
-                            leader.sendSystemMessage(Component.literal("removed1"));
+        de.jakob.lotm.beyonders.abilities.red_priest.ChainOfCommandAbility.onLogin(player);
+        TeamComponent team = TeamUtils.get(player);
+        String self = player.getStringUUID();
 
-                            current = current.removeMember(memberUUID);
-                        }
-                    }
-                    if (!current.memberUUIDs().equals(team.memberUUIDs())) {
-                        player.setData(ModAttachments.TEAM_COMPONENT.get(), current.withLeader(player.getStringUUID()));
-                        CohortUtil.syncToTeam(player);
-                    }
-                    return;
-                }
-                // Leader is online but no longer claims this player — clear stale membership
-                if(!leader.getData(ModAttachments.TEAM_COMPONENT.get()).hasMember(player.getStringUUID())) {
-                    player.setData(ModAttachments.TEAM_COMPONENT.get(), team.clearAll());
-                    PacketHandler.sendToPlayer(player, new de.jakob.lotm.network.packets.toClient.SyncSharedAbilitiesDataPacket(
-                            "", new ArrayList<>(), new ArrayList<>(), new java.util.HashMap<>(), 0, 0));
-                    return;
+        if (team.isInTeam()) {
+            ServerPlayer leader = server.getPlayerList().getPlayer(java.util.UUID.fromString(team.leaderUUID()));
+            if (leader == null) return;
+            if (!TeamUtils.get(leader).hasMember(self)) {
+                player.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
+                PacketHandler.sendToPlayer(player, new SyncSharedAbilitiesDataPacket(
+                        "", new ArrayList<>(), new ArrayList<>(), new HashMap<>(), 0, 0));
+            } else {
+                TeamUtils.syncToTeam(leader);
+            }
+            return;
+        }
+
+        if (team.hasMembers()) {
+            TeamComponent current = team;
+            for (String memberUUID : new ArrayList<>(team.memberUUIDs())) {
+                ServerPlayer member = server.getPlayerList().getPlayer(java.util.UUID.fromString(memberUUID));
+                if (member != null && !self.equals(TeamUtils.get(member).leaderUUID())) {
+                    current = current.removeMember(memberUUID);
                 }
             }
+            if (current != team) player.setData(ModAttachments.TEAM_COMPONENT.get(), current);
+            TeamUtils.syncToTeam(player);
         }
-//        else if (team.memberCount() > 0) {
-//            // Player is a leader — remove any members whose leaderUUID no longer points back to this leader
-//            TeamComponent current = team;
-//            for (String memberUUID : new ArrayList<>(current.memberUUIDs())) {
-//                ServerPlayer member = server.getPlayerList().getPlayer(java.util.UUID.fromString(memberUUID));
-//                if (member != null && !member.getData(ModAttachments.TEAM_COMPONENT.get()).leaderUUID().equals(player.getStringUUID())) {
-//                    current = current.removeMember(memberUUID);
-//                }
-//            }
-//            if (!current.memberUUIDs().equals(team.memberUUIDs())) {
-//                player.setData(ModAttachments.TEAM_COMPONENT.get(), current.withLeader(player.getStringUUID()));
-//                CohortUtil.syncToTeam(player);
-//            }
-//        }
+
+        TeamComponent leaderTeam = TeamUtils.get(player);
+        for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+            if (other == player) continue;
+            TeamComponent otherTeam = TeamUtils.get(other);
+            if (self.equals(otherTeam.leaderUUID()) && !leaderTeam.hasMember(other.getStringUUID())) {
+                other.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
+                PacketHandler.sendToPlayer(other, new SyncSharedAbilitiesDataPacket(
+                        "", new ArrayList<>(), new ArrayList<>(), new HashMap<>(), 0, 0));
+            }
+        }
     }
 
     // --- WTF, why? That is way too op

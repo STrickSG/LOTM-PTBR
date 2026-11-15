@@ -131,7 +131,7 @@ public class CompressionAbility extends SelectableAbility {
             return;
         }
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, (int) (50 * multiplier(entity)), 1.4f).subtract(startPos).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 1.0f);
 
         if(!ArrayUtils.contains(LIMITS, CHARGES)) {
@@ -165,5 +165,10 @@ public class CompressionAbility extends SelectableAbility {
     private static int setCharges(LivingEntity entity, int charges) {
         entity.getPersistentData().putInt(CHARGES_TAG, charges);
         return getCharges(entity);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
     }
 }

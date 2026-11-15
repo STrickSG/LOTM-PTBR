@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.common;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.attachments.LuckComponent;
@@ -30,6 +31,7 @@ import static de.jakob.lotm.events.LuckHandler.capForSequence;
 public class CurseOfMisfortuneAbility extends Ability {
     public CurseOfMisfortuneAbility(String id) {
         super(id, 12, "unluck");
+        optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
 
@@ -108,5 +110,10 @@ public class CurseOfMisfortuneAbility extends Ability {
             case 0 -> 1700;
             default -> 0;
         };
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 15);
     }
 }

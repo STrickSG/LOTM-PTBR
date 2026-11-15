@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.fool;
 
+import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.entity.custom.projectiles.FxProjectileEntity;
+
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -25,6 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class AirBulletAbility extends Ability {
     public AirBulletAbility(String id) {
         super(id, .75f);
+        optimalDistance = 12.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3));
@@ -47,42 +51,25 @@ public class AirBulletAbility extends Ability {
 
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
-        if(level.isClientSide)
+        if(!(level instanceof ServerLevel serverLevel))
             return;
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(-.65, .65), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f).subtract(startPos).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
 
-        AtomicReference<Vec3> currentPos = new AtomicReference<>(startPos);
-
-        AtomicBoolean hasHit = new AtomicBoolean(false);
-
-        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.SNOWBALL_THROW, entity.getSoundSource(), 1.0f, 1.0f);
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BREEZE_SHOOT, entity.getSoundSource(), 1.0f, 1.4f);
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.SNOWBALL_THROW, entity.getSoundSource(), 1.0f, 0.6f);
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
         float damage = baseDamage;
+        float size = getRadiusForSequence(entitySeq);
+        float visualScale = Math.max(0.8f, size * 2.2f);
 
-        ServerScheduler.scheduleForDuration(0, 1, 20 * 10, () -> {
-            if(hasHit.get())
-                return;
-
-            Vec3 pos = currentPos.get();
-
-            if(AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 2.5f, ModDamageTypes.WIND, damage, pos, true, false, true, 0)) {
-                hasHit.set(true);
-                return;
-            }
-
-            if(!level.getBlockState(BlockPos.containing(pos.x, pos.y, pos.z)).isAir()) {
-                pos = pos.subtract(direction);
-                //level.explode(null, pos.x, pos.y, pos.z, getExplosionPowerForSequence(entitySeq), BeyonderData.isGriefingEnabled(entity) ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
-                hasHit.set(true);
-                return;
-            }
-
-            ParticleUtil.spawnCircleParticles((ServerLevel) level, ParticleTypes.EFFECT, pos, direction, getRadiusForSequence(entitySeq), 25);
-
-            currentPos.set(pos.add(direction));
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(currentPos.get(), level)));
+        FxProjectileEntity bullet = new FxProjectileEntity(level, entity, startPos, direction.scale(1.6), "air_bullet", visualScale)
+                .impact("air_bullet_hit", visualScale)
+                .maxAge(20 * 6)
+                .onEntityHit(pos -> AbilityUtil.damageNearbyEntities(serverLevel, entity, 2.5f, ModDamageTypes.WIND, damage, pos, true, false, true, 0))
+                .onBlockHit(hit -> level.playSound(null, hit.getBlockPos(), SoundEvents.WIND_CHARGE_BURST.value(), entity.getSoundSource(), 1.0f, 1.2f));
+        level.addFreshEntity(bullet);
     }
 
     private static float getExplosionPowerForSequence(int sequence) {
@@ -106,5 +93,10 @@ public class AirBulletAbility extends Ability {
             case 1 -> 1.75f;
             case 0 -> 2.25f;
         };
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 40);
     }
 }

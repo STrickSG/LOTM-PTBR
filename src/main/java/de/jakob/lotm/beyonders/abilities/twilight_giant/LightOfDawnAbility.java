@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -35,6 +36,7 @@ public class LightOfDawnAbility extends Ability {
 
     public LightOfDawnAbility(String id) {
         super(id, 35, "purification", "light_source", "light_strong");
+        optimalDistance = 6.0f;
         interactionRadius = RADIUS;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(1400f, 1000f, 800f, 650f, 500f, 400f, 350f));
@@ -98,5 +100,10 @@ public class LightOfDawnAbility extends Ability {
             }
         }
         return placed;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15);
     }
 }

@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.util.helper.FxHandler;
+
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -35,6 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class WaterMasteryAbility extends SelectableAbility {
     public WaterMasteryAbility(String id) {
         super(id, 5f, "water", "water_strong");
+        optimalDistance = 8.0f;
         interactionRadius = 30;
         interactionCacheTicks = 20 * 30;
 
@@ -144,10 +148,12 @@ public class WaterMasteryAbility extends SelectableAbility {
                 new Vector3f((float) lookAngle.x, (float) lookAngle.y, (float) lookAngle.z)
         );
 
-        PacketHandler.sendToNearbyPlayers(
-                new PlayPhotonBlockEffectPacket("water_wall", pos2, offsetX, offsetY, offsetZ, 1, rotation, -1, false, true, new Vec3(3.5, 3.5, 3.5)),
-                (ServerLevel) level, targetPos, 128
-        );
+        Vec3 anchor = targetPos.add(0, 1.2, 0);
+        Quaternionf wallRotation = FxHandler.yawTowards(lookAngle);
+        FxHandler.play(level, "water_wall_rise", anchor, 1.0, wallRotation);
+        UUID wallFx = FxHandler.playCancellable(level, "water_wall", anchor, 1.0, wallRotation);
+        level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.GENERIC_SPLASH, entity.getSoundSource(), 3.0f, 0.5f);
+        level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.TRIDENT_RIPTIDE_3.value(), entity.getSoundSource(), 2.0f, 0.6f);
 
         double damage = baseDamage;
 
@@ -178,7 +184,16 @@ public class WaterMasteryAbility extends SelectableAbility {
                     }
                 }
             }
-        }, () -> activeWaterWalls.remove(wallData), level, () -> AbilityUtil.getTimeInArea(entity, new Location(targetPos, level)));
+        }, () -> {
+            activeWaterWalls.remove(wallData);
+            FxHandler.cancel(level, wallFx);
+            FxHandler.play(level, "water_wall_end", anchor, 1.0, wallRotation);
+            level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.GENERIC_SPLASH, entity.getSoundSource(), 3.0f, 0.4f);
+        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(targetPos, level)));
     }
 
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.attack(entity, 12) && (NPCAI.inDanger(entity) || NPCAI.chance(entity, 0.3f)) ? npcFirst(entity, 0) : -1;
+    }
 }

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.error;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.MirrorSelfAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.*;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -130,6 +131,7 @@ public class DeceiveWorldAbility extends SelectableAbility {
         }
 
         FxHandler.play(level, "deceit_body", person.position().add(0, person.getBbHeight() / 2, 0), 1.2);
+        if (casterSeq <= personSeq) MirrorSelfAbility.onMentorStrike(person);
         person.hurt(ModDamageTypes.source(level, ModDamageTypes.BEYONDER_GENERIC, player), Float.MAX_VALUE);
         level.playSound(null, person.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2f, 0.5f);
     }
@@ -237,5 +239,10 @@ public class DeceiveWorldAbility extends SelectableAbility {
         FxHandler.play(level, "deceit_swap", player.position().add(0, 1, 0), 1);
         player.teleportTo(voidLevel, destination.x, destination.y, destination.z, Set.of(), player.getYRot(), player.getXRot());
         voidLevel.playSound(null, BlockPos.containing(destination), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 0.6f);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
     }
 }

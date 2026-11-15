@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -22,6 +23,7 @@ import java.util.Map;
 public class DiseaseAbility extends Ability {
     public DiseaseAbility(String id) {
         super(id, 120, "disease");
+        optimalDistance = 8.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 20, 25, 30, 35, 50));
@@ -71,5 +73,10 @@ public class DiseaseAbility extends Ability {
                     ModDamageTypes.source(level, ModDamageTypes.PLAGUE, entity));
 
         }, () -> clearArtifactScaling(entity), (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 18);
     }
 }

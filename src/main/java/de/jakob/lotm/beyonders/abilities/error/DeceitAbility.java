@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.util.helper.FxHandler;
@@ -50,6 +51,7 @@ public class DeceitAbility extends SelectableAbility {
 
     public DeceitAbility(String id) {
         super(id, 15);
+        hasOptimalDistance = false;
         autoClear = false;
         canBeUsedInArtifact = false;
         canBeShared = false;
@@ -292,5 +294,15 @@ public class DeceitAbility extends SelectableAbility {
 
         ParticleUtil.spawnParticles(serverLevel, ParticleTypes.END_ROD, entity.position().add(0, entity.getEyeHeight() / 2, 0), 60, 0.5, 0.5, 0.5, 0.1);
         event.setCanceled(true);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.hasTarget(entity) && (NPCAI.shouldEscape(entity) || NPCAI.outnumbered(entity)) ? npcFirst(entity, 2) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return 2f;
     }
 }

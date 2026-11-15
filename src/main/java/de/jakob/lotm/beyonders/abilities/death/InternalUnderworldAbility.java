@@ -326,7 +326,7 @@ public class InternalUnderworldAbility extends SelectableAbility {
             boolean spawned = level.addFreshEntity(entity);
 
             if (spawned && entity instanceof LivingEntity livingEntity) {
-                SubordinateUtils.turnEntityIntoSubordinate(livingEntity, player, false);
+                SubordinateUtils.turnEntityIntoSubordinate(livingEntity, player);
 
                 List<ActiveSoul> existing = activeSouls.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
                 existing.removeIf(e -> !e.entity().isAlive());

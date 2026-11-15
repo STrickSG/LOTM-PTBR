@@ -1,6 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
+import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazedSoul;
+import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncToggleAbilityPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -66,8 +68,19 @@ public abstract class ToggleAbility extends Ability {
         });
     }
 
+    public void forceCancel(ServerLevel level, LivingEntity entity) {
+        if(isActiveForEntity(entity)) cancel(level, entity);
+    }
+
     public void prepareTick(Level level, LivingEntity entity) {
-        if(!level.isClientSide && shouldConsumeSpirituality(entity)) {
+        GrazedSoul grazedSoul = !level.isClientSide && !hasNativeAbility(entity, false) ? GrazingHandler.soulFor(entity, this) : null;
+        if(grazedSoul != null) {
+            if(!GrazingHandler.spend(entity, grazedSoul, getSpiritualityCost() * RequiemAbility.consumption(entity), 0.02f)) {
+                cancel((ServerLevel) level, entity);
+                return;
+            }
+        }
+        else if(!level.isClientSide && shouldConsumeSpirituality(entity)) {
             float cost = getSpiritualityCost() * RequiemAbility.consumption(entity);
             if(BeyonderData.getSpirituality(entity) <= cost  * BeyonderData.getSpiritualityCostMultiplier()) {
                 cancel((ServerLevel) level, entity);
@@ -84,6 +97,15 @@ public abstract class ToggleAbility extends Ability {
 
         tick(level, entity);
         if(level instanceof ServerLevel serverLevel) NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, entity.position(), entity, this, interactionFlags, interactionRadius, interactionCacheTicks));
+    }
+
+    public boolean shouldNPCStop(LivingEntity entity) {
+        return false;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return 2f;
     }
 
     public abstract void tick(Level level, LivingEntity entity);

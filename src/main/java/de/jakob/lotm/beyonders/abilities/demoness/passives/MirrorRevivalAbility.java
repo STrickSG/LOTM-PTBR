@@ -11,6 +11,7 @@ import de.jakob.lotm.beyonders.abilities.justiciar.LawAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.ReviveHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -49,36 +50,24 @@ public class MirrorRevivalAbility extends PassiveAbility {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
+        if (!(entity.level() instanceof ServerLevel serverLevel)) return;
+        if (!PassiveAbilityHandler.getById("mirror_revival_ability").shouldApplyTo(entity)) return;
+        if (event.getSource().is(ModDamageTypes.MIND)) return;
 
-        if(!(entity.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        if(!PassiveAbilityHandler.getById("mirror_revival_ability").shouldApplyTo(entity)) {
-            return;
-        }
-
-        if(event.getSource().is(ModDamageTypes.MIND)) {
-            return;
-        }
-
-        if (LawAbility.SOLACE_KILLED.contains(entity.getUUID())) return;
-        if (AbsoluteDeathAbility.isEffectedByAbsoluteDeath(entity)) return;
-
-        BlockPos glassPos = getNearestGlassBlock((ServerLevel) entity.level(), entity.position(), 100);
-        if(glassPos == null) {
-            return;
-        }
+        BlockPos glassPos = getNearestGlassBlock(serverLevel, entity.position(), 100);
+        if (glassPos == null) return;
 
         SanityComponent sanity = entity.getData(ModAttachments.SANITY_COMPONENT);
         if (sanity.getSanity() < 0.1) return;
 
-        event.setCanceled(true);
-        entity.setHealth(entity.getMaxHealth());
-        sanity.increaseSanityAndSync(-2.2f, entity);
-        entity.teleportTo(glassPos.getX() + 0.5, glassPos.getY() + 1, glassPos.getZ() + 0.5);
-        HighSpiritualityAbility.revived(entity);
-        ParticleUtil.spawnParticles(serverLevel, dust, entity.position().add(0, entity.getEyeHeight() / 2, 0), 40, .5, entity.getEyeHeight() / 2, .5, 0.1);
+        ReviveHelper.tryRevive(event, ReviveHelper.ReviveOptions.create()
+                .blockedByAbsoluteDeath(true)
+                .dropItems(false)
+                .teleportTo(serverLevel, glassPos.getX() + 0.5, glassPos.getY() + 1, glassPos.getZ() + 0.5)
+                .onRevive(e -> {
+                    sanity.increaseSanityAndSync(-2.2f, e);
+                    ParticleUtil.spawnParticles(serverLevel, dust, e.position().add(0, e.getEyeHeight() / 2, 0), 40, .5, e.getEyeHeight() / 2, .5, 0.1);
+                }));
     }
 
     private static BlockPos getNearestGlassBlock(ServerLevel level, Vec3 pos, int searchRadius) {

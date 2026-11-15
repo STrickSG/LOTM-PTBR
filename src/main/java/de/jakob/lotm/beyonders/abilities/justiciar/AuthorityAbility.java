@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.util.BeyonderData;
@@ -179,5 +180,11 @@ public class AuthorityAbility extends SelectableAbility {
             ParticleUtil.spawnSphereParticles(level, GOLD_DUST, center, radius * 0.25, 12);
             ParticleUtil.spawnSphereParticles(level, ParticleTypes.END_ROD,   center, radius * 0.1,   6);
         }, level);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        return npcPick(entity, 0, 1);
     }
 }

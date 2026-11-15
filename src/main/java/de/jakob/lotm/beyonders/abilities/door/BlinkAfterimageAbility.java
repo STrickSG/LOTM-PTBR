@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -9,6 +10,7 @@ import java.util.Map;
 public class BlinkAfterimageAbility extends ToggleAbility {
     public BlinkAfterimageAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
     }
 
     @Override
@@ -36,5 +38,10 @@ public class BlinkAfterimageAbility extends ToggleAbility {
     @Override
     protected float getSpiritualityCost() {
         return 0;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 20);
     }
 }

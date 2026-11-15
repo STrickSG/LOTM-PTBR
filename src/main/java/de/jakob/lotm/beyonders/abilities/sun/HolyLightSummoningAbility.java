@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -27,6 +29,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class HolyLightSummoningAbility extends Ability {
     public HolyLightSummoningAbility(String id) {
         super(id, 1.5f, "purification", "light_source", "light_weak");
+        optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         interactionRadius = 8;
 
@@ -69,7 +72,11 @@ public class HolyLightSummoningAbility extends Ability {
 
         level.playSound(null, initialPos.x, initialPos.y - 18, initialPos.z, SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 3.0f, 1.0f);
 
-        EffectManager.playEffect(EffectIds.HOLY_LIGHT_SMALL, initialPos.x, initialPos.y - 18, initialPos.z, (ServerLevel) level, entity);
+        FxHandler.play((ServerLevel) level, "holy_light_summon", initialPos.add(0, 2, 0), 1.0);
+        ServerScheduler.scheduleDelayed(7, () -> {
+            level.playSound(null, initialPos.x, initialPos.y - 18, initialPos.z, SoundEvents.TRIDENT_THUNDER.value(), entity.getSoundSource(), 2.0f, 1.5f);
+            level.playSound(null, initialPos.x, initialPos.y - 18, initialPos.z, SoundEvents.AMETHYST_BLOCK_RESONATE, entity.getSoundSource(), 3.0f, 0.7f);
+        }, (ServerLevel) level);
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
 
@@ -105,5 +112,10 @@ public class HolyLightSummoningAbility extends Ability {
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
         if(entity instanceof Player) AnimationUtil.playOpenArmAnimation((Player) entity);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

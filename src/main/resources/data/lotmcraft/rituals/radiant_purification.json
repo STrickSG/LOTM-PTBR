@@ -1,0 +1,60 @@
+{
+  "id": "lotmcraft:radiant_purification",
+  "discovered_from": "lotmcraft:sunlit_hymnal",
+  "candle": "minecraft:yellow_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:glowstone_dust",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:sunflower",
+      "count": 1
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Sun that rises over the eternal kingdom of light",
+      "Flame that purges every shadow and every filth",
+      "Let your radiance scour the unclean from around me."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 7
+  },
+  "particle_color": {
+    "r": 1.0,
+    "g": 0.9,
+    "b": 0.4
+  },
+  "book_color": "YELLOW",
+  "duration_ticks": 250,
+  "failure_chance": 0.1,
+  "backlash": {
+    "type": "holy_light",
+    "power": 4
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "smite",
+          "target": "nearby",
+          "max_distance": 16,
+          "power": 4
+        },
+        {
+          "effect": "cleanse",
+          "target": "self",
+          "max_distance": -1,
+          "power": 1
+        }
+      ]
+    }
+  }
+}

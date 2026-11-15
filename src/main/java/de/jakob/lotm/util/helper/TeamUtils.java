@@ -30,10 +30,31 @@ public class TeamUtils {
         return 1; // sequence 3 and 4
     }
 
-    /** Returns true if the player is a Red Priest at sequence <= 3. */
+    public static final int LEADER_SEQUENCE = 4;
+
     public static boolean isEligibleLeader(ServerPlayer player) {
         return BeyonderData.getPathway(player).equals("red_priest")
-                && BeyonderData.getSequence(player) <= 3;
+                && BeyonderData.getSequence(player) <= LEADER_SEQUENCE;
+    }
+
+    public static TeamComponent get(ServerPlayer player) {
+        TeamComponent team = player.getData(ModAttachments.TEAM_COMPONENT.get());
+        TeamComponent normalized = team.normalized(player.getStringUUID());
+        if (normalized != team) {
+            player.setData(ModAttachments.TEAM_COMPONENT.get(), normalized);
+        }
+        return normalized;
+    }
+
+    public static ServerPlayer getOnlineLeader(ServerPlayer player) {
+        TeamComponent team = get(player);
+        if (!team.isInTeam()) return team.hasMembers() ? player : null;
+        if (player.getServer() == null) return null;
+        try {
+            return player.getServer().getPlayerList().getPlayer(java.util.UUID.fromString(team.leaderUUID()));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /**
@@ -42,26 +63,30 @@ public class TeamUtils {
      */
     public static boolean addMember(ServerPlayer leader, ServerPlayer member) {
         int sequence = BeyonderData.getSequence(leader);
-        TeamComponent leaderTeam = leader.getData(ModAttachments.TEAM_COMPONENT.get()).withLeader(leader.getStringUUID());
+        TeamComponent leaderTeam = get(leader);
 
+        if (leaderTeam.isInTeam() || leader == member) {
+            return false;
+        }
         if (leaderTeam.memberCount() >= getMaxTeamSize(sequence)) {
             return false;
         }
         if (leaderTeam.hasMember(member.getStringUUID())) {
             return false;
         }
+        TeamComponent existing = get(member);
+        if (existing.isInTeam() || existing.hasMembers()) {
+            return false;
+        }
 
-        leader.setData(ModAttachments.TEAM_COMPONENT.get(), leaderTeam.addMember(member.getStringUUID()).withLeader(leader.getStringUUID()));
-
-        TeamComponent memberTeam = leader.getData(ModAttachments.TEAM_COMPONENT.get());
-        member.setData(ModAttachments.TEAM_COMPONENT.get(), memberTeam);
+        leader.setData(ModAttachments.TEAM_COMPONENT.get(), leaderTeam.addMember(member.getStringUUID()));
+        member.setData(ModAttachments.TEAM_COMPONENT.get(), TeamComponent.memberOf(leader.getStringUUID()));
 
         // Clear any stale contributions from a previous team so slots start empty
         SharedAbilitiesComponent memberShared = member.getData(ModAttachments.SHARED_ABILITIES_COMPONENT.get());
         member.setData(ModAttachments.SHARED_ABILITIES_COMPONENT.get(),
                 memberShared.removeContributions(leader.getStringUUID()));
 
-        CohortUtil.syncToTeam(leader);
         syncToTeam(leader);
         return true;
     }
@@ -71,11 +96,12 @@ public class TeamUtils {
      * Also clears the member's shared ability contributions for this team.
      */
     public static void removeMember(ServerPlayer leader, ServerPlayer member) {
-        TeamComponent leaderTeam = leader.getData(ModAttachments.TEAM_COMPONENT.get()).withLeader(leader.getStringUUID());
-        leader.setData(ModAttachments.TEAM_COMPONENT.get(), leaderTeam.removeMember(member.getStringUUID()));
+        TeamComponent leaderTeam = get(leader);
+        TeamComponent updated = leaderTeam.removeMember(member.getStringUUID());
+        if (!updated.hasMembers()) updated = updated.setDamageFocus(false);
+        leader.setData(ModAttachments.TEAM_COMPONENT.get(), updated);
 
-        TeamComponent memberTeam = member.getData(ModAttachments.TEAM_COMPONENT.get());
-        member.setData(ModAttachments.TEAM_COMPONENT.get(), memberTeam.clearAll());
+        member.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
 
         SharedAbilitiesComponent memberShared = member.getData(ModAttachments.SHARED_ABILITIES_COMPONENT.get());
         member.setData(ModAttachments.SHARED_ABILITIES_COMPONENT.get(),
@@ -84,7 +110,6 @@ public class TeamUtils {
         // Tell the removed member to clear their team data immediately
         PacketHandler.sendToPlayer(member, new SyncSharedAbilitiesDataPacket(
                 "", new java.util.ArrayList<>(), new java.util.ArrayList<>(), new java.util.HashMap<>(), 0, 0));
-        CohortUtil.syncToTeam(leader);
         syncToTeam(leader);
     }
 
@@ -93,15 +118,16 @@ public class TeamUtils {
      * Disbands the entire team of the given leader, clearing all member data.
      */
     public static void disbandTeam(ServerPlayer leader, MinecraftServer server) {
-        TeamComponent leaderTeam = leader.getData(ModAttachments.TEAM_COMPONENT.get());
+        TeamComponent leaderTeam = get(leader);
         SyncSharedAbilitiesDataPacket clearPacket = new SyncSharedAbilitiesDataPacket(
                 "", new java.util.ArrayList<>(), new java.util.ArrayList<>(), new java.util.HashMap<>(), 0, 0);
         for (String memberUUID : new ArrayList<>(leaderTeam.memberUUIDs())) {
             ServerPlayer member = server.getPlayerList().getPlayer(
                     java.util.UUID.fromString(memberUUID));
             if (member != null) {
-                member.setData(ModAttachments.TEAM_COMPONENT.get(),
-                        member.getData(ModAttachments.TEAM_COMPONENT.get()).clearLeader());
+                if (leader.getStringUUID().equals(get(member).leaderUUID())) {
+                    member.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
+                }
                 SharedAbilitiesComponent shared = member.getData(ModAttachments.SHARED_ABILITIES_COMPONENT.get());
                 member.setData(ModAttachments.SHARED_ABILITIES_COMPONENT.get(),
                         shared.removeContributions(leader.getStringUUID()));
@@ -118,7 +144,7 @@ public class TeamUtils {
      * Syncs the full shared abilities data to all online team members and the leader.
      */
     public static void syncToTeam(ServerPlayer leader) {
-        TeamComponent leaderTeam = leader.getData(ModAttachments.TEAM_COMPONENT.get()).withLeader(leader.getStringUUID());
+        TeamComponent leaderTeam = get(leader);
         int sequence = BeyonderData.getSequence(leader);
         int maxSize = getMaxTeamSize(sequence);
         int slots = getSlotsPerMember(sequence);
@@ -163,7 +189,7 @@ public class TeamUtils {
      * Validates slot count and persists, then re-syncs the team.
      */
     public static boolean updateMemberContributions(ServerPlayer member, List<String> abilityIds) {
-        TeamComponent memberTeam = member.getData(ModAttachments.TEAM_COMPONENT.get());
+        TeamComponent memberTeam = get(member);
         if (member.getServer() == null) return false;
 
         ServerPlayer leader;

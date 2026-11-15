@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.ParticleUtil;
@@ -20,6 +21,7 @@ public class MindConcealmentAbility extends ToggleAbility {
 
     public MindConcealmentAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         tickRate = 20;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(160f, 120f, 80f, 60f, 40f));
@@ -58,5 +60,10 @@ public class MindConcealmentAbility extends ToggleAbility {
 
     public static boolean isHiddenFrom(LivingEntity observer, LivingEntity target) {
         return isActive(target) && BeyonderData.getSequence(observer) >= BeyonderData.getSequence(target);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

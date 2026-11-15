@@ -137,4 +137,9 @@ public class RecordingAbility extends Ability {
     public float getSpiritualityCost() {
         return 0;
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

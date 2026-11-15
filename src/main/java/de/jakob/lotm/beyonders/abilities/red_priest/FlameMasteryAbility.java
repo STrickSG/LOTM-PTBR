@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -12,13 +13,11 @@ import de.jakob.lotm.util.data.PriestFlameVariants;
 import de.jakob.lotm.util.helper.*;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.helper.PerformantExplosion;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,12 +39,13 @@ public class FlameMasteryAbility extends SelectableAbility {
     private final HashSet<UUID> transformedEntities = new HashSet<>();
     public FlameMasteryAbility(String id) {
         super(id, 5f, "burning");
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 3, 4, 5));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3200f, 1300f, 800f, 600f, 550f));
+        dynamicSpirituality = new LinkedList<>(List.of(2200f, 1000f, 650f, 490f, 360f));
 
         baseDamage = 20f;
     }
@@ -138,7 +138,7 @@ public class FlameMasteryAbility extends SelectableAbility {
 
             PacketHandler.sendToNearbyPlayers(
                     new PlayPhotonBlockEffectPacket("flame_transformation", blockPos, offsetX, offsetY, offsetZ, 2, null, -1, false, true, null),
-                    (ServerLevel) level, pos, 128
+                    level, pos, 128
             );
 
             if(!entity.isShiftKeyDown())
@@ -167,7 +167,7 @@ public class FlameMasteryAbility extends SelectableAbility {
 
         PacketHandler.sendToNearbyPlayers(
                 new PlayPhotonBlockEffectPacket("eruption", blockPos, offsetX, offsetY, offsetZ, 3, null, -1, false, true, null),
-                (ServerLevel) level, targetPos, 128
+                level, targetPos, 128
         );
 
         float damage = baseDamage;
@@ -210,7 +210,7 @@ public class FlameMasteryAbility extends SelectableAbility {
             ServerScheduler.scheduleDelayed(i * 3, () -> {
                 Vec3 pos2 = entity.getEyePosition();
                 Vec3 dir = entity.getLookAngle();
-                Vec3 targetPos = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f);
+                Vec3 targetPos = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f);
                 fireball(level, entity, pos2, dir, targetPos);
             }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(pos, level)));
         }
@@ -229,5 +229,11 @@ public class FlameMasteryAbility extends SelectableAbility {
         fireball.setVariant(PriestFlameVariants.byId(BeyonderData.getSequence(entity)));
         fireball.shoot(direction.x, direction.y, direction.z, 1.85f*multiplier(entity), 0);
         level.addFreshEntity(fireball);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        return npcPick(entity, 0, 1);
     }
 }

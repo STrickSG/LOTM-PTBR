@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.ElectromagneticTornadoEntity;
@@ -16,6 +17,7 @@ import java.util.Map;
 public class ElectromagneticTornadoAbility extends Ability {
     public ElectromagneticTornadoAbility(String id) {
         super(id, 20f, "explosion");
+        optimalDistance = 15.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -53,5 +55,10 @@ public class ElectromagneticTornadoAbility extends Ability {
 
         tornado.setPos(pos);
         level.addFreshEntity(tornado);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

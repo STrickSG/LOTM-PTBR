@@ -1,0 +1,15 @@
+{
+  "type": "lotmcraft:forsaken_dead_tree",
+  "config": {
+    "branch_chance": 0.4,
+    "broken_chance": 0.4,
+    "log": {
+      "Name": "minecraft:mangrove_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "max_height": 7,
+    "min_height": 3
+  }
+}

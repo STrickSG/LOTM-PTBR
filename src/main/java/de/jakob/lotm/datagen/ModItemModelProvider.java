@@ -26,12 +26,12 @@ public class ModItemModelProvider extends ItemModelProvider {
     protected void registerModels() {
         basicItem(ModItems.PAPER_FIGURINE_SUBSTITUTE.get());
         basicItem(ModItems.MIRROR.get());
-        basicItem(ModItems.SUBORDINATE_CONTROLLER.get());
         basicItem(ModItems.EXCAVATED_AREA_ITEM.get());
         basicItem(ModItems.SUN_ITEM.get());
         basicItem(ModItems.MOON_ITEM.get());
         basicItem(ModItems.GUIDING_BOOK.get());
         basicItem(ModItems.INGREDIENT_ENCYCLOPEDIA.get());
+        basicItem(ModItems.RITUAL_BOOK.get());
         basicItem(ModItems.CRYSTAL_BALL.get());
         basicItem(ModItems.MYSTERIOUS_SILVER_PLATE.get());
         basicItem(ModItems.ONE_POUND.get());
@@ -100,41 +100,17 @@ public class ModItemModelProvider extends ItemModelProvider {
     private void uniqueness(Item item) {
         String itemName = getItemName(item);
         getBuilder(itemName)
-                .parent(getExistingFile(mcLoc("item/generated")))
-                .texture("layer0", modLoc("item/" + itemName))
+                .parent(new net.neoforged.neoforge.client.model.generators.ModelFile.UncheckedModelFile("builtin/entity"))
+                .texture("particle", modLoc("item/" + itemName))
                 .transforms()
-                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
-                .rotation(0, -90, 0)
-                .translation(0, 8, 2)
-                .scale(1f, 1f, 1f)
-                .end()
-                .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
-                .rotation(0, 90, 0)
-                .translation(0, 8, 2)
-                .scale(1f, 1f, 1f)
-                .end()
-                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
-                .rotation(0, -90, 0)
-                .translation(1.13f, 4f, 1.13f)
-                .scale(0.68f, 0.68f, 0.68f)
-                .end()
-                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
-                .rotation(0, 90, 0)
-                .translation(1.13f, 4f, 1.13f)
-                .scale(0.68f, 0.68f, 0.68f)
-                .end()
-                .transform(ItemDisplayContext.GUI)
-                .rotation(0, 0, 0)
-                .translation(0, 0, 0)
-                .scale(1.25f, 1.25f, 1.25f)
-                .end()
-                .transform(ItemDisplayContext.GROUND)
-                .translation(0, 5, 0)
-                .scale(2.5f, 2.5f, 2.5f)
-                .end()
-                .transform(ItemDisplayContext.FIXED)
-                .scale(1, 1, 1)
-                .end()
+                .transform(ItemDisplayContext.GUI).rotation(25, -35, 0).scale(0.8f, 0.8f, 0.8f).end()
+                .transform(ItemDisplayContext.GROUND).translation(0, 3, 0).scale(0.5f, 0.5f, 0.5f).end()
+                .transform(ItemDisplayContext.FIXED).scale(0.9f, 0.9f, 0.9f).end()
+                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(0, 0, 0).translation(0, 3, 2).scale(0.5f, 0.5f, 0.5f).end()
+                .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).rotation(0, 0, 0).translation(0, 3, 2).scale(0.5f, 0.5f, 0.5f).end()
+                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(0, -25, 0).translation(1, 3, 0).scale(0.55f, 0.55f, 0.55f).end()
+                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(0, 25, 0).translation(1, 3, 0).scale(0.55f, 0.55f, 0.55f).end()
+                .transform(ItemDisplayContext.HEAD).translation(0, 6, 0).scale(1f, 1f, 1f).end()
                 .end();
     }
 

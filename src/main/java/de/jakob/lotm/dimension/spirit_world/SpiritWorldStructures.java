@@ -942,7 +942,7 @@ public final class SpiritWorldStructures {
         b.set(1, 1, 1, Blocks.CRAFTING_TABLE);
         b.chest(3, 5, 0, Direction.WEST, "fungal_hut");
         b.box(-3, 5, 0, -3, 6, 0, Blocks.BOOKSHELF);
-        b.set(0, 5, -3, Blocks.BARREL);
+        b.barrel(0, 5, -3, "fungal_hut");
         b.scatter(6, 3, Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM);
         for (int[] p : new int[][]{{3, 2}, {-3, 2}, {2, -3}, {-2, -3}}) {
             if (b.get(p[0], 5, p[1]).isAir()) b.set(p[0], 5, p[1], b.pick(Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM));
@@ -1345,7 +1345,7 @@ public final class SpiritWorldStructures {
         b.hang(0, 5, 0, 1, Blocks.LANTERN);
         b.set(2, 3, -2, Blocks.CAULDRON);
         b.set(2, 3, 1, Blocks.BREWING_STAND);
-        b.set(2, 3, -1, Blocks.BARREL);
+        b.barrel(2, 3, -1, "mire_hut");
         b.set(-2, 3, 2, Blocks.MOSS_CARPET);
         b.set(-2, 3, 1, Blocks.MOSS_CARPET);
         b.set(-2, 3, 0, Blocks.BOOKSHELF);
@@ -1656,6 +1656,15 @@ public final class SpiritWorldStructures {
                                 : (z < 0 ? Direction.SOUTH : Direction.NORTH);
                         stair(cx + x, yy, cz + z, stairBlock, f, false);
                     }
+            }
+        }
+
+        void barrel(int dx, int dy, int dz, String lootName) {
+            BlockPos p = origin.offset(dx, dy, dz);
+            if (!ok(p)) return;
+            level.setBlock(p, Blocks.BARREL.defaultBlockState(), 2);
+            if (level.getBlockEntity(p) instanceof RandomizableContainerBlockEntity barrel) {
+                barrel.setLootTable(loot(lootName), rng.nextLong());
             }
         }
 

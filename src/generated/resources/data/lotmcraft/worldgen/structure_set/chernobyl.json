@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 19860426,
+    "separation": 70,
+    "spacing": 140
+  },
+  "structures": [
+    {
+      "structure": "lotmcraft:chernobyl",
+      "weight": 1
+    }
+  ]
+}

@@ -120,5 +120,10 @@ public class LesserConcealmentAbility extends SelectableAbility {
             default -> 0;
         };
         }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }
 

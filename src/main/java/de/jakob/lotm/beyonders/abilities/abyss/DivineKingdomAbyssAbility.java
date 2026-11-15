@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.BiomeExpiryData;
 import de.jakob.lotm.attachments.BlockExpiryData;
 import de.jakob.lotm.attachments.DisabledFlightComponent;
@@ -76,6 +77,7 @@ public class DivineKingdomAbyssAbility extends Ability {
     private static final List<Kingdom> ACTIVE = new CopyOnWriteArrayList<>();
     public DivineKingdomAbyssAbility(String id) {
         super(id, 120);
+        optimalDistance = 12.0f;
         canBeCopied = false;
         canBeReplicated = false;
         canBeUsedInArtifact = false;
@@ -215,7 +217,7 @@ public class DivineKingdomAbyssAbility extends Ability {
         }
         if (!(e instanceof Player) && e.isNoGravity()) e.setNoGravity(false);
     }
-    private static void sendToAbyss(MinecraftServer server, LivingEntity e) {
+    public static void sendToAbyss(MinecraftServer server, LivingEntity e) {
         ServerLevel abyss = server.getLevel(ModDimensions.ABYSS_DIMENSION_KEY);
         if (abyss == null || !e.isAlive()) return;
         double x = e.getX();
@@ -305,5 +307,10 @@ public class DivineKingdomAbyssAbility extends Ability {
             }
         }
         BiomeExpiryData.get(k.level).schedule(k.level, chunks, ModDimensions.ABYSS_BIOME_KEY, DURATION_TICKS);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 30);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -22,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ReturnToEarthAbility extends Ability {
     public ReturnToEarthAbility(String id) {
         super(id, 12);
+        optimalDistance = 12.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 8, 10, 15));
@@ -84,5 +86,10 @@ public class ReturnToEarthAbility extends Ability {
 
             tickCounter.incrementAndGet();
         }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 20) && NPCAI.worthy(entity);
     }
 }

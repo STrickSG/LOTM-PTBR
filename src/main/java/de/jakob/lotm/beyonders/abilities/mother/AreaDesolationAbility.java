@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.mother_pathway.BloomingAreaEntity;
 import de.jakob.lotm.entity.custom.ability_entities.mother_pathway.DesolateAreaEntity;
@@ -16,6 +17,7 @@ import java.util.Map;
 public class AreaDesolationAbility extends Ability {
     public AreaDesolationAbility(String id) {
         super(id, 5);
+        optimalDistance = 10.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -68,5 +70,10 @@ public class AreaDesolationAbility extends Ability {
                 entity
         );
         level.addFreshEntity(wordsEntity);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 20);
     }
 }

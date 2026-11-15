@@ -1,11 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.VectorUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,16 +50,19 @@ public class MightyBlowAbility extends Ability {
             return;
 
         Vec3 pos = VectorUtil.getRelativePosition(entity.getEyePosition(), entity.getLookAngle().normalize(), 1.5, 0, -.15);
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.POOF, pos, 10, 0, 0.15);
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CLOUD, pos, 30, 0, 0.15);
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CRIT, pos, 60, 0, 0.325);
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.EXPLOSION, pos, 1, 0, 0.115);
+        FxHandler.play((ServerLevel) level, "mighty_blow", pos, 1.0, FxHandler.facing(entity, 0));
 
         AbilityUtil.damageNearbyEntities((ServerLevel) level,
                 entity, 3.5f, ModDamageTypes.IMPACT, baseDamage,
                 pos, true, false, true, 0);
 
-        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE.value(), entity.getSoundSource(), 1, 1);
+        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE.value(), entity.getSoundSource(), .7f, 1.4f);
+        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, entity.getSoundSource(), 1.2f, 0.7f);
+        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.MACE_SMASH_GROUND, entity.getSoundSource(), 0.9f, 1.1f);
     }
 
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 3);
+    }
 }

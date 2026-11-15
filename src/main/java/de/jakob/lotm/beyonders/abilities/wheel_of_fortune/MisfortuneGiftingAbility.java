@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CopiedAbilityComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -80,6 +81,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
 
     public MisfortuneGiftingAbility(String id) {
         super(id, 5);
+        optimalDistance = 8.0f;
         hasDynamicSpirituality = true;
         canBeShared = false;
         cannotBeStolen = true;
@@ -541,5 +543,10 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
         private UUID owner;
         private boolean together;
         private int shared = FLOOR;
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.attack(entity, 15) ? 0 : -1;
     }
 }

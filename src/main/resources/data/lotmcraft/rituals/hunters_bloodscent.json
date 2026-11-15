@@ -17,6 +17,8 @@
   "particle_color": { "r": 0.55, "g": 0.35, "b": 0.15 },
   "book_color": "RED",
   "duration_ticks": 200,
+  "failure_chance": 0.0,
+  "backlash": { "type": "spiritual_recoil", "power": 2 },
   "result": {
     "type": "potion_effect",
     "params": {

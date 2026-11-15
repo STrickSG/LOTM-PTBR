@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CopiedAbilityComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -47,6 +48,7 @@ public class StealAuthorityAbility extends Ability {
 
     public StealAuthorityAbility(String id) {
         super(id, 60);
+        optimalDistance = 15.0f;
         cannotBeStolen = true;
 
         hasDynamicCooldown = true;
@@ -131,5 +133,10 @@ public class StealAuthorityAbility extends Ability {
 
     private void message(LivingEntity entity, String key, Object... args) {
         AbilityUtil.sendActionBar(entity, Component.translatable(key, args).withColor(ErrorUtil.TIME_COLOR));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 60) && NPCAI.targetIsBeyonder(entity);
     }
 }

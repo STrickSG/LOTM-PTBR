@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -24,6 +25,7 @@ public class DisorderFateAbility extends Ability {
 
     public DisorderFateAbility(String id) {
         super(id, 10);
+        optimalDistance = 12.0f;
         canBeShared = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(15000f, 8000f, 5600f, 1800f));
@@ -79,5 +81,10 @@ public class DisorderFateAbility extends Ability {
         }
         target.getPersistentData().putLong(UNTIL, server.getGameTime() + TEN_MINUTES);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.disorder_fate.hit", target.getName()).withColor(0xFFc0f6fc));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 24);
     }
 }

@@ -19,13 +19,19 @@ Spirituality regenerates at **0.06% of max per tick** (1.2% per second) passivel
 
 ---
 
+## Sealed Mind World
+
+While **Mind World Authority → Seal Mind World** is active, most Visionary mind abilities fail for Visionaries of Sequence 1 or weaker (and for non-Visionary users of them at Sequence 3 or weaker). Many Visionary abilities can also be **reflected** by an invisible, stronger Visionary target.
+
+---
+
 ## Active Abilities
 
 ---
 
-### Envisioning Position
+### Envision Position
 **Sequence Requirement:** 0
-**Spirituality Cost:** 1000
+**Spirituality Cost:** 4,000
 **Cooldown:** 0.5 seconds
 *(Cannot be copied, replicated, used by NPCs, or used in artifacts)*
 
@@ -41,54 +47,39 @@ Two selectable modes. Teleport range scales with sequence: `2^(9−seq)` blocks 
 
 ### Mind World Authority
 **Sequence Requirement:** 0
-**Spirituality Cost:** 1000
-**Cooldown:** 1 second
-*(Cannot be copied, replicated, stolen, used by NPCs, or used in artifacts)*
+**Spirituality Cost:** 1,000
+**Cooldown:** 2 seconds
+*(Cannot be copied, replicated, shared, stolen, used by NPCs, or used in artifacts)*
 
-Two selectable modes.
+Three selectable modes:
 
 **Mode 0 — Envisioning**
-- Toggles the **Mind World Authority Envisioning** state (10 spirituality per tick while active).
+- Toggles **Mind World Envisioning** (1 spirituality every 5 ticks): creative-style flight and instant building; left-clicking breaks blocks instantly. Outside the Dream Maze it drains a lot of sanity while active.
 
 **Mode 1 — Seal Mind World**
-- *(Not yet fully implemented)*
+- Toggles a **global seal of the Mind World**. While sealed, Visionary abilities (Story Writing, Psychological Cue, Discernment, Manipulation, Mental Plague, Virtual Persona, Dream Traversal, Battle Hypnosis, Pure Idealism, …) cannot be used by Visionaries of Sequence 1 or weaker (non-Visionaries count as 2 sequences weaker). All Visionaries are notified.
+
+**Mode 2 — Split Characteristics**
+- Targeting a Visionary **Sequence 2** player with full digestion (or one of the caster's own avatars at Seq 2) promotes them to **Sequence 1** (limited by the `SEQ_1_AMOUNT` game rule). Using it again on a granted target revokes it and kills them. Without a target, lists the granted players/avatars.
 
 ---
 
 ### Story Writing
 **Sequence Requirement:** 1
-**Spirituality Cost:** 50
-*(Cannot be copied, replicated, stolen, or used by NPCs)*
+**Spirituality Cost:** 50 every 5 ticks while active (200/s, toggle)
+*(Cannot be copied, replicated, shared, stolen, used by NPCs, or used in artifacts)*
 
-Five selectable modes. Requires an active story book target to use most modes.
-
-**Mode 0 — Write Player**
-- Opens a screen to select a player as the story target.
-- Creates a **Story Book** item for that player (3 uses).
-
-**Mode 1 — Write Target**
-- Targets the nearest entity within **20 blocks**.
-- Creates a **Story Book** item for that entity (3 uses).
-
-**Mode 2 — Disaster**
-- Triggers the currently selected **Disaster Fantasia** mode at the story target's position.
-- Consumes 1 book use.
-
-**Mode 3 — Assault**
-- Triggers **Group Incite** (from Manipulation) centered on the story target.
-- Consumes 1 book use.
-
-**Mode 4 — Guidance**
-- Sends the story target a compulsion to move to a chosen location (**85 block range**).
-- Sanity drains every second after 30s, ramping ×1.5 every 30s — ends after the 4th ramp or on arrival.
-- Consumes 1 book use.
+- Works like **Psychological Cue** (see below): while active, the caster's chat messages are intercepted and parsed as **prophecies**, but **without any range limit** and even against **offline** players.
+- Non-Visionary users write as if one sequence weaker. Sneak-cast to open the explanation screen / cancel.
+- Cannot be active together with Psychological Cue; blocked by a sealed Mind World. Invisible Visionaries can reflect it.
+- The former Write Player / Target / Disaster / Assault / Guidance modes were removed.
 
 ---
 
 ### Disaster Fantasia
 **Sequence Requirement:** 1
-**Spirituality Cost:** 2500
-**Cooldown:** 11 seconds
+**Spirituality Cost:** Seq 1: 7,500 · Seq 0: 18,000
+**Cooldown:** Seq 1: 30 s · Seq 0: 24 s
 
 Two selectable modes. **Target range:** 150 blocks.
 
@@ -102,31 +93,18 @@ Two selectable modes. **Target range:** 150 blocks.
 
 ### Discernment
 **Sequence Requirement:** 2
-**Spirituality Cost:** 200
-**Cooldown:** 3 seconds
-*(Cannot be copied, replicated, stolen, used by NPCs, or used in artifacts)*
+**Spirituality Cost:** 10 every 5 ticks while active (40/s, toggle)
 
-Three selectable modes.
-
-**Mode 0 — Believe Self**
-- Randomly applies one of four powerful self-buffs for **60 seconds**:
-  - **Strength IV**, **Regeneration V**, **Resistance III**, or **Speed IV**.
-
-**Mode 1 — Spectate Ability Usage**
-- Watches for any ability used within **40 blocks** over the next **10 seconds**.
-- On detection, has a **1 in 8 chance** (harder than Recording/Replicating) to begin envisioning it:
-  - After **2 minutes** of meditation, stores an **unlimited-use envisioned copy** of the ability.
-- Fails if the ability cannot be replicated or if the caster is more than 2 sequences weaker than the user.
-
-**Mode 2 — Envision Skill**
-- Opens the **Copied Ability Wheel** to use a previously envisioned ability.
+- While active, shows the pathway and sequence of the entity the caster looks at (range 100 / 400 / 1,000 blocks at Seq 2 / 1 / 0), and reveals ability use within 500 / 2,000 / 10,000 blocks.
+- While discerning, Pure Idealism, Manipulation and similar abilities can target through psychological invisibility.
+- Stronger invisible Visionaries stay hidden; cancelled by a sealed Mind World.
 
 ---
 
 ### Dream Maze
 **Sequence Requirement:** 2
-**Spirituality Cost:** 1000
-**Cooldown:** 7 seconds
+**Spirituality Cost:** Seq 2: 2,500 · Seq 1: 4,000 · Seq 0: 10,000
+**Cooldown:** Seq 2: 4 s · Seq 1: 3 s · Seq 0: 2 s
 *(Cannot be copied or used by NPCs)*
 
 Two selectable modes.
@@ -144,8 +122,8 @@ Two selectable modes.
 
 ### Dream Weave
 **Sequence Requirement:** 3
-**Spirituality Cost:** 750
-**Cooldown:** 20 seconds
+**Spirituality Cost:** Seq 3: 1,600 · Seq 2: 2,000 · Seq 1: 3,000 · Seq 0: 7,500
+**Cooldown:** Seq 3: 10 s · Seq 2: 6 s · Seq 1: 4 s · Seq 0: 2 s
 
 Two selectable modes. **Target range:** 20 blocks.
 
@@ -161,100 +139,75 @@ Two selectable modes. **Target range:** 20 blocks.
 
 ---
 
-### Mind Invasion
-**Sequence Requirement:** 4
-**Spirituality Cost:** 1200
-**Cooldown:** 10 seconds
-*(Cannot be stolen, cannot be used in artifacts — not yet implemented)*
-
-- Currently sends a "not implemented" message on use.
-
----
-
 ### Mental Plague
 **Sequence Requirement:** 4
-**Spirituality Cost:** 1200
-**Cooldown:** 20 seconds
-*(Cannot be copied or replicated)*
+**Spirituality Cost:** 600
+**Cooldown:** Seq 4: 10 s · Seq 3: 7 s · Seq 2: 5 s · Seq 1–0: 3 s
 
-- **Target range:** 30 blocks.
-- Fails if the target is significantly stronger than the caster.
-- Applies **Mental Plague** effect (level 4):
-  - **Duration:** 10 minutes normally; reduced to **2 minutes** if a purification interaction is active at the target.
+Four selectable modes:
 
-**Mental Plague Status** (every tick while active):
-- Drains **0.1% sanity** per tick (scales with amplifier: `0.1% × (amplifier + 1)`).
-- **Spreads** — infects nearby entities within **15 blocks** that don't already have it, for **8 minutes** at the same amplifier. Visionaries of Sequence 4 or stronger are immune to the spread.
+**Mode 0 — Place** — plants a dormant mental plague in the targeted entity; it grows in stages over time.
+**Mode 1 — Activate (Sight)** — activates the plague in the looked-at infected target.
+**Mode 2 — Activate (AoE)** — activates all of the caster's plagues nearby.
+**Mode 3 — List** — lists infected entities.
+
+**Activation:** for `5 × stage` seconds the victim gets Slowness, Darkness, Blindness, Mining Fatigue (XI) and Weakness IV, and is held in place.
 
 ---
 
 ### Manipulation
 **Sequence Requirement:** 4
-**Spirituality Cost:** 750
-**Cooldown:** 5 seconds
+**Spirituality Cost:** Seq 4: 260 · Seq 3: 280 · Seq 2: 470 · Seq 1: 800 · Seq 0: 1,200
+**Cooldown:** Seq 4: 5 s · Seq 3: 3 s · Seq 2: 2 s · Seq 1–0: 1 s
 
-Two selectable modes. **Target range:** 20 blocks.
+Three selectable modes:
 
-**Mode 0 — Group Incite**
-- Causes all nearby entities within **20 blocks** to attack the target for **10 seconds**.
-- Bypasses Beyonder players/mobs of weaker sequence; non-Beyonder mobs always affected.
+**Mode 0 — Select Target** — marks the looked-at entity as the manipulation target (use again on it to clear).
 
-**Mode 1 — Control**
-- Marks a single target (weaker sequence only) as a marionette for **7 seconds**.
-- Gives the caster a **Marionette Controller** item (movement-only).
-- *(Players only)*
+**Mode 1 — Group Incite**
+- Turns everyone within **80 blocks** against the selected (or looked-at) target: mobs target it; Beyonder players of equal or weaker sequence are forced to cast random own abilities every 3 seconds for 7 seconds.
+
+**Mode 2 — Move** — psychologically moves the selected target (range 25 / 50 / 75 / 100 / 125 blocks at Seq 4 → 0).
+
+(The old Control mode is disabled.)
 
 ---
 
 ### Virtual Persona
 **Sequence Requirement:** 4
 **Spirituality Cost:** 500
-**Cooldown:** 3 seconds
-*(Cannot be used by NPCs, copied, replicated, or used in artifacts)*
+**Cooldown:** Seq 4: 3 s · Seq 3: 2 s · Seq 2: 1 s · Seq 1–0: 0 s
 
-Two selectable modes. **Target range (others):** 20 blocks.
+Five selectable modes (Create Avatar only at Sequence 3 or lower):
 
-**Mode 0 — Self**
-- Adds **1 Virtual Persona stack** to the caster (max 10).
+**Mode 0 — Self** — creates a new virtual persona (limited slots per sequence). Personas absorb incoming **mind-based damage**.
+**Mode 1 — Move** — moves a persona onto the looked-at entity.
+**Mode 2 — Check** — shows the personas affecting the looked-at entity.
+**Mode 3 — Clear All** — removes all personas.
+**Mode 4 — Create Avatar** — spawns a Visionary avatar of the caster.
 
-**Mode 1 — Others**
-- Adds **1 Virtual Persona stack** to the target.
-- If no target is found and the caster is **sequence 3 or below**, spawns a **Visionary Avatar** (2 sequences weaker than the caster) instead.
+Prophecies (Psychological Cue) ignore range against targets carrying the caster's persona.
 
 ---
 
 ### Dream Traversal
 **Sequence Requirement:** 5
-**Spirituality Cost:** 60
-**Cooldown:** 1 second
-*(Cannot be used in artifacts)*
+**Spirituality Cost:** Seq 5: 380 · Seq 4: 550 · Seq 3: 625 · Seq 2: 1,000 · Seq 1: 1,300 · Seq 0: 3,000
+**Cooldown:** Seq 5: 4 s · Seq 4: 3 s · Seq 3: 2 s · Seq 2–0: 1 s
 
-Three selectable modes. **Target range:** `20 × multiplier` blocks (e.g. ~22 at Seq 7, ~28 at Seq 5, ~85 at Seq 1, ~180 at Seq 0).
-- At Sequence 4 or higher (sequences 4–9), target must be **asleep** for Jump and Hide.
-- Cannot be used on a lower-sequence Visionary.
+Two selectable modes (Hide is disabled):
 
-**Mode 0 — Jump**
-- **Range:** 200 blocks.
-- Teleports the caster to the target's position.
-- If currently hiding inside a host, switches to the new host without breaking hide.
+**Mode 0 — Jump** — travels through dreams to the looked-at entity (teleport to it).
+**Mode 1 — Jump in Range** — choose a sleeping target within 250 (Seq 5), 500, 1,000, 7,500, 15,000 or 200,000 blocks (Seq 0) and appear next to them.
 
-**Mode 1 — Hide**
-- **Range:** 20 blocks.
-- Parasites into the target — caster becomes invisible and floats above the host.
-- Caster is ejected if the host dies, is no longer asleep (at sequence 4+), or is removed.
-- Toggle off to cancel.
-
-**Mode 2 — Guidance**
-- **Range:** 200 blocks.
-- Reveals the target's **pathway and sequence** (if caster is stronger) or **pathway only** (if weaker).
-- Only works on Beyonder targets.
+Above Sequence 3 the target must be asleep.
 
 ---
 
 ### Nightmare Spectator
 **Sequence Requirement:** 5
-**Spirituality Cost:** 110
-**Cooldown:** 5 seconds
+**Spirituality Cost:** Seq 5: 250 · Seq 4: 350 · Seq 3: 500 · Seq 2: 1,000 · Seq 1: 3,000 · Seq 0: 5,000
+**Cooldown:** Seq 5: 10 s · Seq 4: 8 s · Seq 3: 7 s · Seq 2: 5 s · Seq 1–0: 3 s
 *(Cannot be copied)*
 
 - **Target range:** 200 blocks. Target must be **asleep**.
@@ -266,8 +219,8 @@ Three selectable modes. **Target range:** `20 × multiplier` blocks (e.g. ~22 at
 
 ### Sleep Inducement
 **Sequence Requirement:** 5
-**Spirituality Cost:** 90
-**Cooldown:** 2 seconds
+**Spirituality Cost:** Seq 5: 100 · Seq 4: 200 · Seq 3: 400 · Seq 2: 600 · Seq 1: 800 · Seq 0: 1,000
+**Cooldown:** Seq 5–4: 2 s · Seq 3–0: 1 s
 *(Cannot be copied)*
 
 - **Target range:** 80 blocks.
@@ -285,40 +238,24 @@ Three selectable modes. **Target range:** `20 × multiplier` blocks (e.g. ~22 at
 
 ### Battle Hypnosis
 **Sequence Requirement:** 6
-**Spirituality Cost:** 150
-**Cooldown:** 2 seconds
-*(Cannot be copied or replicated)*
+**Spirituality Cost:** Seq 6: 250 · Seq 5–3: 300 · Seq 2: 400 · Seq 1: 500 · Seq 0: 550
+**Cooldown:** Seq 6–5: 3 s · Seq 4–3: 2 s · Seq 2–0: 1 s
 
-Two selectable modes. The AoE mode locks to Mode 0 (single) if the caster is Sequence 5 or higher.
+Two selectable modes (AoE from Sequence 4):
 
-Cannot affect lower-sequence Visionaries. If the target is charmed, removes the charm if the BH caster's sequence is ≤ the charm caster's sequence (equal or stronger). Each cast randomly applies one of three effects:
+**Mode 0 — Single** / **Mode 1 — AoE** — inflicts a random hypnosis on the target(s):
+- **Freeze:** Slowness XI and held in place for 2 s.
+- **Weaken:** Weakness VI and stumbling for 8 s.
+- **Stop Beyonder Powers:** seals abilities (falls back to Freeze/Weaken against non-Beyonders).
+- **Confuse:** the target turns on its allies.
 
-**Effect 0 — Freeze**
-- Stops the target completely for **5 seconds** (velocity zeroed every tick, **Slowness Level 10** refreshed every tick).
-- Disables ability usage for **3 seconds**.
-- Cancelled early by a **purification** interaction.
-
-**Effect 1 — Weaken**
-- Applies a **0.4× damage multiplier** debuff for **12 seconds**.
-- Moves the target randomly and applies **Weakness (Level 5)** every 5 ticks for **8 seconds**.
-- Cancelled early by a **purification** interaction.
-
-**Effect 2 — Stop Beyonder Powers**
-- Disables ability usage for **9 seconds** (Beyonder targets only; falls back to Freeze or Weaken otherwise).
-
-**Mode 0 — Single Target**
-- **Range:** 20 blocks.
-- Applies one random effect to the target.
-
-**Mode 1 — AoE**
-- **Radius:** `20 × multiplier` blocks.
-- Applies a random effect independently to each entity in range.
+Invisible Visionaries can reflect it; triggers Mind Rotter on the target.
 
 ---
 
 ### Dragon Scales
 **Sequence Requirement:** 6
-**Spirituality Cost:** 2 per tick (toggle)
+**Spirituality Cost:** 3 every 5 ticks while active (12/s, toggle)
 *(Cannot be copied, replicated, used in artifacts, or stolen)*
 
 - Passively applies **Resistance (Level 1)** every tick while active.
@@ -327,18 +264,18 @@ Cannot affect lower-sequence Visionaries. If the target is charmed, removes the 
 
 ### Psychological Invisibility
 **Sequence Requirement:** 6
-**Spirituality Cost:** 13 per tick (toggle)
-*(Cannot be copied or replicated)*
+**Spirituality Cost:** 6 every 5 ticks while active (24/s, toggle)
+*(Cannot be copied, replicated, shared, stolen, or used in artifacts)*
 
 - Makes the caster **invisible** and prevents mobs from targeting them while active.
-- Applies **Invisibility** effect (level 20) continuously while active.
+- Applies **Invisibility** (level 51) continuously while active; ends under a sealed Mind World.
 
 ---
 
 ### Awe
 **Sequence Requirement:** 7
-**Spirituality Cost:** 40
-**Cooldown:** 10 seconds
+**Spirituality Cost:** Seq 7: 100 · Seq 6: 150 · Seq 5: 200 · Seq 4: 280 · Seq 3: 360 · Seq 2: 750 · Seq 1: 1,000 · Seq 0: 2,500
+**Cooldown:** Seq 7: 10 s · Seq 6–5: 9 s · Seq 4: 8 s · Seq 3: 7 s · Seq 2: 5 s · Seq 1: 3 s · Seq 0: 1 s
 
 - **Radius:** `10 × multiplier` blocks (~11 at Seq 7, ~14 at Seq 6, ~18 at Seq 4, ~42.5 at Seq 0).
 - Cannot affect lower-sequence Visionaries.
@@ -352,8 +289,8 @@ Cannot affect lower-sequence Visionaries. If the target is charmed, removes the 
 
 ### Frenzy
 **Sequence Requirement:** 7
-**Spirituality Cost:** 35
-**Cooldown:** 5 seconds
+**Spirituality Cost:** Seq 7: 100 · Seq 6: 150 · Seq 5: 200 · Seq 4: 280 · Seq 3: 360 · Seq 2: 750 · Seq 1: 1,000 · Seq 0: 2,500
+**Cooldown:** Seq 7: 6 s · Seq 6–5: 5 s · Seq 4: 4 s · Seq 3–2: 3 s · Seq 1: 2 s · Seq 0: 1 s
 
 - **Target range:** 20 blocks.
 - Cannot affect lower-sequence Visionaries. Does not apply Losing Control to targets stronger than the caster.
@@ -368,7 +305,7 @@ Cannot affect lower-sequence Visionaries. If the target is charmed, removes the 
 
 ### Placate
 **Sequence Requirement:** 7
-**Spirituality Cost:** 50
+**Spirituality Cost:** Seq 7: 100 · Seq 6: 134 · Seq 5: 160 · Seq 4: 260 · Seq 3: 280 · Seq 2: 470 · Seq 1: 800 · Seq 0: 1,200
 **Cooldown:** 5 seconds
 *(Cannot be copied or replicated; registers as a morale_boost interaction)*
 
@@ -415,7 +352,7 @@ Four selectable modes. Sanity restored scales with the caster's sequence:
 
 ### Psychological Cue
 **Sequence Requirement:** 7
-**Spirituality Cost:** 5 per tick (toggle)
+**Spirituality Cost:** 3.5 every 5 ticks while active (14/s, toggle)
 *(Cannot be copied, replicated, stolen)*
 
 - While active, the next chat message the caster sends is **intercepted** (not broadcast) and parsed as a **prophecy trigger statement**.
@@ -478,19 +415,21 @@ The number of simultaneous prophecies the caster can maintain scales with sequen
 
 ### Telepathy
 **Sequence Requirement:** 8
-**Spirituality Cost:** 1 per tick (toggle)
+**Spirituality Cost:** 1 every 5 ticks while active (4/s, toggle)
 
-- **Range:** 20 blocks.
+*(Cannot be copied, replicated, shared, stolen, used by NPCs, or used in artifacts)*
+
+- **Range:** standard ability range. Does not work on significantly stronger targets or invisible stronger Visionaries; triggers Mind Rotter.
 - Displays the **name** and **sanity percentage** (color-coded) of the looked-at entity in the action bar, updated every 10 ticks.
 
 ---
 
 ### Spectating
 **Sequence Requirement:** 9
-**Spirituality Cost:** 0.125 per tick (toggle)
+**Spirituality Cost:** 0.125 every 5 ticks while active (0.5/s, toggle)
 *(Cannot be used by NPCs, copied, or replicated)*
 
-- **Range:** 40 blocks.
+- **Range:** standard ability range. Fails on significantly stronger targets and on Fool Beyonders at least one sequence stronger.
 - Grants **Night Vision** while active.
 - Sends the looked-at entity's ID to the client for visual spectating effects.
 
@@ -503,7 +442,7 @@ The number of simultaneous prophecies the caster can maintain scales with sequen
 ### Meta Awareness
 **Sequence Requirement:** 1
 
-- **Passive:** When any player says the caster's **username or honorific name** in chat, the caster receives an automatic prayer notification showing the speaker's name, pathway, sequence, and coordinates (with a 5-second cooldown).
+- **Passive:** When any player says the caster's **username (or a non-trivial part of it, ignoring common words) or honorific name** in chat (at most every 10 s per speaker), the caster receives an automatic prayer notification showing the speaker's name, pathway, sequence, and coordinates (with a 5-second cooldown).
 - Also triggers when another player successfully **divines** the caster.
 - The caster can respond via the Honorific Names menu.
 
@@ -520,20 +459,35 @@ The number of simultaneous prophecies the caster can maintain scales with sequen
 
 ---
 
+### Pure Idealism (Active)
+**Sequence Requirement:** 2
+**Spirituality Cost:** 350
+**Cooldown:** Seq 2: 5 s · Seq 1: 4 s · Seq 0: 2 s
+*(Cannot be copied, replicated, shared, stolen, used by NPCs, or used in artifacts; Visionaries only)*
+
+**Mode 0 — Gather Role** — study a non-Visionary Beyonder (chance `1 / (10 − sequence gap)`) to record its pathway and sequence.
+**Mode 1 — Immerse into Role** — opens the screen of gathered roles to take one on (stops Discernment).
+**Mode 2 — Meditate** — internalises the gathered role; lasts `360 × (10 − gap)` seconds, during which the caster is held in place, blinded and sealed. Using it again aborts.
+
+---
+
 ### Physical Enhancements (Visionary)
 **Sequence Requirement:** 9
 
-Includes **Night Vision** at Seq 7 and below. Includes **Concealment** (reduces detection/concealment power) at Seq 3 and below. **Fire Resistance** at Seq 1 only.
+Passive potion-style buffs (effect levels) that scale with the current sequence:
 
-| Sequence | Strength | Resistance | Speed | Bonus Health | Regeneration | Other |
-|----------|----------|------------|-------|--------------|--------------|-------|
-| 9        | —        | —          | +1    | —            | —            | — |
-| 8        | +1       | —          | +1    | +1           | —            | — |
-| 7        | +1       | —          | +2    | +2           | +1           | Night Vision +1 |
-| 6        | +1       | +1         | +2    | +4           | +1           | Night Vision +1 |
-| 5        | +1       | +2         | +2    | +6           | +1           | Night Vision +1 |
-| 4        | +3       | +5         | +4    | +12          | +2           | Night Vision +1 |
-| 3        | +3       | +6         | +4    | +15          | +2           | Night Vision +1, Concealment |
-| 2        | +4       | +9         | +5    | +23          | +3           | Night Vision +1, Concealment |
-| 1        | +4       | +12        | +5    | +30          | +4           | Fire Resistance +4, Concealment |
-| 0        | +6       | +12        | +6    | +40          | +4           | Night Vision +1, Concealment |
+| Sequence | Strength | Resistance | Speed | Bonus Health | Regeneration | Concealment | Fire Resistance | Night Vision |
+|---|---|---|---|---|---|---|---|---|
+| 9 | — | — | +1 | — | — | — | — | — |
+| 8 | +1 | — | +1 | +1 | — | — | — | — |
+| 7 | +1 | — | +2 | +2 | — | — | — | +1 |
+| 6 | +1 | +1 | +2 | +4 | — | — | — | +1 |
+| 5 | +1 | +2 | +2 | +6 | — | — | — | +1 |
+| 4 | +3 | +5 | +4 | +12 | +1 | — | — | +1 |
+| 3 | +3 | +6 | +4 | +15 | +1 | +0 | — | +1 |
+| 2 | +4 | +9 | +5 | +23 | +2 | +0 | — | +1 |
+| 1 | +4 | +12 | +6 | +30 | +2 | +0 | +4 | +1 |
+| 0 | +6 | +12 | +7 | +40 | +3 | +0 | — | +1 |
+
+---
+

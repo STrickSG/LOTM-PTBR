@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -31,7 +32,7 @@ public class PoisonousFlameAbility extends Ability {
         super(id, .8f, "burning", "poison");
 
         hasOptimalDistance = true;
-        optimalDistance = 1.75f;
+        optimalDistance = 2.0f;
 
         baseDamage = 8.5f;
     }
@@ -102,5 +103,10 @@ public class PoisonousFlameAbility extends Ability {
 
         ServerScheduler.scheduleDelayed(25, () -> level.setBlockAndUpdate(BlockPos.containing(startPos), Blocks.AIR.defaultBlockState()));
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, startPos, entity, this, interactionFlags, 2.4f, interactionCacheTicks));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 4);
     }
 }

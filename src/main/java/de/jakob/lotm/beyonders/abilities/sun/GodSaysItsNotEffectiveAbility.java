@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
@@ -21,6 +22,7 @@ import java.util.UUID;
 public class GodSaysItsNotEffectiveAbility extends Ability {
     public GodSaysItsNotEffectiveAbility(String id) {
         super(id, 20);
+        hasOptimalDistance = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(3000f, 1100f, 670f, 420f, 410f, 270f, 240f));
@@ -52,5 +54,10 @@ public class GodSaysItsNotEffectiveAbility extends Ability {
             nearbyEntities.forEach(e -> BeyonderData.removeModifier(e, "notary_debuff"));
             suppressions.forEach(id -> FxHandler.cancelOnEntity(serverLevel, id));
         }, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15) && NPCAI.worthy(entity);
     }
 }

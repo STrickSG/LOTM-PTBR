@@ -1,5 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.util.helper.FxHandler;
+import net.minecraft.sounds.SoundEvents;
+import org.joml.Quaternionf;
+import java.util.UUID;
+
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.data.Location;
@@ -23,6 +29,7 @@ import java.util.*;
 public class WallOfLightAbility extends Ability {
     public WallOfLightAbility(String id) {
         super(id, 15);
+        optimalDistance = 8.0f;
         canBeShared = false;
 
         hasDynamicSpirituality = true;
@@ -71,11 +78,19 @@ public class WallOfLightAbility extends Ability {
             }
         }
 
+        Vec3 flatLook = new Vec3(entity.getLookAngle().x, 0, entity.getLookAngle().z);
+        if (flatLook.lengthSqr() < 1.0E-4) flatLook = new Vec3(0, 0, 1);
+        Quaternionf wallRotation = FxHandler.yawTowards(flatLook.normalize());
+        UUID[] wallFxHolder = {null};
+        ServerScheduler.scheduleDelayed(2, () -> {
+            FxHandler.play((ServerLevel) level, "wall_of_light_rise", targetPos, 1.0, wallRotation);
+            wallFxHolder[0] = FxHandler.playCancellable((ServerLevel) level, "wall_of_light", targetPos, 1.0, wallRotation);
+        }, (ServerLevel) level);
+        level.playSound(null, BlockPos.containing(targetPos), SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 4f, 0.6f);
+        level.playSound(null, BlockPos.containing(targetPos), SoundEvents.TRIDENT_THUNDER.value(), entity.getSoundSource(), 2f, 1.4f);
+
         ServerScheduler.scheduleForDuration(0, 7, (int) (20 * 15* multiplier(entity)), () -> {
             for(BlockPos pos : blocks) {
-                if(random.nextBoolean())
-                    ParticleUtil.spawnParticles((ServerLevel) level, random.nextBoolean() ? dust : ParticleTypes.END_ROD, pos.getCenter(), 1, 0.5, 0.02);
-
                 AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 1.2f, ModDamageTypes.LIGHT, baseDamage , pos.getCenter(), true, false, false, 15);
 
                 for(LivingEntity target : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, pos.getCenter(), 1f)) {
@@ -84,6 +99,9 @@ public class WallOfLightAbility extends Ability {
                 }
             }
         }, () -> {
+            FxHandler.cancel((ServerLevel) level, wallFxHolder[0]);
+            ServerScheduler.scheduleDelayed(1, () -> FxHandler.play((ServerLevel) level, "wall_of_light_end", targetPos, 1.0, wallRotation), (ServerLevel) level);
+            level.playSound(null, BlockPos.containing(targetPos), SoundEvents.BEACON_DEACTIVATE, entity.getSoundSource(), 4f, 0.8f);
             for(BlockPos pos : blocks) {
                 BlockState state = level.getBlockState(pos);
                 if(state.getBlock() == Blocks.BARRIER) {
@@ -91,5 +109,10 @@ public class WallOfLightAbility extends Ability {
                 }
             }
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && (NPCAI.shouldEscape(entity) || NPCAI.chance(entity, 0.5f));
     }
 }

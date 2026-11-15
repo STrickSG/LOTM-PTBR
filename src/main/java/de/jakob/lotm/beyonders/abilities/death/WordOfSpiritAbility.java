@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.effect.ModEffects;
@@ -23,6 +24,7 @@ public class WordOfSpiritAbility extends Ability {
 
     public WordOfSpiritAbility(String id) {
         super(id, 45f);
+        optimalDistance = 12.0f;
     }
 
     @Override
@@ -57,5 +59,10 @@ public class WordOfSpiritAbility extends Ability {
         target.addEffect(new MobEffectInstance(ModEffects.SPIRIT_CALLED, DURATION_TICKS, 0, false, true, true));
         ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.SOUL, target.getEyePosition(), 60, 0.5, 0.5, 0.5, 0.1);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.word_of_spirit.applied").withColor(0xFF334f23));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 25) && !NPCAI.targetHas(entity, ModEffects.SPIRIT_CALLED);
     }
 }

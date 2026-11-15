@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:lava_bucket",
+    "minecraft:blaze_rod",
+    "minecraft:fire_charge",
+    "minecraft:glow_berries",
+    "minecraft:light"
+  ]
+}

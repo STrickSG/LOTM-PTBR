@@ -107,4 +107,9 @@ public class CullAbility extends ToggleAbility {
                 new ClientboundSetEntityDataPacket(entity.getId(), values);
         player.connection.send(packet);
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

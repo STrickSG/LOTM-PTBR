@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.effect.ModEffects;
@@ -35,6 +36,7 @@ public class DeathEnvoyAbility extends Ability {
 
     public DeathEnvoyAbility(String id) {
         super(id, 10);
+        optimalDistance = 8.0f;
         cannotBeStolen = true;
         canBeUsedInArtifact = false;
         canBeShared = false;
@@ -94,5 +96,10 @@ public class DeathEnvoyAbility extends Ability {
             target.addEffect(new MobEffectInstance(ModEffects.SPIRIT_CALLED,
                     SPIRIT_CALLED_DURATION, 2, false, false, false));
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15);
     }
 }

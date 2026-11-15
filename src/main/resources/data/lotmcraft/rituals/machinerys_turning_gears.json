@@ -18,6 +18,8 @@
   "particle_color": { "r": 0.6, "g": 0.6, "b": 0.6 },
   "book_color": "GRAY",
   "duration_ticks": 200,
+  "failure_chance": 0.0,
+  "backlash": { "type": "spiritual_recoil", "power": 2 },
   "result": {
     "type": "potion_effect",
     "params": {

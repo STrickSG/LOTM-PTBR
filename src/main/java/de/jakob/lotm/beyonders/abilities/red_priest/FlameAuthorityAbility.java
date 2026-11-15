@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.projectiles.SpearOfDestructionProjectileEntity;
@@ -30,6 +31,7 @@ import java.util.Map;
 public class FlameAuthorityAbility extends SelectableAbility {
     public FlameAuthorityAbility(String id) {
         super(id, 8f, "burning");
+        optimalDistance = 12.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -117,7 +119,7 @@ public class FlameAuthorityAbility extends SelectableAbility {
 
     private void destructionSpear(ServerLevel serverLevel, LivingEntity entity) {
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(4.5f, 8f), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f).subtract(startPos).normalize();
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
 
         serverLevel.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 10.0f, 1.0f);
         serverLevel.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 10.0f, 1.0f);
@@ -130,5 +132,12 @@ public class FlameAuthorityAbility extends SelectableAbility {
         spear.setPos(startPos.x, startPos.y, startPos.z);
         spear.shoot(direction.x, direction.y, direction.z, 6f, 0);
         serverLevel.addFreshEntity(spear);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.worthy(entity, 40)) return -1;
+        if (NPCAI.within(entity, 12) && npcHasSub(entity, 1)) return 1;
+        return NPCAI.canSee(entity) ? npcPick(entity, 0, 2) : -1;
     }
 }

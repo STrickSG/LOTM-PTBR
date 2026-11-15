@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -28,6 +29,7 @@ public class SirenSongAbility extends SelectableAbility {
     private static final int TOTAL_SUB_ABILITIES = 3;
     public SirenSongAbility(String id) {
         super(id, 45);
+        optimalDistance = 12.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(20, 23, 25, 33, 35, 45));
@@ -203,5 +205,16 @@ public class SirenSongAbility extends SelectableAbility {
 
             }
             }, level);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.within(entity, 25)) return -1;
+        boolean death = isSubAbilityUnlocked(entity, 0), buff = isSubAbilityUnlocked(entity, 1), daze = isSubAbilityUnlocked(entity, 2);
+        if (buff && !entity.hasEffect(MobEffects.DAMAGE_BOOST) && NPCAI.chance(entity, 0.4f)) return 1;
+        if (death && daze) return NPCAI.chance(entity, 0.5f) ? 0 : 2;
+        if (death) return 0;
+        if (daze) return 2;
+        return buff && !entity.hasEffect(MobEffects.DAMAGE_BOOST) ? 1 : -1;
     }
 }

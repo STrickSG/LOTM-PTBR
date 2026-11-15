@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -22,6 +23,7 @@ import java.util.Map;
 public class MaternalEmbraceAbility extends Ability {
     public MaternalEmbraceAbility(String id) {
         super(id, 20);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 8, 10, 15));
@@ -94,5 +96,15 @@ public class MaternalEmbraceAbility extends Ability {
             component.setTransformationIndexAndSync(0, targetEntity);
             coffinEntity.discard();
         }, serverLevel, () -> AbilityUtil.getTimeInArea(targetEntity, new de.jakob.lotm.util.data.Location(coffinEntity.position(), serverLevel)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.shouldEscape(entity) && NPCAI.attack(entity, 20);
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return 3f;
     }
 }

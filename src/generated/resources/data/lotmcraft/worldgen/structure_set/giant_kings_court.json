@@ -1,0 +1,12 @@
+{
+  "placement": {
+    "type": "lotmcraft:giant_kings_court",
+    "salt": 13520006
+  },
+  "structures": [
+    {
+      "structure": "lotmcraft:giant_kings_court",
+      "weight": 1
+    }
+  ]
+}

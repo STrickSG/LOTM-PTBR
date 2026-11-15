@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
@@ -53,6 +54,7 @@ public class DisorderAuthorityAbility extends SelectableAbility {
 
     public DisorderAuthorityAbility(String id) {
         super(id, 10);
+        optimalDistance = 12.0f;
         canBeShared = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(40000f, 30000f, 20000f, 10000f));
@@ -304,5 +306,8 @@ public class DisorderAuthorityAbility extends SelectableAbility {
             living.teleportTo(at.x, at.y, at.z);
             living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20 * 10, 0, false, false, true));
         }
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 24);
     }
 }

@@ -170,6 +170,48 @@ A Sequence 0 Wheel of Fortune commands fate for cue checks.
 
 ---
 
+### Disorder Authority
+**Sequence Requirement:** 3
+**Spirituality Cost:** Seq 3: 2,000 · Seq 2: 2,800 · Seq 1: 4,000 · Seq 0: 6,000
+**Cooldown:** Seq 3: 14 s · Seq 2: 12 s · Seq 1: 10 s · Seq 0: 8 s
+*(Cannot be shared)*
+
+- Marks the targeted entity (24 blocks) as a **carrier of disorder** for **2 hours**: every 2 s (max once per 15 s per person) a random calamity (tornado, earthquake or meteor, power 14) strikes the carrier, and also its allies, the caster, and whoever it fights or who interacts with it within 16 blocks.
+- For the first **10 minutes** the target is also **disordered**: every 15 s their view is thrown to a random direction, and each ability they use has a **20% chance** to fail (also turning their head away).
+
+---
+
+### Disorder Fate
+**Sequence Requirement:** 3
+**Spirituality Cost:** Seq 3: 1,800 · Seq 2: 2,600 · Seq 1: 3,600 · Seq 0: 5,500
+**Cooldown:** Seq 3: 14 s · Seq 2: 12 s · Seq 1: 10 s · Seq 0: 8 s
+*(Cannot be shared)*
+
+- Weakens the targeted entity's fate (24 blocks) for **10 minutes**: its resistance against fate attacks (explosions, meteors, unluck, chaos, curse, imagination, …) is reduced by 75%, and Error fate abilities (Tamper Fate, Fate Siphoning) fail far less often against it.
+
+---
+
+### Shatter Fate
+**Sequence Requirement:** 3
+**Spirituality Cost:** Seq 3: 2,400 · Seq 2: 3,200 · Seq 1: 4,500 · Seq 0: 7,000
+**Cooldown:** Seq 3: 16 s · Seq 2: 12 s · Seq 1: 10 s · Seq 0: 8 s
+*(Cannot be shared)*
+
+- Shatters every **prophecy** carried by the targeted player (24 blocks): all are removed and each one immediately becomes a random calamity (meteor, tornado, earthquake or plague) on them. Fails against holders of Disorder Authority (passive).
+
+---
+
+### Fate Keeper
+**Sequence Requirement:** 3
+**Spirituality Cost:** Seq 3: 100 · Seq 2: 200 · Seq 1: 300 · Seq 0: 400
+**Cooldown:** 1 second
+*(Cannot be shared)*
+
+- Opens a list of the prophecies placed on the caster (trigger, action, author) where each can be removed, held back for 10 minutes, or released.
+- Holders are notified whenever their fate is tampered with, siphoned, shattered or a prophecy fires.
+
+---
+
 ### Prophecy
 **Sequence Requirement:** 2
 **Spirituality Cost:** 20000, 8750, 7000 for Sequences 0, 1, and 2. Otherwise 1000.
@@ -396,6 +438,23 @@ Reach grows with sequence, from 10 blocks up to 200, times the caster's multipli
 **Cooldown:** 0
 
 Opens the menu that sets fortune choice, dodge stock, and whether passive luck gain is suppressed.
+
+---
+
+### Lucky Sense
+**Sequence Requirement:** 7
+**Spirituality Cost:** None (free toggle)
+*(Cannot be used by NPCs)*
+
+- Every minute, senses lucky/unlucky things nearby and highlights them within `24 + 8 × (7 − sequence)` blocks.
+
+---
+
+### Passive Luck (menu)
+**Sequence Requirement:** 5
+**Spirituality Cost:** None
+
+- Opens the Passive Luck settings: toggle luck dodging and disasters, pick the fortune behaviour, turn luck off and order dodges.
 
 ---
 

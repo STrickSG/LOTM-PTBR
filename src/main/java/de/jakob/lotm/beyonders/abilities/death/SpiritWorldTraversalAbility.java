@@ -44,6 +44,10 @@ public class SpiritWorldTraversalAbility extends Ability {
     public void onAbilityUse(Level level, LivingEntity entity) {
         if(!(entity instanceof ServerPlayer player)) return;
         if (player.level().isClientSide) return;
+        if (de.jakob.lotm.dimension.forsaken_land.ForsakenLand.isIn(player.level())) {
+            AbilityUtil.sendActionBar(player, Component.translatable("lotmcraft.forsaken_land.spirit_world_sealed").withColor(0x8a8f9c));
+            return;
+        }
         ServerLevel targetLevel;
         Vec3 targetPos;
 

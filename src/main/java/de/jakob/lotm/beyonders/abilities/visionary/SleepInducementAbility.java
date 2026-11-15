@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.effect.ModEffects;
@@ -30,6 +31,7 @@ import java.util.Map;
 public class SleepInducementAbility extends SelectableAbility {
     public SleepInducementAbility(String id) {
         super(id, 2);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 2, 2));
@@ -162,5 +164,12 @@ public class SleepInducementAbility extends SelectableAbility {
                 }
             }
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity) || NPCAI.targetHas(entity, ModEffects.ASLEEP)) return -1;
+        if (NPCAI.enemiesNear(entity, 30) >= 2 && npcHasSub(entity, 1)) return 1;
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) ? npcFirst(entity, 0) : -1;
     }
 }
