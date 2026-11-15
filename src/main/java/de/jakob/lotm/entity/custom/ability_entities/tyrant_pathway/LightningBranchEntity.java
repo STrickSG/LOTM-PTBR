@@ -10,6 +10,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerEntity;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -44,6 +46,7 @@ public class LightningBranchEntity extends Entity {
 
     private double damage = 1;
     private LivingEntity source = null;
+    private int stunTicks = 20;
 
     // Branch configuration
     private static final float BRANCH_ANGLE_VARIANCE = 35f; // Max angle deviation for branches
@@ -77,6 +80,10 @@ public class LightningBranchEntity extends Entity {
         }
 
         initializeBranches();
+    }
+
+    public void setStunTicks(int stunTicks) {
+        this.stunTicks = stunTicks;
     }
 
     @Override
@@ -235,6 +242,10 @@ public class LightningBranchEntity extends Entity {
                     : ModDamageTypes.source(entity.level(), ModDamageTypes.LIGHTNING);
 
             entity.hurt(dmg, (float)(damage * damageMultiplier));
+            if (entity instanceof LivingEntity living && stunTicks > 0 && (living.getEffect(MobEffects.MOVEMENT_SLOWDOWN) == null || living.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() < 9)) {
+                living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, stunTicks, 9, false, true, true));
+                living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, stunTicks, 4, false, true, true));
+            }
         }
     }
 

@@ -38,6 +38,10 @@ public class Earthquake extends Calamity {
 
 
     public void spawnCalamity(ServerLevel level, Vec3 startPos, boolean griefing, int radius, float rawDamage, @Nullable LivingEntity caster, boolean damageCaster) {
+        spawnCalamity(level, startPos, griefing, radius, rawDamage, caster, damageCaster, 20 * 15);
+    }
+
+    public void spawnCalamity(ServerLevel level, Vec3 startPos, boolean griefing, int radius, float rawDamage, @Nullable LivingEntity caster, boolean damageCaster, int durationTicks) {
         List<BlockPos> blocks = new ArrayList<>(AbilityUtil.getBlocksInCircle(level, startPos.add(0, -2, 0), 30));
         for (int i = -12; i < 13; i++) {
             blocks.addAll(AbilityUtil.getBlocksInCircle(level, startPos.add(0, i, 0), radius));
@@ -45,7 +49,7 @@ public class Earthquake extends Calamity {
 
         List<BlockPos> validBlocks = blocks.stream().filter(b -> !level.getBlockState(b).getCollisionShape(level, b).isEmpty() && level.getBlockState(b.above()).getCollisionShape(level, b).isEmpty() && !level.getBlockState(b).is(Blocks.WATER)).toList();
 
-        ServerScheduler.scheduleForDuration(0, 8, 20 * 15, () -> {
+        ServerScheduler.scheduleForDuration(0, 8, durationTicks, () -> {
             AbilityUtil.getNearbyEntities(caster, level, startPos, radius + 6).forEach(e -> {
                 if (AbilityUtil.distanceToGround(level, e) < 1.5) {
                     if (random.nextBoolean())

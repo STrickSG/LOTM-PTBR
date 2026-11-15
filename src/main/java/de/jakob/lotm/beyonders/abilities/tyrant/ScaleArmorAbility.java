@@ -34,7 +34,7 @@ public class ScaleArmorAbility extends ToggleAbility {
     @Override
     public void start(Level level, LivingEntity entity) {
         if(level.isClientSide) return;
-        PhysicalEnhancementsAbility.addEnhancementBoost(entity, PhysicalEnhancementsAbility.EnhancementType.RESISTANCE, "Scale_Armor", 10);
+        PhysicalEnhancementsAbility.addEnhancementBoost(entity, PhysicalEnhancementsAbility.EnhancementType.RESISTANCE, "Scale_Armor", 15);
     }
 
     private final DustParticleOptions blueDust = new DustParticleOptions(new Vector3f(20 / 255f, 50 / 255f, 120 / 255f), 1.75f);

@@ -65,7 +65,13 @@ public class CalamityCreationAbility extends SelectableAbility {
 
     @Override
     protected String[] getAllAbilityNames() {
-        return new String[]{"ability.lotmcraft.calamity_creation.volcano", "ability.lotmcraft.calamity_creation.snow_storm", "ability.lotmcraft.calamity_creation.drought", "ability.lotmcraft.calamity_creation.tornados"};
+        return new String[]{"ability.lotmcraft.calamity_creation.volcano", "ability.lotmcraft.calamity_creation.snow_storm", "ability.lotmcraft.calamity_creation.drought", "ability.lotmcraft.calamity_creation.tornados", "ability.lotmcraft.calamity_creation.storm_seal"};
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] all = getAllAbilityNames();
+        return sequence <= 0 ? all : Arrays.copyOf(all, 4);
     }
 
     @Override
@@ -79,8 +85,90 @@ public class CalamityCreationAbility extends SelectableAbility {
             case 1 -> createSnowStorm(serverLevel, entity);
             case 2 -> createDrought(serverLevel, entity);
             case 3 -> createTornados(serverLevel, entity);
+            case 4 -> stormSeal(serverLevel, entity);
         }
     }
+
+    private static final int SEAL_MAX_TICKS = 20 * 60 * 10;
+    private static final double SEAL_RADIUS = 7;
+    private final Map<UUID, StormSeal> stormSeals = new java.util.concurrent.ConcurrentHashMap<>();
+    private final DustParticleOptions stormDust = new DustParticleOptions(new Vector3f(0.35f, 0.4f, 0.5f), 2.5f);
+
+    private void stormSeal(ServerLevel serverLevel, LivingEntity entity) {
+        StormSeal active = stormSeals.remove(entity.getUUID());
+        if (active != null) {
+            ServerScheduler.cancel(active.task());
+            if (active.level().getEntity(active.target()) instanceof LivingEntity sealed && sealed.isAlive()) {
+                Vec3 pos = sealed.position();
+                FxHandler.play(active.level(), "explosion", pos.add(0, 1, 0), 2);
+                active.level().sendParticles(net.minecraft.core.particles.ParticleTypes.FLASH, pos.x, pos.y + 1, pos.z, 2, 0.5, 0.5, 0.5, 0);
+                active.level().playSound(null, sealed.blockPosition(), net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER, net.minecraft.sounds.SoundSource.WEATHER, 6f, 0.7f);
+                sealed.hurt(ModDamageTypes.source(active.level(), ModDamageTypes.LIGHTNING, entity), active.damage() * 4);
+                sealed.hurt(ModDamageTypes.source(active.level(), ModDamageTypes.WIND, entity), active.damage() * 2);
+                sealed.setDeltaMovement(0, 2.2, 0);
+                sealed.hurtMarked = true;
+            }
+            return;
+        }
+
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, 60, 3);
+        if (target == null) {
+            AbilityUtil.sendActionBar(entity, net.minecraft.network.chat.Component.translatable("ability.lotmcraft.calamity_creation.no_target").withColor(0xFF4a23e8));
+            return;
+        }
+
+        Vec3 center = target.position();
+        UUID casterId = entity.getUUID();
+        UUID targetId = target.getUUID();
+        float damage = baseDamage;
+        int[] tick = {0};
+        serverLevel.playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.ELDER_GUARDIAN_CURSE, net.minecraft.sounds.SoundSource.WEATHER, 4f, 0.5f);
+
+        UUID[] task = new UUID[1];
+        task[0] = ServerScheduler.scheduleForDuration(0, 1, SEAL_MAX_TICKS, () -> {
+            tick[0]++;
+            StormSeal seal = stormSeals.get(casterId);
+            if (seal == null || seal.task() != task[0]) return;
+            if (!entity.isAlive() || !(serverLevel.getEntity(targetId) instanceof LivingEntity sealed) || !sealed.isAlive()) {
+                stormSeals.remove(casterId, seal);
+                ServerScheduler.cancel(task[0]);
+                return;
+            }
+
+            Vec3 offset = sealed.position().subtract(center);
+            if (offset.length() > SEAL_RADIUS) {
+                sealed.teleportTo(center.x, center.y, center.z);
+                sealed.setDeltaMovement(Vec3.ZERO);
+                sealed.hurtMarked = true;
+            }
+            else {
+                Vec3 tangent = new Vec3(-offset.z, 0, offset.x);
+                if (tangent.lengthSqr() > 1.0E-4) sealed.setDeltaMovement(sealed.getDeltaMovement().add(tangent.normalize().scale(0.08)));
+                sealed.hurtMarked = true;
+            }
+
+            double angle = tick[0] * 0.3;
+            for (int arm = 0; arm < 4; arm++) {
+                double a = angle + arm * Math.PI / 2;
+                for (double h = 0; h < 10; h += 1.5) {
+                    double r = SEAL_RADIUS - h * 0.2;
+                    serverLevel.sendParticles(stormDust, center.x + Math.cos(a + h * 0.3) * r, center.y + h, center.z + Math.sin(a + h * 0.3) * r, 1, 0.2, 0.2, 0.2, 0);
+                }
+            }
+            if (tick[0] % 2 == 0) serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.FALLING_WATER, center.x, center.y + 9, center.z, 12, SEAL_RADIUS * 0.6, 0.5, SEAL_RADIUS * 0.6, 0);
+            if (tick[0] % 20 == 0) {
+                sealed.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.WIND, entity), damage / 2);
+                serverLevel.playSound(null, BlockPos.containing(center), net.minecraft.sounds.SoundEvents.ELYTRA_FLYING, net.minecraft.sounds.SoundSource.WEATHER, 2f, 0.5f);
+            }
+            if (tick[0] % 60 == 0) {
+                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, sealed.getX(), sealed.getY() + 1, sealed.getZ(), 30, 0.5, 1, 0.5, 0.3);
+                sealed.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.LIGHTNING, entity), damage);
+            }
+        }, () -> stormSeals.remove(casterId), serverLevel);
+        stormSeals.put(casterId, new StormSeal(serverLevel, targetId, task[0], damage));
+    }
+
+    private record StormSeal(ServerLevel level, UUID target, UUID task, float damage) {}
 
     private void createVolcano(ServerLevel serverLevel, LivingEntity entity) {
         Vec3 targetPos = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
@@ -253,6 +341,6 @@ public class CalamityCreationAbility extends SelectableAbility {
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.worthy(entity, NPCAI.castRange(entity)) || !NPCAI.canSee(entity)) return -1;
-        return npcPick(entity, 0, 1, 2, 3);
+        return npcPick(entity, 0, 1, 2, 3, 4);
     }
 }

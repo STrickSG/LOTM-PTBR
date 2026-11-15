@@ -24,6 +24,14 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class WindManipulationAbility extends SelectableAbility {
+    private static final int LEGION_TICKS = 10;
+    private static final int LEGION_PER_TICK = 4;
+    private static final double LEGION_SPREAD = 1.6;
+    private static final float LEGION_SPEED = 4.2f;
+    private static final float LEGION_DAMAGE = 0.45f;
+    private static final double SLOW_FLIGHT = 0.4;
+    private static final double FAST_FLIGHT = 0.6;
+    private static final double CATACLYSM_FLIGHT = 3.3;
     private final HashSet<UUID> isFlying = new HashSet<>();
 
     private WindManipulationFlightAbility flightSkill;
@@ -57,14 +65,43 @@ public class WindManipulationAbility extends SelectableAbility {
                 "ability.lotmcraft.wind_manipulation.wind_blade",
                 "ability.lotmcraft.wind_manipulation.binding",
                 "ability.lotmcraft.wind_manipulation.boost",
-                "ability.lotmcraft.wind_manipulation.flight"
+                "ability.lotmcraft.wind_manipulation.flight",
+                "ability.lotmcraft.wind_manipulation.windblade_legion"
         };
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] all = getAllAbilityNames();
+        return sequence <= 4 ? all : Arrays.copyOf(all, 4);
+    }
+
+    private void windbladeLegion(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        float damage = baseDamage * LEGION_DAMAGE;
+        serverLevel.playSound(null, entity.blockPosition(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), entity.getSoundSource(), 2.0f, 0.6f);
+        ServerScheduler.scheduleForDuration(0, 1, LEGION_TICKS, () -> {
+            Vec3 look = entity.getLookAngle().normalize();
+            for (int i = 0; i < LEGION_PER_TICK; i++) {
+                Vec3 start = VectorUtil.getRelativePosition(entity.getEyePosition().add(look), look, 0, random.nextDouble(-LEGION_SPREAD, LEGION_SPREAD), random.nextDouble(-0.6, 0.9));
+                Vec3 direction = look.add(random.nextGaussian() * 0.03, random.nextGaussian() * 0.03, random.nextGaussian() * 0.03).normalize();
+                WindBladeEntity blade = new WindBladeEntity(level, entity, damage, false);
+                blade.setQuiet(true);
+                blade.setPos(start.x, start.y, start.z);
+                blade.shoot(direction.x, direction.y, direction.z, LEGION_SPEED, 0);
+                level.addFreshEntity(blade);
+            }
+        }, serverLevel);
     }
 
     @Override
     public void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         if(!(entity instanceof Player) && abilityIndex == 2) {
             abilityIndex = 0;
+        }
+        if (abilityIndex == 4) {
+            windbladeLegion(level, entity);
+            return;
         }
 
         switch (abilityIndex) {
@@ -83,17 +120,7 @@ public class WindManipulationAbility extends SelectableAbility {
             return;
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-
-        if(entitySeq <= 4){
-            if(flightSkill == null)
-                flightSkill = (WindManipulationFlightAbility) LOTMCraft.abilityHandler.getById("wind_manipulation_flight");
-
-            if(flightSkill == null) return;
-
-            flightSkill.useAbility((ServerLevel) level, player);
-
-            return;
-        }
+        double flightSpeed = entitySeq <= 4 ? CATACLYSM_FLIGHT : entitySeq <= 5 ? FAST_FLIGHT : SLOW_FLIGHT;
 
         if(isFlying.contains(player.getUUID())) {
             isFlying.remove(player.getUUID());
@@ -127,7 +154,7 @@ public class WindManipulationAbility extends SelectableAbility {
             if(player.isShiftKeyDown())
                 player.setDeltaMovement(new Vec3(0, 0, 0));
             else
-                player.setDeltaMovement(player.getLookAngle().normalize().multiply(.4, .4, .4));
+                player.setDeltaMovement(player.getLookAngle().normalize().scale(flightSpeed));
             player.resetFallDistance();
             player.hurtMarked = true;
 

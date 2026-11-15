@@ -15,7 +15,7 @@ public class RiptideAbility extends PassiveAbility {
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("tyrant", 4));
+        return new HashMap<>(Map.of("tyrant", 3));
     }
 
     @Override

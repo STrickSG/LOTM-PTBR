@@ -384,6 +384,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                SyncRagePacket.TYPE,
+                SyncRagePacket.STREAM_CODEC,
+                SyncRagePacket::handle
+        );
+
+        registrar.playToClient(
+                LubricateZonePacket.TYPE,
+                LubricateZonePacket.STREAM_CODEC,
+                LubricateZonePacket::handle
+        );
+
+        registrar.playToClient(
                 OpenMisfortuneGiftPacket.TYPE,
                 OpenMisfortuneGiftPacket.STREAM_CODEC,
                 OpenMisfortuneGiftPacket::handle
