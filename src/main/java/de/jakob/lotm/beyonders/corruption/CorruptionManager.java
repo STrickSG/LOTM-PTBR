@@ -22,8 +22,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 // Server-side entry point
 public final class CorruptionManager {
-
-    /** Players currently using Spirit Vision (fed by SpiritVisionAbility.start/stop). */
     private static final Set<UUID> SPIRIT_VISION_USERS = ConcurrentHashMap.newKeySet();
 
     private CorruptionManager() {}
@@ -102,6 +100,10 @@ public final class CorruptionManager {
         get(player).setTier(pathway, tier);
         sync(player);
         if (tier != CorruptionTier.NONE) CorruptionDeathHandler.checkAfterAward(player, pathway, tier);
+    }
+    public static void removePermanent(ServerPlayer player, String pathway) {
+        get(player).setTier(pathway, CorruptionTier.NONE);
+        sync(player);
     }
     //reducing / resetting
     public static CorruptionTier reduceTier(ServerPlayer player, String pathway) {

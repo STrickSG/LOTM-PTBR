@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.potions;
 
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -73,6 +74,7 @@ public class BeyonderCharacteristicItem extends Item {
                 if(stacks[seq] >= 0 && seq >= 1 && BeyonderData.getDigestionProgress(player) == 1.0){
                     BeyonderData.setCharStack(player, (stacks[seq] + 1), seq, true);
                     BeyonderData.setDigestionProgress(player, 0);
+                    if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) CorruptedCharacteristics.absorb(serverPlayer, stack);
                     player.setItemInHand(hand, ItemStack.EMPTY);
                     return InteractionResultHolder.success(ItemStack.EMPTY);
                 }

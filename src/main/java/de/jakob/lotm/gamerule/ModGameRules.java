@@ -26,6 +26,7 @@ public class ModGameRules {
     public static GameRules.Key<GameRules.BooleanValue> ANGEL_DAMAGE_IMMUNITY;
     public static GameRules.Key<GameRules.BooleanValue> ALLOW_SEFIROT;
     public static GameRules.Key<GameRules.BooleanValue> LOTM_REVIVE_NO_ITEM_DROPS;
+    public static GameRules.Key<GameRules.BooleanValue> DO_CORRUPT_CHAR;
 
     public static GameRules.Key<GameRules.IntegerValue> MAX_ALLY_COUNT;
 
@@ -343,6 +344,10 @@ public class ModGameRules {
                 GameRules.Category.PLAYER,
                 GameRules.BooleanValue.create(false)
         );
+        DO_CORRUPT_CHAR =
+                GameRules.register("doCorruptChar",
+                        GameRules.Category.PLAYER,
+                        GameRules.BooleanValue.create(true));
 
     }
 

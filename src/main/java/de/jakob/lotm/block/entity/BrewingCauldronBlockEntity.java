@@ -1,9 +1,11 @@
 package de.jakob.lotm.block.entity;
 
 import de.jakob.lotm.beyonders.corruption.BeyonderCorruptionData;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.*;
 import de.jakob.lotm.block.ModBlockEntities;
 import de.jakob.lotm.events.LuckHandler;
+import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.gui.custom.brewing_cauldron.BrewingCauldronMenu;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerLevel;
@@ -190,6 +192,8 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
 
         if(potion == null)
             return;
+        ItemStack mainIngredient = itemHandler.getStackInSlot(INPUT_SLOT_MAIN);
+        CorruptedCharacteristics.Corruption corruption = level.getGameRules().getBoolean(ModGameRules.DO_CORRUPT_CHAR) ? CorruptedCharacteristics.read(mainIngredient) : null;
 
         List<ItemStack> ingredients = new ArrayList<>();
         ingredients.add(itemHandler.getStackInSlot(INPUT_SLOT_MAIN).copy());
@@ -204,7 +208,7 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
 
         if (!BeyonderData.playerMap.check(potion.getPathway(), potion.getSequence())) return;
         ItemStack result = new ItemStack(potion, 1);
-        BeyonderCorruptionData.inherit(result, ingredients);
+        if (corruption != null) CorruptedCharacteristics.attach(result, corruption.pathway(), corruption.tier());
         ServerPlayer brewer = brewingPlayer(level);
         if (brewer != null) LuckHandler.onBeyonderBrew(brewer, result, worldPosition);
         if (result.isEmpty()) itemHandler.setStackInSlot(INPUT_SLOT_RECIPE, ItemStack.EMPTY);

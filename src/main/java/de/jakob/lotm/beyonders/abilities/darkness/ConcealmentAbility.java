@@ -1036,6 +1036,16 @@ public class ConcealmentAbility extends SelectableAbility {
         return false;
     }
 
+    public static void concealByCorruption(ServerPlayer player, int ticks) {
+        MinecraftServer server = player.getServer();
+        if (server == null) return;
+        long until = server.overworld().getGameTime() + ticks;
+        concealedOthers.put(player.getUUID(), new Mark(player.getUUID(), BeyonderData.getSequence(player), until));
+        syncVeils(server);
+        player.getData(ModAttachments.FOG_COMPONENT.get()).concealFor(ticks * 50L, player);
+        bar(player, "Darkness takes you.");
+    }
+
     @SubscribeEvent
     public static void onChat(ServerChatEvent event) {
         String raw = event.getMessage().getString();
@@ -1047,6 +1057,7 @@ public class ConcealmentAbility extends SelectableAbility {
         }
         if (!next.equals(raw)) event.setMessage(Component.literal(next));
     }
+
 
     @SubscribeEvent
     public static void onPeaceParticles(EffectParticleModificationEvent event) {

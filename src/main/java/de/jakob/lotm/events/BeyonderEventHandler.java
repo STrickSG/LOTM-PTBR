@@ -5,6 +5,7 @@ import de.jakob.lotm.beyonders.abilities.visionary.DreamTraversalAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.PsychologicalInvisibilityAbility;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.attachments.*;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.effect.ModEffects;
@@ -276,14 +277,14 @@ public class BeyonderEventHandler {
             return;
         }
         else {
-            ItemStack dropped = new ItemStack(charItem.asItem());
-            BeyonderCorruptionData.imprint(dropped, imprint);
+            ItemStack characteristicStack = new ItemStack(charItem.asItem());
+            CorruptedCharacteristics.transferHighest(player, characteristicStack);
             ItemEntity itemEntity = new ItemEntity(
                     player.level(),
                     player.getX(),
                     player.getY(),
                     player.getZ(),
-                    dropped
+                    characteristicStack
             );
 
             event.getDrops().add(itemEntity);

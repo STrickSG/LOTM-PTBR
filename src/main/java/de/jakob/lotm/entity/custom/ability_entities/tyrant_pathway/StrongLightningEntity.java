@@ -58,6 +58,7 @@ public class StrongLightningEntity extends Entity {
     private float explosionPower;
 
     boolean hasHit = false;
+    private boolean corruptionLightning = false;
 
     private double damage = 7;
     private LivingEntity source = null;
@@ -281,13 +282,13 @@ public class StrongLightningEntity extends Entity {
             boolean inWater = isNearWater(pos);
             float waterMultiplier = inWater ? 1.8f : 1.0f;
 
-            entity.hurt(ModDamageTypes.source(level(), ModDamageTypes.LIGHTNING, source), (float) (damage * waterMultiplier));
+            entity.hurt(corruptionLightning ? ModDamageTypes.source(level(), ModDamageTypes.LIGHTNING) : ModDamageTypes.source(level(), ModDamageTypes.LIGHTNING, source), (float) (damage * waterMultiplier));
 
             List<Entity> nearbyEntities = level().getEntities(this,
                     new AABB(pos.add(-4, -4, -4), pos.add(4, 4, 4)));
             for (Entity nearby : nearbyEntities) {
                 if (nearby != entity && !(nearby instanceof StrongLightningEntity) && !nearby.isSpectator()) {
-                    nearby.hurt(ModDamageTypes.source(level(), ModDamageTypes.LIGHTNING, source), (float) (damage * 0.3));
+                    nearby.hurt(corruptionLightning ? ModDamageTypes.source(level(), ModDamageTypes.LIGHTNING) : ModDamageTypes.source(level(), ModDamageTypes.LIGHTNING, source), (float) (damage * 0.3));
                 }
             }
 
@@ -429,6 +430,9 @@ public class StrongLightningEntity extends Entity {
             tag.putFloat("step", step);
             tag.putInt("color", color);
         }
+    }
+    public void setCorruptionLightning() {
+        this.corruptionLightning = true;
     }
 
     @Override

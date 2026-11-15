@@ -15,7 +15,10 @@ import de.jakob.lotm.beyonders.abilities.tyrant.LightningStormAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.MindConcealmentAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.ForesightAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MercuryBodyAbility;
+import de.jakob.lotm.beyonders.corruption.effect.wheel_of_fortune.WheelOfFortuneMajorEffects;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.corruption.CorruptionTier;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffects;
 import de.jakob.lotm.beyonders.sefirah.SefirahHandler;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.effect.ModEffects;
@@ -71,6 +74,9 @@ public class DivinationUtil {
         divinationPower += getSefirotPower(serverPlayer);
         if (ForesightAbility.sees(serverPlayer)) divinationPower += 8;
         divinationPower += MercuryBodyAbility.bonus(serverPlayer);
+        if (CorruptionEffects.hasAtLeast(serverPlayer, "wheel_of_fortune", CorruptionTier.MAJOR)) {
+            divinationPower += WheelOfFortuneMajorEffects.penalty(serverPlayer);
+        }
 
         return divinationPower;
     }
@@ -164,6 +170,9 @@ public class DivinationUtil {
         concealmentPower += getConcealmentDimension(serverPlayer);
         concealmentPower += getConcealmentEffect(serverPlayer);
         concealmentPower += MercuryBodyAbility.bonus(serverPlayer);
+        if (CorruptionEffects.hasAtLeast(serverPlayer, "wheel_of_fortune", CorruptionTier.MAJOR)) {
+            concealmentPower += WheelOfFortuneMajorEffects.penalty(serverPlayer);
+        }
 
         return concealmentPower;
     }

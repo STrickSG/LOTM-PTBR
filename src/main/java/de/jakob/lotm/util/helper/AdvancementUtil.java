@@ -7,6 +7,7 @@ import de.jakob.lotm.attachments.FogComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.corruption.CorruptionAdvancementPenalty;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.events.custom.StartAdvanceSequencePathwayEvent;
 import de.jakob.lotm.gamerule.ModGameRules;
@@ -44,8 +45,8 @@ public class AdvancementUtil {
     private static final List<HashSet<String>> PATHWAY_DOMAINS = List.of(
             new HashSet<>(Set.of("fool", "error", "door")),
             new HashSet<>(Set.of("red_priest", "demoness")),
-            new HashSet<>(Set.of("sun", "tyrant", "visionary","hanged_man")),
-            new HashSet<>(Set.of("darkness", "death","twilight_giant"))
+            new HashSet<>(Set.of("sun", "tyrant", "visionary")),
+            new HashSet<>(Set.of("darkness", "death"))
     );
 
 
@@ -181,7 +182,6 @@ public class AdvancementUtil {
         }
 
         int duration = calculateAdvancementDuration(sequence);
-        failureChance = Math.min(1.0, failureChance + CorruptionAdvancementPenalty.getTotalPenalty(entity));
         StartAdvanceSequencePathwayEvent event = postAdvancementEvent(entity, sequence, pathway, failureChance, duration);
 
         String finalPathway = event.getPathway();
@@ -198,10 +198,11 @@ public class AdvancementUtil {
 
         ServerScheduler.scheduleDelayed(finalDuration, () -> {
             if (!activeAdvancements.containsKey(entity.getUUID())) return;
-            activeAdvancements.remove(entity.getUUID());
+            BeyonderPotion potion = activeAdvancements.remove(entity.getUUID());
             if (entity.isDeadOrDying()) return; // died mid-advancement; don't apply the sequence-up
             if (onSuccessPreSet != null) onSuccessPreSet.run();
             setBeyonder(entity, finalPathway, finalSequence);
+            if (entity instanceof ServerPlayer serverPlayer && potion != null) CorruptedCharacteristics.absorb(serverPlayer, potion.getDefaultInstance());
             sendThirdPersonPacket(entity);
 
             entity.resetFallDistance();

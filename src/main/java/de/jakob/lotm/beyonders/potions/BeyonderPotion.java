@@ -35,7 +35,6 @@ public class BeyonderPotion extends Item {
         if (!level.isClientSide && (!(entity instanceof Player player) || !ControllingUtils.isControlling(player))) {
             AdvancementUtil.advance(entity, pathway, sequence);
         }
-
         return new ItemStack(PotionItemHandler.EMPTY_BOTTLE.get());
     }
 
