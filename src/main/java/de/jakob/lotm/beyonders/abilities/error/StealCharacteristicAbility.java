@@ -27,7 +27,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import java.util.*;
-import de.jakob.lotm.beyonders.corruption.BeyonderCorruptionData;
 
 public class StealCharacteristicAbility extends SelectableAbility {
 
@@ -128,8 +127,7 @@ public class StealCharacteristicAbility extends SelectableAbility {
             return;
         }
 
-        ItemStack characteristic = BeyonderCorruptionData.expelConflict(target);
-        if (characteristic.isEmpty()) characteristic = extractCharacteristic(target, targetSeq);
+        ItemStack characteristic = extractCharacteristic(target, targetSeq);
         if (characteristic.isEmpty()) {
             message(thief, "ability.lotmcraft.steal_characteristic.failed");
             return;

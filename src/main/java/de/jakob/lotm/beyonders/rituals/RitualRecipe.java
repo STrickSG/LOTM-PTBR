@@ -8,7 +8,6 @@ import net.minecraft.world.item.ItemStack;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import de.jakob.lotm.beyonders.corruption.BeyonderCorruptionData;
 
 public record  RitualRecipe(
         String id,
@@ -59,7 +58,7 @@ public record  RitualRecipe(
 
         if (this.sacrifices.size() == 1 && "lotmcraft:beyonder_characteristic".equals(this.sacrifices.getFirst().item())) {
             ItemStack offered = sacrifices.getFirst();
-            if (!(offered.getItem() instanceof BeyonderCharacteristicItem characteristic) || BeyonderCorruptionData.isSealed(offered) || offered.getCount() != this.sacrifices.getFirst().count()) {
+            if (!(offered.getItem() instanceof BeyonderCharacteristicItem characteristic) || offered.getCount() != this.sacrifices.getFirst().count()) {
                 return false;
             }
             if (PotionRecipeItemHandler.selectRecipeOfPathwayAndSequence(characteristic.getPathway(), characteristic.getSequence() + 1) == null) {

@@ -15,12 +15,6 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Supplier;
-import com.mojang.serialization.Codec;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import net.minecraft.network.codec.ByteBufCodecs;
 
 public class ModAttachments {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = 
@@ -40,18 +34,6 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
-
-    public static final Supplier<AttachmentType<Map<String, Integer>>> CONSUMED_ABILITIES = ATTACHMENT_TYPES.register("consumed_abilities",
-            () -> AttachmentType.<Map<String, Integer>>builder(() -> new HashMap<>())
-                    .serialize(Codec.unboundedMap(Codec.STRING, Codec.INT).xmap(m -> (Map<String, Integer>) new HashMap<>(m), m -> m))
-                    .sync(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT))
-                    .copyOnDeath()
-                    .build());
-
-    public static final Supplier<AttachmentType<List<String>>> CONFLICTING_CHARACTERISTICS = ATTACHMENT_TYPES.register("conflicting_characteristics",
-            () -> AttachmentType.<List<String>>builder(() -> new ArrayList<>())
-                    .serialize(Codec.STRING.listOf().xmap(l -> (List<String>) new ArrayList<>(l), l -> l))
-                    .build());
 
     public static final Supplier<AttachmentType<Set<ResourceLocation>>> INSIDE_NOW = ATTACHMENT_TYPES.register("inside_now",
             () -> AttachmentType.<Set<ResourceLocation>>builder(() -> new HashSet<>()).build());

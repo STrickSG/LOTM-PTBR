@@ -172,11 +172,9 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
 
     @Nullable
     private BeyonderPotion findPotion() {
-        if (BeyonderCorruptionData.isSealed(itemHandler.getStackInSlot(INPUT_SLOT_MAIN))) return null;
         List<ItemStack> supplementaryStacks = new ArrayList<>();
         for (int slot : SUPPLEMENTARY_SLOTS) {
             ItemStack stack = itemHandler.getStackInSlot(slot);
-            if (BeyonderCorruptionData.isSealed(stack)) return null;
             if (!stack.isEmpty()) {
                 supplementaryStacks.add(stack);
             }
@@ -194,12 +192,6 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
             return;
         ItemStack mainIngredient = itemHandler.getStackInSlot(INPUT_SLOT_MAIN);
         CorruptedCharacteristics.Corruption corruption = level.getGameRules().getBoolean(ModGameRules.DO_CORRUPT_CHAR) ? CorruptedCharacteristics.read(mainIngredient) : null;
-
-        List<ItemStack> ingredients = new ArrayList<>();
-        ingredients.add(itemHandler.getStackInSlot(INPUT_SLOT_MAIN).copy());
-        for (int slot : SUPPLEMENTARY_SLOTS) {
-            ingredients.add(itemHandler.getStackInSlot(slot).copy());
-        }
 
         for (int slot : SUPPLEMENTARY_SLOTS) {
             itemHandler.setStackInSlot(slot, ItemStack.EMPTY);
