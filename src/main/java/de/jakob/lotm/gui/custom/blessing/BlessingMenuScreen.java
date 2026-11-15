@@ -2,11 +2,12 @@ package de.jakob.lotm.gui.custom.blessing;
 
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.BlessingAbility;
 import de.jakob.lotm.events.LuckHandler;
+import de.jakob.lotm.gui.custom.fortune.FortuneButton;
+import de.jakob.lotm.gui.custom.fortune.FortuneGui;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.BlessingActionPacket;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -23,6 +24,8 @@ public class BlessingMenuScreen extends Screen {
             LuckHandler.GIFT_SUPPLEMENTARY,
             LuckHandler.GIFT_BEYONDER
     };
+    private static final int PANEL_WIDTH = 394;
+    private static final int INNER = 374;
 
     private final List<String> pathways = new ArrayList<>();
     private final int casterSequence;
@@ -30,6 +33,10 @@ public class BlessingMenuScreen extends Screen {
     private int pathwayIndex;
     private int sequence;
     private int amount = 1;
+    private int panelX;
+    private int panelY;
+    private int panelHeight;
+    private int dividerY;
 
     public BlessingMenuScreen(int kind, int sequence, int casterSequence, int luck) {
         super(Component.translatable("gui.lotmcraft.blessing.wheel"));
@@ -89,71 +96,88 @@ public class BlessingMenuScreen extends Screen {
         return choices.get(Math.floorMod(pathwayIndex, choices.size()));
     }
 
+    private int availableKinds() {
+        int count = 0;
+        for (int kind : KINDS) if (available(kind)) count++;
+        return count;
+    }
+
     @Override
     protected void init() {
-        int left = width / 2 - 210;
-        int top = height / 2 - 78;
+        int kindRows = Math.max(1, (availableKinds() + 2) / 3);
+        int optionRows = 1 + (picksAmount() ? 1 : 0) + (picksPathway() && !pathwayChoices().isEmpty() ? 1 : 0);
+        panelHeight = 24 + kindRows * 20 + 12 + optionRows * 22 + 20 + 10;
+        panelX = width / 2 - PANEL_WIDTH / 2;
+        panelY = height / 2 - panelHeight / 2;
+        int left = panelX + 10;
+        int top = panelY + 24;
         int shown = 0;
         for (int i = 0; i < KINDS.length; i++) {
             if (!available(KINDS[i])) continue;
             final int index = i;
-            Component label = i == kindIndex
-                    ? Component.literal("✔ ").append(Component.translatable(BlessingAbility.kindKey(KINDS[i])))
-                    : Component.translatable(BlessingAbility.kindKey(KINDS[i]));
-            addRenderableWidget(Button.builder(label, b -> {
+            Component label = Component.translatable(BlessingAbility.kindKey(KINDS[i]));
+            addRenderableWidget(new FortuneButton(left + (shown % 3) * 126, top + (shown / 3) * 20, 122, 18, label, b -> {
                 kindIndex = index;
                 amount = Math.min(amount, amountCap());
                 keepSequence();
                 rebuildWidgets();
-            }).bounds(left + (shown % 3) * 142, top + (shown / 3) * 20, 138, 16).build());
+            }).accent(FortuneGui.GOLD).selected(i == kindIndex).fullTextTooltip());
             shown++;
         }
-        int y = top + 52;
+        dividerY = top + kindRows * 20 + 3;
+        int y = dividerY + 6;
         if (picksAmount()) {
-            addRenderableWidget(Button.builder(Component.literal("-"), b -> {
+            addRenderableWidget(new FortuneButton(left, y, 22, 18, Component.literal("-"), b -> {
                 amount = amount <= 1 ? amountCap() : amount - 1;
                 rebuildWidgets();
-            }).bounds(left, y, 20, 16).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.probability.amount", amount), b -> {
+            }));
+            addRenderableWidget(new FortuneButton(left + 26, y, INNER - 52, 18, Component.translatable("gui.lotmcraft.probability.amount", amount), b -> {
                 amount = amount >= amountCap() ? 1 : amount + 1;
                 rebuildWidgets();
-            }).bounds(left + 24, y, 232, 16).build());
-            addRenderableWidget(Button.builder(Component.literal("+"), b -> {
+            }).progress(amount / (float) amountCap()));
+            addRenderableWidget(new FortuneButton(left + INNER - 22, y, 22, 18, Component.literal("+"), b -> {
                 amount = amount >= amountCap() ? 1 : amount + 1;
                 rebuildWidgets();
-            }).bounds(left + 260, y, 20, 16).build());
-            y += 20;
+            }));
+            y += 22;
         }
         if (picksPathway() && !pathwayChoices().isEmpty()) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.probability.pathway", Component.translatable("lotm.pathway." + pathway())), b -> {
+            addRenderableWidget(new FortuneButton(left, y, INNER, 18, Component.translatable("gui.lotmcraft.probability.pathway", Component.translatable("lotm.pathway." + pathway())), b -> {
                 pathwayIndex = Math.floorMod(pathwayIndex + 1, pathwayChoices().size());
                 rebuildWidgets();
-            }).bounds(left, y, 280, 16).build());
-            y += 20;
+            }));
+            y += 22;
         }
         Component label = picksPathway()
                 ? Component.translatable("gui.lotmcraft.probability.sequence_named", sequence, Component.translatable("lotm.sequence." + BeyonderData.getSequenceName(pathway(), sequence)))
                 : Component.translatable("gui.lotmcraft.probability.sequence", sequence);
-        addRenderableWidget(Button.builder(label, b -> {
+        addRenderableWidget(new FortuneButton(left, y, INNER, 18, label, b -> {
             int[] options = BlessingAbility.sequences(kind(), casterSequence);
             if (options.length == 0) return;
             int at = 0;
             for (int i = 0; i < options.length; i++) if (options[i] == sequence) at = i;
             sequence = options[(at + 1) % options.length];
             rebuildWidgets();
-        }).bounds(left, y, 280, 16).build());
-        y += 20;
+        }).fullTextTooltip());
+        y += 22;
         int cost = BlessingAbility.luckCost(sequence, casterSequence);
-        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.blessing.give", cost), b -> {
+        addRenderableWidget(new FortuneButton(left, y, INNER, 20, Component.translatable("gui.lotmcraft.blessing.give", cost), b -> {
             PacketHandler.sendToServer(new BlessingActionPacket(BlessingActionPacket.APPLY, kind(), sequence, picksAmount() ? amount : 1, picksPathway() ? pathway() : ""));
             onClose();
-        }).bounds(left, y, 280, 16).build());
+        }).accent(FortuneGui.LUCK).selected(true));
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        FortuneGui.backdrop(graphics, width, height);
+        FortuneGui.panel(graphics, panelX, panelY, PANEL_WIDTH, panelHeight);
+        FortuneGui.divider(graphics, panelX + 10, dividerY, INNER);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, height / 2 - 98, 0xFFC0F6FC);
+        FortuneGui.header(graphics, font, title, panelX, panelY + 9, PANEL_WIDTH);
     }
 
     @Override

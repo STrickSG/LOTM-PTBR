@@ -356,6 +356,7 @@ public class AbilityHandler {
         abilities.add(new TunnelEffectAbility("tunnel_effect_ability"));
         abilities.add(new GlobalLuckAbility("global_luck_ability"));
         abilities.add(new ProbabilityAbility("probability_ability"));
+        abilities.add(new LightConeWorldAbility("light_cone_world_ability"));
         abilities.add(new MercuryRebootAbility("mercury_reboot_ability"));
         abilities.add(new LuckySenseAbility("lucky_sense_ability"));
         abilities.add(new PassiveLuckMenuAbility("passive_luck_menu_ability"));

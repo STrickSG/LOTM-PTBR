@@ -345,6 +345,12 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenLightConeWorldPacket.TYPE,
+                OpenLightConeWorldPacket.STREAM_CODEC,
+                OpenLightConeWorldPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenMisfortuneGiftPacket.TYPE,
                 OpenMisfortuneGiftPacket.STREAM_CODEC,
                 OpenMisfortuneGiftPacket::handle
@@ -1158,6 +1164,11 @@ public class PacketHandler {
                 SetPassiveLuckPacket.TYPE,
                 SetPassiveLuckPacket.STREAM_CODEC,
                 SetPassiveLuckPacket::handle);
+
+        registrar.playToServer(
+                LightConeWorldSettingsPacket.TYPE,
+                LightConeWorldSettingsPacket.STREAM_CODEC,
+                LightConeWorldSettingsPacket::handle);
 
         registrar.playToServer(
                 MisfortuneGiftActionPacket.TYPE,

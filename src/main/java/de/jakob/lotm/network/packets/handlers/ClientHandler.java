@@ -20,6 +20,7 @@ import de.jakob.lotm.gui.custom.fate.FateKeeperScreen;
 import de.jakob.lotm.gui.custom.misfortune.MisfortunePrepareScreen;
 import de.jakob.lotm.gui.custom.misfortune.MisfortuneWheelScreen;
 import de.jakob.lotm.gui.custom.passive_luck.PassiveLuckScreen;
+import de.jakob.lotm.gui.custom.light_cone.LightConeWorldScreen;
 import de.jakob.lotm.gui.custom.global_luck.GlobalLuckMenuScreen;
 import de.jakob.lotm.gui.custom.global_luck.PlayerRatesScreen;
 import de.jakob.lotm.gui.custom.coordinate_input.CoordinateInputScreen;
@@ -144,6 +145,10 @@ public class ClientHandler {
         Minecraft.getInstance().setScreen(new PassiveLuckScreen(
                 packet.dodge(), packet.disasters(), packet.fortune(), packet.luckOff(), packet.order(), packet.sequence()
         ));
+    }
+
+    public static void openLightConeWorld(OpenLightConeWorldPacket packet) {
+        Minecraft.getInstance().setScreen(new LightConeWorldScreen(packet));
     }
 
     public static long hideCoordinatesUntil;

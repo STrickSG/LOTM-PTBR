@@ -1,11 +1,12 @@
 package de.jakob.lotm.gui.custom.fate;
 
+import de.jakob.lotm.gui.custom.fortune.FortuneButton;
+import de.jakob.lotm.gui.custom.fortune.FortuneGui;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.OpenConnectionOfFatePacket;
 import de.jakob.lotm.network.packets.toServer.ConnectionOfFateActionPacket;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -45,33 +46,33 @@ public class ConnectionOfFateScreen extends Screen {
             int y = start + i * ROW;
             if (line.slot() <= -2) {
                 int buttons = width - PANEL_MARGIN - 128;
-                addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.connection_of_fate.disable"), b -> send(line, 3, 0))
-                        .bounds(buttons, y, 60, 20).build());
-                addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.connection_of_fate.remove_mark"), b -> send(line, 4, 0))
-                        .bounds(buttons + 64, y, 64, 20).build());
+                addRenderableWidget(new FortuneButton(buttons, y, 60, 20, Component.translatable("gui.lotmcraft.connection_of_fate.disable"), b -> send(line, 3, 0))
+                        .accent(FortuneGui.GOLD));
+                addRenderableWidget(new FortuneButton(buttons + 64, y, 64, 20, Component.translatable("gui.lotmcraft.connection_of_fate.remove_mark"), b -> send(line, 4, 0))
+                        .accent(FortuneGui.MISFORTUNE));
                 continue;
             }
             int buttons = width - PANEL_MARGIN - (itemCycle() ? 248 : 188);
             int shift = 0;
             if (itemCycle()) {
-                addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.connection_of_fate.item_cycle"), b -> send(line, 5, 0))
-                        .bounds(buttons, y, 56, 20).build());
+                addRenderableWidget(new FortuneButton(buttons, y, 56, 20, Component.translatable("gui.lotmcraft.connection_of_fate.item_cycle"), b -> send(line, 5, 0))
+                        .accent(FortuneGui.GOLD));
                 shift = 60;
             }
-            addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.connection_of_fate.invest"), b -> edit(line))
-                    .bounds(buttons + shift, y, 58, 20).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.connection_of_fate.teleport"), b -> send(line, 0, 0))
-                    .bounds(buttons + shift + 62, y, 64, 20).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.connection_of_fate.break"), b -> send(line, 1, 0))
-                    .bounds(buttons + shift + 130, y, 52, 20).build());
+            addRenderableWidget(new FortuneButton(buttons + shift, y, 58, 20, Component.translatable("gui.lotmcraft.connection_of_fate.invest"), b -> edit(line))
+                    .accent(FortuneGui.LUCK).selected(editing != null && same(editing, line)));
+            addRenderableWidget(new FortuneButton(buttons + shift + 62, y, 64, 20, Component.translatable("gui.lotmcraft.connection_of_fate.teleport"), b -> send(line, 0, 0))
+                    .accent(FortuneGui.CYAN_DIM));
+            addRenderableWidget(new FortuneButton(buttons + shift + 130, y, 52, 20, Component.translatable("gui.lotmcraft.connection_of_fate.break"), b -> send(line, 1, 0))
+                    .accent(FortuneGui.MISFORTUNE));
         }
         amount = new EditBox(font, width / 2 - 100, height - PANEL_MARGIN - 28, 96, 20, Component.translatable("gui.lotmcraft.connection_of_fate.amount"));
         amount.setMaxLength(8);
         amount.setFilter(ConnectionOfFateScreen::number);
         amount.visible = editing != null;
         addRenderableWidget(amount);
-        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.connection_of_fate.set"), b -> confirm())
-                .bounds(width / 2 + 4, height - PANEL_MARGIN - 28, 96, 20).build()).visible = editing != null;
+        addRenderableWidget(new FortuneButton(width / 2 + 4, height - PANEL_MARGIN - 28, 96, 20, Component.translatable("gui.lotmcraft.connection_of_fate.set"), b -> confirm())
+                .accent(FortuneGui.GOLD).selected(true)).visible = editing != null;
         if (editing != null) setInitialFocus(amount);
     }
 
@@ -138,8 +139,35 @@ public class ConnectionOfFateScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fillGradient(PANEL_MARGIN - 6, PANEL_MARGIN - 6, width - PANEL_MARGIN + 6, height - PANEL_MARGIN + 6, 0xCC1B1B22, 0xCC101014);
-        graphics.renderOutline(PANEL_MARGIN - 6, PANEL_MARGIN - 6, width - PANEL_MARGIN * 2 + 12, height - PANEL_MARGIN * 2 + 12, 0xFF4A4A55);
+        FortuneGui.backdrop(graphics, width, height);
+        FortuneGui.panel(graphics, PANEL_MARGIN - 6, PANEL_MARGIN - 6, width - PANEL_MARGIN * 2 + 12, height - PANEL_MARGIN * 2 + 12);
+        FortuneGui.divider(graphics, PANEL_MARGIN, PANEL_MARGIN + 16, width - PANEL_MARGIN * 2);
+        int start = PANEL_MARGIN + 22;
+        int visible = visibleRows();
+        for (int i = 0; i < visible; i++) {
+            int index = scroll + i;
+            if (index >= lines.size()) break;
+            OpenConnectionOfFatePacket.MarkLine line = lines.get(index);
+            int y = start + i * ROW - 1;
+            int accent = line.slot() <= -2 ? FortuneGui.GOLD : editing != null && same(editing, line) ? FortuneGui.GOLD : FortuneGui.CYAN_DIM;
+            graphics.fill(PANEL_MARGIN, y, width - PANEL_MARGIN, y + 22, i % 2 == 0 ? 0xC0111923 : 0xC00C121A);
+            graphics.fill(PANEL_MARGIN, y, PANEL_MARGIN + 2, y + 22, accent);
+        }
+        if (lines.size() > visible) {
+            int trackX = width - PANEL_MARGIN + 2;
+            int trackHeight = visible * ROW - 2;
+            int thumb = Math.max(10, trackHeight * visible / lines.size());
+            int thumbY = start + (trackHeight - thumb) * scroll / Math.max(1, lines.size() - visible);
+            graphics.fill(trackX, start, trackX + 2, start + trackHeight, FortuneGui.TRACK);
+            graphics.fill(trackX, thumbY, trackX + 2, thumbY + thumb, FortuneGui.GOLD_DIM);
+        }
+        if (editing != null) {
+            int y = height - PANEL_MARGIN - 28;
+            Component label = Component.translatable("gui.lotmcraft.connection_of_fate.amount");
+            int labelX = width / 2 - 108 - font.width(label);
+            FortuneGui.well(graphics, labelX - 8, y - 3, width / 2 + 108 - labelX + 8, 26, FortuneGui.GOLD);
+            graphics.drawString(font, label, labelX, y + 6, FortuneGui.GOLD, true);
+        }
     }
 
     @Override
@@ -154,13 +182,13 @@ public class ConnectionOfFateScreen extends Screen {
             }
         }
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawString(font, title, PANEL_MARGIN, PANEL_MARGIN + 8, 0xFFFFFF);
+        FortuneGui.header(graphics, font, title, PANEL_MARGIN, PANEL_MARGIN + 3, width - PANEL_MARGIN * 2);
         if (lines.isEmpty()) {
             graphics.drawCenteredString(font, Component.translatable("gui.lotmcraft.connection_of_fate.empty"), width / 2, PANEL_MARGIN + 36, 0xFF9AD4DC);
             return;
         }
-        int textWidth = width - PANEL_MARGIN * 2 - (itemCycle() ? 260 : 200);
-        int start = PANEL_MARGIN + 28;
+        int textWidth = width - PANEL_MARGIN * 2 - (itemCycle() ? 267 : 207);
+        int start = PANEL_MARGIN + 22;
         int visible = visibleRows();
         for (int i = 0; i < visible; i++) {
             int index = scroll + i;
@@ -172,7 +200,7 @@ public class ConnectionOfFateScreen extends Screen {
                         ? Component.translatable("gui.lotmcraft.connection_of_fate.cycle_stilled", name, line.x(), line.y(), line.z(), line.dimension())
                         : Component.translatable("gui.lotmcraft.connection_of_fate.cycle", name, line.x(), line.y(), line.z(), line.dimension());
                 String shown = font.plainSubstrByWidth(label.getString(), textWidth);
-                graphics.drawString(font, shown, PANEL_MARGIN, start + i * ROW + 6, 0xFFF6E7A8);
+                graphics.drawString(font, shown, PANEL_MARGIN + 7, start + i * ROW + 6, 0xFFF6E7A8);
                 continue;
             }
             Component label = line.holder().isEmpty()
@@ -180,7 +208,7 @@ public class ConnectionOfFateScreen extends Screen {
                     : Component.translatable("gui.lotmcraft.connection_of_fate.held", line.item(), line.holder(), line.x(), line.y(), line.z(), line.dimension());
             String shown = font.plainSubstrByWidth(label.getString(), textWidth);
             int color = editing != null && same(editing, line) ? 0xFFF6E7A8 : 0xFFC0F6FC;
-            graphics.drawString(font, shown, PANEL_MARGIN, start + i * ROW + 6, color);
+            graphics.drawString(font, shown, PANEL_MARGIN + 7, start + i * ROW + 6, color);
         }
     }
 

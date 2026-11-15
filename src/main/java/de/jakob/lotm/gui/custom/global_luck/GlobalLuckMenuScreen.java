@@ -1,19 +1,25 @@
 package de.jakob.lotm.gui.custom.global_luck;
 
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.GlobalLuckAbility;
+import de.jakob.lotm.gui.custom.fortune.FortuneButton;
+import de.jakob.lotm.gui.custom.fortune.FortuneGui;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.GlobalLuckRatesPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public class GlobalLuckMenuScreen extends Screen {
+    private static final int PANEL_WIDTH = 340;
+    private static final int PANEL_HEIGHT = 206;
+
     private int luckMult;
     private int misfortuneMult;
     private int baseGain;
     private int luckChance;
     private int misfortuneChance;
+    private int panelX;
+    private int panelY;
 
     public GlobalLuckMenuScreen(int luckMult, int misfortuneMult, int baseGain, int luckChance, int misfortuneChance) {
         super(Component.translatable("gui.lotmcraft.global_luck.world"));
@@ -26,36 +32,39 @@ public class GlobalLuckMenuScreen extends Screen {
 
     @Override
     protected void init() {
-        int left = width / 2 - 160;
-        int y = height / 2 - 50;
-        chanceRow(left, y, true);
-        chanceRow(left, y + 22, false);
-        row(left, y + 44, true);
-        row(left, y + 66, false);
-        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.global_luck.base", baseGain), b -> {
+        panelX = width / 2 - PANEL_WIDTH / 2;
+        panelY = height / 2 - PANEL_HEIGHT / 2;
+        int left = panelX + 10;
+        int y = panelY;
+        chanceRow(left, y + 54, true);
+        chanceRow(left, y + 74, false);
+        row(left, y + 102, true);
+        row(left, y + 122, false);
+        addRenderableWidget(new FortuneButton(left, y + 150, 320, 18, Component.translatable("gui.lotmcraft.global_luck.base", baseGain), b -> {
             baseGain = GlobalLuckAbility.nextBase(baseGain);
             PacketHandler.sendToServer(new GlobalLuckRatesPacket(0, 0, true, false, baseGain, true, luckChance, misfortuneChance));
             rebuildWidgets();
-        }).bounds(left, y + 88, 320, 16).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.global_luck.reset"), b -> {
+        }).accent(FortuneGui.CYAN_DIM));
+        addRenderableWidget(new FortuneButton(left, y + 176, 158, 20, Component.translatable("gui.lotmcraft.global_luck.reset"), b -> {
             PacketHandler.sendToServer(new GlobalLuckRatesPacket(0, 0, true, true, 0, false, 0, 0));
             onClose();
-        }).bounds(left, y + 110, 158, 16).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.global_luck.save"), b -> {
+        }).accent(FortuneGui.MISFORTUNE));
+        addRenderableWidget(new FortuneButton(left + 162, y + 176, 158, 20, Component.translatable("gui.lotmcraft.global_luck.save"), b -> {
             PacketHandler.sendToServer(new GlobalLuckRatesPacket(luckMult, misfortuneMult, true, false, baseGain, false, luckChance, misfortuneChance));
             onClose();
-        }).bounds(left + 162, y + 110, 158, 16).build());
+        }).accent(FortuneGui.GOLD).selected(true));
     }
 
     private void chanceRow(int left, int y, boolean fortune) {
-        addRenderableWidget(Button.builder(Component.literal("-10"), b -> changeChance(fortune, -10)).bounds(left, y, 42, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("-"), b -> changeChance(fortune, -1)).bounds(left + 46, y, 20, 16).build());
-        addRenderableWidget(Button.builder(Component.translatable(fortune
+        int accent = fortune ? FortuneGui.LUCK : FortuneGui.MISFORTUNE;
+        int value = fortune ? luckChance : misfortuneChance;
+        addRenderableWidget(new FortuneButton(left, y, 36, 18, Component.literal("-10"), b -> changeChance(fortune, -10)).accent(accent));
+        addRenderableWidget(new FortuneButton(left + 39, y, 22, 18, Component.literal("-"), b -> changeChance(fortune, -1)).accent(accent));
+        addRenderableWidget(FortuneButton.display(left + 64, y, 192, 18, Component.translatable(fortune
                 ? "gui.lotmcraft.global_luck.luck_chance" : "gui.lotmcraft.global_luck.misfortune_chance",
-                fortune ? luckChance : misfortuneChance), b -> {
-        }).bounds(left + 70, y, 180, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("+"), b -> changeChance(fortune, 1)).bounds(left + 254, y, 20, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("+10"), b -> changeChance(fortune, 10)).bounds(left + 278, y, 42, 16).build());
+                value)).accent(accent).progress(value / 100f));
+        addRenderableWidget(new FortuneButton(left + 259, y, 22, 18, Component.literal("+"), b -> changeChance(fortune, 1)).accent(accent));
+        addRenderableWidget(new FortuneButton(left + 284, y, 36, 18, Component.literal("+10"), b -> changeChance(fortune, 10)).accent(accent));
     }
 
     private void changeChance(boolean fortune, int delta) {
@@ -65,14 +74,15 @@ public class GlobalLuckMenuScreen extends Screen {
     }
 
     private void row(int left, int y, boolean fortune) {
-        addRenderableWidget(Button.builder(Component.literal("-1"), b -> change(fortune, -100)).bounds(left, y, 42, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("-"), b -> change(fortune, -10)).bounds(left + 46, y, 20, 16).build());
-        addRenderableWidget(Button.builder(Component.translatable(fortune
+        int accent = fortune ? FortuneGui.LUCK : FortuneGui.MISFORTUNE;
+        int value = fortune ? luckMult : misfortuneMult;
+        addRenderableWidget(new FortuneButton(left, y, 36, 18, Component.literal("-1"), b -> change(fortune, -100)).accent(accent));
+        addRenderableWidget(new FortuneButton(left + 39, y, 22, 18, Component.literal("-"), b -> change(fortune, -10)).accent(accent));
+        addRenderableWidget(FortuneButton.display(left + 64, y, 192, 18, Component.translatable(fortune
                 ? "gui.lotmcraft.global_luck.luck_mult" : "gui.lotmcraft.global_luck.misfortune_mult",
-                GlobalLuckAbility.multiplierText(fortune ? luckMult : misfortuneMult)), b -> {
-        }).bounds(left + 70, y, 180, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("+"), b -> change(fortune, 10)).bounds(left + 254, y, 20, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("+1"), b -> change(fortune, 100)).bounds(left + 278, y, 42, 16).build());
+                GlobalLuckAbility.multiplierText(value))).accent(accent).progress(value / (float) GlobalLuckAbility.MAX_RATE));
+        addRenderableWidget(new FortuneButton(left + 259, y, 22, 18, Component.literal("+"), b -> change(fortune, 10)).accent(accent));
+        addRenderableWidget(new FortuneButton(left + 284, y, 36, 18, Component.literal("+1"), b -> change(fortune, 100)).accent(accent));
     }
 
     private void change(boolean fortune, int delta) {
@@ -86,15 +96,24 @@ public class GlobalLuckMenuScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        FortuneGui.backdrop(graphics, width, height);
+        FortuneGui.panel(graphics, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
+        FortuneGui.divider(graphics, panelX + 10, panelY + 47, 320);
+        FortuneGui.divider(graphics, panelX + 10, panelY + 96, 320);
+        FortuneGui.divider(graphics, panelX + 10, panelY + 144, 320);
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, height / 2 - 82, 0xFFC0F6FC);
-        int left = width / 2 - 160;
-        int y = height / 2 - 68;
+        FortuneGui.header(graphics, font, title, panelX, panelY + 9, PANEL_WIDTH);
+        int left = panelX + 10;
+        int y = panelY + 23;
         Component luckText = Component.translatable("gui.lotmcraft.global_luck.luck", Math.round(baseGain * (luckMult / 100f)));
         Component misfortuneText = Component.translatable("gui.lotmcraft.global_luck.misfortune", Math.round(baseGain * (misfortuneMult / 100f)));
-        graphics.drawString(font, luckText, left, y, 0xFFC0F6FC, false);
-        graphics.drawString(font, misfortuneText, left + 320 - font.width(misfortuneText), y, 0xFFC0F6FC, false);
+        FortuneGui.stat(graphics, font, luckText, left, y, 158, 18, FortuneGui.LUCK);
+        FortuneGui.stat(graphics, font, misfortuneText, left + 162, y, 158, 18, FortuneGui.MISFORTUNE);
     }
 
     @Override
