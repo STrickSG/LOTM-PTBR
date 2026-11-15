@@ -103,8 +103,8 @@ public class CalamityCreationAbility extends SelectableAbility {
                 FxHandler.play(active.level(), "explosion", pos.add(0, 1, 0), 2);
                 active.level().sendParticles(net.minecraft.core.particles.ParticleTypes.FLASH, pos.x, pos.y + 1, pos.z, 2, 0.5, 0.5, 0.5, 0);
                 active.level().playSound(null, sealed.blockPosition(), net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER, net.minecraft.sounds.SoundSource.WEATHER, 6f, 0.7f);
-                sealed.hurt(ModDamageTypes.source(active.level(), ModDamageTypes.LIGHTNING, entity), active.damage() * 4);
-                sealed.hurt(ModDamageTypes.source(active.level(), ModDamageTypes.WIND, entity), active.damage() * 2);
+                sealed.hurt(ModDamageTypes.source(active.level(), ModDamageTypes.LIGHTNING, entity), baseDamage / 2);
+                sealed.hurt(ModDamageTypes.source(active.level(), ModDamageTypes.WIND, entity), baseDamage / 2);
                 sealed.setDeltaMovement(0, 2.2, 0);
                 sealed.hurtMarked = true;
             }
@@ -120,7 +120,6 @@ public class CalamityCreationAbility extends SelectableAbility {
         Vec3 center = target.position();
         UUID casterId = entity.getUUID();
         UUID targetId = target.getUUID();
-        float damage = baseDamage;
         int[] tick = {0};
         serverLevel.playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.ELDER_GUARDIAN_CURSE, net.minecraft.sounds.SoundSource.WEATHER, 4f, 0.5f);
 
@@ -157,18 +156,16 @@ public class CalamityCreationAbility extends SelectableAbility {
             }
             if (tick[0] % 2 == 0) serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.FALLING_WATER, center.x, center.y + 9, center.z, 12, SEAL_RADIUS * 0.6, 0.5, SEAL_RADIUS * 0.6, 0);
             if (tick[0] % 20 == 0) {
-                sealed.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.WIND, entity), damage / 2);
                 serverLevel.playSound(null, BlockPos.containing(center), net.minecraft.sounds.SoundEvents.ELYTRA_FLYING, net.minecraft.sounds.SoundSource.WEATHER, 2f, 0.5f);
             }
             if (tick[0] % 60 == 0) {
                 serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, sealed.getX(), sealed.getY() + 1, sealed.getZ(), 30, 0.5, 1, 0.5, 0.3);
-                sealed.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.LIGHTNING, entity), damage);
             }
         }, () -> stormSeals.remove(casterId), serverLevel);
-        stormSeals.put(casterId, new StormSeal(serverLevel, targetId, task[0], damage));
+        stormSeals.put(casterId, new StormSeal(serverLevel, targetId, task[0]));
     }
 
-    private record StormSeal(ServerLevel level, UUID target, UUID task, float damage) {}
+    private record StormSeal(ServerLevel level, UUID target, UUID task) {}
 
     private void createVolcano(ServerLevel serverLevel, LivingEntity entity) {
         Vec3 targetPos = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
