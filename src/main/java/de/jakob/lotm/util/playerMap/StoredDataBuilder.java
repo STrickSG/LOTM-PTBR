@@ -17,6 +17,8 @@ public class StoredDataBuilder {
     private Vec3 lastPosition;
     private int[] charStack;
     private String[] pathwayHistory;
+    private String nonAdjPathway = "none";
+    private int[] nonAdjStacks = new int[10];
     private LinkedList<Prophecy> prophecyList;
     private String uniqueness;
     private String sefirot;
@@ -36,6 +38,8 @@ public class StoredDataBuilder {
         lastPosition = new Vec3(0, 0, 0);
         charStack = new int[11];
         pathwayHistory = new String[10];
+        nonAdjPathway = "none";
+        nonAdjStacks = new int[10];
         prophecyList = new LinkedList<>();
         uniqueness = "";
         sefirot = "";
@@ -55,6 +59,8 @@ public class StoredDataBuilder {
             lastPosition = data.lastPosition();
             charStack = Arrays.copyOf(data.charStack(), 10);
             pathwayHistory = Arrays.copyOf(data.pathwayHistory(), 10);
+            this.nonAdjPathway = data.nonAdjPathway();
+            this.nonAdjStacks = Arrays.copyOf(data.nonAdjStacks(), 10);
             prophecyList = data.prophecies();
             sefirot = data.claimedSefirot();
             uniqueness = data.uniqueness() == null ? "none" : data.uniqueness();
@@ -121,7 +127,14 @@ public class StoredDataBuilder {
         pathwayHistory = Arrays.copyOf(history, 10);
         return this;
     }
-
+    public StoredDataBuilder nonAdjPathway(String pathway) {
+        this.nonAdjPathway = pathway == null ? "none" : pathway;
+        return this;
+    }
+    public StoredDataBuilder nonAdjStacks(int[] stacks) {
+        this.nonAdjStacks = stacks == null ? new int[10] : Arrays.copyOf(stacks, 10);
+        return this;
+    }
     public StoredDataBuilder prophecies(LinkedList<Prophecy> list){
         prophecyList = list;
         return this;
@@ -145,7 +158,7 @@ public class StoredDataBuilder {
     public StoredData build(){
         StoredData buff = new StoredData(pathway, sequence,
                 honorificName, trueName, modified,
-                lastPosition, charStack, pathwayHistory, uniqueness,
+                lastPosition, charStack,nonAdjPathway, nonAdjStacks ,pathwayHistory, uniqueness,
                 prophecyList, sefirot, patron, pledgedSefirot);
 
         clean();

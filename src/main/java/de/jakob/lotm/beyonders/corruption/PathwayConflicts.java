@@ -6,6 +6,7 @@ import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.beyonders.corruption.handlers.CorruptionDeathHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
+import de.jakob.lotm.util.playerMap.PlayerMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -58,10 +59,12 @@ public final class PathwayConflicts {
         component.startNonAdj(pathway, charSequence, BeyonderData.getSequence(player, false, true), own, new ArrayList<>(majors));
         for (String major : majors) if (!component.getTier(major).isAbove(CorruptionTier.NORMAL)) component.setTier(major, CorruptionTier.MAJOR);
         CorruptionManager.sync(player);
+        syncPlayerMap(player);
     }
     public static void addNonAdjacent(ServerPlayer player, int charSequence) {
         CorruptionManager.get(player).addNonAdj(charSequence);
         CorruptionManager.sync(player);
+        syncPlayerMap(player);
     }
     public static void wipeNonAdjacent(ServerPlayer player) {
         CorruptionComponent component = CorruptionManager.get(player);
@@ -69,6 +72,7 @@ public final class PathwayConflicts {
         for (String pathway : component.getNonAdjMajorPathways()) if (component.getTier(pathway) == CorruptionTier.MAJOR) component.setTier(pathway, CorruptionTier.NONE);
         component.clearNonAdj();
         CorruptionManager.sync(player);
+        syncPlayerMap(player);
     }
     //validity
     @SubscribeEvent
@@ -79,5 +83,9 @@ public final class PathwayConflicts {
         boolean regressedPast = BeyonderData.getSequence(player, false, true) > component.getAbsorbedAtSequence();
         boolean pathwayChanged = !BeyonderData.getPathway(player, true).equals(component.getOriginPathway());
         if (regressedPast || pathwayChanged) wipeNonAdjacent(player);
+    }
+    private static void syncPlayerMap(ServerPlayer player) {
+        PlayerMap.get((net.minecraft.server.level.ServerLevel) player.level())
+                .syncNonAdjCharacteristics(player);
     }
 }

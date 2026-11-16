@@ -72,4 +72,8 @@ public final class ForeignCharacteristics {
         sb.append("--- Permanent meter: ").append(Math.round(component.permanentMeter())).append("%\n");
         return sb.toString();
     }
+    public static int getNonAdjCount(LivingEntity entity, String pathway, int sequence) {
+        String key = pathway + ":" + sequence;
+        return nonAdjChars(entity).getOrDefault(key, 0);
+    }
 }

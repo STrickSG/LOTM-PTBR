@@ -13,6 +13,8 @@ public record StoredData(String pathway, Integer sequence, HonorificName honorif
                          String trueName,
                          Boolean modified, Vec3 lastPosition,
                          int[] charStack,
+                         String nonAdjPathway,
+                         int[] nonAdjStacks,
                          String[] pathwayHistory,
                          String uniqueness, //none if no uniqueness :)
                          LinkedList<Prophecy> prophecies,
@@ -27,6 +29,8 @@ public record StoredData(String pathway, Integer sequence, HonorificName honorif
     public static final String NBT_TRUE_NAME       = "beyonder_map_true_name";
     public static final String NBT_MODIFIED        = "beyonder_map_modified";
     public static final String NBT_CHAR_STACK      = "beyonder_map_char_stack";
+    public static final String NBT_NON_ADJ_PATHWAY = "beyonder_map_non_adj_pathway";
+    public static final String NBT_NON_ADJ_STACKS = "beyonder_map_non_adj_stacks";
     public static final String NBT_PATHWAY_HISTORY = "beyonder_map_pathway_history";
     public static final String NBT_PROPHECIES      = "beyonder_map_prophecies";
     public static final String NBT_UNIQUENESS = "beyonder_map_uniqueness";
@@ -53,6 +57,8 @@ public record StoredData(String pathway, Integer sequence, HonorificName honorif
                 + "\n--- Honorific Name: " + honorificName.getAllInfo()
                 + "\n--- Logout Position: " + (int) lastPosition.x + " " + (int) lastPosition.y + " " + (int) lastPosition.z
                 + "\n--- Char stack: " + java.util.Arrays.toString(charStack)
+                + "\n--- Non-adj pathway: " + nonAdjPathway
+                + "\n--- Non-adj char stack: " + Arrays.toString(nonAdjStacks)
                 + "\n--- Pathway history: " + getPathwayHistoryInfo()
                 + "\n--- Amount of prophecies: " + prophecies.size()
                 + "\n--- Sefirot: " + (claimedSefirot.isEmpty() ? "none" : claimedSefirot)
@@ -173,7 +179,11 @@ public record StoredData(String pathway, Integer sequence, HonorificName honorif
         tag.putString(NBT_SEFIROT, claimedSefirot);
         tag.putString(NBT_PATRON, patron == null ? "" : patron);
         tag.putString(NBT_PLEDGED_SEFIROT, pledgedSefirot == null ? "" : pledgedSefirot);
+        tag.putString(NBT_NON_ADJ_PATHWAY, nonAdjPathway == null ? "none" : nonAdjPathway);
 
+        ListTag nonAdjList = new ListTag();
+        for (int stackCount : nonAdjStacks) nonAdjList.add(IntTag.valueOf(stackCount));
+        tag.put(NBT_NON_ADJ_STACKS, nonAdjList);
         return tag;
     }
 
@@ -216,12 +226,17 @@ public record StoredData(String pathway, Integer sequence, HonorificName honorif
                     prophecies.add(Prophecy.fromNBT(compound, provider));
             }
         }
-
+        String nonAdjPathway = tag.contains(NBT_NON_ADJ_PATHWAY) ? tag.getString(NBT_NON_ADJ_PATHWAY) : "none";
+        int[] nonAdjStacks = new int[10];
+        if (tag.contains(NBT_NON_ADJ_STACKS, Tag.TAG_LIST)) {
+            ListTag nonAdjList = tag.getList(NBT_NON_ADJ_STACKS, Tag.TAG_INT);
+            for (int i = 0; i < Math.min(nonAdjList.size(), 10); i++) nonAdjStacks[i] = nonAdjList.getInt(i);
+        }
         String sefirot = tag.getString(NBT_SEFIROT);
         String patron = tag.contains(NBT_PATRON) ? tag.getString(NBT_PATRON) : "";
         String pledged = tag.contains(NBT_PLEDGED_SEFIROT) ? tag.getString(NBT_PLEDGED_SEFIROT) : "";
 
-        return new StoredData(path, seq, name, trueName, modified, lastPos,
-                charStack, history, uniqueness, prophecies, sefirot, patron, pledged);
+        return new StoredData(path, seq, name, trueName, modified, lastPos, charStack, nonAdjPathway,
+                nonAdjStacks, history, uniqueness, prophecies, sefirot, patron, pledged);
     }
 }
