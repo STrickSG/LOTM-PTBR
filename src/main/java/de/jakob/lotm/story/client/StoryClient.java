@@ -53,6 +53,19 @@ public final class StoryClient {
         return (int) Math.max(0, quest.secondsLeft() - (System.currentTimeMillis() - syncedAt) / 1000L);
     }
 
+    /** The world is being prepared (null when it isn't): what the loading screen shows. */
+    private static @Nullable StoryNetwork.Prepare prepare;
+
+    public static @Nullable StoryNetwork.Prepare prepare() {
+        return prepare;
+    }
+
+    public static void onPrepare(StoryNetwork.Prepare p) {
+        prepare = p.active() ? p : null;
+        Minecraft mc = Minecraft.getInstance();
+        if (prepare != null && mc.screen == null && mc.player != null) mc.setScreen(new StoryPreparingScreen());
+    }
+
     public static StoryHistory history() {
         return history;
     }
@@ -151,6 +164,8 @@ public final class StoryClient {
         while (LOG_KEY.consumeClick()) {
             if (mc.screen == null) mc.setScreen(new StoryJournalScreen(StoryJournalScreen.TAB_LOG));
         }
+        // Open the loading screen as soon as nothing else is showing (vanilla's terrain loading screen goes first).
+        if (prepare != null && mc.screen == null && mc.getOverlay() == null) mc.setScreen(new StoryPreparingScreen());
         if (mc.screen == null && !queued.isEmpty() && mc.getOverlay() == null) {
             queued.poll().run();
         }
@@ -160,6 +175,7 @@ public final class StoryClient {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         view = StoryView.DISABLED;
         history = StoryHistory.EMPTY;
+        prepare = null;
         historyVersion++;
         queued.clear();
     }

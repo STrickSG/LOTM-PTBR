@@ -30,7 +30,7 @@ public final class StoryNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar(LOTMCraft.MOD_ID).versioned("story-2");
+        var registrar = event.registrar(LOTMCraft.MOD_ID).versioned("story-3");
         registrar.playToClient(Sync.TYPE, Sync.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onSync(p.view())));
         registrar.playToClient(Dialogue.TYPE, Dialogue.STREAM_CODEC,
@@ -39,6 +39,8 @@ public final class StoryNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onOpenChoice(p.token())));
         registrar.playToClient(Toast.TYPE, Toast.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onToast(p.kind(), p.title(), p.subtitle())));
+        registrar.playToClient(Prepare.TYPE, Prepare.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onPrepare(p)));
         registrar.playToClient(History.TYPE, History.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onHistory(p.history())));
         registrar.playToServer(Choose.TYPE, Choose.STREAM_CODEC, Choose::handle);
@@ -76,6 +78,20 @@ public final class StoryNetwork {
                 ComponentSerialization.TRUSTED_STREAM_CODEC, Toast::title,
                 ComponentSerialization.TRUSTED_STREAM_CODEC, Toast::subtitle,
                 Toast::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** The world is being prepared: show (or update, or close) the loading screen. */
+    public record Prepare(boolean active, float progress, Component title, Component stage, List<Component> tips)
+            implements CustomPacketPayload {
+        public static final Type<Prepare> TYPE = new Type<>(id("story_prepare"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Prepare> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, Prepare::active,
+                ByteBufCodecs.FLOAT, Prepare::progress,
+                ComponentSerialization.TRUSTED_STREAM_CODEC, Prepare::title,
+                ComponentSerialization.TRUSTED_STREAM_CODEC, Prepare::stage,
+                ComponentSerialization.TRUSTED_STREAM_CODEC.apply(ByteBufCodecs.list(64)), Prepare::tips,
+                Prepare::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

@@ -62,6 +62,16 @@ public final class StoryDefinition {
     private final Map<String, Barrier> barriers = new LinkedHashMap<>();
     private final Map<String, Area> areas = new LinkedHashMap<>();
     private final List<Area> atmosphere = new ArrayList<>();
+
+    /** One thing to build before the story starts, with the line the loading screen shows while it is built. */
+    public record PrepareItem(String id, StoryText text) {}
+
+    /** "prepare": what must exist before anyone plays (built behind a loading screen), plus the screen's text. */
+    public record Prepare(StoryText title, List<PrepareItem> locations, List<PrepareItem> paths, List<StoryText> tips) {
+        public boolean isEmpty() { return locations.isEmpty() && paths.isEmpty(); }
+    }
+
+    private Prepare prepare = new Prepare(StoryText.EMPTY, List.of(), List.of(), List.of());
     private final Map<String, StoryPathSpec> paths = new LinkedHashMap<>();
     private final JsonObject locationDefaults = new JsonObject();
     private final Map<String, StoryPathSpec.Style> pathStyles = new LinkedHashMap<>();
@@ -145,6 +155,21 @@ public final class StoryDefinition {
                     warnings.add("Skipped barrier '" + bid + "' in " + file + ": " + e.getMessage());
                 }
             }
+        }
+        if (json.has("prepare")) {
+            parse.setLocation(file + " > prepare");
+            JsonObject p = json.getAsJsonObject("prepare");
+            List<PrepareItem> locs = new ArrayList<>(prepare.locations());
+            List<PrepareItem> roads = new ArrayList<>(prepare.paths());
+            List<StoryText> tips = new ArrayList<>(prepare.tips());
+            for (var el : p.has("locations") ? p.getAsJsonArray("locations") : new com.google.gson.JsonArray()) {
+                PrepareItem item = prepareItem(el);
+                StoryParseContext.refLocation(item.id());
+                locs.add(item);
+            }
+            for (var el : p.has("paths") ? p.getAsJsonArray("paths") : new com.google.gson.JsonArray()) roads.add(prepareItem(el));
+            for (var el : p.has("tips") ? p.getAsJsonArray("tips") : new com.google.gson.JsonArray()) tips.add(StoryText.parse(el));
+            prepare = new Prepare(p.has("title") ? StoryText.parse(p.get("title")) : prepare.title(), locs, roads, tips);
         }
         if (json.has("atmosphere")) {
             parse.setLocation(file + " > atmosphere");
@@ -293,6 +318,9 @@ public final class StoryDefinition {
     void finish(StoryParseContext parse) {
         choices.putAll(parse.choices);
         warnings.addAll(parse.warnings);
+        for (PrepareItem item : prepare.paths()) {
+            if (!paths.containsKey(item.id())) warnings.add("\"prepare\" lists unknown path '" + item.id() + "'");
+        }
         for (StoryParseContext.Reference ref : parse.references) {
             boolean ok = switch (ref.kind()) {
                 case QUEST -> quests.containsKey(ref.id());
@@ -330,9 +358,22 @@ public final class StoryDefinition {
     public Map<String, Barrier> barriers() { return Collections.unmodifiableMap(barriers); }
     public Map<String, Area> areas() { return Collections.unmodifiableMap(areas); }
     public List<Area> atmosphere() { return Collections.unmodifiableList(atmosphere); }
+    public Prepare prepare() { return prepare; }
+
+    private static PrepareItem prepareItem(com.google.gson.JsonElement el) {
+        if (el.isJsonObject()) {
+            JsonObject o = el.getAsJsonObject();
+            return new PrepareItem(StoryJson.requireString(o, "id"), StoryText.parse(o.get("text")));
+        }
+        return new PrepareItem(el.getAsString(), StoryText.EMPTY);
+    }
     public Map<String, StoryPathSpec> paths() { return Collections.unmodifiableMap(paths); }
     public @Nullable StoryPathSpec.Style pathStyle(StoryPathSpec path) {
         return path.inlineStyle != null ? path.inlineStyle : path.styleRef == null ? null : pathStyles.get(path.styleRef);
+    }
+
+    public Map<String, StoryPathSpec.Style> pathStyles() {
+        return Collections.unmodifiableMap(pathStyles);
     }
     public List<String> warnings() { return Collections.unmodifiableList(warnings); }
 }

@@ -65,6 +65,11 @@ public final class StoryEvents {
     }
 
     @SubscribeEvent
+    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        StoryManager.onServerStopping(event.getServer());
+    }
+
+    @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         StoryManager.onServerStopped();
     }

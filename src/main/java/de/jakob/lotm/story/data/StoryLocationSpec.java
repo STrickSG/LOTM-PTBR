@@ -43,6 +43,7 @@ public final class StoryLocationSpec {
     public final int yOffset;
     public final boolean avoidWater;
     public final boolean lazy;
+    public final int priority;
     public final ResourceLocation dimension;
     public final List<EntitySpec> entities;
 
@@ -98,6 +99,7 @@ public final class StoryLocationSpec {
         yOffset = StoryJson.getInt(json, "y_offset", 0);
         avoidWater = StoryJson.getBool(json, "avoid_water", true);
         lazy = StoryJson.getBool(json, "lazy", false);
+        priority = StoryJson.getInt(json, "priority", 0);
         dimension = ResourceLocation.parse(StoryJson.getString(json, "dimension", "minecraft:overworld"));
 
         entities = new ArrayList<>();

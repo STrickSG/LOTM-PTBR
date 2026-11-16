@@ -38,6 +38,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -64,6 +66,9 @@ public final class StoryLocations {
     private static final Set<String> resolving = new HashSet<>();
     private static final Deque<String> queue = new ArrayDeque<>();
     private static @Nullable Job job;
+    private static final Deque<String> planQueue = new ArrayDeque<>();
+    private static final Map<String, BoundingBox> located = new java.util.HashMap<>();
+    private static final Set<String> locateMisses = new HashSet<>();
 
     private StoryLocations() {}
 
@@ -90,7 +95,11 @@ public final class StoryLocations {
             }
             try {
                 if (job != null && job.story == story && job.id.equals(base)) {
-                    job.finishNow(server, data);
+                    job.provisional(server, data);
+                } else if (spec.lazy) {
+                    provisionalFor(server, story, spec, data);
+                    queue.remove(base);
+                    queue.addFirst(base);
                 } else {
                     resolve(server, story, spec, data);
                 }
@@ -115,16 +124,169 @@ public final class StoryLocations {
         }
     }
 
+    public static boolean isPlanned(MinecraftServer server, StoryDefinition story, String id) {
+        StoryLocationSpec spec = story.location(id);
+        if (spec == null || (spec.structure == null && spec.mode != StoryLocationSpec.Mode.LOCATE)) return peek(server, story, id) != null;
+        return peek(server, story, id + ".min") != null;
+    }
+
+    private static boolean planPending(String id) {
+        return planQueue.contains(id);
+    }
+
+    private static void tickPlanner(MinecraftServer server, StoryDefinition story) {
+        long deadline = System.nanoTime() + 10_000_000L;
+        while (!planQueue.isEmpty() && System.nanoTime() < deadline) {
+            String id = planQueue.poll();
+            StoryLocationSpec spec = story.location(id);
+            if (spec == null || isBuilt(server, story, spec) || isPlanned(server, story, id)) continue;
+            try {
+                plan(server, story, spec);
+            } catch (Exception e) {
+                LOTMCraft.LOGGER.error("[Story] Planning '{}' failed", id, e);
+            }
+        }
+    }
+
+    private static BlockPos avoidOverlaps(ServerLevel level, StoryDefinition story, String id, StoryLocationSpec spec, Vec3i size, BlockPos p) {
+        Map<String, BoundingBox> others = footprints(level.getServer(), story, level.dimension());
+        others.remove(id);
+        if (others.isEmpty()) return p;
+        int half = Math.max(size.getX(), size.getZ()) / 2 + 8 + (spec.blend ? spec.blendMargin : 0);
+        BlockPos cur = p;
+        for (int step = 0; step < 80; step++) {
+            BoundingBox hit = null;
+            for (BoundingBox o : others.values()) {
+                if (cur.getX() >= o.minX() - half && cur.getX() <= o.maxX() + half && cur.getZ() >= o.minZ() - half && cur.getZ() <= o.maxZ() + half) {
+                    hit = o;
+                    break;
+                }
+            }
+            if (hit == null) {
+                if (step > 0) LOTMCraft.LOGGER.info("[Story] Location '{}' moved {} blocks to keep clear of other story builds", id,
+                        (int) Math.sqrt(cur.distSqr(p)));
+                return cur;
+            }
+            double dx = cur.getX() - hit.getCenter().getX(), dz = cur.getZ() - hit.getCenter().getZ();
+            double len = Math.sqrt(dx * dx + dz * dz);
+            if (len < 1) { dx = 0; dz = 1; len = 1; }
+            cur = cur.offset((int) Math.round(dx / len * 8), 0, (int) Math.round(dz / len * 8));
+        }
+        return cur;
+    }
+
+    private static void plan(MinecraftServer server, StoryDefinition story, StoryLocationSpec spec) {
+        if (spec.structure == null || spec.mode == StoryLocationSpec.Mode.LOCATE) return;
+        ServerLevel level = level(server, spec);
+        if (level == null) return;
+        BlockPos base = basePosition(server, story, level, spec, false);
+        if (base == null) return;
+        Optional<StructureTemplate> template = level.getStructureManager().get(spec.structure);
+        if (template.isEmpty()) return;
+        Vec3i size = template.get().getSize();
+        BlockPos chosen = base;
+        boolean fixedY = spec.hasY && spec.mode != StoryLocationSpec.Mode.SPAWN;
+        if (spec.avoidWater && !fixedY) {
+            int step = (int) (Math.max(size.getX(), size.getZ()) * 1.5) + 8;
+            int[][] offsets = {{0, 0}, {1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
+            for (int[] o : offsets) {
+                BlockPos c = base.offset(o[0] * step, 0, o[1] * step);
+                if (isDryByNoise(level, c, size)) {
+                    chosen = c;
+                    break;
+                }
+            }
+        }
+        BlockPos spot = avoidOverlaps(level, story, spec.id, spec, size, chosen);
+        BlockPos ground = estimateGround(level, spot);
+        boolean quarter = spec.rotation == null || spec.rotation == Rotation.CLOCKWISE_90 || spec.rotation == Rotation.COUNTERCLOCKWISE_90;
+        int ex = quarter ? Math.max(size.getX(), size.getZ()) : size.getX();
+        int ez = quarter ? Math.max(size.getX(), size.getZ()) : size.getZ();
+        BlockPos min = new BlockPos(spot.getX() - ex / 2, ground.getY() - spec.groundLevel, spot.getZ() - ez / 2);
+        BlockPos max = min.offset(ex - 1, size.getY() - 1, ez - 1);
+        StorySavedData data = StorySavedData.get(server);
+        String storyId = story.id().toString();
+        data.setLocation(storyId, spec.id, GlobalPos.of(level.dimension(), new BlockPos(spot.getX(), ground.getY(), spot.getZ())));
+        data.setLocation(storyId, spec.id + ".min", GlobalPos.of(level.dimension(), min));
+        data.setLocation(storyId, spec.id + ".max", GlobalPos.of(level.dimension(), max));
+        LOTMCraft.LOGGER.info("[Story] Planned '{}' at {}", spec.id, spot.toShortString());
+    }
+
+    private static boolean isDryByNoise(ServerLevel level, BlockPos c, Vec3i size) {
+        var gen = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        int hx = size.getX() / 2, hz = size.getZ() / 2;
+        int[][] samples = {{0, 0}, {-hx, -hz}, {hx, -hz}, {-hx, hz}, {hx, hz}};
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+        for (int[] s : samples) {
+            int x = c.getX() + s[0], z = c.getZ() + s[1];
+            int top, floor;
+            if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null) {
+                top = surface(level, x, z);
+                floor = level.getBlockState(new BlockPos(x, top - 1, z)).getFluidState().isEmpty() ? top : top - 1;
+            } else {
+                top = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                floor = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+            }
+            if (top > floor) return false;
+            min = Math.min(min, top);
+            max = Math.max(max, top);
+        }
+        return max - min <= 12;
+    }
+
+    public static boolean isBuilt(MinecraftServer server, StoryDefinition story, String id) {
+        StoryLocationSpec spec = story.location(id);
+        return spec == null ? peek(server, story, id) != null : isBuilt(server, story, spec);
+    }
+
+    private static boolean isBuilt(MinecraftServer server, StoryDefinition story, StoryLocationSpec spec) {
+        boolean template = spec.structure != null || spec.mode == StoryLocationSpec.Mode.LOCATE;
+        return peek(server, story, template ? spec.id + ".center" : spec.id) != null;
+    }
+
+    private static void provisionalFor(MinecraftServer server, StoryDefinition story, StoryLocationSpec spec, StorySavedData data) {
+        ServerLevel level = level(server, spec);
+        if (level == null) return;
+        BlockPos guess;
+        if (spec.mode == StoryLocationSpec.Mode.LOCATE) {
+            guess = spec.fallback != null ? basePosition(server, story, level, spec.fallback, false) : null;
+            if (guess == null) guess = locateOrigin(server, story, level, spec);
+        } else {
+            guess = basePosition(server, story, level, spec, false);
+        }
+        if (guess == null) return;
+        BlockPos at = estimateGround(level, guess);
+        data.setLocation(story.id().toString(), spec.id, GlobalPos.of(level.dimension(), at));
+        LOTMCraft.LOGGER.info("[Story] Location '{}' was needed before it was ready: using {} for now, building it next", spec.id,
+                at.toShortString());
+    }
+
+    private static BlockPos estimateGround(ServerLevel level, BlockPos p) {
+        if (level.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null) {
+            return new BlockPos(p.getX(), surface(level, p.getX(), p.getZ()), p.getZ());
+        }
+        int y = level.getChunkSource().getGenerator().getBaseHeight(p.getX(), p.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level,
+                level.getChunkSource().randomState());
+        return new BlockPos(p.getX(), y, p.getZ());
+    }
+
     public static void queueBackground(MinecraftServer server, StoryDefinition story) {
         queue.clear();
+        List<StoryLocationSpec> pending = new ArrayList<>();
         for (StoryLocationSpec spec : story.locations().values()) {
-            if (spec.lazy && peek(server, story, spec.id) == null) queue.add(spec.id);
+            if (spec.lazy && !isBuilt(server, story, spec)) pending.add(spec);
         }
+        pending.sort(Comparator.comparingInt((StoryLocationSpec sp) -> -effectivePriority(story, sp))); // stable: same priority keeps file order
+        for (StoryLocationSpec spec : pending) queue.add(spec.id);
+        planQueue.clear();
+        for (StoryLocationSpec spec : pending) if (!isPlanned(server, story, spec.id)) planQueue.add(spec.id);
         if (!queue.isEmpty()) LOTMCraft.LOGGER.info("[Story] Building {} location(s) in the background: {}", queue.size(), queue);
     }
 
     public static void tickBuilder(MinecraftServer server, StoryDefinition story) {
         StorySavedData data = StorySavedData.get(server);
+        tickPlanner(server, story);
         if (job != null) {
             if (job.story != story) {
                 job.cancel();
@@ -147,18 +309,69 @@ public final class StoryLocations {
         while (!queue.isEmpty()) {
             String id = queue.poll();
             StoryLocationSpec spec = story.location(id);
-            if (spec == null || peek(server, story, id) != null) continue;
+            if (spec == null || isBuilt(server, story, spec)) continue;
+            if (StoryPaths.hasReadyPath(server, story, effectivePriority(story, spec))) {
+                queue.addFirst(id);
+                return;
+            }
+            if (spec.structure != null && spec.mode != StoryLocationSpec.Mode.LOCATE && !isPlanned(server, story, id) && planPending(id)) {
+                queue.addFirst(id);
+                return;
+            }
             job = Job.start(server, story, spec, data);
             return;
         }
     }
 
+    /** "prepare" items come before everything else; then the location's own priority. */
+    static int effectivePriority(StoryDefinition story, StoryLocationSpec spec) {
+        return StoryPreparation.isPrepLocation(story, spec.id) ? Integer.MAX_VALUE - 1 : spec.priority;
+    }
+
+    public static boolean isWorkingOn(String id) {
+        return job != null && job.id.equals(id);
+    }
+
+    /** 0..1 for the location being built right now (0 for anything else). */
+    public static double progressOf(String id) {
+        if (job == null || !job.id.equals(id)) return 0;
+        if (job.placement == null) {
+            // Loading its terrain: count the chunks that are ready.
+            if (job.ticketCenter == null) return 0.02;
+            int total = 0, ready = 0;
+            for (int dx = -job.ticketRadius; dx <= job.ticketRadius; dx++) {
+                for (int dz = -job.ticketRadius; dz <= job.ticketRadius; dz++) {
+                    total++;
+                    if (job.level.getChunkSource().getChunkNow(job.ticketCenter.x + dx, job.ticketCenter.z + dz) != null) ready++;
+                }
+            }
+            return 0.02 + 0.48 * ready / Math.max(1, total);
+        }
+        if (job.placement.tilesFuture != null) return 0.5;
+        return 0.5 + 0.5 * job.placement.next / (double) Math.max(1, job.placement.columns.size());
+    }
+
     public static boolean isIdle() {
-        return job == null && queue.isEmpty();
+        return job == null && queue.isEmpty() && planQueue.isEmpty();
+    }
+
+    static void collectRequestedChunks(List<Map.Entry<ServerLevel, ChunkPos>> out) {
+        if (job == null) return;
+        for (ChunkPos cp : job.sampleTickets) out.add(Map.entry(job.level, cp));
+        if (job.ticketCenter != null) {
+            for (int dx = -job.ticketRadius; dx <= job.ticketRadius; dx++) {
+                for (int dz = -job.ticketRadius; dz <= job.ticketRadius; dz++) {
+                    out.add(Map.entry(job.level, new ChunkPos(job.ticketCenter.x + dx, job.ticketCenter.z + dz)));
+                }
+            }
+        }
     }
 
     public static void clearBuilder() {
         queue.clear();
+        planQueue.clear();
+        located.clear();
+        locateMisses.clear();
         if (job != null) job.cancel();
         job = null;
     }
@@ -169,7 +382,9 @@ public final class StoryLocations {
         Map<String, BlockPos> out = new LinkedHashMap<>();
 
         if (spec.mode == StoryLocationSpec.Mode.LOCATE) {
-            BoundingBox box = locate(server, story, level, spec);
+            String key = story.id() + "|" + spec.id;
+            BoundingBox box = located.remove(key);
+            if (box == null && !locateMisses.contains(key)) box = locate(server, story, level, spec);
             if (box == null) {
                 if (spec.fallback != null) {
                     LOTMCraft.LOGGER.info("[Story] Location '{}': no {} nearby, using the fallback", spec.id, spec.locate);
@@ -243,28 +458,55 @@ public final class StoryLocations {
         };
     }
 
-    private static @Nullable BoundingBox locate(MinecraftServer server, StoryDefinition story, ServerLevel level, StoryLocationSpec spec) {
+    private static int searchRadius(ServerLevel level, HolderSet<Structure> set, StoryLocationSpec spec) {
+        int radius = Math.max(1, spec.searchRadius);
+        for (Holder<Structure> holder : set) {
+            for (StructurePlacement placement : level.getChunkSource().getGeneratorState().getPlacementsForStructure(holder)) {
+                if (placement instanceof RandomSpreadStructurePlacement spread) {
+                    int needed = (int) Math.ceil(spec.maxDistance / (spread.spacing() * 16.0)) + 1;
+                    radius = Math.min(radius, Math.max(1, needed));
+                }
+            }
+        }
+        return radius;
+    }
+
+    private static BlockPos locateOrigin(MinecraftServer server, StoryDefinition story, ServerLevel level, StoryLocationSpec spec) {
         BlockPos origin = level.getSharedSpawnPos();
         if (spec.relativeTo != null) {
             GlobalPos rel = get(server, story, spec.relativeTo);
             if (rel != null) origin = rel.pos();
         }
+        return origin;
+    }
+
+    private static @Nullable HolderSet<Structure> locateSet(MinecraftServer server, StoryLocationSpec spec) {
         Registry<Structure> registry = server.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        HolderSet<Structure> set;
         if (spec.locate.startsWith("#")) {
             Optional<HolderSet.Named<Structure>> tag = registry.getTag(TagKey.create(Registries.STRUCTURE, ResourceLocation.parse(spec.locate.substring(1))));
-            if (tag.isEmpty()) return null;
-            set = tag.get();
-        } else {
-            Optional<Holder.Reference<Structure>> holder = registry.getHolder(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.parse(spec.locate)));
-            if (holder.isEmpty()) {
-                LOTMCraft.LOGGER.warn("[Story] Location '{}': unknown structure {}", spec.id, spec.locate);
-                return null;
-            }
-            set = HolderSet.direct(holder.get());
+            return tag.isEmpty() ? null : tag.get();
         }
+        Optional<Holder.Reference<Structure>> holder = registry.getHolder(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.parse(spec.locate)));
+        if (holder.isEmpty()) {
+            LOTMCraft.LOGGER.warn("[Story] Location '{}': unknown structure {}", spec.id, spec.locate);
+            return null;
+        }
+        return HolderSet.direct(holder.get());
+    }
+
+    private static @Nullable BoundingBox locate(MinecraftServer server, StoryDefinition story, ServerLevel level, StoryLocationSpec spec) {
+        BlockPos origin = locateOrigin(server, story, level, spec);
+        HolderSet<Structure> set = locateSet(server, spec);
+        if (set == null) return null;
+        // The search runs on the server thread and checks every candidate spot in a ring of placement regions, so
+        // never search further than max_distance can reach: a radius of 16 regions is ~10,000 blocks for a city and
+        // can stall the server for minutes on a seed without one nearby.
+        int radius = searchRadius(level, set, spec);
+        long started = System.nanoTime();
         Pair<BlockPos, Holder<Structure>> found = level.getChunkSource().getGenerator()
-                .findNearestMapStructure(level, set, origin, spec.searchRadius, false);
+                .findNearestMapStructure(level, set, origin, radius, false);
+        LOTMCraft.LOGGER.info("[Story] Location '{}': searched for {} within {} region(s) in {} ms - {}", spec.id, spec.locate, radius,
+                (System.nanoTime() - started) / 1_000_000L, found == null ? "none found" : "found at " + found.getFirst().toShortString());
         if (found == null) return null;
         BlockPos p = found.getFirst();
         double distance = Math.sqrt(Math.pow(p.getX() - origin.getX(), 2) + Math.pow(p.getZ() - origin.getZ(), 2));
@@ -294,6 +536,8 @@ public final class StoryLocations {
         final BlockState foundation;
         final List<ChunkPos> columns = new ArrayList<>();
         int next;
+        @Nullable List<StoryTemplateTiles.Tile> tiles;
+        @Nullable java.util.concurrent.CompletableFuture<List<StoryTemplateTiles.Tile>> tilesFuture;
 
         private Placement(ServerLevel level, StoryLocationSpec spec, StructureTemplate template, BlockPos base, boolean spotChosen) {
             this.level = level;
@@ -318,6 +562,12 @@ public final class StoryLocations {
                     .setIgnoreEntities(false)
                     .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
             this.box = template.getBoundingBox(settings, origin);
+            if (StoryTemplateTiles.worthTiling(template)) {
+                var blocks = level.holderLookup(net.minecraft.core.registries.Registries.BLOCK);
+                BlockPos o = origin;
+                StructurePlaceSettings s = settings;
+                this.tilesFuture = java.util.concurrent.CompletableFuture.supplyAsync(() -> StoryTemplateTiles.split(template, blocks, o, s));
+            }
             this.foundation = BuiltInRegistries.BLOCK.getOptional(spec.foundation).orElse(Blocks.DIRT).defaultBlockState();
             for (int cx = (box.minX() - pad) >> 4; cx <= (box.maxX() + pad) >> 4; cx++) {
                 for (int cz = (box.minZ() - pad) >> 4; cz <= (box.maxZ() + pad) >> 4; cz++) columns.add(new ChunkPos(cx, cz));
@@ -337,7 +587,25 @@ public final class StoryLocations {
             return new Placement(level, spec, template.get(), base, spotChosen);
         }
 
+        boolean ready() {
+            if (tilesFuture == null) return true;
+            if (!tilesFuture.isDone()) return false;
+            try {
+                tiles = tilesFuture.join();
+            } catch (Exception e) {
+                LOTMCraft.LOGGER.warn("[Story] Location '{}': could not split the template into tiles, placing it whole", spec.id, e);
+                tiles = null;
+            }
+            tilesFuture = null;
+            return true;
+        }
+
         boolean build(long budgetNanos) {
+            if (budgetNanos == Long.MAX_VALUE && tilesFuture != null) {
+                try { tiles = tilesFuture.join(); } catch (Exception e) { tiles = null; }
+                tilesFuture = null;
+            }
+            if (!ready()) return false;
             long deadline = budgetNanos == Long.MAX_VALUE ? Long.MAX_VALUE : System.nanoTime() + budgetNanos;
             while (next < columns.size()) {
                 buildColumn(columns.get(next++));
@@ -366,7 +634,14 @@ public final class StoryLocations {
             }
             BoundingBox slice = new BoundingBox(c.getMinBlockX(), level.getMinBuildHeight(), c.getMinBlockZ(),
                     c.getMaxBlockX(), level.getMaxBuildHeight(), c.getMaxBlockZ());
-            template.placeInWorld(level, origin, origin, settings.copy().setBoundingBox(slice), level.random, Block.UPDATE_CLIENTS);
+            if (tiles != null) {
+                for (StoryTemplateTiles.Tile t : tiles) {
+                    if (!t.box().intersects(slice)) continue;
+                    t.template().placeInWorld(level, t.origin(), t.origin(), t.settings().copy().setBoundingBox(slice), level.random, Block.UPDATE_CLIENTS);
+                }
+            } else {
+                template.placeInWorld(level, origin, origin, settings.copy().setBoundingBox(slice), level.random, Block.UPDATE_CLIENTS);
+            }
             if (natural != null) {
                 for (int x = Math.max(x0, box.minX()); x <= Math.min(x1, box.maxX()); x++) {
                     for (int z = Math.max(z0, box.minZ()); z <= Math.min(z1, box.maxZ()); z++) {
@@ -402,6 +677,9 @@ public final class StoryLocations {
         ChunkPos ticketCenter;
         int ticketRadius;
         Placement placement;
+        StoryLocator locator;
+        StoryLocationSpec locateSpec;
+        long locateStarted;
         int waited;
         long worstTickNanos;
         final long startedAt = System.currentTimeMillis();
@@ -416,11 +694,26 @@ public final class StoryLocations {
             ServerLevel level = level(server, spec);
             if (level == null) return null;
             if (spec.mode == StoryLocationSpec.Mode.LOCATE) {
+                HolderSet<Structure> set = locateSet(server, spec);
+                BlockPos origin = locateOrigin(server, story, level, spec);
+                StoryLocator locator = set == null ? null : StoryLocator.start(level, set, origin, spec.maxDistance);
+                if (locator != null) {
+                    Job job = new Job(story, spec.id, level);
+                    job.locator = locator;
+                    job.locateSpec = spec;
+                    job.locateStarted = System.currentTimeMillis();
+                    LOTMCraft.LOGGER.info("[Story] Background: looking for {} within {} blocks of {} ({} candidate spot(s))", spec.locate,
+                            spec.maxDistance, origin.toShortString(), locator.candidateCount());
+                    return job;
+                }
                 BoundingBox found = locate(server, story, level, spec);
                 if (found != null || spec.fallback == null || spec.fallback.structure == null) {
+                    if (found != null) located.put(story.id() + "|" + spec.id, found);
+                    else locateMisses.add(story.id() + "|" + spec.id);
                     get(server, story, spec.id);
                     return null;
                 }
+                locateMisses.add(story.id() + "|" + spec.id);
                 spec = spec.fallback;
             }
             if (spec.structure == null) {
@@ -428,22 +721,61 @@ public final class StoryLocations {
                 return null;
             }
             Job job = new Job(story, spec.id, level);
-            job.spec = spec;
-            job.base = basePosition(server, story, level, spec, false);
-            if (job.base == null) return null;
+            return job.prepare(server, spec) ? job : null;
+        }
+
+        private BlockPos avoidOverlaps(BlockPos p) {
+            return StoryLocations.avoidOverlaps(level, story, id, spec, size, p);
+        }
+
+        private boolean prepare(MinecraftServer server, StoryLocationSpec spec) {
+            this.spec = spec;
+            this.base = basePosition(server, story, level, spec, false);
+            if (base == null) return false;
             Optional<StructureTemplate> template = level.getStructureManager().get(spec.structure);
-            job.size = template.map(StructureTemplate::getSize).orElse(new Vec3i(16, 16, 16));
+            size = template.map(StructureTemplate::getSize).orElse(new Vec3i(16, 16, 16));
             boolean fixedY = spec.hasY && spec.mode != StoryLocationSpec.Mode.SPAWN;
-            if (spec.avoidWater && !fixedY) {
-                int step = (int) (Math.max(job.size.getX(), job.size.getZ()) * 1.5) + 8;
+            GlobalPos planned = isPlanned(server, story, spec.id) ? peek(server, story, spec.id) : null;
+            if (planned != null) {
+                chooseSpot(planned.pos());
+            } else if (spec.avoidWater && !fixedY) {
+                int step = (int) (Math.max(size.getX(), size.getZ()) * 1.5) + 8;
                 int[][] offsets = {{0, 0}, {1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
-                for (int[] o : offsets) job.candidates.add(job.base.offset(o[0] * step, 0, o[1] * step));
-                job.requestSamples();
+                for (int[] o : offsets) candidates.add(base.offset(o[0] * step, 0, o[1] * step));
+                requestSamples();
             } else {
-                job.chooseSpot(job.base);
+                chooseSpot(base);
             }
-            LOTMCraft.LOGGER.info("[Story] Background: preparing '{}' around {}", spec.id, job.base.toShortString());
-            return job;
+            LOTMCraft.LOGGER.info("[Story] Background: preparing '{}' around {}", spec.id, base.toShortString());
+            return true;
+        }
+
+        private boolean tickLocate(MinecraftServer server, StorySavedData data) {
+            Optional<BoundingBox> result = locator.poll();
+            if (result == null) return false;
+            locator.release();
+            locator = null;
+            String key = story.id() + "|" + id;
+            long ms = System.currentTimeMillis() - locateStarted;
+            if (result.isPresent()) {
+                LOTMCraft.LOGGER.info("[Story] Background: found {} for '{}' after {} ms", locateSpec.locate, id, ms);
+                located.put(key, result.get());
+                resolve(server, story, locateSpec, data);
+                return true;
+            }
+            locateMisses.add(key);
+            StoryLocationSpec fallback = locateSpec.fallback;
+            LOTMCraft.LOGGER.info("[Story] Background: no {} within {} blocks for '{}' ({} ms){}", locateSpec.locate, locateSpec.maxDistance,
+                    id, ms, fallback != null ? ", building the fallback" : "");
+            if (fallback == null || fallback.structure == null) {
+                resolve(server, story, locateSpec, data);
+                return true;
+            }
+            if (!prepare(server, fallback)) {
+                resolve(server, story, locateSpec, data);
+                return true;
+            }
+            return false;
         }
 
         private List<ChunkPos> sampleChunks(BlockPos c) {
@@ -470,7 +802,7 @@ public final class StoryLocations {
 
         private void chooseSpot(BlockPos chosen) {
             releaseSamples();
-            spot = chosen;
+            spot = avoidOverlaps(chosen);
             int half = Math.max(size.getX(), size.getZ()) / 2 + 4 + (spec.blend ? spec.blendMargin : 0);
             ticketCenter = new ChunkPos(spot);
             ticketRadius = Math.min(16, (half >> 4) + 1);
@@ -478,6 +810,7 @@ public final class StoryLocations {
         }
 
         boolean tick(MinecraftServer server, StorySavedData data) {
+            if (locator != null) return tickLocate(server, data);
             if (spot == null) {
                 for (ChunkPos cp : sampleTickets) if (!loaded(cp.x, cp.z)) return false;
                 BlockPos c = candidates.get(candidate);
@@ -499,24 +832,30 @@ public final class StoryLocations {
                 }
                 return false;
             }
-            boolean built = placement.build(BUILD_BUDGET_NANOS);
+            // Players are looking at the loading screen while "prepare" items build: use most of the tick.
+            boolean built = placement.build(StoryPreparation.isActive() ? 35_000_000L : BUILD_BUDGET_NANOS);
             if (!built) return false;
             complete(data);
             return true;
         }
 
 
-        void finishNow(MinecraftServer server, StorySavedData data) {
-            if (spot == null) chooseSpot(findDryGround(level, base, size));
-            if (placement == null) placement = Placement.create(level, spec, withGround(spot), true);
-            if (placement == null) {
-                finishWithout(data);
+        // Never builds synchronously: a big template (the city) took up to a minute and froze the server
+        void provisional(MinecraftServer server, StorySavedData data) {
+            BlockPos at;
+            if (locator != null) {
+                StoryLocationSpec fallback = locateSpec.fallback;
+                BlockPos guess = fallback != null ? basePosition(server, story, level, fallback, false) : null;
+                if (guess == null) guess = locateOrigin(server, story, level, locateSpec);
+                at = estimateGround(level, guess);
             } else {
-                placement.build(Long.MAX_VALUE);
-                complete(data);
+                at = estimateGround(level, spot != null ? spot : base);
             }
-            job = null;
+            data.setLocation(story.id().toString(), id, GlobalPos.of(level.dimension(), at));
+            LOTMCraft.LOGGER.info("[Story] Location '{}' was needed before it was ready: using {} for now, it keeps going in the background",
+                    id, at.toShortString());
         }
+
 
         private BlockPos withGround(BlockPos p) {
             boolean fixedY = spec.hasY && spec.mode != StoryLocationSpec.Mode.SPAWN;
@@ -554,6 +893,7 @@ public final class StoryLocations {
         }
 
         void cancel() {
+            if (locator != null) locator.release();
             releaseSamples();
             if (ticketCenter != null) level.getChunkSource().removeRegionTicket(TICKET, ticketCenter, ticketRadius, ticketCenter);
         }
@@ -567,6 +907,21 @@ public final class StoryLocations {
         out.put(id + ".center", center);
         out.put(id + ".base", new BlockPos(cx, floor + 1, cz));
         out.put(id + ".front", new BlockPos(cx, surface(level, cx, fz), fz));
+        out.put(id + ".min", new BlockPos(box.minX(), box.minY(), box.minZ()));
+        out.put(id + ".max", new BlockPos(box.maxX(), box.maxY(), box.maxZ()));
+    }
+
+    public static Map<String, BoundingBox> footprints(MinecraftServer server, StoryDefinition story, net.minecraft.resources.ResourceKey<Level> dimension) {
+        Map<String, GlobalPos> locs = StorySavedData.get(server).locations(story.id().toString());
+        Map<String, BoundingBox> out = new LinkedHashMap<>();
+        for (var e : locs.entrySet()) {
+            String k = e.getKey();
+            if (!k.endsWith(".min") || !e.getValue().dimension().equals(dimension)) continue;
+            String owner = k.substring(0, k.length() - 4);
+            GlobalPos max = locs.get(owner + ".max");
+            if (max != null) out.put(owner, BoundingBox.fromCorners(e.getValue().pos(), max.pos()));
+        }
+        return out;
     }
 
     private static void flatten(ServerLevel level, int x0, int z0, int x1, int z1, int floor, int clearTop, BlockState foundation) {

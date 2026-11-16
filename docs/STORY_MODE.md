@@ -347,6 +347,7 @@ later session uses the same spot. A location can
 | `avoid_water` (default true) | Try nearby spots if the chosen one is water or a cliff |
 | `rotation` | `none`, `90`, `180`, `270` or `random` |
 | `lazy` | Build in the background after the world starts instead of during world creation (see below) |
+| `priority` | Background build order, higher first (default 0). The main story builds the city (100) and the inn (90) first so the main road exists early |
 | `entities` | Entities spawned once when the place is built (story NPCs): `entity`, `at` (a marker or `center`/`front`/`base`), `dx/dy/dz`, `yaw`, `tag`, `name`, `nbt`, `invulnerable`, `no_ai` (both default true) |
 
 **Defaults for every location.** `"location_defaults": {"blend_margin": 12}` (in any story file, before the locations
@@ -363,7 +364,45 @@ just outside the north edge) and `.origin`. Use them anywhere a `location` is ac
 **Building.** Non-lazy locations are built during world creation, before anybody joins. Lazy ones are queued and built
 in the background right after the world starts: their chunks generate asynchronously, then the template is placed
 one 16x16 column per tick. A big location (the 113x101 city) takes about a minute and never freezes the server; small
-ones take a few seconds. If a lazy location is needed before it's done, it's finished immediately.
+ones take a few seconds. Nothing is ever searched or built synchronously: if a lazy location is needed before it's
+done (a compass, a teleport, `/story location tp`), it gets a provisional position right away (where it is going,
+with the ground height estimated from the terrain noise) and is moved to the front of the build queue. Its markers and
+entities appear when the build finishes, and the finished position replaces the provisional one.
+
+**Prepared before play.** `"prepare"` names the places and walkways the opening of the story needs. They are built
+first, with most of each server tick, while every player sees a loading screen (the story's title, a turning brass
+sigil, falling ash, a progress bar with the current step, rotating tips). Players stand still and can't be hurt
+meanwhile, and the story only starts when everything listed is ready. Everything else keeps building in the background
+afterwards, as before.
+
+```json
+"prepare": {
+  "title": "The Survivor",
+  "locations": [{"id": "city", "text": "Raising the city"}, "inn"],
+  "paths": [{"id": "village_to_inn", "text": "Laying the road to the inn"}, "inn_to_city"],
+  "tips": ["Press O to open your journal.", "Not every voice that calls your name belongs to someone."]
+}
+```
+Entries are ids or `{"id", "text"}` (the step shown while it is built). Non-lazy locations are built during world
+creation anyway, so list the lazy ones the opening needs. A later story file can add to the lists.
+
+**Plan first, build second.** Before anything is built, every queued location is planned in build order: its spot
+is picked (dry ground, clear of everything planned or built before it) and recorded with its footprint. That takes a
+moment per location (the terrain is read from the world generator's noise, so no chunk is generated for it);
+building one can take a minute. Walkways only need the plans, so the main road is laid within
+the first half minute while the city is still going up - and the city is then built exactly where the road ends.
+
+**Story builds never overlap.** Every build records its footprint (`<id>.min` / `<id>.max`); a new one is pushed
+outward, away from whatever it would touch, until it clears every earlier build by a few blocks. Templates bigger
+than 96x96 are split into tiles off the server thread first, so each chunk only processes its own blocks (the large
+city would otherwise cost about half a second per chunk).
+
+`locate` searches never block the server either. The candidate spots within `max_distance` are worked out from the
+structure's placement rules, spots in the wrong biome are dropped, and the rest are generated on the world-generation
+threads; the nearest one that really has the structure wins. (A server-thread search used to freeze the game for
+minutes on seeds without a nearby city.) `search_radius` is capped to what `max_distance` can reach. When the server stops, the chunks the
+builders asked for are allowed to finish generating (at most 15 seconds, usually well under one) before the builders
+let go of them: a chunk dropped half-way through generation can leave the shutdown spinning forever.
 
 `/story location list` shows what is resolved, `/story location tp <id>` takes you there, `/story location forget <id>`
 makes it get placed again next time (the old blocks stay).
@@ -387,7 +426,7 @@ with a hand-made one, save it with a structure block under the same name and kee
 | `pell_flat` | `entry`, `pell` |
 | `sunken_chapel` | `entry`, `choir_a`, `choir_b`, `altar`, `stranger` |
 | `roadside_inn` | `entry`, `innkeeper`, `hearth`, `stable`, `sign` |
-| `wayside_shrine`, `milestone`, `broken_cart` | none (roadside features for walkways) |
+| `wayside_shrine`, `milestone`, `broken_cart`, `signpost`, `roadside_well`, `travelers_camp`, `watchtower`, `farmstead` | none (roadside features for walkways) |
 
 ## Walkways (procedural paths)
 
@@ -423,12 +462,20 @@ Roads between story locations are generated, not hand-built. Each path runs from
 | `wiggle`, `wavelength` | How far (blocks) and how often the road bends; ends are always straight |
 | `clear_height`, `max_cut` | Plants and trees above the road are always cleared up to `clear_height`; solid terrain only where the road cuts at most `max_cut` deep |
 
-A path needs `from`, `to` (locations or markers) and `style` (a name or an inline style object). `trim_from` /
-`trim_to` keep it out of the buildings at either end (about half the structure's size), `seed` fixes the shape.
+A path needs `from`, `to` (locations or markers) and `style` (a name or an inline style object). `priority`
+(optional) makes it go ahead of location builds: no location with a lower or equal priority starts building while the
+path can be built (the main story gives the village - inn - city road 100). It starts and
+ends at the edge of its two builds by itself (from their footprints); `trim_from` / `trim_to` can only push the ends
+further out. `seed` fixes the shape.
 
-The road follows the terrain but never climbs more than one block per step. Paths are built in the background once
-both ends exist and the location builder is idle, one 24-step segment at a time (chunks load asynchronously first),
-and are remembered per world. `/story path list` shows their state, `/story path rebuild <id>` builds one again (the
+The road follows the natural ground (roofs and trees don't lift it) but never climbs more than one block per step.
+It bends around every other story build in its way, passing each on the side away from its centre and easing in and
+out of the bend, and it never replaces or clears anything built: wherever a column holds planks, bricks, glass and the
+like (a natural village, somebody's house), the road leaves those cells alone. Natural ground, plants, trees, water
+and other walkways are fair game. Roadside features skip spots that overlap a build.
+
+Each path starts as soon as both of its ends are *planned* - it doesn't wait for them to be built - and is built one
+24-step segment at a time (chunks load asynchronously first). Paths are remembered per world. `/story path list` shows their state, `/story path rebuild <id>` builds one again (the
 old blocks stay).
 
 ## Barriers
@@ -698,8 +745,10 @@ Flags from the outline: `path` and `church` (text), `figure_trust`, `found_keeps
 - Builds: all `story/*` templates are generated by `tools/story/build_structures.py` (burned timber village with
   mill and shrine, ruined chapel, wagon camp, two churches with towers, market with stalls and fountain, townhouse,
   warehouse with loft and office, walled cemetery with mausoleum, morgue, flat, flooded gothic chapel, coaching inn).
-  The city, safehouse and four churches reuse existing structures; their NPCs stand at `.front` because those
-  templates have no markers yet.
+  The city is the large Victorian city (`victorian_city_large`, 241x229, built by the story ~470 blocks from the
+  village and first in the queue); the safehouse and four churches reuse existing structures, their NPCs stand at
+  `.front` because those templates have no markers yet. The churches and Act 2 sites stand in a ring 180-200 blocks
+  around the city centre.
 - The Steam & Machinery and Knowledge & Wisdom churches give **stand-in potions** (Apprentice, Spectator) because the
   Paragon and White Tower pathways aren't implemented yet.
 - The solo ritual's ingredients (bones, spider eyes, the "Hollow Thing") are vanilla stand-ins.

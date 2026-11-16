@@ -97,6 +97,7 @@ public final class StoryManager {
     private static void ensureStarted(StoryContext ctx) {
         StoryProgress p = ctx.progress();
         if (p.started()) return;
+        if (StoryPreparation.isActive()) return; // whatever asked (an advancement, an event...), the story waits for the world
         p.setStarted(true);
         ctx.story().initialVars().forEach((k, v) -> { if (!p.vars().containsKey(k)) p.setVar(k, v); });
         markDirty(p);
@@ -437,7 +438,8 @@ public final class StoryManager {
         StoryDefinition active = activeStory(server);
         if (active != null) {
             StoryLocations.tickBuilder(server, active);
-            if (StoryLocations.isIdle()) StoryPaths.tick(server, active);
+            StoryPaths.tick(server, active);
+            StoryPreparation.tick(server, active);
         }
         if (server.getTickCount() % 4 == 0) {
             if (active != null && !active.barriers().isEmpty()) StoryBarriers.tick(server, active);
@@ -453,6 +455,7 @@ public final class StoryManager {
     }
 
     private static void tickStory(MinecraftServer server, StoryDefinition story) {
+        if (StoryPreparation.isActive()) return; // the story starts once the world is ready
         StorySavedData data = StorySavedData.get(server);
         Map<String, List<ServerPlayer>> groups = new HashMap<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -679,6 +682,7 @@ public final class StoryManager {
 
     public static void onLogout(ServerPlayer player) {
         lastGroup.remove(player.getUUID());
+        StoryPreparation.onLogout(player);
     }
 
     public static void refresh(MinecraftServer server) {
@@ -700,7 +704,36 @@ public final class StoryManager {
         if (!firstTime) StoryLocations.queueBackground(server, story);
     }
 
+    // Shutdown waits until no chunk tickets are left, so holding one past this point hangs the game on a black screen
+    public static void onServerStopping(MinecraftServer server) {
+        // Let the chunks the builders asked for finish generating first: a chunk whose request is dropped half-way
+        // through generation can leave the server's shutdown spinning forever in its unload loop.
+        List<java.util.Map.Entry<net.minecraft.server.level.ServerLevel, net.minecraft.world.level.ChunkPos>> requested = new ArrayList<>();
+        StoryLocations.collectRequestedChunks(requested);
+        StoryPaths.collectRequestedChunks(requested);
+        long start = System.currentTimeMillis();
+        long deadline = start + 15_000L;
+        while (System.currentTimeMillis() < deadline) {
+            boolean pending = false;
+            for (var e : requested) {
+                if (e.getKey().getChunkSource().getChunkNow(e.getValue().x, e.getValue().z) == null) {
+                    pending = true;
+                    break;
+                }
+            }
+            if (!pending) break;
+            boolean worked = false;
+            for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) worked |= level.getChunkSource().pollTask();
+            if (!worked) java.util.concurrent.locks.LockSupport.parkNanos(1_000_000L);
+        }
+        LOTMCraft.LOGGER.info("[Story] Server stopping: let {} requested chunk(s) finish in {} ms, releasing the builders' chunk tickets",
+                requested.size(), System.currentTimeMillis() - start);
+        StoryLocations.clearBuilder();
+        StoryPaths.clear();
+    }
+
     public static void onServerStopped() {
+        StoryPreparation.clear();
         StoryBarriers.clear();
         StoryLocations.clearBuilder();
         StoryPaths.clear();

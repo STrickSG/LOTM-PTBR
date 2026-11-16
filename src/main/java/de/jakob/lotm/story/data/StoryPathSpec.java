@@ -24,6 +24,7 @@ public final class StoryPathSpec {
     public final @Nullable String styleRef;
     public final @Nullable Style inlineStyle;
     public final long seed;
+    public final int priority;
 
     public StoryPathSpec(String id, JsonObject json) {
         this.id = id;
@@ -42,10 +43,15 @@ public final class StoryPathSpec {
             this.inlineStyle = null;
         }
         this.seed = json.has("seed") ? json.get("seed").getAsLong() : id.hashCode();
+        this.priority = StoryJson.getInt(json, "priority", Integer.MIN_VALUE); // unset: never holds back a location build
     }
 
     public static final class Palette {
         private final List<BlockState> states = new ArrayList<>();
+
+        public List<BlockState> states() {
+            return states;
+        }
         private final List<Integer> weights = new ArrayList<>();
         private int total;
 

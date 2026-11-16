@@ -4,6 +4,7 @@
 
   "locations": {
     "inn": {
+      "priority": 90,
       "relative_to": "village", "toward": "city", "fraction": 0.45, "side": 20, "lazy": true,
       "structure": "lotmcraft:story/roadside_inn", "ground_level": 1, "blend": true, "foundation": "minecraft:dirt",
       "entities": [
@@ -25,7 +26,12 @@
       "features": [
         {"structure": "lotmcraft:story/milestone", "spacing": 72, "offset": 1, "chance": 0.8, "blend": true},
         {"structure": "lotmcraft:story/wayside_shrine", "spacing": 150, "offset": 3, "chance": 1.0, "blend": true},
-        {"structure": "lotmcraft:story/broken_cart", "spacing": 210, "offset": 3, "chance": 0.6, "blend": true}
+        {"structure": "lotmcraft:story/broken_cart", "spacing": 210, "offset": 3, "chance": 0.6, "blend": true},
+        {"structure": "lotmcraft:story/signpost", "spacing": 95, "offset": 1, "chance": 0.7, "blend": true},
+        {"structure": "lotmcraft:story/roadside_well", "spacing": 115, "offset": 2, "chance": 0.6, "blend": true},
+        {"structure": "lotmcraft:story/travelers_camp", "spacing": 130, "offset": 4, "chance": 0.7, "blend": true},
+        {"structure": "lotmcraft:story/farmstead", "spacing": 170, "offset": 6, "chance": 0.9, "blend": true},
+        {"structure": "lotmcraft:story/watchtower", "spacing": 240, "offset": 5, "chance": 0.8, "blend": true}
       ],
       "wiggle": 8, "wavelength": 120, "clear_height": 4, "max_cut": 4
     },
@@ -38,7 +44,11 @@
       "bridge": {"deck": {"minecraft:stone_bricks": 3, "minecraft:cracked_stone_bricks": 1}, "rail": "minecraft:stone_brick_wall",
         "support": "minecraft:stone_bricks"},
       "lamps": {"post": "minecraft:dark_oak_fence", "top": "minecraft:lantern", "height": 3, "spacing": 14},
-      "features": [{"structure": "lotmcraft:story/milestone", "spacing": 90, "offset": 2, "chance": 0.7, "blend": true}],
+      "features": [
+        {"structure": "lotmcraft:story/milestone", "spacing": 90, "offset": 2, "chance": 0.7, "blend": true},
+        {"structure": "lotmcraft:story/roadside_well", "spacing": 70, "offset": 2, "chance": 0.5, "blend": true},
+        {"structure": "lotmcraft:story/signpost", "spacing": 55, "offset": 1, "chance": 0.6, "blend": true}
+      ],
       "wiggle": 3, "wavelength": 90, "clear_height": 5, "max_cut": 5
     },
     "gravel_lane": {
@@ -57,31 +67,38 @@
       "foundation": "minecraft:dirt",
       "bridge": {"deck": {"minecraft:mangrove_planks": 2, "minecraft:mossy_cobblestone": 1}, "rail": "minecraft:mangrove_fence",
         "support": "minecraft:mangrove_log"},
-      "features": [{"structure": "lotmcraft:story/broken_cart", "spacing": 120, "offset": 2, "chance": 0.4, "blend": true}],
+      "features": [
+        {"structure": "lotmcraft:story/broken_cart", "spacing": 120, "offset": 2, "chance": 0.4, "blend": true},
+        {"structure": "lotmcraft:story/travelers_camp", "spacing": 150, "offset": 3, "chance": 0.5, "blend": true}
+      ],
       "wiggle": 11, "wavelength": 60, "clear_height": 3, "max_cut": 2
     },
     "dirt_trail": {
       "width": 2,
       "blocks": {"minecraft:dirt_path": 5, "minecraft:coarse_dirt": 2},
       "foundation": "minecraft:dirt",
-      "features": [{"structure": "lotmcraft:story/wayside_shrine", "spacing": 180, "offset": 2, "chance": 0.7, "blend": true}],
+      "features": [
+        {"structure": "lotmcraft:story/wayside_shrine", "spacing": 180, "offset": 2, "chance": 0.7, "blend": true},
+        {"structure": "lotmcraft:story/travelers_camp", "spacing": 140, "offset": 3, "chance": 0.6, "blend": true},
+        {"structure": "lotmcraft:story/signpost", "spacing": 100, "offset": 1, "chance": 0.6, "blend": true}
+      ],
       "wiggle": 9, "wavelength": 80, "clear_height": 3, "max_cut": 3
     }
   },
 
   "paths": {
-    "_comment": "trim_from / trim_to keep the road out of the buildings at either end (roughly half the structure's size).",
-    "village_to_inn": {"from": "village", "to": "inn", "trim_from": 36, "trim_to": 17, "style": "country_road"},
-    "inn_to_city": {"from": "inn", "to": "city", "trim_from": 17, "trim_to": 62, "style": "country_road"},
-    "village_to_trader": {"from": "village", "to": "trader_camp", "trim_from": 36, "trim_to": 10, "style": "dirt_trail"},
-    "safehouse_to_ruin": {"from": "safehouse", "to": "haunted_ruin", "trim_from": 14, "trim_to": 13, "style": "overgrown_trail"},
-    "city_to_market": {"from": "city", "to": "city_market", "trim_from": 60, "trim_to": 17, "style": "cobble_street"},
-    "market_to_morgue": {"from": "city_market", "to": "morgue", "trim_from": 17, "trim_to": 12, "style": "cobble_street"},
-    "city_to_warehouse": {"from": "city", "to": "warehouse", "trim_from": 60, "trim_to": 15, "style": "cobble_street"},
-    "city_to_silent_house": {"from": "city", "to": "silent_house", "trim_from": 62, "trim_to": 9, "style": "cobble_street"},
-    "city_to_pell": {"from": "city", "to": "pell_flat", "trim_from": 56, "trim_to": 7, "style": "cobble_street"},
-    "city_to_cemetery": {"from": "city", "to": "cemetery", "trim_from": 72, "trim_to": 17, "style": "gravel_lane"},
-    "cemetery_to_chapel": {"from": "cemetery", "to": "sunken_chapel", "trim_from": 17, "trim_to": 18, "style": "overgrown_trail"}
+    "_comment": "Each road starts and ends at the edge of its two builds (trimmed automatically from their footprints), bends around other story builds, and never cuts through anything built.",
+    "village_to_inn": {"priority": 100, "from": "village", "to": "inn", "style": "country_road"},
+    "inn_to_city": {"priority": 100, "from": "inn", "to": "city", "style": "country_road"},
+    "village_to_trader": {"from": "village", "to": "trader_camp", "style": "dirt_trail"},
+    "safehouse_to_ruin": {"from": "safehouse", "to": "haunted_ruin", "style": "overgrown_trail"},
+    "city_to_market": {"from": "city", "to": "city_market", "style": "cobble_street"},
+    "market_to_morgue": {"from": "city_market", "to": "morgue", "style": "cobble_street"},
+    "city_to_warehouse": {"from": "city", "to": "warehouse", "style": "cobble_street"},
+    "city_to_silent_house": {"from": "city", "to": "silent_house", "style": "cobble_street"},
+    "city_to_pell": {"from": "city", "to": "pell_flat", "style": "cobble_street"},
+    "city_to_cemetery": {"from": "city", "to": "cemetery", "style": "gravel_lane"},
+    "cemetery_to_chapel": {"from": "cemetery", "to": "sunken_chapel", "style": "overgrown_trail"}
   },
 
   "interactions": [

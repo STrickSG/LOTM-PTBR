@@ -7,8 +7,8 @@
   "step": "underground_structures",
   "start_height": {
     "type": "minecraft:uniform",
-    "min_inclusive": { "absolute": -5 },
-    "max_inclusive": { "absolute": -45 }
+    "min_inclusive": { "absolute": -45 },
+    "max_inclusive": { "absolute": -5 }
   },
   "liquid_settings": "apply_waterlogging",
   "spawn_overrides": {}

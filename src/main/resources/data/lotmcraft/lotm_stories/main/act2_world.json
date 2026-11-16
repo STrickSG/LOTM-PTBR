@@ -11,7 +11,7 @@
 
   "locations": {
     "city_market": {
-      "relative_to": "city", "dx": 150, "dz": 0, "lazy": true,
+      "relative_to": "city", "dx": 200, "dz": 10, "lazy": true,
       "structure": "lotmcraft:story/city_market", "ground_level": 1, "blend": true, "foundation": "minecraft:stone",
       "entities": [
         {"at": "bertram", "yaw": -90, "tag": "story_bertram", "name": {"text": "Bertram Hollis, Bookseller", "color": "gold"},
@@ -28,18 +28,18 @@
           "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_5.png", "slim": true}}
       ]
     },
-    "silent_house": {"relative_to": "city", "dx": -170, "dz": -60, "lazy": true, "structure": "lotmcraft:story/silent_house", "ground_level": 1, "blend": true},
-    "warehouse": {"relative_to": "city", "dx": 70, "dz": 180, "lazy": true, "structure": "lotmcraft:story/warehouse", "ground_level": 1, "blend": true},
-    "cemetery": {"relative_to": "city", "dx": -170, "dz": 150, "lazy": true, "structure": "lotmcraft:story/cemetery", "ground_level": 1, "blend": true},
-    "morgue": {"relative_to": "city", "dx": 175, "dz": -120, "lazy": true, "structure": "lotmcraft:story/morgue", "ground_level": 1, "blend": true},
+    "silent_house": {"relative_to": "city", "dx": -205, "dz": 10, "lazy": true, "structure": "lotmcraft:story/silent_house", "ground_level": 1, "blend": true},
+    "warehouse": {"relative_to": "city", "dx": 90, "dz": 200, "lazy": true, "structure": "lotmcraft:story/warehouse", "ground_level": 1, "blend": true},
+    "cemetery": {"relative_to": "city", "dx": -185, "dz": 200, "lazy": true, "structure": "lotmcraft:story/cemetery", "ground_level": 1, "blend": true},
+    "morgue": {"relative_to": "city", "dx": 190, "dz": -110, "lazy": true, "structure": "lotmcraft:story/morgue", "ground_level": 1, "blend": true},
     "pell_flat": {
-      "relative_to": "city", "dx": -40, "dz": -185, "lazy": true, "structure": "lotmcraft:story/pell_flat", "ground_level": 1, "blend": true,
+      "relative_to": "city", "dx": -150, "dz": -160, "lazy": true, "structure": "lotmcraft:story/pell_flat", "ground_level": 1, "blend": true,
       "entities": [
         {"at": "pell", "yaw": 180, "tag": "story_pell", "name": {"text": "Edgar Pell", "color": "gray"},
           "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_7.png"}}
       ]
     },
-    "sunken_chapel": {"relative_to": "city", "dx": -330, "dz": 230, "lazy": true, "structure": "lotmcraft:story/sunken_chapel", "ground_level": 1, "blend": true},
+    "sunken_chapel": {"relative_to": "city", "dx": -340, "dz": 250, "lazy": true, "structure": "lotmcraft:story/sunken_chapel", "ground_level": 1, "blend": true},
     "lamplighter": {"relative_to": "city_market", "dx": 70, "dz": 45, "lazy": true}
   },
 

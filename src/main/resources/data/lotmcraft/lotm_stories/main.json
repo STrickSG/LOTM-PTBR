@@ -52,6 +52,27 @@
       "world": {"gamerules": {"doDaylightCycle": true, "doWeatherCycle": true, "allowBeyonderSpawning": true}}}
   ],
 
+  "prepare": {
+    "_comment": "Built before anyone plays, behind a loading screen: the places and roads the opening needs. Everything else keeps building in the background afterwards.",
+    "title": "The Survivor",
+    "locations": [
+      {"id": "city", "text": "Raising the city"},
+      {"id": "inn", "text": "Lighting the lanterns of the Drowned Lantern"}
+    ],
+    "paths": [
+      {"id": "village_to_inn", "text": "Laying the road to the inn"},
+      {"id": "inn_to_city", "text": "Laying the road to the city"}
+    ],
+    "tips": [
+      "Press O to open your journal: quests, the story so far, and everything that was said.",
+      "Not every voice that calls your name belongs to someone.",
+      "The shrines along the road are older than the road. Leave a candle if you have one.",
+      "A Beyonder's potion is only the beginning. Acting out its role is what keeps you sane.",
+      "Choices are remembered. Some are remembered longer than others.",
+      "Rest at the inn to set where you wake if you fall."
+    ]
+  },
+
   "atmosphere": {
     "_comment": "Story-wide mood, everywhere: a little darker, a cool tint, a soft vignette and a hazy horizon. Local areas below override it near their location.",
     "darkness": 0.14,
@@ -90,11 +111,12 @@
     },
 
     "city": {
-      "locate": "lotmcraft:victorian_city", "relative_to": "village", "search_radius": 16, "max_distance": 900, "lazy": true,
-      "fallback": {"relative_to": "village", "dx": 40, "dz": 560, "structure": "lotmcraft:victorian_city", "ground_level": 9, "blend": true, "blend_margin": 14, "foundation": "minecraft:stone"}
+      "_comment": "The large Victorian city, built by the story (priority: first, so the road to it exists early). Everything around it keeps clear of its footprint.",
+      "relative_to": "village", "dx": 40, "dz": 470, "lazy": true, "priority": 100,
+      "structure": "lotmcraft:victorian_city_large", "ground_level": 9, "blend": true, "blend_margin": 14, "foundation": "minecraft:stone"
     },
     "church_evernight": {
-      "relative_to": "city", "dx": 0, "dz": -100, "lazy": true, "structure": "lotmcraft:evernight_church", "ground_level": 0, "blend": true, "foundation": "minecraft:stone",
+      "relative_to": "city", "dx": -80, "dz": -180, "lazy": true, "structure": "lotmcraft:evernight_church", "ground_level": 0, "blend": true, "foundation": "minecraft:stone",
       "entities": [
         {"at": "front", "dx": -2, "tag": "story_priest_evernight", "name": "Evernight Deacon", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:cleric\",level:5,type:\"minecraft:taiga\"}}"}},
@@ -103,7 +125,7 @@
       ]
     },
     "church_storms": {
-      "relative_to": "city", "dx": 90, "dz": -55, "lazy": true, "structure": "lotmcraft:storm_church", "ground_level": 1, "blend": true, "foundation": "minecraft:stone",
+      "relative_to": "city", "dx": 110, "dz": -185, "lazy": true, "structure": "lotmcraft:storm_church", "ground_level": 1, "blend": true, "foundation": "minecraft:stone",
       "entities": [
         {"at": "front", "dx": -2, "tag": "story_priest_storms", "name": "Storm Chaplain", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:cleric\",level:5,type:\"minecraft:swamp\"}}"}},
@@ -112,7 +134,7 @@
       ]
     },
     "church_steam": {
-      "relative_to": "city", "dx": 90, "dz": 55, "lazy": true, "structure": "lotmcraft:story/church_steam", "ground_level": 1, "blend": true, "foundation": "minecraft:stone",
+      "relative_to": "city", "dx": 195, "dz": 120, "lazy": true, "structure": "lotmcraft:story/church_steam", "ground_level": 1, "blend": true, "foundation": "minecraft:stone",
       "entities": [
         {"at": "priest", "tag": "story_priest_steam", "name": "Steam Deacon", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:toolsmith\",level:5,type:\"minecraft:plains\"}}"}},
@@ -121,7 +143,7 @@
       ]
     },
     "church_sun": {
-      "relative_to": "city", "dx": 0, "dz": 100, "lazy": true, "structure": "lotmcraft:blazing_sun_church", "ground_level": 0, "blend": true, "foundation": "minecraft:stone",
+      "relative_to": "city", "dx": 0, "dz": 190, "lazy": true, "structure": "lotmcraft:blazing_sun_church", "ground_level": 0, "blend": true, "foundation": "minecraft:stone",
       "entities": [
         {"at": "front", "dx": -2, "tag": "story_priest_sun", "name": "Sun Acolyte", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:cleric\",level:5,type:\"minecraft:desert\"}}"}},
@@ -130,7 +152,7 @@
       ]
     },
     "church_earth": {
-      "relative_to": "city", "dx": -90, "dz": 55, "lazy": true, "structure": "lotmcraft:harvest_church", "ground_level": 7, "blend": true, "foundation": "minecraft:stone",
+      "relative_to": "city", "dx": -195, "dz": 110, "lazy": true, "structure": "lotmcraft:harvest_church", "ground_level": 7, "blend": true, "foundation": "minecraft:stone",
       "entities": [
         {"at": "front", "dx": -2, "tag": "story_priest_earth", "name": "Harvest Sister", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:farmer\",level:5,type:\"minecraft:plains\"}}"}},
@@ -139,7 +161,7 @@
       ]
     },
     "church_knowledge": {
-      "relative_to": "city", "dx": -90, "dz": -55, "lazy": true, "structure": "lotmcraft:story/church_knowledge", "ground_level": 1, "blend": true, "foundation": "minecraft:stone",
+      "relative_to": "city", "dx": -200, "dz": -80, "lazy": true, "structure": "lotmcraft:story/church_knowledge", "ground_level": 1, "blend": true, "foundation": "minecraft:stone",
       "entities": [
         {"at": "priest", "tag": "story_priest_knowledge", "name": "Lector of Wisdom", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:librarian\",level:5,type:\"minecraft:snow\"}}"}},
