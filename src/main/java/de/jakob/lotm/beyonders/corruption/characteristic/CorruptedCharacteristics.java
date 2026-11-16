@@ -1,10 +1,14 @@
 package de.jakob.lotm.beyonders.corruption.characteristic;
 
 import de.jakob.lotm.attachments.CorruptionComponent;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.PathwayPriorityResolver;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.gamerule.ModGameRules;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -17,52 +21,80 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+
 
 public final class CorruptedCharacteristics {
     private static final String KEY = "lotm_corruption";
+    private static final long SECRET = 0x1F3A9C7B2E4D6A58L;
+    private static final int MARK_A = 0x5A, MARK_B = 0x3C;
     public record Corruption(String pathway, CorruptionTier tier) {}
     private CorruptedCharacteristics() {}
-    public static boolean enabled(Level level) {
-        return level.getGameRules().getBoolean(ModGameRules.DO_CORRUPT_CHAR);
+    public static boolean enabled(Level level) {return level.getGameRules().getBoolean(ModGameRules.DO_CORRUPT_CHAR);}
+    //scrambled storage
+    private static long mix(long x) {
+        x += 0x9E3779B97F4A7C15L;
+        x = (x ^ (x >>> 30)) * 0xBF58476D1CE4E5B9L;
+        x = (x ^ (x >>> 27)) * 0x94D049BB133111EBL;
+        return x ^ (x >>> 31);
+    }
+    private static String encode(String pathway, CorruptionTier tier) {
+        int index = Math.max(0, BeyonderData.pathways.indexOf(pathway));
+        int[] payload = {tier.level(), index, MARK_A, MARK_B};
+        long nonce = ThreadLocalRandom.current().nextLong();
+        long stream = mix(nonce ^ SECRET);
+        StringBuilder sb = new StringBuilder(String.format("%016x", nonce));
+        for (int i = 0; i < payload.length; i++) {
+            sb.append(String.format("%02x", (payload[i] ^ (int) (stream >>> (8 * i))) & 0xFF));
+        }
+        return sb.toString();
+    }
+    @Nullable
+    private static Corruption decode(String text) {
+        if (text.length() != 24) return null;
+        try {
+            long nonce = Long.parseUnsignedLong(text.substring(0, 16), 16);
+            long stream = mix(nonce ^ SECRET);
+            int[] payload = new int[4];
+            for (int i = 0; i < 4; i++) {
+                payload[i] = (Integer.parseInt(text.substring(16 + 2 * i, 18 + 2 * i), 16) ^ (int) (stream >>> (8 * i))) & 0xFF;
+            }
+            if (payload[2] != MARK_A || payload[3] != MARK_B) return null;
+            CorruptionTier tier = CorruptionTier.fromLevel(payload[0]);
+            if (tier == CorruptionTier.NONE || payload[1] >= BeyonderData.pathways.size()) return null;
+            return new Corruption(BeyonderData.pathways.get(payload[1]), tier);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
     //item data
-    public static void attach(ItemStack stack, String pathway, CorruptionTier tier) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
-            CompoundTag corruption = new CompoundTag();
-            corruption.putString("pathway", pathway);
-            corruption.putInt("tier", tier.level());
-            tag.put(KEY, corruption);
-        });
+    public static boolean hasStamp(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null && data.copyTag().contains(KEY);
     }
+    public static void stamp(ItemStack stack) {if (!hasStamp(stack)) write(stack, "", CorruptionTier.NONE);}
+    public static void attach(ItemStack stack, String pathway, CorruptionTier tier) {write(stack, pathway, tier);}
+
+    private static void write(ItemStack stack, String pathway, CorruptionTier tier) {CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(KEY, encode(pathway, tier)));}
     @Nullable
     public static Corruption read(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        CompoundTag corruption = data.copyTag().getCompound(KEY);
-        if (corruption.isEmpty()) return null;
-        CorruptionTier tier = CorruptionTier.fromLevel(corruption.getInt("tier"));
-        if (tier == CorruptionTier.NONE) return null;
-        return new Corruption(corruption.getString("pathway"), tier);
+        CompoundTag tag = data.copyTag();
+        return tag.contains(KEY) ? decode(tag.getString(KEY)) : null;
     }
-    public static boolean isCorrupted(ItemStack stack) {
-        return read(stack) != null;
-    }
+    public static boolean isCorrupted(ItemStack stack) {return read(stack) != null;}
     //moving corruption onto a characteristic
     public static boolean transferHighest(ServerPlayer player, ItemStack stack) {
         if (!enabled(player.level())) return false;
-
         CorruptionComponent component = CorruptionManager.get(player);
         int highest = 0;
         for (CorruptionTier tier : component.getPermanent().values()) highest = Math.max(highest, tier.level());
         if (highest == 0) return false;
-
         List<String> tied = new ArrayList<>();
-        for (Map.Entry<String, CorruptionTier> entry : component.getPermanent().entrySet()) {
-            if (entry.getValue().level() == highest) tied.add(entry.getKey());
-        }
+        for (Map.Entry<String, CorruptionTier> entry : component.getPermanent().entrySet()) if (entry.getValue().level() == highest) tied.add(entry.getKey());
         String pathway = PathwayPriorityResolver.pickTierRecipient(player, tied, component);
-        boolean result = pathway != null && transferPathway(player, stack, pathway);
-        return result;
+        return pathway != null && transferPathway(player, stack, pathway);
     }
     public static boolean transferPathway(ServerPlayer player, ItemStack stack, String pathway) {
         if (!enabled(player.level())) return false;
@@ -72,14 +104,34 @@ public final class CorruptedCharacteristics {
         CorruptionManager.removePermanent(player, pathway);
         return true;
     }
-
     //taking it back
     public static void absorb(ServerPlayer player, ItemStack stack) {
         Corruption corruption = read(stack);
         if (corruption == null || !enabled(player.level())) return;
         CorruptionTier current = CorruptionManager.get(player).getTier(corruption.pathway());
         if (!corruption.tier().isAbove(current)) return;
-        player.sendSystemMessage(Component.literal("The Remaining corruption seeps into you."));
+        player.sendSystemMessage(Component.literal("The characteristic's corruption seeps into you."));
         CorruptionManager.setPermanentTier(player, corruption.pathway(), corruption.tier());
+    }
+    //divination
+    private static int neededSequence(CorruptionTier tier) {
+        return switch (tier) {
+            case NONE, MINOR -> 4;
+            case NORMAL -> 5;
+            case MAJOR -> 6;
+            case COMPLETE -> 7;
+        };
+    }
+    public static boolean tryDivine(ServerPlayer player, Ability divination) {
+        ItemStack held = player.getMainHandItem();
+        if (!(held.getItem() instanceof BeyonderCharacteristicItem)) return false;
+        Corruption corruption = read(held);
+        CorruptionTier tier = corruption == null ? CorruptionTier.NONE : corruption.tier();
+        int strength = AbilityUtil.getSeqWithArt(player, divination);
+        String text;
+        if (strength > neededSequence(tier)) text = "No danger was divined.";
+        else text = corruption == null ? "This characteristic is not corrupted." : "This characteristic is corrupted.";
+        AbilityUtil.sendActionBar(player, Component.literal(text).withColor(0xa3a3ff));
+        return true;
     }
 }

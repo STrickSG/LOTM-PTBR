@@ -1,6 +1,5 @@
 package de.jakob.lotm.block.entity;
 
-import de.jakob.lotm.beyonders.corruption.BeyonderCorruptionData;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.*;
 import de.jakob.lotm.block.ModBlockEntities;

@@ -7,6 +7,7 @@ import de.jakob.lotm.attachments.FogComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.corruption.CorruptionAdvancementPenalty;
+import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.events.custom.StartAdvanceSequencePathwayEvent;
@@ -123,10 +124,11 @@ public class AdvancementUtil {
         executeAdvancement(entity, pathway, sequence, failureChance, null);
     }
 
-    private static void advancePathwaySwitch(LivingEntity entity, String pathway, int sequence,
-                                             String prevPathway, int prevSequence) {
+    private static void advancePathwaySwitch(LivingEntity entity, String pathway, int sequence, String prevPathway, int prevSequence) {
+        PathwayConflicts.Outcome outcome = entity instanceof ServerPlayer sp ? PathwayConflicts.onPotion(sp, pathway, sequence) : PathwayConflicts.Outcome.SAME_PATHWAY;
+        boolean conflictAllowed = outcome == PathwayConflicts.Outcome.CONFLICT_STARTED;   // Sequence 2-0, non-adjacent
         boolean isSameDomainSwitch = prevSequence <= 5 && sequence == (prevSequence - 1) && sameDomain(prevPathway, pathway);
-        double failureChance = isSameDomainSwitch && !hasSwitchedPathway(entity) ? 0.0 : 1.0;
+        double failureChance = ((isSameDomainSwitch && !hasSwitchedPathway(entity)) || conflictAllowed) ? 0.0 : 1.0;
 
         Runnable onSuccess = isSameDomainSwitch
                 ? () -> playerMap.recordPathwaySwitch(entity, prevSequence, prevPathway)

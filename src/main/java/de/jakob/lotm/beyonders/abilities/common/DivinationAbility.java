@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
@@ -104,6 +105,7 @@ public class DivinationAbility extends SelectableAbility {
 
     private void dangerPremonition(Level level, LivingEntity entity) {
         if(level.isClientSide) return;
+        if (entity instanceof ServerPlayer sp && CorruptedCharacteristics.tryDivine(sp, this)) return;
         if(divinationAbility == null)
             divinationAbility = (DangerPremonitionDivinationAbility) LOTMCraft.abilityHandler.getById("danger_premonition_divination_ability");
 

@@ -23,6 +23,7 @@ public class CorruptionTabPanel {
 
     public static final int WIDTH = 140;
     public static final int HEIGHT = 240;
+
     private static final int ROW_H = 18;
     private static final int VISIBLE_ROWS = 3;
     private static final int SUMMARY_Y = 19;
@@ -35,42 +36,47 @@ public class CorruptionTabPanel {
     private static final int EFFECT_GROUP_GAP = 3;
 
     private static final int TEXT_HEADING = 0xFFF4D58A;
-    private static final int TEXT_BODY = 0xFFD8D0BC;
     private static final int TEXT_DIM = 0xFF8C8672;
     private static final int RED = 0xFFE05555;
     private static final int GREEN = 0xFF6FD67A;
     private static final int RULE = 0x66D9A94F;
+
     private static final CorruptionTier[] EFFECT_TIERS = {CorruptionTier.MINOR, CorruptionTier.NORMAL, CorruptionTier.MAJOR, CorruptionTier.COMPLETE};
+
     private static final ResourceLocation SPR_DRAWER = sprite("drawer");
     private static final ResourceLocation SPR_COUNTER = sprite("counter_plate");
-
     private record EffectLine(Component text, int color) {}
 
     private int scroll = 0;
     private String selected = null;
-
     private static ResourceLocation sprite(String name) {return ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "introspect/" + name);}
-
     private static List<Map.Entry<String, CorruptionTier>> entries() {
         List<Map.Entry<String, CorruptionTier>> list = new ArrayList<>(ClientCorruptionCache.getPermanent().entrySet());
-        list.sort(Comparator.<Map.Entry<String, CorruptionTier>>comparingInt(e -> -e.getValue().level()).thenComparing(e -> CorruptionMeterRenderer.pathwayName(e.getKey())));
+        list.sort(Comparator
+                .<Map.Entry<String, CorruptionTier>>comparingInt(e -> -e.getValue().level())
+                .thenComparing(e -> CorruptionMeterRenderer.pathwayName(e.getKey())));
         return list;
     }
     private void normalize(List<Map.Entry<String, CorruptionTier>> entries) {
         int maxScroll = Math.max(0, entries.size() - VISIBLE_ROWS);
         scroll = Math.clamp(scroll, 0, maxScroll);
-        if (selected == null || !ClientCorruptionCache.getPermanent().containsKey(selected)) selected = entries.isEmpty() ? null : entries.get(0).getKey();
+        if (selected == null || !ClientCorruptionCache.getPermanent().containsKey(selected)) {
+            selected = entries.isEmpty() ? null : entries.getFirst().getKey();
+        }
     }
     //effect lines
     private static List<EffectLine> buildNegativeLines(String pathway, CorruptionTier current) {
         List<EffectLine> lines = new ArrayList<>();
-        for (CorruptionTier tier : EFFECT_TIERS) lines.add(new EffectLine(effectText(tier, current, CorruptionEffectText.negative(pathway, tier)), RED));
+        for (CorruptionTier tier : EFFECT_TIERS) {
+            lines.add(new EffectLine(effectText(tier, current, CorruptionEffectText.negative(pathway, tier)), RED));
+        }
         return lines;
     }
-
     private static List<EffectLine> buildBeneficialLines(String pathway, CorruptionTier current) {
         List<EffectLine> lines = new ArrayList<>();
-        for (CorruptionTier tier : EFFECT_TIERS) lines.add(new EffectLine(effectText(tier, current, CorruptionEffectText.beneficial(pathway, tier)), GREEN));
+        for (CorruptionTier tier : EFFECT_TIERS) {
+            lines.add(new EffectLine(effectText(tier, current, CorruptionEffectText.beneficial(pathway, tier)), GREEN));
+        }
         return lines;
     }
     private static Component effectText(CorruptionTier tier, CorruptionTier current, Component real) {
@@ -83,7 +89,9 @@ public class CorruptionTabPanel {
         var player = Minecraft.getInstance().player;
         if (player == null) return false;
         if (pathway.equals(BeyonderData.getPathway(player, true))) return true;
-        for (String entry : BeyonderData.getPathwayHistory(player)) if (pathway.equals(entry)) return true;
+        for (String entry : BeyonderData.getPathwayHistory(player)) {
+            if (pathway.equals(entry)) return true;
+        }
         return false;
     }
     //render
@@ -149,8 +157,7 @@ public class CorruptionTabPanel {
         g.drawString(font, Component.literal(CorruptionMeterRenderer.pathwayName(selected)).withStyle(ChatFormatting.BOLD), px + 5, py + DETAIL_Y, 0xFF000000 | CorruptionMeterRenderer.pathwayColor(selected), true);
         String share = String.format(Locale.ROOT, "%.1f%%", ClientCorruptionCache.getTemporary(selected));
         g.drawString(font, share, px + WIDTH - 5 - font.width(share), py + DETAIL_Y, 0xFFC9A0FF, false);
-        g.drawString(font, "Tier: " + CorruptionMeterRenderer.tierLabel(tier) + " (-" + Math.round(tier.advancementPenalty() * 100) + "%)",
-                px + 5, py + DETAIL_Y + 10, CorruptionMeterRenderer.tierColor(tier), false);
+        g.drawString(font, "Tier: " + CorruptionMeterRenderer.tierLabel(tier) + " (-" + Math.round(tier.advancementPenalty() * 100) + "%)", px + 5, py + DETAIL_Y + 10, CorruptionMeterRenderer.tierColor(tier), false);
         int y = py + EFFECTS_Y;
         for (EffectLine line : buildNegativeLines(selected, tier)) {
             g.drawString(font, line.text(), px + 6, y, line.color(), false);
@@ -158,10 +165,9 @@ public class CorruptionTabPanel {
         }
         if (CorruptionEffectText.canGrantBeneficial(selected) && matchesBeyonderMap(selected)) {
             y += EFFECT_GROUP_GAP;
-            for (EffectLine line : buildBeneficialLines(selected, tier)) {
-                g.drawString(font, line.text(), px + 6, y, line.color(), false);
-                y += EFFECT_LINE_H;
-            }
+            boolean active = selected.equals(beneficial);
+            String strength = "Ability strength: +" + tier.level() * 5 + "%" + (active ? "" : " (inactive)");
+            g.drawString(font, strength, px + 6, y, active ? GREEN : TEXT_DIM, false);
         }
     }
     //input
@@ -170,6 +176,7 @@ public class CorruptionTabPanel {
         normalize(entries);
         if (mx < px + 4 || mx >= px + WIDTH - 4) return false;
         if (my < py + LIST_Y || my >= py + LIST_Y + VISIBLE_ROWS * ROW_H) return false;
+
         int idx = scroll + (int) ((my - (py + LIST_Y)) / ROW_H);
         if (idx < 0 || idx >= entries.size()) return false;
         selected = entries.get(idx).getKey();
@@ -178,7 +185,7 @@ public class CorruptionTabPanel {
     public boolean mouseScrolled(double mx, double my, int px, int py, double scrollY) {
         if (mx < px || mx > px + WIDTH || my < py || my > py + HEIGHT) return false;
         int maxScroll = Math.max(0, entries().size() - VISIBLE_ROWS);
-        scroll = Math.max(0, Math.min(maxScroll, scroll - (int) Math.signum(scrollY)));
+        scroll = Math.clamp(maxScroll, 0, scroll - (int) Math.signum(scrollY));
         return true;
     }
 }

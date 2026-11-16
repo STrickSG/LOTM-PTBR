@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class CorruptionDeathHandler {
     private static final Map<UUID, String> pendingCause = new ConcurrentHashMap<>();
+
     private CorruptionDeathHandler() {}
 
     //thresholds
@@ -27,7 +28,8 @@ public final class CorruptionDeathHandler {
         if (sequence >= 8) return CorruptionTier.NONE;
         if (sequence >= 5) return CorruptionTier.MINOR;
         if (sequence >= 3) return CorruptionTier.NORMAL;
-        return CorruptionTier.MAJOR;
+        if (sequence >= 1) return CorruptionTier.MAJOR;
+        return CorruptionTier.COMPLETE;     // only Sequence 0 survives reaching it (and is doomed, see CompleteCorruptionHandler)
     }
     public static boolean shouldDie(LivingEntity entity, CorruptionTier tier) {
         int sequence = BeyonderData.getSequence(entity, false, true);
@@ -36,27 +38,29 @@ public final class CorruptionDeathHandler {
     }
     //killing
     public static void checkAfterAward(ServerPlayer player, String pathway, CorruptionTier newTier) {
-        if (shouldDie(player, newTier)) killByCorruption(player, pathway);
+        if (shouldDie(player, newTier)) {
+            killByCorruption(player, pathway);
+        }
     }
     public static void killByCorruption(ServerPlayer player, String pathway) {
         if (!player.isAlive() || player.isCreative() || player.isSpectator()) return;
         if (CorruptionImmunity.hasImmunity(player)) return;
+
         pendingCause.put(player.getUUID(), pathway);
         try {
             player.setHealth(0f);
             player.die(ModDamageTypes.source(player.level(), ModDamageTypes.CORRUPTION));
+        } finally {
+            // die() posts LivingDeathEvent synchronously, so the handler below has already consumed this
+            pendingCause.remove(player.getUUID());
         }
-        finally {pendingCause.remove(player.getUUID());}
     }
 
     //death event
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        String cause = pendingCause.remove(player.getUUID());
-        if (cause != null && event.getSource().is(ModDamageTypes.CORRUPTION)) {
-            CorruptionManager.reduceTier(player, cause);}
+        pendingCause.remove(player.getUUID());
         CorruptionManager.resetMeter(player);
-        CorruptionManager.enforceSurvivableTiers(player);
     }
 }
