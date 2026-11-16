@@ -243,6 +243,7 @@ public class LOTMCraft
         ModMenuTypes.register(modEventBus);
         ModParticles.register(modEventBus);
         ModEntities.register(modEventBus);
+        de.jakob.lotm.story.npc.StoryNpcs.register(modEventBus);
         ModEffects.register(modEventBus);
         ModSounds.register(modEventBus);
         ModLootModifiers.register(modEventBus);

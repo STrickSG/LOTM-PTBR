@@ -1,0 +1,171 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 2 - Church path. Assignments from your mentor: investigate the Silent House (shared quest in act2_world), recover a stolen sealed box from the dockside warehouse, put down a rogue Beyonder in the old cemetery's crypt (with a fellow initiate as companion). Then the mentor points you to the Sunken Chapel (act2_finale). The mentor is matched with the tag story_mentor_{var:church} and named with {var:mentor_name}.",
+
+  "quests": {
+    "church2_start": {
+      "chapter": "act2_church",
+      "title": "Duties of the Initiate",
+      "description": "Your mentor has your first assignment.",
+      "on_start": [
+        {"type": "set_var", "name": "act2", "value": 1},
+        {"type": "dialogue", "speaker": "{var:mentor_name}", "lines": [
+          "You drank the potion and kept your mind. More than many manage. Now you work.",
+          "There's a house on the western edge of the city. A whole family stopped speaking - all of them, on the same night.",
+          "The constables think it's a sickness. We don't. Go and look. Touch nothing that hums."
+        ]},
+        {"type": "complete_quest", "quest": "church2_start"}
+      ],
+      "silent": true,
+      "next": "silent_house_investigation"
+    },
+
+    "church2_report": {
+      "chapter": "act2_church",
+      "title": "Report",
+      "description": "Tell {var:mentor_name} what you found in the silent house.",
+      "objectives": [
+        {"type": "talk", "tag": "story_mentor_{var:church}", "description": "Report to {var:mentor_name}"}
+      ],
+      "next": "church2_retrieve"
+    },
+
+    "church2_retrieve": {
+      "chapter": "act2_church",
+      "title": "The Sealed Box",
+      "description": "Someone walked out of the church vault with a sealed box. It was tracked to a warehouse by the docks. Bring it back - sealed.",
+      "mode": "sequential",
+      "on_start": [
+        {"type": "give_compass", "location": "warehouse", "name": {"text": "Dock Map", "color": "gold"}, "lore": ["Marked by your mentor: \"Warehouse 4\"."]}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "warehouse", "radius": 14, "name": "the dockside warehouse",
+          "on_complete": [
+            {"type": "beyonder", "location": "warehouse.guards", "count": 2, "spread": 3, "tag": "story_warehouse_thug", "hostile": true,
+              "pathway": "error", "sequence": 9, "skin": "victorian_13", "name": {"text": "Dockside Thief", "color": "red"}},
+            {"type": "actionbar", "text": {"text": "Two figures step out from behind the crates. They were expecting someone.", "italic": true, "color": "gray"}}
+          ]},
+        {"type": "kill", "tag": "story_warehouse_thug", "count": 2, "description": "Deal with the thieves"},
+        {"type": "trigger", "id": "box_taken", "description": "Find the sealed box"},
+        {"type": "trigger", "id": "box_returned", "description": "Return the box to {var:mentor_name}"}
+      ],
+      "rewards": [{"type": "xp", "amount": 50}],
+      "next": "church2_hunt"
+    },
+
+    "church2_hunt": {
+      "chapter": "act2_church",
+      "title": "The Rogue in the Crypt",
+      "description": "A Beyonder of the Church lost control and fled into the old cemetery. End it - quickly. It's a mercy.",
+      "mode": "sequential",
+      "on_start": [
+        {"type": "dialogue", "speaker": "{var:mentor_name}", "lines": [
+          "Brother Ansgar was one of ours. Three nights ago he stopped being Brother Ansgar.",
+          "He's hiding in the crypt of the old cemetery. Initiate Rowan will go with you. Don't hesitate - whatever he says."
+        ]},
+        {"type": "companion", "name": "Initiate Rowan", "tag": "story_companion_rowan", "pathway": "darkness", "sequence": 9, "skin": "victorian_10"},
+        {"type": "dialogue", "speaker": "Initiate Rowan", "lines": ["First hunt? Mine too. Let's both pretend we're not scared."]},
+        {"type": "give_compass", "location": "cemetery", "name": {"text": "Cemetery Key", "color": "gold"}}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "cemetery", "radius": 16, "name": "the old cemetery",
+          "on_complete": [
+            {"type": "beyonder", "location": "cemetery.crypt", "tag": "story_rogue_crypt", "unique": true, "hostile": true,
+              "pathway": "abyss", "sequence": 8, "skin": "victorian_14", "name": {"text": "Brother Ansgar", "color": "dark_red"}},
+            {"type": "sound", "sound": "minecraft:entity.warden.roar", "volume": 0.4, "pitch": 1.4},
+            {"type": "actionbar", "text": {"text": "From the crypt: laughter that keeps going a little too long.", "italic": true, "color": "dark_red"}}
+          ]},
+        {"type": "kill", "tag": "story_rogue_crypt", "description": "Put Brother Ansgar to rest",
+          "on_complete": [
+            {"type": "set_var", "name": "ansgar_dead", "value": 1},
+            {"type": "dialogue", "speaker": "Brother Ansgar", "lines": [
+              {"text": "With his last breath he's almost himself again.", "italic": true, "color": "gray"},
+              "...the Choir... I only listened... I only wanted to hear the song once...",
+              "...the chapel under the brook... she was there... the woman with the clock that isn't a clock..."
+            ]},
+            {"type": "dialogue", "speaker": "Initiate Rowan", "lines": ["...You heard that too, didn't you. Let's get back."]}
+          ]},
+        {"type": "talk", "tag": "story_mentor_{var:church}", "description": "Report to {var:mentor_name}"}
+      ],
+      "on_complete": [
+        {"type": "dismiss_companions", "tag": "story_companion_rowan"}
+      ],
+      "rewards": [{"type": "xp", "amount": 80}],
+      "next": "act2_finale"
+    }
+  },
+
+  "interactions": [
+    {"id": "church2_mentor_report", "entity": {"tag": "story_mentor_{var:church}"},
+      "if": {"type": "quest_active", "quest": "church2_report"},
+      "actions": [
+        {"type": "dialogue", "speaker": "{var:mentor_name}", "lines": [
+          {"text": "Your mentor goes very still when you describe the seals.", "italic": true, "color": "gray"},
+          "A circle, crossed and cut. We call them the Ashen Choir. Heretics who believe a song can wake something old that sleeps under water.",
+          "And you say you've seen this mark before - in your village.",
+          "...Then your village wasn't an accident. We'll keep that between us for now. There's other work."
+        ]},
+        {"type": "set_var", "name": "church_knows_choir", "value": 1}
+      ]},
+    {"id": "church2_mentor_box", "entity": {"tag": "story_mentor_{var:church}"},
+      "if": [{"type": "quest_active", "quest": "church2_retrieve"}, {"type": "var", "name": "box_taken"}],
+      "actions": [
+        {"type": "take", "target": "self", "item": "minecraft:nautilus_shell", "count": 1},
+        {"type": "if", "condition": {"type": "var", "name": "opened_box"},
+          "then": [{"type": "dialogue", "speaker": "{var:mentor_name}", "lines": [
+            "You opened it. I can smell it on you - like a struck match.",
+            "Don't do that again. Some things in that vault are sealed for the vault's sake, not ours."]}],
+          "else": [{"type": "dialogue", "speaker": "{var:mentor_name}", "lines": [
+            "Sealed. Good. Curiosity kills more Beyonders than knives do."]}]},
+        {"type": "trigger", "id": "box_returned"}
+      ]},
+    {"id": "church2_mentor_hunt", "entity": {"tag": "story_mentor_{var:church}"},
+      "if": [{"type": "quest_active", "quest": "church2_hunt"}, {"type": "var", "name": "ansgar_dead"}],
+      "actions": [
+        {"type": "if", "condition": {"type": "var", "name": "ansgar_reported", "invert": true},
+          "then": [
+            {"type": "dialogue", "speaker": "{var:mentor_name}", "lines": [
+              "The chapel under the brook. The Lethe Run, west of the city - it sank a hundred years ago, and the Choir sank with it. Or so we believed.",
+              "A woman with a clock that isn't a clock. You're holding your mother's locket, aren't you. Show me. ...Yes.",
+              "Go to the chapel. Officially, I sent you to look for heretics. Unofficially... go and find her."
+            ]},
+            {"type": "set_var", "name": "ansgar_reported", "value": 1}
+          ]}
+      ]},
+    {"id": "church2_mentor_busy", "entity": {"tag": "story_mentor_{var:church}"},
+      "if": [{"type": "var", "name": "act2"}, {"type": "var", "name": "path", "value": "church"}],
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "{var:mentor_name}", "lines": ["The work won't do itself, initiate."]}
+      ]},
+
+    {"id": "warehouse_box", "block": {"location": "warehouse.crate", "radius": 2.2},
+      "if": [{"type": "quest_active", "quest": "church2_retrieve"}, {"type": "var", "name": "box_taken", "invert": true}],
+      "actions": [
+        {"type": "show_choice", "choice": "sealed_box"}
+      ]}
+  ],
+
+  "choices": [
+    {"id": "sealed_box", "speaker": "You", "decided_by": "self",
+      "lines": [{"text": "Inside the chest: a small box bound in lead, its seal unbroken. It is humming, very softly.", "italic": true}],
+      "options": [
+        {"id": "sealed", "text": "Take it, sealed.", "actions": [
+          {"type": "give_item", "target": "self", "item": "minecraft:nautilus_shell", "name": {"text": "Sealed Box", "color": "dark_aqua"}, "lore": ["Lead, wax, and a hum you feel in your teeth."]},
+          {"type": "set_var", "name": "box_taken", "value": 1},
+          {"type": "trigger", "id": "box_taken"}
+        ]},
+        {"id": "open", "text": "Break the seal and look inside.", "actions": [
+          {"type": "set_var", "name": "opened_box", "value": 1},
+          {"type": "effect", "target": "self", "effect": "minecraft:nausea", "duration": 160},
+          {"type": "effect", "target": "self", "effect": "minecraft:darkness", "duration": 100},
+          {"type": "sound", "target": "self", "sound": "minecraft:ambient.soul_sand_valley.mood", "volume": 1.0, "pitch": 1.6},
+          {"type": "dialogue", "target": "self", "speaker": "You", "lines": [
+            {"text": "Inside: an eye. Not glass. It looks at you, and for a moment you can hear singing, very far away, under water.", "italic": true},
+            {"text": "You shut the lid. Your hands won't stop shaking.", "italic": true}]},
+          {"type": "give_item", "target": "self", "item": "minecraft:nautilus_shell", "name": {"text": "Sealed Box", "color": "dark_aqua"}, "lore": ["The seal is broken.", "You don't want to open it again."]},
+          {"type": "set_var", "name": "box_taken", "value": 1},
+          {"type": "trigger", "id": "box_taken"}
+        ]}
+      ]}
+  ]
+}

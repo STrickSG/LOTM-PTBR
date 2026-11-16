@@ -1,0 +1,241 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 2 - Organization path. Courier run with an ambush (Ansel comes along), a 'quiet word' with a journalist (Mirela comes along; four ways to handle it, one of them very dark), stealing a Beyonder characteristic out of the church's morgue (both companions, fighting church Nighthawks), then the Figure's older file on your mother leads to the Sunken Chapel (act2_finale). Companions are mod Beyonder NPCs that follow you, fight with you and are your allies.",
+
+  "quests": {
+    "org2_courier": {
+      "chapter": "act2_org",
+      "title": "Courier",
+      "description": "Carry a sealed letter to Corwin, the lantern-maker in the city's east market. Don't open it, don't lose it, don't be followed.",
+      "mode": "sequential",
+      "on_start": [
+        {"type": "set_var", "name": "act2", "value": 1},
+        {"type": "dialogue", "speaker": "Hester", "lines": [
+          "Your first mission. A letter, for a friend of ours in the city - Corwin, the lantern-maker in the east market.",
+          "Don't open it, don't lose it, don't be followed.",
+          "Ansel will walk with you. He's useless in a fight, which is exactly why you're going too."
+        ]},
+        {"type": "give_item", "item": "minecraft:paper", "name": {"text": "Sealed Letter", "color": "gold"}, "lore": ["Black wax. No address. It weighs more than paper should."]},
+        {"type": "companion", "name": "Ansel", "tag": "story_companion_ansel", "pathway": "fool", "sequence": 8, "skin": "victorian_3"},
+        {"type": "dialogue", "speaker": "Ansel", "lines": ["For the record, I'm excellent in a fight. I just prefer to watch them."]},
+        {"type": "give_compass", "location": "city_market", "name": {"text": "Corwin's Address", "color": "gold"}}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "city_market", "radius": 140, "name": "the road to the city",
+          "on_complete": [
+            {"type": "beyonder", "dx": 9, "dz": 6, "count": 2, "spread": 4, "tag": "story_ambush", "hostile": true,
+              "pathway": "error", "sequence": 9, "skin": "victorian_13", "name": {"text": "Hired Knife", "color": "red"}},
+            {"type": "dialogue", "speaker": "Ansel", "lines": ["We've been followed. Back to back - now!"]}
+          ]},
+        {"type": "kill", "tag": "story_ambush", "count": 2, "description": "Survive the ambush",
+          "on_complete": [
+            {"type": "set_var", "name": "ambush_survived", "value": 1},
+            {"type": "dialogue", "speaker": "Ansel", "lines": ["Nobody followed us. Remember that, if Hester asks."]}
+          ]},
+        {"type": "trigger", "id": "letter_delivered", "description": "Deliver the letter to Corwin"}
+      ],
+      "on_complete": [
+        {"type": "dialogue", "speaker": "Ansel", "lines": ["I'll head back and tell Hester the lamps are lit. Try not to die without me."]},
+        {"type": "dismiss_companions", "tag": "story_companion_ansel"}
+      ],
+      "rewards": [{"type": "xp", "amount": 50}],
+      "next": "org2_quiet_word"
+    },
+
+    "org2_quiet_word": {
+      "chapter": "act2_org",
+      "title": "A Quiet Word",
+      "description": "A journalist, Edgar Pell, has been writing about your village - and about the one who survived it. Make sure he stops.",
+      "mode": "sequential",
+      "on_start": [
+        {"type": "actionbar", "text": {"text": "There's a note in your coat pocket that wasn't there a minute ago.", "italic": true, "color": "gray"}},
+        {"type": "dialogue", "speaker": "Hester's note", "lines": [
+          "A journalist called Edgar Pell has been asking about your village. About ash that doesn't fall. About a survivor.",
+          "Make sure he stops writing. How is up to you. Mirela will meet you at his flat - she knows how these talks go."
+        ]},
+        {"type": "companion", "name": "Mirela", "tag": "story_companion_mirela", "pathway": "demoness", "sequence": 8, "skin": "victorian_4"},
+        {"type": "dialogue", "speaker": "Mirela", "lines": ["Hello, survivor. Let's go and have a quiet word, you and I."]},
+        {"type": "give_compass", "location": "pell_flat", "name": {"text": "Pell's Address", "color": "gold"}}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "pell_flat", "radius": 9, "name": "Edgar Pell's flat"},
+        {"type": "trigger", "id": "pell_done", "description": "Make sure Edgar Pell stops writing"}
+      ],
+      "on_complete": [
+        {"type": "if", "condition": {"type": "var", "name": "pell", "value": "warned"},
+          "then": [{"type": "dialogue", "speaker": "Mirela", "lines": ["Kind of you. Hester will hear about it - not from me. She always hears."]}]},
+        {"type": "if", "condition": {"type": "var", "name": "pell", "value": "silenced"},
+          "then": [{"type": "dialogue", "speaker": "Mirela", "lines": ["You learn quickly. That's either very good or very bad for you."]}]},
+        {"type": "if", "condition": {"type": "any", "conditions": [{"type": "var", "name": "pell", "value": "threatened"}, {"type": "var", "name": "pell", "value": "bought"}]},
+          "then": [{"type": "dialogue", "speaker": "Mirela", "lines": ["Clean enough. He'll be too frightened to remember your face."]}]},
+        {"type": "dismiss_companions", "tag": "story_companion_mirela"}
+      ],
+      "rewards": [{"type": "xp", "amount": 40}],
+      "next": "org2_morgue"
+    },
+
+    "org2_morgue": {
+      "chapter": "act2_org",
+      "title": "Cold Hands",
+      "description": "A Beyonder died in the city last night and the church has the body in the morgue. What's inside it belongs to the organization now.",
+      "mode": "sequential",
+      "on_start": [
+        {"type": "dialogue", "speaker": "Hester's note", "lines": [
+          "A Beyonder died in the city last night. The church has the body in the morgue.",
+          "What's inside it is worth more than everyone in that building. Take it before the church does. Ansel and Mirela will meet you."
+        ]},
+        {"type": "companion", "name": "Ansel", "tag": "story_companion_ansel", "pathway": "fool", "sequence": 8, "skin": "victorian_3"},
+        {"type": "companion", "name": "Mirela", "tag": "story_companion_mirela", "pathway": "demoness", "sequence": 8, "skin": "victorian_4"},
+        {"type": "give_compass", "location": "morgue", "name": {"text": "Morgue", "color": "gold"}}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "morgue", "radius": 10, "name": "the city morgue"},
+        {"type": "trigger", "id": "characteristic_taken", "description": "Take what's inside the body",
+          "on_complete": [
+            {"type": "beyonder", "location": "morgue.guards", "count": 2, "spread": 2, "tag": "story_morgue_guard", "hostile": true,
+              "pathway": "darkness", "sequence": 8, "skin": "victorian_16", "name": {"text": "Nighthawk", "color": "dark_blue"}},
+            {"type": "dialogue", "speaker": "Mirela", "lines": ["Church dogs. No witnesses."]},
+            {"type": "dialogue", "speaker": "Ansel", "lines": ["Mirela, they're just - oh, fine. Fine!"]}
+          ]},
+        {"type": "kill", "tag": "story_morgue_guard", "count": 2, "description": "Deal with the Nighthawks",
+          "on_complete": [
+            {"type": "set_var", "name": "morgue_guards_dead", "value": 1},
+            {"type": "dialogue", "speaker": "Mirela", "lines": ["There's a carriage outside. Get in, and don't look back at the door."]},
+            {"type": "delay", "ticks": 60, "actions": [
+              {"type": "effect", "effect": "minecraft:blindness", "duration": 60},
+              {"type": "delay", "ticks": 30, "actions": [
+                {"type": "teleport", "location": "safehouse.front", "dz": -4, "surface": true, "yaw": 0},
+                {"type": "actionbar", "text": {"text": "Hours of rattling road, in the dark. Then the safehouse door.", "italic": true, "color": "gray"}}
+              ]}
+            ]}
+          ]},
+        {"type": "trigger", "id": "characteristic_delivered", "description": "Give it to Hester"}
+      ],
+      "on_complete": [
+        {"type": "dismiss_companions", "tag": "story_companion_ansel"},
+        {"type": "dismiss_companions", "tag": "story_companion_mirela"}
+      ],
+      "rewards": [{"type": "xp", "amount": 80}],
+      "next": "org2_file"
+    },
+
+    "org2_file": {
+      "chapter": "act2_org",
+      "title": "The Older File",
+      "description": "The Figure wants to see you. It's holding a file.",
+      "objectives": [
+        {"type": "talk", "tag": "story_figure_safehouse", "description": "Speak with the Figure"}
+      ],
+      "next": "act2_finale"
+    }
+  },
+
+  "interactions": [
+    {"id": "hester_morgue", "entity": {"tag": "story_org_hester"},
+      "if": [{"type": "quest_active", "quest": "org2_morgue"}, {"type": "var", "name": "morgue_guards_dead"}, {"type": "has_item", "item": "minecraft:amethyst_shard"}],
+      "actions": [
+        {"type": "take", "target": "self", "item": "minecraft:amethyst_shard", "count": 1},
+        {"type": "dialogue", "speaker": "Hester", "lines": [
+          {"text": "She holds it up to the lamp. It's pale, and warm, and something inside it moves.", "italic": true, "color": "gray"},
+          "Good work. Better than good. The church will blame the Choir - they always do.",
+          "The Figure wants to see you. Bring your locket."
+        ]},
+        {"type": "trigger", "id": "characteristic_delivered"}
+      ]},
+    {"id": "hester_act2", "entity": {"tag": "story_org_hester"}, "if": {"type": "var", "name": "act2"},
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "Hester", "lines": ["Work first, conversation later. Conversation preferably never."]}
+      ]},
+
+    {"id": "figure_org2_file", "entity": {"tag": "story_figure_safehouse"}, "if": {"type": "quest_active", "quest": "org2_file"},
+      "actions": [
+        {"type": "dialogue", "speaker": "The Figure", "lines": [
+          "The mark from your village has a name: the Ashen Choir. Singers who believe something sleeps under the water, and that the right song will wake it.",
+          "They kept a chapel on a brook west of the city. The brook took it a century ago. The Choir never left.",
+          {"text": "The Figure slides a folder across the table. The paper is yellow. Older than the fire.", "italic": true, "color": "gray"},
+          "You'll want to know why we have a file on your mother that predates your village burning.",
+          "So would I, in your place. Ask me again when you've seen the chapel. Hester has a carriage waiting."
+        ]},
+        {"type": "set_var", "name": "older_file", "value": 1},
+        {"type": "delay", "ticks": 40, "actions": [
+          {"type": "effect", "effect": "minecraft:blindness", "duration": 60},
+          {"type": "delay", "ticks": 30, "actions": [
+            {"type": "teleport", "location": "sunken_chapel", "dz": -70, "surface": true, "yaw": 0},
+            {"type": "actionbar", "text": {"text": "The carriage leaves you on a muddy road. Somewhere ahead, water - and singing.", "italic": true, "color": "gray"}}
+          ]}
+        ]}
+      ]},
+    {"id": "figure_act2_idle", "entity": {"tag": "story_figure_safehouse"}, "if": {"type": "var", "name": "act2"},
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "The Figure", "lines": ["Do the work. The answers come after - they always do."]}
+      ]},
+
+    {"id": "pell_confront", "entity": {"tag": "story_pell"},
+      "if": [{"type": "quest_active", "quest": "org2_quiet_word"}, {"type": "var", "name": "pell", "invert": true}],
+      "actions": [
+        {"type": "dialogue", "speaker": "Edgar Pell", "lines": [
+          {"text": "A thin man surrounded by paper. He sees Mirela first, and goes very pale.", "italic": true, "color": "gray"},
+          "You're - you're the one from the village. I only wrote what the farmers told me! Ash that won't settle, a door that wouldn't burn...",
+          "People deserve to know. Don't they?"
+        ]},
+        {"type": "show_choice", "choice": "pell_fate"}
+      ]},
+    {"id": "pell_idle", "entity": {"tag": "story_pell"},
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "Edgar Pell", "lines": ["I'm working. On nothing. Absolutely nothing."]}
+      ]},
+
+    {"id": "morgue_slab", "block": {"location": "morgue.slab", "radius": 2.5},
+      "if": [{"type": "quest_active", "quest": "org2_morgue"}, {"type": "var", "name": "characteristic_taken", "invert": true}],
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "You", "lines": [
+          {"text": "Under the sheet, the dead Beyonder's hand is still warm. Something inside the body glows faintly through the skin.", "italic": true},
+          {"text": "You take it. You'll think about what that means later.", "italic": true}]},
+        {"type": "give_item", "target": "self", "item": "minecraft:amethyst_shard", "name": {"text": "Pale Characteristic", "color": "light_purple"},
+          "lore": ["Warm. Something inside it moves."]},
+        {"type": "set_var", "name": "characteristic_taken", "value": 1},
+        {"type": "trigger", "id": "characteristic_taken"}
+      ]}
+  ],
+
+  "choices": [
+    {"id": "pell_fate", "speaker": "Edgar Pell", "decided_by": "self",
+      "lines": [{"text": "Mirela leans against the door frame, waiting to see what you'll do.", "italic": true, "color": "gray"}],
+      "options": [
+        {"id": "threaten", "text": "Threaten him into silence.", "actions": [
+          {"type": "set_var", "name": "pell", "value": "threatened"},
+          {"type": "dialogue", "speaker": "Edgar Pell", "lines": ["I - I understand. Not another word. Not one."]},
+          {"type": "trigger", "id": "pell_done"}
+        ]},
+        {"id": "buy", "text": "Buy his notes and his silence (8 emeralds)",
+          "if": {"type": "has_item", "item": "minecraft:emerald", "count": 8},
+          "actions": [
+            {"type": "take", "target": "self", "item": "minecraft:emerald", "count": 8},
+            {"type": "set_var", "name": "pell", "value": "bought"},
+            {"type": "give_book", "target": "self", "title": "Pell's Notes", "author": "Edgar Pell",
+              "pages": ["Interviews, village by the mill.\n\nFarmer: 'Singing, the night before. Down by the brook, like a choir.'\n\nFarmer's wife: 'The woman from the mill house went west before the fire. Alone. She was crying.'"]},
+            {"type": "dialogue", "speaker": "Edgar Pell", "lines": ["Take them. All of them. I was never here - I mean, you were never here."]},
+            {"type": "trigger", "id": "pell_done"}
+          ]},
+        {"id": "warn", "text": "Warn him to leave the city tonight.", "actions": [
+          {"type": "set_var", "name": "pell", "value": "warned"},
+          {"type": "add_var", "name": "figure_trust", "amount": -1},
+          {"type": "dialogue", "speaker": "You", "lines": [{"text": "Leave the city. Tonight. Don't write another word until you're far away.", "italic": true}]},
+          {"type": "dialogue", "speaker": "Edgar Pell", "lines": ["...Thank you. I don't know why you're helping me, but - thank you."]},
+          {"type": "remove_entities", "tag": "story_pell"},
+          {"type": "trigger", "id": "pell_done"}
+        ]},
+        {"id": "mirela", "text": "Step outside and let Mirela handle it.", "actions": [
+          {"type": "set_var", "name": "pell", "value": "silenced"},
+          {"type": "add_var", "name": "org_loyalty", "amount": 1},
+          {"type": "dialogue", "speaker": "Mirela", "lines": ["Wait outside. Close the door."]},
+          {"type": "effect", "target": "self", "effect": "minecraft:darkness", "duration": 80},
+          {"type": "delay", "ticks": 40, "actions": [
+            {"type": "remove_entities", "tag": "story_pell"},
+            {"type": "actionbar", "text": {"text": "When Mirela comes out, she's pulling on her gloves. Neither of you says anything.", "italic": true, "color": "gray"}},
+            {"type": "trigger", "id": "pell_done"}
+          ]}
+        ]}
+      ]}
+  ]
+}

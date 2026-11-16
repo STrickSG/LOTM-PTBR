@@ -1,0 +1,120 @@
+package de.jakob.lotm.story.network;
+
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.story.client.StoryClient;
+import de.jakob.lotm.story.engine.StoryManager;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+import java.util.List;
+
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
+public final class StoryNetwork {
+
+    private StoryNetwork() {}
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, path);
+    }
+
+    @SubscribeEvent
+    public static void register(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar(LOTMCraft.MOD_ID).versioned("story-2");
+        registrar.playToClient(Sync.TYPE, Sync.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onSync(p.view())));
+        registrar.playToClient(Dialogue.TYPE, Dialogue.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onDialogue(p.speaker(), p.lines())));
+        registrar.playToClient(OpenChoice.TYPE, OpenChoice.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onOpenChoice(p.token())));
+        registrar.playToClient(Toast.TYPE, Toast.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onToast(p.kind(), p.title(), p.subtitle())));
+        registrar.playToClient(History.TYPE, History.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onHistory(p.history())));
+        registrar.playToServer(Choose.TYPE, Choose.STREAM_CODEC, Choose::handle);
+        registrar.playToServer(RequestHistory.TYPE, RequestHistory.STREAM_CODEC, RequestHistory::handle);
+    }
+
+    public record Sync(StoryView view) implements CustomPacketPayload {
+        public static final Type<Sync> TYPE = new Type<>(id("story_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Sync> STREAM_CODEC =
+                StoryView.STREAM_CODEC.map(Sync::new, Sync::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record Dialogue(Component speaker, List<Component> lines) implements CustomPacketPayload {
+        public static final Type<Dialogue> TYPE = new Type<>(id("story_dialogue"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Dialogue> STREAM_CODEC = StreamCodec.composite(
+                ComponentSerialization.TRUSTED_STREAM_CODEC, Dialogue::speaker,
+                ComponentSerialization.TRUSTED_STREAM_CODEC.apply(ByteBufCodecs.list(256)), Dialogue::lines,
+                Dialogue::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record OpenChoice(int token) implements CustomPacketPayload {
+        public static final Type<OpenChoice> TYPE = new Type<>(id("story_open_choice"));
+        public static final StreamCodec<ByteBuf, OpenChoice> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.map(OpenChoice::new, OpenChoice::token);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record Toast(int kind, Component title, Component subtitle) implements CustomPacketPayload {
+        public static final int QUEST_STARTED = 0, QUEST_COMPLETED = 1, QUEST_FAILED = 2, CHAPTER = 3, STORY_END = 4, INFO = 5;
+        public static final Type<Toast> TYPE = new Type<>(id("story_toast"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Toast> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Toast::kind,
+                ComponentSerialization.TRUSTED_STREAM_CODEC, Toast::title,
+                ComponentSerialization.TRUSTED_STREAM_CODEC, Toast::subtitle,
+                Toast::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record History(StoryHistory history) implements CustomPacketPayload {
+        public static final Type<History> TYPE = new Type<>(id("story_history"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, History> STREAM_CODEC =
+                StoryHistory.STREAM_CODEC.map(History::new, History::history);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record RequestHistory() implements CustomPacketPayload {
+        public static final RequestHistory INSTANCE = new RequestHistory();
+        public static final Type<RequestHistory> TYPE = new Type<>(id("story_request_history"));
+        public static final StreamCodec<ByteBuf, RequestHistory> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void handle(RequestHistory payload, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    player.connection.send(new History(de.jakob.lotm.story.engine.StoryLog.build(player)));
+                }
+            });
+        }
+    }
+
+    public record Choose(int token, int option) implements CustomPacketPayload {
+        public static final Type<Choose> TYPE = new Type<>(id("story_choose"));
+        public static final StreamCodec<ByteBuf, Choose> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Choose::token,
+                ByteBufCodecs.VAR_INT, Choose::option,
+                Choose::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void handle(Choose payload, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    StoryManager.answerChoice(player, payload.token(), payload.option());
+                }
+            });
+        }
+    }
+}

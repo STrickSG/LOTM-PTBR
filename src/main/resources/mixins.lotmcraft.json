@@ -29,7 +29,8 @@
     "CycleParticleMixin",
     "IsleStormWeatherMixin",
     "IsleDuskSkyMixin",
-    "SpectatorFocusPauseMixin"
+    "SpectatorFocusPauseMixin",
+    "CreateWorldGameTabMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -58,6 +58,11 @@ public class BeyonderTradeMenu extends AbstractContainerMenu {
                 }
 
                 @Override
+                public boolean isActive() {
+                    return !trade.costB().isEmpty();
+                }
+
+                @Override
                 public int getMaxStackSize() {
                     return 64;
                 }

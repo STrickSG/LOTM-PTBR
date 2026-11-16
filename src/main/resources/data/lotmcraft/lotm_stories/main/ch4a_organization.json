@@ -1,0 +1,226 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Chapter 4A: The Organization. Safehouse -> test of nerve at a haunted ruin -> first potion -> a marked map. Tone: conspiratorial, fast-moving, slightly unnerving kindness. The organization knows more about the event than it says.",
+
+  "quests": {
+    "org_follow": {
+      "chapter": "path_organization",
+      "title": "Follow the Figure",
+      "description": "The Figure leads you somewhere you have never been, by a road you will not remember.",
+      "on_start": [
+        {"type": "resolve_location", "location": "safehouse"},
+        {"type": "dialogue", "speaker": "The Figure", "lines": ["Follow me. Keep your eyes on my back, not on the road."]},
+        {"type": "delay", "ticks": 60, "actions": [
+          {"type": "effect", "effect": "minecraft:blindness", "duration": 70},
+          {"type": "effect", "effect": "minecraft:darkness", "duration": 120},
+          {"type": "sound", "sound": "minecraft:block.portal.travel", "volume": 0.25, "pitch": 1.6},
+          {"type": "delay", "ticks": 40, "actions": [
+            {"type": "teleport", "location": "safehouse.front", "dz": -4, "surface": true, "yaw": 0},
+            {"type": "spawnpoint", "location": "safehouse.front"},
+            {"type": "actionbar", "text": {"text": "I don't remember the road. Only the Figure's back - and then a door.", "italic": true, "color": "gray"}}
+          ]}
+        ]}
+      ],
+      "objectives": [
+        {"type": "talk", "tag": "story_org_hester", "description": "Meet the people of the safehouse"}
+      ],
+      "next": "org_vetting"
+    },
+
+    "org_vetting": {
+      "chapter": "path_organization",
+      "title": "A Test of Nerve",
+      "description": "Before they trust you, they want to know whether you run. Bring back what lies on the altar of the ruined chapel.",
+      "mode": "sequential",
+      "on_start": [
+        {"type": "give_compass", "location": "haunted_ruin", "name": {"text": "Hester's Directions", "color": "gold"},
+          "lore": ["\"Don't run. Whatever you hear.\""]}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "haunted_ruin", "radius": 12, "name": "the ruined chapel"},
+        {"type": "trigger", "id": "relic_taken", "description": "Take what lies on the altar"},
+        {"type": "trigger", "id": "relic_delivered", "description": "Bring it back to Hester"}
+      ],
+      "rewards": [{"type": "xp", "amount": 30}],
+      "next": "org_potion"
+    },
+
+    "org_potion": {
+      "chapter": "path_organization",
+      "title": "The First Step",
+      "description": "The Figure offers you a formula. Drink the potion - and hold on to yourself.",
+      "on_start": [
+        {"type": "dialogue", "speaker": "The Figure", "lines": [
+          "A potion isn't medicine. It is a piece of something far larger, poured into a vessel that may or may not hold it.",
+          "Drink, then act the part it gives you. Become what its name says you are. That's the whole secret - and most people never learn it.",
+          "We have three formulas to spare tonight."
+        ]},
+        {"type": "show_choice", "choice": "org_formula"}
+      ],
+      "objectives": [
+        {"type": "trigger", "id": "formula_chosen", "description": "Choose a formula"},
+        {"type": "sequence", "max": 9, "description": "Drink the potion and become a Beyonder"}
+      ],
+      "mode": "sequential",
+      "next": "org_lead"
+    },
+
+    "org_lead": {
+      "chapter": "path_organization",
+      "title": "A Mark on the Map",
+      "description": "The Figure has something to show you.",
+      "objectives": [
+        {"type": "talk", "tag": "story_figure_safehouse", "description": "Speak with the Figure"}
+      ],
+      "on_complete": [
+        {"type": "set_var", "name": "act1_complete", "value": 1},
+        {"type": "delay", "ticks": 120, "actions": [
+          {"type": "title", "title": {"text": "End of Act 1", "color": "gold"}, "subtitle": "The Survivor", "stay": 100},
+          {"type": "delay", "ticks": 160, "actions": [{"type": "start_quest", "quest": "org2_courier"}]}
+        ]}
+      ]
+    }
+  },
+
+  "interactions": [
+    {
+      "id": "hester_deliver",
+      "entity": {"tag": "story_org_hester"},
+      "if": [
+        {"type": "quest_active", "quest": "org_vetting"},
+        {"type": "has_item", "item": "minecraft:echo_shard"}
+      ],
+      "actions": [
+        {"type": "take", "target": "self", "item": "minecraft:echo_shard", "count": 1},
+        {"type": "dialogue", "speaker": "Hester", "lines": [
+          "You didn't run. Good.",
+          "Don't ask what's inside. I don't know either - and I'd like to keep it that way."
+        ]},
+        {"type": "trigger", "id": "relic_delivered"}
+      ]
+    },
+    {
+      "id": "hester_test",
+      "entity": {"tag": "story_org_hester"},
+      "if": {"type": "quest_active", "quest": "org_vetting"},
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "Hester", "lines": [
+          "The chapel is east of here. Follow the needle.",
+          "Whatever you hear in there - don't run."
+        ]}
+      ]
+    },
+    {
+      "id": "hester_meet",
+      "entity": {"tag": "story_org_hester"},
+      "if": {"type": "quest_active", "quest": "org_follow"},
+      "actions": [
+        {"type": "dialogue", "speaker": "Hester", "lines": [
+          {"text": "A woman with ink-stained fingers looks you over the way one checks a lock.", "italic": true, "color": "gray"},
+          "So you're the one who woke up. Sit wherever you like. Don't touch the maps.",
+          "We'll get you something warm. And then we'll see what you're made of."
+        ]}
+      ]
+    },
+    {
+      "id": "hester_idle",
+      "if": {"type": "var", "name": "act2", "invert": true},
+      "entity": {"tag": "story_org_hester"},
+      "actions": [
+        {"type": "actionbar", "target": "self", "text": {"text": "Hester is busy with her maps. She doesn't look up.", "italic": true, "color": "gray"}}
+      ]
+    },
+    {
+      "id": "ansel_idle",
+      "entity": {"tag": "story_org_ansel"},
+      "actions": [
+        {"type": "random", "options": [
+          {"actions": [{"type": "dialogue", "target": "self", "speaker": "Ansel", "lines": ["Welcome. Probably."]}]},
+          {"actions": [{"type": "dialogue", "target": "self", "speaker": "Ansel", "lines": ["If the Figure brought you, you're either very lucky or very important. I'm not sure which is worse."]}]},
+          {"actions": [{"type": "dialogue", "target": "self", "speaker": "Ansel", "lines": ["We read about your village before it happened. ...Forget I said that."]}]}
+        ]}
+      ]
+    },
+    {
+      "id": "relic_altar",
+      "block": {"location": "haunted_ruin.relic", "radius": 2},
+      "if": [
+        {"type": "quest_active", "quest": "org_vetting"},
+        {"type": "var", "name": "relic_taken", "invert": true}
+      ],
+      "actions": [
+        {"type": "set_var", "name": "relic_taken", "value": 1},
+        {"type": "give_item", "target": "self", "item": "minecraft:echo_shard", "name": {"text": "Sealed Reliquary", "color": "dark_aqua"},
+          "lore": ["Cold. Heavier than it should be.", "Something inside it shifts when you don't look."]},
+        {"type": "effect", "target": "self", "effect": "minecraft:darkness", "duration": 100},
+        {"type": "sound", "target": "self", "sound": "minecraft:entity.warden.nearby_closest", "volume": 0.6, "pitch": 0.6},
+        {"type": "actionbar", "target": "self", "text": {"text": "Something behind you exhales. Don't run.", "italic": true, "color": "dark_red"}},
+        {"type": "trigger", "id": "relic_taken"}
+      ]
+    },
+    {
+      "id": "figure_safehouse_lead",
+      "entity": {"tag": "story_figure_safehouse"},
+      "if": {"type": "quest_active", "quest": "org_lead"},
+      "actions": [
+        {"type": "dialogue", "speaker": "The Figure", "lines": [
+          {"text": "The Figure unfolds a map across the table. A circle is drawn on it in charcoal.", "italic": true, "color": "gray"},
+          "Two weeks after your village, someone matching her description was seen here.",
+          "We'll help you find her. After your first mission.",
+          "That isn't a price. It's an order of things."
+        ]},
+        {"type": "give_item", "item": "minecraft:map", "name": {"text": "Marked Map", "color": "gold"},
+          "lore": ["A charcoal circle, and a date two weeks after the fire.", "\"Last seen.\""]},
+        {"type": "set_var", "name": "first_clue_id", "value": "marked_map"}
+      ]
+    },
+    {
+      "id": "figure_safehouse_formula",
+      "entity": {"tag": "story_figure_safehouse"},
+      "if": [
+        {"type": "quest_active", "quest": "org_potion"},
+        {"type": "var", "name": "pathway", "invert": true}
+      ],
+      "actions": [{"type": "show_choice", "choice": "org_formula"}]
+    },
+    {
+      "id": "figure_safehouse_idle",
+      "if": {"type": "var", "name": "act2", "invert": true},
+      "entity": {"tag": "story_figure_safehouse"},
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "The Figure", "lines": ["Rest while you can."]}
+      ]
+    }
+  ],
+
+  "choices": [
+    {"id": "org_formula", "speaker": "The Figure",
+      "lines": ["Choose. You can't change your mind once it's in you."],
+      "options": [
+        {"id": "seer", "text": "The Seer formula",
+          "actions": [
+            {"type": "set_var", "name": "pathway", "value": "fool"},
+            {"type": "dialogue", "speaker": "The Figure", "lines": ["Seers see a little more than they should. Learn when to look away."]},
+            {"type": "give", "item": "lotmcraft:seer_potion"},
+            {"type": "trigger", "id": "formula_chosen"}
+          ]},
+        {"id": "apprentice", "text": "The Apprentice formula",
+          "actions": [
+            {"type": "set_var", "name": "pathway", "value": "door"},
+            {"type": "dialogue", "speaker": "The Figure", "lines": ["Apprentices open doors. Remember that some are closed for a reason."]},
+            {"type": "give", "item": "lotmcraft:apprentice_potion"},
+            {"type": "trigger", "id": "formula_chosen"}
+          ]},
+        {"id": "marauder", "text": "The Marauder formula",
+          "actions": [
+            {"type": "set_var", "name": "pathway", "value": "error"},
+            {"type": "dialogue", "speaker": "The Figure", "lines": [
+              {"text": "The Figure is quiet for a moment longer than usual.", "italic": true, "color": "gray"},
+              "...Marauders take what isn't theirs. Interesting choice."
+            ]},
+            {"type": "give", "item": "lotmcraft:marauder_potion"},
+            {"type": "trigger", "id": "formula_chosen"}
+          ]}
+      ]}
+  ]
+}

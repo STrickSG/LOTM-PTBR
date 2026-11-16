@@ -36,6 +36,17 @@ Manage a Red Priest cohort (team). Only **Red Priest Beyonders at Sequence 4 or 
 
 ---
 
+### `/story`
+
+Story mode (see [STORY_MODE.md](STORY_MODE.md)). Only does something when story mode is enabled in the world.
+
+| Subcommand | Description |
+|---|---|
+| `/story status` | Shows your story group, chapter, active quests with objective progress, and variables. |
+| `/story decide` | Reopens your pending story choice. |
+
+---
+
 ## OP Commands
 
 ---
@@ -122,6 +133,30 @@ Manage active quests for players. Requires OP level 2.
 | `/quest give <target> <quest_id>` | Assigns the specified quest to the player. Tab-completion lists all registered quest IDs. |
 | `/quest discard [target]` | Discards the player's currently active quest. Defaults to the command executor if no target is specified. |
 | `/quest finish [target]` | Immediately completes the player's currently active quest and grants its rewards. Defaults to self. |
+
+---
+
+### `/story` (OP)
+
+Manage story mode. Full reference: [STORY_MODE.md](STORY_MODE.md).
+
+| Subcommand | Description |
+|---|---|
+| `/story enable` / `/story disable` | Turns story mode on or off for the world (game rule `lotmStoryMode`). |
+| `/story list` / `/story select <story>` | Lists loaded stories / picks the story this world plays. |
+| `/story validate` | Lists broken references and typos in the loaded story files. |
+| `/story world apply` | Applies the story's world settings (time, weather, game rules...) again. |
+| `/story location list` | Lists the story's locations and where they were placed. |
+| `/story location tp <id>` | Teleports you to a story location or marker (e.g. `"village.figure"`). |
+| `/story location resolve <id>` / `forget <id>` | Builds a location now / forgets it so it is placed again on next use. |
+| `/story path list` | Lists the story's walkways and whether they are built. |
+| `/story path rebuild <id>` | Builds a walkway again. |
+| `/story status <player>` | Shows another player's story progress. |
+| `/story reset [player]` | Restarts the story for that player's group. |
+| `/story quest start\|complete\|fail\|abandon <quest> [player]` | Changes a quest's state directly. |
+| `/story chapter <chapter> [player]` | Sets the current chapter. |
+| `/story var set <name> <value> [player]` / `/story var get <name> [player]` | Reads or writes story variables. |
+| `/story trigger <players> <id> [amount]` | Advances `trigger` objectives. Usable from command blocks. |
 
 ---
 

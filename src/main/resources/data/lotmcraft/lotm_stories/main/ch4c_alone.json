@@ -1,0 +1,201 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Chapter 4C: On Your Own. Survive with normal Minecraft mechanics, find the trader who sells strange things, attempt the first ritual (a timed, hazardous gathering - failing leaves a permanent flaw), drink the potion, find a clue by chance. Tone: survival-horror, lonely, resourceful. The ritual ingredients are vanilla stand-ins for now.",
+
+  "quests": {
+    "solo_parting": {
+      "chapter": "path_alone",
+      "title": "On Your Own",
+      "description": "Nobody is coming. Gather what you need to survive out there.",
+      "on_start": [
+        {"type": "resolve_location", "location": "trader_camp"},
+        {"type": "dialogue", "speaker": "The Figure", "lines": [
+          "Then listen once, because I won't say it twice.",
+          "Stay off the roads at night. Eat before you're hungry. Never answer if something calls you by name.",
+          "And if you must find someone who deals in strange things - follow the smoke, east of here."
+        ]},
+        {"type": "delay", "ticks": 40, "actions": [
+          {"type": "actionbar", "text": {"text": "When I look back, the bench at the center of the village is empty.", "italic": true, "color": "gray"}}
+        ]}
+      ],
+      "objectives": [
+        {"type": "collect", "item": "#minecraft:logs", "count": 16, "description": "Gather wood"},
+        {"type": "craft", "item": "minecraft:campfire", "description": "Make a campfire"},
+        {"type": "craft", "item": "#minecraft:beds", "description": "Make a bed"}
+      ],
+      "next": "solo_trader"
+    },
+
+    "solo_trader": {
+      "chapter": "path_alone",
+      "title": "Strange Things",
+      "description": "Somewhere east of the village, someone sells strange things. Look for the smoke.",
+      "mode": "sequential",
+      "objectives": [
+        {"type": "reach", "location": "trader_camp", "radius": 14, "name": "the trader's camp (follow the smoke, east)"},
+        {"type": "trigger", "id": "formula_chosen", "description": "Ask the trader about rituals"}
+      ],
+      "on_complete": [
+        {"type": "spawnpoint", "location": "trader_camp.fire"}
+      ],
+      "next": "solo_ritual"
+    },
+
+    "solo_ritual": {
+      "chapter": "path_alone",
+      "title": "The First Ritual",
+      "description": "The last ingredient lives in the hollow to the north, and it doesn't like visitors. Get everything back to the trader before the ritual window closes.",
+      "time_limit": 900,
+      "world": {"time": "night"},
+      "on_start": [
+        {"type": "spawn", "location": "hollow", "entity": "minecraft:zombie", "tag": "story_hollow_beast", "unique": true,
+          "name": {"text": "The Hollow Thing", "color": "dark_red"},
+          "nbt": "{Attributes:[{id:\"minecraft:generic.max_health\",base:40d},{id:\"minecraft:generic.attack_damage\",base:5d},{id:\"minecraft:generic.movement_speed\",base:0.26d}],Health:40f,CanPickUpLoot:0b,IsBaby:0b}"},
+        {"type": "give_compass", "location": "hollow", "name": {"text": "Trader's Charm", "color": "gold"},
+          "lore": ["\"It points at what you need. Not at what's safe.\""]},
+        {"type": "sound", "sound": "minecraft:ambient.cave", "volume": 1.0, "pitch": 0.5}
+      ],
+      "objectives": [
+        {"type": "kill", "tag": "story_hollow_beast", "description": "Slay the Hollow Thing"},
+        {"type": "collect", "item": "minecraft:bone", "count": 4, "consume": true, "description": "Gather bones"},
+        {"type": "collect", "item": "minecraft:spider_eye", "count": 2, "consume": true, "description": "Gather spider eyes"},
+        {"type": "reach", "location": "trader_camp", "radius": 10, "name": "back to the trader"}
+      ],
+      "on_complete": [
+        {"type": "set_var", "name": "solo_mark", "value": 1},
+        {"type": "dialogue", "speaker": "The Trader", "lines": [
+          "Back already, and in one piece. Mostly.",
+          {"text": "He presses his thumb to your forehead. When he takes it away, there's a faint mark that doesn't wash off.", "italic": true, "color": "gray"},
+          "That's so the next ingredient knows you've done this before."
+        ]}
+      ],
+      "on_fail": [
+        {"type": "set_var", "name": "solo_flaw", "value": 1},
+        {"type": "command", "command": "attribute @s minecraft:generic.max_health modifier add lotmcraft:story_ritual_flaw -4 add_value"},
+        {"type": "effect", "effect": "minecraft:wither", "duration": 60},
+        {"type": "dialogue", "speaker": "You", "lines": [
+          {"text": "The window closes. Something in the air snaps, like a thread pulled too tight.", "italic": true},
+          {"text": "I make it back to the camp. Not all of me does.", "italic": true}
+        ]}
+      ],
+      "next": "solo_brew",
+      "next_on_fail": "solo_brew"
+    },
+
+    "solo_brew": {
+      "chapter": "path_alone",
+      "title": "Brewed in the Dark",
+      "description": "The trader brews your formula. Drink it - alone.",
+      "on_start": [
+        {"type": "dialogue", "speaker": "The Trader", "lines": [
+          "Hold still. Don't drink it until I'm done talking.",
+          "It'll try to make you into something. Let it - but only as far as the name on the bottle. Not one step further."
+        ]},
+        {"type": "if", "condition": {"type": "var", "name": "pathway", "value": "red_priest"},
+          "then": [{"type": "give", "item": "lotmcraft:hunter_potion"}]},
+        {"type": "if", "condition": {"type": "var", "name": "pathway", "value": "death"},
+          "then": [{"type": "give", "item": "lotmcraft:corpse_collector_potion"}]},
+        {"type": "if", "condition": {"type": "var", "name": "pathway", "value": "demoness"},
+          "then": [{"type": "give", "item": "lotmcraft:assassin_potion"}]}
+      ],
+      "objectives": [
+        {"type": "sequence", "max": 9, "description": "Drink the potion and become a Beyonder"}
+      ],
+      "next": "solo_lead"
+    },
+
+    "solo_lead": {
+      "chapter": "path_alone",
+      "title": "Found by Chance",
+      "description": "While the potion settles, the trader's wares catch your eye.",
+      "objectives": [
+        {"type": "inspect", "location": "trader_camp.wares", "radius": 2.5, "name": "the trader's wares"}
+      ],
+      "on_complete": [
+        {"type": "set_var", "name": "act1_complete", "value": 1},
+        {"type": "delay", "ticks": 120, "actions": [
+          {"type": "title", "title": {"text": "End of Act 1", "color": "gold"}, "subtitle": "The Survivor", "stay": 100},
+          {"type": "delay", "ticks": 160, "actions": [{"type": "start_quest", "quest": "solo2_city"}]}
+        ]}
+      ]
+    }
+  },
+
+  "interactions": [
+    {
+      "id": "trader_first",
+      "entity": {"tag": "story_trader"},
+      "if": [
+        {"type": "quest_active", "quest": "solo_trader"},
+        {"type": "var", "name": "pathway", "invert": true}
+      ],
+      "actions": [
+        {"type": "dialogue", "speaker": "The Trader", "lines": [
+          {"text": "A man in a patched coat, sitting too close to his own fire.", "italic": true, "color": "gray"},
+          "Strange things? I only sell ordinary things to strange people. Which one are you?",
+          {"text": "He looks at you for a long time.", "italic": true, "color": "gray"},
+          "Ah. You're from the village. Then you'll be wanting a formula, and you'll be wanting it cheap.",
+          "I know three. Pick one - and then you'll fetch the ingredients yourself. That's the price."
+        ]},
+        {"type": "show_choice", "choice": "solo_formula"}
+      ]
+    },
+    {
+      "id": "trader_waiting",
+      "entity": {"tag": "story_trader"},
+      "if": {"type": "quest_active", "quest": "solo_ritual"},
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "The Trader", "lines": ["The hollow's that way. The charm knows. Hurry - the window won't stay open."]}
+      ]
+    },
+    {
+      "id": "trader_idle",
+      "entity": {"tag": "story_trader"},
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "The Trader", "lines": ["Nothing for sale today. Nothing you could afford, anyway."]}
+      ]
+    },
+    {
+      "id": "wares_letter",
+      "block": {"location": "trader_camp.wares", "radius": 2.5},
+      "if": {"type": "quest_active", "quest": "solo_lead"},
+      "once": true,
+      "actions": [
+        {"type": "dialogue", "speaker": "You", "lines": [
+          {"text": "Between a cracked mirror and a jar of teeth: a folded letter.", "italic": true},
+          {"text": "I know this handwriting. I'd know it anywhere.", "italic": true}
+        ]},
+        {"type": "give_book", "title": "Torn Letter", "author": "Mother",
+          "pages": ["...if this reaches you, then I was right, and I am sorry.\n\nDo not look for me in the village. Look where the river forgets its name.\n\nKeep the locket close. It keeps more than time."]},
+        {"type": "set_var", "name": "first_clue_id", "value": "torn_letter"}
+      ]
+    }
+  ],
+
+  "choices": [
+    {"id": "solo_formula", "speaker": "The Trader", "lines": ["Three formulas. Three ways to get yourself killed. Which?"],
+      "options": [
+        {"id": "hunter", "text": "The Hunter formula",
+          "actions": [
+            {"type": "set_var", "name": "pathway", "value": "red_priest"},
+            {"type": "dialogue", "speaker": "The Trader", "lines": ["Hunter. Of course. Everybody wants to be the one with the bow."]},
+            {"type": "give_book", "title": "Ritual Notes", "author": "The Trader", "pages": ["HUNTER\n\n- The heart-blood of the Hollow Thing\n- 4 bones\n- 2 spider eyes\n\nBring them back before the window closes."]},
+            {"type": "trigger", "id": "formula_chosen"}
+          ]},
+        {"id": "corpse_collector", "text": "The Corpse Collector formula",
+          "actions": [
+            {"type": "set_var", "name": "pathway", "value": "death"},
+            {"type": "dialogue", "speaker": "The Trader", "lines": ["Corpse Collector. Fitting, for someone who walked out of a graveyard."]},
+            {"type": "give_book", "title": "Ritual Notes", "author": "The Trader", "pages": ["CORPSE COLLECTOR\n\n- The heart-blood of the Hollow Thing\n- 4 bones\n- 2 spider eyes\n\nBring them back before the window closes."]},
+            {"type": "trigger", "id": "formula_chosen"}
+          ]},
+        {"id": "assassin", "text": "The Assassin formula",
+          "actions": [
+            {"type": "set_var", "name": "pathway", "value": "demoness"},
+            {"type": "dialogue", "speaker": "The Trader", "lines": ["Assassin. Quiet, quick, and lonely. You'll fit right in."]},
+            {"type": "give_book", "title": "Ritual Notes", "author": "The Trader", "pages": ["ASSASSIN\n\n- The heart-blood of the Hollow Thing\n- 4 bones\n- 2 spider eyes\n\nBring them back before the window closes."]},
+            {"type": "trigger", "id": "formula_chosen"}
+          ]}
+      ]}
+  ]
+}

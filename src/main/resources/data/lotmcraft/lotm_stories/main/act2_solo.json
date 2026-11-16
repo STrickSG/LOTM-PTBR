@@ -1,0 +1,39 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 2 - On your own. Go to the city, ask the market's quest-givers about 'the river that forgets its name' (rumours), investigate the Silent House (shared quest), then do Madame Ysolde's favour so she can read the cards - which point to the Sunken Chapel (act2_finale). The market's side quests are open along the way (act2_city).",
+
+  "quests": {
+    "solo2_city": {
+      "chapter": "act2_solo",
+      "title": "The City of Strangers",
+      "description": "The letter said: look where the river forgets its name. Cities are where rumours go to grow fat. Ask around in the east market.",
+      "mode": "sequential",
+      "on_start": [
+        {"type": "set_var", "name": "act2", "value": 1},
+        {"type": "dialogue", "speaker": "You", "lines": [
+          {"text": "\"Look where the river forgets its name.\" I've read it so many times the paper is soft.", "italic": true},
+          {"text": "The trader said there's a market east of the city where people sell more than lanterns. Somebody there will know.", "italic": true}
+        ]},
+        {"type": "give_compass", "location": "city_market", "name": {"text": "Trader's Sketch", "color": "gold"}, "lore": ["A map scratched on the back of a price list."]}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "city_market", "radius": 20, "name": "the east market"},
+        {"type": "trigger", "id": "rumor", "count": 3, "description": "Ask around about the river that forgets its name"}
+      ],
+      "rewards": [{"type": "xp", "amount": 30}],
+      "next": "silent_house_investigation"
+    },
+
+    "solo2_reading": {
+      "chapter": "act2_solo",
+      "title": "The Reading",
+      "description": "Madame Ysolde can read the cards for you - once she has her teacher's deck back.",
+      "mode": "sequential",
+      "objectives": [
+        {"type": "condition", "condition": {"type": "quest_completed", "quest": "side_cards"}, "description": "Do Madame Ysolde's favour (Cards from the Grave)"},
+        {"type": "trigger", "id": "ysolde_reading", "description": "Let Madame Ysolde read the cards"}
+      ],
+      "next": "act2_finale"
+    }
+  }
+}

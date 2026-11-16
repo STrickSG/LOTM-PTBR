@@ -1,0 +1,303 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Chapter 3: The Three Roads. The Figure lays out the three paths (pitch, one benefit, one cost) and the player chooses. Leaving the conversation and coming back is fine, but the village can't be left until a road is chosen. Sets: path (organization|church|solo), figure_trust, and gives a keepsake tied to the path.",
+  "quests": {
+    "three_roads": {
+      "chapter": "three_roads",
+      "title": "The Three Roads",
+      "description": "The Figure has laid out three ways forward. Ask what you need to - then choose.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "speaker": "The Figure",
+          "lines": [
+            "So. Three roads lead out of this place. I'll lay them out for you, and then you choose.",
+            {
+              "text": "The first: my people.",
+              "color": "gold"
+            },
+            "Join mine. We are small, we are quiet, and we are fast.",
+            "You'd have a potion within days, and people around you who know what they're doing. But we'd ask things of you - quiet things - and you wouldn't always be told why.",
+            {
+              "text": "The second: the Church.",
+              "color": "gold"
+            },
+            "Go to the city. A church may take you in. They are patient, and they will want something in return.",
+            "They're old and careful, and few of their people die young. But they'll want your loyalty first. Your mother would come second - if she comes at all.",
+            {
+              "text": "The third: yourself.",
+              "color": "gold"
+            },
+            "You can try yourself. Many die. Some do not.",
+            "Whatever you learn alone, nobody can take from you or hide from you. And nobody will come looking for you, either.",
+            "Take as long as you need. The ash isn't going anywhere - and neither are you, until you choose."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "three_roads"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "path_chosen",
+          "description": "Choose your road"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "speaker": "The Figure",
+          "lines": [
+            "You won't be pulled back now. We've spoken."
+          ]
+        }
+      ],
+      "next_mode": "first",
+      "next": [
+        {
+          "quest": "org_follow",
+          "if": {
+            "type": "var",
+            "name": "path",
+            "value": "organization"
+          }
+        },
+        {
+          "quest": "church_travel",
+          "if": {
+            "type": "var",
+            "name": "path",
+            "value": "church"
+          }
+        },
+        {
+          "quest": "solo_parting",
+          "if": {
+            "type": "var",
+            "name": "path",
+            "value": "solo"
+          }
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "figure_roads",
+      "entity": {
+        "tag": "story_figure"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "three_roads"
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "three_roads"
+        }
+      ]
+    },
+    {
+      "id": "figure_after",
+      "entity": {
+        "tag": "story_figure"
+      },
+      "if": {
+        "type": "quest_completed",
+        "quest": "three_roads"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "path",
+            "value": "organization"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "We should go. Stay close."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "You've chosen. Go - before you start to doubt it."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "three_roads",
+      "speaker": "The Figure",
+      "lines": [
+        {
+          "text": "Which road will you take?",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "organization",
+          "text": "Join the Figure's people",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "path",
+              "value": "organization"
+            },
+            {
+              "type": "add_var",
+              "name": "figure_trust",
+              "amount": 1
+            },
+            {
+              "type": "npc",
+              "tag": "story_figure",
+              "pose": "stand"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "For the first time, the Figure stands up.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Good. Keep this. Show it to no one who doesn't already know what it is."
+              ]
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:gold_nugget",
+              "name": {
+                "text": "Brass Token",
+                "color": "gold"
+              },
+              "lore": [
+                "Stamped with an eye that isn't quite closed."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "path_chosen"
+            }
+          ]
+        },
+        {
+          "id": "church",
+          "text": "Go to the city and seek a church",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "path",
+              "value": "church"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "The Figure tilts its head, as if listening to something far away.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "A sensible road. Take this - the city is where it points. Tell them what you survived. They'll want to hear it."
+              ]
+            },
+            {
+              "type": "give_compass",
+              "location": "city",
+              "name": {
+                "text": "Folded Map",
+                "color": "gold"
+              },
+              "lore": [
+                "A crude map, folded around a needle that always points to the city."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "path_chosen"
+            }
+          ]
+        },
+        {
+          "id": "solo",
+          "text": "Walk my own road",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "path",
+              "value": "solo"
+            },
+            {
+              "type": "add_var",
+              "name": "figure_trust",
+              "amount": -1
+            },
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "A long silence.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "...Some do not.",
+                "Here. I wrote it down before you woke. I thought you might say that."
+              ]
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:paper",
+              "name": {
+                "text": "Scrap of Paper",
+                "color": "gold"
+              },
+              "lore": [
+                "In cramped handwriting: \"A trader who sells strange things.",
+                "Camped east of here. Follow the smoke.\""
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "path_chosen"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "text": "I need a moment",
+          "actions": [
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                "Take it. Come back when you know."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

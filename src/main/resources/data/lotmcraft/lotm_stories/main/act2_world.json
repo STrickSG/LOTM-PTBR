@@ -1,0 +1,203 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 2 - shared parts: chapters, new locations around the city (market with quest-givers, silent house, warehouse, cemetery, morgue, the journalist's flat, the sunken chapel), the Silent House investigation (church + solo paths) and the shared finale at the Sunken Chapel. Path-specific quests are in act2_church / act2_organization / act2_solo; the city's quest-givers and side quests are in act2_city.",
+
+  "chapters": [
+    {"id": "act2_church", "title": "Act II - Chapter 5: Duties of the Initiate", "description": "The Church has work for you"},
+    {"id": "act2_org", "title": "Act II - Chapter 5: Quiet Work", "description": "Small, quiet and fast"},
+    {"id": "act2_solo", "title": "Act II - Chapter 5: The City of Strangers", "description": "Every street keeps a secret"},
+    {"id": "act2_finale", "title": "Act II - Chapter 6: Where the River Forgets", "description": "The Choir is singing"}
+  ],
+
+  "locations": {
+    "city_market": {
+      "relative_to": "city", "dx": 150, "dz": 0, "lazy": true,
+      "structure": "lotmcraft:story/city_market", "ground_level": 1, "blend": true, "foundation": "minecraft:stone",
+      "entities": [
+        {"at": "bertram", "yaw": -90, "tag": "story_bertram", "name": {"text": "Bertram Hollis, Bookseller", "color": "gold"},
+          "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/gentleman.png"}},
+        {"at": "ysolde", "yaw": 90, "tag": "story_ysolde", "name": {"text": "Madame Ysolde, Fortune Teller", "color": "gold"},
+          "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_12.png"}},
+        {"at": "holt", "yaw": -90, "tag": "story_holt", "name": {"text": "Sergeant Holt", "color": "gold"},
+          "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_2.png"}},
+        {"at": "vane", "yaw": 90, "tag": "story_vane", "name": {"text": "Dr. Aldous Vane, Apothecary", "color": "gold"},
+          "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_15.png"}},
+        {"at": "corwin", "yaw": -90, "tag": "story_corwin", "name": {"text": "Corwin, Lantern-maker", "color": "gold"},
+          "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/steampunk_1.png"}},
+        {"at": "tilly", "yaw": 90, "tag": "story_tilly", "name": {"text": "Tilly", "color": "gold"},
+          "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_5.png", "slim": true}}
+      ]
+    },
+    "silent_house": {"relative_to": "city", "dx": -170, "dz": -60, "lazy": true, "structure": "lotmcraft:story/silent_house", "ground_level": 1, "blend": true},
+    "warehouse": {"relative_to": "city", "dx": 70, "dz": 180, "lazy": true, "structure": "lotmcraft:story/warehouse", "ground_level": 1, "blend": true},
+    "cemetery": {"relative_to": "city", "dx": -170, "dz": 150, "lazy": true, "structure": "lotmcraft:story/cemetery", "ground_level": 1, "blend": true},
+    "morgue": {"relative_to": "city", "dx": 175, "dz": -120, "lazy": true, "structure": "lotmcraft:story/morgue", "ground_level": 1, "blend": true},
+    "pell_flat": {
+      "relative_to": "city", "dx": -40, "dz": -185, "lazy": true, "structure": "lotmcraft:story/pell_flat", "ground_level": 1, "blend": true,
+      "entities": [
+        {"at": "pell", "yaw": 180, "tag": "story_pell", "name": {"text": "Edgar Pell", "color": "gray"},
+          "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_7.png"}}
+      ]
+    },
+    "sunken_chapel": {"relative_to": "city", "dx": -330, "dz": 230, "lazy": true, "structure": "lotmcraft:story/sunken_chapel", "ground_level": 1, "blend": true},
+    "lamplighter": {"relative_to": "city_market", "dx": 70, "dz": 45, "lazy": true}
+  },
+
+  "areas": {
+    "silent_house_hush": {
+      "location": "silent_house", "radius": 14,
+      "active_when": {"type": "var", "name": "act2"},
+      "fog": {"start": 0, "end": 22, "color": "#211e27"},
+      "darkness": 0.30, "vignette": 0.85, "tint": {"color": "#1a1424", "strength": 0.12},
+      "sound": {"sound": "minecraft:ambient.cave", "interval": 260, "volume": 0.35, "pitch": 0.6}
+    },
+    "sunken_chapel_mist": {
+      "location": "sunken_chapel", "radius": 30, "no_mob_spawns": true,
+      "active_when": {"type": "var", "name": "act2"},
+      "particles": [{"type": "minecraft:white_ash", "density": 2, "spread": 12, "fall": 0.005}],
+      "fog": {"start": 0, "end": 30, "color": "#33403f"},
+      "darkness": 0.24, "vignette": 0.75, "tint": {"color": "#0f2422", "strength": 0.12},
+      "sound": {"sound": "minecraft:block.water.ambient", "interval": 90, "volume": 0.5, "pitch": 0.7}
+    }
+  },
+
+  "quests": {
+    "silent_house_investigation": {
+      "title": "The Silent House",
+      "description": "On the western edge of the city, a whole family stopped speaking - all of them, on the same night. Find out why.",
+      "mode": "sequential",
+      "on_start": [
+        {"type": "give_compass", "location": "silent_house", "name": {"text": "Address Slip", "color": "gold"},
+          "lore": ["\"The quiet house. West side.\""]}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "silent_house", "radius": 10, "name": "the silent house",
+          "on_complete": [
+            {"type": "actionbar", "text": {"text": "The door isn't locked. Inside, even your footsteps sound muffled.", "italic": true, "color": "gray"}}
+          ]},
+        {"type": "trigger", "id": "silent_clue", "count": 3, "description": "Search the house"}
+      ],
+      "on_complete": [
+        {"type": "if", "condition": {"type": "var", "name": "found_symbol"},
+          "then": [{"type": "dialogue", "speaker": "You", "lines": [
+            {"text": "The same symbol. The one cut into the ground beside our house.", "italic": true},
+            {"text": "Whatever reached this family reached mine first.", "italic": true}]}],
+          "else": [{"type": "dialogue", "speaker": "You", "lines": [
+            {"text": "The same mark on every seal. Someone wanted this house to stay quiet.", "italic": true}]}]},
+        {"type": "set_var", "name": "choir_symbol", "value": 1}
+      ],
+      "rewards": [{"type": "xp", "amount": 40}],
+      "next_mode": "first",
+      "next": [
+        {"quest": "church2_report", "if": {"type": "var", "name": "path", "value": "church"}},
+        {"quest": "solo2_reading", "if": {"type": "var", "name": "path", "value": "solo"}}
+      ]
+    },
+
+    "act2_finale": {
+      "chapter": "act2_finale",
+      "title": "Where the River Forgets",
+      "description": "Every lead points to the same place: a chapel west of the city, half swallowed by a brook. Something sings there.",
+      "mode": "sequential",
+      "on_start": [
+        {"type": "set_var", "name": "act2_finale", "value": 1},
+        {"type": "give_compass", "location": "sunken_chapel", "name": {"text": "Where the River Forgets", "color": "gold"},
+          "lore": ["West of the city, where the brook swallowed a chapel."]},
+        {"type": "if", "condition": {"type": "var", "name": "path", "value": "organization"},
+          "then": [
+            {"type": "companion", "name": "Ansel", "tag": "story_companion_ansel", "pathway": "fool", "sequence": 8, "skin": "victorian_3"},
+            {"type": "dialogue", "speaker": "Ansel", "lines": ["The Figure says I'm to go with you. I think the Figure is worried. That worries me."]}
+          ]},
+        {"type": "if", "condition": {"type": "var", "name": "path", "value": "church"},
+          "then": [
+            {"type": "companion", "name": "Initiate Rowan", "tag": "story_companion_rowan", "pathway": "darkness", "sequence": 9, "skin": "victorian_10"},
+            {"type": "dialogue", "speaker": "Initiate Rowan", "lines": ["{var:mentor_name} sent me after you. Orders are orders - and I'd rather not hear about this second-hand."]}
+          ]}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "sunken_chapel", "radius": 22, "name": "the sunken chapel",
+          "on_complete": [
+            {"type": "dialogue", "speaker": "You", "lines": [
+              {"text": "Singing. Low, under the sound of the water - and it stops the moment I step inside.", "italic": true}]},
+            {"type": "beyonder", "location": "sunken_chapel.choir_a", "tag": "story_choir", "name": {"text": "Choir Acolyte", "color": "dark_red"},
+              "pathway": "abyss", "sequence": 9, "hostile": true, "skin": "victorian_15", "unique": false},
+            {"type": "beyonder", "location": "sunken_chapel.choir_b", "tag": "story_choir", "name": {"text": "Choir Acolyte", "color": "dark_red"},
+              "pathway": "demoness", "sequence": 9, "hostile": true, "skin": "victorian_6"}
+          ]},
+        {"type": "kill", "tag": "story_choir", "count": 2, "description": "Silence the Choir"},
+        {"type": "trigger", "id": "chapel_altar", "description": "Search the altar"}
+      ],
+      "on_complete": [
+        {"type": "spawn", "location": "sunken_chapel.stranger", "tag": "story_masked", "unique": true, "yaw": 180,
+          "name": {"text": "The Masked Woman", "color": "white"},
+          "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/mage.png", "look_at_players": true}},
+        {"type": "sound", "sound": "minecraft:block.bell.resonate", "volume": 0.8, "pitch": 0.6},
+        {"type": "dialogue", "speaker": "The Masked Woman", "lines": [
+          {"text": "Someone is standing on the altar steps. You didn't hear her come in. The mask is white and has no mouth.", "italic": true, "color": "gray"},
+          "You're quicker than they said. The Choir will be furious - they don't like losing singers.",
+          "She isn't here. She's somewhere they can't follow her. Not yet.",
+          "When you're done being sent on errands by people who already know the answers... come and find the Choir yourself."
+        ]},
+        {"type": "delay", "ticks": 60, "actions": [
+          {"type": "remove_entities", "tag": "story_masked"},
+          {"type": "sound", "sound": "minecraft:entity.illusioner.mirror_move", "volume": 0.8, "pitch": 0.8},
+          {"type": "actionbar", "text": {"text": "When you blink, the steps are empty. Only wet footprints, leading into the brook.", "italic": true, "color": "gray"}},
+          {"type": "dismiss_companions", "tag": "story_companion_ansel"},
+          {"type": "dismiss_companions", "tag": "story_companion_rowan"},
+          {"type": "set_var", "name": "act2_complete", "value": 1},
+          {"type": "delay", "ticks": 80, "actions": [
+            {"type": "title", "title": {"text": "End of Act 2", "color": "gold"}, "subtitle": "The Initiate", "stay": 100}
+          ]}
+        ]}
+      ],
+      "rewards": [{"type": "xp", "amount": 150}]
+    }
+  },
+
+  "interactions": [
+    {"id": "silent_seals", "block": {"location": "silent_house.seals", "radius": 2}, "once": true,
+      "if": {"type": "quest_active", "quest": "silent_house_investigation"},
+      "actions": [
+        {"type": "dialogue", "target": "self", "speaker": "You", "lines": [
+          {"text": "Red wax, dripped over every crack in the wall - every keyhole, every gap under the door.", "italic": true},
+          {"text": "Each seal is stamped with the same mark: a circle, crossed and cut.", "italic": true}]},
+        {"type": "trigger", "id": "silent_clue"}
+      ]},
+    {"id": "silent_diary", "block": {"location": "silent_house.diary", "radius": 2}, "once": true,
+      "if": {"type": "quest_active", "quest": "silent_house_investigation"},
+      "actions": [
+        {"type": "give_book", "target": "self", "title": "The Family Diary", "author": "Unknown",
+          "pages": [
+            "We heard the Choir again tonight, down by the brook. Father says it's only the wind in the old chapel.\n\nFather is lying. Wind does not know our names.",
+            "Mother says we must stop speaking. If we make no sound, it cannot find us by our voices.\n\nShe sealed the house with the wax the singers gave her.",
+            "Tomorrow we stop talking. All of us.\n\nIf you are reading this: do not say our names out loud."
+          ]},
+        {"type": "actionbar", "target": "self", "text": {"text": "A diary. The last pages are written in a shaking hand.", "italic": true, "color": "gray"}},
+        {"type": "trigger", "id": "silent_clue"}
+      ]},
+    {"id": "silent_mirror", "block": {"location": "silent_house.mirror", "radius": 2.2}, "once": true,
+      "if": {"type": "quest_active", "quest": "silent_house_investigation"},
+      "actions": [
+        {"type": "effect", "target": "self", "effect": "minecraft:darkness", "duration": 80},
+        {"type": "sound", "target": "self", "sound": "minecraft:ambient.cave", "volume": 1.0, "pitch": 1.4},
+        {"type": "dialogue", "target": "self", "speaker": "You", "lines": [
+          {"text": "Under the sheet: a mirror. It shows the room, the table, the candles...", "italic": true},
+          {"text": "...but not me.", "italic": true}]},
+        {"type": "trigger", "id": "silent_clue"}
+      ]},
+
+    {"id": "chapel_altar", "block": {"location": "sunken_chapel.altar", "radius": 2.5}, "once": true,
+      "if": {"type": "quest_active", "quest": "act2_finale"},
+      "actions": [
+        {"type": "dialogue", "speaker": "You", "lines": [
+          {"text": "Chalk on the altar stone. The same symbol from the village, drawn carefully, recently.", "italic": true},
+          {"text": "And beneath it, in a hand I'd know anywhere:", "italic": true},
+          {"text": "\"Not here. Not yet. Keep the locket close. - M.\"", "color": "gold"}
+        ]},
+        {"type": "give_book", "title": "Chalk Rubbing", "author": "Mother",
+          "pages": ["A rubbing of the altar stone.\n\nThe circle, crossed and cut.\n\n\"Not here. Not yet. Keep the locket close. - M.\""]},
+        {"type": "set_var", "name": "mother_sign", "value": 1},
+        {"type": "trigger", "id": "chapel_altar"}
+      ]}
+  ]
+}

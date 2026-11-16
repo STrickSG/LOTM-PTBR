@@ -124,6 +124,8 @@ public class SpiritualBaptismAbility extends SelectableAbility {
             case 0 -> 50;
             default -> 0;
         };
+    }
+
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (NPCAI.hasHarmfulEffect(entity) || NPCAI.health(entity) < 0.5f) return npcFirst(entity, 0);

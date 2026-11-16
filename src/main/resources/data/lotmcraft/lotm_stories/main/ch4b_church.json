@@ -1,0 +1,309 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Chapter 4B: The Church. Travel to the city, visit the churches (each interviews you - surviving a Beyonder event makes you a person of interest), join one, meet your mentor, drink the potion, get the first lead on your mother. Tone: ritualistic, structured, quietly political. NOTE: the Steam & Machinery (Paragon) and Knowledge & Wisdom (White Tower) pathways are not implemented yet - their churches hand out STAND-IN potions (Apprentice / Spectator). Swap the 'give' items once the real potions exist.",
+
+  "quests": {
+    "church_travel": {
+      "chapter": "path_church",
+      "title": "The Road to the City",
+      "description": "Follow the folded map to the city. Keep to the road, and don't travel at night if you can help it.",
+      "on_start": [
+        {"type": "resolve_location", "locations": ["city", "church_evernight", "church_storms", "church_steam", "church_sun", "church_earth", "church_knowledge"]},
+        {"type": "actionbar", "text": {"text": "The pull is gone. For the first time since I woke, the road just... lets me go.", "italic": true, "color": "gray"}}
+      ],
+      "objectives": [
+        {"type": "reach", "location": "city", "radius": 75, "name": "the city"}
+      ],
+      "on_complete": [
+        {"type": "spawnpoint", "target": "self", "location": "city.front"},
+        {"type": "dialogue", "speaker": "You", "lines": [
+          {"text": "Six churches, and every one of them will want to hear how I survived.", "italic": true},
+          {"text": "I can visit them all before I decide. Nobody said I had to kneel at the first door.", "italic": true}
+        ]}
+      ],
+      "next": "church_choose"
+    },
+
+    "church_choose": {
+      "chapter": "path_church",
+      "title": "A Church to Kneel In",
+      "description": "Each church stands at the edge of the city. Speak with their clergy - they will want to interview you - and choose one.",
+      "objectives": [
+        {"type": "trigger", "id": "church_joined", "description": "Join a church"}
+      ],
+      "next": "church_initiation"
+    },
+
+    "church_initiation": {
+      "chapter": "path_church",
+      "title": "Initiation",
+      "description": "Your church has assigned you a mentor. Find them, and take the first step.",
+      "mode": "sequential",
+      "objectives": [
+        {"type": "trigger", "id": "met_mentor", "description": "Meet your mentor"},
+        {"type": "sequence", "max": 9, "description": "Drink the potion and become a Beyonder"}
+      ],
+      "next": "church_lead"
+    },
+
+    "church_lead": {
+      "chapter": "path_church",
+      "title": "First Lead",
+      "description": "Your mentor has something to tell you about your mother - or a warning.",
+      "objectives": [
+        {"type": "trigger", "id": "church_lead", "description": "Speak with your mentor"}
+      ],
+      "on_complete": [
+        {"type": "set_var", "name": "act1_complete", "value": 1},
+        {"type": "delay", "ticks": 120, "actions": [
+          {"type": "title", "title": {"text": "End of Act 1", "color": "gold"}, "subtitle": "The Survivor", "stay": 100},
+          {"type": "delay", "ticks": 160, "actions": [{"type": "start_quest", "quest": "church2_start"}]}
+        ]}
+      ]
+    }
+  },
+
+  "interactions": [
+    {"id": "priest_evernight", "entity": {"tag": "story_priest_evernight"}, "if": {"type": "quest_active", "quest": "church_choose"},
+      "actions": [
+        {"type": "dialogue", "speaker": "Evernight Deacon", "lines": [
+          "The Goddess keeps watch while others sleep. You kept something too, didn't you? Your life, on a night that took everyone else's.",
+          "We'd like to understand how. Not in a cell - in a chapel, with lanterns lit.",
+          "Our Nighthawks would teach you to walk in the dark without losing yourself in it."
+        ]},
+        {"type": "show_choice", "choice": "join_evernight"}
+      ]},
+    {"id": "priest_storms", "entity": {"tag": "story_priest_storms"}, "if": {"type": "quest_active", "quest": "church_choose"},
+      "actions": [
+        {"type": "dialogue", "speaker": "Storm Chaplain", "lines": [
+          "A survivor! The Lord of Storms likes survivors. Storms don't care who you were, only whether you're still standing after.",
+          "We'd want to know what you saw that night. Every detail. The sea remembers, and so do we.",
+          "Join us and you'll learn to stand in the wind instead of being blown about by it."
+        ]},
+        {"type": "show_choice", "choice": "join_storms"}
+      ]},
+    {"id": "priest_steam", "entity": {"tag": "story_priest_steam"}, "if": {"type": "quest_active", "quest": "church_choose"},
+      "actions": [
+        {"type": "dialogue", "speaker": "Steam Deacon", "lines": [
+          "Name, village, date of the incident. Please - it's for the registry.",
+          "An event like yours leaves records. Measurements. Whoever survives one becomes a very interesting entry.",
+          "We value precision here. If you value it too, you'll do well."
+        ]},
+        {"type": "show_choice", "choice": "join_steam"}
+      ]},
+    {"id": "priest_sun", "entity": {"tag": "story_priest_sun"}, "if": {"type": "quest_active", "quest": "church_choose"},
+      "actions": [
+        {"type": "dialogue", "speaker": "Sun Acolyte", "lines": [
+          "Stand in the light, please. Further. There.",
+          "Those who walk out of a Beyonder event are sometimes... changed. We must be sure nothing followed you out.",
+          "If the light finds you clean, the Sun will welcome you. If not - better we find out now than later."
+        ]},
+        {"type": "show_choice", "choice": "join_sun"}
+      ]},
+    {"id": "priest_earth", "entity": {"tag": "story_priest_earth"}, "if": {"type": "quest_active", "quest": "church_choose"},
+      "actions": [
+        {"type": "dialogue", "speaker": "Harvest Sister", "lines": [
+          "Oh, child. Sit down before you fall down. When did you last eat?",
+          "We heard about your village. The land there will grieve for years.",
+          "The Earth Mother takes in everything that grows - even what grows out of ash."
+        ]},
+        {"type": "show_choice", "choice": "join_earth"}
+      ]},
+    {"id": "priest_knowledge", "entity": {"tag": "story_priest_knowledge"}, "if": {"type": "quest_active", "quest": "church_choose"},
+      "actions": [
+        {"type": "dialogue", "speaker": "Lector of Wisdom", "lines": [
+          "Fascinating. No - forgive me - tragic. But also fascinating.",
+          "Do you know how rarely anyone walks out of such a thing with their mind intact? We would like to ask you questions. Many of them.",
+          "In return: every book you could ever want, and a few you shouldn't."
+        ]},
+        {"type": "show_choice", "choice": "join_knowledge"}
+      ]},
+
+    {"id": "mentor_evernight", "entity": {"tag": "story_mentor_evernight"}, "if": [{"type": "var", "name": "church", "value": "evernight"}, {"type": "quest_active", "quest": "church_initiation"}, {"type": "var", "name": "met_mentor", "invert": true}],
+      "actions": [
+        {"type": "set_var", "name": "met_mentor", "value": 1},
+        {"type": "dialogue", "speaker": "Night-Watch Officer Selwyn", "lines": [
+          "I'm Selwyn. I keep the night watch. Now, apparently, I keep you as well.",
+          "This is a Sleepless potion. Drink it, and the night stops being something you hide from.",
+          "Don't drink it in a hurry. Nothing good was ever done in a hurry at night."
+        ]},
+        {"type": "give", "item": "lotmcraft:sleepless_potion"},
+        {"type": "trigger", "id": "met_mentor"}
+      ]},
+    {"id": "mentor_storms", "entity": {"tag": "story_mentor_storms"}, "if": [{"type": "var", "name": "church", "value": "storms"}, {"type": "quest_active", "quest": "church_initiation"}, {"type": "var", "name": "met_mentor", "invert": true}],
+      "actions": [
+        {"type": "set_var", "name": "met_mentor", "value": 1},
+        {"type": "dialogue", "speaker": "Captain Brann Hale", "lines": [
+          "Hale. Captain, once. Now I teach landlubbers how not to drown.",
+          "Sailor's potion. It'll burn going down and you'll feel the tide in your blood for a week.",
+          "Drink. If you're going to be sick, do it over the side."
+        ]},
+        {"type": "give", "item": "lotmcraft:sailor_potion"},
+        {"type": "trigger", "id": "met_mentor"}
+      ]},
+    {"id": "mentor_steam", "entity": {"tag": "story_mentor_steam"}, "if": [{"type": "var", "name": "church", "value": "steam"}, {"type": "quest_active", "quest": "church_initiation"}, {"type": "var", "name": "met_mentor", "invert": true}],
+      "actions": [
+        {"type": "set_var", "name": "met_mentor", "value": 1},
+        {"type": "dialogue", "speaker": "Archivist-Engineer Odile", "lines": [
+          "Odile. Archives and engines - the two things in this city that never lie.",
+          "Your formula. Measure twice, drink once."
+        ]},
+        {"type": "give", "item": "lotmcraft:apprentice_potion"},
+        {"type": "trigger", "id": "met_mentor"}
+      ]},
+    {"id": "mentor_sun", "entity": {"tag": "story_mentor_sun"}, "if": [{"type": "var", "name": "church", "value": "sun"}, {"type": "quest_active", "quest": "church_initiation"}, {"type": "var", "name": "met_mentor", "invert": true}],
+      "actions": [
+        {"type": "set_var", "name": "met_mentor", "value": 1},
+        {"type": "dialogue", "speaker": "Brother Aurelian", "lines": [
+          "I am Aurelian. I will not pretend to be gentle.",
+          "The Bard's potion. Sing to the sun, and it will answer. Doubt it, and it will burn you hollow.",
+          "Drink."
+        ]},
+        {"type": "give", "item": "lotmcraft:bard_potion"},
+        {"type": "trigger", "id": "met_mentor"}
+      ]},
+    {"id": "mentor_earth", "entity": {"tag": "story_mentor_earth"}, "if": [{"type": "var", "name": "church", "value": "earth"}, {"type": "quest_active", "quest": "church_initiation"}, {"type": "var", "name": "met_mentor", "invert": true}],
+      "actions": [
+        {"type": "set_var", "name": "met_mentor", "value": 1},
+        {"type": "dialogue", "speaker": "Sister Maren", "lines": [
+          "I'm Maren. I was born two valleys over from yours - I knew your village, a little.",
+          "This is a Planter's potion. Things will grow for you. Be careful what you plant.",
+          "Drink it slowly, and eat something after. I mean it."
+        ]},
+        {"type": "give", "item": "lotmcraft:planter_potion"},
+        {"type": "trigger", "id": "met_mentor"}
+      ]},
+    {"id": "mentor_knowledge", "entity": {"tag": "story_mentor_knowledge"}, "if": [{"type": "var", "name": "church", "value": "knowledge"}, {"type": "quest_active", "quest": "church_initiation"}, {"type": "var", "name": "met_mentor", "invert": true}],
+      "actions": [
+        {"type": "set_var", "name": "met_mentor", "value": 1},
+        {"type": "dialogue", "speaker": "Scholar Ivo Tessaly", "lines": [
+          "Ivo Tessaly. I research things. Now I research you. Don't worry, it's mostly reading.",
+          "Your formula. Please write down everything you feel when you drink it."
+        ]},
+        {"type": "give", "item": "lotmcraft:spectator_potion"},
+        {"type": "trigger", "id": "met_mentor"}
+      ]},
+
+    {"id": "lead_evernight", "entity": {"tag": "story_mentor_evernight"}, "if": [{"type": "var", "name": "church", "value": "evernight"}, {"type": "quest_active", "quest": "church_lead"}],
+      "actions": [
+        {"type": "dialogue", "speaker": "Night-Watch Officer Selwyn", "lines": [
+          "Since you came, one of our watchers keeps dreaming the same dream. A woman at a table set for three, waiting.",
+          "In the Spirit World, that kind of dream is a signpost. Someone is still holding a light for you.",
+          "Write down your dreams, too. All of them."
+        ]},
+        {"type": "give_book", "title": "Dream Journal", "author": "Night Watch", "pages": ["The watcher's dream, copied out:\n\nA table set for three. Two places burned. One woman, waiting, with her back to the door.\n\nShe says a name. It is yours."]},
+        {"type": "set_var", "name": "first_clue_id", "value": "evernight_dream"},
+        {"type": "trigger", "id": "church_lead"}
+      ]},
+    {"id": "lead_storms", "entity": {"tag": "story_mentor_storms"}, "if": [{"type": "var", "name": "church", "value": "storms"}, {"type": "quest_active", "quest": "church_lead"}],
+      "actions": [
+        {"type": "dialogue", "speaker": "Captain Brann Hale", "lines": [
+          "Found something in the harbour logs. A ship - the Grey Gull - took on one passenger the week your village burned.",
+          "Paid in old coin. Gave a name nobody's heard before. Asked about your village by name before she sailed.",
+          "Could be nothing. I don't think it's nothing."
+        ]},
+        {"type": "give_book", "title": "Ship's Record", "author": "Harbour Office", "pages": ["GREY GULL - passenger manifest\n\n1 passenger, female, boarded at night.\nFare: old coin.\nNote in margin: \"asked twice about the village by the mill.\""]},
+        {"type": "set_var", "name": "first_clue_id", "value": "storms_ship_record"},
+        {"type": "trigger", "id": "church_lead"}
+      ]},
+    {"id": "lead_steam", "entity": {"tag": "story_mentor_steam"}, "if": [{"type": "var", "name": "church", "value": "steam"}, {"type": "quest_active", "quest": "church_lead"}],
+      "actions": [
+        {"type": "dialogue", "speaker": "Archivist-Engineer Odile", "lines": [
+          "The registry is never wrong; it is only sometimes incomplete.",
+          "Your mother's name appears three times in the last two years. Three different towns. Always the same week as a 'gas leak'.",
+          "I've copied the entries. Officially, I didn't."
+        ]},
+        {"type": "give_book", "title": "Registry Extract", "author": "Archive Office", "pages": ["Three entries, three towns.\n\nEach time: a woman of her name and age, registered on arrival.\n\nEach time, the same week: an incident recorded as a gas leak."]},
+        {"type": "set_var", "name": "first_clue_id", "value": "steam_registry"},
+        {"type": "trigger", "id": "church_lead"}
+      ]},
+    {"id": "lead_sun", "entity": {"tag": "story_mentor_sun"}, "if": [{"type": "var", "name": "church", "value": "sun"}, {"type": "quest_active", "quest": "church_lead"}],
+      "actions": [
+        {"type": "dialogue", "speaker": "Brother Aurelian", "lines": [
+          "I will be honest with you, because you will hear it anyway.",
+          "The Church has a file on your mother. Older than your village's end. It calls her tainted.",
+          "If we find her, we will not free her first and ask questions after. Know that before you go looking."
+        ]},
+        {"type": "set_var", "name": "first_clue_id", "value": "sun_tainted"},
+        {"type": "trigger", "id": "church_lead"}
+      ]},
+    {"id": "lead_earth", "entity": {"tag": "story_mentor_earth"}, "if": [{"type": "var", "name": "church", "value": "earth"}, {"type": "quest_active", "quest": "church_lead"}],
+      "actions": [
+        {"type": "dialogue", "speaker": "Sister Maren", "lines": [
+          "The farmers around your village are saying strange things. That the fields there grew back overnight - in a circle.",
+          "And that the circle points somewhere. Toward the hills, they say.",
+          "The land remembers who walked on it. Maybe it remembers her."
+        ]},
+        {"type": "set_var", "name": "first_clue_id", "value": "earth_rumor"},
+        {"type": "trigger", "id": "church_lead"}
+      ]},
+    {"id": "lead_knowledge", "entity": {"tag": "story_mentor_knowledge"}, "if": [{"type": "var", "name": "church", "value": "knowledge"}, {"type": "quest_active", "quest": "church_lead"}],
+      "actions": [
+        {"type": "dialogue", "speaker": "Scholar Ivo Tessaly", "lines": [
+          "I found her. Well - I found a reference. A catalogue, two hundred years old, lists an object with her name engraved on it.",
+          "Which is impossible, obviously. Unless it isn't.",
+          "I copied the entry. Don't show the librarians."
+        ]},
+        {"type": "give_book", "title": "Old Catalogue", "author": "Unknown", "pages": ["Item 417.\n\nA locket of plain make, which keeps time though it has no works.\n\nEngraved with a woman's name. The name is hers."]},
+        {"type": "set_var", "name": "first_clue_id", "value": "knowledge_catalog"},
+        {"type": "trigger", "id": "church_lead"}
+      ]}
+  ],
+
+  "choices": [
+    {"id": "join_evernight", "speaker": "Evernight Deacon", "lines": ["Will you keep watch with us?"],
+      "options": [
+        {"id": "join", "text": "Join the Church of the Evernight Goddess", "actions": [
+          {"type": "set_var", "name": "church", "value": "evernight"},
+          {"type": "set_var", "name": "mentor_name", "value": "Night-Watch Officer Selwyn"},
+          {"type": "dialogue", "speaker": "Evernight Deacon", "lines": ["Then you'll need a mentor. Officer Selwyn is just outside. Try not to startle him."]},
+          {"type": "trigger", "id": "church_joined"}]},
+        {"id": "later", "text": "Not yet. I want to see the others.", "actions": []}
+      ]},
+    {"id": "join_storms", "speaker": "Storm Chaplain", "lines": ["Will you stand in the storm with us?"],
+      "options": [
+        {"id": "join", "text": "Join the Church of the Lord of Storms", "actions": [
+          {"type": "set_var", "name": "church", "value": "storms"},
+          {"type": "set_var", "name": "mentor_name", "value": "Captain Brann Hale"},
+          {"type": "dialogue", "speaker": "Storm Chaplain", "lines": ["Ha! Good. Captain Hale will take you in hand. Mind his temper."]},
+          {"type": "trigger", "id": "church_joined"}]},
+        {"id": "later", "text": "Not yet. I want to see the others.", "actions": []}
+      ]},
+    {"id": "join_steam", "speaker": "Steam Deacon", "lines": ["Shall I enter you in the registry?"],
+      "options": [
+        {"id": "join", "text": "Join the Church of Steam and Machinery", "actions": [
+          {"type": "set_var", "name": "church", "value": "steam"},
+          {"type": "set_var", "name": "mentor_name", "value": "Archivist-Engineer Odile"},
+          {"type": "dialogue", "speaker": "Steam Deacon", "lines": ["Entered. Archivist-Engineer Odile will be your mentor. She's in the back, with the engines."]},
+          {"type": "trigger", "id": "church_joined"}]},
+        {"id": "later", "text": "Not yet. I want to see the others.", "actions": []}
+      ]},
+    {"id": "join_sun", "speaker": "Sun Acolyte", "lines": ["Will you walk in the light?"],
+      "options": [
+        {"id": "join", "text": "Join the Church of the Eternal Blazing Sun", "actions": [
+          {"type": "set_var", "name": "church", "value": "sun"},
+          {"type": "set_var", "name": "mentor_name", "value": "Brother Aurelian"},
+          {"type": "dialogue", "speaker": "Sun Acolyte", "lines": ["The light accepts you. For now. Brother Aurelian will instruct you."]},
+          {"type": "trigger", "id": "church_joined"}]},
+        {"id": "later", "text": "Not yet. I want to see the others.", "actions": []}
+      ]},
+    {"id": "join_earth", "speaker": "Harvest Sister", "lines": ["Will you stay with us, child?"],
+      "options": [
+        {"id": "join", "text": "Join the Church of the Earth Mother", "actions": [
+          {"type": "set_var", "name": "church", "value": "earth"},
+          {"type": "set_var", "name": "mentor_name", "value": "Sister Maren"},
+          {"type": "dialogue", "speaker": "Harvest Sister", "lines": ["Welcome home. Sister Maren will look after you - she's from near your valley."]},
+          {"type": "trigger", "id": "church_joined"}]},
+        {"id": "later", "text": "Not yet. I want to see the others.", "actions": []}
+      ]},
+    {"id": "join_knowledge", "speaker": "Lector of Wisdom", "lines": ["May we study - ahem - teach you?"],
+      "options": [
+        {"id": "join", "text": "Join the Church of the God of Knowledge and Wisdom", "actions": [
+          {"type": "set_var", "name": "church", "value": "knowledge"},
+          {"type": "set_var", "name": "mentor_name", "value": "Scholar Ivo Tessaly"},
+          {"type": "dialogue", "speaker": "Lector of Wisdom", "lines": ["Splendid. Scholar Tessaly will be your mentor. He's been waiting at the back since you walked in."]},
+          {"type": "trigger", "id": "church_joined"}]},
+        {"id": "later", "text": "Not yet. I want to see the others.", "actions": []}
+      ]}
+  ]
+}

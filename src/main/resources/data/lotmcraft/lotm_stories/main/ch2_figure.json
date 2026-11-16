@@ -1,0 +1,58 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Chapter 2: The Figure at the Center. One conversation: the Figure knows too much, explains what Beyonders are, ties the village to them (vaguely), answers about the mother, acknowledges the barrier - then lays out the three roads (ch3_roads.json). Honest in tone, evasive in content: it never says who it works for, what exactly happened, or why the player survived.",
+
+  "quests": {
+    "the_figure": {
+      "chapter": "the_figure",
+      "title": "The Figure at the Center",
+      "description": "Someone walked into the ruins and sat down at the center of the village, as if nothing had happened.",
+      "objectives": [
+        {"type": "talk", "tag": "story_figure", "description": "Speak with the Figure"}
+      ],
+      "next": "three_roads"
+    }
+  },
+
+  "interactions": [
+    {
+      "id": "figure_conversation",
+      "entity": {"tag": "story_figure"},
+      "if": {"type": "quest_active", "quest": "the_figure"},
+      "actions": [
+        {"type": "set_var", "name": "asked_about_mother", "value": 1},
+        {"type": "dialogue", "target": "self", "speaker": "The Figure", "lines": [
+          {"text": "The figure sits among the ruins as if it were an ordinary evening. Even this close, its face stays in shadow.", "italic": true, "color": "gray"},
+          "You took your time, {player}.",
+          "That was your house, wasn't it? The one with the door that didn't burn.",
+          "You're the one who woke up."
+        ]},
+        {"type": "dialogue", "target": "self", "speaker": "You", "lines": [
+          {"text": "What happened here?", "italic": true}
+        ]},
+        {"type": "dialogue", "target": "self", "speaker": "The Figure", "lines": [
+          "Not a fire. Fires don't leave ash that refuses to settle, or one door without a mark on it.",
+          "To understand what happened, you need to know about Beyonders. Most people live and die without ever hearing the word.",
+          "There are potions in this world brewed from things that shouldn't exist - the remains of creatures that were never natural, and of people who stopped being people.",
+          "Whoever drinks one becomes a Beyonder. They gain powers no ordinary person has: to see what is hidden, to bend luck, to walk through shadow, to call storms.",
+          "Each potion is a step on a Pathway. The first step is Sequence 9. The steps go up from there, towards something nobody alive has ever seen.",
+          "The power is real. So is the price. Every potion tries to make you into what its name says you are.",
+          "Play that part and you master it. Fight it, or reach too far, and you lose control - and what's left of you afterwards is no longer you.",
+          "What happened to your village was Beyonder business. Their power, their mistakes, perhaps their hunger.",
+          "Whether someone lost control here, or someone came here on purpose... I won't guess aloud."
+        ]},
+        {"type": "dialogue", "target": "self", "speaker": "You", "lines": [
+          {"text": "My mother. Was she...", "italic": true}
+        ]},
+        {"type": "dialogue", "target": "self", "speaker": "The Figure", "lines": [
+          "She wasn't among the ash.",
+          "She may still be alive. I can't be sure - and I don't say things I can't be sure of.",
+          "And the pull you feel at the edge of the village? Something here is still holding on to you.",
+          {"text": "For a moment the Figure's attention is entirely on you.", "italic": true, "color": "gray"},
+          "...It let you wake, though. I didn't expect that part.",
+          "It will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
+        ]}
+      ]
+    }
+  ]
+}

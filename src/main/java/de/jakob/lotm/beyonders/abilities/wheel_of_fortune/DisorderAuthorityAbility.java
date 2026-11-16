@@ -306,6 +306,8 @@ public class DisorderAuthorityAbility extends SelectableAbility {
             living.teleportTo(at.x, at.y, at.z);
             living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20 * 10, 0, false, false, true));
         }
+    }
+
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {
         return NPCAI.attack(entity, 24);
