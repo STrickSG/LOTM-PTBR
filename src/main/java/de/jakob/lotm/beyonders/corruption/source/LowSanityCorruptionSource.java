@@ -14,7 +14,7 @@ public record LowSanityCorruptionSource(float sanity, @Nullable String damagePat
         return 0.5f + 1.5f * severity;
     }
     @Override
-    public CorruptionTarget getTargetMode() {return damagePathway == null ? CorruptionTarget.CURRENT_PATHWAY : CorruptionTarget.SPECIFIC_PATHWAY;}
+    public CorruptionTarget getTargetMode() {return damagePathway == null ? CorruptionTarget.ALL_PATHWAYS : CorruptionTarget.SPECIFIC_PATHWAY;}
     @Override
     @Nullable
     public String getSpecificPathway() {

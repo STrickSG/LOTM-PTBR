@@ -339,7 +339,7 @@ public abstract class Ability {
                 return true;
             }
         }
-
+        if (BeyonderData.hasNonAdjAbility(entity, getRequirements())) return true;
         // Check sefirot
         if(entity instanceof Player player) {
             String[] sefirotPathways = SefirahHandler.getAdditionalPathwaysForPlayer(player);

@@ -126,7 +126,7 @@ public class AdvancementUtil {
 
     private static void advancePathwaySwitch(LivingEntity entity, String pathway, int sequence, String prevPathway, int prevSequence) {
         PathwayConflicts.Outcome outcome = entity instanceof ServerPlayer sp ? PathwayConflicts.onPotion(sp, pathway, sequence) : PathwayConflicts.Outcome.SAME_PATHWAY;
-        boolean conflictAllowed = outcome == PathwayConflicts.Outcome.CONFLICT_STARTED;   // Sequence 2-0, non-adjacent
+        boolean conflictAllowed = outcome == PathwayConflicts.Outcome.FIRST_NON_ADJACENT;
         boolean isSameDomainSwitch = prevSequence <= 5 && sequence == (prevSequence - 1) && sameDomain(prevPathway, pathway);
         double failureChance = ((isSameDomainSwitch && !hasSwitchedPathway(entity)) || conflictAllowed) ? 0.0 : 1.0;
 

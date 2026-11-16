@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.potions;
 
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
+import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -79,8 +80,17 @@ public class BeyonderCharacteristicItem extends Item {
                     return InteractionResultHolder.success(ItemStack.EMPTY);
                 }
             }
+            return InteractionResultHolder.fail(stack);
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            ItemStack consumedCharacteristic = stack.copyWithCount(1);
+            player.setItemInHand(hand, ItemStack.EMPTY);
+            if (ForeignCharacteristics.tryEat(serverPlayer, consumedCharacteristic, path, seq) == ForeignCharacteristics.Result.EATEN) {return InteractionResultHolder.success(ItemStack.EMPTY);}
+            if (player.isAlive()) player.setItemInHand(hand, stack);
+            return InteractionResultHolder.fail(stack);
         }
 
         return InteractionResultHolder.fail(stack);
+
     }
 }

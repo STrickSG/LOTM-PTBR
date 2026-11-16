@@ -916,6 +916,14 @@ public class BeyonderData {
             }
         }
     }
+    public static Map<String, Integer> getNonAdjChars(LivingEntity entity) {
+        return de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics.nonAdjChars(entity);
+    }
+
+    // abilities unlocked by non-adjacent characteristics (only the Sequence each one was taken in at)
+    public static boolean hasNonAdjAbility(LivingEntity entity, Map<String, Integer> requirements) {
+        return de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics.grantsAbility(entity, requirements);
+    }
 
     public static float getDamageBoostByCharStack(int seq, int stacks){
         return switch (seq){
