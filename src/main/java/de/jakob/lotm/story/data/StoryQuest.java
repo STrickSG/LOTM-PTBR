@@ -39,6 +39,13 @@ public final class StoryQuest {
     private final List<StoryObjective> objectives;
     private final List<StoryAction> onStart;
     private final List<StoryAction> onComplete;
+    private final List<Waypoint> waypoints;
+    private final int everySeconds;
+    private final List<StoryAction> everyActions;
+    public int everySeconds() { return everySeconds; }
+    public List<StoryAction> everyActions() { return everyActions; }
+
+    public record Waypoint(String location, @Nullable StoryText name) {}
     private final List<StoryAction> onFail;
     private final List<StoryAction> rewards;
     private final @Nullable StoryCondition startWhen;
@@ -64,6 +71,24 @@ public final class StoryQuest {
         if (json.has("world")) onStart.addAll(StoryActions.parseWorldBlock(json.getAsJsonObject("world")));
         onStart.addAll(StoryActions.parseList(json.get("on_start")));
         this.onComplete = StoryActions.parseList(json.get("on_complete"));
+        if (json.has("every")) {
+            JsonObject every = json.getAsJsonObject("every");
+            this.everySeconds = Math.max(1, StoryJson.getInt(every, "seconds", 5));
+            this.everyActions = StoryActions.parseList(every.get("actions"));
+        } else {
+            this.everySeconds = 0;
+            this.everyActions = List.of();
+        }
+        this.waypoints = new ArrayList<>();
+        for (com.google.gson.JsonElement w : json.has("waypoints") ? json.getAsJsonArray("waypoints") : new com.google.gson.JsonArray()) {
+            if (w.isJsonPrimitive()) {
+                waypoints.add(new Waypoint(w.getAsString(), null));
+            } else if (w.isJsonObject()) {
+                JsonObject o = w.getAsJsonObject();
+                waypoints.add(new Waypoint(StoryJson.requireString(o, "location"), o.has("name") ? StoryText.parse(o.get("name")) : null));
+            }
+        }
+        for (Waypoint w : waypoints) StoryParseContext.refLocation(w.location());
         this.onFail = StoryActions.parseList(json.get("on_fail"));
         this.rewards = StoryActions.parseList(json.get("rewards"));
         this.startWhen = json.has("start_when") ? StoryConditions.parseField(json, "start_when") : null;
@@ -105,6 +130,7 @@ public final class StoryQuest {
     public List<StoryObjective> objectives() { return objectives; }
     public List<StoryAction> onStart() { return onStart; }
     public List<StoryAction> onComplete() { return onComplete; }
+    public List<Waypoint> waypoints() { return waypoints; }
     public List<StoryAction> onFail() { return onFail; }
     public List<StoryAction> rewards() { return rewards; }
     public @Nullable StoryCondition startWhen() { return startWhen; }

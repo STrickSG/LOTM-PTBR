@@ -47,13 +47,23 @@ final class StoryBeyonderActions {
                     StoryJson.getDouble(json, "spread", 2), StoryJson.getBool(json, "unique", false));
         }
 
-        BeyonderNPCEntity create(ServerLevel level, boolean hostile) {
+        BeyonderNPCEntity create(ServerLevel level, boolean hostile, Vec3 at) {
             String skinName = skin.isBlank() ? BeyonderNPCEntity.getRandomBeyonderSkin() : skin;
             // No pathway given: pick one, but keep the requested sequence (the NPC's own random pick can be very strong).
             List<String> pathways = de.jakob.lotm.util.BeyonderData.implementedPathways;
             String chosen = pathway.isBlank() ? pathways.get(level.random.nextInt(pathways.size())) : pathway;
+            int seqOverride = sequence;
+            if (chosen.equals("player") || sequence <= 0) {
+                net.minecraft.world.entity.player.Player near = level.getNearestPlayer(at.x, at.y, at.z, 256, false);
+                if (near != null && de.jakob.lotm.util.BeyonderData.isBeyonder(near)) {
+                    if (chosen.equals("player")) chosen = de.jakob.lotm.util.BeyonderData.getPathway(near);
+                    seqOverride = sequence <= 0 ? de.jakob.lotm.util.BeyonderData.getSequence(near) + sequence : sequence;
+                } else if (chosen.equals("player")) {
+                    chosen = pathways.get(level.random.nextInt(pathways.size()));
+                }
+            }
             BeyonderNPCEntity npc = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, hostile, skinName,
-                    chosen, sequence, false, false);
+                    chosen, Math.max(0, Math.min(9, seqOverride)), false, false);
             npc.setPersistenceRequired();
             if (tag != null) npc.addTag(tag);
             return npc;
@@ -68,7 +78,7 @@ final class StoryBeyonderActions {
             Anchor anchor = anchor(ctx, spec, ctx.player());
             if (anchor == null) return;
             for (int i = 0; i < spec.count(); i++) {
-                BeyonderNPCEntity npc = spec.create(anchor.level, hostile);
+                BeyonderNPCEntity npc = spec.create(anchor.level, hostile, anchor.pos);
                 place(npc, anchor, spec.spread(), i);
                 if (!spec.name().isEmpty()) {
                     npc.setCustomName(spec.name().resolve(ctx, ctx.player()));
@@ -87,7 +97,7 @@ final class StoryBeyonderActions {
                 Anchor anchor = anchor(ctx, spec, player);
                 if (anchor == null) continue;
                 for (int i = 0; i < spec.count(); i++) {
-                    BeyonderNPCEntity npc = spec.create(anchor.level, false);
+                    BeyonderNPCEntity npc = spec.create(anchor.level, false, anchor.pos);
                     place(npc, anchor, Math.max(1.5, spec.spread()), i);
                     if (!spec.name().isEmpty()) {
                         npc.setCustomName(spec.name().resolve(ctx, player));

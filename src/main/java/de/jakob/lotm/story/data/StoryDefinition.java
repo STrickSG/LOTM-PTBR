@@ -27,7 +27,7 @@ public final class StoryDefinition {
     public record Chapter(String id, StoryText title, StoryText description, List<StoryAction> onEnter) {}
 
     public record Interaction(String id, @Nullable EntityMatcher entity, @Nullable BlockTarget block, StoryCondition condition,
-                              List<StoryAction> actions, boolean once, boolean cancel) {}
+                              List<StoryAction> actions, boolean once, boolean cancel, int priority) {}
 
     public record BlockTarget(@Nullable String location, double radius, @Nullable StoryMatchers.BlockMatcher block) {}
 
@@ -247,7 +247,9 @@ public final class StoryDefinition {
                     }
                     interactions.add(new Interaction(iid, entity, block, StoryConditions.parseField(o, "if"),
                             StoryActions.parseList(o.get("actions")), StoryJson.getBool(o, "once", false),
-                            StoryJson.getBool(o, "cancel", true)));
+                            StoryJson.getBool(o, "cancel", true),
+                            // "priority": higher first; idle lines ("..._idle") default to -5 so story beats always win
+                            StoryJson.getInt(o, "priority", iid.endsWith("_idle") ? -5 : 0)));
                 } catch (Exception e) {
                     warnings.add("Skipped interaction '" + iid + "' in " + file + ": " + e.getMessage());
                 }
@@ -316,6 +318,10 @@ public final class StoryDefinition {
     }
 
     void finish(StoryParseContext parse) {
+        // Files merge in no fixed order: unconditional fallbacks go after every conditional interaction
+        // (stable sort, so the order inside the conditional and the fallback groups is kept).
+        interactions.sort(java.util.Comparator.<Interaction>comparingInt(i -> i.condition() == StoryCondition.ALWAYS ? 1 : 0)
+                .thenComparingInt(i -> -i.priority()));
         choices.putAll(parse.choices);
         warnings.addAll(parse.warnings);
         for (PrepareItem item : prepare.paths()) {

@@ -44,6 +44,7 @@ public final class StoryLocationSpec {
     public final boolean avoidWater;
     public final boolean lazy;
     public final int priority;
+    public final java.util.Set<String> excludeEntities = new java.util.HashSet<>();
     public final ResourceLocation dimension;
     public final List<EntitySpec> entities;
 
@@ -100,6 +101,7 @@ public final class StoryLocationSpec {
         avoidWater = StoryJson.getBool(json, "avoid_water", true);
         lazy = StoryJson.getBool(json, "lazy", false);
         priority = StoryJson.getInt(json, "priority", 0);
+        for (String e : StoryJson.stringList(json, "exclude_entities")) excludeEntities.add(e.contains(":") ? e : "minecraft:" + e);
         dimension = ResourceLocation.parse(StoryJson.getString(json, "dimension", "minecraft:overworld"));
 
         entities = new ArrayList<>();

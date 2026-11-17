@@ -31,6 +31,8 @@ public final class StoryClient {
 
     public static final KeyMapping JOURNAL_KEY = new KeyMapping("key.lotmcraft.story_journal", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.beyonders");
+    public static final KeyMapping MAP_KEY = new KeyMapping("key.lotmcraft.story_map", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, "key.categories.beyonders");
     public static final KeyMapping LOG_KEY = new KeyMapping("key.lotmcraft.story_log", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.beyonders");
 
@@ -145,6 +147,7 @@ public final class StoryClient {
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(JOURNAL_KEY);
         event.register(LOG_KEY);
+        event.register(MAP_KEY);
     }
 
     @SubscribeEvent
@@ -160,6 +163,9 @@ public final class StoryClient {
         if (mc.player == null) return;
         while (JOURNAL_KEY.consumeClick()) {
             if (mc.screen == null) mc.setScreen(new StoryJournalScreen());
+        }
+        while (MAP_KEY.consumeClick()) {
+            if (mc.screen == null && view.enabled()) mc.setScreen(new StoryMapScreen());
         }
         while (LOG_KEY.consumeClick()) {
             if (mc.screen == null) mc.setScreen(new StoryJournalScreen(StoryJournalScreen.TAB_LOG));

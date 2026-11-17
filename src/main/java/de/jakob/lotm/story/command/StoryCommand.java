@@ -89,7 +89,11 @@ public final class StoryCommand {
                         .then(questAction("start", (ctx, id) -> { StoryManager.startQuest(ctx, id); return "Started"; }))
                         .then(questAction("complete", (ctx, id) -> { StoryManager.completeQuest(ctx, id); return "Completed"; }))
                         .then(questAction("fail", (ctx, id) -> { StoryManager.failQuest(ctx, id); return "Failed"; }))
-                        .then(questAction("abandon", (ctx, id) -> { StoryManager.abandonQuest(ctx, id); return "Abandoned"; })))
+                        .then(questAction("abandon", (ctx, id) -> { StoryManager.abandonQuest(ctx, id); return "Abandoned"; }))
+                        .then(questAction("skip", (ctx, id) -> {
+                            String step = StoryManager.skipObjective(ctx, id);
+                            return step == null ? "Nothing to skip in" : "Skipped \"" + step + "\" in";
+                        })))
                 .then(Commands.literal("chapter").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("chapter", StringArgumentType.word()).suggests(CHAPTERS)
                                 .executes(c -> chapter(c, c.getSource().getPlayerOrException()))

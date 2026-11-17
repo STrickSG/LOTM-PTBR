@@ -566,7 +566,7 @@ public final class StoryLocations {
                 var blocks = level.holderLookup(net.minecraft.core.registries.Registries.BLOCK);
                 BlockPos o = origin;
                 StructurePlaceSettings s = settings;
-                this.tilesFuture = java.util.concurrent.CompletableFuture.supplyAsync(() -> StoryTemplateTiles.split(template, blocks, o, s));
+                this.tilesFuture = java.util.concurrent.CompletableFuture.supplyAsync(() -> StoryTemplateTiles.split(template, blocks, o, s, spec.excludeEntities));
             }
             this.foundation = BuiltInRegistries.BLOCK.getOptional(spec.foundation).orElse(Blocks.DIRT).defaultBlockState();
             for (int cx = (box.minX() - pad) >> 4; cx <= (box.maxX() + pad) >> 4; cx++) {
@@ -652,6 +652,13 @@ public final class StoryLocations {
         }
 
         void finish(Map<String, BlockPos> out) {
+            if (!spec.excludeEntities.isEmpty()) {
+                var area = net.minecraft.world.phys.AABB.of(box).inflate(2);
+                for (var e : level.getEntities((net.minecraft.world.entity.Entity) null, area,
+                        e -> spec.excludeEntities.contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString()))) {
+                    e.discard();
+                }
+            }
             addBoxPoints(level, spec.id, box, floor, out);
             out.put(spec.id + ".origin", origin);
             for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(origin, settings, Blocks.STRUCTURE_BLOCK)) {
@@ -1013,6 +1020,7 @@ public final class StoryLocations {
             return null;
         }
         nbt.putString("id", id.toString());
+        nbt.putLong("BornAt", level.getGameTime()); // story NPCs: standing vanish orders don't reach new arrivals
         if (noAi) nbt.putBoolean("NoAI", true);
         Entity entity = EntityType.loadEntityRecursive(nbt, level, en -> {
             en.moveTo(x, y, z, yaw, 0);
@@ -1033,7 +1041,9 @@ public final class StoryLocations {
 
     public static boolean exists(MinecraftServer server, String tag) {
         for (ServerLevel level : server.getAllLevels()) {
-            for (Entity e : level.getAllEntities()) if (e.getTags().contains(tag)) return true;
+            for (Entity e : level.getAllEntities()) {
+                if (e.getTags().contains(tag) && !(e instanceof de.jakob.lotm.story.npc.StoryNpcEntity n && n.isVanishing())) return true;
+            }
         }
         return false;
     }

@@ -7,14 +7,14 @@
       "chapter": "ashes",
       "title": "Ashes",
       "description": "The village is gone. Search what is left of it for anything familiar.",
-      "_comment": "When the search is done, the Figure walks in from the east edge and sits down on the bench at the center.",
+      "_comment": "When the search is done, the Figure walks in from the east edge and sits down on the bench at the center. It never lets anyone closer than a couple of steps (keep_distance): the True Creator's concealment around the player unsettles it.",
       "objectives": [
         {"type": "trigger", "id": "clue", "count": 2, "description": "Search the ruins for anything familiar"}
       ],
       "on_complete": [
         {"type": "spawn", "location": "village.figure_entry", "tag": "story_figure", "unique": true, "yaw": 90,
           "name": {"text": "The Figure", "color": "dark_gray"},
-          "npc": {"form": "player", "skin": "lotmcraft:hooded_figure", "look_at_players": false}},
+          "npc": {"form": "player", "skin": "lotmcraft:hooded_figure", "look_at_players": false, "keep_distance": 2.6}},
         {"type": "npc", "tag": "story_figure", "walk_to": "village.figure", "dz": 1, "dy": 0.5, "speed": 0.5,
           "pose": "sit", "yaw": 180},
         {"type": "sound", "sound": "minecraft:block.gravel.step", "volume": 0.6, "pitch": 0.6},

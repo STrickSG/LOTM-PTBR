@@ -550,6 +550,18 @@ public final class StoryPaths {
         private void finish(StorySavedData data) {
             release();
             data.setPathDone(story.id().toString(), spec.id, true);
+            int stride = Math.max(1, route.size() / 160);
+            int n = (route.size() + stride - 1) / stride + 1;
+            int[] line = new int[n * 2];
+            int k = 0;
+            for (int i = 0; i < route.size(); i += stride) {
+                line[k++] = route.get(i)[0];
+                line[k++] = route.get(i)[1];
+            }
+            int[] last = route.get(route.size() - 1);
+            line[k++] = last[0];
+            line[k++] = last[1];
+            data.setPathLine(story.id().toString(), spec.id, java.util.Arrays.copyOf(line, k));
             LOTMCraft.LOGGER.info("[Story] Path '{}' finished in {} ms{}", spec.id, System.currentTimeMillis() - started,
                     skippedCells > 0 ? " (left " + skippedCells + " cell(s) alone where something is built)" : "");
         }

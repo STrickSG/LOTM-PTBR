@@ -1,241 +1,3432 @@
 {
   "story": "lotmcraft:main",
-  "_comment": "Act 2 - Organization path. Courier run with an ambush (Ansel comes along), a 'quiet word' with a journalist (Mirela comes along; four ways to handle it, one of them very dark), stealing a Beyonder characteristic out of the church's morgue (both companions, fighting church Nighthawks), then the Figure's older file on your mother leads to the Sunken Chapel (act2_finale). Companions are mod Beyonder NPCs that follow you, fight with you and are your allies.",
-
+  "_comment": "Act 2 - The Order. Hub: the undercroft under the bookbinder's shop (Lieutenant Hester). Board: six jobs (the rival's Dusk Cauldron is left out), any four; the Sequence 8 formula after two. Convergence: the Sealed Ward (the mother is held in this very complex; the player's anomaly makes the lamps gutter). Optional Trial of the Potion for Sequence 7. Closing: the Figure, whose eyes linger on the ward.",
   "quests": {
-    "org2_courier": {
-      "chapter": "act2_org",
-      "title": "Courier",
-      "description": "Carry a sealed letter to Corwin, the lantern-maker in the city's east market. Don't open it, don't lose it, don't be followed.",
-      "mode": "sequential",
+    "act2_order_arrival": {
+      "chapter": "act2_order",
+      "title": "The Bookbinder's Shop",
+      "description": "The Order has a place for you now: a bookbinder's shop on the east road - and what lies under it.",
       "on_start": [
-        {"type": "set_var", "name": "act2", "value": 1},
-        {"type": "dialogue", "speaker": "Hester", "lines": [
-          "Your first mission. A letter, for a friend of ours in the city - Corwin, the lantern-maker in the east market.",
-          "Don't open it, don't lose it, don't be followed.",
-          "Ansel will walk with you. He's useless in a fight, which is exactly why you're going too."
-        ]},
-        {"type": "give_item", "item": "minecraft:paper", "name": {"text": "Sealed Letter", "color": "gold"}, "lore": ["Black wax. No address. It weighs more than paper should."]},
-        {"type": "companion", "name": "Ansel", "tag": "story_companion_ansel", "pathway": "fool", "sequence": 8, "skin": "victorian_3"},
-        {"type": "dialogue", "speaker": "Ansel", "lines": ["For the record, I'm excellent in a fight. I just prefer to watch them."]},
-        {"type": "give_compass", "location": "city_market", "name": {"text": "Corwin's Address", "color": "gold"}}
+        {
+          "type": "set_var",
+          "name": "act2",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "path_hub",
+          "value": "order_undercroft"
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "The Figure",
+          "lines": [
+            "You'll work from the undercroft now. Hester runs it. Don't let her questions bother you.",
+            "They're meant to."
+          ]
+        },
+        {
+          "type": "waypoint",
+          "location": "order_undercroft",
+          "name": {
+            "text": "The bookbinder's shop",
+            "color": "gold"
+          }
+        }
       ],
+      "mode": "sequential",
       "objectives": [
-        {"type": "reach", "location": "city_market", "radius": 140, "name": "the road to the city",
-          "on_complete": [
-            {"type": "beyonder", "dx": 9, "dz": 6, "count": 2, "spread": 4, "tag": "story_ambush", "hostile": true,
-              "pathway": "error", "sequence": 9, "skin": "victorian_13", "name": {"text": "Hired Knife", "color": "red"}},
-            {"type": "dialogue", "speaker": "Ansel", "lines": ["We've been followed. Back to back - now!"]}
-          ]},
-        {"type": "kill", "tag": "story_ambush", "count": 2, "description": "Survive the ambush",
-          "on_complete": [
-            {"type": "set_var", "name": "ambush_survived", "value": 1},
-            {"type": "dialogue", "speaker": "Ansel", "lines": ["Nobody followed us. Remember that, if Hester asks."]}
-          ]},
-        {"type": "trigger", "id": "letter_delivered", "description": "Deliver the letter to Corwin"}
+        {
+          "type": "reach",
+          "location": "order_undercroft",
+          "radius": 14,
+          "name": "the bookbinder's shop"
+        },
+        {
+          "type": "trigger",
+          "id": "order_intro",
+          "description": "Speak with Lieutenant Hester below the shop",
+          "waypoint": "order_undercroft.lieutenant"
+        },
+        {
+          "type": "trigger",
+          "id": "order_spirit_back",
+          "description": "Look through the veil with Hester"
+        }
       ],
       "on_complete": [
-        {"type": "dialogue", "speaker": "Ansel", "lines": ["I'll head back and tell Hester the lamps are lit. Try not to die without me."]},
-        {"type": "dismiss_companions", "tag": "story_companion_ansel"}
-      ],
-      "rewards": [{"type": "xp", "amount": 50}],
-      "next": "org2_quiet_word"
+        {
+          "type": "spawnpoint",
+          "target": "all",
+          "location": "order_undercroft.lieutenant"
+        },
+        {
+          "type": "start_quest",
+          "quest": "order_board"
+        }
+      ]
     },
-
-    "org2_quiet_word": {
-      "chapter": "act2_org",
-      "title": "A Quiet Word",
-      "description": "A journalist, Edgar Pell, has been writing about your village - and about the one who survived it. Make sure he stops.",
-      "mode": "sequential",
-      "on_start": [
-        {"type": "actionbar", "text": {"text": "There's a note in your coat pocket that wasn't there a minute ago.", "italic": true, "color": "gray"}},
-        {"type": "dialogue", "speaker": "Hester's note", "lines": [
-          "A journalist called Edgar Pell has been asking about your village. About ash that doesn't fall. About a survivor.",
-          "Make sure he stops writing. How is up to you. Mirela will meet you at his flat - she knows how these talks go."
-        ]},
-        {"type": "companion", "name": "Mirela", "tag": "story_companion_mirela", "pathway": "demoness", "sequence": 8, "skin": "victorian_4"},
-        {"type": "dialogue", "speaker": "Mirela", "lines": ["Hello, survivor. Let's go and have a quiet word, you and I."]},
-        {"type": "give_compass", "location": "pell_flat", "name": {"text": "Pell's Address", "color": "gold"}}
+    "order_board": {
+      "chapter": "act2_order",
+      "title": "The Undercroft Board",
+      "description": "Jobs from the Order: pick any from the board below the bookbinder's shop. Four, and Hester will have something else for you.",
+      "waypoints": [
+        "order_undercroft.board"
       ],
       "objectives": [
-        {"type": "reach", "location": "pell_flat", "radius": 9, "name": "Edgar Pell's flat"},
-        {"type": "trigger", "id": "pell_done", "description": "Make sure Edgar Pell stops writing"}
+        {
+          "type": "trigger",
+          "id": "board_done",
+          "count": 4,
+          "description": "Pick jobs from the board below the bookbinder's shop (Hester's lectern)",
+          "waypoint": "order_undercroft.board"
+        }
       ],
       "on_complete": [
-        {"type": "if", "condition": {"type": "var", "name": "pell", "value": "warned"},
-          "then": [{"type": "dialogue", "speaker": "Mirela", "lines": ["Kind of you. Hester will hear about it - not from me. She always hears."]}]},
-        {"type": "if", "condition": {"type": "var", "name": "pell", "value": "silenced"},
-          "then": [{"type": "dialogue", "speaker": "Mirela", "lines": ["You learn quickly. That's either very good or very bad for you."]}]},
-        {"type": "if", "condition": {"type": "any", "conditions": [{"type": "var", "name": "pell", "value": "threatened"}, {"type": "var", "name": "pell", "value": "bought"}]},
-          "then": [{"type": "dialogue", "speaker": "Mirela", "lines": ["Clean enough. He'll be too frightened to remember your face."]}]},
-        {"type": "dismiss_companions", "tag": "story_companion_mirela"}
-      ],
-      "rewards": [{"type": "xp", "amount": 40}],
-      "next": "org2_morgue"
+        {
+          "type": "delay",
+          "ticks": 80,
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_ward"
+            }
+          ]
+        }
+      ]
     },
-
-    "org2_morgue": {
-      "chapter": "act2_org",
-      "title": "Cold Hands",
-      "description": "A Beyonder died in the city last night and the church has the body in the morgue. What's inside it belongs to the organization now.",
+    "order_delivery": {
+      "chapter": "act2_order",
+      "title": "The Quiet Delivery",
+      "description": "[Stealth, acting] Carry a sealed package to Edgar Pell, across a district the constables are watching. Don't get searched. Sneaking makes you harder to spot.",
       "mode": "sequential",
       "on_start": [
-        {"type": "dialogue", "speaker": "Hester's note", "lines": [
-          "A Beyonder died in the city last night. The church has the body in the morgue.",
-          "What's inside it is worth more than everyone in that building. Take it before the church does. Ansel and Mirela will meet you."
-        ]},
-        {"type": "companion", "name": "Ansel", "tag": "story_companion_ansel", "pathway": "fool", "sequence": 8, "skin": "victorian_3"},
-        {"type": "companion", "name": "Mirela", "tag": "story_companion_mirela", "pathway": "demoness", "sequence": 8, "skin": "victorian_4"},
-        {"type": "give_compass", "location": "morgue", "name": {"text": "Morgue", "color": "gold"}}
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "A package for Edgar Pell. Don't open it. Don't let anyone else open it.",
+            "The constables are searching everyone on his street this week. Why do you think that is?"
+          ]
+        },
+        {
+          "type": "give_item",
+          "item": "minecraft:echo_shard",
+          "name": {
+            "text": "Sealed Package",
+            "color": "dark_aqua"
+          },
+          "lore": [
+            "Wax, twine, a seal shaped like an eye.",
+            "It hums. It hums like your locket does."
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 200,
+          "actions": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The package hums against your ribs. The locket answers it - the same note, half a breath behind.",
+                "color": "aqua",
+                "italic": true
+              }
+            },
+            {
+              "type": "add_var",
+              "name": "locket_reactions",
+              "amount": 1
+            }
+          ]
+        }
       ],
       "objectives": [
-        {"type": "reach", "location": "morgue", "radius": 10, "name": "the city morgue"},
-        {"type": "trigger", "id": "characteristic_taken", "description": "Take what's inside the body",
+        {
+          "type": "reach",
+          "location": "pell_flat",
+          "radius": 45,
+          "name": "Pell's street",
           "on_complete": [
-            {"type": "beyonder", "location": "morgue.guards", "count": 2, "spread": 2, "tag": "story_morgue_guard", "hostile": true,
-              "pathway": "darkness", "sequence": 8, "skin": "victorian_16", "name": {"text": "Nighthawk", "color": "dark_blue"}},
-            {"type": "dialogue", "speaker": "Mirela", "lines": ["Church dogs. No witnesses."]},
-            {"type": "dialogue", "speaker": "Ansel", "lines": ["Mirela, they're just - oh, fine. Fine!"]}
-          ]},
-        {"type": "kill", "tag": "story_morgue_guard", "count": 2, "description": "Deal with the Nighthawks",
-          "on_complete": [
-            {"type": "set_var", "name": "morgue_guards_dead", "value": 1},
-            {"type": "dialogue", "speaker": "Mirela", "lines": ["There's a carriage outside. Get in, and don't look back at the door."]},
-            {"type": "delay", "ticks": 60, "actions": [
-              {"type": "effect", "effect": "minecraft:blindness", "duration": 60},
-              {"type": "delay", "ticks": 30, "actions": [
-                {"type": "teleport", "location": "safehouse.front", "dz": -4, "surface": true, "yaw": 0},
-                {"type": "actionbar", "text": {"text": "Hours of rattling road, in the dark. Then the safehouse door.", "italic": true, "color": "gray"}}
-              ]}
-            ]}
-          ]},
-        {"type": "trigger", "id": "characteristic_delivered", "description": "Give it to Hester"}
+            {
+              "type": "spawn",
+              "location": "pell_flat",
+              "tag": "story_patrol",
+              "name": {
+                "text": "Constable",
+                "color": "blue"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_4.png"
+              },
+              "yaw": 0,
+              "dx": -12,
+              "dz": -12
+            },
+            {
+              "type": "spawn",
+              "location": "pell_flat",
+              "tag": "story_patrol",
+              "name": {
+                "text": "Constable",
+                "color": "blue"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_7.png"
+              },
+              "yaw": 0,
+              "dx": 12,
+              "dz": -14
+            },
+            {
+              "type": "spawn",
+              "location": "pell_flat",
+              "tag": "story_patrol",
+              "name": {
+                "text": "Constable",
+                "color": "blue"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_4.png"
+              },
+              "yaw": 0,
+              "dz": -22
+            },
+            {
+              "type": "npc",
+              "tag": "story_patrol",
+              "route": [
+                {
+                  "location": "pell_flat",
+                  "dx": -14,
+                  "dz": -10
+                },
+                {
+                  "location": "pell_flat",
+                  "dx": 14,
+                  "dz": -10
+                },
+                {
+                  "location": "pell_flat",
+                  "dx": 14,
+                  "dz": -24
+                },
+                {
+                  "location": "pell_flat",
+                  "dx": -14,
+                  "dz": -24
+                }
+              ],
+              "loop": true,
+              "speed": 0.5
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Constables. Three of them, walking the same square over and over. Keep low, keep out of their eyes.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "package_delivered",
+          "description": "Hand the package to Edgar Pell",
+          "waypoint": "pell_flat"
+        }
       ],
       "on_complete": [
-        {"type": "dismiss_companions", "tag": "story_companion_ansel"},
-        {"type": "dismiss_companions", "tag": "story_companion_mirela"}
+        {
+          "type": "remove_entities",
+          "tag": "story_patrol"
+        },
+        {
+          "type": "set_var",
+          "name": "clue.order_package",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Pell has it? Good. Did it hum for you? ...Interesting. Don't mention that to anyone else."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "done.order_delivery",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "order_trust",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.3
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Acting: the job fit what your potion wants you to be. It settles deeper. (digestion)",
+            "color": "light_purple",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "order_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    {
+                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    "I had a brother. He asked questions too. Good ones.",
+                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
+                    {
+                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
       ],
-      "rewards": [{"type": "xp", "amount": 80}],
-      "next": "org2_file"
+      "repeatable": true,
+      "fail_when": [
+        {
+          "type": "quest_active",
+          "quest": "order_delivery"
+        },
+        {
+          "type": "seen_by",
+          "tag": "story_patrol",
+          "radius": 9,
+          "sneak_radius": 3.5
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Constable",
+          "lines": [
+            "You there! Hold still - what's in the bag?"
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "I run. I don't stop running until the whistles fade.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "take",
+          "item": "minecraft:echo_shard",
+          "count": 1
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_patrol"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The job is still on the board. You can take it again.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
     },
-
-    "org2_file": {
-      "chapter": "act2_org",
-      "title": "The Older File",
-      "description": "The Figure wants to see you. It's holding a file.",
-      "objectives": [
-        {"type": "talk", "tag": "story_figure_safehouse", "description": "Speak with the Figure"}
+    "order_debt": {
+      "chapter": "act2_order",
+      "title": "A Debt Collected",
+      "description": "[Social, acting] Lord Aubrey Vance owes the Order a relic. Get it from him: threaten him, pay him, or find something he'd rather keep quiet.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Lord Vance borrowed a brass astrolabe from us forty years ago. His father did, I mean. Debts outlive people; isn't that the point of them?",
+            "Here's a purse, in case he's the reasonable sort. Is he? We'll see."
+          ]
+        },
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 12
+        },
+        {
+          "type": "waypoint",
+          "location": "noble_manor",
+          "name": {
+            "text": "Vance Manor",
+            "color": "gold"
+          }
+        }
       ],
-      "next": "act2_finale"
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "relic_collected",
+          "description": "Get the relic from Lord Vance",
+          "waypoint": "noble_manor.noble"
+        },
+        {
+          "type": "trigger",
+          "id": "relic_returned",
+          "description": "Bring it to Hester",
+          "waypoint": "order_undercroft.lieutenant"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "take",
+          "item": "minecraft:clock",
+          "count": 1
+        },
+        {
+          "type": "set_var",
+          "name": "done.order_debt",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "order_trust",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.3
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Acting: the job fit what your potion wants you to be. It settles deeper. (digestion)",
+            "color": "light_purple",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "order_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    {
+                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    "I had a brother. He asked questions too. Good ones.",
+                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
+                    {
+                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true
+    },
+    "order_chapel": {
+      "chapter": "act2_order",
+      "title": "The Hollow Chapel",
+      "description": "[Dungeon] The sunken chapel is full of restless spirits - and three ritual components the Order wants. Clear it and bring them back.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "The sunken chapel. Three things are hidden there: a bell-clapper, a wick, a jar of grave-salt. The dead are guarding them. Will they let you in, do you think?"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "sunken_chapel",
+          "radius": 18,
+          "name": "the sunken chapel",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "sunken_chapel",
+              "tag": "story_chapel_spirit",
+              "name": {
+                "text": "Restless Spirit",
+                "color": "dark_red"
+              },
+              "dx": -2,
+              "dz": 4,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true,
+              "dy": 2
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "sunken_chapel",
+              "tag": "story_chapel_spirit",
+              "name": {
+                "text": "Restless Spirit",
+                "color": "dark_red"
+              },
+              "dx": 0,
+              "dz": 4,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true,
+              "dy": 2
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "sunken_chapel",
+              "tag": "story_chapel_spirit",
+              "name": {
+                "text": "Restless Spirit",
+                "color": "dark_red"
+              },
+              "dx": 2,
+              "dz": 4,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true,
+              "dy": 2
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "sunken_chapel",
+              "tag": "story_chapel_spirit",
+              "name": {
+                "text": "Restless Spirit",
+                "color": "dark_red"
+              },
+              "dx": -2,
+              "dz": 6,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true,
+              "dy": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Shapes move behind the pews. The air is too cold to breathe.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_chapel_spirit",
+          "count": 4,
+          "description": "Lay the restless spirits to rest"
+        },
+        {
+          "type": "inspect",
+          "location": "sunken_chapel.choir_a",
+          "radius": 2.5,
+          "description": "Take the first component (left choir)"
+        },
+        {
+          "type": "inspect",
+          "location": "sunken_chapel.choir_b",
+          "radius": 2.5,
+          "description": "Take the second component (right choir)"
+        },
+        {
+          "type": "inspect",
+          "location": "sunken_chapel.altar",
+          "radius": 2.5,
+          "description": "Take the third component (the altar)"
+        },
+        {
+          "type": "trigger",
+          "id": "chapel_report",
+          "description": "Bring them to Hester",
+          "waypoint": "order_undercroft.lieutenant"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done.order_chapel",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "order_trust",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.12
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "order_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    {
+                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    "I had a brother. He asked questions too. Good ones.",
+                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
+                    {
+                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true
+    },
+    "order_mirror": {
+      "chapter": "act2_order",
+      "title": "What the Mirror Saw",
+      "description": "[Puzzle, acting] Four mirrors guard a ledger in the vault. Touch them in the right order - the old rhyme tells you which.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "mirror_step",
+          "value": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "There's a ledger in the vault. The mirrors keep it. They show each person something different - and they only open for someone who touches them in the order of the rhyme.",
+            "I'll tell you the rhyme. Will you remember it, or will it remember you?"
+          ]
+        },
+        {
+          "type": "give_book",
+          "title": "The Mirror Rhyme",
+          "author": "Lieutenant Hester",
+          "pages": [
+            "First the glass that shows you young,\nthen the door that never shut;\nthen the room where no one stands,\nand last, the fire. Not before."
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "mirrors_solved",
+          "description": "Touch the mirrors in the order of the rhyme",
+          "waypoint": "order_undercroft.vault"
+        },
+        {
+          "type": "inspect",
+          "location": "order_undercroft.ledger",
+          "radius": 2.5,
+          "description": "Open the ledger chest"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "You read it? Of course you did. Now tell me: what did the mirrors show you? ...No. Keep it."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "done.order_mirror",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "order_trust",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.3
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Acting: the job fit what your potion wants you to be. It settles deeper. (digestion)",
+            "color": "light_purple",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "order_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    {
+                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    "I had a brother. He asked questions too. Good ones.",
+                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
+                    {
+                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true
+    },
+    "order_shipment": {
+      "chapter": "act2_order",
+      "title": "Night Shipment",
+      "description": "[Escort] Guard the Order's wagon from the bookbinder's to the ruined chapel, at night, through country where things hunt. Stay with it.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "A wagon leaves tonight. Crates of books, officially. Will anything stop it? Not if you're beside it."
+          ]
+        },
+        {
+          "type": "time",
+          "set": "night"
+        },
+        {
+          "type": "spawn",
+          "location": "order_undercroft.front",
+          "tag": "story_wagon",
+          "name": {
+            "text": "Order Wagon",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "minecraft:mule",
+            "look_at_players": false
+          },
+          "yaw": 0,
+          "dz": -4,
+          "unique": true
+        },
+        {
+          "type": "npc",
+          "tag": "story_wagon",
+          "route": [
+            {
+              "location": "safehouse",
+              "dz": 6
+            },
+            {
+              "location": "haunted_ruin",
+              "dz": -12
+            }
+          ],
+          "speed": 0.45
+        },
+        {
+          "type": "waypoint",
+          "location": "haunted_ruin",
+          "name": {
+            "text": "The ruined chapel",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "description": "Bring the wagon safely to the ruined chapel",
+          "condition": [
+            {
+              "type": "near",
+              "location": "haunted_ruin",
+              "radius": 16
+            },
+            {
+              "type": "near_entity",
+              "tag": "story_wagon",
+              "radius": 16
+            }
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "npc",
+          "tag": "story_wagon",
+          "vanish": "away"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_night_raider"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The drivers unload the crates without a word. One of them is warm to the touch.",
+            "italic": true,
+            "color": "gray"
+          }
+        },
+        {
+          "type": "set_var",
+          "name": "done.order_shipment",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "order_trust",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.12
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "order_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    {
+                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    "I had a brother. He asked questions too. Good ones.",
+                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
+                    {
+                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true,
+      "fail_when": [
+        {
+          "type": "quest_active",
+          "quest": "order_shipment"
+        },
+        {
+          "type": "near_entity",
+          "tag": "story_wagon",
+          "radius": 48,
+          "invert": true
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "You've lost sight of the wagon. By the time you find the road again there are only wheel ruts and a smell like old pages.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_wagon"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_night_raider"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The job is still on the board. You can take it again.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ],
+      "every": {
+        "seconds": 20,
+        "actions": [
+          {
+            "type": "spawn",
+            "entity": "minecraft:zombie",
+            "dx": 10,
+            "dz": 6,
+            "tag": "story_night_raider",
+            "name": {
+              "text": "Night Thing",
+              "color": "dark_red"
+            }
+          },
+          {
+            "type": "spawn",
+            "entity": "minecraft:skeleton",
+            "dx": -9,
+            "dz": -7,
+            "tag": "story_night_raider",
+            "name": {
+              "text": "Night Thing",
+              "color": "dark_red"
+            }
+          },
+          {
+            "type": "actionbar",
+            "target": "all",
+            "text": {
+              "text": "Shapes on the road's edge. Keep them off the wagon.",
+              "italic": true,
+              "color": "gray"
+            }
+          }
+        ]
+      }
+    },
+    "order_witness": {
+      "chapter": "act2_order",
+      "title": "The Witness",
+      "description": "[Investigation, acting] A man from a town near your village says he saw something. He's hiding at the Drowned Lantern. Find him - then decide what to do with what he knows.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Odo Pratt. Millbrook, the next valley over from yours. He's telling people in taverns that he saw what happened.",
+            "Find out what he saw. Then decide whether he should keep seeing it. Do you understand what I'm asking?"
+          ]
+        },
+        {
+          "type": "spawn",
+          "location": "inn.stable",
+          "tag": "story_witness",
+          "name": {
+            "text": "Odo Pratt",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "minecraft:villager",
+            "form_nbt": "{VillagerData:{profession:\"minecraft:leatherworker\",level:2,type:\"minecraft:plains\"}}"
+          },
+          "yaw": 0,
+          "unique": true
+        },
+        {
+          "type": "waypoint",
+          "location": "inn",
+          "name": {
+            "text": "The Drowned Lantern",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "witness_found",
+          "description": "Find the witness at the inn",
+          "waypoint": "inn"
+        },
+        {
+          "type": "trigger",
+          "id": "witness_decided",
+          "description": "Question, silence, or protect him"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "npc",
+          "tag": "story_witness",
+          "vanish": "away"
+        },
+        {
+          "type": "set_var",
+          "name": "done.order_witness",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "order_trust",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.3
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Acting: the job fit what your potion wants you to be. It settles deeper. (digestion)",
+            "color": "light_purple",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "order_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    {
+                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    "I had a brother. He asked questions too. Good ones.",
+                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
+                    {
+                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true
+    },
+    "order_advance8": {
+      "chapter": "act2_order",
+      "title": "The Second Potion",
+      "description": "You've earned the Sequence 8 formula. Gather what it still calls for, brew it in your cauldron, and drink it.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Two jobs, and nobody died. Here: the next formula, and what we could spare for it.",
+            "Whatever's missing, you'll find yourself. Brew it here if you like - the cauldron doesn't care whose roof it's under. Do you?"
+          ]
+        },
+        {
+          "type": "brewing_kit",
+          "sequence": 8,
+          "ingredients": "mod"
+        }
+      ],
+      "mode": "sequential",
+      "waypoints": [
+        "order_undercroft.lieutenant"
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "has_brewing_kit",
+            "sequence": 8
+          },
+          "description": "Gather every ingredient the formula lists"
+        },
+        {
+          "type": "sequence",
+          "max": 8,
+          "description": "Brew the potion and drink it"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "sequence8_unlocked",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Sequence 8. The world has more edges than it did this morning.",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    "order_ward": {
+      "chapter": "act2_order",
+      "title": "The Sealed Ward",
+      "description": "Hester has opened the restricted wing to you. Go and see what the Order keeps behind the bars.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "You've done four jobs. The restricted wing is open to you - the east side, behind the bars.",
+            "Look, don't touch. Can you do that?"
+          ]
+        }
+      ],
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "order_undercroft.ward",
+          "radius": 3,
+          "name": "the barred room",
+          "on_complete": [
+            {
+              "type": "sound",
+              "sound": "minecraft:ambient.cave",
+              "volume": 1,
+              "pitch": 0.6
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A voice",
+              "lines": [
+                {
+                  "text": "Through the stone, so faint it might be the building settling: a lullaby.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "...hush now, little ember, the night is long...",
+                  "italic": true,
+                  "color": "light_purple"
+                },
+                {
+                  "text": "You know it. You knew it before you knew words.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "effect",
+                  "effect": "minecraft:darkness",
+                  "duration": 80
+                },
+                {
+                  "type": "sound",
+                  "sound": "minecraft:block.respawn_anchor.deplete",
+                  "volume": 1,
+                  "pitch": 0.5
+                },
+                {
+                  "type": "add_var",
+                  "name": "anomaly_events_seen",
+                  "amount": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Every lamp in the wing gutters at once - not out, just down, as if something took a breath.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "The singing stops mid-word.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                },
+                {
+                  "type": "trigger",
+                  "id": "ward_heard"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "ward_heard",
+          "description": "Listen"
+        },
+        {
+          "type": "trigger",
+          "id": "ward_cut",
+          "description": "Speak with Hester",
+          "waypoint": "order_undercroft.lieutenant"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "convergence_mission_result",
+          "value": "clean"
+        },
+        {
+          "type": "set_var",
+          "name": "clue.order_ward_voice",
+          "value": 1
+        },
+        {
+          "type": "show_choice",
+          "choice": "order_trial_offer"
+        }
+      ]
+    },
+    "order_locket_ward": {
+      "hidden": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "path",
+          "value": "organization"
+        },
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "near",
+          "location": "order_undercroft.ward",
+          "radius": 8
+        }
+      ],
+      "on_start": [
+        {
+          "type": "add_var",
+          "name": "locket_reactions",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.8,
+          "pitch": 0.6
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The locket is warm against your chest - warmer the closer you get to the bars.",
+            "color": "aqua",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "order_trial": {
+      "chapter": "act2_order",
+      "title": "Trial of the Potion",
+      "description": "Something stronger than you, in the undercroft hall. Win, and earn the next formula tonight. Lose, and you just wait for it.",
+      "on_start": [
+        {
+          "type": "beyonder",
+          "location": "order_undercroft.lieutenant",
+          "tag": "story_trial_foe",
+          "count": 1,
+          "pathway": "player",
+          "sequence": -1,
+          "hostile": true,
+          "name": {
+            "text": "The Examiner",
+            "color": "dark_red"
+          },
+          "spread": 3,
+          "dz": 4
+        }
+      ],
+      "time_limit": 300,
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_trial_foe",
+          "description": "Defeat the Examiner"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "trial_passed",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Well. Isn't that something."
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act2_quests_completed",
+                "op": ">=",
+                "value": 6
+              },
+              {
+                "type": "var",
+                "name": "trial_passed"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "start_quest",
+              "quest": "order_advance7"
+            }
+          ],
+          "else": [
+            {
+              "type": "set_var",
+              "name": "seq7_owed",
+              "value": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The Sequence 7 formula will come - just not tonight. (Act 3)",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 80,
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_closing"
+            }
+          ]
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "remove_entities",
+          "tag": "story_trial_foe"
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Time. You held on longer than most. Did you expect to win?",
+            "The formula will still be there next time."
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act2_quests_completed",
+                "op": ">=",
+                "value": 6
+              },
+              {
+                "type": "var",
+                "name": "trial_passed"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "start_quest",
+              "quest": "order_advance7"
+            }
+          ],
+          "else": [
+            {
+              "type": "set_var",
+              "name": "seq7_owed",
+              "value": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The Sequence 7 formula will come - just not tonight. (Act 3)",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 80,
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_closing"
+            }
+          ]
+        }
+      ]
+    },
+    "order_closing": {
+      "chapter": "act2_order",
+      "title": "Reassigned",
+      "description": "The Figure has come down to the undercroft.",
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "order_undercroft.lieutenant",
+          "tag": "story_figure_ward",
+          "name": {
+            "text": "The Figure",
+            "color": "white"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:hooded_figure",
+            "keep_distance": 2.6
+          },
+          "yaw": 0,
+          "dx": 3,
+          "unique": true
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "order_closing_done",
+          "description": "Speak with the Figure",
+          "waypoint": "order_undercroft.lieutenant"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act2_complete",
+          "value": 1
+        },
+        {
+          "type": "npc",
+          "tag": "story_figure_ward",
+          "vanish": {
+            "when": "now",
+            "effect": "door"
+          }
+        },
+        {
+          "type": "delay",
+          "ticks": 120,
+          "actions": [
+            {
+              "type": "title",
+              "title": {
+                "text": "End of Act 2",
+                "color": "gold"
+              },
+              "subtitle": "The Initiate",
+              "stay": 100
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 360,
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "act3_order_start"
+            }
+          ]
+        }
+      ]
+    },
+    "order_advance7": {
+      "chapter": "act2_order",
+      "title": "The Third Potion",
+      "description": "Thorough work gets noticed. You have the Sequence 7 formula and everything it needs - brew it when you're ready.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "You did more than was asked. That gets rewarded here, whatever else people say about us.",
+            "The next formula, and everything it calls for. Don't drink it until the last one has settled."
+          ]
+        },
+        {
+          "type": "brewing_kit",
+          "sequence": 7,
+          "ingredients": "all"
+        },
+        {
+          "type": "set_var",
+          "name": "sequence7_unlocked",
+          "value": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "sequence",
+          "max": 7,
+          "description": "Brew and drink the Sequence 7 potion"
+        }
+      ]
     }
   },
-
   "interactions": [
-    {"id": "hester_morgue", "entity": {"tag": "story_org_hester"},
-      "if": [{"type": "quest_active", "quest": "org2_morgue"}, {"type": "var", "name": "morgue_guards_dead"}, {"type": "has_item", "item": "minecraft:amethyst_shard"}],
+    {
+      "id": "hester_intro",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act2_order_arrival"
+        },
+        {
+          "type": "var",
+          "name": "order_intro_seen",
+          "invert": true
+        }
+      ],
       "actions": [
-        {"type": "take", "target": "self", "item": "minecraft:amethyst_shard", "count": 1},
-        {"type": "dialogue", "speaker": "Hester", "lines": [
-          {"text": "She holds it up to the lamp. It's pale, and warm, and something inside it moves.", "italic": true, "color": "gray"},
-          "Good work. Better than good. The church will blame the Choir - they always do.",
-          "The Figure wants to see you. Bring your locket."
-        ]},
-        {"type": "trigger", "id": "characteristic_delivered"}
-      ]},
-    {"id": "hester_act2", "entity": {"tag": "story_org_hester"}, "if": {"type": "var", "name": "act2"},
-      "actions": [
-        {"type": "dialogue", "target": "self", "speaker": "Hester", "lines": ["Work first, conversation later. Conversation preferably never."]}
-      ]},
-
-    {"id": "figure_org2_file", "entity": {"tag": "story_figure_safehouse"}, "if": {"type": "quest_active", "quest": "org2_file"},
-      "actions": [
-        {"type": "dialogue", "speaker": "The Figure", "lines": [
-          "The mark from your village has a name: the Ashen Choir. Singers who believe something sleeps under the water, and that the right song will wake it.",
-          "They kept a chapel on a brook west of the city. The brook took it a century ago. The Choir never left.",
-          {"text": "The Figure slides a folder across the table. The paper is yellow. Older than the fire.", "italic": true, "color": "gray"},
-          "You'll want to know why we have a file on your mother that predates your village burning.",
-          "So would I, in your place. Ask me again when you've seen the chapel. Hester has a carriage waiting."
-        ]},
-        {"type": "set_var", "name": "older_file", "value": 1},
-        {"type": "delay", "ticks": 40, "actions": [
-          {"type": "effect", "effect": "minecraft:blindness", "duration": 60},
-          {"type": "delay", "ticks": 30, "actions": [
-            {"type": "teleport", "location": "sunken_chapel", "dz": -70, "surface": true, "yaw": 0},
-            {"type": "actionbar", "text": {"text": "The carriage leaves you on a muddy road. Somewhere ahead, water - and singing.", "italic": true, "color": "gray"}}
-          ]}
-        ]}
-      ]},
-    {"id": "figure_act2_idle", "entity": {"tag": "story_figure_safehouse"}, "if": {"type": "var", "name": "act2"},
-      "actions": [
-        {"type": "dialogue", "target": "self", "speaker": "The Figure", "lines": ["Do the work. The answers come after - they always do."]}
-      ]},
-
-    {"id": "pell_confront", "entity": {"tag": "story_pell"},
-      "if": [{"type": "quest_active", "quest": "org2_quiet_word"}, {"type": "var", "name": "pell", "invert": true}],
-      "actions": [
-        {"type": "dialogue", "speaker": "Edgar Pell", "lines": [
-          {"text": "A thin man surrounded by paper. He sees Mirela first, and goes very pale.", "italic": true, "color": "gray"},
-          "You're - you're the one from the village. I only wrote what the farmers told me! Ash that won't settle, a door that wouldn't burn...",
-          "People deserve to know. Don't they?"
-        ]},
-        {"type": "show_choice", "choice": "pell_fate"}
-      ]},
-    {"id": "pell_idle", "entity": {"tag": "story_pell"},
-      "actions": [
-        {"type": "dialogue", "target": "self", "speaker": "Edgar Pell", "lines": ["I'm working. On nothing. Absolutely nothing."]}
-      ]},
-
-    {"id": "morgue_slab", "block": {"location": "morgue.slab", "radius": 2.5},
-      "if": [{"type": "quest_active", "quest": "org2_morgue"}, {"type": "var", "name": "characteristic_taken", "invert": true}],
-      "actions": [
-        {"type": "dialogue", "target": "self", "speaker": "You", "lines": [
-          {"text": "Under the sheet, the dead Beyonder's hand is still warm. Something inside the body glows faintly through the skin.", "italic": true},
-          {"text": "You take it. You'll think about what that means later.", "italic": true}]},
-        {"type": "give_item", "target": "self", "item": "minecraft:amethyst_shard", "name": {"text": "Pale Characteristic", "color": "light_purple"},
-          "lore": ["Warm. Something inside it moves."]},
-        {"type": "set_var", "name": "characteristic_taken", "value": 1},
-        {"type": "trigger", "id": "characteristic_taken"}
-      ]}
-  ],
-
-  "choices": [
-    {"id": "pell_fate", "speaker": "Edgar Pell", "decided_by": "self",
-      "lines": [{"text": "Mirela leans against the door frame, waiting to see what you'll do.", "italic": true, "color": "gray"}],
-      "options": [
-        {"id": "threaten", "text": "Threaten him into silence.", "actions": [
-          {"type": "set_var", "name": "pell", "value": "threatened"},
-          {"type": "dialogue", "speaker": "Edgar Pell", "lines": ["I - I understand. Not another word. Not one."]},
-          {"type": "trigger", "id": "pell_done"}
-        ]},
-        {"id": "buy", "text": "Buy his notes and his silence (8 emeralds)",
-          "if": {"type": "has_item", "item": "minecraft:emerald", "count": 8},
+        {
+          "type": "set_var",
+          "name": "order_intro_seen",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            {
+              "text": "The woman with ink-stained fingers is here too, under the shop - but the room has changed her. Calmer. Colder.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Welcome to the undercroft. You remember me. Do you remember why you came?",
+            "Work comes through that board. Any job you like, as long as you finish it. Four, and we'll talk about what's next.",
+            "Two, and you'll have your next formula. Is that fast? Is it fast enough for you?",
+            "Every potion wants you to become its name. Jobs that fit it - a Spectator watching, a Seer reading, a Marauder taking - make it settle faster. We call that acting. You'll feel the difference.",
+            "And jobs fray you. Don't let the fraying get to the middle. Do you know how to tell when it has?"
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "order_intro"
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "One more thing, before any of that. Close your eyes. What do you see behind them?"
+          ]
+        },
+        {
+          "type": "effect",
+          "effect": "minecraft:darkness",
+          "duration": 60
+        },
+        {
+          "type": "delay",
+          "ticks": 30,
           "actions": [
-            {"type": "take", "target": "self", "item": "minecraft:emerald", "count": 8},
-            {"type": "set_var", "name": "pell", "value": "bought"},
-            {"type": "give_book", "target": "self", "title": "Pell's Notes", "author": "Edgar Pell",
-              "pages": ["Interviews, village by the mill.\n\nFarmer: 'Singing, the night before. Down by the brook, like a choir.'\n\nFarmer's wife: 'The woman from the mill house went west before the fire. Alone. She was crying.'"]},
-            {"type": "dialogue", "speaker": "Edgar Pell", "lines": ["Take them. All of them. I was never here - I mean, you were never here."]},
-            {"type": "trigger", "id": "pell_done"}
-          ]},
-        {"id": "warn", "text": "Warn him to leave the city tonight.", "actions": [
-          {"type": "set_var", "name": "pell", "value": "warned"},
-          {"type": "add_var", "name": "figure_trust", "amount": -1},
-          {"type": "dialogue", "speaker": "You", "lines": [{"text": "Leave the city. Tonight. Don't write another word until you're far away.", "italic": true}]},
-          {"type": "dialogue", "speaker": "Edgar Pell", "lines": ["...Thank you. I don't know why you're helping me, but - thank you."]},
-          {"type": "remove_entities", "tag": "story_pell"},
-          {"type": "trigger", "id": "pell_done"}
-        ]},
-        {"id": "mirela", "text": "Step outside and let Mirela handle it.", "actions": [
-          {"type": "set_var", "name": "pell", "value": "silenced"},
-          {"type": "add_var", "name": "org_loyalty", "amount": 1},
-          {"type": "dialogue", "speaker": "Mirela", "lines": ["Wait outside. Close the door."]},
-          {"type": "effect", "target": "self", "effect": "minecraft:darkness", "duration": 80},
-          {"type": "delay", "ticks": 40, "actions": [
-            {"type": "remove_entities", "tag": "story_pell"},
-            {"type": "actionbar", "text": {"text": "When Mirela comes out, she's pulling on her gloves. Neither of you says anything.", "italic": true, "color": "gray"}},
-            {"type": "trigger", "id": "pell_done"}
-          ]}
-        ]}
-      ]}
+            {
+              "type": "spirit_world",
+              "enter": true
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                {
+                  "text": "Colour without light. Shapes that are thoughts, drifting like ash. A pressure on the inside of your skull.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "This is the Spirit World. Everything casts a shadow here - people, places, intentions. Don't stare at anything that stares back.",
+                "Breathe. You'll come back in a moment. Do you feel how thin you are here?"
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 300,
+              "actions": [
+                {
+                  "type": "effect",
+                  "effect": "minecraft:blindness",
+                  "duration": 40
+                },
+                {
+                  "type": "spirit_world",
+                  "enter": false
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    "...There. Back. Which is real, do you think? Don't answer. Nobody answers that well.",
+                    "Sanity is the price of looking. The board is through there. Pick something."
+                  ]
+                },
+                {
+                  "type": "trigger",
+                  "id": "order_spirit_back"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "order_board_lectern",
+      "block": {
+        "location": "order_undercroft.board",
+        "radius": 2
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "order_board"
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "order_board_menu"
+        }
+      ]
+    },
+    {
+      "id": "pell_delivery",
+      "entity": {
+        "tag": "story_pell"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_delivery"
+        },
+        {
+          "type": "has_item",
+          "item": "minecraft:echo_shard"
+        }
+      ],
+      "actions": [
+        {
+          "type": "take",
+          "item": "minecraft:echo_shard",
+          "count": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Edgar Pell",
+          "lines": [
+            {
+              "text": "Pell takes the package with both hands, the way you'd hold something sleeping.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Tell the lieutenant it arrived. Tell her it's louder than the last one."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "package_delivered"
+        }
+      ]
+    },
+    {
+      "id": "vance_study",
+      "block": {
+        "location": "noble_manor.study",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "order_debt"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "vance_secret",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "In the study, under a false bottom in the drawer: letters from a woman who isn't Lady Vance.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Every one of them signed with a lipstick kiss and a date. The last one is from last week.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vance_talk",
+      "entity": {
+        "tag": "story_noble"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_debt"
+        },
+        {
+          "type": "var",
+          "name": "relic_taken",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lord Aubrey Vance",
+          "lines": [
+            {
+              "text": "A soft man in a hard collar. He knows who sent you before you've said a word.",
+              "italic": true,
+              "color": "gray"
+            },
+            "The astrolabe. Of course. My father always said someone would come for it."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "vance_pressure"
+        }
+      ]
+    },
+    {
+      "id": "hester_relic",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_debt"
+        },
+        {
+          "type": "var",
+          "name": "relic_taken"
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "The astrolabe. Did he give it, or did you take it? Does it matter to you which?"
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "relic_returned"
+        }
+      ]
+    },
+    {
+      "id": "chapel_a",
+      "block": {
+        "location": "sunken_chapel.choir_a",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "order_chapel"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "give_item",
+          "item": "minecraft:iron_nugget",
+          "name": {
+            "text": "Bell-Clapper",
+            "color": "gray"
+          },
+          "lore": [
+            "It rings when you hold it still."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapel_b",
+      "block": {
+        "location": "sunken_chapel.choir_b",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "order_chapel"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "give_item",
+          "item": "minecraft:string",
+          "name": {
+            "text": "Black Wick",
+            "color": "gray"
+          },
+          "lore": [
+            "It has never been lit and is warm anyway."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapel_altar",
+      "block": {
+        "location": "sunken_chapel.altar",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "order_chapel"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "give_item",
+          "item": "minecraft:sugar",
+          "name": {
+            "text": "Grave-Salt",
+            "color": "gray"
+          },
+          "lore": [
+            "Do not taste it."
+          ]
+        },
+        {
+          "type": "effect",
+          "effect": "minecraft:darkness",
+          "duration": 60
+        },
+        {
+          "type": "add_var",
+          "name": "anomaly_events_seen",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.respawn_anchor.deplete",
+          "volume": 0.6,
+          "pitch": 1.4
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Something cold closes around your throat from behind - and slides off, like fingers that couldn't find what they were holding. When you turn, there is nothing. Lucky.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hester_chapel",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_chapel"
+        },
+        {
+          "type": "quest_completed",
+          "quest": "order_chapel",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "All three? And not a mark on you. Is that skill, or something else?"
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "chapel_report"
+        }
+      ]
+    },
+    {
+      "id": "mirror_1_right",
+      "block": {
+        "location": "order_undercroft.mirror_1",
+        "radius": 2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_mirror"
+        },
+        {
+          "type": "var",
+          "name": "mirror_step",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A door. Your door, with not a scorch mark on it. In the glass it is still slightly open.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "mirror_step",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 1,
+          "pitch": 0.9500000000000001
+        }
+      ]
+    },
+    {
+      "id": "mirror_1_wrong",
+      "block": {
+        "location": "order_undercroft.mirror_1",
+        "radius": 2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_mirror"
+        },
+        {
+          "type": "var",
+          "name": "mirrors_done",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A door. Your door, with not a scorch mark on it. In the glass it is still slightly open.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Then it cracks - not the glass, the picture - and every mirror goes back to being only a mirror.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "mirror_step",
+          "value": 0
+        },
+        {
+          "type": "sanity",
+          "amount": -0.03
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.glass.break",
+          "volume": 0.6,
+          "pitch": 0.6
+        }
+      ]
+    },
+    {
+      "id": "mirror_2_right",
+      "block": {
+        "location": "order_undercroft.mirror_2",
+        "radius": 2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_mirror"
+        },
+        {
+          "type": "var",
+          "name": "mirror_step",
+          "value": 3
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Fire. The village burning - but from above, as if you were watching from very high up. Someone is singing.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "mirror_step",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 1,
+          "pitch": 1.25
+        },
+        {
+          "type": "trigger",
+          "id": "mirrors_solved"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "All four reflections turn to look at the chest at once. The lock clicks.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mirror_2_wrong",
+      "block": {
+        "location": "order_undercroft.mirror_2",
+        "radius": 2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_mirror"
+        },
+        {
+          "type": "var",
+          "name": "mirrors_done",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Fire. The village burning - but from above, as if you were watching from very high up. Someone is singing.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Then it cracks - not the glass, the picture - and every mirror goes back to being only a mirror.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "mirror_step",
+          "value": 0
+        },
+        {
+          "type": "sanity",
+          "amount": -0.03
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.glass.break",
+          "volume": 0.6,
+          "pitch": 0.6
+        }
+      ]
+    },
+    {
+      "id": "mirror_3_right",
+      "block": {
+        "location": "order_undercroft.mirror_3",
+        "radius": 2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_mirror"
+        },
+        {
+          "type": "var",
+          "name": "mirror_step",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "You, small. Five or six. Someone's hand on your head, and you are laughing at something you can't remember.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "mirror_step",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 1,
+          "pitch": 0.8
+        }
+      ]
+    },
+    {
+      "id": "mirror_3_wrong",
+      "block": {
+        "location": "order_undercroft.mirror_3",
+        "radius": 2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_mirror"
+        },
+        {
+          "type": "var",
+          "name": "mirrors_done",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "You, small. Five or six. Someone's hand on your head, and you are laughing at something you can't remember.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Then it cracks - not the glass, the picture - and every mirror goes back to being only a mirror.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "mirror_step",
+          "value": 0
+        },
+        {
+          "type": "sanity",
+          "amount": -0.03
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.glass.break",
+          "volume": 0.6,
+          "pitch": 0.6
+        }
+      ]
+    },
+    {
+      "id": "mirror_4_right",
+      "block": {
+        "location": "order_undercroft.mirror_4",
+        "radius": 2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_mirror"
+        },
+        {
+          "type": "var",
+          "name": "mirror_step",
+          "value": 2
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A room with a chair and an unlit candle. No one is in it. The candle flickers anyway.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "mirror_step",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 1,
+          "pitch": 1.1
+        }
+      ]
+    },
+    {
+      "id": "mirror_4_wrong",
+      "block": {
+        "location": "order_undercroft.mirror_4",
+        "radius": 2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_mirror"
+        },
+        {
+          "type": "var",
+          "name": "mirrors_done",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A room with a chair and an unlit candle. No one is in it. The candle flickers anyway.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Then it cracks - not the glass, the picture - and every mirror goes back to being only a mirror.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "mirror_step",
+          "value": 0
+        },
+        {
+          "type": "sanity",
+          "amount": -0.03
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.glass.break",
+          "volume": 0.6,
+          "pitch": 0.6
+        }
+      ]
+    },
+    {
+      "id": "mirror_ledger",
+      "block": {
+        "location": "order_undercroft.ledger",
+        "radius": 2.5
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_mirror"
+        },
+        {
+          "type": "var",
+          "name": "mirror_step",
+          "value": 4
+        }
+      ],
+      "once": true,
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "mirrors_done",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "clue.order_ledger",
+          "value": 1
+        },
+        {
+          "type": "give_book",
+          "title": "Undercroft Ledger",
+          "author": "The Order",
+          "pages": [
+            "Shipments, received:\n\n- astrolabe (Vance), pending\n- grave-salt, three jars\n- 'the quiet one', 1",
+            "Notes:\n\nThe quiet one is stable. Feeds. Sleeps most hours. Sings when the lamps are lit.\n\nDo not light the lamps.",
+            "Survivor (valley): unreadable. Keep close."
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "'The quiet one'. You read it twice. You don't know why your hands are shaking.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "innkeeper_witness",
+      "entity": {
+        "tag": "story_innkeeper"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_witness"
+        },
+        {
+          "type": "var",
+          "name": "witness_hint",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "witness_hint",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Marta Glen",
+          "lines": [
+            "The Millbrook man? He's in the stable. Paid for a room and sleeps with the horses. Says the room has eyes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "witness_talk",
+      "entity": {
+        "tag": "story_witness"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "order_witness"
+      },
+      "actions": [
+        {
+          "type": "trigger",
+          "id": "witness_found"
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Odo Pratt",
+          "lines": [
+            {
+              "text": "He presses back into the straw. He's been crying, or not sleeping, or both.",
+              "italic": true,
+              "color": "gray"
+            },
+            "You're from there, aren't you? The valley. You've got the look.",
+            "I was on the hill road that evening. A man in grey walked into your village, easy as anything. And then the singing started.",
+            "Not a song. Your mother's voice - everyone in Millbrook knew her voice - but wrong. Like it was being played on her."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "witness_fate"
+        }
+      ]
+    },
+    {
+      "id": "hester_ward",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "order_ward"
+        },
+        {
+          "type": "quest_completed",
+          "quest": "order_ward",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            {
+              "text": "She is already walking toward you. She has never walked quickly before.",
+              "italic": true,
+              "color": "gray"
+            },
+            "That's enough. You're not yet ready.",
+            "What did you hear? ...No. Whatever it was, it was the pipes. The building is old. Aren't we all?"
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "ward_cut"
+        }
+      ]
+    },
+    {
+      "id": "figure_ward",
+      "entity": {
+        "tag": "story_figure_ward"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "order_closing"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "The Figure",
+          "lines": [
+            "Hester tells me you did well. Better than well.",
+            {
+              "text": "His gaze moves past you, toward the east wing, toward the bars. The lamps there are still low. He looks at them for a long time.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "He says nothing about it. That is louder than anything he could have said.",
+              "italic": true,
+              "color": "gray"
+            },
+            "You'll travel soon. A caravan leaves for the coast at the end of the month - and from the coast, further. Further than the maps go.",
+            "There's a place out there the gods walked away from. We have... business there.",
+            "Rest. You'll need it."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "order_closing_done"
+        }
+      ]
+    },
+    {
+      "id": "hester_board",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "order_board"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "The board's behind me. Has anything on it caught your eye? Or are you waiting for it to catch you?"
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "order_board_menu"
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "vance_pressure",
+      "speaker": "Lord Aubrey Vance",
+      "lines": [
+        "What will it be, then?"
+      ],
+      "options": [
+        {
+          "id": "threaten",
+          "text": "Threaten him",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "It would be a shame if this house had an accident. Houses do.",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lord Aubrey Vance",
+              "lines": [
+                {
+                  "text": "He goes grey.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "...Take it. Take it and get out."
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "order_trust",
+              "amount": 1
+            },
+            {
+              "type": "add_var",
+              "name": "notoriety",
+              "amount": 1
+            },
+            {
+              "type": "sanity",
+              "amount": -0.05
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:clock",
+              "name": {
+                "text": "Brass Astrolabe",
+                "color": "gold"
+              },
+              "lore": [
+                "Its rings turn by themselves when no one is looking."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "relic_taken",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "vance_way",
+              "value": "threat"
+            },
+            {
+              "type": "trigger",
+              "id": "relic_collected"
+            }
+          ]
+        },
+        {
+          "id": "bribe",
+          "text": "Pay him (10 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 10
+          },
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 10
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lord Aubrey Vance",
+              "lines": [
+                "Money. How civilised. Father would have been appalled. Here."
+              ]
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:clock",
+              "name": {
+                "text": "Brass Astrolabe",
+                "color": "gold"
+              },
+              "lore": [
+                "Its rings turn by themselves when no one is looking."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "relic_taken",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "vance_way",
+              "value": "bribe"
+            },
+            {
+              "type": "trigger",
+              "id": "relic_collected"
+            }
+          ]
+        },
+        {
+          "id": "blackmail",
+          "text": "Mention the letters in his study",
+          "visible_if": {
+            "type": "var",
+            "name": "vance_secret"
+          },
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lord Aubrey Vance",
+              "lines": [
+                {
+                  "text": "For a moment he looks like he might hit you. Then he simply looks old.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "You people. You always find the drawer.",
+                "Take it. And burn those letters, if you have any decency left."
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "order_trust",
+              "amount": 2
+            },
+            {
+              "type": "sanity",
+              "amount": -0.08
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:clock",
+              "name": {
+                "text": "Brass Astrolabe",
+                "color": "gold"
+              },
+              "lore": [
+                "Its rings turn by themselves when no one is looking."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "relic_taken",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "vance_way",
+              "value": "blackmail"
+            },
+            {
+              "type": "trigger",
+              "id": "relic_collected"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": "Not yet",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "witness_fate",
+      "speaker": "Odo Pratt",
+      "lines": [
+        "What do you want from me?"
+      ],
+      "options": [
+        {
+          "id": "question",
+          "text": "Ask him everything he saw",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Odo Pratt",
+              "lines": [
+                "The grey man didn't burn. Everything around him did, and he just... waited. When it was over he left north, toward the hills, with something on a stretcher.",
+                "That's all. I swear that's all."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "clue.witness_stretcher",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "witness_way",
+              "value": "questioned"
+            },
+            {
+              "type": "trigger",
+              "id": "witness_decided"
+            }
+          ]
+        },
+        {
+          "id": "silence",
+          "text": "Make sure he never tells this story again",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "You tell him what happens to men who talk in taverns. You make it sound very real.",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Odo Pratt",
+              "lines": [
+                {
+                  "text": "He nods and nods and doesn't stop nodding.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "I'll go. I'll go south. I never saw anything."
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "order_trust",
+              "amount": 2
+            },
+            {
+              "type": "sanity",
+              "amount": -0.1
+            },
+            {
+              "type": "set_var",
+              "name": "witness_way",
+              "value": "silenced"
+            },
+            {
+              "type": "trigger",
+              "id": "witness_decided"
+            }
+          ]
+        },
+        {
+          "id": "protect",
+          "text": "Tell him to run - to a church, tonight",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Odo Pratt",
+              "lines": [
+                "A church? ...Yes. Yes, they'll keep me. Thank you. Whatever you are - thank you."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Hester will know. Hester always knows.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "order_trust",
+              "amount": -2
+            },
+            {
+              "type": "set_var",
+              "name": "witness_way",
+              "value": "protected"
+            },
+            {
+              "type": "set_var",
+              "name": "clue.witness_stretcher",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "witness_decided"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "order_board_menu",
+      "speaker": "The Undercroft Board",
+      "lines": [
+        {
+          "text": "Pinned notes in Hester's narrow hand. Any four. Acting jobs fit your potion.",
+          "italic": true,
+          "color": "gray"
+        },
+        {
+          "text": "Done: {var:act2_quests_completed} of 4",
+          "color": "gold"
+        }
+      ],
+      "options": [
+        {
+          "id": "order_delivery",
+          "text": "[Stealth] The Quiet Delivery  (acting)",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "order_delivery",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_delivery"
+            }
+          ]
+        },
+        {
+          "id": "order_debt",
+          "text": "[Social] A Debt Collected  (acting)",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "order_debt",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_debt"
+            }
+          ]
+        },
+        {
+          "id": "order_chapel",
+          "text": "[Dungeon] The Hollow Chapel",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "order_chapel",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_chapel"
+            }
+          ]
+        },
+        {
+          "id": "order_mirror",
+          "text": "[Puzzle] What the Mirror Saw  (acting)",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "order_mirror",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_mirror"
+            }
+          ]
+        },
+        {
+          "id": "order_shipment",
+          "text": "[Escort] Night Shipment",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "order_shipment",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_shipment"
+            }
+          ]
+        },
+        {
+          "id": "order_witness",
+          "text": "[Investigation] The Witness  (acting)",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "order_witness",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_witness"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not now",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "order_trial_offer",
+      "speaker": "Lieutenant Hester",
+      "lines": [
+        "One more thing. There's a test some of us take early. Most don't pass it. Failing costs nothing but pride.",
+        "Pass it, and the next formula is yours tonight. Will you try?"
+      ],
+      "options": [
+        {
+          "id": "accept",
+          "text": "Take the Trial of the Potion",
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "order_trial"
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "text": "Not tonight",
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "act2_quests_completed",
+                    "op": ">=",
+                    "value": 6
+                  },
+                  {
+                    "type": "var",
+                    "name": "trial_passed"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "type": "start_quest",
+                  "quest": "order_advance7"
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_var",
+                  "name": "seq7_owed",
+                  "value": 1
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "The Sequence 7 formula will come - just not tonight. (Act 3)",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "order_closing"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

@@ -12,10 +12,16 @@ import java.util.function.Function;
 
 public record StoryView(boolean enabled, Component storyTitle, Component chapterTitle, Component chapterDescription,
                         boolean finished, List<QuestView> active, List<QuestView> history, List<ChoiceView> choices,
-                        List<AreaView> areas) {
+                        List<AreaView> areas, List<WaypointView> waypoints, List<RoadView> roads) {
 
     public static final StoryView DISABLED = new StoryView(false, Component.empty(), Component.empty(), Component.empty(),
-            false, List.of(), List.of(), List.of(), List.of());
+            false, List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+
+    public static final int WAYPOINT_OBJECTIVE = 0, WAYPOINT_QUEST = 1, WAYPOINT_PLACE = 2;
+
+    public record WaypointView(String id, String questId, Component name, Component quest, String dimension, double x, double y, double z, int kind) {}
+
+    public record RoadView(String dimension, int[] xz) {}
 
     public record ParticleView(String type, int density, float spread, float fall) {}
 
@@ -94,6 +100,21 @@ public record StoryView(boolean enabled, Component storyTitle, Component chapter
             b.writeFloat(a.vignette());
             b.writeFloat(a.fogColorStrength());
         });
+        writeList(buf, v.waypoints, (b, w) -> {
+            b.writeUtf(w.id());
+            b.writeUtf(w.questId());
+            TEXT.encode(b, w.name());
+            TEXT.encode(b, w.quest());
+            b.writeUtf(w.dimension());
+            b.writeDouble(w.x());
+            b.writeDouble(w.y());
+            b.writeDouble(w.z());
+            b.writeVarInt(w.kind());
+        });
+        writeList(buf, v.roads, (b, r) -> {
+            b.writeUtf(r.dimension());
+            b.writeVarIntArray(r.xz());
+        });
     }
 
     private static StoryView read(RegistryFriendlyByteBuf buf) {
@@ -112,7 +133,10 @@ public record StoryView(boolean enabled, Component storyTitle, Component chapter
                 b.readFloat(), b.readFloat(), b.readInt(), b.readUtf(), b.readVarInt(), b.readFloat(), b.readFloat(),
                 readList(b, b2 -> new ExcludeView(b2.readDouble(), b2.readDouble(), b2.readFloat())),
                 b.readFloat(), b.readInt(), b.readFloat(), b.readFloat(), b.readFloat()));
-        return new StoryView(true, title, chapter, chapterDesc, finished, active, history, choices, areas);
+        List<WaypointView> waypoints = readList(buf, b -> new WaypointView(b.readUtf(), b.readUtf(), TEXT.decode(b), TEXT.decode(b), b.readUtf(),
+                b.readDouble(), b.readDouble(), b.readDouble(), b.readVarInt()));
+        List<RoadView> roads = readList(buf, b -> new RoadView(b.readUtf(), b.readVarIntArray()));
+        return new StoryView(true, title, chapter, chapterDesc, finished, active, history, choices, areas, waypoints, roads);
     }
 
     private static void writeQuest(RegistryFriendlyByteBuf buf, QuestView q) {

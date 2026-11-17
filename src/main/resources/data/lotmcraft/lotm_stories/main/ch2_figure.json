@@ -1,57 +1,673 @@
 {
   "story": "lotmcraft:main",
-  "_comment": "Chapter 2: The Figure at the Center. One conversation: the Figure knows too much, explains what Beyonders are, ties the village to them (vaguely), answers about the mother, acknowledges the barrier - then lays out the three roads (ch3_roads.json). Honest in tone, evasive in content: it never says who it works for, what exactly happened, or why the player survived.",
-
+  "_comment": "Chapter 2: The Figure at the Center. One conversation, built as a chain of choices so the player can walk away and resume (fig_stage). Same content as before - Beyonders, the village, the mother, the pull - but threaded with three small questions the player can't really answer (what did you hear, how was your mother sleeping, what woke you). They read as small talk; they are probes. One slip: the Figure names the cause ('a degeneration that deep') and corrects itself to 'a fire'. It never comes close (keep_distance on the NPC) and its gaze keeps sliding off the player: the True Creator's concealment, which it can't explain and doesn't like. Never said outright: the Figure is a demigod of the Twilight Hermit Order, and the seed in the mother was woken on purpose. Sets: probe_heard, probe_mother, probe_woke, mother_signs, noticed_slip, figure_trust. The roads follow in ch3_roads.json.",
   "quests": {
     "the_figure": {
       "chapter": "the_figure",
       "title": "The Figure at the Center",
       "description": "Someone walked into the ruins and sat down at the center of the village, as if nothing had happened.",
       "objectives": [
-        {"type": "talk", "tag": "story_figure", "description": "Speak with the Figure"}
+        {
+          "type": "trigger",
+          "id": "figure_done",
+          "description": "Speak with the Figure",
+          "waypoint": "village.figure"
+        }
       ],
       "next": "three_roads"
     }
   },
-
   "interactions": [
     {
       "id": "figure_conversation",
-      "entity": {"tag": "story_figure"},
-      "if": {"type": "quest_active", "quest": "the_figure"},
+      "entity": {
+        "tag": "story_figure"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "the_figure"
+        },
+        {
+          "type": "var",
+          "name": "fig_stage",
+          "invert": true
+        }
+      ],
       "actions": [
-        {"type": "set_var", "name": "asked_about_mother", "value": 1},
-        {"type": "dialogue", "target": "self", "speaker": "The Figure", "lines": [
-          {"text": "The figure sits among the ruins as if it were an ordinary evening. Even this close, its face stays in shadow.", "italic": true, "color": "gray"},
-          "You took your time, {player}.",
-          "That was your house, wasn't it? The one with the door that didn't burn.",
-          "You're the one who woke up."
-        ]},
-        {"type": "dialogue", "target": "self", "speaker": "You", "lines": [
-          {"text": "What happened here?", "italic": true}
-        ]},
-        {"type": "dialogue", "target": "self", "speaker": "The Figure", "lines": [
-          "Not a fire. Fires don't leave ash that refuses to settle, or one door without a mark on it.",
-          "To understand what happened, you need to know about Beyonders. Most people live and die without ever hearing the word.",
-          "There are potions in this world brewed from things that shouldn't exist - the remains of creatures that were never natural, and of people who stopped being people.",
-          "Whoever drinks one becomes a Beyonder. They gain powers no ordinary person has: to see what is hidden, to bend luck, to walk through shadow, to call storms.",
-          "Each potion is a step on a Pathway. The first step is Sequence 9. The steps go up from there, towards something nobody alive has ever seen.",
-          "The power is real. So is the price. Every potion tries to make you into what its name says you are.",
-          "Play that part and you master it. Fight it, or reach too far, and you lose control - and what's left of you afterwards is no longer you.",
-          "What happened to your village was Beyonder business. Their power, their mistakes, perhaps their hunger.",
-          "Whether someone lost control here, or someone came here on purpose... I won't guess aloud."
-        ]},
-        {"type": "dialogue", "target": "self", "speaker": "You", "lines": [
-          {"text": "My mother. Was she...", "italic": true}
-        ]},
-        {"type": "dialogue", "target": "self", "speaker": "The Figure", "lines": [
-          "She wasn't among the ash.",
-          "She may still be alive. I can't be sure - and I don't say things I can't be sure of.",
-          "And the pull you feel at the edge of the village? Something here is still holding on to you.",
-          {"text": "For a moment the Figure's attention is entirely on you.", "italic": true, "color": "gray"},
-          "...It let you wake, though. I didn't expect that part.",
-          "It will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
-        ]}
+        {
+          "type": "set_var",
+          "name": "fig_stage",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "asked_about_mother",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "The Figure",
+          "lines": [
+            {
+              "text": "The figure sits among the ruins as if it were an ordinary evening. Even this close, its face stays in shadow.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "When you step nearer it leans back - not much. Just enough that the distance between you stays exactly what it was.",
+              "italic": true,
+              "color": "gray"
+            },
+            "You took your time, {player}.",
+            "That was your house, wasn't it? The one with the door that didn't burn.",
+            "You're the one who woke up."
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "What happened here?",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "The Figure",
+          "lines": [
+            "I'll tell you what I can. Humour me first - small things. I ask everyone the same few questions."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "fig_probe_heard"
+        }
+      ]
+    },
+    {
+      "id": "figure_conversation_resume",
+      "entity": {
+        "tag": "story_figure"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "the_figure"
+        },
+        {
+          "type": "var",
+          "name": "fig_stage"
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "The Figure",
+          "lines": [
+            {
+              "text": "The Figure hasn't moved. It doesn't seem surprised you came back.",
+              "italic": true,
+              "color": "gray"
+            },
+            "We weren't finished."
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "fig_stage",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "show_choice",
+              "choice": "fig_probe_heard"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "fig_stage",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "show_choice",
+              "choice": "fig_explain"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "fig_stage",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "show_choice",
+              "choice": "fig_probe_mother"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "fig_stage",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "show_choice",
+              "choice": "fig_probe_woke"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "fig_probe_heard",
+      "speaker": "The Figure",
+      "lines": [
+        "Before you woke - did you hear anything?",
+        "A voice. Singing, perhaps. Your own name, said by someone who wasn't there."
+      ],
+      "options": [
+        {
+          "id": "nothing",
+          "text": "No. Nothing.",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_heard",
+              "value": "nothing"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "Nothing at all. Good.",
+                {
+                  "text": "He says it lightly. He doesn't look away while he says it.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 2
+            },
+            {
+              "type": "show_choice",
+              "choice": "fig_explain"
+            }
+          ]
+        },
+        {
+          "id": "unsure",
+          "text": "I... don't remember.",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_heard",
+              "value": "unsure"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "That's common. The mind closes a few doors to keep the rest of the house standing.",
+                {
+                  "text": "A pause, as if he's listening for something just behind you.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 2
+            },
+            {
+              "type": "show_choice",
+              "choice": "fig_explain"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "text": "Why would that matter?",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_heard",
+              "value": "why"
+            },
+            {
+              "type": "add_var",
+              "name": "figure_trust",
+              "amount": -1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "It doesn't. Habit.",
+                {
+                  "text": "He asks everyone the same questions, he said. You are the only one left in this village to ask.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 2
+            },
+            {
+              "type": "show_choice",
+              "choice": "fig_explain"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fig_explain",
+      "speaker": "The Figure",
+      "lines": [
+        "Not a fire. Fires don't leave ash that refuses to settle, or one door without a mark on it.",
+        "To understand what happened, you need to know about Beyonders. Most people live and die without ever hearing the word.",
+        "There are potions in this world brewed from things that shouldn't exist - the remains of creatures that were never natural, and of people who stopped being people.",
+        "Whoever drinks one becomes a Beyonder. They gain powers no ordinary person has: to see what is hidden, to bend luck, to walk through shadow, to call storms.",
+        "Each potion is a step on a Pathway. The first step is Sequence 9. The steps go up from there, towards something nobody alive has ever seen.",
+        "The power is real. So is the price. Every potion tries to make you into what its name says you are.",
+        "Play that part and you master it. Fight it, or reach too far, and you lose control - and what's left of you afterwards is no longer you.",
+        "What happened to your village was Beyonder business. And a degeneration that deep doesn't burn out on its own, it has to be-",
+        {
+          "text": "He stops. Not a stumble - a door closing, politely.",
+          "italic": true,
+          "color": "gray"
+        },
+        "...A fire that hot, I mean. It doesn't burn out on its own.",
+        "Whether someone lost control here, or someone came here on purpose... I won't guess aloud."
+      ],
+      "options": [
+        {
+          "id": "slip",
+          "text": "\"Degeneration\"?",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "noticed_slip",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "A word from old books. Rot, if you like - things going bad from the inside. Scholars say it about fires, and famines, and kings.",
+                "I read too much. Forget it.",
+                {
+                  "text": "You won't. He seems to know that too.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "My mother. Was she...",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 3
+            },
+            {
+              "type": "show_choice",
+              "choice": "fig_probe_mother"
+            }
+          ]
+        },
+        {
+          "id": "mother",
+          "text": "My mother. Was she...",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 3
+            },
+            {
+              "type": "show_choice",
+              "choice": "fig_probe_mother"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fig_probe_mother",
+      "speaker": "The Figure",
+      "lines": [
+        "She wasn't among the ash.",
+        "She may still be alive. I can't be sure - and I don't say things I can't be sure of.",
+        {
+          "text": "He turns the next words over before he lets them go, like a coin.",
+          "italic": true,
+          "color": "gray"
+        },
+        "These last months - did she sleep badly? Eat more than she used to? Hum songs you'd never heard before?"
+      ],
+      "options": [
+        {
+          "id": "fine",
+          "text": "No. She was fine.",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_mother",
+              "value": "fine"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "Of course she was.",
+                {
+                  "text": "It sounds like agreement. It sounds like something being written down.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 4
+            },
+            {
+              "type": "show_choice",
+              "choice": "fig_probe_woke"
+            }
+          ]
+        },
+        {
+          "id": "nightmares",
+          "text": "...She had nightmares. How do you know that?",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_mother",
+              "value": "nightmares"
+            },
+            {
+              "type": "set_var",
+              "name": "mother_signs",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "I don't. Half the valley has bad dreams at the end of a long winter. It was a guess.",
+                {
+                  "text": "It was not a guess.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 4
+            },
+            {
+              "type": "show_choice",
+              "choice": "fig_probe_woke"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Don't talk about her like that.",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_mother",
+              "value": "refused"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "Fair.",
+                {
+                  "text": "He folds his hands. He doesn't take the question back.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 4
+            },
+            {
+              "type": "show_choice",
+              "choice": "fig_probe_woke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fig_probe_woke",
+      "speaker": "The Figure",
+      "lines": [
+        "And the pull you feel at the edge of the village? Something here is still holding on to you.",
+        {
+          "text": "For a moment the Figure's attention is entirely on you - and then it slides off, the way the eye slides off a word on the tip of the tongue. It tries again. You see it try.",
+          "italic": true,
+          "color": "gray"
+        },
+        "...You're hard to look at, {player}. Has anyone ever told you that?",
+        "One last small thing. When you woke - what woke you? A sound? A touch? Or did you simply... start again?"
+      ],
+      "options": [
+        {
+          "id": "nothing",
+          "text": "Nothing. I just opened my eyes.",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_woke",
+              "value": "nothing"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "Just opened your eyes. In the middle of all that."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "...It let you wake, though. I didn't expect that part.",
+                "Whatever holds you here will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 5
+            },
+            {
+              "type": "trigger",
+              "id": "figure_done"
+            }
+          ]
+        },
+        {
+          "id": "cold",
+          "text": "The cold, I think.",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_woke",
+              "value": "cold"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "He glances at the ash around your feet. It is still warm.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "The cold. Of course."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "...It let you wake, though. I didn't expect that part.",
+                "Whatever holds you here will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 5
+            },
+            {
+              "type": "trigger",
+              "id": "figure_done"
+            }
+          ]
+        },
+        {
+          "id": "confused",
+          "text": "I don't understand the question.",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_woke",
+              "value": "confused"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "No. Neither do I. Not yet."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "...It let you wake, though. I didn't expect that part.",
+                "Whatever holds you here will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 5
+            },
+            {
+              "type": "trigger",
+              "id": "figure_done"
+            }
+          ]
+        },
+        {
+          "id": "touch",
+          "text": "Why won't you come any closer?",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "probe_woke",
+              "value": "deflected"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "Manners. You've had a long night.",
+                {
+                  "text": "He doesn't move. If anything, he is a little further away than before.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "...It let you wake, though. I didn't expect that part.",
+                "Whatever holds you here will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "fig_stage",
+              "value": 5
+            },
+            {
+              "type": "trigger",
+              "id": "figure_done"
+            }
+          ]
+        }
       ]
     }
   ]

@@ -212,5 +212,6 @@ public final class StoryConditions {
                 return holder != null && ctx.testPlayers(p -> p.getAdvancements().getOrStartProgress(holder).isDone());
             };
         });
+            de.jakob.lotm.story.action.StoryExtras.registerConditions();
     }
 }

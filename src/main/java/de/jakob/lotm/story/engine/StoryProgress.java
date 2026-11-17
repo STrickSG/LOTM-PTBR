@@ -62,6 +62,8 @@ public final class StoryProgress {
     private final LinkedHashMap<Integer, PendingChoice> pendingChoices = new LinkedHashMap<>();
     private int nextToken = 1;
     private final Set<String> usedInteractions = new HashSet<>();
+    // id -> [location, name as JSON ("" = none)]
+    private final java.util.LinkedHashMap<String, String[]> waypoints = new java.util.LinkedHashMap<>();
     private final Set<UUID> members = new LinkedHashSet<>();
     private final Map<UUID, List<String>> pendingRewards = new HashMap<>();
     private final List<LogEntry> log = new ArrayList<>();
@@ -114,6 +116,7 @@ public final class StoryProgress {
     }
 
     public Set<String> usedInteractions() { return usedInteractions; }
+    public java.util.LinkedHashMap<String, String[]> waypoints() { return waypoints; }
     public Set<UUID> members() { return members; }
     public Map<UUID, List<String>> pendingRewards() { return pendingRewards; }
 
@@ -124,7 +127,15 @@ public final class StoryProgress {
         if (log.size() > LOG_LIMIT) log.subList(0, log.size() - LOG_LIMIT).clear();
     }
 
+    // Bumped by every reset so delayed actions scheduled before it are dropped; not saved, like the delays
+    private int epoch;
+
+    public int epoch() {
+        return epoch;
+    }
+
     public void reset() {
+        epoch++;
         started = false;
         finished = false;
         ending = null;
@@ -137,6 +148,7 @@ public final class StoryProgress {
         choiceResults.clear();
         pendingChoices.clear();
         usedInteractions.clear();
+        waypoints.clear();
         pendingRewards.clear();
         log.clear();
     }
@@ -180,6 +192,14 @@ public final class StoryProgress {
         tag.putInt("NextToken", nextToken);
 
         tag.put("Interactions", stringList(usedInteractions));
+        CompoundTag waypointsTag = new CompoundTag();
+        waypoints.forEach((id, w) -> {
+            CompoundTag c = new CompoundTag();
+            c.putString("Location", w[0]);
+            c.putString("Name", w[1]);
+            waypointsTag.put(id, c);
+        });
+        tag.put("Waypoints", waypointsTag);
 
         ListTag membersTag = new ListTag();
         members.forEach(uuid -> membersTag.add(NbtUtils.createUUID(uuid)));
@@ -223,6 +243,11 @@ public final class StoryProgress {
         p.nextToken = Math.max(1, tag.getInt("NextToken"));
 
         readStrings(tag.getList("Interactions", Tag.TAG_STRING), p.usedInteractions);
+        CompoundTag waypointsTag = tag.getCompound("Waypoints");
+        for (String key : waypointsTag.getAllKeys()) {
+            CompoundTag c = waypointsTag.getCompound(key);
+            p.waypoints.put(key, new String[]{c.getString("Location"), c.getString("Name")});
+        }
         for (Tag t : tag.getList("Members", Tag.TAG_INT_ARRAY)) p.members.add(NbtUtils.loadUUID(t));
 
         CompoundTag rewardsTag = tag.getCompound("PendingRewards");

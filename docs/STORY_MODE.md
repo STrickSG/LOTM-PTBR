@@ -56,10 +56,22 @@ How a shared group works:
     (and who picked it, in a team), chapter changes and quest milestones. It opens at the newest entry; scroll, or use
     Page Up/Down, Home and End.
 - **Story Log** key (unbound by default, see Controls): opens the journal straight on the Log tab.
+- **I**: opens the **Story Map** (also the **Map** button in the journal). A parchment sketch of the land with the
+  story's finished roads and three kinds of marks: gold diamonds - where your open objectives want you to go (pulsing;
+  pinned to the edge, pointing the way, when off the map); red - places your active quests mention; ink squares -
+  places you know. Scroll to zoom, drag to move, Space centers on you; the list on the right shows every mark with its
+  distance and direction - click one to look at it. Hover a mark for its name, quest and distance. The tracker shows
+  the direction and distance to the tracked quest's mark under its objectives.
 - The quest tracker appears on the right side of the HUD. Objectives that just advanced flash gold; counted objectives
   show a progress bar.
 - Dialogue: click or press Space/Enter to continue, **1-9** pick a choice. Esc closes it. An unanswered choice stays
   pending and can be reopened from the journal (**Decide...**) or with `/story decide`.
+
+**Story items** - everything the story hands out (keepsakes, letters, formulas, ingredients, the brewing cauldron,
+and potions brewed from a formula the story gave) - stay with the player when they die: they are taken out of the
+death drops and given back on respawn (`give` with `"keep": false` opts out). If a story potion's advancement fails
+(the player loses control and dies), story mode hands the potion back on respawn. The main story's world settings
+turn `regressSequenceOnDeath` off.
 
 The log belongs to the story group (the whole team shares it), is saved with the world, and keeps the last 600
 entries. Text is stored as it was shown, so placeholders like `{var:mentor_name}` stay as they were at the time. The same
@@ -167,12 +179,16 @@ Placeholders: `{player}` is the viewer's name, and `{var:trust}` is the value of
 | `on_fail`, `next_on_fail` | What happens on failure |
 | `start_when` | Turns the quest into a self-starting side quest. It starts the moment its conditions hold |
 | `hidden` | Not shown in the tracker or journal (useful for invisible bookkeeping quests) |
+| `waypoints` | Places shown on the story map (red) while the quest is active: `["city", {"location": "church_sun", "name": "The Sun's church"}]` |
 | `silent` | No "New Quest" / "Quest Complete" popups. On by default for hidden quests |
 | `repeatable` | Can be started again after it was completed or failed |
+| `every` | `{"seconds": 5, "actions": [...]}`: runs while the quest is active (a marsh draining sanity, waves of attackers, counting a vigil) |
 
 ## Objectives
 
-All objectives accept `count` (default 1), `description` (overrides the automatic text), `hidden`, and
+All objectives accept `count` (default 1), `description` (overrides the automatic text), `hidden`,
+`waypoint` (a location shown on the story map as "where to go" while the objective is open; objectives with a
+`location`, such as `reach` and `inspect`, show theirs automatically, `"waypoint": false` hides it) and
 `on_complete`: actions that run once, the moment that objective is done. That keeps multi-step quests in one quest,
 e.g. `"reach the crypt"` spawning what waits inside:
 
@@ -197,7 +213,7 @@ e.g. `"reach the crypt"` spawning what waits inside:
 | `sequence` | `max`, `pathway` (optional) | a member is a Beyonder of Sequence `max` or stronger (lower number) |
 | `use_ability` | `ability` (optional ability id) | Beyonder abilities are used |
 | `advancement` | `advancement` | a member has the advancement |
-| `trigger` | `id` | `/story trigger <players> <id>` is run, a `trigger` action fires, or Java code calls it. Good for command blocks |
+| `trigger` | `id` | `/story trigger <players> <id>` is run, a `trigger` action fires, or Java code calls it. Good for command blocks. In a `sequential` quest a trigger that arrives before its step is up is kept and counts when the step comes up |
 | `condition` | `condition` / `conditions` | the conditions hold. Give it a `description` |
 | `wait` | `seconds` | that much time has passed since the quest started |
 
@@ -233,13 +249,15 @@ who triggered it). Every action also accepts an `"if": [conditions]` guard.
 | `spawn` | `entity` (or an `npc` block, see **Story NPCs**), `location` (+ `dx/dy/dz`) **or** `x/y/z` **or** `dx/dy/dz` relative to the player; `dimension`, `nbt` (SNBT), `tag`, `name`, `invulnerable`, `no_ai`, `yaw`, `persistent` (default true), `unique` (skip if an entity with that tag is loaded) |
 | `give_item` | `item`, `count`, `name`, `lore` (list): an item with a display name, e.g. a keepsake |
 | `give_book` | `title`, `author`, `pages` (list of text), `lore`: a readable written book (lore items, letters) |
-| `give_compass` | `location`, `name`, `lore`: a compass that points at a story location ("a simple map") |
+| `waypoint` | `location`, `id` (default: the location), `name`, `announce` (default true: "Marked on your map: ..." in the action bar): marks a place on the group's story map for good ("places you know") |
+| `remove_waypoint` | `id` (or `"all"`) |
+| `give_compass` | `location`, `name`, `lore`: a compass item that points at a story location. The main story uses map waypoints instead |
 | `show_choice` | `choice`: shows a choice again, e.g. to loop back to a question hub |
-| `npc` | `tag` + any of `form`, `form_nbt`, `skin`, `slim`, `pose`, `look_at_players`, `name`, `walk_to` (+ `dx/dy/dz`, `speed`, `yaw`): changes or moves story NPCs that are already in the world |
+| `npc` | `tag` + any of `form`, `form_nbt`, `skin`, `slim`, `pose`, `look_at_players`, `keep_distance`, `name`, `walk_to` (+ `dx/dy/dz`, `speed`, `yaw`): changes or moves story NPCs that are already in the world |
 | `resolve_location` | `location` / `locations`: finds/builds them now instead of on first use |
 | `command` | `command` (no `/`, supports `{player}`), `as`: `player` (default, once per target) or `server` (once) |
 | `set_beyonder` | `pathway`, `sequence` |
-| `beyonder` | Spawns the mod's Beyonder NPCs: `pathway` (empty = random), `sequence` (default 9), `hostile` (default true), `skin` (an NPC skin name from `textures/entity/npc/`, e.g. `victorian_4`), `name`, `tag`, `count`, `spread`, `unique`, and `location` (+ `dx/dy/dz`) or `dx/dy/dz` relative to the player |
+| `beyonder` | Spawns the mod's Beyonder NPCs: `pathway` (empty = random, `"player"` = the nearest player's), `sequence` (default 9; `0` = the nearest player's, `-1` = one stronger), `hostile` (default true), `skin` (an NPC skin name from `textures/entity/npc/`, e.g. `victorian_4`), `name`, `tag`, `count`, `spread`, `unique`, and `location` (+ `dx/dy/dz`) or `dx/dy/dz` relative to the player |
 | `companion` | A friendly Beyonder that **follows the player and fights with them** (the mod's subordinate system) and is added as their **ally** (no friendly fire). Same fields as `beyonder`, plus `target` (`all` = one per online member, `self`) |
 | `dismiss_companions` | `tag`: companions with that tag leave (released, un-allied, removed) |
 | `time` | `set` (number or `sunrise`, `day`, `noon`, `sunset`, `night`, `midnight`), `keep_day` (default true: jump forward instead of rewinding the day counter), **or** `add` (ticks) |
@@ -253,6 +271,12 @@ who triggered it). Every action also accepts an `"if": [conditions]` guard.
 | `gamemode` | `mode` (`survival`, `creative`, `adventure`, `spectator`) |
 | `heal` | Full health and food |
 | `remove_entities` | `tag`: removes all entities with that tag (e.g. story NPCs) |
+| `brewing_kit` | `sequence` (or `-1` = one above the player's), `pathway` (default: the player's), `recipe` (default true), `ingredients`: `all` / `mod` (only the mod's own; vanilla ones are left to gather) / `vanilla` / `none`, or `slots`: indices into the recipe (`[4]` = main ingredient, `[0, 1]` = the first two supplementary ones). Hands out the formula and ingredients of the player's own pathway - every story-given item is a story item |
+| `digest` | `amount` (0-1): digestion, for acting that fits the potion |
+| `sanity` | `amount`: negative drains the mod's sanity, positive steadies it (0-1) |
+| `spirit_world` | `enter` (default true): a guided trip into the Spirit World at the matching spot; `false` brings the player back to where they left |
+| `store_day` | `name`: stores today's in-game day number in a variable (for countdowns, with `days_since`) |
+| `save_position` / `return` | `id`: remember where each target stands, and send them back there later (dreams, visions) |
 
 `time`, `weather`, `gamerule(s)`, `difficulty`, `world_spawn` and `world_border` change the **whole server**,
 not just the story group. In a `player` or `team` story they affect everyone else too.
@@ -279,6 +303,14 @@ A list of conditions means **all** of them. Every condition accepts `"invert": t
 | `advancement` | `advancement` |
 | `members_online` | `min`, `max` |
 | `random` | `chance` (0–1) |
+| `has_brewing_kit` | `sequence`, `pathway` (default: the player's), `recipe` (default true): holds the formula and every ingredient |
+| `sanity` / `digestion` | `min`, `max` (0-1) / `min` |
+| `near_entity` | `tag`, `radius`: an entity with that tag is close (escorts) |
+| `seen_by` | `tag`, `radius` (default 10), `sneak_radius` (default 4): a watcher with that tag can see the player - facing them with a clear line of sight (stealth; use it in `fail_when`) |
+| `riding` | `entity` (optional; `minecraft:boat` matches every boat) |
+| `is_night` | - |
+| `days_since` | `name`, `min` (default 1): whole in-game days since `store_day` |
+| `built` | `location`: the structure has been placed (e.g. before teleporting someone into it) |
 
 Player-related conditions check the player who triggered the action. When there's none (timers, automatic
 checks), they check whether **any** online member qualifies.
@@ -342,6 +374,7 @@ later session uses the same spot. A location can
 | `structure` | Structure template to build there (centered on the spot). Its height is the median of the terrain across the whole footprint, like worldgen structures |
 | `ground_level` (default 0) | How many bottom layers of the template are ground, the same value as a worldgen structure's `ground_level`: layer `ground_level` ends up level with the first air block above the terrain, and blending eases the land towards the layer below it. Story builds (`tools/story`) have their ground on layer 0, so use `1`; `0` for a template that stands on top of the terrain (evernight / blazing sun church); bigger for templates that bring a soil slab (harvest church `7`, Victorian city `9`). Values for the worldgen templates are in their `worldgen/structure/*.json` |
 | `y_offset` | Extra blocks up/down on top of `ground_level` (normally not needed) |
+| `exclude_entities` | Entity ids the template brings along that the story doesn't want, e.g. `["lotmcraft:beyonder_spawner", "lotmcraft:beyonder_npc"]` on the city so story mode has no Beyonder gathering there. They are skipped when placing and removed from the box afterwards |
 | `flatten` (default true), `foundation` | Clear trees/terrain above and fill holes below the template with `foundation` |
 | `blend` (default false), `blend_margin` (default 10, 2-24) | **Set this on every location that builds a structure.** Blend into the terrain instead of sitting on a cut-out pad: around the footprint the ground is eased from the structure's ground level back to its natural height over `blend_margin` blocks (cut down or built up, with a little noise so the edge isn't a perfect rectangle), using each column's own surface and soil (sand in a desert, snow stays snowy, trees on cut ground are removed). The footprint is filled with local soil instead of a foundation pillar, and the template's own ground near its edge is dressed in the local surface, fading towards the middle (template grass turns into sand/snow where grass doesn't belong). Replaces `flatten` |
 | `avoid_water` (default true) | Try nearby spots if the chosen one is water or a cliff |
@@ -414,10 +447,12 @@ with a hand-made one, save it with a structure block under the same name and kee
 
 | Template | Markers |
 |---|---|
-| `ashen_village` (64x64) | `wake`, `figure`, `figure_entry`, `plaza`, `door`, `table`, `keepsake`, `symbol`, `diary`, `notice` |
+| `ashen_village` (64x64) | `wake`, `figure`, `figure_entry`, `plaza`, `door`, `table`, `keepsake`, `symbol`, `diary`, `notice`, `scav_herbs`, `scav_savings`, `scav_cauldron` |
 | `haunted_ruin` | `entry`, `relic` |
 | `trader_camp` | `fire`, `trader`, `wares` |
-| `church_steam`, `church_knowledge` | `priest`, `mentor` |
+| `church_combat` | `priest`, `mentor` (`church_steam`, `church_knowledge` are still built but unused) |
+| `incident_farm` | `entry`, `clue_bed`, `clue_vial`, `clue_journal`, `barn` |
+| `black_market` (`ground_level` 9) | `entrance`, `doorman`, `grisel`, `broker`, `mott`, `fence`, `wren` |
 | `city_market` | `bertram`, `ysolde`, `holt`, `vane`, `corwin`, `tilly`, `board` |
 | `silent_house` | `entry`, `seals`, `diary`, `mirror` |
 | `warehouse` | `entry`, `guards`, `crate`, `book` |
@@ -578,8 +613,9 @@ Endings: run `{"type": "end_story", "ending": "good"}`. The story's `on_end` can
 
 ## Story NPCs
 
-Story characters are `lotmcraft:story_npc` entities. They stand still, can't be pushed or hurt (creative players can
-still remove them), never despawn, and never trade or wander off. Their look is set with an `npc` block, both in a
+Story characters are `lotmcraft:story_npc` entities. They stand still, can't be pushed, never despawn, and never trade
+or wander off. **Nothing hurts them**: no player hits, abilities, magic, fire, effects, knockback or direct health
+changes, and mobs don't target them. Only creative players and `/kill` can remove them. Their look is set with an `npc` block, both in a
 location's `entities` and in the `spawn` action:
 
 ```json
@@ -595,13 +631,48 @@ location's `entities` and in the `spawn` action:
 | `slim` | Slim (3px) arms |
 | `pose` | `stand` (default) or `sit` (place it at seat height, e.g. `"dy": 0.5` on a stair) |
 | `look_at_players` | Default true: the head follows nearby players. False keeps it perfectly still |
+| `keep_distance` | Blocks. A player who comes closer makes the NPC stand and ease back (at most 3.5 blocks from its spot, never through walls), facing them; once they're further away it returns, sits back down and turns as before. The Figure uses 2.6 |
 
 Story NPCs can also be summoned directly:
 `/summon lotmcraft:story_npc ~ ~ ~ {Form:"player",Skin:"player:Notch",CustomName:'"Notch"',CustomNameVisible:1b}`.
 
 The `npc` action changes NPCs that are already in the world (all loaded NPCs with that tag), e.g. to make the Figure
 stand up: `{"type": "npc", "tag": "story_figure", "pose": "stand"}`. It accepts `form`, `form_nbt`, `skin`, `slim`,
-`pose`, `look_at_players` and `name`.
+`pose`, `look_at_players`, `keep_distance`, `name` and `vanish`.
+
+**Leaving.** `vanish` makes NPCs with that tag leave - because they're no longer needed, or because the character is
+somewhere else now:
+
+```json
+{"type": "npc", "tag": "story_figure", "vanish": {"when": "now", "effect": "door"}}
+{"type": "npc", "tag": "story_wren", "vanish": "away"}
+```
+
+| `when` | |
+|---|---|
+| `now` | Right away, in front of everyone, with the `effect` |
+| `away` | Once no player is within `radius` blocks (default 40). Nobody sees it, so no effect |
+| `unseen` | Once no player is looking at it (out of view, behind a wall, or far away) |
+
+| `effect` | |
+|---|---|
+| `door` | A Door-pathway door opens beside the NPC (the Apprentice door, glowing), the NPC stands up, walks through, and the door closes behind them. If there's no room for a door it shimmers away instead |
+| `smoke` | A puff of smoke |
+| `shadow` | Sinks into ink and soot, with a soul sound |
+| `sparkle` (or `fade`) | Dissolves into motes of light |
+| `{"particle": "minecraft:...", "count": 30, "sound": "minecraft:...", "pitch": 1}` | Your own |
+| `none` | Just gone |
+
+`"vanish": "door"` is short for `now` + that effect; `"vanish": "away"` / `"unseen"` for that `when`. The order also
+reaches NPCs with that tag in unloaded chunks: they leave quietly the next time they load. It never reaches NPCs that
+are spawned with the tag afterwards. NPCs on their way out can't be talked to, and `unique` spawns ignore them.
+
+`spawn` takes `"replace"` for a character who moves: earlier NPCs with the same `tag` leave (`true` = once nobody is
+near, or any `vanish` value), and the new one appears:
+`{"type": "spawn", "location": "black_market.wren", "tag": "story_wren", "replace": "away", "npc": {...}}`.
+
+`route` (a list of locations or `{"location", "dx", "dz"}`) walks them through several points in order; with
+`"loop": true` they patrol them forever (guards, servants, a heretic being followed).
 
 NPCs can also **walk**: `walk_to` (a location, plus `dx`/`dy`/`dz`) and `speed` (default 0.6). They pathfind there (or
 walk in a straight line if there is no path), then snap onto the spot and take `pose` / `yaw` on arrival:
@@ -629,6 +700,9 @@ Spawn story NPCs with the `spawn` action (or a location's `entities`), give them
 ]
 ```
 - The **first** interaction whose entity and `if` match runs. Put specific ones first and a fallback last.
+  `"priority"` (default 0; ids ending in `_idle` default to -5) orders them across files: higher goes first. Interactions
+  without any `if` always come after all conditional ones (files are merged in no fixed order, so a fallback in one file
+  can't swallow a conditional interaction in another).
 - `cancel` (default true) stops the normal right-click, for example the villager trade screen.
 - `once: true` makes it run only once per group.
 - Interactions run before `talk` objectives are counted, so an interaction can check `quest_active` for the
@@ -663,6 +737,7 @@ Entities that already exist in the world, such as structure NPCs, can be tagged 
 | `/story world apply` | OP | Apply the story's `world` block again |
 | `/story reset [player]` | OP | Restart the group's story |
 | `/story quest start\|complete\|fail\|abandon <quest> [player]` | OP | Jump around while testing |
+| `/story quest skip <quest> [player]` | OP | Finish the current step of a stuck quest (runs that step's `on_complete`; completes the quest if it was the last step) |
 | `/story chapter <chapter> [player]` | OP | Set the chapter |
 | `/story var set\|get <name> [value] [player]` | OP | Edit variables |
 | `/story trigger <players> <id> [amount]` | OP / command blocks | Advance `trigger` objectives |
@@ -709,46 +784,126 @@ StoryConditions.register("has_title", json -> ctx -> ...);           // StoryCon
 |---|---|
 | `main.json` | Act header: start, world settings, all locations, the village barrier, atmosphere areas |
 | `main/ch1_ashes.json` | 1. Ashes: waking up, the five clues (door, symbol, locket, table, ash circle), two lore books. After two clues the Figure walks in from the east and sits down at the center |
-| `main/ch2_figure.json` | 2. The Figure at the Center: one conversation - what Beyonders are, that the village was Beyonder business (vaguely), the mother, the pull at the edge |
-| `main/ch3_roads.json` | 3. The Three Roads: the Figure lays out all three roads (pitch, benefit, cost), you choose and receive a keepsake; the barrier lifts |
-| `main/ch4a_organization.json` | 4A. Safehouse, test of nerve at the haunted ruin, choice of Seer / Apprentice / Marauder, marked map |
-| `main/ch4b_church.json` | 4B. Travel to the city, six churches interview you, mentor, potion, first lead |
-| `main/ch4c_alone.json` | 4C. Survive, find the trader, timed ritual (failing leaves a permanent -2 hearts flaw), potion, torn letter |
+| `main/ch2_figure.json` | 2. The Figure at the Center: one conversation, built as a chain of choices (`fig_stage`, so walking away and back resumes it). Beyonders, the village, the mother, the pull - threaded with three small questions the player can't really answer (what did you hear, how did your mother sleep, what woke you) that are probes. One slip: "a degeneration that deep..." corrected to "a fire". The Figure never comes close (`keep_distance`) and its gaze keeps sliding off the player (the True Creator's concealment). Sets `probe_heard`, `probe_mother`, `probe_woke`, `mother_signs`, `noticed_slip` |
+| `main/ch3_roads.json` | 3. The Three Roads: the Figure lays out all three roads (pitch, benefit, cost), you choose and receive a keepsake; the barrier lifts. The Figure (a Door-pathway Beyonder) leaves through a door it opens in the air - on the organization road you follow it through |
+| `main/ch4a_organization.json` | 4A. Safehouse, test of nerve at the haunted ruin, then the Figure gives the Spectator / Seer / Marauder formula with its ingredients and a brewing cauldron; you brew and drink it; marked map |
+| `main/ch4b_church.json` | 4B. Travel to the city and tell your story at the five churches (Evernight - Nighthawks, Lord of Storms - Mandated Punishers, Eternal Blazing Sun - Inquisition, Earth Mother - Fertility Order, God of Combat - Twilight Vanguard). Surviving a Beyonder incident gets you their division and a file opened on your village. Your mentor sends you to the Brennan farm (investigate three clues, put down what lives in the barn), then gives the formula and ingredients; brew, drink, and the file's first lead. Sets `church`, `mentor_name`, `division`, `potion_name` |
+| `main/ch4c_alone.json` | 4C. Scavenge the ruins (herbs, Ida's emeralds, the smith's brewing cauldron), go to the city, ask the east market's traders, meet Wren (a finder who offers help and keeps turning up) and get the password, find the black market under Crane's pawnshop: Lysander Crane (formulas: Hunter / Assassin / Corpse Collector), Mother Grisel (ingredients), Old Mott (spares), Pip (buys iron, gold, diamonds). Brew, drink; Wren brings your mother's torn letter. The black market stays open afterwards (`bm_found`) |
 | `main/world_roads.json` | The Drowned Lantern inn (about halfway to the city, via `toward`) and its innkeeper: first night free, then 2 emeralds to heal and set your spawn point, plus road rumours. All walkway styles and paths: country road village - inn - city, cobbled streets from the city to the market, morgue, warehouse, silent house and the journalist's flat, a soul-lit gravel lane to the cemetery, overgrown trails cemetery - sunken chapel and safehouse - haunted ruin, a dirt trail to the trader's camp |
 
-## Act 2
+Background the player only ever sees the edges of: the Figure is a demigod of the Twilight Hermit Order (secretly
+guided by Adam). The seed of degeneration in the mother was planted generations ago and woken on purpose; the Order
+holds her and means to bring her to Sasrir in the Forsaken Land of the Gods. The True Creator noticed and hides the
+player - which is why the Figure can't quite look at you. Grey coats are the Order's people on the road (the stranger
+who sold Tom Brennan his potion, the riders who took the cart out of the valley).
 
-Each path continues automatically a few seconds after "End of Act 1". All paths end at the same place.
+New structures for Act 1 (`tools/story/build_structures.py`): `church_combat`, `incident_farm` (the Brennan farm,
+markers `entry`, `clue_bed`, `clue_vial`, `clue_journal`, `barn`), `black_market` (underground hall under a
+pawnshop shack, `ground_level` 9, markers `entrance`, `doorman`, `grisel`, `broker`, `mott`, `fence`, `wren`), and
+three scavenging spots in the ashen village (`scav_herbs`, `scav_savings`, `scav_cauldron`).
+
+## Act 2: The Initiate
+
+Each path continues automatically a few seconds after "End of Act 1". Every path has the same skeleton:
+
+1. **Arrival and hub** - a base, a contact who explains the board, acting (digestion) and sanity, and a first guided
+   trip into the Spirit World (`spirit_world` action).
+2. **The board** - jobs tagged by type; any **four** finish it. Only one job at a time (`board_busy`); failed jobs go
+   back on the board (`repeatable`). Acting jobs digest the potion faster (`digest` 0.3 instead of 0.12).
+3. **Midpoint** - after two jobs, `<path>_advance8` hands out the Sequence 8 formula and the mod's own ingredients
+   (`brewing_kit`, `ingredients: "mod"`); the player gathers the vanilla ones, brews in a cauldron and drinks.
+4. **Convergence mission** - the act's main mother clue.
+5. **Closing** - the Figure (or a key NPC) and the hook into Act 3: the mother is far away, tied to the Twilight
+   Hermit Order and to "the land the gods abandoned".
+
+**Sequence 7**: earned at the end of the convergence by players with six or more jobs or a passed **Trial of the
+Potion** (an optional fight against an Examiner one sequence stronger, of the player's own pathway). Failing or skipping
+it costs nothing: `seq7_owed` is set and the formula comes at the start of Act 3. On the lone road the convergence
+itself is the Sequence 7 attempt.
 
 | File | Content |
 |---|---|
-| `main/act2_world.json` | Act 2 chapters, the new locations around the city (east market, silent house, dockside warehouse, cemetery, morgue, the journalist's flat, the sunken chapel), the shared **Silent House** investigation and the shared finale **Where the River Forgets** (fight the Ashen Choir, find your mother's message, meet the Masked Woman) |
-| `main/act2_city.json` | The east market's quest-givers and their side quests, open to every path in Act 2: Bertram (retrieve a stolen book), Madame Ysolde (cards from a grave), Sergeant Holt (bounty on a rogue Beyonder, optional hired sellsword companion), Tilly (find her cat), Dr. Vane (ingredients). All market NPC interactions live here, in priority order |
-| `main/act2_church.json` | Church: investigate the silent house, recover a stolen sealed box (open it or not), hunt a rogue Beyonder with a fellow initiate as companion. The mentor is addressed via `{var:mentor_name}` / `story_mentor_{var:church}` |
-| `main/act2_organization.json` | Organization: courier run with an ambush (Ansel as companion), a "quiet word" with a journalist (Mirela as companion; threaten, buy, warn him, or let Mirela handle it), stealing a characteristic from the church's morgue (both companions vs. Nighthawks), the Figure's older file |
-| `main/act2_solo.json` | On your own: ask the market for rumours, the silent house, Ysolde's reading (requires her side quest) |
+| `main/act2_world.json` | Chapters and every Act 2 place: the old ones (east market, silent house, warehouse, cemetery, morgue, Pell's flat, sunken chapel) and the new builds below |
+| `main/act2_organization.json` | **The Order.** Hub: the undercroft below a bookbinder's shop (Lieutenant Hester, who answers questions with questions). Jobs: The Quiet Delivery (stealth past patrolling constables, the package hums like the locket), A Debt Collected (threaten, pay or blackmail Lord Vance), The Hollow Chapel (spirits, three components, the anomaly), What the Mirror Saw (four mirrors in the order of a rhyme), Night Shipment (escort a wagon at night), The Witness (question, silence or protect Odo Pratt). The rival's Dusk Cauldron is left out. Convergence: The Sealed Ward - a lullaby through the stone, the lamps gutter when the player comes close, Hester cuts the visit short. Closing: the Figure praises the player, his eyes on the ward, and reassigns them |
+| `main/act2_church.json` | **The churches.** The priest posts the duties; the mentor is matched with `story_mentor_{var:church}`. Shared: Initiation Trial (catechism + vigil), Patrol of the Quarter, The Archive Trail, A Parishioner in Trouble, Salvage the Relic (the anomaly: a beam that misses), The Hidden Heretic (follow him unseen), Scouring the Wilds. Signature duties (only for that church): Evernight - The Dreamless Child (a nightmare far above the land), Whispers in the Crypt; Combat - The Proving Ground (three bouts), Hunt the Marauders; Storms - Storm Run (a boat round three buoys in a storm), The Drowned Cargo (the Grey Heron's logbook); Earth - The Withering Field, Mending the Wounded; Sun - Cleansing the Tainted (spare or hand over the boy), The Public Sermon. Convergence: The Hidden Ledger in the Diocesan Archive's vault (an Order operative visited the valley; the details and the mother clue differ per church). Closing: the Figure watches from the edge and leaves through a door |
+| `main/act2_solo.json` | **The lone road.** Hub: a rented room near the pawnshop; Wren's slate is the board. Jobs: Scavenger's Round (the old quarry), The Broker's Favor (wait at a grave for Crane's buyer), Ghost Light Marsh (sanity drains; too low and you run; the anomaly), Forgery and Fire (servants patrol; a three-number safe), The Failed Initiate (Teodor's notes: too little digestion, a cheap substitute), Midnight Duel (a Beyonder of the player's own pathway and sequence), Whispers Beneath the Mill (accept the bargain - all the ingredients, a chunk of sanity - or fight). Convergence: The Third Potion Gamble - genuine or substitute, careful or quick decide clean / messy (stronger, unstable) / failed; afterwards the vision through the concealment. Closing: letters from the Order, a church and Crane's ring |
+| `main/act2_city.json` | The east market's side quests (Bertram, Ysolde, Holt, Tilly, Vane), open on every path once Act 2 has begun |
 
-New flags: `act2`, `mentor_name` (text), `opened_box`, `pell` (text: threatened / bought / warned / silenced),
-`org_loyalty`, `choir_symbol`, `mother_sign`, `act2_complete`.
+Shared moments: an **anomaly** in one dangerous job per path (`anomaly_events_seen`), and the **locket** reacting near
+a key place (`locket_reactions`: the sealed ward, the archive vault, the mill cellar; also the Order's package and the
+withering field's idol). Flags: `act2_quests_completed`, `done.<job>`, `order_trust` / `church_standing` /
+`notoriety`, `sequence8_unlocked`, `sequence7_unlocked`, `seq7_owed`, `trial_passed`,
+`convergence_mission_result` (clean / messy / failed), `clue.*` (per path, for Act 3), `act2_complete`.
 
-New builds (generated): `story/city_market`, `silent_house`, `warehouse`, `cemetery`, `morgue`,
-`pell_flat`, `sunken_chapel`. Characters use the mod's existing NPC skins (`textures/entity/npc/`).
+New builds (`tools/story/build_act2.py`):
 
-Note: shared world NPCs (e.g. Edgar Pell) are removed for everyone when one group's choice removes them.
+| Template | Markers |
+|---|---|
+| `order_undercroft` (`ground_level` 10) | `front`, `shop`, `lieutenant`, `board`, `vault`, `mirror_1`..`mirror_4`, `ledger`, `ward`, `inside` |
+| `noble_manor` | `entry`, `noble`, `study`, `servant` |
+| `nightmare_room` (placed with `y_offset` 70) | `arrive`, `bed`, `thing` |
+| `combat_arena` | `entry`, `center`, `gate_a`, `gate_b`, `warden` |
+| `marauder_camp` | `entry`, `fire`, `chief`, `token` |
+| `storm_harbor` (`ground_level` 6) | `entry`, `boat`, `buoy_1`..`buoy_3`, `wreck`, `harbourmaster` |
+| `withering_field` | `entry`, `roots`, `well`, `idol`, `farmer` |
+| `church_archive` (`ground_level` 7) | `entry`, `archivist`, `shelf_1`..`shelf_3`, `vault_door`, `ledger` |
+| `rented_room` | `door`, `desk`, `bed` |
+| `ghost_marsh` | `start`, `mid`, `end`, `shrine` |
+| `collector_house` | `entry`, `servant_a`..`servant_d`, `clue_1`..`clue_3`, `safe` |
+| `old_mill` (`ground_level` 7) | `entry`, `cellar`, `spirit` |
+| `old_quarry` (`ground_level` 13) | `entry`, `pit`, `cache_1`..`cache_3` |
 
-Flags from the outline: `path` and `church` (text), `figure_trust`, `found_keepsake`, `found_symbol`,
-`asked_about_mother`, `first_clue_id` (text), plus `act1_complete`.
+`lost_camp` reuses the roadside `travelers_camp` template.
 
-**Placeholders to replace:**
-- The Figure uses the painted `hooded_figure` skin; everyone else is a story NPC in villager / wandering trader form
-  until they get their own skins (swap `form` to `player` and add a `skin`).
-- Builds: all `story/*` templates are generated by `tools/story/build_structures.py` (burned timber village with
-  mill and shrine, ruined chapel, wagon camp, two churches with towers, market with stalls and fountain, townhouse,
-  warehouse with loft and office, walled cemetery with mausoleum, morgue, flat, flooded gothic chapel, coaching inn).
-  The city is the large Victorian city (`victorian_city_large`, 241x229, built by the story ~470 blocks from the
-  village and first in the queue); the safehouse and four churches reuse existing structures, their NPCs stand at
-  `.front` because those templates have no markers yet. The churches and Act 2 sites stand in a ring 180-200 blocks
-  around the city centre.
-- The Steam & Machinery and Knowledge & Wisdom churches give **stand-in potions** (Apprentice, Spectator) because the
-  Paragon and White Tower pathways aren't implemented yet.
-- The solo ritual's ingredients (bones, spider eyes, the "Hollow Thing") are vanilla stand-ins.
+## Act 3: The Assassination
+
+Each Act 2 closing starts its Act 3 opening a few seconds after "End of Act 2". `main/act3.json` holds all of it.
+
+Lord Chancellor Aldric Harrow - who signed the valley's cordon and sealed its file, and has started reading it again -
+speaks at the **Founders' Memorial** in three days. `act3_clock` shows the countdown (`store_day` / `days_since`) but
+never fails: when it runs out the Memorial is "postponed" until the player is ready. Players still owed Sequence 7
+get its formula and makings first (`act3_owed7`). The city tightens: constables patrol the east market.
+
+| Path | Opening |
+|---|---|
+| Order | Hester names the target ("an obstacle"), gives the Sequence 6 formula and the doorman's word: gather the ingredients yourself |
+| Church | A dead courier and a torn letter; your mentor orders you to stop it, gives the formula and treats the market jobs as official missions (each church frames the defence its own way) |
+| Alone | Envoy Mireille Cask (Evernight) at your door, then Hester at your desk that night. Take the Order's offer (`alone-order`: the Figure watches at the Memorial), the Church's (`alone-church`, as an outsider), or neither (`alone-neutral`: +2 intel, buy or steal the formula from Crane) |
+
+**The black market** (`act3_market`): five favours, one per vendor, any three complete the Sequence 6 set (each
+payout is a slot of the player's own recipe - main ingredient, then two pairs of supplementary ones). Every favour raises
+the **intel meter** (`act3_intel`, 0-5); all five give a bonus (digestion, sanity, golden apples).
+
+| Favour | Vendor | Clue |
+|---|---|---|
+| The Vanishing Merchant | Mother Grisel | Fennick's ledger page: nightshade and forged council seals |
+| A Fair Price | Pip | someone from the Chancellor's household buys disguises |
+| Down the Cistern | Kestrel | a map fragment of the Chancellor's route (new build `city_cistern`) |
+| The Wrong Parcel | Lysander Crane | the code phrase: "When the bell rings twice, the candle goes out" |
+| Dead Man's Auction | Old Mott | the inside contact: Under-steward Ellis Marrow (bid the right lot, or crash it) |
+
+Skip rule: a player already at Sequence 6 or stronger goes straight to the plan. Otherwise `act3_advance6`
+(hold the full set, brew, drink), then **the plan**:
+
+- **Track A** (assassin): stealth / public strike / poison (needs the contact). Guards and escorts depending on the
+  plan, then **Brother Calder, the Chancellor's Sentinel** (Twilight Giant 6) as the gatekeeper boss - intel 5 knows
+  his old wound (weakness). Then the Chancellor himself: finish it, or lower the knife.
+- **Track B** (defender): patrols (two companions) / wards / decoy. **Vesper** (Visionary 6, the Order's Hypnotist):
+  phase 1 she strikes from concealment (invisible - unless intel 3+ or wards reveal her), phase 2 she presses for
+  45 seconds, phase 3 she goes for the Chancellor and the player chooses: pursue (the Chancellor dies unless decoy or
+  intel 5) or shield him (an anomaly: her strike slides off). Beaten, she wears an Order sigil; at intel 4+ the locket
+  flares and she says "You are not supposed to be here" - then a door takes her (`act3_assassin_fate`: escaped).
+- **Neutral**: at the Memorial - stop it (Track B), do it (Track A), or step aside (the Chancellor dies, and Vesper comes
+  for the witness).
+
+**Aftermath**: the Order's inner circle and a lie about the mother's safety; the Church's badge of rank and the sealed
+village file (cordon order, the Order operative, a missing transfer route); or, alone, a transfer slip neither side has
+and both sides hunting you. Every ending: the mother is on the move toward the Forsaken Land of the Gods.
+
+Flags: `act3_side`, `act3_intel`, `done3.<favour>`, `act3_market_done`, `act3_sequence6_brewed`,
+`act3_chancellor_alive`, `act3_boss_defeated`, `act3_church_id`, `act3_inner_circle`, `act3_village_file_obtained`,
+`act3_church_hostile` (the Church may hunt the player later), `act3_hunted`, `act3_assassin_fate`, `act3_complete`.
+
+New builds (`tools/story/build_act3.py`): `ceremony_ground` (markers `entry`, `rooftop`, `stage`, `chancellor`,
+`decoy`, `guard_1`..`guard_4`, `escort_1`, `escort_2`, `ward_1`..`ward_3`, `hall_door`, `side_door`, `defender`,
+`kitchen`, `crowd`) and `city_cistern` (`ground_level` 9; `entry`, `bottom`, `deep`, `lockbox`).

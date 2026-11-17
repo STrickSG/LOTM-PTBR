@@ -17,18 +17,18 @@
               "color": "gold"
             },
             "Join mine. We are small, we are quiet, and we are fast.",
-            "You'd have a potion within days, and people around you who know what they're doing. But we'd ask things of you - quiet things - and you wouldn't always be told why.",
+            "Do a small thing for us and you'd have a formula within days - and people around you who know what they're doing. But we'd ask things of you - quiet things - and you wouldn't always be told why.",
             {
               "text": "The second: the Church.",
               "color": "gold"
             },
-            "Go to the city. A church may take you in. They are patient, and they will want something in return.",
-            "They're old and careful, and few of their people die young. But they'll want your loyalty first. Your mother would come second - if she comes at all.",
+            "Go to the city. Tell a clergyman what you lived through. People who walk out of a Beyonder incident alive are rare - rare enough that a church may take you in.",
+            "They're old and careful, and few of their people die young. They'll even open a file on this place. But they'll want your loyalty first. Your mother would come second - if she comes at all.",
             {
               "text": "The third: yourself.",
               "color": "gold"
             },
-            "You can try yourself. Many die. Some do not.",
+            "You can try yourself. Pick through these ruins for what's left, then go to the city and find the markets that don't open in daylight. Many die. Some do not.",
             "Whatever you learn alone, nobody can take from you or hide from you. And nobody will come looking for you, either.",
             "Take as long as you need. The ash isn't going anywhere - and neither are you, until you choose."
           ]
@@ -42,7 +42,8 @@
         {
           "type": "trigger",
           "id": "path_chosen",
-          "description": "Choose your road"
+          "description": "Choose your road",
+          "waypoint": "village.figure"
         }
       ],
       "on_complete": [
@@ -219,19 +220,16 @@
                   "italic": true,
                   "color": "gray"
                 },
-                "A sensible road. Take this - the city is where it points. Tell them what you survived. They'll want to hear it."
+                "A sensible road. The city is south, along the old road - I've marked it for you. Tell them what you survived. They'll want to hear it."
               ]
             },
             {
-              "type": "give_compass",
+              "type": "waypoint",
               "location": "city",
               "name": {
-                "text": "Folded Map",
+                "text": "The city",
                 "color": "gold"
-              },
-              "lore": [
-                "A crude map, folded around a needle that always points to the city."
-              ]
+              }
             },
             {
               "type": "trigger",
@@ -274,8 +272,8 @@
                 "color": "gold"
               },
               "lore": [
-                "In cramped handwriting: \"A trader who sells strange things.",
-                "Camped east of here. Follow the smoke.\""
+                "In cramped handwriting: \"Before you leave, look at what the fire",
+                "didn't take. In the city, ask about grey lanterns.\""
               ]
             },
             {

@@ -97,6 +97,39 @@ public final class StorySavedData extends SavedData {
         setDirty();
     }
 
+    private final Map<java.util.UUID, net.minecraft.nbt.ListTag> keptItems = new LinkedHashMap<>();
+
+    public @Nullable net.minecraft.nbt.ListTag keptItems(java.util.UUID player) {
+        return keptItems.get(player);
+    }
+
+    public void setKeptItems(java.util.UUID player, @Nullable net.minecraft.nbt.ListTag items) {
+        if (items == null) keptItems.remove(player); else keptItems.put(player, items);
+        setDirty();
+    }
+
+    private final Map<String, int[]> pathLines = new LinkedHashMap<>();
+
+    public void setPathLine(String storyId, String pathId, int[] xz) {
+        pathLines.put(storyId + "|" + pathId, xz);
+        setDirty();
+    }
+
+    public @Nullable int[] pathLine(String storyId, String pathId) {
+        return pathLines.get(storyId + "|" + pathId);
+    }
+
+    private final Map<String, CompoundTag> npcOrders = new LinkedHashMap<>();
+
+    public @Nullable CompoundTag npcOrder(String tag) {
+        return npcOrders.get(tag);
+    }
+
+    public void setNpcOrder(String tag, @Nullable CompoundTag order) {
+        if (order == null) npcOrders.remove(tag); else npcOrders.put(tag, order);
+        setDirty();
+    }
+
     public boolean isWorldSetupDone(String storyId) {
         return worldSetupDone.contains(storyId);
     }
@@ -132,6 +165,15 @@ public final class StorySavedData extends SavedData {
             locs.put(story, storyTag);
         });
         tag.put("Locations", locs);
+        CompoundTag lines = new CompoundTag();
+        pathLines.forEach((k, v) -> lines.putIntArray(k, v));
+        tag.put("PathLines", lines);
+        CompoundTag orders = new CompoundTag();
+        npcOrders.forEach(orders::put);
+        tag.put("NpcOrders", orders);
+        CompoundTag kept = new CompoundTag();
+        keptItems.forEach((uuid, items) -> kept.put(uuid.toString(), items));
+        tag.put("KeptItems", kept);
         return tag;
     }
 
@@ -146,6 +188,14 @@ public final class StorySavedData extends SavedData {
         for (int i = 0; i < setup.size(); i++) data.worldSetupDone.add(setup.getString(i));
         ListTag pathList = tag.getList("PathsDone", Tag.TAG_STRING);
         for (int i = 0; i < pathList.size(); i++) data.pathsDone.add(pathList.getString(i));
+        CompoundTag lines = tag.getCompound("PathLines");
+        for (String k : lines.getAllKeys()) data.pathLines.put(k, lines.getIntArray(k));
+        CompoundTag kept = tag.getCompound("KeptItems");
+        for (String k : kept.getAllKeys()) {
+            try { data.keptItems.put(java.util.UUID.fromString(k), kept.getList(k, Tag.TAG_COMPOUND)); } catch (IllegalArgumentException ignored) {}
+        }
+        CompoundTag orders = tag.getCompound("NpcOrders");
+        for (String k : orders.getAllKeys()) data.npcOrders.put(k, orders.getCompound(k));
         CompoundTag locs = tag.getCompound("Locations");
         for (String story : locs.getAllKeys()) {
             CompoundTag storyTag = locs.getCompound(story);

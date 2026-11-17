@@ -181,6 +181,24 @@ public final class StoryManager {
         }
     }
 
+    public static @Nullable String skipObjective(StoryContext ctx, String id) {
+        StoryQuest quest = ctx.story().quest(id);
+        QuestState state = ctx.progress().active().get(id);
+        if (quest == null || state == null) return null;
+        state.ensureSize(quest.objectives().size());
+        for (int i = 0; i < quest.objectives().size(); i++) {
+            StoryObjective o = quest.objectives().get(i);
+            if (state.get(i) >= o.count()) continue;
+            state.set(i, o.count());
+            objectiveDone(ctx.withQuest(id), quest, state, i);
+            markDirty(ctx.progress());
+            Component text = o.describe(ctx.withQuest(id), ctx.player());
+            if (isDone(quest, state)) completeQuest(ctx.withQuest(id), id);
+            return text.getString();
+        }
+        return null;
+    }
+
     public static void abandonQuest(StoryContext ctx, String id) {
         if (ctx.progress().active().remove(id) != null) markDirty(ctx.progress());
     }
@@ -309,7 +327,19 @@ public final class StoryManager {
             boolean changed = false;
             for (int i = 0; i < quest.objectives().size(); i++) {
                 StoryObjective objective = quest.objectives().get(i);
-                if (state.get(i) >= objective.count() || !isEligible(quest, state, i)) continue;
+                if (state.get(i) >= objective.count()) continue;
+                if (!isEligible(quest, state, i)) {
+                    // A trigger for a step that hasn't come up yet (talked to someone too early): keep it for later,
+                    // instead of soft-locking the quest.
+                    if (event instanceof StoryEvent.Trigger) {
+                        int early = objective.onEvent(event, ctx);
+                        if (early > 0) {
+                            state.setEarly(i, Math.min(objective.count(), state.early(i) + early));
+                            changed = true;
+                        }
+                    }
+                    continue;
+                }
                 int add = objective.onEvent(event, ctx);
                 if (add > 0) {
                     state.set(i, Math.min(objective.count(), state.get(i) + add));
@@ -329,6 +359,7 @@ public final class StoryManager {
         if (ctx == null) return false;
         boolean cancel = false;
         StoryProgress p = ctx.progress();
+        if (target instanceof de.jakob.lotm.story.npc.StoryNpcEntity npc && npc.isVanishing()) return true;
         // Interactions first: their conditions often check that a "talk to X" quest is still active.
         for (StoryDefinition.Interaction interaction : ctx.story().interactions()) {
             if (interaction.entity() == null || !interaction.entity().test(target, ctx)) continue;
@@ -495,6 +526,15 @@ public final class StoryManager {
             }
             state.ensureSize(quest.objectives().size());
             StoryContext qctx = ctx.withQuest(questId);
+            if (quest.everySeconds() > 0) {
+                long second = (now - state.startTick()) / 20L;
+                if (second > 0 && second % quest.everySeconds() == 0 && state.lastEvery != second) {
+                    state.lastEvery = second;
+                    StoryAction.runAll(quest.everyActions(), qctx);
+                    markDirty(p);
+                    if (!p.isActive(questId)) continue;
+                }
+            }
             ServerPlayer contributor = null;
             boolean changed = false;
             for (int i = 0; i < quest.objectives().size(); i++) {
@@ -514,6 +554,18 @@ public final class StoryManager {
                     changed = true;
                     contributor = bestPlayer;
                     objectiveDone(qctx.withPlayer(bestPlayer), quest, state, i);
+                }
+            }
+            for (int i = 0; i < quest.objectives().size(); i++) {
+                int early = state.early(i);
+                if (early <= 0 || !isEligible(quest, state, i)) continue;
+                StoryObjective objective = quest.objectives().get(i);
+                state.setEarly(i, 0);
+                if (state.get(i) < objective.count()) {
+                    state.set(i, Math.min(objective.count(), state.get(i) + early));
+                    changed = true;
+                    if (contributor == null && !members.isEmpty()) contributor = members.get(0);
+                    objectiveDone(qctx.withPlayer(contributor), quest, state, i);
                 }
             }
             if (changed) markDirty(p);
@@ -649,11 +701,72 @@ public final class StoryManager {
                     area.darkness(), area.tint(), area.tintStrength(), area.vignette(), area.fogColorStrength()));
         }
 
+        List<StoryView.WaypointView> waypoints = new ArrayList<>();
+        Set<String> placed = new java.util.HashSet<>();
+        for (var entry : p.active().entrySet()) {
+            StoryQuest quest = story.quest(entry.getKey());
+            if (quest == null || quest.hidden()) continue;
+            QuestState state = entry.getValue();
+            StoryContext qctx = ctx.withQuest(quest.id());
+            Component questTitle = quest.title().resolve(qctx, player);
+            for (int i = 0; i < quest.objectives().size(); i++) {
+                StoryObjective o = quest.objectives().get(i);
+                if (o.waypoint == null || o.hidden() || !isEligible(quest, state, i) || state.get(i) >= o.count()) continue;
+                net.minecraft.core.GlobalPos g = waypointPos(ctx, o.waypoint, true);
+                if (g == null || !placed.add(o.waypoint)) continue;
+                waypoints.add(waypoint(o.waypoint, quest.id(), o.describe(qctx, player), questTitle, g, StoryView.WAYPOINT_OBJECTIVE));
+            }
+            for (StoryQuest.Waypoint w : quest.waypoints()) {
+                net.minecraft.core.GlobalPos g = waypointPos(ctx, w.location(), true);
+                if (g == null || !placed.add(w.location())) continue;
+                Component name = w.name() != null ? w.name().resolve(qctx, player) : questTitle;
+                waypoints.add(waypoint(w.location(), quest.id(), name, questTitle, g, StoryView.WAYPOINT_QUEST));
+            }
+        }
+        for (var entry : p.waypoints().entrySet()) {
+            String location = entry.getValue()[0];
+            net.minecraft.core.GlobalPos g = waypointPos(ctx, location, false);
+            if (g == null || !placed.add(location)) continue;
+            String nameJson = entry.getValue()[1];
+            Component name = nameJson.isEmpty() ? Component.literal(prettyName(location))
+                    : StoryText.parse(com.google.gson.JsonParser.parseString(nameJson)).resolve(ctx, player);
+            waypoints.add(waypoint(entry.getKey(), "", name, Component.empty(), g, StoryView.WAYPOINT_PLACE));
+        }
+        List<StoryView.RoadView> roads = new ArrayList<>();
+        StorySavedData saved = StorySavedData.get(ctx.server());
+        for (var path : story.paths().values()) {
+            int[] line = saved.pathLine(story.id().toString(), path.id);
+            if (line == null || line.length < 4) continue;
+            net.minecraft.core.GlobalPos from = StoryLocations.peek(ctx.server(), story, path.from);
+            roads.add(new StoryView.RoadView(from == null ? "minecraft:overworld" : from.dimension().location().toString(), line));
+        }
+
         StoryDefinition.Chapter chapter = story.chapter(p.chapter());
         return new StoryView(true, story.title().resolve(ctx, player),
                 chapter == null ? Component.empty() : chapter.title().resolve(ctx, player),
                 chapter == null ? Component.empty() : chapter.description().resolve(ctx, player),
-                p.finished(), active, history, choices, areas);
+                p.finished(), active, history, choices, areas, waypoints, roads);
+    }
+
+    private static @Nullable net.minecraft.core.GlobalPos waypointPos(StoryContext ctx, String location, boolean resolve) {
+        StoryDefinition story = ctx.story();
+        net.minecraft.core.GlobalPos g = location.indexOf('.') < 0 ? StoryLocations.peek(ctx.server(), story, location + ".center") : null;
+        if (g == null) g = StoryLocations.peek(ctx.server(), story, location);
+        if (g == null && resolve) {
+            StoryLocations.get(ctx, location);
+            g = StoryLocations.peek(ctx.server(), story, location);
+        }
+        return g;
+    }
+
+    private static StoryView.WaypointView waypoint(String id, String questId, Component name, Component quest, net.minecraft.core.GlobalPos g, int kind) {
+        return new StoryView.WaypointView(id, questId, name, quest, g.dimension().location().toString(),
+                g.pos().getX() + 0.5, g.pos().getY(), g.pos().getZ() + 0.5, kind);
+    }
+
+    private static String prettyName(String location) {
+        String s = location.substring(location.lastIndexOf('.') + 1).replace('_', ' ');
+        return s.isEmpty() ? location : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     private static void addHistory(List<StoryView.QuestView> out, StoryDefinition story, Set<String> ids, int status,

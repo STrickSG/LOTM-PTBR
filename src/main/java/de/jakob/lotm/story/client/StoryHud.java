@@ -88,6 +88,14 @@ public final class StoryHud {
                 if (o.locked()) continue;
                 rows.add(objectiveRow(font, o, key, inner));
             }
+            StoryView.WaypointView target = nearestWaypoint(view, quest.id(), mc.player);
+            if (target != null) {
+                long d = Math.round(Math.sqrt(net.minecraft.util.Mth.square(target.x() - mc.player.getX())
+                        + net.minecraft.util.Mth.square(target.z() - mc.player.getZ())));
+                Component hint = Component.translatable("story.lotmcraft.hud.waypoint", StoryMapScreen.arrow(target), d,
+                        StoryClient.MAP_KEY.getTranslatedKeyMessage());
+                rows.add(simple(hint, StoryUi.GOLD_DIM, null, 13));
+            }
         }
 
         if (!view.choices().isEmpty()) {
@@ -145,6 +153,19 @@ public final class StoryHud {
                 for (int i = 0; i < lines.size(); i++) StoryUi.text(g, f, lines.get(i), x + textX, y + 1 + i * 10, color);
             }
         };
+    }
+
+    private static StoryView.WaypointView nearestWaypoint(StoryView view, String questId, net.minecraft.world.entity.player.Player p) {
+        String dim = p.level().dimension().location().toString();
+        StoryView.WaypointView best = null;
+        double bestD = Double.MAX_VALUE;
+        for (StoryView.WaypointView w : view.waypoints()) {
+            if (!w.questId().equals(questId) || !w.dimension().equals(dim)) continue;
+            double d = net.minecraft.util.Mth.square(w.x() - p.getX()) + net.minecraft.util.Mth.square(w.z() - p.getZ());
+            if (w.kind() == StoryView.WAYPOINT_OBJECTIVE) d -= 1e12;
+            if (d < bestD) { bestD = d; best = w; }
+        }
+        return best;
     }
 
     private static Row spacer(int h) {

@@ -88,6 +88,8 @@ public final class StoryJournalScreen extends Screen {
         decideButton = addRenderableWidget(new StoryButton(bx + 118, by, 96, 17,
                 Component.translatable("story.lotmcraft.journal.decide"), null, this::openDecision));
         addRenderableWidget(new StoryButton(panelX() + panelW() - 12 - 84, by, 84, 17, CommonComponents.GUI_DONE, null, this::onClose));
+        addRenderableWidget(new StoryButton(panelX() + panelW() - 12 - 84 - 6 - 72, by, 72, 17,
+                Component.translatable("story.lotmcraft.journal.map"), null, () -> minecraft.setScreen(new StoryMapScreen())));
     }
 
     private void setTab(int t) {

@@ -37,7 +37,8 @@ final class StoryTemplateTiles {
     }
 
     @SuppressWarnings("unchecked")
-    static List<Tile> split(StructureTemplate template, HolderGetter<Block> blocks, BlockPos origin, StructurePlaceSettings settings) {
+    static List<Tile> split(StructureTemplate template, HolderGetter<Block> blocks, BlockPos origin, StructurePlaceSettings settings,
+                            java.util.Set<String> excludeEntities) {
         List<StructureTemplate.Palette> palettes;
         List<StructureTemplate.StructureEntityInfo> entities;
         try {
@@ -57,6 +58,7 @@ final class StoryTemplateTiles {
         }
         Map<Long, List<StructureTemplate.StructureEntityInfo>> entityTiles = new HashMap<>();
         for (StructureTemplate.StructureEntityInfo info : entities) {
+            if (excludeEntities.contains(info.nbt.getString("id"))) continue;
             entityTiles.computeIfAbsent(key(info.blockPos.getX() / TILE, info.blockPos.getZ() / TILE), k -> new ArrayList<>()).add(info);
         }
 

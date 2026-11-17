@@ -23,10 +23,17 @@ public abstract class StoryObjective {
         this.description = StoryText.parse(json.get("description"));
         this.count = Math.max(1, StoryJson.getInt(json, "count", defaultCount));
         this.hidden = StoryJson.getBool(json, "hidden", false);
+        if (json.has("waypoint") && json.get("waypoint").isJsonPrimitive() && json.getAsJsonPrimitive("waypoint").isBoolean()) {
+            this.waypoint = null;
+        } else {
+            this.waypoint = StoryJson.getString(json, "waypoint", StoryJson.getString(json, "location", null));
+        }
+        if (this.waypoint != null) de.jakob.lotm.story.data.StoryParseContext.refLocation(this.waypoint);
         this.onComplete = de.jakob.lotm.story.action.StoryActions.parseList(json.get("on_complete"));
     }
 
     public final java.util.List<de.jakob.lotm.story.action.StoryAction> onComplete;
+    public final @Nullable String waypoint;
 
     public int count() {
         return count;
