@@ -311,6 +311,55 @@
     }
   },
   "path_styles": {
+    "god_road": {
+      "width": 4,
+      "blocks": {
+        "minecraft:polished_andesite": 4,
+        "minecraft:cracked_stone_bricks": 3,
+        "minecraft:tuff": 2,
+        "minecraft:gravel": 2,
+        "minecraft:polished_blackstone_bricks": 1
+      },
+      "edge": {
+        "minecraft:tuff": 2,
+        "minecraft:cobbled_deepslate": 1,
+        "minecraft:gray_concrete_powder": 1
+      },
+      "foundation": "minecraft:tuff",
+      "bridge": {
+        "deck": {
+          "minecraft:polished_deepslate": 1
+        },
+        "rail": "minecraft:deepslate_brick_wall",
+        "support": "minecraft:deepslate_bricks"
+      },
+      "lamps": {
+        "post": "minecraft:deepslate_brick_wall",
+        "top": "minecraft:soul_lantern",
+        "height": 3,
+        "spacing": 48
+      },
+      "features": [
+        {
+          "structure": "lotmcraft:story/fl_shrine_stone",
+          "spacing": 160,
+          "offset": 3,
+          "chance": 0.6,
+          "blend": true
+        },
+        {
+          "structure": "lotmcraft:story/fl_camp",
+          "spacing": 240,
+          "offset": 5,
+          "chance": 0.4,
+          "blend": true
+        }
+      ],
+      "wiggle": 10,
+      "wavelength": 140,
+      "clear_height": 4,
+      "max_cut": 3
+    },
     "lived_road": {
       "width": 3,
       "blocks": {
@@ -428,6 +477,143 @@
       "from": "hamlet_saltmarsh",
       "to": "refuge",
       "style": "lived_road"
+    },
+    "brookhollow_link": {
+      "from": "hamlet_brookhollow",
+      "to": "withering_town",
+      "style": "lived_road"
+    },
+    "_comment2": "Links between the city and everything around it, so the map reads as one connected place.",
+    "city_to_church_evernight": {
+      "from": "city",
+      "to": "church_evernight",
+      "style": "cobble_street"
+    },
+    "city_to_church_storms": {
+      "from": "city",
+      "to": "church_storms",
+      "style": "cobble_street"
+    },
+    "city_to_church_sun": {
+      "from": "city",
+      "to": "church_sun",
+      "style": "cobble_street"
+    },
+    "city_to_church_earth": {
+      "from": "city",
+      "to": "church_earth",
+      "style": "cobble_street"
+    },
+    "city_to_church_combat": {
+      "from": "city",
+      "to": "church_combat",
+      "style": "cobble_street"
+    },
+    "city_to_noble_manor": {
+      "from": "city",
+      "to": "noble_manor",
+      "style": "cobble_street"
+    },
+    "city_to_church_archive": {
+      "from": "city",
+      "to": "church_archive",
+      "style": "cobble_street"
+    },
+    "city_to_collector_house": {
+      "from": "city",
+      "to": "collector_house",
+      "style": "cobble_street"
+    },
+    "city_to_ceremony_ground": {
+      "from": "city",
+      "to": "ceremony_ground",
+      "style": "cobble_street"
+    },
+    "city_to_black_market": {
+      "from": "city",
+      "to": "black_market",
+      "style": "cobble_street"
+    },
+    "city_to_old_mill": {
+      "from": "city",
+      "to": "old_mill",
+      "style": "lived_road"
+    },
+    "city_to_old_quarry": {
+      "from": "city",
+      "to": "old_quarry",
+      "style": "lived_road"
+    },
+    "city_to_brennan_farm": {
+      "from": "city",
+      "to": "brennan_farm",
+      "style": "lived_road"
+    },
+    "city_to_lost_camp": {
+      "from": "city",
+      "to": "lost_camp",
+      "style": "lived_road"
+    },
+    "city_to_ghost_marsh": {
+      "from": "city",
+      "to": "ghost_marsh",
+      "style": "gravel_lane"
+    },
+    "storms_to_harbor": {
+      "from": "church_storms",
+      "to": "storm_harbor",
+      "style": "cobble_street"
+    },
+    "earth_to_field": {
+      "from": "church_earth",
+      "to": "withering_field",
+      "style": "dirt_trail"
+    },
+    "combat_to_arena": {
+      "from": "church_combat",
+      "to": "combat_arena",
+      "style": "cobble_street"
+    },
+    "village_to_marauders": {
+      "from": "village",
+      "to": "marauder_camp",
+      "style": "dirt_trail"
+    },
+    "safehouse_to_undercroft": {
+      "from": "safehouse",
+      "to": "order_undercroft",
+      "style": "overgrown_trail"
+    },
+    "ferrow_to_inn": {
+      "from": "hamlet_ferrow",
+      "to": "inn",
+      "style": "lived_road"
+    },
+    "_comment3": "In the Forsaken Land: what is left of the gods' roads.",
+    "fl_road_ashen": {
+      "from": "fl_arrival",
+      "to": "ashen_plains",
+      "style": "god_road"
+    },
+    "fl_road_drowned": {
+      "from": "ashen_plains",
+      "to": "drowned_quarter",
+      "style": "god_road"
+    },
+    "fl_road_weeping": {
+      "from": "drowned_quarter",
+      "to": "weeping_forest",
+      "style": "god_road"
+    },
+    "fl_road_silver": {
+      "from": "weeping_forest",
+      "to": "silver_ward",
+      "style": "god_road"
+    },
+    "fl_road_palace": {
+      "from": "fl_arrival",
+      "to": "sasrir_palace",
+      "style": "god_road"
     }
   },
   "areas": {
@@ -1346,10 +1532,14 @@
       ],
       "objectives": [
         {
-          "type": "trigger",
-          "id": "w_letter",
-          "description": "Find Aldo's letters",
-          "count": 8
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "w_letters",
+            "op": ">=",
+            "value": 8
+          },
+          "description": "Find Aldo's letters ({var:w_letters}/8)"
         }
       ],
       "rewards": [
@@ -1411,10 +1601,14 @@
       ],
       "objectives": [
         {
-          "type": "trigger",
-          "id": "w_stone",
-          "description": "Light the shrine stones",
-          "count": 5
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "w_stones",
+            "op": ">=",
+            "value": 5
+          },
+          "description": "Light the shrine stones ({var:w_stones}/5)"
         }
       ],
       "on_complete": [
@@ -1652,10 +1846,14 @@
       ],
       "objectives": [
         {
-          "type": "trigger",
-          "id": "w_echo",
-          "description": "Find the murals in the ruins",
-          "count": 4
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "w_echoes",
+            "op": ">=",
+            "value": 4
+          },
+          "description": "Find the murals in the ruins ({var:w_echoes}/4)"
         }
       ],
       "rewards": [
@@ -2116,6 +2314,9 @@
           "name": "mother_clue_count",
           "amount": 1
         }
+      ],
+      "leash": [
+        "story_w_patrol"
       ]
     }
   },

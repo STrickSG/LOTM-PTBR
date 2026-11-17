@@ -1399,8 +1399,8 @@
         {
           "type": "trigger",
           "id": "a6_wq",
-          "description": "Do what the land asks of you (any four)",
-          "count": 4
+          "description": "Do what the land asks of you (any five)",
+          "count": 5
         }
       ],
       "every": {
@@ -5119,6 +5119,9 @@
     "a6_warden_fight": {
       "hidden": true,
       "silent": true,
+      "leash": [
+        "story_a6_warden"
+      ],
       "objectives": [
         {
           "type": "condition",
@@ -5157,6 +5160,14 @@
       "description": "The formula from the city, the land's ingredients, the wardens' ash. Brew Sequence 4 and drink it.",
       "mode": "sequential",
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles"
+        },
         {
           "type": "condition",
           "condition": {

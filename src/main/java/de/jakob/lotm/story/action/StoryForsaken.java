@@ -101,6 +101,31 @@ public final class StoryForsaken {
             };
         });
 
+        StoryActions.register("open_door", json -> {
+            String location = StoryJson.requireString(json, "location");
+            StoryParseContext.refLocation(location);
+            int radius = StoryJson.getInt(json, "radius", 3);
+            boolean open = StoryJson.getBool(json, "open", true);
+            return ctx -> {
+                GlobalPos g = StoryLocations.get(ctx, location);
+                if (g == null) return;
+                net.minecraft.server.level.ServerLevel level = ctx.server().getLevel(g.dimension());
+                if (level == null) return;
+                boolean any = false;
+                for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(g.pos().offset(-radius, -radius, -radius), g.pos().offset(radius, radius, radius))) {
+                    net.minecraft.world.level.block.state.BlockState st = level.getBlockState(p);
+                    if (st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock && st.getValue(net.minecraft.world.level.block.DoorBlock.OPEN) != open) {
+                        level.setBlock(p, st.setValue(net.minecraft.world.level.block.DoorBlock.OPEN, open), 10);
+                        any = true;
+                    } else if (st.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock && st.getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN) != open) {
+                        level.setBlock(p, st.setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, open), 10);
+                        any = true;
+                    }
+                }
+                if (any) level.playSound(null, g.pos(), open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1f, 0.9f);
+            };
+        });
+
         StoryActions.register("player_walk", json -> {
             boolean stop = StoryJson.getBool(json, "stop", false);
             String location = StoryJson.getString(json, "location", null);

@@ -20,6 +20,10 @@ public final class StoryHints {
         if (event.getServer().getTickCount() % 12 != 3) return;
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (player.isSpectator()) continue;
+            if (event.getServer().getTickCount() % 48 == 3) {
+                var story = StoryManager.activeStory(event.getServer());
+                if (story != null) StoryLocations.repairMarkersNear(player, story, 48);
+            }
             for (BlockPos pos : StoryManager.clickableNear(player, RANGE)) {
                 player.serverLevel().sendParticles(player, ParticleTypes.GLOW, false,
                         pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 2, 0.35, 0.25, 0.35, 0.0);

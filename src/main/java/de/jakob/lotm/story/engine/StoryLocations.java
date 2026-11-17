@@ -672,6 +672,8 @@ public final class StoryLocations {
                 if (nbt == null || !"DATA".equals(nbt.getString("mode"))) continue;
                 String name = nbt.getString("metadata").trim();
                 if (!name.isEmpty()) out.put(spec.id + "." + name, info.pos());
+                // Markers aren't placed, so their cell would keep whatever was there - inside underground rooms, stone.
+                if (!level.getBlockState(info.pos()).isAir()) level.setBlock(info.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
     }
@@ -1043,6 +1045,34 @@ public final class StoryLocations {
         if (persistent && entity instanceof Mob mob) mob.setPersistenceRequired();
         level.tryAddFreshEntityWithPassengers(entity);
         return entity;
+    }
+
+    private static final java.util.Set<String> REPAIRED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<String> BUILTIN_POINTS = java.util.Set.of("center", "base", "front", "origin", "min", "max");
+
+    /**
+     * Worlds built before markers were cleared on placement can have natural stone or soil where a marker was (inside
+     * underground rooms). Clears such cells near the player, once per marker and server run.
+     */
+    public static void repairMarkersNear(net.minecraft.server.level.ServerPlayer player, StoryDefinition story, double range) {
+        StorySavedData data = StorySavedData.get(player.server);
+        ServerLevel level = player.serverLevel();
+        for (var e : data.locations(story.id().toString()).entrySet()) {
+            String key = e.getKey();
+            int dot = key.indexOf('.');
+            if (dot < 0 || BUILTIN_POINTS.contains(key.substring(dot + 1)) || REPAIRED.contains(key)) continue;
+            GlobalPos g = e.getValue();
+            if (!g.dimension().equals(level.dimension()) || g.pos().distSqr(player.blockPosition()) > range * range) continue;
+            StoryLocationSpec spec = story.location(key.substring(0, dot));
+            if (spec == null || spec.structure == null || !level.isLoaded(g.pos())) continue;
+            REPAIRED.add(key);
+            BlockState state = level.getBlockState(g.pos());
+            if (state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || state.is(net.minecraft.tags.BlockTags.DIRT)
+                    || state.is(net.minecraft.tags.BlockTags.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY)
+                    || state.is(Blocks.CALCITE) || state.is(Blocks.SANDSTONE) || state.is(Blocks.TUFF) || state.is(Blocks.DEEPSLATE)) {
+                level.setBlock(g.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
     }
 
     public static boolean exists(MinecraftServer server, String tag) {

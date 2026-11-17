@@ -40,6 +40,7 @@ public final class StoryQuest {
     private final List<StoryAction> onStart;
     private final List<StoryAction> onComplete;
     private final List<Waypoint> waypoints;
+    private final List<String> leash;
     private final int everySeconds;
     private final List<StoryAction> everyActions;
     public int everySeconds() { return everySeconds; }
@@ -79,6 +80,7 @@ public final class StoryQuest {
             this.everySeconds = 0;
             this.everyActions = List.of();
         }
+        this.leash = StoryJson.stringList(json, "leash");
         this.waypoints = new ArrayList<>();
         for (com.google.gson.JsonElement w : json.has("waypoints") ? json.getAsJsonArray("waypoints") : new com.google.gson.JsonArray()) {
             if (w.isJsonPrimitive()) {
@@ -131,6 +133,8 @@ public final class StoryQuest {
     public List<StoryAction> onStart() { return onStart; }
     public List<StoryAction> onComplete() { return onComplete; }
     public List<Waypoint> waypoints() { return waypoints; }
+    /** Tags of enemies kept close to the players while this quest is active. */
+    public List<String> leash() { return leash; }
     public List<StoryAction> onFail() { return onFail; }
     public List<StoryAction> rewards() { return rewards; }
     public @Nullable StoryCondition startWhen() { return startWhen; }

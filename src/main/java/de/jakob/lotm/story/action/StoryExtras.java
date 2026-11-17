@@ -99,12 +99,13 @@ public final class StoryExtras {
                     List<ItemStack> all = ingredients(r);
                     for (int k = 0; k < all.size(); k++) {
                         ItemStack need = all.get(k);
-                        if (!slots.isEmpty()) {
-                            if (slots.contains(k)) give.add(need.copy());
-                            continue;
-                        }
                         String ns = BuiltInRegistries.ITEM.getKey(need.getItem()).getNamespace();
                         boolean vanilla = ns.equals("minecraft");
+                        if (!slots.isEmpty()) {
+                            boolean wanted = which.equals("all") || (which.equals("mod") && !vanilla) || (which.equals("vanilla") && vanilla);
+                            if (slots.contains(k) && wanted) give.add(need.copy());
+                            continue;
+                        }
                         if (which.equals("all") || (which.equals("mod") && !vanilla) || (which.equals("vanilla") && vanilla)) give.add(need.copy());
                     }
                     for (ItemStack s : give) {

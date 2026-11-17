@@ -81,7 +81,7 @@
         {
           "type": "trigger",
           "id": "board_done",
-          "count": 4,
+          "count": 5,
           "description": "Take jobs from Wren's slate - talk to Wren in your rented room",
           "waypoint": "rented_room.desk"
         }
@@ -249,7 +249,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -269,7 +269,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -425,7 +425,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -445,7 +445,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -725,7 +725,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -745,7 +745,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -976,7 +976,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -996,7 +996,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -1205,7 +1205,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -1225,7 +1225,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -1380,7 +1380,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -1400,7 +1400,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -1539,7 +1539,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -1559,7 +1559,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -1618,11 +1618,6 @@
             "Two jobs, and you're still you. Here - Crane's formula, like I promised. And the parts he had lying around.",
             "The rest you'll gather. Grisel might sell you what you can't find, if you smile. Don't smile at Grisel."
           ]
-        },
-        {
-          "type": "brewing_kit",
-          "sequence": 8,
-          "ingredients": "mod"
         }
       ],
       "mode": "sequential",
@@ -1630,6 +1625,30 @@
         "rented_room.desk"
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "brewing_kit",
+              "sequence": 8,
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your potion has settled. Now you can take the next step.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
         {
           "type": "condition",
           "condition": {

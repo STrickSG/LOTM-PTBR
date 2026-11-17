@@ -78,7 +78,7 @@
         {
           "type": "trigger",
           "id": "board_done",
-          "count": 4,
+          "count": 5,
           "description": "Pick jobs from the board below the bookbinder's shop (Hester's lectern)",
           "waypoint": "order_undercroft.board"
         }
@@ -309,7 +309,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -329,7 +329,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -514,7 +514,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -534,7 +534,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -730,7 +730,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -750,7 +750,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -882,7 +882,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -902,7 +902,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -1068,7 +1068,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -1088,7 +1088,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -1310,7 +1310,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 2
+            "value": 3
           },
           "then": [
             {
@@ -1330,7 +1330,7 @@
           "condition": {
             "type": "var",
             "name": "act2_quests_completed",
-            "value": 3
+            "value": 2
           },
           "then": [
             {
@@ -1376,11 +1376,6 @@
             "Two jobs, and nobody died. Here: the next formula, and what we could spare for it.",
             "Whatever's missing, you'll find yourself. Brew it here if you like - the cauldron doesn't care whose roof it's under. Do you?"
           ]
-        },
-        {
-          "type": "brewing_kit",
-          "sequence": 8,
-          "ingredients": "mod"
         }
       ],
       "mode": "sequential",
@@ -1388,6 +1383,30 @@
         "order_undercroft.lieutenant"
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "brewing_kit",
+              "sequence": 8,
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your potion has settled. Now you can take the next step.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
         {
           "type": "condition",
           "condition": {
@@ -1841,11 +1860,6 @@
           ]
         },
         {
-          "type": "brewing_kit",
-          "sequence": 7,
-          "ingredients": "all"
-        },
-        {
           "type": "set_var",
           "name": "sequence7_unlocked",
           "value": 1
@@ -1853,11 +1867,36 @@
       ],
       "objectives": [
         {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "brewing_kit",
+              "sequence": 7,
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your potion has settled. Now you can take the next step.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
           "type": "sequence",
           "max": 7,
           "description": "Brew and drink the Sequence 7 potion"
         }
-      ]
+      ],
+      "mode": "sequential"
     }
   },
   "interactions": [

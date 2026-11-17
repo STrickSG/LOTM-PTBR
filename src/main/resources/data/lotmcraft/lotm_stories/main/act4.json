@@ -1667,6 +1667,9 @@
     "a4_gate_fight": {
       "hidden": true,
       "silent": true,
+      "leash": [
+        "story_a4_fortress_guard"
+      ],
       "objectives": [
         {
           "type": "condition",
@@ -1794,6 +1797,9 @@
     "a4_yard_fight": {
       "hidden": true,
       "silent": true,
+      "leash": [
+        "story_a4_fortress_guard"
+      ],
       "objectives": [
         {
           "type": "condition",
@@ -2583,6 +2589,11 @@
             {
               "type": "trigger",
               "id": "a4_at_carriage"
+            },
+            {
+              "type": "open_door",
+              "location": "convoy_yard.carriage",
+              "radius": 3
             },
             {
               "type": "cutscene",
@@ -3647,10 +3658,6 @@
         }
       ],
       "on_complete": [
-        {
-          "type": "digest",
-          "amount": 1.0
-        },
         {
           "type": "set_var",
           "name": "act4_complete",
@@ -5191,7 +5198,7 @@
         {
           "type": "give_book",
           "title": "Courier's Satchel: Letter",
-          "author": "The Twilight Hermit Order",
+          "author": "Unsigned (an eye in a doorway)",
           "pages": [
             "Convoy schedule, eastern route.\n\nHollowmere: halt one night (the Ashdown line - assess the infant; do not remove yet).\n\nNext: the Waystation. Chamber prepared.",
             "Then Grey Haven, and the yard.\n\nPatient to remain sedated. Enforcer Sallow to accompany from the Waystation onward.\n\nOn no account is the patient to be woken."
@@ -5400,6 +5407,11 @@
       },
       "once": true,
       "actions": [
+        {
+          "type": "open_door",
+          "location": "waystation_fortress.chamber_door",
+          "radius": 3
+        },
         {
           "type": "add_var",
           "name": "locket_reactions",

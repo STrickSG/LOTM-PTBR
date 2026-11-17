@@ -102,7 +102,7 @@
           "waypoint": "safehouse"
         }
       ],
-      "next": "org_vetting"
+      "next": "org_meeting"
     },
     "org_vetting": {
       "chapter": "path_organization",
@@ -285,6 +285,223 @@
           ]
         }
       ]
+    },
+    "org_meeting": {
+      "chapter": "path_organization",
+      "title": "The Table Downstairs",
+      "description": "Hester doesn't talk business on the doorstep. Inside, the people you'll be working with are waiting.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Not out here. Walls have ears; doorsteps have mouths. Inside."
+          ]
+        },
+        {
+          "type": "npc",
+          "tag": "story_figure_safehouse",
+          "walk_to": "safehouse.base",
+          "dx": 0,
+          "dz": 3,
+          "speed": 0.55
+        },
+        {
+          "type": "npc",
+          "tag": "story_org_hester",
+          "walk_to": "safehouse.base",
+          "dx": -2,
+          "dz": 0,
+          "speed": 0.55
+        },
+        {
+          "type": "npc",
+          "tag": "story_org_ansel",
+          "walk_to": "safehouse.base",
+          "dx": 2,
+          "dz": 0,
+          "speed": 0.55
+        },
+        {
+          "type": "spawn",
+          "location": "safehouse.base",
+          "tag": "story_org_corin",
+          "name": {
+            "text": "Corin Vale",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_7.png",
+            "pose": "sit"
+          },
+          "yaw": 0,
+          "dx": -3,
+          "dz": -2,
+          "unique": true
+        },
+        {
+          "type": "spawn",
+          "location": "safehouse.base",
+          "tag": "story_org_odile",
+          "name": {
+            "text": "Odile Marsh",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_12.png",
+            "slim": true
+          },
+          "yaw": 0,
+          "dx": 3,
+          "dz": -2,
+          "unique": true
+        },
+        {
+          "type": "waypoint",
+          "location": "safehouse.base",
+          "name": {
+            "text": "Inside the safehouse",
+            "color": "gold"
+          },
+          "announce": false
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "safehouse.base",
+          "radius": 5,
+          "description": "Follow them inside",
+          "name": "the table",
+          "on_complete": [
+            {
+              "type": "cutscene",
+              "lock": true,
+              "hide_hud": true,
+              "mute_music": false,
+              "letterbox": true
+            },
+            {
+              "type": "camera",
+              "look_at": "safehouse.base"
+            },
+            {
+              "type": "delay",
+              "ticks": 520,
+              "actions": [
+                {
+                  "type": "cutscene",
+                  "lock": false
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                "Sit. This is everyone who matters, for now. Learn their faces - you'll trust them with your life before long.",
+                {
+                  "text": "Not a cellar after all: a long table, maps under bottles, a stove, a cot nobody admits to sleeping in.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 40,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    "Lieutenant Hester. I run the house and I count the spoons. If you need something, you ask me. If you take something, I'll know."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Ansel",
+                  "lines": [
+                    "Ansel. I keep the books - the real ones, not the ones we show people. If it was written down anywhere, I can find it."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 160,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Corin Vale",
+                  "lines": [
+                    {
+                      "text": "He doesn't get up.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    "Corin. I watch things. Mostly people. You walk like someone who's been followed. Good. Keep doing that."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 220,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Odile Marsh",
+                  "lines": [
+                    "Odile. I brew. Which means I'm the one who decides whether you get a potion or a funeral.",
+                    "Nobody here gets a potion for showing up. You get it for proving you won't waste it."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 300,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    "So. Your first task. There's a ruined chapel north-east of here. Something sits on its altar that we want.",
+                    "Bring it back. Come back the same person who left. Then we'll talk about potions."
+                  ]
+                },
+                {
+                  "type": "trigger",
+                  "id": "org_meeting_done"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "org_meeting_done",
+          "description": "Hear them out"
+        }
+      ],
+      "next": "org_vetting"
     }
   },
   "interactions": [
@@ -645,6 +862,38 @@
           "speaker": "The Figure",
           "lines": [
             "Rest while you can."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "org_corin",
+      "entity": {
+        "tag": "story_org_corin"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Corin Vale",
+          "lines": [
+            "Still here? Go on. The chapel won't come to you."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "org_odile",
+      "entity": {
+        "tag": "story_org_odile"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Odile Marsh",
+          "lines": [
+            "No, you can't have a sip. Come back when Hester says so."
           ]
         }
       ]

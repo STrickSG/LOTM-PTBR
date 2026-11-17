@@ -516,7 +516,7 @@
                   "title": "A Letter That Will Not Hold Still",
                   "author": "-",
                   "pages": [
-                    "I am a door-keeper for the Twilight Hermit Order. You knew that, or you should have.\n\nI found you in the ashes because I was sent to find what was left.",
+                    "I am a door-keeper for the Order. You knew that, or you should have.\n\nI found you in the ashes because I was sent to find what was left.",
                     "At the yard, his blade went through you and you were not there.\n\nI have opened doors into places that do not exist. I have never seen that.",
                     "If you want answers, leave a reply under the hawthorn by the shrine. I will come.\n\nIf you burn this, I will understand."
                   ]
@@ -636,7 +636,7 @@
     "act5_trials": {
       "chapter": "act5",
       "title": "Gathering for Sequence 5",
-      "description": "Five trials, five places - any three will give you the full Sequence 5 set for your own pathway. All five, and you'll carry something more across the edge.",
+      "description": "Five trials, five places - any four will give you the rare parts of the Sequence 5 recipe for your own pathway (the common ingredients you gather yourself). All five, and you'll carry something more across the edge.",
       "on_start": [
         {
           "type": "set_var",
@@ -714,8 +714,8 @@
         {
           "type": "trigger",
           "id": "a5_trial_done",
-          "description": "Complete trials (any three of five)",
-          "count": 3
+          "description": "Complete trials (any four of five)",
+          "count": 4
         }
       ],
       "next_mode": "first",
@@ -844,6 +844,11 @@
                   "enter": false
                 },
                 {
+                  "type": "open_door",
+                  "location": "drowned_library.sealed_text",
+                  "radius": 4
+                },
+                {
                   "type": "trigger",
                   "id": "a5_door_open"
                 }
@@ -886,6 +891,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 4
               ]
@@ -894,7 +900,7 @@
               "type": "actionbar",
               "target": "all",
               "text": {
-                "text": "Reward: the main ingredient of your Sequence 5 potion.",
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
                 "color": "gold"
               }
             }
@@ -912,6 +918,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 0,
                 1
@@ -939,6 +946,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 2,
                 3
@@ -1139,6 +1147,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 4
               ]
@@ -1147,7 +1156,7 @@
               "type": "actionbar",
               "target": "all",
               "text": {
-                "text": "Reward: the main ingredient of your Sequence 5 potion.",
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
                 "color": "gold"
               }
             }
@@ -1165,6 +1174,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 0,
                 1
@@ -1192,6 +1202,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 2,
                 3
@@ -1361,6 +1372,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 4
               ]
@@ -1369,7 +1381,7 @@
               "type": "actionbar",
               "target": "all",
               "text": {
-                "text": "Reward: the main ingredient of your Sequence 5 potion.",
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
                 "color": "gold"
               }
             }
@@ -1387,6 +1399,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 0,
                 1
@@ -1414,6 +1427,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 2,
                 3
@@ -1676,6 +1690,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 4
               ]
@@ -1684,7 +1699,7 @@
               "type": "actionbar",
               "target": "all",
               "text": {
-                "text": "Reward: the main ingredient of your Sequence 5 potion.",
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
                 "color": "gold"
               }
             }
@@ -1702,6 +1717,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 0,
                 1
@@ -1729,6 +1745,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 2,
                 3
@@ -1914,6 +1931,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 4
               ]
@@ -1922,7 +1940,7 @@
               "type": "actionbar",
               "target": "all",
               "text": {
-                "text": "Reward: the main ingredient of your Sequence 5 potion.",
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
                 "color": "gold"
               }
             }
@@ -1940,6 +1958,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 0,
                 1
@@ -1967,6 +1986,7 @@
               "type": "brewing_kit",
               "sequence": 5,
               "recipe": false,
+              "ingredients": "mod",
               "slots": [
                 2,
                 3
@@ -2270,6 +2290,14 @@
       "description": "You hold the formula and the full set. Brew Sequence 5 and drink it. Then you can follow.",
       "mode": "sequential",
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles"
+        },
         {
           "type": "condition",
           "condition": {
@@ -4746,7 +4774,7 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "A door-keeper of the Twilight Hermit Order. Sequence one of the ones you've met, for whatever that's worth.",
+                "A door-keeper of the Order. A demigod, if you want the word. It is less impressive from the inside.",
                 "I was sent to the valley after the fire. To find what was left. I found you."
               ]
             },
@@ -5106,7 +5134,7 @@
       "options": [
         {
           "id": "order",
-          "text": "The Twilight Hermit Order: their fleet, their inner circle (keep up the pretense of loyalty)",
+          "text": "The Order: their fleet, their inner circle (keep up the pretense of loyalty)",
           "actions": [
             {
               "type": "set_var",

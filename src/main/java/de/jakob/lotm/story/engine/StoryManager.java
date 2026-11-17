@@ -324,18 +324,19 @@ public final class StoryManager {
             QuestState state = p.active().get(questId);
             if (quest == null || state == null) continue;
             state.ensureSize(quest.objectives().size());
-            boolean changed = false;
+            boolean changed = false, used = false, banked = false;
             for (int i = 0; i < quest.objectives().size(); i++) {
                 StoryObjective objective = quest.objectives().get(i);
                 if (state.get(i) >= objective.count()) continue;
                 if (!isEligible(quest, state, i)) {
-                    // A trigger for a step that hasn't come up yet (talked to someone too early): keep it for later,
-                    // instead of soft-locking the quest.
-                    if (event instanceof StoryEvent.Trigger) {
+                    // Anything done for a step that hasn't come up yet (a boss killed before its guards, a clue found
+                    // early, someone talked to too soon) is kept and counts when the step comes up - no soft-locks.
+                    if (!used && !banked) {
                         int early = objective.onEvent(event, ctx);
                         if (early > 0) {
                             state.setEarly(i, Math.min(objective.count(), state.early(i) + early));
                             changed = true;
+                            banked = true;
                         }
                     }
                     continue;
@@ -344,6 +345,7 @@ public final class StoryManager {
                 if (add > 0) {
                     state.set(i, Math.min(objective.count(), state.get(i) + add));
                     changed = true;
+                    used = true;
                     objectiveDone(ctx.withQuest(questId), quest, state, i);
                 }
             }

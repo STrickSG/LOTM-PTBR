@@ -213,12 +213,21 @@ e.g. `"reach the crypt"` spawning what waits inside:
 | `sequence` | `max`, `pathway` (optional) | a member is a Beyonder of Sequence `max` or stronger (lower number) |
 | `use_ability` | `ability` (optional ability id) | Beyonder abilities are used |
 | `advancement` | `advancement` | a member has the advancement |
-| `trigger` | `id` | `/story trigger <players> <id>` is run, a `trigger` action fires, or Java code calls it. Good for command blocks. In a `sequential` quest a trigger that arrives before its step is up is kept and counts when the step comes up |
+| `trigger` | `id` | `/story trigger <players> <id>` is run, a `trigger` action fires, or Java code calls it. Good for command blocks |
 | `condition` | `condition` / `conditions` | the conditions hold. Give it a `description` |
 | `wait` | `seconds` | that much time has passed since the quest started |
 
 `collect`, `reach`, `dimension`, `structure`, `biome`, `sequence`, `advancement`, `condition` and `wait` are
 checked once per second. The others react to events immediately.
+
+**Order doesn't matter.** In a `sequential` quest, anything done for a step that hasn't come up yet - a boss killed
+before its guards, a clue found early, a trigger, someone talked to too soon - is kept and counts the moment that step
+comes up (each event counts for one step). A tagged story enemy that dies without a player's hand (lava, a fall,
+another mob) is credited to the nearest member within 128 blocks.
+
+**Enemies come back.** While a `kill` objective with a `tag` is open, or while a quest lists the tag in `"leash": [...]`
+(use it for "defeat them" objectives built on `near_entity` with `invert`), such enemies that end up more than 36
+blocks from every member are brought back beside a player and set on them.
 
 ## Actions
 
@@ -278,6 +287,7 @@ who triggered it). Every action also accepts an `"if": [conditions]` guard.
 | `cutscene` | `lock` (default true), `hide_hud` (default true; titles, the action bar and the story atmosphere stay), `mute_music` (default true), `third_person`: locks movement and interaction until `{"type": "cutscene", "lock": false}` |
 | `player_walk` | `location` (+ `dx`/`dz`), `speed` (0.1-1, default 0.5) or `stop: true`: during a cutscene, walks the player there (turning, jumping steps) |
 | `gather_companions` | `tag` (optional): companions left in another dimension or far away come to their player (e.g. after crossing into the Forsaken Land) |
+| `open_door` | `location`, `radius` (default 3), `open` (default true): opens (or shuts) the doors and trapdoors around a location - iron vault doors included |
 | `fade` | `out` (default true: to black; false: back from black), `seconds` (default 1.5) |
 | `camera` | `look_at` (a location, + `dx`/`dy`/`dz`, `dy` default 1.6) or `look_at_entity` (a tag): during a cutscene the camera turns there; without either it lets go. Cutscenes also take `letterbox` (default true: black bars top and bottom) |
 | `brewing_kit` | `sequence` (or `-1` = one above the player's), `pathway` (default: the player's), `recipe` (default true), `ingredients`: `all` / `mod` (only the mod's own; vanilla ones are left to gather) / `vanilla` / `none`, or `slots`: indices into the recipe (`[4]` = main ingredient, `[0, 1]` = the first two supplementary ones). Hands out the formula and ingredients of the player's own pathway - every story-given item is a story item |
@@ -1061,3 +1071,22 @@ The story JSON for Acts 4-7 is written by `tools/story/gen_act4.py` .. `gen_act7
 | `hamlet_ferrow`, `hamlet_brookhollow`, `hamlet_saltmarsh` | `entry`, `green`, `well`, `board`, `elder`, `smith`, `kid`, `letter`, `pond`, `ring`, `lamp_1`..`lamp_4` |
 | `windmill`, `roadside_graveyard`, `ruined_tower`, `fisher_hut` | road features (`ruined_tower`: `inside`, `letter`) |
 | `fl_ruin`, `fl_camp`, `fl_shrine_stone` | `mural`, `statue` / `cache`, `fire` / `stone` |
+
+## Pacing and potions
+
+- **Every potion waits on digestion.** Each advancement (Acts 2-7) first asks the player to digest their current potion
+  (`digestion` 0.95 - acting out its role). In Acts 2 and 3 (and Act 7) the formula and ingredients are only handed out
+  once that's done.
+- **Common ingredients are gathered by the player.** Overworld hand-outs and rewards (Acts 2-5) give only the mod's rare
+  ingredients (`"ingredients": "mod"`, which now also filters `slots`). The Forsaken Land acts still give everything.
+- **More work per potion.** Act 2: the Sequence 8 formula after three jobs (was two), the board needs five (was four).
+  Act 3: four market favours (was three). Act 5: four trials (was three). Act 6: five of the land's quests (was four).
+  Act 4 no longer digests the Sequence 6 potion for free.
+- **Joining is a meeting.** On the Order's road, Hester takes the player inside the safehouse to meet the Figure, Ansel,
+  Corin Vale and Odile Marsh before the first task (`org_meeting`). On the Church's road the mentor walks them into the
+  church and introduces two squad-mates of that church's division (`church_meeting`) before the Brennan farm. In new
+  worlds the welcome NPCs stand inside the safehouse and churches instead of on the doorstep.
+- **Markers no longer leave stone behind.** A marker's cell is cleared when its place is built; in older worlds, natural
+  stone or soil left at a marker is cleared once a player comes within 48 blocks.
+- More roads: the city to every church, the Act 2 job sites and the Memorial; church spurs; the hamlets; and in the
+  Forsaken Land the broken `god_road` between the shore, the three regions, the City of Silver and the palace.

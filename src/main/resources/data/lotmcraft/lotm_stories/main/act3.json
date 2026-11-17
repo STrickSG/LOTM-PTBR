@@ -137,11 +137,6 @@
       "description": "The Sequence 7 formula you didn't earn in time last month - and everything it needs. Brew it when you're ready.",
       "on_start": [
         {
-          "type": "brewing_kit",
-          "sequence": 7,
-          "ingredients": "all"
-        },
-        {
           "type": "set_var",
           "name": "sequence7_unlocked",
           "value": 1
@@ -162,11 +157,36 @@
       ],
       "objectives": [
         {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "brewing_kit",
+              "sequence": 7,
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your potion has settled. Now you can take the next step.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
           "type": "sequence",
           "max": 7,
           "description": "Brew and drink the Sequence 7 potion"
         }
-      ]
+      ],
+      "mode": "sequential"
     },
     "act3_order_start": {
       "chapter": "act3",
@@ -705,7 +725,7 @@
     "act3_market": {
       "chapter": "act3",
       "title": "Intel and Ingredients",
-      "description": "The market under Crane's pawnshop: five vendors, five favours. Any three get you the full Sequence 6 set - and every one tells you something about the plot.",
+      "description": "The market under Crane's pawnshop: five vendors, five favours. Any four get you the full Sequence 6 set - and every one tells you something about the plot.",
       "on_start": [
         {
           "type": "if",
@@ -798,7 +818,7 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Five vendors, five favours. Talk to Grisel, Pip, Kestrel, Crane and Mott. Any three and you'll have your set."
+                "Five vendors, five favours. Talk to Grisel, Pip, Kestrel, Crane and Mott. Any four and you'll have your set - the rare parts, anyway. The common herbs you find yourself."
               ]
             }
           ]
@@ -811,8 +831,8 @@
         {
           "type": "trigger",
           "id": "a3_market_done",
-          "count": 3,
-          "description": "Finish market favours (any three of five)",
+          "count": 4,
+          "description": "Finish market favours (any four of five)",
           "waypoint": "black_market"
         }
       ],
@@ -923,7 +943,8 @@
               "recipe": false,
               "slots": [
                 4
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -950,7 +971,8 @@
               "slots": [
                 0,
                 1
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -977,7 +999,8 @@
               "slots": [
                 2,
                 3
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1141,7 +1164,8 @@
               "recipe": false,
               "slots": [
                 4
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1168,7 +1192,8 @@
               "slots": [
                 0,
                 1
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1195,7 +1220,8 @@
               "slots": [
                 2,
                 3
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1441,7 +1467,8 @@
               "recipe": false,
               "slots": [
                 4
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1468,7 +1495,8 @@
               "slots": [
                 0,
                 1
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1495,7 +1523,8 @@
               "slots": [
                 2,
                 3
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1720,7 +1749,8 @@
               "recipe": false,
               "slots": [
                 4
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1747,7 +1777,8 @@
               "slots": [
                 0,
                 1
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1774,7 +1805,8 @@
               "slots": [
                 2,
                 3
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -1979,7 +2011,8 @@
               "recipe": false,
               "slots": [
                 4
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -2006,7 +2039,8 @@
               "slots": [
                 0,
                 1
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -2033,7 +2067,8 @@
               "slots": [
                 2,
                 3
-              ]
+              ],
+              "ingredients": "mod"
             },
             {
               "type": "actionbar",
@@ -2169,6 +2204,25 @@
       "description": "You have the formula and the full set. Brew Sequence 6 and drink it - you'll need it at the Memorial.",
       "mode": "sequential",
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your potion has settled. Now you can take the next step.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
         {
           "type": "condition",
           "condition": {
@@ -3566,7 +3620,7 @@
               "author": "Office of the Lord Chancellor",
               "pages": [
                 "CORDON ORDER, signed: Office of the Lord Chancellor.\nNo entry to the valley. No questions to the survivors (one).",
-                "Visitor log, valley, three days before: one man, grey coat, eye signet - Twilight Hermit Order operative, known.",
+                "Visitor log, valley, three days before: one man, grey coat, eye signet - an Order operative, known.",
                 "Pages 4-9 removed.\n\nOn the back, in the Chancellor's hand: 'Her transfer route goes through the city. Someone here signed for her.'"
               ]
             },

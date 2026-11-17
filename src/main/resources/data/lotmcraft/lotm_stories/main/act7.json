@@ -127,16 +127,6 @@
           ]
         },
         {
-          "type": "brewing_kit",
-          "sequence": 3,
-          "slots": [
-            0,
-            1,
-            2,
-            3
-          ]
-        },
-        {
           "type": "dialogue",
           "target": "all",
           "speaker": "You",
@@ -164,6 +154,35 @@
         }
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "brewing_kit",
+              "sequence": 3,
+              "slots": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your Sequence 4 potion has settled. Everything you carried across the land is almost a potion now.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
         {
           "type": "trigger",
           "id": "a7_niche",
@@ -673,6 +692,10 @@
       "chapter": "act7",
       "title": "The Confrontation",
       "description": "The Order comes to finish the ritual, and the Figure leads them.",
+      "leash": [
+        "story_a7_vanguard",
+        "story_a7_figure_boss"
+      ],
       "mode": "sequential",
       "on_start": [
         {
