@@ -185,7 +185,7 @@ public class CorruptionTabPanel {
     public boolean mouseScrolled(double mx, double my, int px, int py, double scrollY) {
         if (mx < px || mx > px + WIDTH || my < py || my > py + HEIGHT) return false;
         int maxScroll = Math.max(0, entries().size() - VISIBLE_ROWS);
-        scroll = Math.clamp(maxScroll, 0, scroll - (int) Math.signum(scrollY));
+        scroll = Math.max(0, Math.min(maxScroll, scroll - (int) Math.signum(scrollY)));
         return true;
     }
 }
