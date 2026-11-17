@@ -56,7 +56,8 @@ public class ModGameRules {
         ALLOW_GRIEFING = GameRules.register(
                 "allowAbilityGriefing",
                 GameRules.Category.MISC,
-                GameRules.BooleanValue.create(true)
+                GameRules.BooleanValue.create(true, (server, value) -> de.jakob.lotm.network.PacketHandler.sendToAllPlayers(
+                        new de.jakob.lotm.network.packets.toClient.SyncGriefingGamerulePacket(value.get())))
         );
 
         ANGEL_DAMAGE_IMMUNITY = GameRules.register(

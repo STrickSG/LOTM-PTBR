@@ -35,6 +35,8 @@ public abstract class StoryObjective {
     public final java.util.List<de.jakob.lotm.story.action.StoryAction> onComplete;
     public final @Nullable String waypoint;
 
+    public @Nullable String clickLocation() { return null; }
+
     public int count() {
         return count;
     }

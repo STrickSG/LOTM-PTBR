@@ -219,6 +219,7 @@ public final class StoryObjectives {
             block = json.has("block") ? BlockMatcher.parse(json, "block") : null;
             name = StoryJson.getString(json, "name", null);
         }
+        @Override public @org.jetbrains.annotations.Nullable String clickLocation() { return location; }
         @Override public int onEvent(StoryEvent e) {
             if (!(e instanceof StoryEvent.InspectBlock b)) return 0;
             if (block != null && !block.test(b.state())) return 0;

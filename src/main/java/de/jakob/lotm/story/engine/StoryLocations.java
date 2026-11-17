@@ -407,6 +407,7 @@ public final class StoryLocations {
                 }
             } else {
                 out.put(spec.id, base);
+                if (spec.mode == StoryLocationSpec.Mode.ANCHOR) StoryAnchors.extraPoints(level, spec, base, out);
             }
         }
         commit(level, story, spec, out, data);
@@ -455,6 +456,11 @@ public final class StoryLocations {
                 yield new BlockPos(x, spec.hasY ? (int) Math.floor(rel.pos().getY() + spec.dy) : withY ? surface(level, x, z) : 0, z);
             }
             case LOCATE -> null;
+            case ANCHOR -> {
+                BlockPos at = StoryAnchors.position(server, story, level, spec);
+                if (at == null) yield null;
+                yield new BlockPos(at.getX(), withY ? (spec.hasY ? at.getY() : surface(level, at.getX(), at.getZ())) : 0, at.getZ());
+            }
         };
     }
 

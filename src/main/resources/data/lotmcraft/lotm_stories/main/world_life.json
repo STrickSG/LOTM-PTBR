@@ -1,0 +1,5006 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "The world between the acts: three hamlets (Ferrow south of the city, Brookhollow on the east road, Saltmarsh by Grey Haven) with bounty boards, the lamplighter, the miller's daughter, nets in the fog, the widow's candle, the Ferrow pit fights and the bard's song; Aldo's unsent letters (a collectible along the whole road); in the Forsaken Land, shrine stones to light, murals to find and abandoned camps; companion conversations in every act (companion_bond); and extra beats: a night on the road (Act 4), letters from home (Act 5), the Order's patrol (Act 6). Roads to the hamlets use the 'lived_road' style with windmills, graveyards, towers, fishers' huts and farms. Builds: tools/story/build_world.py.",
+  "locations": {
+    "_comment": "Hamlets on the roads (each with a bounty board and its own troubles), a ruined tower, and scattered ruins, camps and shrine stones in the Forsaken Land. Builds: tools/story/build_world.py.",
+    "hamlet_ferrow": {
+      "relative_to": "city",
+      "lazy": true,
+      "structure": "lotmcraft:story/hamlet_ferrow",
+      "ground_level": 1,
+      "blend": true,
+      "blend_margin": 12,
+      "dx": -90,
+      "dz": 250,
+      "entities": [
+        {
+          "at": "elder",
+          "tag": "story_w_ferrow_elder",
+          "name": {
+            "text": "Reeve Hollis Garn",
+            "color": "gold"
+          },
+          "yaw": 270,
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_2.png"
+          }
+        },
+        {
+          "at": "smith",
+          "tag": "story_w_ferrow_smith",
+          "name": {
+            "text": "Smith Brannagh",
+            "color": "gold"
+          },
+          "yaw": 180,
+          "npc": {
+            "form": "minecraft:villager",
+            "form_nbt": "{VillagerData:{profession:\"minecraft:toolsmith\",level:4,type:\"minecraft:plains\"}}"
+          }
+        },
+        {
+          "at": "kid",
+          "tag": "story_w_ferrow_kid",
+          "name": {
+            "text": "Pim, a boy",
+            "color": "gold"
+          },
+          "yaw": 0,
+          "npc": {
+            "form": "minecraft:villager",
+            "form_nbt": "{VillagerData:{profession:\"minecraft:nitwit\",level:1,type:\"minecraft:plains\"}}"
+          }
+        }
+      ]
+    },
+    "hamlet_brookhollow": {
+      "relative_to": "city",
+      "lazy": true,
+      "structure": "lotmcraft:story/hamlet_brookhollow",
+      "ground_level": 1,
+      "blend": true,
+      "blend_margin": 12,
+      "toward": "withering_town",
+      "fraction": 0.5,
+      "side": 70,
+      "entities": [
+        {
+          "at": "elder",
+          "tag": "story_w_brook_elder",
+          "name": {
+            "text": "Miller Ansel Brook",
+            "color": "gold"
+          },
+          "yaw": 270,
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/medieval_guy.png"
+          }
+        },
+        {
+          "at": "smith",
+          "tag": "story_w_brook_smith",
+          "name": {
+            "text": "Smith Dorrit",
+            "color": "gold"
+          },
+          "yaw": 180,
+          "npc": {
+            "form": "minecraft:villager",
+            "form_nbt": "{VillagerData:{profession:\"minecraft:weaponsmith\",level:3,type:\"minecraft:plains\"}}"
+          }
+        },
+        {
+          "at": "kid",
+          "tag": "story_w_brook_kid",
+          "name": {
+            "text": "Tess, a girl",
+            "color": "gold"
+          },
+          "yaw": 0,
+          "npc": {
+            "form": "minecraft:villager",
+            "form_nbt": "{VillagerData:{profession:\"minecraft:nitwit\",level:1,type:\"minecraft:plains\"}}"
+          }
+        }
+      ]
+    },
+    "hamlet_saltmarsh": {
+      "relative_to": "lost_harbor",
+      "lazy": true,
+      "structure": "lotmcraft:story/hamlet_saltmarsh",
+      "ground_level": 1,
+      "blend": true,
+      "blend_margin": 12,
+      "dx": -110,
+      "dz": 140,
+      "entities": [
+        {
+          "at": "elder",
+          "tag": "story_w_salt_elder",
+          "name": {
+            "text": "Widow Merrin",
+            "color": "gold"
+          },
+          "yaw": 270,
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_11.png",
+            "slim": true
+          }
+        },
+        {
+          "at": "smith",
+          "tag": "story_w_salt_smith",
+          "name": {
+            "text": "Old Wick, fisherman",
+            "color": "gold"
+          },
+          "yaw": 180,
+          "npc": {
+            "form": "minecraft:villager",
+            "form_nbt": "{VillagerData:{profession:\"minecraft:fisherman\",level:4,type:\"minecraft:swamp\"}}"
+          }
+        },
+        {
+          "at": "kid",
+          "tag": "story_w_salt_kid",
+          "name": {
+            "text": "Lark, a girl",
+            "color": "gold"
+          },
+          "yaw": 0,
+          "npc": {
+            "form": "minecraft:villager",
+            "form_nbt": "{VillagerData:{profession:\"minecraft:nitwit\",level:1,type:\"minecraft:swamp\"}}"
+          }
+        }
+      ]
+    },
+    "ruined_tower_brook": {
+      "relative_to": "hamlet_brookhollow",
+      "dx": 80,
+      "dz": -50,
+      "lazy": true,
+      "structure": "lotmcraft:story/ruined_tower",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_ruin_1": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -0.9,
+      "side": 120,
+      "structure": "lotmcraft:story/fl_ruin",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_ruin_2": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -1.8,
+      "side": -60,
+      "structure": "lotmcraft:story/fl_ruin",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_ruin_3": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -2.6,
+      "side": 170,
+      "structure": "lotmcraft:story/fl_ruin",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_ruin_4": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -3.2,
+      "side": -190,
+      "structure": "lotmcraft:story/fl_ruin",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_camp_1": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -1.2,
+      "side": -150,
+      "structure": "lotmcraft:story/fl_camp",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_camp_2": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -2.1,
+      "side": 90,
+      "structure": "lotmcraft:story/fl_camp",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_camp_3": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -3.0,
+      "side": 20,
+      "structure": "lotmcraft:story/fl_camp",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_stone_1": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -0.5,
+      "side": -70,
+      "structure": "lotmcraft:story/fl_shrine_stone",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_stone_2": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -1.5,
+      "side": 60,
+      "structure": "lotmcraft:story/fl_shrine_stone",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_stone_3": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -2.0,
+      "side": -220,
+      "structure": "lotmcraft:story/fl_shrine_stone",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_stone_4": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -2.8,
+      "side": 120,
+      "structure": "lotmcraft:story/fl_shrine_stone",
+      "ground_level": 1,
+      "blend": true
+    },
+    "fl_stone_5": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_arrival",
+      "toward": "fl_court",
+      "fraction": -3.6,
+      "side": -40,
+      "structure": "lotmcraft:story/fl_shrine_stone",
+      "ground_level": 1,
+      "blend": true
+    },
+    "road_camp": {
+      "relative_to": "withering_town",
+      "toward": "waystation_fortress",
+      "fraction": 0.5,
+      "side": -40,
+      "lazy": true,
+      "structure": "lotmcraft:story/travelers_camp",
+      "ground_level": 1,
+      "blend": true
+    }
+  },
+  "path_styles": {
+    "lived_road": {
+      "width": 3,
+      "blocks": {
+        "minecraft:dirt_path": 6,
+        "minecraft:coarse_dirt": 2,
+        "minecraft:gravel": 2
+      },
+      "edge": {
+        "minecraft:coarse_dirt": 2,
+        "minecraft:podzol": 1
+      },
+      "foundation": "minecraft:dirt",
+      "bridge": {
+        "deck": {
+          "minecraft:spruce_planks": 1
+        },
+        "rail": "minecraft:spruce_fence",
+        "support": "minecraft:stripped_spruce_log"
+      },
+      "lamps": {
+        "post": "minecraft:spruce_fence",
+        "top": "minecraft:lantern",
+        "height": 2,
+        "spacing": 30
+      },
+      "features": [
+        {
+          "structure": "lotmcraft:story/windmill",
+          "spacing": 170,
+          "offset": 5,
+          "chance": 0.6,
+          "blend": true
+        },
+        {
+          "structure": "lotmcraft:story/roadside_graveyard",
+          "spacing": 210,
+          "offset": 4,
+          "chance": 0.5,
+          "blend": true
+        },
+        {
+          "structure": "lotmcraft:story/ruined_tower",
+          "spacing": 190,
+          "offset": 5,
+          "chance": 0.5,
+          "blend": true
+        },
+        {
+          "structure": "lotmcraft:story/fisher_hut",
+          "spacing": 230,
+          "offset": 6,
+          "chance": 0.4,
+          "blend": true
+        },
+        {
+          "structure": "lotmcraft:story/milestone",
+          "spacing": 60,
+          "offset": 1,
+          "chance": 0.8,
+          "blend": true
+        },
+        {
+          "structure": "lotmcraft:story/wayside_shrine",
+          "spacing": 140,
+          "offset": 3,
+          "chance": 0.8,
+          "blend": true
+        },
+        {
+          "structure": "lotmcraft:story/broken_cart",
+          "spacing": 160,
+          "offset": 3,
+          "chance": 0.5,
+          "blend": true
+        },
+        {
+          "structure": "lotmcraft:story/travelers_camp",
+          "spacing": 150,
+          "offset": 4,
+          "chance": 0.6,
+          "blend": true
+        },
+        {
+          "structure": "lotmcraft:story/farmstead",
+          "spacing": 200,
+          "offset": 6,
+          "chance": 0.5,
+          "blend": true
+        }
+      ],
+      "wiggle": 8,
+      "wavelength": 120,
+      "clear_height": 4,
+      "max_cut": 4
+    }
+  },
+  "paths": {
+    "_comment": "Roads to the hamlets, built in the 'lived_road' style: windmills, graveyards, towers, fishers' huts and farmsteads along the way.",
+    "city_to_ferrow": {
+      "from": "city",
+      "to": "hamlet_ferrow",
+      "style": "lived_road"
+    },
+    "brookhollow_to_tower": {
+      "from": "hamlet_brookhollow",
+      "to": "ruined_tower_brook",
+      "style": "dirt_trail"
+    },
+    "saltmarsh_to_harbor": {
+      "from": "hamlet_saltmarsh",
+      "to": "lost_harbor",
+      "style": "lived_road"
+    },
+    "saltmarsh_to_refuge": {
+      "from": "hamlet_saltmarsh",
+      "to": "refuge",
+      "style": "lived_road"
+    }
+  },
+  "areas": {
+    "hamlet_ferrow": {
+      "location": "hamlet_ferrow",
+      "radius": 32,
+      "no_mob_spawns": true,
+      "darkness": 0.0,
+      "vignette": 0.3,
+      "tint": {
+        "color": "#3a2c18",
+        "strength": 0.05
+      },
+      "sound": {
+        "sound": "minecraft:entity.villager.ambient",
+        "interval": 400,
+        "volume": 0.3,
+        "pitch": 1.0
+      }
+    },
+    "hamlet_brookhollow": {
+      "location": "hamlet_brookhollow",
+      "radius": 32,
+      "no_mob_spawns": true,
+      "darkness": 0.0,
+      "vignette": 0.3,
+      "tint": {
+        "color": "#3a2c18",
+        "strength": 0.05
+      },
+      "sound": {
+        "sound": "minecraft:entity.villager.ambient",
+        "interval": 400,
+        "volume": 0.3,
+        "pitch": 1.0
+      }
+    },
+    "hamlet_saltmarsh": {
+      "location": "hamlet_saltmarsh",
+      "radius": 32,
+      "no_mob_spawns": true,
+      "darkness": 0.0,
+      "vignette": 0.3,
+      "tint": {
+        "color": "#3a2c18",
+        "strength": 0.05
+      },
+      "sound": {
+        "sound": "minecraft:entity.villager.ambient",
+        "interval": 400,
+        "volume": 0.3,
+        "pitch": 1.0
+      }
+    },
+    "fl_stone_1": {
+      "location": "fl_stone_1",
+      "radius": 8,
+      "active_when": {
+        "type": "var",
+        "name": "w_stone_1_lit"
+      },
+      "particles": [
+        {
+          "type": "minecraft:small_flame",
+          "density": 2,
+          "spread": 1,
+          "fall": -0.02
+        }
+      ],
+      "darkness": 0.0,
+      "tint": {
+        "color": "#c08040",
+        "strength": 0.06
+      }
+    },
+    "fl_stone_2": {
+      "location": "fl_stone_2",
+      "radius": 8,
+      "active_when": {
+        "type": "var",
+        "name": "w_stone_2_lit"
+      },
+      "particles": [
+        {
+          "type": "minecraft:small_flame",
+          "density": 2,
+          "spread": 1,
+          "fall": -0.02
+        }
+      ],
+      "darkness": 0.0,
+      "tint": {
+        "color": "#c08040",
+        "strength": 0.06
+      }
+    },
+    "fl_stone_3": {
+      "location": "fl_stone_3",
+      "radius": 8,
+      "active_when": {
+        "type": "var",
+        "name": "w_stone_3_lit"
+      },
+      "particles": [
+        {
+          "type": "minecraft:small_flame",
+          "density": 2,
+          "spread": 1,
+          "fall": -0.02
+        }
+      ],
+      "darkness": 0.0,
+      "tint": {
+        "color": "#c08040",
+        "strength": 0.06
+      }
+    },
+    "fl_stone_4": {
+      "location": "fl_stone_4",
+      "radius": 8,
+      "active_when": {
+        "type": "var",
+        "name": "w_stone_4_lit"
+      },
+      "particles": [
+        {
+          "type": "minecraft:small_flame",
+          "density": 2,
+          "spread": 1,
+          "fall": -0.02
+        }
+      ],
+      "darkness": 0.0,
+      "tint": {
+        "color": "#c08040",
+        "strength": 0.06
+      }
+    },
+    "fl_stone_5": {
+      "location": "fl_stone_5",
+      "radius": 8,
+      "active_when": {
+        "type": "var",
+        "name": "w_stone_5_lit"
+      },
+      "particles": [
+        {
+          "type": "minecraft:small_flame",
+          "density": 2,
+          "spread": 1,
+          "fall": -0.02
+        }
+      ],
+      "darkness": 0.0,
+      "tint": {
+        "color": "#c08040",
+        "strength": 0.06
+      }
+    }
+  },
+  "quests": {
+    "side_bounty_prowlers": {
+      "title": "Bounty: Night Prowlers",
+      "description": "The dead walk the roads at night. Put six of them back in the ground.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "type": "kill",
+          "entity": "minecraft:zombie",
+          "count": 6,
+          "description": "Put down zombies (at night)"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "w_bounty_busy",
+          "value": 0
+        },
+        {
+          "type": "add_var",
+          "name": "w_bounties_done",
+          "amount": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
+    },
+    "side_bounty_webs": {
+      "title": "Bounty: Webs in the Barns",
+      "description": "Spiders the size of dogs in the hay lofts. Four of them, at least.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "type": "kill",
+          "entity": "minecraft:spider",
+          "count": 4,
+          "description": "Kill spiders"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "w_bounty_busy",
+          "value": 0
+        },
+        {
+          "type": "add_var",
+          "name": "w_bounties_done",
+          "amount": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 5
+        },
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
+    },
+    "side_bounty_archers": {
+      "title": "Bounty: Bones on the Ridge",
+      "description": "Skeletons with bows on the ridge road. Five, the carters say.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "type": "kill",
+          "entity": "minecraft:skeleton",
+          "count": 5,
+          "description": "Kill skeletons"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "w_bounty_busy",
+          "value": 0
+        },
+        {
+          "type": "add_var",
+          "name": "w_bounties_done",
+          "amount": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
+    },
+    "side_bounty_hound": {
+      "title": "Bounty: The Grey Hound",
+      "description": "A shadow-dog has been taking sheep. It comes to the ring behind the houses at night.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_w_hound",
+          "count": 1,
+          "description": "Kill the Grey Hound"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "w_bounty_busy",
+          "value": 0
+        },
+        {
+          "type": "add_var",
+          "name": "w_bounties_done",
+          "amount": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
+    },
+    "side_lamplighter": {
+      "title": "The Lamplighter's Round",
+      "description": "Brookhollow's lamplighter broke his leg. Light the four lamps along the street after dark.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "near",
+          "location": "hamlet_brookhollow",
+          "radius": 24
+        }
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Miller Ansel Brook",
+          "lines": [
+            "Old Coll broke his leg on the mill steps. Nobody's lit the street lamps in a week.",
+            "Folk sleep badly without them. Something walks the road at night - we all hear it. Would you? After dark?"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "is_night"
+          },
+          "description": "Wait for nightfall"
+        },
+        {
+          "type": "trigger",
+          "id": "w_lamp",
+          "description": "Light the four street lamps",
+          "count": 4,
+          "waypoint": "hamlet_brookhollow.lamp_1"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 4
+        },
+        {
+          "type": "give",
+          "item": "minecraft:lantern",
+          "count": 2
+        },
+        {
+          "type": "sanity",
+          "amount": 0.1
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Miller Ansel Brook",
+          "lines": [
+            "Listen to that. Nothing. Not a thing walking the road tonight. Bless you."
+          ]
+        }
+      ]
+    },
+    "side_miller": {
+      "title": "The Miller's Daughter",
+      "description": "Tess, the miller's girl, has been gone since morning. She was last seen walking toward the old tower.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "quest_completed",
+          "quest": "side_lamplighter"
+        },
+        {
+          "type": "near",
+          "location": "hamlet_brookhollow",
+          "radius": 24
+        }
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Miller Ansel Brook",
+          "lines": [
+            "Tess is gone. My girl. Since this morning. She talks about the old tower on the hill - she says a lady lives there.",
+            "There's no lady. There's nobody up there. Please."
+          ]
+        },
+        {
+          "type": "npc",
+          "tag": "story_w_brook_kid",
+          "vanish": "away"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "w_tess_clue",
+          "description": "Look for her at the pond",
+          "waypoint": "hamlet_brookhollow.pond"
+        },
+        {
+          "type": "reach",
+          "location": "ruined_tower_brook",
+          "radius": 10,
+          "description": "Go to the old tower",
+          "name": "the old tower",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "ruined_tower_brook.inside",
+              "tag": "story_w_tess",
+              "name": {
+                "text": "Tess",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:nitwit\",level:1,type:\"minecraft:plains\"}}"
+              },
+              "yaw": 0,
+              "unique": true
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_tess_found",
+          "description": "Talk to Tess",
+          "waypoint": "ruined_tower_brook.inside"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 8
+        },
+        {
+          "type": "give",
+          "item": "minecraft:bread",
+          "count": 6
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Miller Ansel Brook",
+          "lines": [
+            "Tess! Oh - you foolish, wonderful girl. Thank you. Thank you. Take whatever you like from the mill."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "w_tess_home",
+          "value": 1
+        }
+      ]
+    },
+    "side_nets": {
+      "title": "Nets in the Fog",
+      "description": "Old Wick's nets came up empty for a month. Bring him eight cod so the hamlet eats this week.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "near",
+          "location": "hamlet_saltmarsh",
+          "radius": 24
+        }
+      ],
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Old Wick, fisherman",
+          "lines": [
+            "Nets come up empty since the black ship passed. Like the fish are hiding from something.",
+            "You've got younger arms than me. Eight cod - that's all I ask. Take my old rod."
+          ]
+        },
+        {
+          "type": "give_item",
+          "item": "minecraft:fishing_rod",
+          "count": 1,
+          "name": {
+            "text": "Wick's Rod",
+            "color": "aqua"
+          },
+          "lore": [
+            "Patched three times. Still lucky."
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "item": "minecraft:cod",
+          "count": 8,
+          "consume": true,
+          "description": "Bring Old Wick eight cod"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 6
+        },
+        {
+          "type": "give",
+          "item": "minecraft:cooked_cod",
+          "count": 8
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Old Wick, fisherman",
+          "lines": [
+            "Eight! Fat ones too. The sea's not finished with us yet, then."
+          ]
+        }
+      ]
+    },
+    "side_widow": {
+      "title": "The Widow's Candle",
+      "description": "Widow Merrin's husband sailed into the fog nine years ago. Take her candle to the dead lighthouse at Grey Haven, after dark.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "var",
+          "name": "act4"
+        },
+        {
+          "type": "near",
+          "location": "hamlet_saltmarsh",
+          "radius": 24
+        }
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Widow Merrin",
+          "lines": [
+            "Every year I mean to take a candle to the lighthouse. Every year I can't make my feet go.",
+            "Will you? Light it up there, where he'd see it. If he's anywhere to see."
+          ]
+        },
+        {
+          "type": "give_item",
+          "item": "minecraft:candle",
+          "count": 1,
+          "name": {
+            "text": "Merrin's Candle",
+            "color": "gold"
+          },
+          "lore": [
+            "For Tamas. Come home."
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "is_night"
+          },
+          "description": "Wait for nightfall"
+        },
+        {
+          "type": "trigger",
+          "id": "w_candle_lit",
+          "description": "Light the candle at the Grey Haven lighthouse",
+          "waypoint": "lost_harbor.lighthouse"
+        },
+        {
+          "type": "trigger",
+          "id": "w_tamas_done",
+          "description": "..."
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 8
+        },
+        {
+          "type": "sanity",
+          "amount": 0.15
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Widow Merrin",
+          "lines": [
+            "You saw him. I can see it on you. ...Thank you. I'll sleep tonight. First time in nine years."
+          ]
+        }
+      ]
+    },
+    "side_pit": {
+      "title": "The Ferrow Pit",
+      "description": "Ferrow settles its quarrels in the ring behind the houses. Three bouts, Beyonder against Beyonder, for the title of Pit Champion.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "near",
+          "location": "hamlet_ferrow",
+          "radius": 24
+        },
+        {
+          "type": "beyonder"
+        }
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Reeve Hollis Garn",
+          "lines": [
+            "A Beyonder in Ferrow! Then you'll want the ring. Everyone with powers wants the ring, sooner or later.",
+            "Three bouts. Nobody dies - mostly. Win all three and you're Pit Champion till someone better comes."
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "hamlet_ferrow.ring",
+          "radius": 5,
+          "description": "Step into the ring",
+          "name": "the ring",
+          "on_complete": [
+            {
+              "type": "cutscene",
+              "lock": true,
+              "hide_hud": true,
+              "mute_music": false,
+              "letterbox": true
+            },
+            {
+              "type": "camera",
+              "look_at": "hamlet_ferrow.ring"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Bout one. The crowd hushes.",
+                "color": "gold",
+                "italic": true
+              }
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "cutscene",
+                  "lock": false
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "beyonder",
+                  "location": "hamlet_ferrow.ring",
+                  "dx": 3,
+                  "tag": "story_w_pit1",
+                  "pathway": "",
+                  "sequence": 8,
+                  "hostile": true,
+                  "name": {
+                    "text": "Tobin the Brawler",
+                    "color": "dark_red"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_w_pit1",
+          "count": 1,
+          "description": "Win the first bout",
+          "on_complete": [
+            {
+              "type": "delay",
+              "ticks": 40,
+              "actions": [
+                {
+                  "type": "beyonder",
+                  "location": "hamlet_ferrow.ring",
+                  "dx": 3,
+                  "tag": "story_w_pit2",
+                  "pathway": "player",
+                  "sequence": 0,
+                  "hostile": true,
+                  "name": {
+                    "text": "Saska, the Mirror",
+                    "color": "dark_red"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Bout two: someone of your own pathway. The crowd likes that.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_w_pit2",
+          "count": 1,
+          "description": "Win the second bout",
+          "on_complete": [
+            {
+              "type": "delay",
+              "ticks": 40,
+              "actions": [
+                {
+                  "type": "beyonder",
+                  "location": "hamlet_ferrow.ring",
+                  "dx": 3,
+                  "tag": "story_w_pit3",
+                  "pathway": "",
+                  "sequence": -1,
+                  "hostile": true,
+                  "boss_bar": true,
+                  "name": {
+                    "text": "The Old Champion",
+                    "color": "dark_red"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Bout three: the Old Champion. One sequence above you, and he knows it.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_w_pit3",
+          "count": 1,
+          "description": "Win the final bout"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 16
+        },
+        {
+          "type": "give_item",
+          "item": "minecraft:golden_helmet",
+          "count": 1,
+          "name": {
+            "text": "Pit Champion's Circlet",
+            "color": "gold"
+          },
+          "lore": [
+            "Ferrow remembers."
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "w_pit_champion",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Reeve Hollis Garn",
+          "lines": [
+            "Pit Champion of Ferrow! Drinks are on the house. The house is me. Drinks are on me."
+          ]
+        }
+      ]
+    },
+    "side_song": {
+      "title": "A Song for the Drowned Lantern",
+      "description": "A bard at the inn is writing a song about the road. She needs three verses, one from each hamlet.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "near",
+          "location": "inn",
+          "radius": 20
+        }
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "inn.hearth",
+          "tag": "story_w_bard",
+          "name": {
+            "text": "Isra, a bard",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_15.png",
+            "slim": true,
+            "pose": "sit"
+          },
+          "yaw": 0,
+          "dx": 2,
+          "unique": true
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Isra, a bard",
+          "lines": [
+            "A song about this road. That's what I want. Not the kings - the people who live along it.",
+            "Bring me a verse from Ferrow, one from Brookhollow, and one from the marsh by Grey Haven. Ask the oldest person you find."
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "w_verse",
+          "description": "Gather a verse from each hamlet's eldest",
+          "count": 3
+        },
+        {
+          "type": "trigger",
+          "id": "w_song_sung",
+          "description": "Bring the verses to Isra",
+          "waypoint": "inn.hearth"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:music_disc_otherside",
+          "count": 1
+        },
+        {
+          "type": "sanity",
+          "amount": 0.2
+        },
+        {
+          "type": "xp",
+          "levels": 3
+        }
+      ]
+    },
+    "side_letters": {
+      "title": "Letters Never Sent",
+      "description": "Letters from a soldier called Aldo to his sister, never sent, left in strange places along your road. Find them all.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "w_letters",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "w_letter",
+          "description": "Find Aldo's letters",
+          "count": 8
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give_item",
+          "item": "minecraft:writable_book",
+          "count": 1,
+          "name": {
+            "text": "Aldo's Letters, bound",
+            "color": "gold"
+          },
+          "lore": [
+            "Eight letters, finally all in one place."
+          ]
+        },
+        {
+          "type": "xp",
+          "levels": 5
+        },
+        {
+          "type": "sanity",
+          "amount": 0.2
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Eight letters. A soldier who saw the village burn, and the grey men, and a woman on a black ship - and went home to tell his sister.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "I hope she put the kettle on.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    "side_lamps": {
+      "title": "Lamps for the Lost",
+      "description": "Shrine stones stand cold across the Forsaken Land. Each has a bowl for a light. Your charm could fill them.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act6"
+        },
+        {
+          "type": "var",
+          "name": "w_stones",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "w_stone",
+          "description": "Light the shrine stones",
+          "count": 5
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "ember",
+          "add": 1
+        },
+        {
+          "type": "title",
+          "title": {
+            "text": "Lamps for the Lost",
+            "color": "gold"
+          },
+          "stay": 60,
+          "subtitle": "Five lights, where there were none."
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Five little fires in an endless dark. Somewhere, I think, someone can find their way by them.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    "w_stone_seen_1": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act6"
+        },
+        {
+          "type": "near",
+          "location": "fl_stone_1",
+          "radius": 10
+        },
+        {
+          "type": "var",
+          "name": "w_stone_1_lit",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "A shrine stone, its lamp bowl cold. Your charm's light leans toward it.",
+            "color": "gray",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "w_stone_seen_2": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act6"
+        },
+        {
+          "type": "near",
+          "location": "fl_stone_2",
+          "radius": 10
+        },
+        {
+          "type": "var",
+          "name": "w_stone_2_lit",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "A shrine stone, its lamp bowl cold. Your charm's light leans toward it.",
+            "color": "gray",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "w_stone_seen_3": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act6"
+        },
+        {
+          "type": "near",
+          "location": "fl_stone_3",
+          "radius": 10
+        },
+        {
+          "type": "var",
+          "name": "w_stone_3_lit",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "A shrine stone, its lamp bowl cold. Your charm's light leans toward it.",
+            "color": "gray",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "w_stone_seen_4": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act6"
+        },
+        {
+          "type": "near",
+          "location": "fl_stone_4",
+          "radius": 10
+        },
+        {
+          "type": "var",
+          "name": "w_stone_4_lit",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "A shrine stone, its lamp bowl cold. Your charm's light leans toward it.",
+            "color": "gray",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "w_stone_seen_5": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act6"
+        },
+        {
+          "type": "near",
+          "location": "fl_stone_5",
+          "radius": 10
+        },
+        {
+          "type": "var",
+          "name": "w_stone_5_lit",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "A shrine stone, its lamp bowl cold. Your charm's light leans toward it.",
+            "color": "gray",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "side_echoes": {
+      "title": "Echoes of the Fallen",
+      "description": "The ruins of the land carry murals - pieces of a story about how the gods fell. Find all four.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act6"
+        },
+        {
+          "type": "var",
+          "name": "w_echoes",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "w_echo",
+          "description": "Find the murals in the ruins",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "digest",
+          "amount": 0.3
+        },
+        {
+          "type": "xp",
+          "levels": 5
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Lamps, a fall, a sleeper behind a painted door, and a seed walking out of the picture.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Toward me.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    "act4_night_road": {
+      "chapter": "act4",
+      "title": "Night on the Road",
+      "description": "Halfway to the waystation, a camp by the road. Rest - for one night.",
+      "start_when": [
+        {
+          "type": "quest_active",
+          "quest": "act4_fortress"
+        },
+        {
+          "type": "near",
+          "location": "road_camp",
+          "radius": 14
+        },
+        {
+          "type": "var",
+          "name": "w_night_road",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "w_night_road",
+          "value": 1
+        },
+        {
+          "type": "cutscene",
+          "lock": true,
+          "hide_hud": true,
+          "mute_music": false,
+          "letterbox": true
+        },
+        {
+          "type": "camera",
+          "look_at": "road_camp"
+        },
+        {
+          "type": "fade",
+          "out": true,
+          "seconds": 2
+        },
+        {
+          "type": "time",
+          "set": "night"
+        },
+        {
+          "type": "delay",
+          "ticks": 50,
+          "actions": [
+            {
+              "type": "fade",
+              "out": false,
+              "seconds": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Night falls on the road. A fire, someone else's, long cold - you relight it.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 140,
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "act4_companion_status",
+                    "value": "with_player"
+                  },
+                  {
+                    "type": "var",
+                    "name": "act4_companion_status",
+                    "value": "wounded"
+                  },
+                  {
+                    "type": "var",
+                    "name": "act4_companion_status",
+                    "value": "returned"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act4_companion_id",
+                    "value": "nell"
+                  },
+                  "then": [
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Nell Ashby",
+                      "lines": [
+                        "Can I ask you something? Why do you keep going? Everyone tells you to stop."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act4_companion_id",
+                    "value": "gideon"
+                  },
+                  "then": [
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Gideon Rook",
+                      "lines": [
+                        "You keep your boots on when you sleep. Good. Means you've learned something."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act4_companion_id",
+                    "value": "wren"
+                  },
+                  "then": [
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Wren",
+                      "lines": [
+                        "If you snore I'm moving my bedroll to the other side of the fire."
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Just me and the fire. The road goes on in both directions, black.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 300,
+          "actions": [
+            {
+              "type": "fade",
+              "out": true,
+              "seconds": 3
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 370,
+          "actions": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "You dream of a window with a lamp in it. Someone is singing on the other side of the glass.",
+                "color": "white",
+                "italic": true
+              }
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.amethyst_block.chime",
+              "volume": 0.6,
+              "pitch": 0.6
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 500,
+          "actions": [
+            {
+              "type": "time",
+              "set": "sunrise"
+            },
+            {
+              "type": "fade",
+              "out": false,
+              "seconds": 3
+            },
+            {
+              "type": "heal"
+            },
+            {
+              "type": "sanity",
+              "amount": 0.15
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 560,
+          "actions": [
+            {
+              "type": "cutscene",
+              "lock": false
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 30,
+          "hidden": true
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Morning. The road, the dew, the waystation somewhere ahead. I feel almost rested.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    "act5_letters_home": {
+      "chapter": "act5",
+      "title": "Letters from Home",
+      "description": "A courier at Maud's door, with letters that followed you a very long way.",
+      "start_when": [
+        {
+          "type": "quest_active",
+          "quest": "act5_trials"
+        },
+        {
+          "type": "var",
+          "name": "act5_trials_done",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "var",
+          "name": "w_letters_home",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "w_letters_home",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "location": "refuge.messenger",
+          "tag": "story_w_courier",
+          "name": {
+            "text": "A courier",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_10.png"
+          },
+          "yaw": 0,
+          "unique": true
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Someone is knocking at Maud's gate.",
+            "color": "gold",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "w_courier",
+          "description": "Answer the door",
+          "waypoint": "refuge.messenger"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "npc",
+          "tag": "story_w_courier",
+          "vanish": "away"
+        }
+      ]
+    },
+    "act6_grey_patrol": {
+      "chapter": "act6",
+      "title": "The Grey Patrol",
+      "description": "The Order has people out here too - and they've heard about a light that walks alone.",
+      "start_when": [
+        {
+          "type": "quest_active",
+          "quest": "act6_wandering"
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act6_spotted"
+            },
+            {
+              "type": "var",
+              "name": "act6_wandering_quests_done",
+              "op": ">=",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "type": "var",
+          "name": "w_grey_patrol",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "w_grey_patrol",
+          "value": 1
+        },
+        {
+          "type": "cutscene",
+          "lock": true,
+          "hide_hud": true,
+          "mute_music": false,
+          "letterbox": true
+        },
+        {
+          "type": "camera",
+          "look_at_entity": "story_w_patrol"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Lanterns in the dark - three of them, moving in a line. Grey coats. They've seen you.",
+            "color": "red",
+            "italic": true
+          }
+        },
+        {
+          "type": "beyonder",
+          "dx": 12,
+          "dz": 6,
+          "tag": "story_w_patrol",
+          "pathway": "",
+          "sequence": 5,
+          "count": 3,
+          "hostile": true,
+          "name": {
+            "text": "Order Patrol",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "delay",
+          "ticks": 140,
+          "actions": [
+            {
+              "type": "cutscene",
+              "lock": false
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "near_entity",
+            "tag": "story_w_patrol",
+            "radius": 48,
+            "invert": true
+          },
+          "description": "Deal with the Order's patrol"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "give_book",
+          "title": "Patrol Orders",
+          "author": "The Twilight Hermit Order",
+          "pages": [
+            "To all patrols: the vessel is in the palace. The ritual waits on the sleeper's turning.\n\nA light has been seen walking alone. Do not engage. Report.",
+            "(Below, in another hand:) We engaged."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "mother_clue_count",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "w_board_hamlet_ferrow",
+      "block": {
+        "location": "hamlet_ferrow.board",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "act2"
+          },
+          {
+            "type": "var",
+            "name": "w_bounty_busy",
+            "invert": true
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "w_bounty_board"
+        }
+      ]
+    },
+    {
+      "id": "w_board_busy_hamlet_ferrow",
+      "block": {
+        "location": "hamlet_ferrow.board",
+        "radius": 2.5
+      },
+      "actions": [
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You already carry a bounty. Finish it first.",
+            "color": "gray",
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "w_board_hamlet_brookhollow",
+      "block": {
+        "location": "hamlet_brookhollow.board",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "act2"
+          },
+          {
+            "type": "var",
+            "name": "w_bounty_busy",
+            "invert": true
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "w_bounty_board"
+        }
+      ]
+    },
+    {
+      "id": "w_board_busy_hamlet_brookhollow",
+      "block": {
+        "location": "hamlet_brookhollow.board",
+        "radius": 2.5
+      },
+      "actions": [
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You already carry a bounty. Finish it first.",
+            "color": "gray",
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "w_board_hamlet_saltmarsh",
+      "block": {
+        "location": "hamlet_saltmarsh.board",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "act2"
+          },
+          {
+            "type": "var",
+            "name": "w_bounty_busy",
+            "invert": true
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "w_bounty_board"
+        }
+      ]
+    },
+    {
+      "id": "w_board_busy_hamlet_saltmarsh",
+      "block": {
+        "location": "hamlet_saltmarsh.board",
+        "radius": 2.5
+      },
+      "actions": [
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You already carry a bounty. Finish it first.",
+            "color": "gray",
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "w_lamp_1",
+      "block": {
+        "location": "hamlet_brookhollow.lamp_1",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "side_lamplighter"
+          },
+          {
+            "type": "is_night"
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.flintandsteel.use",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The wick catches. ({var:w_lamps}/4)",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "add_var",
+          "name": "w_lamps",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_lamp"
+        }
+      ]
+    },
+    {
+      "id": "w_lamp_2",
+      "block": {
+        "location": "hamlet_brookhollow.lamp_2",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "side_lamplighter"
+          },
+          {
+            "type": "is_night"
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.flintandsteel.use",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The wick catches. ({var:w_lamps}/4)",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "add_var",
+          "name": "w_lamps",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_lamp"
+        }
+      ]
+    },
+    {
+      "id": "w_lamp_3",
+      "block": {
+        "location": "hamlet_brookhollow.lamp_3",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "side_lamplighter"
+          },
+          {
+            "type": "is_night"
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.flintandsteel.use",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The wick catches. ({var:w_lamps}/4)",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "add_var",
+          "name": "w_lamps",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_lamp"
+        }
+      ]
+    },
+    {
+      "id": "w_lamp_4",
+      "block": {
+        "location": "hamlet_brookhollow.lamp_4",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "side_lamplighter"
+          },
+          {
+            "type": "is_night"
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.flintandsteel.use",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The wick catches. ({var:w_lamps}/4)",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "add_var",
+          "name": "w_lamps",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_lamp"
+        }
+      ]
+    },
+    {
+      "id": "w_tess_pond",
+      "block": {
+        "location": "hamlet_brookhollow.pond",
+        "radius": 3
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_miller"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Small footprints in the mud by the pond, heading up the hill. Beside them, a dog's.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Beside those - a woman's. Barefoot.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_tess_clue"
+        }
+      ]
+    },
+    {
+      "id": "w_tess_talk",
+      "entity": {
+        "tag": "story_w_tess"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_miller"
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "w_tess"
+        }
+      ]
+    },
+    {
+      "id": "w_candle",
+      "block": {
+        "location": "lost_harbor.lighthouse",
+        "radius": 4
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "side_widow"
+          },
+          {
+            "type": "is_night"
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "take",
+          "item": "minecraft:candle",
+          "count": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.candle.extinguish",
+          "volume": 1.0,
+          "pitch": 0.6
+        },
+        {
+          "type": "cutscene",
+          "lock": true,
+          "hide_hud": true,
+          "mute_music": false,
+          "letterbox": true
+        },
+        {
+          "type": "camera",
+          "look_at_entity": "story_w_tamas"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The flame stands up straight in the wind, as if the wind isn't there.",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "spawn",
+          "location": "lost_harbor.lighthouse",
+          "tag": "story_w_tamas",
+          "name": {
+            "text": "Tamas",
+            "color": "aqua"
+          },
+          "npc": {
+            "form": "lotmcraft:spirit_ghost",
+            "look_at_players": true
+          },
+          "yaw": 0,
+          "dz": -3,
+          "unique": true
+        },
+        {
+          "type": "delay",
+          "ticks": 220,
+          "actions": [
+            {
+              "type": "cutscene",
+              "lock": false
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 60,
+          "actions": [
+            {
+              "type": "show_choice",
+              "choice": "w_tamas"
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_candle_lit"
+        }
+      ]
+    },
+    {
+      "id": "w_verse_story_w_ferrow_elder",
+      "entity": {
+        "tag": "story_w_ferrow_elder"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_song"
+      },
+      "once": true,
+      "priority": 15,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Verse",
+          "lines": [
+            {
+              "text": "'In Ferrow we fight in a ring of string / and shake hands after, and drink, and sing.'",
+              "color": "gold"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_verses",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_verse"
+        }
+      ]
+    },
+    {
+      "id": "w_verse_story_w_brook_elder",
+      "entity": {
+        "tag": "story_w_brook_elder"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_song"
+      },
+      "once": true,
+      "priority": 15,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Verse",
+          "lines": [
+            {
+              "text": "'The miller's wheel and the miller's grain / and a lamp in the window against the rain.'",
+              "color": "gold"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_verses",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_verse"
+        }
+      ]
+    },
+    {
+      "id": "w_verse_story_w_salt_elder",
+      "entity": {
+        "tag": "story_w_salt_elder"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_song"
+      },
+      "once": true,
+      "priority": 15,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Verse",
+          "lines": [
+            {
+              "text": "'The fog took him out and the fog keeps him still / and I light him a candle and always will.'",
+              "color": "gold"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_verses",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_verse"
+        }
+      ]
+    },
+    {
+      "id": "w_bard_sing",
+      "entity": {
+        "tag": "story_w_bard"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "side_song"
+          },
+          {
+            "type": "var",
+            "name": "w_verses",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "cutscene",
+          "lock": true,
+          "hide_hud": true,
+          "mute_music": false,
+          "letterbox": true
+        },
+        {
+          "type": "camera",
+          "look_at_entity": "story_w_bard"
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:music_disc.otherside",
+          "volume": 0.6,
+          "pitch": 1.0
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Isra sings the three verses, and then a fourth she made up herself - about a stranger with a light that nobody can see.",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "delay",
+          "ticks": 260,
+          "actions": [
+            {
+              "type": "cutscene",
+              "lock": false
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_song_sung"
+        }
+      ]
+    },
+    {
+      "id": "w_bard",
+      "entity": {
+        "tag": "story_w_bard"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Isra, a bard",
+          "lines": [
+            "Three verses. Ferrow, Brookhollow, the marsh. I'll be right here, rhyming 'lantern' with nothing."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_letter_1",
+      "block": {
+        "location": "hamlet_ferrow.letter",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act2"
+      },
+      "once": true,
+      "priority": -2,
+      "actions": [
+        {
+          "type": "give_book",
+          "title": "Unsent Letter (1 of 8)",
+          "author": "Aldo",
+          "pages": [
+            "Dear Ilse - the recruiter says the war pays three silver a week. I'll send most of it home. Don't let Mam sell the goat."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_letters",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "w_letters",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Half of Aldo's letters found.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_letter"
+        }
+      ]
+    },
+    {
+      "id": "w_letter_2",
+      "block": {
+        "location": "hamlet_brookhollow.letter",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act2"
+      },
+      "once": true,
+      "priority": -2,
+      "actions": [
+        {
+          "type": "give_book",
+          "title": "Unsent Letter (2 of 8)",
+          "author": "Aldo",
+          "pages": [
+            "Ilse - we marched past a mill today and I thought of ours. I'm learning to read properly. This is my first letter I wrote myself."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_letters",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "w_letters",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Half of Aldo's letters found.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_letter"
+        }
+      ]
+    },
+    {
+      "id": "w_letter_3",
+      "block": {
+        "location": "ruined_tower_brook.letter",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act2"
+      },
+      "once": true,
+      "priority": -2,
+      "actions": [
+        {
+          "type": "give_book",
+          "title": "Unsent Letter (3 of 8)",
+          "author": "Aldo",
+          "pages": [
+            "Ilse, we're posted at a tower. It's cold. The captain says something lives in the valley to the west. The valley where the village is."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_letters",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "w_letters",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Half of Aldo's letters found.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_letter"
+        }
+      ]
+    },
+    {
+      "id": "w_letter_4",
+      "block": {
+        "location": "hamlet_saltmarsh.letter",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act2"
+      },
+      "once": true,
+      "priority": -2,
+      "actions": [
+        {
+          "type": "give_book",
+          "title": "Unsent Letter (4 of 8)",
+          "author": "Aldo",
+          "pages": [
+            "Ilse - they've told us to cordon the village. Nobody in, nobody out. There's smoke. Nobody will say what happened. I can't sleep."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_letters",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "w_letters",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Half of Aldo's letters found.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_letter"
+        }
+      ]
+    },
+    {
+      "id": "w_letter_5",
+      "block": {
+        "location": "withering_town.board",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act2"
+      },
+      "once": true,
+      "priority": -2,
+      "actions": [
+        {
+          "type": "give_book",
+          "title": "Unsent Letter (5 of 8)",
+          "author": "Aldo",
+          "pages": [
+            "Ilse. I saw a grey man come out of the smoke carrying a woman. She was singing. The captain told us to look away. I looked."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_letters",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "w_letters",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Half of Aldo's letters found.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_letter"
+        }
+      ]
+    },
+    {
+      "id": "w_letter_6",
+      "block": {
+        "location": "lost_harbor.quay",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act2"
+      },
+      "once": true,
+      "priority": -2,
+      "actions": [
+        {
+          "type": "give_book",
+          "title": "Unsent Letter (6 of 8)",
+          "author": "Aldo",
+          "pages": [
+            "Ilse, I've left the army. I followed the grey men to the coast. They put her on a black ship. I'm sorry for the money. I'm sorry."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_letters",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "w_letters",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Half of Aldo's letters found.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_letter"
+        }
+      ]
+    },
+    {
+      "id": "w_letter_7",
+      "block": {
+        "location": "refuge.shrine",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act2"
+      },
+      "once": true,
+      "priority": -2,
+      "actions": [
+        {
+          "type": "give_book",
+          "title": "Unsent Letter (7 of 8)",
+          "author": "Aldo",
+          "pages": [
+            "Ilse - if you ever get this - there's a survivor from the village. A youngster. Something follows them that isn't a person. Something kind."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_letters",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "w_letters",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Half of Aldo's letters found.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_letter"
+        }
+      ]
+    },
+    {
+      "id": "w_letter_8",
+      "block": {
+        "location": "city_market.board",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act2"
+      },
+      "once": true,
+      "priority": -2,
+      "actions": [
+        {
+          "type": "give_book",
+          "title": "Unsent Letter (8 of 8)",
+          "author": "Aldo",
+          "pages": [
+            "Ilse. I'm going home. I'm going to tell you all of it to your face, so I don't have to write it. Put the kettle on. - your brother, Aldo."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_letters",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "w_letters",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Half of Aldo's letters found.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "w_letter"
+        }
+      ]
+    },
+    {
+      "id": "w_stone_1",
+      "block": {
+        "location": "fl_stone_1.stone",
+        "radius": 3
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "act6"
+          },
+          {
+            "type": "ember",
+            "min": 1
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.firecharge.use",
+          "volume": 1.0,
+          "pitch": 1.2
+        },
+        {
+          "type": "set_var",
+          "name": "w_stone_1_lit",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "w_stones",
+          "amount": 1
+        },
+        {
+          "type": "sanity",
+          "amount": 0.1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The bowl catches your light and keeps it. ({var:w_stones}/5)",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "w_stone"
+        }
+      ]
+    },
+    {
+      "id": "w_stone_2",
+      "block": {
+        "location": "fl_stone_2.stone",
+        "radius": 3
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "act6"
+          },
+          {
+            "type": "ember",
+            "min": 1
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.firecharge.use",
+          "volume": 1.0,
+          "pitch": 1.2
+        },
+        {
+          "type": "set_var",
+          "name": "w_stone_2_lit",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "w_stones",
+          "amount": 1
+        },
+        {
+          "type": "sanity",
+          "amount": 0.1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The bowl catches your light and keeps it. ({var:w_stones}/5)",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "w_stone"
+        }
+      ]
+    },
+    {
+      "id": "w_stone_3",
+      "block": {
+        "location": "fl_stone_3.stone",
+        "radius": 3
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "act6"
+          },
+          {
+            "type": "ember",
+            "min": 1
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.firecharge.use",
+          "volume": 1.0,
+          "pitch": 1.2
+        },
+        {
+          "type": "set_var",
+          "name": "w_stone_3_lit",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "w_stones",
+          "amount": 1
+        },
+        {
+          "type": "sanity",
+          "amount": 0.1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The bowl catches your light and keeps it. ({var:w_stones}/5)",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "w_stone"
+        }
+      ]
+    },
+    {
+      "id": "w_stone_4",
+      "block": {
+        "location": "fl_stone_4.stone",
+        "radius": 3
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "act6"
+          },
+          {
+            "type": "ember",
+            "min": 1
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.firecharge.use",
+          "volume": 1.0,
+          "pitch": 1.2
+        },
+        {
+          "type": "set_var",
+          "name": "w_stone_4_lit",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "w_stones",
+          "amount": 1
+        },
+        {
+          "type": "sanity",
+          "amount": 0.1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The bowl catches your light and keeps it. ({var:w_stones}/5)",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "w_stone"
+        }
+      ]
+    },
+    {
+      "id": "w_stone_5",
+      "block": {
+        "location": "fl_stone_5.stone",
+        "radius": 3
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "act6"
+          },
+          {
+            "type": "ember",
+            "min": 1
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.firecharge.use",
+          "volume": 1.0,
+          "pitch": 1.2
+        },
+        {
+          "type": "set_var",
+          "name": "w_stone_5_lit",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "w_stones",
+          "amount": 1
+        },
+        {
+          "type": "sanity",
+          "amount": 0.1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The bowl catches your light and keeps it. ({var:w_stones}/5)",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "w_stone"
+        }
+      ]
+    },
+    {
+      "id": "w_echo_1",
+      "block": {
+        "location": "fl_ruin_1.mural",
+        "radius": 4
+      },
+      "if": {
+        "type": "var",
+        "name": "act6"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "MURAL: A god with a face of light, giving lamps to small figures. The figures bow. The god is smiling, and very tired.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_echoes",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_echo"
+        }
+      ]
+    },
+    {
+      "id": "w_echo_2",
+      "block": {
+        "location": "fl_ruin_2.mural",
+        "radius": 4
+      },
+      "if": {
+        "type": "var",
+        "name": "act6"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "MURAL: The same god, falling. Not struck - falling, the way a candle falls over when it burns down. The figures run with their lamps.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_echoes",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_echo"
+        }
+      ]
+    },
+    {
+      "id": "w_echo_3",
+      "block": {
+        "location": "fl_ruin_3.mural",
+        "radius": 4
+      },
+      "if": {
+        "type": "var",
+        "name": "act6"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "MURAL: Giants building a court by the sea, and inside it a bed of stone for one who sleeps. Above the bed, a door painted shut.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_echoes",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_echo"
+        }
+      ]
+    },
+    {
+      "id": "w_echo_4",
+      "block": {
+        "location": "fl_ruin_4.mural",
+        "radius": 4
+      },
+      "if": {
+        "type": "var",
+        "name": "act6"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "MURAL: A single small figure carrying not a lamp but a seed, walking out of the picture's edge, toward the viewer.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "w_echoes",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "w_echo"
+        }
+      ]
+    },
+    {
+      "id": "w_camp_1",
+      "block": {
+        "location": "fl_camp_1.cache",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act6"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A dead fire, a torn tent. In the crate: dried meat, a flint, a note that says only 'NOT THE WELL'.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "give",
+          "item": "minecraft:cooked_beef",
+          "count": 6
+        },
+        {
+          "type": "give",
+          "item": "minecraft:torch",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "w_camp_2",
+      "block": {
+        "location": "fl_camp_2.cache",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act6"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "This camp was left in a hurry. Bedrolls still laid out. The chest is full - and something is crawling out from under the tent.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "give",
+          "item": "minecraft:bread",
+          "count": 8
+        },
+        {
+          "type": "spawn",
+          "entity": "lotmcraft:degenerate",
+          "location": "fl_camp_2.fire",
+          "dx": -2,
+          "tag": "story_w_camp_ambush"
+        },
+        {
+          "type": "spawn",
+          "entity": "lotmcraft:degenerate",
+          "location": "fl_camp_2.fire",
+          "dx": 2,
+          "tag": "story_w_camp_ambush"
+        }
+      ]
+    },
+    {
+      "id": "w_camp_3",
+      "block": {
+        "location": "fl_camp_3.cache",
+        "radius": 3
+      },
+      "if": {
+        "type": "var",
+        "name": "act6"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A neat camp. Somebody careful. A grey thread on the tent flap. A map with the palace by the shore circled twice.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "give",
+          "item": "minecraft:golden_carrot",
+          "count": 6
+        },
+        {
+          "type": "add_var",
+          "name": "mother_clue_count",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "w_talk_act4",
+      "entity": {
+        "tag": "story_a4_companion"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "act4_withering"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "with_player"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "wounded"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "returned"
+              }
+            ]
+          }
+        ]
+      },
+      "once": true,
+      "priority": 12,
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "nell"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Nell Ashby",
+              "lines": [
+                "Can I tell you something? Hester doesn't think I'm keen. She thinks I'm convenient. I'm the one who doesn't ask questions.",
+                "I've started asking questions. In my head. I just don't say them."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "gideon"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Gideon Rook",
+              "lines": [
+                "My first posting was a village a lot like Hollowmere. Sickness, quarantine, a priest who'd stopped praying.",
+                "I did everything right that time. Rules, procedure, all of it. Half the village still died. You learn to live with 'still'."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "wren"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "You want to know how I met Crane? I tried to rob him. He offered me a job instead.",
+                "Turns out stealing from people who expect it is boring. Stealing from people who don't is lonely. Finding things is better."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "show_choice",
+              "choice": "w_talk_act4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_talk_act4b",
+      "entity": {
+        "tag": "story_a4_companion"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "act4_harbor"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "with_player"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "wounded"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "returned"
+              }
+            ]
+          }
+        ]
+      },
+      "once": true,
+      "priority": 12,
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "nell"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Nell Ashby",
+              "lines": [
+                "Do you ever wonder what she's like? Your mother. Not the - not what they want her for. Her.",
+                "I'm sorry. That was a strange question. I just think you should get to say."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "gideon"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Gideon Rook",
+              "lines": [
+                "The task force at the yard - I trained two of them. Good lads. They'll go in like it's a parade.",
+                "If it goes wrong, you don't come back for us. That's an order. You'll ignore it, I know. I'm saying it anyway."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "wren"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "I don't like the sea. I told you that. Here's what I didn't tell you: my father sailed out of a port like this and didn't come back.",
+                "So when you get on a boat to go after yours - and you will - I'm coming. Don't make it weird."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "show_choice",
+              "choice": "w_talk_act4b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_talk_act5",
+      "entity": {
+        "tag": "story_a4_companion"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "act5_trials"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "with_player"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "wounded"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "returned"
+              }
+            ]
+          }
+        ]
+      },
+      "once": true,
+      "priority": 12,
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "nell"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Nell Ashby",
+              "lines": [
+                "I wrote a report last night. Then I burned it. That's the first report I've ever burned.",
+                "I don't know which side I'm on any more. I think it's yours. Is that allowed?"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "gideon"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Gideon Rook",
+              "lines": [
+                "Maud says you talk in your sleep. You say 'lamp'. Over and over.",
+                "My wife used to leave a lamp burning when I was on a posting. I haven't thought of that in years."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "wren"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "Nobody's ever paid me back for a favour. Not once. You keep doing these trials like you owe the world something.",
+                "You don't. For the record. You don't owe anybody anything."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "show_choice",
+              "choice": "w_talk_act5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_talk_act6",
+      "entity": {
+        "tag": "story_a4_companion"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "quest_active",
+                "quest": "act6_city"
+              },
+              {
+                "type": "var",
+                "name": "act6_companion_alive"
+              }
+            ]
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "with_player"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "wounded"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "returned"
+              }
+            ]
+          }
+        ]
+      },
+      "once": true,
+      "priority": 12,
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "nell"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Nell Ashby",
+              "lines": [
+                "I thought I died back there. In the dark. It was quiet. It wasn't so bad.",
+                "Then I heard your light. You can hear it, did you know that? It hums."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "gideon"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Gideon Rook",
+              "lines": [
+                "I've been in a lot of dark places. That was the first one that felt like it was looking at me.",
+                "It looked at you too. And then it looked away. I saw it look away."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "wren"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "You came back for me. Well - you didn't, I came back for you. But you would have.",
+                "...Shut up. I'm not crying, it's the lamps. Too bright in this city."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "show_choice",
+              "choice": "w_talk_act6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_talk_act7",
+      "entity": {
+        "tag": "story_a4_companion"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "act7_court"
+          },
+          {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "with_player"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "wounded"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "returned"
+              }
+            ]
+          }
+        ]
+      },
+      "once": true,
+      "priority": 12,
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "nell"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Nell Ashby",
+              "lines": [
+                "Whatever you decide in there - I'll write it down true. Every word. Nobody gets to say it was anything but your choice."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "gideon"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Gideon Rook",
+              "lines": [
+                "Twenty-three years. I always wondered what the last one would be for. Now I know. It's for this. Go on."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "wren"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "I'll be right behind you. Not running. For once. ...Don't tell anyone."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "show_choice",
+              "choice": "w_talk_act7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_talk_idle",
+      "entity": {
+        "tag": "story_a4_companion"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "nell"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Nell Ashby",
+              "lines": [
+                "I'm here. Just thinking."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "gideon"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Gideon Rook",
+              "lines": [
+                "Eyes front."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_id",
+            "value": "wren"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "What? I'm not doing anything."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_courier_talk",
+      "entity": {
+        "tag": "story_w_courier"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act5_letters_home"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "A courier",
+          "lines": [
+            "Letters for the one with the light. Three of them. Took me a month to find you - they all said 'just follow the strange stories'."
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_withering_choice",
+            "value": "saved"
+          },
+          "then": [
+            {
+              "type": "give_book",
+              "title": "From Hollowmere",
+              "author": "Ada Ashdown",
+              "pages": [
+                "Elias walks again. The grey stuff is gone from our floor. The baby laughs at nothing, the way babies do.\n\nWe light a candle for you every night. - Ada"
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "give_book",
+              "title": "From Hollowmere",
+              "author": "Dr. Abel Quist",
+              "pages": [
+                "The growth has stopped spreading. The Ashdown child is well. I don't know what you did, or didn't do. I'm writing it down anyway. - Quist"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a4_path",
+            "value": "order"
+          },
+          "then": [
+            {
+              "type": "give_book",
+              "title": "Unsigned",
+              "author": "-",
+              "pages": [
+                "Do you ever wonder why we keep asking you questions? Because the answers are always more interesting than the people who give them. Come home soon. - H."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a4_path",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "give_book",
+              "title": "From the Church",
+              "author": "-",
+              "pages": [
+                "The Church prays for you, officially. I pray for you unofficially, which counts for more, I think. Come back. - {var:mentor_name}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a4_path",
+            "value": "alone"
+          },
+          "then": [
+            {
+              "type": "give_book",
+              "title": "From the Pawnshop",
+              "author": "L. Crane",
+              "pages": [
+                "Your account is in arrears. I have, however, decided not to collect while you are doing something interesting. Don't die. It's bad for business. - C."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Letters. People out there who know my name and want me back.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "sanity",
+          "amount": 0.2
+        },
+        {
+          "type": "trigger",
+          "id": "w_courier"
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "w_bounty_board",
+      "speaker": "The Bounty Board",
+      "lines": [
+        {
+          "text": "Notices nailed over notices. Most are years old. A few are fresh, and paid in good coin.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "prowlers",
+          "text": "Night Prowlers (6 emeralds)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "w_bounty_busy",
+              "value": 1
+            },
+            {
+              "type": "start_quest",
+              "quest": "side_bounty_prowlers"
+            }
+          ]
+        },
+        {
+          "id": "webs",
+          "text": "Webs in the Barns (5 emeralds)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "w_bounty_busy",
+              "value": 1
+            },
+            {
+              "type": "start_quest",
+              "quest": "side_bounty_webs"
+            }
+          ]
+        },
+        {
+          "id": "archers",
+          "text": "Bones on the Ridge (6 emeralds)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "w_bounty_busy",
+              "value": 1
+            },
+            {
+              "type": "start_quest",
+              "quest": "side_bounty_archers"
+            }
+          ]
+        },
+        {
+          "id": "hound",
+          "text": "The Grey Hound (12 emeralds)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "w_bounty_busy",
+              "value": 1
+            },
+            {
+              "type": "start_quest",
+              "quest": "side_bounty_hound"
+            },
+            {
+              "type": "spawn",
+              "entity": "lotmcraft:shadow_hound",
+              "location": "hamlet_ferrow.ring",
+              "tag": "story_w_hound",
+              "name": {
+                "text": "The Grey Hound",
+                "color": "dark_red"
+              },
+              "health": 60,
+              "unique": true
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": "Not now",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "w_tess",
+      "speaker": "Tess",
+      "lines": [
+        "Shh! You'll scare her. The lady. She only comes when it's quiet.",
+        {
+          "text": "A dog is curled at her feet, grey-muzzled, watching you.",
+          "color": "gray",
+          "italic": true
+        },
+        "She sings about a lamp in a window. She says somebody's coming to take the singing away. She says she's waiting for her child."
+      ],
+      "options": [
+        {
+          "id": "home",
+          "text": "\"Let's get you home. Your father's frightened.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Tess",
+              "lines": [
+                "...All right. Can the dog come?"
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "w_kindness",
+              "amount": 1
+            },
+            {
+              "type": "npc",
+              "tag": "story_w_tess",
+              "vanish": {
+                "when": "now",
+                "effect": "smoke"
+              }
+            },
+            {
+              "type": "trigger",
+              "id": "w_tess_found"
+            }
+          ]
+        },
+        {
+          "id": "lady",
+          "text": "\"What does the lady look like?\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "w_tess_asked",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Tess",
+              "lines": [
+                "Grey. Grey all down one side, like a statue somebody forgot to finish. And sad. She's always looking east."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "A chill. East is where the convoy went.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "mother_clue_count",
+              "amount": 1
+            },
+            {
+              "type": "show_choice",
+              "choice": "w_tess"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "w_tess_asked",
+            "invert": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "w_tamas",
+      "speaker": "Tamas",
+      "lines": [
+        "A candle. She still lights them. Of course she does.",
+        "I went into the fog after a ship that wasn't there. It's lovely in the fog. It's so quiet. Nobody needs anything from you."
+      ],
+      "options": [
+        {
+          "id": "rest",
+          "text": "\"She wants you to rest. Let go.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Tamas",
+              "lines": [
+                "...Tell her I'm not cold. Tell her that."
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "w_kindness",
+              "amount": 1
+            },
+            {
+              "type": "npc",
+              "tag": "story_w_tamas",
+              "vanish": {
+                "when": "now",
+                "effect": "sparkle"
+              }
+            },
+            {
+              "type": "trigger",
+              "id": "w_tamas_done"
+            }
+          ]
+        },
+        {
+          "id": "ship",
+          "text": "\"What did you see out there?\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Tamas",
+              "lines": [
+                "A black ship. Twice. Once nine years ago, empty. Once this summer, full. Grey men. A woman who sang in her sleep.",
+                "The fog opened for them. It doesn't open for anyone."
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "mother_clue_count",
+              "amount": 1
+            },
+            {
+              "type": "npc",
+              "tag": "story_w_tamas",
+              "vanish": {
+                "when": "now",
+                "effect": "sparkle"
+              }
+            },
+            {
+              "type": "trigger",
+              "id": "w_tamas_done"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w_talk_act4",
+      "speaker": "{var:companion_name}",
+      "lines": [
+        {
+          "text": "They glance at you, then away.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "warm",
+          "text": "\"You're not what I expected.\"",
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "companion_bond",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "Something in their face eases.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cool",
+          "text": "\"I'm glad you're here.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "A nod. Fair enough.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    },
+    {
+      "id": "w_talk_act4b",
+      "speaker": "{var:companion_name}",
+      "lines": [
+        {
+          "text": "They glance at you, then away.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "warm",
+          "text": "\"Thank you for telling me.\"",
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "companion_bond",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "Something in their face eases.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cool",
+          "text": "\"We'll talk about it later.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "A nod. Fair enough.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    },
+    {
+      "id": "w_talk_act5",
+      "speaker": "{var:companion_name}",
+      "lines": [
+        {
+          "text": "They glance at you, then away.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "warm",
+          "text": "\"You're on my side. You always were.\"",
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "companion_bond",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "Something in their face eases.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cool",
+          "text": "\"Let's just get through this.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "A nod. Fair enough.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    },
+    {
+      "id": "w_talk_act6",
+      "speaker": "{var:companion_name}",
+      "lines": [
+        {
+          "text": "They glance at you, then away.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "warm",
+          "text": "\"I'm glad you're back.\"",
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "companion_bond",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "Something in their face eases.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cool",
+          "text": "\"Keep close this time.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "A nod. Fair enough.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    },
+    {
+      "id": "w_talk_act7",
+      "speaker": "{var:companion_name}",
+      "lines": [
+        {
+          "text": "They glance at you, then away.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "warm",
+          "text": "\"Thank you. For everything.\"",
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "companion_bond",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "Something in their face eases.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cool",
+          "text": "\"Stay close.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                {
+                  "text": "A nod. Fair enough.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    }
+  ]
+}

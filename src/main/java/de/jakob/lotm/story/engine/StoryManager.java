@@ -375,6 +375,37 @@ public final class StoryManager {
         return cancel;
     }
 
+    public static List<net.minecraft.core.BlockPos> clickableNear(ServerPlayer player, double range) {
+        List<net.minecraft.core.BlockPos> out = new ArrayList<>();
+        StoryContext ctx = contextFor(player);
+        if (ctx == null) return out;
+        StoryProgress p = ctx.progress();
+        for (StoryDefinition.Interaction interaction : ctx.story().interactions()) {
+            StoryDefinition.BlockTarget target = interaction.block();
+            if (target == null || target.location() == null) continue;
+            if (interaction.once() && p.usedInteractions().contains(interaction.id())) continue;
+            net.minecraft.core.GlobalPos g = StoryLocations.peek(ctx.server(), ctx.story(), target.location());
+            if (g == null || !player.level().dimension().equals(g.dimension()) || g.pos().getCenter().distanceTo(player.position()) > range) continue;
+            if (!interaction.condition().test(ctx)) continue;
+            out.add(g.pos());
+        }
+        for (var entry : p.active().entrySet()) {
+            StoryQuest quest = ctx.story().quest(entry.getKey());
+            if (quest == null) continue;
+            QuestState state = entry.getValue();
+            for (int i = 0; i < quest.objectives().size(); i++) {
+                StoryObjective o = quest.objectives().get(i);
+                String loc = o.clickLocation();
+                if (loc == null || !isEligible(quest, state, i) || state.get(i) >= o.count()) continue;
+                net.minecraft.core.GlobalPos g = StoryLocations.peek(ctx.server(), ctx.story(), loc);
+                if (g != null && player.level().dimension().equals(g.dimension()) && g.pos().getCenter().distanceTo(player.position()) <= range) {
+                    out.add(g.pos());
+                }
+            }
+        }
+        return out;
+    }
+
     public static boolean onInteractBlock(ServerPlayer player, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
         StoryContext ctx = contextFor(player);
         if (ctx == null) return false;

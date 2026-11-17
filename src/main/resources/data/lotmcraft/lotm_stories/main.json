@@ -22,7 +22,8 @@
       "doWeatherCycle": false,
       "doInsomnia": false,
       "doTraderSpawning": false,
-      "allowBeyonderSpawning": false
+      "allowBeyonderSpawning": false,
+      "allowAbilityGriefing": false
     }
   },
 
@@ -94,7 +95,7 @@
     },
 
     "safehouse": {
-      "relative_to": "village", "dx": -320, "dz": -240, "lazy": true,
+      "relative_to": "village", "dx": -240, "dz": -180, "lazy": true,
       "structure": "lotmcraft:beyonder_hideout", "ground_level": 1, "blend": true,
       "entities": [
         {"at": "front", "dx": 0, "yaw": 180, "tag": "story_figure_safehouse",
@@ -113,7 +114,7 @@
 
     "city": {
       "_comment": "The large Victorian city, built by the story (priority: first, so the road to it exists early). Everything around it keeps clear of its footprint.",
-      "relative_to": "village", "dx": 40, "dz": 470, "lazy": true, "priority": 100,
+      "relative_to": "village", "dx": 30, "dz": 380, "lazy": true, "priority": 100,
       "exclude_entities": ["lotmcraft:beyonder_spawner", "lotmcraft:beyonder_npc"],
       "structure": "lotmcraft:victorian_city_large", "ground_level": 9, "blend": true, "blend_margin": 14, "foundation": "minecraft:stone"
     },
@@ -182,10 +183,10 @@
     },
     "brennan_farm": {
       "_comment": "The incident a church sends its new recruit to: a farmhand drank something he should not have.",
-      "relative_to": "city", "dx": 120, "dz": 280, "lazy": true, "structure": "lotmcraft:story/incident_farm", "ground_level": 1, "blend": true
+      "relative_to": "city", "dx": 100, "dz": 220, "lazy": true, "structure": "lotmcraft:story/incident_farm", "ground_level": 1, "blend": true
     },
     "trader_camp": {
-      "relative_to": "village", "dx": 300, "dz": 30, "lazy": true,
+      "relative_to": "village", "dx": 220, "dz": 30, "lazy": true,
       "structure": "lotmcraft:story/trader_camp", "ground_level": 1, "blend": true, "foundation": "minecraft:dirt",
       "entities": [
         {"at": "trader", "yaw": 180, "tag": "story_trader", "name": {"text": "The Trader", "color": "gold"},

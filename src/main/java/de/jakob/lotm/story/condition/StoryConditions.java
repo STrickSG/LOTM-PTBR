@@ -213,5 +213,6 @@ public final class StoryConditions {
             };
         });
             de.jakob.lotm.story.action.StoryExtras.registerConditions();
+            de.jakob.lotm.story.action.StoryForsaken.registerConditions();
     }
 }

@@ -6,6 +6,7 @@ import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.story.data.StoryJson;
 import de.jakob.lotm.story.data.StoryParseContext;
 import de.jakob.lotm.story.data.StoryText;
+import de.jakob.lotm.story.engine.StoryCombat;
 import de.jakob.lotm.story.engine.StoryContext;
 import de.jakob.lotm.story.engine.StoryContext.Target;
 import de.jakob.lotm.story.engine.StoryLocations;
@@ -35,7 +36,8 @@ final class StoryBeyonderActions {
     }
 
     private record Spec(String pathway, int sequence, String skin, StoryText name, @Nullable String tag, int count,
-                        @Nullable String location, double dx, double dy, double dz, double spread, boolean unique) {
+                        @Nullable String location, double dx, double dy, double dz, double spread, boolean unique,
+                        boolean unkillable, boolean bossBar, double health) {
 
         static Spec parse(JsonObject json) {
             String location = StoryJson.getString(json, "location", null);
@@ -44,7 +46,9 @@ final class StoryBeyonderActions {
                     StoryJson.getString(json, "skin", ""), StoryText.parse(json.get("name")), StoryJson.getString(json, "tag", null),
                     Math.max(1, StoryJson.getInt(json, "count", 1)), location,
                     StoryJson.getDouble(json, "dx", 0), StoryJson.getDouble(json, "dy", 0), StoryJson.getDouble(json, "dz", 0),
-                    StoryJson.getDouble(json, "spread", 2), StoryJson.getBool(json, "unique", false));
+                    StoryJson.getDouble(json, "spread", 2), StoryJson.getBool(json, "unique", false),
+                    StoryJson.getBool(json, "unkillable", false), StoryJson.getBool(json, "boss_bar", false),
+                    StoryJson.getDouble(json, "health", 0));
         }
 
         BeyonderNPCEntity create(ServerLevel level, boolean hostile, Vec3 at) {
@@ -66,6 +70,8 @@ final class StoryBeyonderActions {
                     chosen, Math.max(0, Math.min(9, seqOverride)), false, false);
             npc.setPersistenceRequired();
             if (tag != null) npc.addTag(tag);
+            if (unkillable) npc.addTag(StoryCombat.UNKILLABLE_TAG);
+            if (health > 0) StoryCombat.setMaxHealth(npc, health);
             return npc;
         }
     }
@@ -85,6 +91,7 @@ final class StoryBeyonderActions {
                     npc.setCustomNameVisible(true);
                 }
                 anchor.level.addFreshEntity(npc);
+                if (spec.bossBar()) StoryCombat.trackBoss(npc);
             }
         };
     }
