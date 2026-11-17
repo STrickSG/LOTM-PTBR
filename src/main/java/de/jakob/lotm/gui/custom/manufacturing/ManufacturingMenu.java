@@ -100,6 +100,10 @@ public abstract class ManufacturingMenu extends AbstractContainerMenu {
         PacketHandler.sendToPlayer(serverPlayer, new SyncManufacturingOptionsPacket(containerId, computed));
     }
 
+    public boolean searchable() {
+        return false;
+    }
+
     protected ItemStack craftSecondary(ServerPlayer player, int option) {
         return ItemStack.EMPTY;
     }

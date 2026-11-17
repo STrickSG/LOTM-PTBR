@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -108,7 +109,9 @@ public class LifeExtractionAbility extends SelectableAbility {
                     done[0] = true;
                     return;
                 }
-                List<LivingEntity> hits = AbilityUtil.getNearbyEntities(entity, serverLevel, point, HIT_RADIUS);
+                List<LivingEntity> hits = serverLevel.getEntitiesOfClass(LivingEntity.class, new AABB(point, point).inflate(HIT_RADIUS),
+                        other -> other != entity && other.isAlive() && other.getBoundingBox().inflate(HIT_RADIUS / 2).contains(point)
+                                && !(other instanceof Player player && (player.isCreative() || player.isSpectator())) && AbilityUtil.mayTarget(entity, other));
                 if (hits.isEmpty()) continue;
                 drain(serverLevel, entity, List.of(hits.getFirst()), damage, absorb);
                 done[0] = true;

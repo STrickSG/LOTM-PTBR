@@ -13,8 +13,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -44,7 +46,7 @@ public class DissociationAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 25;
+        return 50;
     }
 
     @Override
@@ -70,7 +72,6 @@ public class DissociationAbility extends ToggleAbility {
         Set<BlockPos> checked = new HashSet<>();
         for (double travelled = 0; travelled <= length + 1; travelled += 1) {
             Vec3 point = startPos.add(direction.scale(travelled));
-            hit.addAll(AbilityUtil.getNearbyEntities(entity, serverLevel, point, HIT_RADIUS));
             if (!breakBlocks) continue;
             BlockPos center = BlockPos.containing(point);
             for (BlockPos pos : BlockPos.betweenClosed(center.offset(-BLOCK_RADIUS, -BLOCK_RADIUS, -BLOCK_RADIUS), center.offset(BLOCK_RADIUS, BLOCK_RADIUS, BLOCK_RADIUS))) {
@@ -79,6 +80,14 @@ public class DissociationAbility extends ToggleAbility {
                 if (state.isAir() || state.getDestroySpeed(serverLevel, pos) < 0) continue;
                 serverLevel.destroyBlock(pos, false, entity);
             }
+        }
+        Vec3 endPos = startPos.add(direction.scale(length + 1));
+        AABB beam = new AABB(startPos, endPos).inflate(HIT_RADIUS);
+        for (LivingEntity candidate : serverLevel.getEntitiesOfClass(LivingEntity.class, beam, other -> other != entity && other.isAlive())) {
+            if (candidate instanceof Player player && (player.isCreative() || player.isSpectator())) continue;
+            if (!AbilityUtil.mayTarget(entity, candidate)) continue;
+            AABB box = candidate.getBoundingBox().inflate(HIT_RADIUS / 2);
+            if (box.contains(startPos) || box.clip(startPos, endPos).isPresent()) hit.add(candidate);
         }
         for (LivingEntity victim : hit) {
             victim.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.FIRE, entity), baseDamage);

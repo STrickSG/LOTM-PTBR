@@ -2,6 +2,7 @@ package de.jakob.lotm.gui.custom.manufacturing;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -10,9 +11,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.NotNull;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractContainerScreen<T> {
     private static final int OPTIONS_X = 44;
@@ -27,6 +30,7 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
     private static final int SLOT_INNER = 0xFF373737;
     private static final int ROW = 0xFF3D3022;
     private static final int ROW_HOVER = 0xFF5C4630;
+    private static final int SEARCH_WIDTH = 100;
 
     public ManufacturingScreen(T menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -39,6 +43,38 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
     }
 
     private int scroll = 0;
+    private EditBox search;
+
+    @Override
+    protected void init() {
+        super.init();
+        if (!menu.searchable()) return;
+        search = new EditBox(font, leftPos + OPTIONS_X + OPTIONS_WIDTH - SEARCH_WIDTH - 4, topPos + 4, SEARCH_WIDTH, 12, Component.translatable("gui.lotmcraft.manufacturing.search"));
+        search.setMaxLength(50);
+        search.setHint(Component.translatable("gui.lotmcraft.manufacturing.search").withStyle(ChatFormatting.DARK_GRAY));
+        search.setResponder(text -> scroll = 0);
+        addRenderableWidget(search);
+    }
+
+    private List<Integer> visible() {
+        List<String> options = menu.getOptions();
+        List<Integer> indices = new ArrayList<>();
+        String query = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < options.size(); i++) {
+            if (query.isEmpty() || rowLabel(i, options.get(i)).getString().toLowerCase(Locale.ROOT).contains(query)
+                    || options.get(i).toLowerCase(Locale.ROOT).contains(query)) indices.add(i);
+        }
+        return indices;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (search != null && search.isFocused() && keyCode != GLFW.GLFW_KEY_ESCAPE) {
+            search.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
 
     private Component fitted(Component label) {
         if (font.width(label) <= LABEL_WIDTH) return label;
@@ -47,15 +83,15 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
     }
 
     private int maxScroll() {
-        return Math.max(0, menu.getOptions().size() - VISIBLE_ROWS);
+        return Math.max(0, visible().size() - VISIBLE_ROWS);
     }
 
     private int hoveredRow(double mouseX, double mouseY) {
-        List<String> options = menu.getOptions();
+        List<Integer> shown = visible();
         int x = leftPos + OPTIONS_X;
-        for (int row = 0; row < VISIBLE_ROWS && row + scroll < options.size(); row++) {
+        for (int row = 0; row < VISIBLE_ROWS && row + scroll < shown.size(); row++) {
             int y = topPos + OPTIONS_Y + row * ROW_HEIGHT;
-            if (mouseX >= x && mouseX < x + OPTIONS_WIDTH && mouseY >= y && mouseY < y + ROW_HEIGHT) return row + scroll;
+            if (mouseX >= x && mouseX < x + OPTIONS_WIDTH && mouseY >= y && mouseY < y + ROW_HEIGHT) return shown.get(row + scroll);
         }
         return -1;
     }
@@ -186,18 +222,19 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
             graphics.fill(x, y, x + 16, y + 16, SLOT_INNER);
         }
         List<String> options = menu.getOptions();
+        List<Integer> shown = visible();
         scroll = Math.min(scroll, maxScroll());
         int hovered = hoveredRow(mouseX, mouseY);
         int x = leftPos + OPTIONS_X;
-        for (int row = 0; row < VISIBLE_ROWS && row + scroll < options.size(); row++) {
-            int i = row + scroll;
+        for (int row = 0; row < VISIBLE_ROWS && row + scroll < shown.size(); row++) {
+            int i = shown.get(row + scroll);
             int y = topPos + OPTIONS_Y + row * ROW_HEIGHT;
             graphics.fill(x, y, x + OPTIONS_WIDTH - 4, y + ROW_HEIGHT - 1, i == hovered ? ROW_HOVER : ROW);
             graphics.drawString(font, fitted(rowLabel(i, options.get(i))), x + 3, y + 1, 0xFFE8CF94, false);
         }
         if (maxScroll() > 0) {
             int trackHeight = VISIBLE_ROWS * ROW_HEIGHT - 1;
-            int thumbHeight = Math.max(6, trackHeight * VISIBLE_ROWS / options.size());
+            int thumbHeight = Math.max(6, trackHeight * VISIBLE_ROWS / shown.size());
             int thumbY = topPos + OPTIONS_Y + (trackHeight - thumbHeight) * scroll / maxScroll();
             graphics.fill(x + OPTIONS_WIDTH - 3, topPos + OPTIONS_Y, x + OPTIONS_WIDTH, topPos + OPTIONS_Y + trackHeight, ROW);
             graphics.fill(x + OPTIONS_WIDTH - 3, thumbY, x + OPTIONS_WIDTH, thumbY + thumbHeight, BORDER);

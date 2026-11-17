@@ -40,6 +40,11 @@ public class IngredientSummonMenu extends ManufacturingMenu {
         }
     }
 
+    @Override
+    public boolean searchable() {
+        return true;
+    }
+
     private static Set<String> summonable() {
         Set<String> ids = new LinkedHashSet<>();
         ids.add(WATER);

@@ -1832,6 +1832,7 @@
   "item.lotmcraft.beyonder_blood.owner": "Blood of a %s Beyonder, Sequence %s",
   "item.lotmcraft.charm": "Charm",
   "item.lotmcraft.blank_charm": "Blank Charm",
+  "gui.lotmcraft.manufacturing.search": "Search...",
   "item.lotmcraft.charm.named": "Charm of %s",
   "gui.lotmcraft.manufacturing.sub_ability": "%s: %s",
   "gui.lotmcraft.body_modification.remove_installed": "Right click to remove this artifact: costs %s raw meat",
