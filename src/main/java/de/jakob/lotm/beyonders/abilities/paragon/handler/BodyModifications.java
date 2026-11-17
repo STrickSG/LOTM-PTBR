@@ -57,7 +57,7 @@ public final class BodyModifications {
         Predicate<ItemStack> matcher() {
             return switch (kind) {
                 case "blood" -> stack -> stack.getItem() instanceof BeyonderBloodItem && pathway.equals(stack.get(ModDataComponents.BLOOD_PATHWAY));
-                case "artifact" -> stack -> stack.getItem() instanceof SealedArtifactItem && stack.has(ModDataComponents.SEALED_ARTIFACT_DATA);
+                case "artifact" -> stack -> stack.getItem() instanceof SealedArtifactItem && stack.has(ModDataComponents.SEALED_ARTIFACT_DATA) && !stack.has(ModDataComponents.MANUFACTURED_EXPIRES);
                 case "shulker" -> stack -> stack.getItem() instanceof BlockItem block && block.getBlock() instanceof ShulkerBoxBlock;
                 case "characteristic" -> stack -> stack.getItem() instanceof BeyonderCharacteristicItem characteristic
                         && String.valueOf(characteristic.getSequence()).equals(pathway)

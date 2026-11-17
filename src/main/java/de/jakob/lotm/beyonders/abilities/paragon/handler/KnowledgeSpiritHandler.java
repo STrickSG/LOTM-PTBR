@@ -71,7 +71,7 @@ public final class KnowledgeSpiritHandler {
     private static void strike(ServerPlayer victim, String pathway) {
         victim.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(SANITY_DAMAGE, victim);
         if (!victim.isCreative() && BeyonderData.isBeyonder(victim) && !CorruptionImmunity.hasImmunity(victim)
-                && BeyonderData.pathwayInfos.containsKey(pathway) && !CorruptionManager.get(victim).getTier(pathway).isAbove(CorruptionTier.MINOR)) {
+                && BeyonderData.implementedPathways.contains(pathway) && !CorruptionManager.get(victim).getTier(pathway).isAbove(CorruptionTier.MINOR)) {
             CorruptionManager.setPermanentTier(victim, pathway, CorruptionTier.NORMAL);
         }
         ServerLevel level = victim.serverLevel();

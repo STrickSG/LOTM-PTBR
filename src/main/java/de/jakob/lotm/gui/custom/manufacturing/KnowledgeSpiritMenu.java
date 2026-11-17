@@ -30,7 +30,7 @@ public class KnowledgeSpiritMenu extends ManufacturingMenu {
     @Override
     protected void computeOptions(List<String> options, List<Float> costs) {
         pending.clear();
-        for (String pathway : BeyonderData.pathways) {
+        for (String pathway : BeyonderData.implementedPathways) {
             if (!BeyonderData.pathwayInfos.containsKey(pathway)) continue;
             options.add("P:" + pathway);
             pending.add(pathway);
