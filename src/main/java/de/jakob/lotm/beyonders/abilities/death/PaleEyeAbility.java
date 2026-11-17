@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -26,6 +27,7 @@ public class PaleEyeAbility extends ToggleAbility {
 
     public PaleEyeAbility(String id) {
         super(id);
+        optimalDistance = 12.0f;
         canBeCopied = false;
         canBeUsedInArtifact = false;
         canBeShared = false;
@@ -89,5 +91,10 @@ public class PaleEyeAbility extends ToggleAbility {
     @Override
     public void stop(Level level, LivingEntity entity) {
 
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 25);
     }
 }

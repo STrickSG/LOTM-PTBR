@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightAging;
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
@@ -28,6 +29,7 @@ import java.util.Map;
 public class HealingAbility extends SelectableAbility {
     public HealingAbility(String id) {
         super(id, 10);
+        hasOptimalDistance = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 2, 4, 5, 7, 8, 9, 10));
@@ -140,4 +142,13 @@ public class HealingAbility extends SelectableAbility {
         };
     }
 
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.health(entity) < (NPCAI.hasTarget(entity) ? 0.55f : 0.9f) ? npcFirst(entity, 0) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 5f : 2f;
+    }
 }

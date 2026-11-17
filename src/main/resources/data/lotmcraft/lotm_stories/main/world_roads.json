@@ -1,0 +1,162 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Roads and roadside places: The Drowned Lantern (an inn halfway between the village and the city, where you can rest and set your spawn point) and the procedurally built walkways between story locations. Path styles decide what a walkway is made of; features are small templates (tools/story/build_structures.py) placed beside the road.",
+
+  "locations": {
+    "inn": {
+      "priority": 90,
+      "relative_to": "village", "toward": "city", "fraction": 0.45, "side": 20, "lazy": true,
+      "structure": "lotmcraft:story/roadside_inn", "ground_level": 1, "blend": true, "foundation": "minecraft:dirt",
+      "entities": [
+        {"at": "innkeeper", "yaw": 90, "tag": "story_innkeeper", "name": {"text": "Marta Glen, Innkeeper", "color": "gold"},
+          "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_3.png"}}
+      ]
+    }
+  },
+
+  "path_styles": {
+    "country_road": {
+      "width": 3,
+      "blocks": {"minecraft:dirt_path": 6, "minecraft:coarse_dirt": 2, "minecraft:gravel": 2, "minecraft:cobblestone": 1},
+      "edge": {"minecraft:coarse_dirt": 2, "minecraft:dirt_path": 1, "minecraft:podzol": 1},
+      "foundation": "minecraft:dirt",
+      "bridge": {"deck": {"minecraft:spruce_planks": 3, "minecraft:stripped_spruce_wood[axis=y]": 1}, "rail": "minecraft:spruce_fence",
+        "support": "minecraft:stripped_spruce_log"},
+      "lamps": {"post": "minecraft:spruce_fence", "top": "minecraft:lantern", "height": 2, "spacing": 36},
+      "features": [
+        {"structure": "lotmcraft:story/milestone", "spacing": 72, "offset": 1, "chance": 0.8, "blend": true},
+        {"structure": "lotmcraft:story/wayside_shrine", "spacing": 150, "offset": 3, "chance": 1.0, "blend": true},
+        {"structure": "lotmcraft:story/broken_cart", "spacing": 210, "offset": 3, "chance": 0.6, "blend": true},
+        {"structure": "lotmcraft:story/signpost", "spacing": 95, "offset": 1, "chance": 0.7, "blend": true},
+        {"structure": "lotmcraft:story/roadside_well", "spacing": 115, "offset": 2, "chance": 0.6, "blend": true},
+        {"structure": "lotmcraft:story/travelers_camp", "spacing": 130, "offset": 4, "chance": 0.7, "blend": true},
+        {"structure": "lotmcraft:story/farmstead", "spacing": 170, "offset": 6, "chance": 0.9, "blend": true},
+        {"structure": "lotmcraft:story/watchtower", "spacing": 240, "offset": 5, "chance": 0.8, "blend": true}
+      ],
+      "wiggle": 8, "wavelength": 120, "clear_height": 4, "max_cut": 4
+    },
+    "cobble_street": {
+      "width": 4,
+      "blocks": {"minecraft:cobblestone": 5, "minecraft:stone_bricks": 3, "minecraft:andesite": 1, "minecraft:mossy_cobblestone": 1,
+        "minecraft:gravel": 1},
+      "edge": {"minecraft:gravel": 2, "minecraft:coarse_dirt": 1},
+      "foundation": "minecraft:cobblestone",
+      "bridge": {"deck": {"minecraft:stone_bricks": 3, "minecraft:cracked_stone_bricks": 1}, "rail": "minecraft:stone_brick_wall",
+        "support": "minecraft:stone_bricks"},
+      "lamps": {"post": "minecraft:dark_oak_fence", "top": "minecraft:lantern", "height": 3, "spacing": 14},
+      "features": [
+        {"structure": "lotmcraft:story/milestone", "spacing": 90, "offset": 2, "chance": 0.7, "blend": true},
+        {"structure": "lotmcraft:story/roadside_well", "spacing": 70, "offset": 2, "chance": 0.5, "blend": true},
+        {"structure": "lotmcraft:story/signpost", "spacing": 55, "offset": 1, "chance": 0.6, "blend": true}
+      ],
+      "wiggle": 3, "wavelength": 90, "clear_height": 5, "max_cut": 5
+    },
+    "gravel_lane": {
+      "width": 2,
+      "blocks": {"minecraft:gravel": 4, "minecraft:coarse_dirt": 2, "minecraft:cobblestone": 1},
+      "edge": {"minecraft:podzol": 1, "minecraft:coarse_dirt": 1},
+      "foundation": "minecraft:dirt",
+      "lamps": {"post": "minecraft:dark_oak_fence", "top": "minecraft:soul_lantern", "height": 2, "spacing": 28},
+      "wiggle": 5, "wavelength": 70, "clear_height": 4, "max_cut": 3
+    },
+    "overgrown_trail": {
+      "width": 2,
+      "blocks": {"minecraft:dirt_path": 3, "minecraft:coarse_dirt": 2, "minecraft:moss_block": 2, "minecraft:rooted_dirt": 1,
+        "minecraft:mossy_cobblestone": 1},
+      "edge": {"minecraft:podzol": 2, "minecraft:moss_block": 1},
+      "foundation": "minecraft:dirt",
+      "bridge": {"deck": {"minecraft:mangrove_planks": 2, "minecraft:mossy_cobblestone": 1}, "rail": "minecraft:mangrove_fence",
+        "support": "minecraft:mangrove_log"},
+      "features": [
+        {"structure": "lotmcraft:story/broken_cart", "spacing": 120, "offset": 2, "chance": 0.4, "blend": true},
+        {"structure": "lotmcraft:story/travelers_camp", "spacing": 150, "offset": 3, "chance": 0.5, "blend": true}
+      ],
+      "wiggle": 11, "wavelength": 60, "clear_height": 3, "max_cut": 2
+    },
+    "dirt_trail": {
+      "width": 2,
+      "blocks": {"minecraft:dirt_path": 5, "minecraft:coarse_dirt": 2},
+      "foundation": "minecraft:dirt",
+      "features": [
+        {"structure": "lotmcraft:story/wayside_shrine", "spacing": 180, "offset": 2, "chance": 0.7, "blend": true},
+        {"structure": "lotmcraft:story/travelers_camp", "spacing": 140, "offset": 3, "chance": 0.6, "blend": true},
+        {"structure": "lotmcraft:story/signpost", "spacing": 100, "offset": 1, "chance": 0.6, "blend": true}
+      ],
+      "wiggle": 9, "wavelength": 80, "clear_height": 3, "max_cut": 3
+    }
+  },
+
+  "paths": {
+    "_comment": "Each road starts and ends at the edge of its two builds (trimmed automatically from their footprints), bends around other story builds, and never cuts through anything built.",
+    "village_to_inn": {"priority": 100, "from": "village", "to": "inn", "style": "country_road"},
+    "inn_to_city": {"priority": 100, "from": "inn", "to": "city", "style": "country_road"},
+    "village_to_trader": {"from": "village", "to": "trader_camp", "style": "dirt_trail"},
+    "safehouse_to_ruin": {"from": "safehouse", "to": "haunted_ruin", "style": "overgrown_trail"},
+    "city_to_market": {"from": "city", "to": "city_market", "style": "cobble_street"},
+    "market_to_morgue": {"from": "city_market", "to": "morgue", "style": "cobble_street"},
+    "city_to_warehouse": {"from": "city", "to": "warehouse", "style": "cobble_street"},
+    "city_to_silent_house": {"from": "city", "to": "silent_house", "style": "cobble_street"},
+    "city_to_pell": {"from": "city", "to": "pell_flat", "style": "cobble_street"},
+    "city_to_cemetery": {"from": "city", "to": "cemetery", "style": "gravel_lane"},
+    "cemetery_to_chapel": {"from": "cemetery", "to": "sunken_chapel", "style": "overgrown_trail"}
+  },
+
+  "interactions": [
+    {"id": "innkeeper_first", "entity": {"tag": "story_innkeeper"},
+      "if": {"type": "var", "name": "inn_met", "invert": true},
+      "actions": [
+        {"type": "dialogue", "speaker": "Marta Glen", "lines": [
+          "Welcome to the Drowned Lantern. Mind the step - and the name. My grandfather hung that lantern after the flood took the old road.",
+          "You've got ash on your boots. From the village up the road? Then the first night's on the house. Nobody pays for that kind of day."
+        ]},
+        {"type": "set_var", "name": "inn_met", "value": 1},
+        {"type": "show_choice", "choice": "inn_rest"}
+      ]},
+    {"id": "innkeeper", "entity": {"tag": "story_innkeeper"},
+      "if": {"type": "var", "name": "inn_met"},
+      "actions": [{"type": "show_choice", "choice": "inn_rest"}]}
+  ],
+
+  "choices": [
+    {"id": "inn_rest", "speaker": "Marta Glen", "lines": ["A bed, a hot bowl and a door that locks. What'll it be?"],
+      "options": [
+        {"id": "rest_free", "text": "Take the free night (heal, and wake here if you die)",
+          "if": {"type": "var", "name": "inn_rested", "invert": true},
+          "actions": [
+            {"type": "set_var", "name": "inn_rested", "value": 1},
+            {"type": "effect", "target": "self", "effect": "minecraft:instant_health", "duration": 1, "amplifier": 3},
+            {"type": "effect", "target": "self", "effect": "minecraft:saturation", "duration": 10, "amplifier": 1},
+            {"type": "effect", "target": "self", "effect": "minecraft:regeneration", "duration": 200, "amplifier": 1},
+            {"type": "command", "command": "spawnpoint @s ~ ~ ~"},
+            {"type": "sound", "target": "self", "sound": "minecraft:block.wool.place"},
+            {"type": "actionbar", "target": "self", "text": {"text": "You rest at the Drowned Lantern. You will wake here if you fall.", "color": "gold"}}
+          ]},
+        {"id": "rest", "text": "Rest the night (2 emeralds)",
+          "if": [{"type": "var", "name": "inn_rested"}, {"type": "has_item", "item": "minecraft:emerald", "count": 2}],
+          "actions": [
+            {"type": "take", "target": "self", "item": "minecraft:emerald", "count": 2},
+            {"type": "effect", "target": "self", "effect": "minecraft:instant_health", "duration": 1, "amplifier": 3},
+            {"type": "effect", "target": "self", "effect": "minecraft:saturation", "duration": 10, "amplifier": 1},
+            {"type": "effect", "target": "self", "effect": "minecraft:regeneration", "duration": 200, "amplifier": 1},
+            {"type": "command", "command": "spawnpoint @s ~ ~ ~"},
+            {"type": "sound", "target": "self", "sound": "minecraft:block.wool.place"},
+            {"type": "actionbar", "target": "self", "text": {"text": "You rest at the Drowned Lantern. You will wake here if you fall.", "color": "gold"}}
+          ]},
+        {"id": "news", "text": "Any news from the road?",
+          "actions": [
+            {"type": "random", "options": [
+              {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
+                "A man came through last week asking about your village. Grey coat, never took his gloves off. Paid in coins I'd never seen.",
+                "He didn't drink. Didn't eat. Just listened to the walls, like they were talking."]}]},
+              {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
+                "The city's doubled its night-watch. Folk say it's thieves. Folk who've seen the watchmen's eyes say it isn't."]}]},
+              {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
+                "West of the city there's a brook nobody names. Old chapel sank into it. My mother said if you hear singing there, you walk the other way and you don't look back."]}]},
+              {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
+                "The shrines along the road? Older than the road. Leave a candle if you've got one. Doesn't cost you anything to be polite."]}]}
+            ]}
+          ]},
+        {"id": "leave", "text": "Not tonight.", "actions": []}
+      ]}
+  ]
+}

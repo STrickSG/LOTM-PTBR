@@ -26,7 +26,7 @@ public class ChernobylProcessor extends StructureProcessor {
         if (layout == null) return null;
         BlockPos local = blockInfo.pos();
         int x = local.getX(), z = local.getZ();
-        if (!layout.inFootprint(x, z) || local.getY() > layout.ceiling(x, z)) return null;
+        if (!layout.inFootprint(x, z) || local.getY() >= layout.top(x, z)) return null;
         if (layout.cutting(x + 0.5, z + 0.5) < Float.MAX_VALUE) return null;
         return relativeBlockInfo;
     }

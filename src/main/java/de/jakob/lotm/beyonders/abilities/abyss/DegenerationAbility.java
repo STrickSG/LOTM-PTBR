@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.AllyComponent;
 import de.jakob.lotm.attachments.HistoricalVoidComponent;
@@ -14,14 +15,12 @@ import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.AvatarEntity;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.entity.goals.EntityLoadChunksGoal;
-import de.jakob.lotm.entity.goals.SubordinateFollowGoal;
-import de.jakob.lotm.entity.goals.SubordinateTargetGoal;
-import de.jakob.lotm.entity.goals.SuordinateStayGoal;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -84,6 +83,7 @@ public class DegenerationAbility extends SelectableAbility {
     private static int aiCounter = 0;
     public DegenerationAbility(String id) {
         super(id, 600);
+        optimalDistance = 12.0f;
         this.canBeCopied = false;
         this.canBeReplicated = false;
         this.canBeUsedInArtifact = false;
@@ -284,15 +284,8 @@ public class DegenerationAbility extends SelectableAbility {
             data.remove("VoidSlotCost");
             data.remove("VoidDrainPerSecond");
         }
-        SubordinateComponent sc = construct.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
-        if (sc.isSubordinate()) {
-            sc.setSubordinate(false);
-            sc.setControllerUUID("");
-            sc.setShouldAttack(true);
-            if (construct instanceof Mob mob) {
-                mob.goalSelector.removeAllGoals(g -> g instanceof SubordinateFollowGoal || g instanceof SuordinateStayGoal || g instanceof EntityLoadChunksGoal);
-                mob.targetSelector.removeAllGoals(g -> g instanceof SubordinateTargetGoal);
-            }
+        if (SubordinateUtils.isSubordinate(construct)) {
+            SubordinateUtils.release(construct);
         }
     }
     private static void resetMaliceIdentity(LivingEntity entity) {
@@ -412,4 +405,10 @@ public class DegenerationAbility extends SelectableAbility {
     public static void onCloneDrops(LivingDropsEvent event) {if (isClone(event.getEntity())) event.setCanceled(true);}
     @SubscribeEvent
     public static void onCloneXp(LivingExperienceDropEvent event) {if (isClone(event.getEntity())) event.setCanceled(true);}
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 25)) return -1;
+        return NPCAI.enemiesNearTarget(entity, 8) >= 2 ? npcFirst(entity, 1, 0) : npcFirst(entity, 0);
+    }
 }

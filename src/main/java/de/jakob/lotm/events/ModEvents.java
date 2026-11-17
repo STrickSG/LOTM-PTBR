@@ -140,7 +140,6 @@ public class ModEvents {
         event.registerLayerDefinition(WindBladeModel.LAYER_LOCATION, WindBladeModel::createBodyLayer);
         event.registerLayerDefinition(ApprenticeDoorModel.LAYER_LOCATION, ApprenticeDoorModel::createBodyLayer);
         event.registerLayerDefinition(TravelersDoorModel.LAYER_LOCATION, TravelersDoorModel::createBodyLayer);
-        de.jakob.lotm.entity.client.uniqueness.UniquenessModels.registerLayers(event::registerLayerDefinition);
         event.registerLayerDefinition(ApprenticeBookModel.LAYER_LOCATION, ApprenticeBookModel::createBodyLayer);
         event.registerLayerDefinition(PaperDaggerProjectileModel.LAYER_LOCATION, PaperDaggerProjectileModel::createBodyLayer);
         event.registerLayerDefinition(FireRavenModel.LAYER_LOCATION, FireRavenModel::createBodyLayer);
@@ -426,12 +425,14 @@ public class ModEvents {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         BeyonderCommand.register(event.getDispatcher());
+        de.jakob.lotm.beyonders.rituals.RitualBookCommand.register(event.getDispatcher());
         SpawnBeyonderSpawnerCommand.register(event.getDispatcher());
         LuckCheckCommand.register(event.getDispatcher());
         EnablePlayerAbilitiesCommand.register(event.getDispatcher());
         SanityCommand.register(event.getDispatcher());
         AgeCommand.register(event.getDispatcher());
         DigestionCommand.register(event.getDispatcher());
+        de.jakob.lotm.command.AscensionPreviewCommand.register(event.getDispatcher());
         SpawnBeyonderCommand.register(event.getDispatcher());
         QuestCommand.register(event.getDispatcher());
         BeyonderMapCommand.register(event.getDispatcher());
@@ -462,35 +463,6 @@ public class ModEvents {
     }
 
     @SubscribeEvent
-    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer leavingPlayer)) return;
-
-        TeamComponent team = leavingPlayer.getData(ModAttachments.TEAM_COMPONENT.get());
-        MinecraftServer server = leavingPlayer.getServer();
-        if (server == null) return;
-
-        if (team.memberCount() > 0) {
-            // Leaving player is a leader — clear the shared tab for all online members
-            SyncSharedAbilitiesDataPacket clearPacket = new SyncSharedAbilitiesDataPacket(
-                    "", new ArrayList<>(), new ArrayList<>(), new HashMap<>(), 0, 0);
-            for (String memberUUID : team.memberUUIDs()) {
-                ServerPlayer member = server.getPlayerList().getPlayer(
-                        java.util.UUID.fromString(memberUUID));
-                if (member != null) {
-                    PacketHandler.sendToPlayer(member, clearPacket);
-                }
-            }
-        } else if (team.isInTeam()) {
-            // Leaving player is a member — re-sync the team so their abilities vanish from the pool
-            ServerPlayer leader = server.getPlayerList().getPlayer(
-                    java.util.UUID.fromString(team.leaderUUID()));
-            if (leader != null) {
-                TeamUtils.syncToTeam(leader);
-            }
-        }
-    }
-
-    @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
@@ -500,54 +472,47 @@ public class ModEvents {
         // Sync uniqueness data on login
         PacketHandler.syncUniquenessToPlayer(player);
 
-        TeamComponent team = player.getData(ModAttachments.TEAM_COMPONENT.get());
-
         ControllingUtils.handleRejoin(player);
 
-        if (team.isInTeam()) {
-            // Player is a member — check if their leader still has them listed
-            ServerPlayer leader = server.getPlayerList().getPlayer(java.util.UUID.fromString(team.leaderUUID()));
-            if (leader != null) {
-                if(team.isLeader(player)) {
-                    TeamComponent current = team;
-                    for (String memberUUID : new ArrayList<>(current.memberUUIDs())) {
-                        ServerPlayer member = server.getPlayerList().getPlayer(java.util.UUID.fromString(memberUUID));
-                        if (member != null && !member.getData(ModAttachments.TEAM_COMPONENT.get()).leaderUUID().equals(player.getStringUUID())) {
-                            player.sendSystemMessage(Component.literal("removed"));
-                            leader.sendSystemMessage(Component.literal("removed1"));
+        de.jakob.lotm.beyonders.abilities.red_priest.ChainOfCommandAbility.onLogin(player);
+        TeamComponent team = TeamUtils.get(player);
+        String self = player.getStringUUID();
 
-                            current = current.removeMember(memberUUID);
-                        }
-                    }
-                    if (!current.memberUUIDs().equals(team.memberUUIDs())) {
-                        player.setData(ModAttachments.TEAM_COMPONENT.get(), current.withLeader(player.getStringUUID()));
-                        CohortUtil.syncToTeam(player);
-                    }
-                    return;
-                }
-                // Leader is online but no longer claims this player — clear stale membership
-                if(!leader.getData(ModAttachments.TEAM_COMPONENT.get()).hasMember(player.getStringUUID())) {
-                    player.setData(ModAttachments.TEAM_COMPONENT.get(), team.clearAll());
-                    PacketHandler.sendToPlayer(player, new de.jakob.lotm.network.packets.toClient.SyncSharedAbilitiesDataPacket(
-                            "", new ArrayList<>(), new ArrayList<>(), new java.util.HashMap<>(), 0, 0));
-                    return;
+        if (team.isInTeam()) {
+            ServerPlayer leader = server.getPlayerList().getPlayer(java.util.UUID.fromString(team.leaderUUID()));
+            if (leader == null) return;
+            if (!TeamUtils.get(leader).hasMember(self)) {
+                player.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
+                PacketHandler.sendToPlayer(player, new SyncSharedAbilitiesDataPacket(
+                        "", new ArrayList<>(), new ArrayList<>(), new HashMap<>(), 0, 0));
+            } else {
+                TeamUtils.syncToTeam(leader);
+            }
+            return;
+        }
+
+        if (team.hasMembers()) {
+            TeamComponent current = team;
+            for (String memberUUID : new ArrayList<>(team.memberUUIDs())) {
+                ServerPlayer member = server.getPlayerList().getPlayer(java.util.UUID.fromString(memberUUID));
+                if (member != null && !self.equals(TeamUtils.get(member).leaderUUID())) {
+                    current = current.removeMember(memberUUID);
                 }
             }
+            if (current != team) player.setData(ModAttachments.TEAM_COMPONENT.get(), current);
+            TeamUtils.syncToTeam(player);
         }
-//        else if (team.memberCount() > 0) {
-//            // Player is a leader — remove any members whose leaderUUID no longer points back to this leader
-//            TeamComponent current = team;
-//            for (String memberUUID : new ArrayList<>(current.memberUUIDs())) {
-//                ServerPlayer member = server.getPlayerList().getPlayer(java.util.UUID.fromString(memberUUID));
-//                if (member != null && !member.getData(ModAttachments.TEAM_COMPONENT.get()).leaderUUID().equals(player.getStringUUID())) {
-//                    current = current.removeMember(memberUUID);
-//                }
-//            }
-//            if (!current.memberUUIDs().equals(team.memberUUIDs())) {
-//                player.setData(ModAttachments.TEAM_COMPONENT.get(), current.withLeader(player.getStringUUID()));
-//                CohortUtil.syncToTeam(player);
-//            }
-//        }
+
+        TeamComponent leaderTeam = TeamUtils.get(player);
+        for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+            if (other == player) continue;
+            TeamComponent otherTeam = TeamUtils.get(other);
+            if (self.equals(otherTeam.leaderUUID()) && !leaderTeam.hasMember(other.getStringUUID())) {
+                other.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
+                PacketHandler.sendToPlayer(other, new SyncSharedAbilitiesDataPacket(
+                        "", new ArrayList<>(), new ArrayList<>(), new HashMap<>(), 0, 0));
+            }
+        }
     }
 
     // --- WTF, why? That is way too op

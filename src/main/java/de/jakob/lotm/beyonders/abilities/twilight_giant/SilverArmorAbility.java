@@ -132,4 +132,9 @@ public class SilverArmorAbility extends ToggleAbility {
         if (player.getItemBySlot(slot) == previous) return;
         if (!previous.isEmpty() && !player.getInventory().add(previous)) player.drop(previous, false);
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

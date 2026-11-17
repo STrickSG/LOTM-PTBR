@@ -7,6 +7,7 @@ import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -52,8 +53,8 @@ public class PassiveCalamityAttraction extends PassiveAbility {
 
         Vec3 spot = landing.get(id);
         boolean sees = ForesightAbility.sees(entity);
-        if (spot != null && left <= WARN && sees) {
-            serverLevel.sendParticles(ParticleTypes.END_ROD, spot.x, spot.y + 0.2, spot.z, 4, 0.12, 0.45, 0.12, 0.01);
+        if (spot != null && left <= WARN && sees && entity instanceof ServerPlayer player) {
+            serverLevel.sendParticles(player, ParticleTypes.END_ROD, true, spot.x, spot.y + 0.2, spot.z, 4, 0.12, 0.45, 0.12, 0.01);
         }
         if (left <= WARN && (left / 5) % 40 == 0) {
             if (sees && spot != null) CalamityAttractionAbility.showLanding(serverLevel, entity, spot);

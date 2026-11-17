@@ -184,4 +184,9 @@ public class EyeOfDemonHuntingAbility extends ToggleAbility {
 
     private record Footprint(Vec3 position, long time, ResourceKey<Level> dimension) {
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

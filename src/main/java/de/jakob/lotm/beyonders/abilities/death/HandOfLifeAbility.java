@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.util.data.Location;
@@ -22,6 +23,7 @@ public class HandOfLifeAbility extends SelectableAbility {
 
     public HandOfLifeAbility(String id) {
         super(id, 60f);
+        hasOptimalDistance = false;
         canBeShared = false;
     }
 
@@ -125,5 +127,15 @@ public class HandOfLifeAbility extends SelectableAbility {
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 1.0f, 0.9f);
 
         AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.hand_of_life.right_others_healed").withColor(0xFF334f23));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.health(entity) < (NPCAI.hasTarget(entity) ? 0.5f : 0.8f) ? npcFirst(entity, 0) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 5f : 2f;
     }
 }

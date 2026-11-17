@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -63,6 +64,7 @@ public class GiantificationAbility extends ToggleAbility {
 
     public GiantificationAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         instance = this;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(250f, 160f, 100f));
@@ -187,5 +189,10 @@ public class GiantificationAbility extends ToggleAbility {
         private Stride(Vec3 last) {
             this.last = last;
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity);
     }
 }

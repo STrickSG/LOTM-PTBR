@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.error.DeceitAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.SoothsayerMythic;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
@@ -42,6 +43,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import de.jakob.lotm.beyonders.abilities.hanged_man.SinBearingAbility;
 
 public class AbilityUtil {
 
@@ -146,6 +148,7 @@ public class AbilityUtil {
         if (opponent == null || !BeyonderData.isBeyonder(opponent)) return 0.0;
 
         int casterSeq = (caster != null && BeyonderData.isBeyonder(caster)) ? BeyonderData.getSequence(caster) : 10;
+        if (caster != null && BeyonderData.isBeyonder(caster)) casterSeq = Math.max(0, casterSeq - de.jakob.lotm.beyonders.abilities.hanged_man.SelfProclamationAbility.sequenceBonus(caster));
         int opponentSeq = BeyonderData.getSequence(opponent);
 
         return getSequenceResistanceFactor(casterSeq, opponentSeq);
@@ -181,6 +184,7 @@ public class AbilityUtil {
         if (opponent == null || !BeyonderData.isBeyonder(opponent)) return 0.0;
 
         int casterSeq = (caster != null && BeyonderData.isBeyonder(caster)) ? BeyonderData.getSequence(caster) : LOTMCraft.NON_BEYONDER_SEQ;
+        if (caster != null && BeyonderData.isBeyonder(caster)) casterSeq = Math.max(0, casterSeq - de.jakob.lotm.beyonders.abilities.hanged_man.SelfProclamationAbility.sequenceBonus(caster));
         int opponentSeq = BeyonderData.getSequence(opponent);
 
         return getSequenceFailureChance(casterSeq, opponentSeq);
@@ -280,6 +284,8 @@ public class AbilityUtil {
         if(target.hasEffect(ModEffects.PETRIFICATION)){
             return false;
         }
+
+        if (SinBearingAbility.shieldedFromJudgement(source, target)) return false;
 
         // When allowing allies, skip controller/subordinate checks as they're allies
         if (allowAllies) {
@@ -808,7 +814,12 @@ public class AbilityUtil {
                 .filter(e -> !(e instanceof Player player) || (!player.isCreative() || allowCreativeMode))
                 .filter(entity -> entity.position().distanceToSqr(center) <= radiusSquared)
                 .filter(entity -> entity != exclude)
-                .filter(entity -> !(entity instanceof LivingEntity living && DisorderAuthorityPassiveAbility.skipsAoe(living)))
+                .filter(entity -> {
+                    if (!(entity instanceof LivingEntity living)) return true;
+                    if (!DisorderAuthorityPassiveAbility.skipsAoe(living)) return true;
+                    if (exclude == null || !BeyonderData.isBeyonder(exclude)) return false;
+                    return BeyonderData.getSequence(exclude) < BeyonderData.getSequence(living);
+                })
                 .filter(entity -> !(entity instanceof ArmorStand))
                 .filter(e -> exclude == null || (!(e instanceof LivingEntity le) || mayTarget(exclude, le, allowAllies, false)))
                 .toList();
@@ -952,7 +963,7 @@ public class AbilityUtil {
         AABB detectionBox = createDetectionBox(center, maxRadius);
         List<LivingEntity> nearbyEntities = level.getEntitiesOfClass(LivingEntity.class, detectionBox)
                 .stream()
-                .filter(e -> !DisorderAuthorityPassiveAbility.skipsAoe(e))
+                .filter(e -> !DisorderAuthorityPassiveAbility.skipsAoe(source, e))
                 .filter(e -> mayTarget(source, e))
                 .toList();
 
@@ -1442,6 +1453,7 @@ public class AbilityUtil {
         if (target == null) return;
 
         LuckComponent comp = target.getData(ModAttachments.LUCK_COMPONENT);
+        if (amount > 0) amount = SoothsayerMythic.gain(target, amount);
         setTargetLuck(source, target, comp.getLuck() + amount);
     }
 
@@ -1451,6 +1463,7 @@ public class AbilityUtil {
         LuckComponent comp = target.getData(ModAttachments.LUCK_COMPONENT);
 
         int currentLuck = comp.getLuck();
+        if (amount > 0) amount = SoothsayerMythic.gain(target, amount);
         int proposedLuck = (amount >= 0 && currentLuck + amount > max) ? max : currentLuck + amount;
 
         setTargetLuck(source, target, proposedLuck);
@@ -1480,3 +1493,4 @@ public class AbilityUtil {
     }
 
 }
+

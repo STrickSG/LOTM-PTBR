@@ -1,0 +1,72 @@
+{
+  "id": "lotmcraft:unending_noon",
+  "discovered_from": "lotmcraft:codex_of_the_eternal_sun",
+  "candle": "minecraft:yellow_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:gold_block",
+      "count": 2
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:glowstone",
+      "count": 4
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Eternal Blazing Sun, sovereign of the heavens",
+      "Lord who never sets and whose gaze nothing escapes",
+      "Halt the night and burn the profane before your throne."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 4
+  },
+  "particle_color": {
+    "r": 1.0,
+    "g": 0.75,
+    "b": 0.1
+  },
+  "book_color": "GOLD",
+  "duration_ticks": 350,
+  "failure_chance": 0.2,
+  "backlash": {
+    "type": "holy_light",
+    "power": 8
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "set_day",
+          "target": "self",
+          "max_distance": -1,
+          "power": 1
+        },
+        {
+          "effect": "clear_weather",
+          "target": "self",
+          "max_distance": -1,
+          "power": 5
+        },
+        {
+          "effect": "smite",
+          "target": "nearby",
+          "max_distance": 32,
+          "power": 8
+        },
+        {
+          "effect": "heal",
+          "target": "self",
+          "max_distance": -1,
+          "power": 6
+        }
+      ]
+    }
+  }
+}

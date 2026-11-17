@@ -4,6 +4,8 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Phantom.BloodlinePhantomAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
 import de.jakob.lotm.beyonders.abilities.error.ParasitationAbility;
+import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazedSoul;
+import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
 import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.acting.ActingTaskRegistry;
@@ -106,6 +108,17 @@ public abstract class Ability {
             return;
         }
 
+        GrazedSoul grazedSoul = null;
+        if(hasToHaveAbility && !isCopied && !hasNativeAbility(entity, false) && GrazingHandler.grants(entity, this)) {
+            grazedSoul = GrazingHandler.soulFor(entity, this);
+            if(grazedSoul == null) {
+                GrazingHandler.notifyNotLed(entity, this);
+                return;
+            }
+            hasToHaveAbility = false;
+            consumeSpirituality = false;
+        }
+
         if(!canUse(entity, hasToHaveAbility, consumeSpirituality, isCopied) && hasToMeetRequirements) {
             return;
         }
@@ -126,6 +139,13 @@ public abstract class Ability {
         if(AbilityUtil.hasArtifactScaling(entity)){
             artifactScalingMap.put(entity.getUUID(), AbilityUtil.getArtifactScalingSeq(entity));
             AbilityUtil.removeArtifactScaling(entity);
+        }
+
+        if(grazedSoul != null) {
+            if(!GrazingHandler.spend(newUser, grazedSoul, getInflatedSpiritualityCost(newUser, serverLevel, grazedSoul.sequence()))) {
+                return;
+            }
+            artifactScalingMap.put(newUser.getUUID(), grazedSoul.sequence());
         }
 
         //Sequence for dynamic cooldown and spirituality
@@ -170,7 +190,7 @@ public abstract class Ability {
 
         // Use ability client and server sided
         final float damageBackup = baseDamage;
-        baseDamage *= multiplier(newUser);
+        baseDamage *= multiplier(newUser) * (grazedSoul != null ? GrazingHandler.potency(newUser, grazedSoul) : 1f);
 
         if(!hasManualDistance)
             baseDistance = (int) (Math.clamp(1L << (9 - seq), 10, 200) * multiplier(newUser));
@@ -285,10 +305,18 @@ public abstract class Ability {
     }
 
     public boolean shouldUseAbility(LivingEntity entity) {
-        return true;
+        return de.jakob.lotm.entity.goals.NPCAI.hasTarget(entity);
+    }
+
+    public float getNPCPriority(LivingEntity entity) {
+        return 1f;
     }
 
     public boolean hasAbility(LivingEntity entity, boolean ignoreCreativeMode) {
+        return hasNativeAbility(entity, ignoreCreativeMode) || GrazingHandler.grants(entity, this);
+    }
+
+    public boolean hasNativeAbility(LivingEntity entity, boolean ignoreCreativeMode) {
         if(entity.getData(ModAttachments.MARIONETTE_COMPONENT).isMarionette() && entity.getData(ModAttachments.MARIONETTE_COMPONENT).hasWorm()) {
             if(entity.level() instanceof ServerLevel serverLevel) {
                 Player controller = serverLevel.getPlayerByUUID(UUID.fromString(entity.getData(ModAttachments.MARIONETTE_COMPONENT).getControllerUUID()));

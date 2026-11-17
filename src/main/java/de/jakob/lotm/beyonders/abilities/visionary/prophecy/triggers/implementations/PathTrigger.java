@@ -41,7 +41,7 @@ public class PathTrigger extends TriggerBase {
         var actPath = BeyonderData.getPathway(entity);
 
         if(path.equals(actPath)){
-            action.perform(level, entity, casterId);
+            action.action(level, entity, casterId);
             return 1;
         }
 

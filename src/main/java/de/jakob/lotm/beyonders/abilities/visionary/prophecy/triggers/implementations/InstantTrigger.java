@@ -30,7 +30,7 @@ public class InstantTrigger extends TriggerBase {
 
     @Override
     public int checkTrigger(Level level, LivingEntity entity, UUID casterId) {
-        action.perform(level, entity, casterId);
+        action.action(level, entity, casterId);
         return 1;
     }
 

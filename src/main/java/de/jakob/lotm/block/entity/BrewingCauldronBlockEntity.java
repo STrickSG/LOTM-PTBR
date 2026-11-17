@@ -200,6 +200,10 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
         if (!BeyonderData.playerMap.check(potion.getPathway(), potion.getSequence())) return;
         ItemStack result = new ItemStack(potion, 1);
         if (corruption != null) CorruptedCharacteristics.attach(result, corruption.pathway(), corruption.tier());
+        // brewed from a formula the story handed out: the potion counts as a story item (kept on death, returned
+        // after a failed advancement in story mode)
+        if (de.jakob.lotm.story.engine.StoryItems.isStoryItem(itemHandler.getStackInSlot(INPUT_SLOT_RECIPE)))
+            de.jakob.lotm.story.engine.StoryItems.mark(result);
         ServerPlayer brewer = brewingPlayer(level);
         if (brewer != null) LuckHandler.onBeyonderBrew(brewer, result, worldPosition);
         if (result.isEmpty()) itemHandler.setStackInSlot(INPUT_SLOT_RECIPE, ItemStack.EMPTY);

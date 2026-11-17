@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityHoldEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -46,6 +47,7 @@ public class TimeManipulationAbility extends SelectableAbility {
 
     public TimeManipulationAbility(String id) {
         super(id, 17);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 15));
@@ -164,5 +166,11 @@ public class TimeManipulationAbility extends SelectableAbility {
             ItemStack stolen = new ItemStack(isDay ? ModItems.SUN_ITEM.get() : ModItems.MOON_ITEM.get());
             if (!player.getInventory().add(stolen)) player.drop(stolen, false);
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.within(entity, 25)) return -1;
+        return npcPick(entity, 0, 2, 4, 5);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.TsunamiEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class TsunamiAbility extends Ability {
     public TsunamiAbility(String id) {
         super(id, 12, "water", "water_strong");
+        optimalDistance = 15.0f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(8500f, 3400f, 2000f, 1300f, 1000f));
@@ -51,5 +53,10 @@ public class TsunamiAbility extends Ability {
         float damage = baseDamage;
         TsunamiEntity tsunami = new TsunamiEntity(level, position, direction, damage, BeyonderData.isGriefingEnabled(entity), entity);
         level.addFreshEntity(tsunami);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 40) && NPCAI.worthy(entity);
     }
 }

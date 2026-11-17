@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -33,6 +34,7 @@ public class PlantControllingAbility extends SelectableAbility {
 
     public PlantControllingAbility(String id) {
         super(id, 2);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 4, 5));
@@ -196,5 +198,11 @@ public class PlantControllingAbility extends SelectableAbility {
             cursor.move(0, -1, 0);
         }
         return pos.subtract(0, 1.5, 0);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        return NPCAI.targetHas(entity, MobEffects.MOVEMENT_SLOWDOWN) ? npcFirst(entity, 1, 0) : npcPick(entity, 0, 1);
     }
 }

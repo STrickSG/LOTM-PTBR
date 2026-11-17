@@ -33,6 +33,8 @@ public class BeyonderPotion extends Item {
     @Override
     public @NotNull ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide && (!(entity instanceof Player player) || !ControllingUtils.isControlling(player))) {
+            if (entity instanceof net.minecraft.server.level.ServerPlayer sp && de.jakob.lotm.story.engine.StoryItems.isStoryItem(stack))
+                de.jakob.lotm.story.engine.StoryItems.rememberDrink(sp, stack);
             AdvancementUtil.advance(entity, pathway, sequence);
         }
         return new ItemStack(PotionItemHandler.EMPTY_BOTTLE.get());

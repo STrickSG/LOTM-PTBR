@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -24,6 +25,7 @@ public class IllusoryScalesAbility extends ToggleAbility {
 
     public IllusoryScalesAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated =false;
         canBeUsedInArtifact = false;
@@ -103,5 +105,10 @@ public class IllusoryScalesAbility extends ToggleAbility {
             if(!VisionaryHandler.isInvisible(entity))
                 ParticleUtil.spawnParticles((ServerLevel) entity.level(), blueDust, entity.getEyePosition(), 5, .45f, .8, .45f, 0);
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

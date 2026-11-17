@@ -166,4 +166,9 @@ public class CompressionAbility extends SelectableAbility {
         entity.getPersistentData().putInt(CHARGES_TAG, charges);
         return getCharges(entity);
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

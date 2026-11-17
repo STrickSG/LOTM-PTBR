@@ -17,6 +17,8 @@
   "particle_color": { "r": 0.4, "g": 0.2, "b": 0.5 },
   "book_color": "PURPLE",
   "duration_ticks": 200,
+  "failure_chance": 0.0,
+  "backlash": { "type": "spatial_rift", "power": 2 },
   "result": {
     "type": "open_portal",
     "params": {

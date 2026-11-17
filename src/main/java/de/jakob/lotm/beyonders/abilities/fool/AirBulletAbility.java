@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.fool;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.entity.custom.projectiles.FxProjectileEntity;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -27,6 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class AirBulletAbility extends Ability {
     public AirBulletAbility(String id) {
         super(id, .75f);
+        optimalDistance = 12.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3));
@@ -91,5 +93,10 @@ public class AirBulletAbility extends Ability {
             case 1 -> 1.75f;
             case 0 -> 2.25f;
         };
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 40);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.BlockExpiryData;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -38,6 +39,7 @@ public class SpaceConcealmentAbility extends SelectableAbility {
 
     public SpaceConcealmentAbility(String id) {
         super(id, 5f);
+        optimalDistance = 12.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -528,5 +530,17 @@ public class SpaceConcealmentAbility extends SelectableAbility {
                 }
             }
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.shouldEscape(entity) && npcHasSub(entity, 1)) return 1;
+        return NPCAI.attack(entity, 20) && NPCAI.worthy(entity) ? npcFirst(entity, 0) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.shouldEscape(entity) ? 3f : 1f;
     }
 }

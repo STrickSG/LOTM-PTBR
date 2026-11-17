@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.RoomDetector;
 import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.SealRegistry;
@@ -23,7 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SealAbility extends ToggleAbility {
 
-    public SealAbility(String id) { super(id); }
+    public SealAbility(String id) { super(id);
+        hasOptimalDistance = false; }
 
     public static final Map<UUID, SealedRegion> lastRegionSent = new ConcurrentHashMap<>();
     @Override
@@ -126,5 +128,10 @@ public class SealAbility extends ToggleAbility {
 
     private void forceOff(ServerPlayer player, ServerLevel level) {
         cancel(level, player);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 20) && NPCAI.targetIsBeyonder(entity);
     }
 }

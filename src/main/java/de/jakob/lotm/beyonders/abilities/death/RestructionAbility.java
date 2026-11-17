@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.util.BeyonderData;
@@ -41,6 +42,7 @@ public class RestructionAbility extends SelectableAbility {
 
     public RestructionAbility(String id) {
         super(id, 20f);
+        hasOptimalDistance = false;
     }
 
     @Override
@@ -112,7 +114,7 @@ public class RestructionAbility extends SelectableAbility {
             skeleton.setHealth(skeleton.getMaxHealth());
 
             serverLevel.addFreshEntity(skeleton);
-            SubordinateUtils.turnEntityIntoSubordinate(skeleton, entity, false);
+            SubordinateUtils.turnEntityIntoSubordinate(skeleton, entity);
             mobs.add(skeleton);
         }
 
@@ -137,7 +139,7 @@ public class RestructionAbility extends SelectableAbility {
             zombie.setHealth(zombie.getMaxHealth());
 
             serverLevel.addFreshEntity(zombie);
-            SubordinateUtils.turnEntityIntoSubordinate(zombie, entity, false);
+            SubordinateUtils.turnEntityIntoSubordinate(zombie, entity);
             mobs.add(zombie);
         }
 
@@ -182,5 +184,10 @@ public class RestructionAbility extends SelectableAbility {
             }
         }
         return entity.position();
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity) ? npcFirst(entity, 0) : -1;
     }
 }

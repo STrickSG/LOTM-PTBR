@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.entity.custom.projectiles.FxProjectileEntity;
 
 import com.google.common.util.concurrent.AtomicDouble;
@@ -39,6 +40,7 @@ public class BlackFlameAbility extends SelectableAbility {
 
     public BlackFlameAbility(String id) {
         super(id, 1f, "soul_burn", "burning");
+        optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
 
         hasDynamicCooldown = true;
@@ -181,5 +183,13 @@ public class BlackFlameAbility extends SelectableAbility {
                         level.setBlockAndUpdate(firePos, Blocks.FIRE.defaultBlockState());
                 });
         level.addFreshEntity(bolt);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.within(entity, 5) && npcHasSub(entity, 2)) return 2;
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        return npcPick(entity, 0, 1);
     }
 }

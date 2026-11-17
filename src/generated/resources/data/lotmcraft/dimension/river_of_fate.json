@@ -1,0 +1,10 @@
+{
+  "type": "lotmcraft:river_of_fate",
+  "generator": {
+    "type": "lotmcraft:river_of_fate",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "lotmcraft:river_of_fate_biome"
+    }
+  }
+}

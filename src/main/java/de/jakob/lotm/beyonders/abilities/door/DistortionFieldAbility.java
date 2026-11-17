@@ -1,7 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.BlockExpiryData;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.DistortionFieldEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -23,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class DistortionFieldAbility extends Ability {
     public DistortionFieldAbility(String id) {
         super(id, 60);
+        optimalDistance = 12.0f;
         canBeCopied = false;
         autoClear = false;
         canBeShared = false;
@@ -100,6 +103,7 @@ public class DistortionFieldAbility extends Ability {
 
             // Randomly teleport entities around and disable ability use
             AbilityUtil.getNearbyEntities(entity, serverLevel, startPos, 40).forEach(e -> {
+                if (FateKeeperPassiveAbility.resists(e, "distortion")) return;
                 if(random.nextInt(15) == 0 && AbilityUtil.getSeqWithArt(entity, this) <= BeyonderData.getSequence(e)) {
                     AbilityUtil.sealAllTargetAbilities(entity, e, "distortion_field", 20 * 2);
                 }
@@ -117,6 +121,6 @@ public class DistortionFieldAbility extends Ability {
 
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {
-        return random.nextInt(10) == 0;
+        return NPCAI.within(entity, 30) && NPCAI.chance(entity, 0.15f);
     }
 }

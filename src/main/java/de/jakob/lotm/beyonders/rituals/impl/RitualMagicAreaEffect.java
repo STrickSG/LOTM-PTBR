@@ -9,6 +9,7 @@ import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.StrongLightni
 import de.jakob.lotm.beyonders.rituals.RitualManager;
 import de.jakob.lotm.beyonders.rituals.RitualResultHandler;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.DamageLookup;
 import de.jakob.lotm.util.helper.ParticleUtil;
@@ -180,10 +181,54 @@ public class RitualMagicAreaEffect implements RitualResultHandler {
                 ExecutionAbility.playGuillotineAnimation(source.serverLevel(), target, source);
                 target.hurt(target.damageSources().magic(), (float) DamageLookup.lookupDamage(Math.min(9, 10 - power), 1));
             }
+            case "heal" -> {
+                target.heal(target.getMaxHealth() * 0.1f * power);
+                source.serverLevel().sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + target.getBbHeight(), target.getZ(), 3 + power, .4, .3, .4, 0);
+            }
+            case "smite" -> {
+                float damage = 3f * power * power * (target.isInvertedHealAndHarm() ? 2f : 1f);
+                source.serverLevel().sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 30 + 5 * power, .3, target.getBbHeight() / 2, .3, .1);
+                target.hurt(ModDamageTypes.source(source.level(), ModDamageTypes.LIGHT, source), damage);
+            }
+            case "storm" -> {
+                RandomSource random = source.getRandom();
+                int bolts = Math.max(1, power / 2);
+                for (int i = 0; i < bolts; i++) {
+                    int delay = i * 6;
+                    ServerScheduler.scheduleDelayed(delay, () -> {
+                        LightningEntity bolt = new LightningEntity(
+                                target.level(), source,
+                                target.position().add(random.nextGaussian() * 1.5, 0, random.nextGaussian() * 1.5),
+                                50, 6, power * power, false, 4, 200, 0x11A8DD);
+                        target.level().addFreshEntity(bolt);
+                    });
+                }
+            }
+            case "set_day" -> source.serverLevel().setDayTime(nextTime(source.serverLevel().getDayTime(), 1000));
+            case "set_night" -> source.serverLevel().setDayTime(nextTime(source.serverLevel().getDayTime(), 13000));
+            case "rain" -> source.serverLevel().setWeatherParameters(0, 20 * 60 * power, true, power >= 5);
+            case "clear_weather" -> source.serverLevel().setWeatherParameters(20 * 60 * power, 0, false, false);
+            case "freeze" -> {
+                source.serverLevel().sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 30 + 5 * power, .4, target.getBbHeight() / 2, .4, .02);
+                target.setTicksFrozen(target.getTicksRequiredToFreeze() + 20 * 2 * power);
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 2 * power, Math.min(5, power / 2)));
+                target.hurt(target.damageSources().freeze(), power * power);
+            }
+            case "replenish_spirituality" -> {
+                float max = BeyonderData.getMaxSpirituality(BeyonderData.getPathway(target), BeyonderData.getSequence(target));
+                BeyonderData.incrementSpirituality(target, max * 0.1f * power);
+            }
+            case "misfortune" -> target.getData(ModAttachments.LUCK_COMPONENT).addLuck(-20 * power * power);
             case "fear" -> {
                 target.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference(.35f, target, Math.min(9, 10 - power), BeyonderData.getSequence(target));
             }
         }
+    }
+
+    private static long nextTime(long current, long timeOfDay) {
+        long day = current - Math.floorMod(current, 24000L);
+        long target = day + timeOfDay;
+        return target <= current ? target + 24000L : target;
     }
 
     public record AreaEffectResult(List<AreaEffectEntry> effects) {

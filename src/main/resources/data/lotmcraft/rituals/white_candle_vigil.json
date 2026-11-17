@@ -1,0 +1,43 @@
+{
+  "id": "lotmcraft:white_candle_vigil",
+  "discovered_from": "lotmcraft:secrets_suppliant_knowledge",
+  "candle": "minecraft:white_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:bone",
+      "count": 2
+    },
+    {
+      "item": "minecraft:torch",
+      "count": 3
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "The hidden one beyond the veil of the world",
+      "The true kin of all that has fallen into depravity",
+      "Let my candle bind your protection against the devouring dark."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 9
+  },
+  "particle_color": {
+    "r": 0.9,
+    "g": 0.88,
+    "b": 0.8
+  },
+  "book_color": "WHITE",
+  "duration_ticks": 300,
+  "failure_chance": 0.1,
+  "backlash": {
+    "type": "haunting",
+    "power": 2
+  },
+  "result": {
+    "type": "hanged_man_rite",
+    "params": {
+      "rite": "white_candle_vigil"
+    }
+  }
+}

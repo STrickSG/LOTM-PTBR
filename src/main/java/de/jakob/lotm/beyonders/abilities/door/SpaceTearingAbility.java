@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.SpaceCollapseEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -16,6 +17,7 @@ import java.util.Map;
 public class SpaceTearingAbility extends Ability {
     public SpaceTearingAbility(String id) {
         super(id, 6);
+        optimalDistance = 12.0f;
         canBeCopied = false;
         canBeShared = false;
 
@@ -49,5 +51,10 @@ public class SpaceTearingAbility extends Ability {
     public void tear(Level level, LivingEntity entity, Vec3 targetLoc) {
         SpaceCollapseEntity collapse = new SpaceCollapseEntity(level, targetLoc, baseDamage, BeyonderData.isGriefingEnabled(entity), entity);
         level.addFreshEntity(collapse);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

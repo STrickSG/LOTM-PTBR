@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Curseling.BloodlineCurselingAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -76,7 +77,8 @@ public class LanguageOfFoulnessAbility extends SelectableAbility {
     };
     private final DustParticleOptions dust = new DustParticleOptions(new Vector3f(114 / 255f, 59 / 255f, 148 / 255f), 1.5f);
     public LanguageOfFoulnessAbility(String id) {
-        super(id, 6); // 3 = cooldown in seconds
+        super(id, 6);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 3, 4, 4, 5, 6));
@@ -268,5 +270,12 @@ public class LanguageOfFoulnessAbility extends SelectableAbility {
             target.hurtMarked = true;
             if (slowEffect) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 10, false, false, false));
         }, null, serverLevel, () -> AbilityUtil.getTimeInArea(caster, new Location(caster.position(), serverLevel)));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 15)) return -1;
+        if (NPCAI.targetHealth(entity) < 0.35f && npcHasSub(entity, 2)) return 2;
+        return npcPick(entity, 0, 1, 3, 4, 5);
     }
 }

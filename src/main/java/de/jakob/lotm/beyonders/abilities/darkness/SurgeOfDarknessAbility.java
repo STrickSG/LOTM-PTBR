@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -22,6 +23,7 @@ import java.util.*;
 public class SurgeOfDarknessAbility extends Ability {
     public SurgeOfDarknessAbility(String id) {
         super(id, 11, "darkness");
+        optimalDistance = 15.0f;
         autoClear = false;
         interactionRadius = 45;
         interactionCacheTicks = 20 * 15;
@@ -116,5 +118,10 @@ public class SurgeOfDarknessAbility extends Ability {
             }, (ServerLevel) level);
 
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 35);
     }
 }

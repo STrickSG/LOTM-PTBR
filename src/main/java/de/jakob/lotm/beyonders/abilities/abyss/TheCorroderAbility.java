@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
@@ -47,6 +48,7 @@ public class TheCorroderAbility extends ToggleAbility {
 
     public TheCorroderAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         canBeUsedInArtifact = false;
@@ -136,4 +138,8 @@ public class TheCorroderAbility extends ToggleAbility {
         lastSound.remove(event.getEntity().getUUID());
     }
 
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
+    }
 }

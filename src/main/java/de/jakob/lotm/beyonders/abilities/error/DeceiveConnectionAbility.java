@@ -81,4 +81,9 @@ public class DeceiveConnectionAbility extends SelectableAbility {
         AbilityUtil.sendActionBar(player, Component.translatable(active ? "ability.lotmcraft.deceive_connection.on" : "ability.lotmcraft.deceive_connection.off")
                 .withColor(ErrorUtil.DECEIT_COLOR));
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

@@ -4,7 +4,6 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
 import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,6 +20,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -33,8 +34,6 @@ public class MajesticAuraAbility extends Ability {
     private static final String MAJESTY_TAG = "MAJESTY";
     private static final String SUB_TAG      = "MAJESTY_SUB";
     private static final RandomSource RANDOM       = RandomSource.create();
-
-    private static final List<LivingEntity> SUBORDINATES = new ArrayList<>();
 
     public MajesticAuraAbility(String id) {
         super(id, 0);
@@ -58,30 +57,34 @@ public class MajesticAuraAbility extends Ability {
 
         long until = serverLevel.getGameTime()+SUB_TICKS;
 
+        // Per cast, so overlapping casts (or several Black Emperors) never release each other's subordinates
+        List<LivingEntity> subordinates = new ArrayList<>();
+        Set<LivingEntity> claimed = new HashSet<>();
         for (Entity near : AbilityUtil.getAllNearbyEntities(entity, serverLevel, entity.position(), AURA_RADIUS)) {
             if(!(near instanceof LivingEntity e)) continue;
             if(!isWeakerBy2(player, e)) continue;
             e.getPersistentData().putLong(SUB_TAG, until);
-            SUBORDINATES.add(e);
-            if(!(e instanceof ServerPlayer)) SubordinateUtils.turnEntityIntoSubordinate(e, player);
+            subordinates.add(e);
+            if(!(e instanceof ServerPlayer) && !SubordinateUtils.isSubordinate(e)
+                    && SubordinateUtils.turnEntityIntoSubordinate(e, player)) {
+                claimed.add(e);
+            }
         }
 
         ServerScheduler.scheduleForDuration(5, 10, 20*20, () -> {
             long now = level.getGameTime();
 
-            for (LivingEntity sub : SUBORDINATES) {
+            for (LivingEntity sub : new ArrayList<>(subordinates)) {
                 if(!player.getPersistentData().contains(MAJESTY_TAG)
                         || !sub.isAlive()
                         || sub.isRemoved()
                         || now >= sub.getPersistentData().getLong(SUB_TAG)) {
-                    SUBORDINATES.remove(sub);
+                    subordinates.remove(sub);
                     sub.getPersistentData().remove(SUB_TAG);
-                    if(!(sub instanceof ServerPlayer)) {
-                        SubordinateComponent component = sub.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
-                        if(!component.isSubordinate()) return;
-                        component.setSubordinate(false);
-                        component.setControllerUUID("");
+                    if(claimed.remove(sub) && SubordinateUtils.isSubordinateOf(sub, player.getUUID())) {
+                        SubordinateUtils.release(sub);
                     }
+                    continue;
                 }
                 if (sub.level() != level) continue;
                 if (sub instanceof Mob mob && mob.getTarget() instanceof Player) mob.setTarget(null);
@@ -161,5 +164,10 @@ public class MajesticAuraAbility extends Ability {
     @Override
     protected float getSpiritualityCost() {
         return 0;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
     }
 }

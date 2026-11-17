@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Component stored on a Red Priest player that tracks team membership.
  * If the player is the leader, memberUUIDs contains the UUIDs of their members and leaderUUID is empty.
- * If the player is a member, leaderUUID contains the UUID of their leader and memberUUIDs is unused.
+ * If the player is a member, leaderUUID contains the UUID of their leader and memberUUIDs is empty.
  */
 public record TeamComponent(List<String> memberUUIDs, String leaderUUID, boolean damageFocus, boolean damageAlleviation) {
 
@@ -119,7 +119,26 @@ public record TeamComponent(List<String> memberUUIDs, String leaderUUID, boolean
         return !leaderUUID.isEmpty();
     }
     public boolean isLeader(ServerPlayer player) {
-        return this.leaderUUID.equals(player.getStringUUID());
+        return this.leaderUUID.isEmpty() || this.leaderUUID.equals(player.getStringUUID());
+    }
+
+    public boolean hasMembers() {
+        return !memberUUIDs.isEmpty();
+    }
+
+    public static TeamComponent memberOf(String leaderUUID) {
+        return new TeamComponent(new ArrayList<>(), leaderUUID, false, false);
+    }
+
+    // Older versions stored the leader's own UUID as leaderUUID and copied the member list and flags to members
+    public TeamComponent normalized(String selfUUID) {
+        if (leaderUUID.equals(selfUUID)) {
+            return new TeamComponent(new ArrayList<>(memberUUIDs), "", damageFocus, damageAlleviation);
+        }
+        if (!leaderUUID.isEmpty() && (!memberUUIDs.isEmpty() || damageFocus || damageAlleviation)) {
+            return memberOf(leaderUUID);
+        }
+        return this;
     }
 
 }

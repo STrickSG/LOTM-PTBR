@@ -68,4 +68,9 @@ public class FloatAbility extends ToggleAbility {
         entity.setNoGravity(false);
         entity.setOnGround(false);
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

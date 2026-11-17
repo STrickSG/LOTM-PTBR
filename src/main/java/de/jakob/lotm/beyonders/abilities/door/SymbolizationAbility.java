@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.DisabledFlightComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
@@ -21,6 +22,7 @@ import java.util.Map;
 public class SymbolizationAbility extends ToggleAbility {
     public SymbolizationAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         canBeUsedInArtifact = false;
@@ -111,5 +113,10 @@ public class SymbolizationAbility extends ToggleAbility {
             entity.resetFallDistance();
             entity.fallDistance = 0;
         });
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity);
     }
 }

@@ -17,6 +17,8 @@
   "particle_color": { "r": 0.1, "g": 0.1, "b": 0.1 },
   "book_color": "DARK_PURPLE",
   "duration_ticks": 300,
+  "failure_chance": 0.0,
+  "backlash": { "type": "haunting", "power": 3 },
   "result": {
     "type": "summon_entity",
     "params": {

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.sounds.SoundEvents;
 import org.joml.Quaternionf;
@@ -28,6 +29,7 @@ import java.util.*;
 public class WallOfLightAbility extends Ability {
     public WallOfLightAbility(String id) {
         super(id, 15);
+        optimalDistance = 8.0f;
         canBeShared = false;
 
         hasDynamicSpirituality = true;
@@ -107,5 +109,10 @@ public class WallOfLightAbility extends Ability {
                 }
             }
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && (NPCAI.shouldEscape(entity) || NPCAI.chance(entity, 0.5f));
     }
 }

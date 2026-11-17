@@ -18,6 +18,8 @@
   "particle_color": { "r": 0.6, "g": 0.9, "b": 0.2 },
   "book_color": "LIME",
   "duration_ticks": 250,
+  "failure_chance": 0.0,
+  "backlash": { "type": "corruption", "power": 2 },
   "result": {
     "type": "potion_effect",
     "params": {

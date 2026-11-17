@@ -36,7 +36,8 @@ public abstract class SelectableAbility extends Ability {
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
         if(!(entity instanceof Player)) {
-            castSelectedAbility(level, entity, getNPCSelectedAbility(entity, level));
+            int subAbility = consumeNPCSubAbility(entity, level);
+            if(subAbility >= 0) castSelectedAbility(level, entity, subAbility);
             return;
         }
 
@@ -166,6 +167,50 @@ public abstract class SelectableAbility extends Ability {
     }
 
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
-        return random.nextInt(getSequenceDependantAbilityNames(BeyonderData.getSequence(entity)).length);
+        if (!de.jakob.lotm.entity.goals.NPCAI.hasTarget(entity)) return -1;
+        int count = npcSubAbilityCount(entity);
+        return count == 0 ? -1 : random.nextInt(count);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        int choice = getNPCSelectedAbility(entity, entity.level());
+        if (choice < 0 || !npcHasSub(entity, choice)) {
+            npcPlannedSubAbility.remove(entity.getUUID());
+            return false;
+        }
+        npcPlannedSubAbility.put(entity.getUUID(), choice);
+        return true;
+    }
+
+    private final HashMap<UUID, Integer> npcPlannedSubAbility = new HashMap<>();
+
+    protected int consumeNPCSubAbility(LivingEntity entity, Level level) {
+        Integer planned = npcPlannedSubAbility.remove(entity.getUUID());
+        if (planned != null && npcHasSub(entity, planned)) return planned;
+        int choice = getNPCSelectedAbility(entity, level);
+        if (choice >= 0 && npcHasSub(entity, choice)) return choice;
+        int count = npcSubAbilityCount(entity);
+        return count == 0 ? -1 : random.nextInt(count);
+    }
+
+    protected int npcSubAbilityCount(LivingEntity entity) {
+        return getSequenceDependantAbilityNames(entity, BeyonderData.getSequence(entity)).length;
+    }
+
+    protected boolean npcHasSub(LivingEntity entity, int index) {
+        return index >= 0 && index < npcSubAbilityCount(entity);
+    }
+
+    protected int npcPick(LivingEntity entity, int... candidates) {
+        int[] valid = java.util.Arrays.stream(candidates).filter(i -> npcHasSub(entity, i)).toArray();
+        return valid.length == 0 ? -1 : valid[random.nextInt(valid.length)];
+    }
+
+    protected int npcFirst(LivingEntity entity, int... candidates) {
+        for (int candidate : candidates) {
+            if (npcHasSub(entity, candidate)) return candidate;
+        }
+        return -1;
     }
 }

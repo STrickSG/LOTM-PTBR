@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.abyss.TheCorroderAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -273,5 +274,11 @@ public class ProhibitionAbility extends SelectableAbility {
             }
             return !TheCorroderAbility.isCorroding(entity.getUUID());
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.within(entity, 20) || !NPCAI.targetIsBeyonder(entity)) return -1;
+        return npcPick(entity, 0, 1, 2);
     }
 }

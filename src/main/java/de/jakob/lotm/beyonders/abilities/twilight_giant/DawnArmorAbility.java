@@ -104,4 +104,9 @@ public class DawnArmorAbility extends ToggleAbility {
         player.setItemSlot(slot, piece);
         if (!previous.isEmpty() && !player.getInventory().add(previous)) player.drop(previous, false);
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

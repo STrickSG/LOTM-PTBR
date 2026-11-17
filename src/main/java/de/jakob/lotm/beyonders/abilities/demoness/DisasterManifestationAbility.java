@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.attachments.FogComponent;
@@ -37,6 +38,7 @@ import java.util.Map;
 public class DisasterManifestationAbility extends SelectableAbility {
     public DisasterManifestationAbility(String id) {
         super(id, 4);
+        optimalDistance = 15.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
 
@@ -186,5 +188,11 @@ public class DisasterManifestationAbility extends SelectableAbility {
             additionalTornado.setPos(pos.add(randomOffset));
             serverLevel.addFreshEntity(additionalTornado);
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.worthy(entity, NPCAI.castRange(entity)) || !NPCAI.canSee(entity)) return -1;
+        return npcPick(entity, 0, 1, 2);
     }
 }

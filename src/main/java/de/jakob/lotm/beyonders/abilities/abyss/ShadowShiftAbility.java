@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.AvatarEntity;
@@ -35,6 +36,7 @@ public class ShadowShiftAbility extends Ability {
 
     public ShadowShiftAbility(String id) {
         super(id, 18f, "darkness");
+        hasOptimalDistance = false;
     }
 
     @Override
@@ -110,5 +112,15 @@ public class ShadowShiftAbility extends Ability {
         AbilityUtil.sendActionBar(entity,
                 Component.translatable("ability.lotmcraft.shadow_shift.activated")
                         .withColor(0x1a0026));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.shouldEscape(entity) || (NPCAI.recentlyHurt(entity, 20) && NPCAI.within(entity, 4) && NPCAI.chance(entity, 0.35f));
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.shouldEscape(entity) ? 4f : 1.5f;
     }
 }

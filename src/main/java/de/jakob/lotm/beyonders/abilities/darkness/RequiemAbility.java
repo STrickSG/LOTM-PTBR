@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.darkness;
 
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.LOTMCraft;
@@ -48,6 +49,7 @@ public class RequiemAbility extends SelectableAbility {
 
     public RequiemAbility(String id) {
         super(id, 3, "calming");
+        optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
 
         hasDynamicCooldown = true;
@@ -319,5 +321,18 @@ public class RequiemAbility extends SelectableAbility {
 
             tick.addAndGet(1);
         }, null, level, () -> AbilityUtil.getTimeInArea(null, startLoc));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (entity.hasEffect(ModEffects.LOOSING_CONTROL) && npcHasSub(entity, 4)) return 4;
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.within(entity, 16) && AbilityUtil.isUndead(NPCAI.target(entity)) && npcHasSub(entity, 2)) return 2;
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) ? npcPick(entity, 0, 1) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return entity.hasEffect(ModEffects.LOOSING_CONTROL) ? 4f : 1f;
     }
 }

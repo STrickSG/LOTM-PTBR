@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
@@ -23,6 +24,7 @@ import java.util.Map;
 public class ApocalypseAbility extends Ability {
     public ApocalypseAbility(String id) {
         super(id, 60, "destruction");
+        optimalDistance = 15.0f;
         autoClear = false;
         interactionRadius = 50;
         interactionCacheTicks = 110;
@@ -80,5 +82,10 @@ public class ApocalypseAbility extends Ability {
             AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get(), ModDamageTypes.CHAOS, baseDamage, loc, true, false, false, 20);
             radius.addAndGet(0.8);
         }, () -> clearArtifactScaling(entity), serverLevel, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(entity.position(), serverLevel)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 40);
     }
 }

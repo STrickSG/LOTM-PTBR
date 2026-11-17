@@ -67,4 +67,9 @@ public class HostControllingAbility extends SelectableAbility {
             }
         }
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

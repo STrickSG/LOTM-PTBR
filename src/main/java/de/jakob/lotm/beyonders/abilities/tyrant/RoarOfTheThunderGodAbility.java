@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
@@ -35,6 +36,7 @@ public class RoarOfTheThunderGodAbility extends Ability {
 
     public RoarOfTheThunderGodAbility(String id) {
         super(id, 20);
+        optimalDistance = 15.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -127,5 +129,10 @@ public class RoarOfTheThunderGodAbility extends Ability {
 //            level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
 //        }
 //        block.hurtMarked = true;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 40);
     }
 }

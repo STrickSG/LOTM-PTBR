@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -19,6 +20,7 @@ import java.util.Map;
 public class PurificationHaloAbility extends Ability {
     public PurificationHaloAbility(String id) {
         super(id, 9, "purification", "light_weak");
+        optimalDistance = 5.0f;
         interactionRadius = 15;
 
         hasDynamicCooldown = true;
@@ -53,5 +55,10 @@ public class PurificationHaloAbility extends Ability {
             AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, radius.get() - .25, radius.get() + .25, baseDamage, entity.position(), true, false, true, 0, ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity));
             radius.addAndGet(.25f);
         });
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 10);
     }
 }

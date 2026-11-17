@@ -20,6 +20,7 @@ public class StealYourselfAbility extends Ability {
 
     public StealYourselfAbility(String id) {
         super(id, 6);
+        hasOptimalDistance = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 2, 3, 3, 4, 5, 6));
 
@@ -78,5 +79,11 @@ public class StealYourselfAbility extends Ability {
         serverLevel.sendParticles(ParticleTypes.SMOKE, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 15, 0.3, 0.5, 0.3, 0.01);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 0.8f, 1.2f);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.steal_yourself.success", String.join(", ", stolen)).withColor(ErrorUtil.ERROR_COLOR));
+    }
+
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return 2.5f;
     }
 }

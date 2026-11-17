@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -21,6 +22,7 @@ import java.util.Map;
 public class CleansingAbility extends SelectableAbility {
     public CleansingAbility(String id) {
         super(id, 14, "cleansing");
+        hasOptimalDistance = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 2, 4, 5, 7, 8, 9, 10));
@@ -125,5 +127,15 @@ public class CleansingAbility extends SelectableAbility {
           case 2, 1, 0 -> 20;
             default -> 0;
         };
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.hasHarmfulEffect(entity) ? npcFirst(entity, 0) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return 2.5f;
     }
 }

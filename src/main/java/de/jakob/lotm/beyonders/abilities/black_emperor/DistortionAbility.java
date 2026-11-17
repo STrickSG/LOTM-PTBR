@@ -151,4 +151,9 @@ public class DistortionAbility extends Ability {
             event.setNewAboutToBeSetTarget(null);
         }
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

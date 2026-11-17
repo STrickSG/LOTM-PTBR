@@ -17,6 +17,7 @@ public class Meteor extends Calamity{
     @Override
     public void spawnCalamity(ServerLevel level, Vec3 position, float damage, boolean griefing,@Nullable LivingEntity caster) {
         MeteorEntity meteor = new MeteorEntity(level, 1.6f, damage, 2, caster, griefing, 7, 12);
+        meteor.asCalamity();
         meteor.setPosition(position);
         setEnvisioned(isEnvisioned);
         level.addFreshEntity(meteor);

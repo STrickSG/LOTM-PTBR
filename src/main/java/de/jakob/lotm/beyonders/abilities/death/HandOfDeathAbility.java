@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -36,6 +37,7 @@ public class HandOfDeathAbility extends ToggleAbility {
 
     public HandOfDeathAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
     }
 
     @Override
@@ -104,5 +106,10 @@ public class HandOfDeathAbility extends ToggleAbility {
             ParticleUtil.spawnParticles(serverLevel, ParticleTypes.LARGE_SMOKE, center, 8, 0.5, 0.02);
             serverLevel.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SOUL_SAND_BREAK, SoundSource.PLAYERS, 1.0f, 0.55f);
         }, serverLevel);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 10);
     }
 }

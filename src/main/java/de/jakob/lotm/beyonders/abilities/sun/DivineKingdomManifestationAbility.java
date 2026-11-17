@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.sun_pathway.SunKingdomEntity;
@@ -16,6 +17,7 @@ import java.util.Map;
 public class DivineKingdomManifestationAbility extends Ability {
     public DivineKingdomManifestationAbility(String id) {
         super(id, 20 * 60*2, "purification", "light_source", "light_strong", "light_weak", "purification_holy");
+        optimalDistance = 12.0f;
         canBeCopied = false;
         canBeReplicated = false;
         canBeShared = false;
@@ -54,5 +56,10 @@ public class DivineKingdomManifestationAbility extends Ability {
         SunKingdomEntity sunKingdomEntity = new SunKingdomEntity(ModEntities.SUN_KINGDOM.get(), level, 20 * 50, entity.getUUID(), BeyonderData.isGriefingEnabled(entity), baseDamage);
         sunKingdomEntity.setPos(entity.getX(), entity.getY() + .5, entity.getZ());
         serverLevel.addFreshEntity(sunKingdomEntity);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 30);
     }
 }

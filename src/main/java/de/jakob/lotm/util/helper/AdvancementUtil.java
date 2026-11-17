@@ -1,9 +1,7 @@
 package de.jakob.lotm.util.helper;
 
-import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.addons.rituals.RitualEffectHandlerEvent;
-import de.jakob.lotm.attachments.FogComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.corruption.CorruptionAdvancementPenalty;
@@ -13,14 +11,15 @@ import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.events.custom.StartAdvanceSequencePathwayEvent;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toClient.AscensionVisualPacket;
 import de.jakob.lotm.network.packets.toClient.ChangePlayerPerspectivePacket;
 import de.jakob.lotm.beyonders.potions.BeyonderPotion;
 import de.jakob.lotm.beyonders.potions.PotionItemHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -30,11 +29,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import org.joml.Vector3f;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static de.jakob.lotm.util.BeyonderData.*;
 
@@ -42,6 +41,9 @@ import static de.jakob.lotm.util.BeyonderData.*;
 public class AdvancementUtil {
 
     private static final HashMap<UUID, BeyonderPotion> activeAdvancements = new HashMap<>();
+
+    private static final Map<UUID, Long> environmentImmunity = new ConcurrentHashMap<>();
+    private static final int IMMUNITY_GRACE_TICKS = 100;
 
     private static final List<HashSet<String>> PATHWAY_DOMAINS = List.of(
             new HashSet<>(Set.of("fool", "error", "door")),
@@ -52,11 +54,35 @@ public class AdvancementUtil {
 
 
     @SubscribeEvent
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity entity = event.getEntity();
+        Long until = environmentImmunity.get(entity.getUUID());
+        if (until == null) return;
+        if (entity.level().getGameTime() > until) {
+            environmentImmunity.remove(entity.getUUID());
+            return;
+        }
+        DamageSource source = event.getSource();
+        if (source.is(DamageTypeTags.IS_DROWNING) || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_FIRE)
+                || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.CRAMMING) || source.is(DamageTypes.FLY_INTO_WALL)) {
+            event.setCanceled(true);
+            if (source.is(DamageTypeTags.IS_FIRE)) entity.clearFire();
+            if (source.is(DamageTypeTags.IS_DROWNING)) entity.setAirSupply(entity.getMaxAirSupply());
+            if (source.is(DamageTypeTags.IS_FALL)) entity.resetFallDistance();
+        }
+    }
+
+    private static void grantEnvironmentImmunity(LivingEntity entity, int duration) {
+        environmentImmunity.put(entity.getUUID(), entity.level().getGameTime() + duration + IMMUNITY_GRACE_TICKS);
+    }
+
+    @SubscribeEvent
     public static void onPlayerLeave(PlayerEvent.PlayerLoggedOutEvent event) {
         Player player = event.getEntity();
         if (!activeAdvancements.containsKey(player.getUUID())) return;
 
         BeyonderPotion potion = activeAdvancements.get(player.getUUID());
+        sendAscension(player, potion.getPathway(), potion.getSequence(), 0, AscensionVisualPacket.CANCEL);
         if (!player.getInventory().add(potion.getDefaultInstance()))
             player.drop(potion.getDefaultInstance(), false);
         activeAdvancements.remove(player.getUUID());
@@ -149,7 +175,7 @@ public class AdvancementUtil {
         scheduleAdvancementEffects(entity, finalPathway, finalDuration, finalSequence);
 
         if (finalFailureChance >= 1.0 || Math.random() < finalFailureChance) {
-            scheduleFailure(entity, finalDuration);
+            scheduleFailure(entity, finalDuration, finalPathway, finalSequence);
             return;
         }
 
@@ -158,6 +184,7 @@ public class AdvancementUtil {
             activeAdvancements.remove(entity.getUUID());
             if (entity.isDeadOrDying()) return;
             BeyonderData.addCharStack(entity, sequence);
+            sendAscension(entity, finalPathway, finalSequence, finalDuration, AscensionVisualPacket.SUCCESS);
             sendThirdPersonPacket(entity);
         });
     }
@@ -194,7 +221,7 @@ public class AdvancementUtil {
         scheduleAdvancementEffects(entity, finalPathway, finalDuration, finalSequence);
 
         if (finalFailureChance >= 1.0 || Math.random() < finalFailureChance) {
-            scheduleFailure(entity, finalDuration);
+            scheduleFailure(entity, finalDuration, finalPathway, finalSequence);
             return;
         }
 
@@ -205,6 +232,7 @@ public class AdvancementUtil {
             if (onSuccessPreSet != null) onSuccessPreSet.run();
             setBeyonder(entity, finalPathway, finalSequence);
             if (entity instanceof ServerPlayer serverPlayer && potion != null) CorruptedCharacteristics.absorb(serverPlayer, potion.getDefaultInstance());
+            sendAscension(entity, finalPathway, finalSequence, finalDuration, AscensionVisualPacket.SUCCESS);
             sendThirdPersonPacket(entity);
 
             entity.resetFallDistance();
@@ -220,18 +248,26 @@ public class AdvancementUtil {
     }
 
     private static void scheduleAdvancementEffects(LivingEntity entity, String pathway, int duration, int sequence) {
-        scheduleAdvancementParticles(entity, pathway, duration);
+        sendAscension(entity, pathway, sequence, duration, AscensionVisualPacket.START);
+        grantEnvironmentImmunity(entity, duration);
         scheduleFloating(entity, duration);
         scheduleThirdPerson(entity, duration);
-        scheduleFog(entity, duration, pathway);
         scheduleRandomDamage(entity, duration, sequence);
     }
 
-    private static void scheduleFailure(LivingEntity entity, int duration) {
-        int deathTime = (int) (Math.random() * duration);
+    public static void sendAscension(LivingEntity entity, String pathway, int sequence, int duration, int phase) {
+        if (!(entity.level() instanceof ServerLevel level)) return;
+        double radius = sequence >= 8 ? 64 : sequence >= 5 ? 128 : sequence >= 3 ? 256 : 512;
+        PacketHandler.sendToNearbyPlayers(new AscensionVisualPacket(entity.getId(), pathway, sequence, duration, phase), level, entity.position(), radius);
+    }
+
+    private static void scheduleFailure(LivingEntity entity, int duration, String pathway, int sequence) {
+        // the visuals shatter only once the channel is underway, so there is something to break
+        int deathTime = (int) (duration * 0.25 + Math.random() * duration * 0.75);
         ServerScheduler.scheduleDelayed(deathTime, () -> {
             if (!activeAdvancements.containsKey(entity.getUUID())) return;
             activeAdvancements.remove(entity.getUUID());
+            sendAscension(entity, pathway, sequence, duration, AscensionVisualPacket.FAILURE);
             if (!entity.isDeadOrDying())
                 entity.hurt(ModDamageTypes.source(entity.level(), ModDamageTypes.LOOSING_CONTROL), Float.MAX_VALUE);
         });
@@ -251,30 +287,6 @@ public class AdvancementUtil {
         return false;
     }
 
-    private static void scheduleFog(LivingEntity entity, int duration, String pathway) {
-        if (!(entity instanceof ServerPlayer serverPlayer)) return;
-
-        int colorInt = BeyonderData.pathwayInfos.get(pathway).color();
-        float baseRed   = ((colorInt >> 16) & 0xFF) / 255.0f;
-        float baseGreen = ((colorInt >>  8) & 0xFF) / 255.0f;
-        float baseBlue  = ( colorInt        & 0xFF) / 255.0f;
-
-        AtomicInteger tickCounter = new AtomicInteger(0);
-
-        ServerScheduler.scheduleForDuration(0, 2, duration, () -> {
-            int tick = tickCounter.getAndIncrement();
-            float hueShift = (float) Math.sin(tick * 0.05f) * 0.3f;
-
-            float red   = Math.max(0f, Math.min(1f, baseRed   + hueShift));
-            float green = Math.max(0f, Math.min(1f, baseGreen + hueShift * 0.8f));
-            float blue  = Math.max(0f, Math.min(1f, baseBlue  + hueShift * 0.6f));
-
-            FogComponent fogComponent = serverPlayer.getData(ModAttachments.FOG_COMPONENT);
-            fogComponent.setFogIndexAndSync(FogComponent.FOG_TYPE.ADVANCING, entity);
-            fogComponent.setActiveAndSync(true, entity);
-            fogComponent.setFogColorAndSync(new Vec3f(red, green, blue), entity);
-        });
-    }
 
     private static void scheduleRandomDamage(LivingEntity entity, int duration, int sequence) {
         if (!(entity.level() instanceof ServerLevel serverLevel)) return;
@@ -330,91 +342,7 @@ public class AdvancementUtil {
         }, serverLevel);
     }
 
-    private static void scheduleAdvancementParticles(LivingEntity entity, String pathway, int duration) {
-        if (!(entity.level() instanceof ServerLevel serverLevel)) return;
-
-        int colorInt = BeyonderData.pathwayInfos.get(pathway).color();
-        float red   = ((colorInt >> 16) & 0xFF) / 255.0f;
-        float green = ((colorInt >>  8) & 0xFF) / 255.0f;
-        float blue  = ( colorInt        & 0xFF) / 255.0f;
-
-        DustParticleOptions dustParticle = new DustParticleOptions(new Vector3f(red, green, blue), 2.5f);
-        Vec3 center = entity.position().add(0, entity.getBbHeight() / 2 + 1.5, 0);
-
-        int convergingDuration = (int) (duration * 0.6);
-        int sphereDuration     = (int) (duration * 0.3);
-        int sphereStart        = convergingDuration;
-        int fadeStart          = sphereStart + sphereDuration;
-        int fadeDuration       = duration - fadeStart;
-
-        scheduleConvergingParticles(serverLevel, entity, convergingDuration);
-        scheduleSphereParticles(serverLevel, entity, dustParticle, sphereStart, sphereDuration);
-        scheduleFadeParticles(serverLevel, entity, dustParticle, fadeStart, fadeDuration);
-
-        ParticleUtil.createParticleSpirals(serverLevel, ParticleTypes.ENCHANT, center,
-                2, 2, entity.getBbHeight(), .75, 2, duration, 8, 2);
-    }
-
-    private static void scheduleConvergingParticles(ServerLevel level, LivingEntity entity, int duration) {
-        AtomicInteger currentTick = new AtomicInteger(0);
-
-        ServerScheduler.scheduleForDuration(0, 1, duration, () -> {
-            if (entity.isDeadOrDying()) return;
-
-            int tick = currentTick.getAndIncrement();
-            Vec3 center = entity.position().add(0, entity.getBbHeight() / 2, 0);
-            int particleCount = 8 + (tick * 15) / duration;
-            double speed = 0.15 + ((double) tick / duration) * 0.45;
-
-            for (int i = 0; i < particleCount; i++) {
-                double radius = 2 + Math.random() * 2.0;
-                double theta  = Math.random() * 2 * Math.PI;
-                double phi    = Math.random() * Math.PI;
-
-                double startX = center.x + radius * Math.sin(phi) * Math.cos(theta);
-                double startY = center.y + radius * Math.cos(phi);
-                double startZ = center.z + radius * Math.sin(phi) * Math.sin(theta);
-
-                Vec3 direction = center.subtract(new Vec3(startX, startY, startZ)).normalize();
-
-                level.sendParticles(ParticleTypes.SMOKE,
-                        startX, startY, startZ, 0,
-                        direction.x * speed, direction.y * speed, direction.z * speed, 1.0);
-            }
-        }, level);
-    }
-
-    private static void scheduleSphereParticles(ServerLevel level, LivingEntity entity,
-                                                DustParticleOptions particle, int startDelay, int duration) {
-        ServerScheduler.scheduleDelayed(startDelay, () -> {
-            if (entity.isDeadOrDying()) return;
-            ServerScheduler.scheduleForDuration(0, 2, duration, () -> {
-                if (entity.isDeadOrDying()) return;
-                Vec3 currentCenter = entity.position().add(0, entity.getBbHeight() / 2, 0);
-                ParticleUtil.spawnSphereParticles(level, particle, currentCenter, 1.5, 60);
-            }, level);
-        });
-    }
-
-    private static void scheduleFadeParticles(ServerLevel level, LivingEntity entity,
-                                              DustParticleOptions particle, int startDelay, int duration) {
-        ServerScheduler.scheduleDelayed(startDelay, () -> {
-            if (entity.isDeadOrDying()) return;
-            AtomicInteger currentTick = new AtomicInteger(0);
-            ServerScheduler.scheduleForDuration(0, 3, duration, () -> {
-                if (entity.isDeadOrDying()) return;
-                int tick = currentTick.getAndIncrement();
-                double progressRatio = (double) tick / (duration / 3);
-                int particleCount = (int) (60 * (1.0 - progressRatio));
-                if (particleCount > 0) {
-                    Vec3 center = entity.position().add(0, entity.getBbHeight() / 2, 0);
-                    ParticleUtil.spawnSphereParticles(level, particle, center, 1.5 + progressRatio * 0.5, particleCount);
-                }
-            }, level);
-        });
-    }
-
-    private static int calculateAdvancementDuration(int sequence) {
+    public static int calculateAdvancementDuration(int sequence) {
         int baseSeconds = 5 + (9 - sequence) * 3;
         return 20 * baseSeconds;
     }

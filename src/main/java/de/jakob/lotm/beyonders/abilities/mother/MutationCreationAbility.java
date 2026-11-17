@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
@@ -22,6 +23,7 @@ import java.util.Map;
 public class MutationCreationAbility extends Ability {
     public MutationCreationAbility(String id) {
         super(id, 4);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(6, 7, 8, 10, 12));
@@ -97,5 +99,10 @@ public class MutationCreationAbility extends Ability {
             return 30;
         else
             return 5;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && !NPCAI.targetHas(entity, ModEffects.MUTATED);
     }
 }

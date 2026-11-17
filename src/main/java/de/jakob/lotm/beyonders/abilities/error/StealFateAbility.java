@@ -7,6 +7,7 @@ import de.jakob.lotm.attachments.SanityComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorUtil;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.FateHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.TheftHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
@@ -90,6 +91,10 @@ public class StealFateAbility extends SelectableAbility {
         LivingEntity target = AbilityUtil.getTargetEntity(thief, 60, 2);
         if (target == null) {
             message(thief, "ability.lotmcraft.steal_fate.no_target");
+            return;
+        }
+        if (FateKeeperPassiveAbility.resists(target, "stolen")) {
+            message(thief, "ability.lotmcraft.fate_keeper.held");
             return;
         }
 
@@ -234,5 +239,10 @@ public class StealFateAbility extends SelectableAbility {
         FxHandler.playOnEntity(level, "fate_steal", target, target.getBbHeight() * 0.5, Math.max(1, target.getBbHeight() / 1.6));
         level.playSound(null, target.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.4f, 1.2f);
         message(thief, "ability.lotmcraft.steal_fate.given", fate.targetName, target.getName());
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
     }
 }

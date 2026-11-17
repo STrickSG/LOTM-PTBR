@@ -65,9 +65,7 @@ public record RitualStartPacket(BlockPos pos, String field1, String field2, Stri
                 be.itemHandler.setStackInSlot(RitualMenu.SACRIFICE_SLOT_3, ItemStack.EMPTY);
                 be.setChanged();
 
-                RitualRecipe ritual = RitualManager.getRitualByRecipe(candle, sacrifices, BeyonderData.getSequence(serverPlayer), honorificLines);
-
-                RitualManager.performRitual(ritual, serverPlayer, payload.pos(), sacrifices);
+                RitualManager.attemptRitual(RitualManager.findRitual(candle, sacrifices, honorificLines), serverPlayer, payload.pos(), sacrifices);
             }
         });
     }

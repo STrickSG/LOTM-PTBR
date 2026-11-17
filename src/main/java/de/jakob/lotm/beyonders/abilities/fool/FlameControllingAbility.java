@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.fool;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -27,6 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class FlameControllingAbility extends Ability {
     public FlameControllingAbility(String id) {
         super(id, 1.5f);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3));
@@ -87,5 +89,10 @@ public class FlameControllingAbility extends Ability {
 
             currentPos.set(pos.add(direction));
         }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(currentPos.get(), level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 40);
     }
 }

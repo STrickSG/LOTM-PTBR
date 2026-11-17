@@ -16,6 +16,7 @@ import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
+import de.jakob.lotm.events.LuckHandler;
 import de.jakob.lotm.gui.custom.mass_puppeteering.MassPuppeteeringMenuProvider;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
@@ -190,6 +191,11 @@ public class PuppeteeringAbility extends SelectableAbility {
     private void startPuppetProcess(ServerLevel level, LivingEntity entity, LivingEntity target, int time, boolean isMass) {
         int sequence = AbilityUtil.getSeqWithArt(entity, this);
         int targetSequence = BeyonderData.getSequence(target);
+        if (slips(target, sequence, targetSequence)) {
+            if (isMass) removeMassTarget(entity.getUUID(), target.getUUID());
+            else entitiesBeingManipulated.remove(entity.getUUID());
+            return;
+        }
         if (BloodlineFilthFlameSpiritAbility.shieldSpirit(sequence, entity, target)) {
             if (isMass) {
                 removeMassTarget(entity.getUUID(), target.getUUID());
@@ -257,6 +263,7 @@ public class PuppeteeringAbility extends SelectableAbility {
             // Main stop check
             if (!target.isAlive() || target.isRemoved()
                     || !entity.isAlive() || entity.isRemoved()
+                    || slips(target, sequence, targetSequence)
                     || target.getHealth() < targetHealth.get() * 0.95
                     || entity.getHealth() < casterHealth.get() * 0.5
                     || sanity < 0.6
@@ -386,6 +393,10 @@ public class PuppeteeringAbility extends SelectableAbility {
 
     public void cancelMassPuppeteering(LivingEntity entity) {
         massEntitiesBeingManipulated.remove(entity.getUUID());
+    }
+
+    private static boolean slips(LivingEntity target, int sequence, int targetSequence) {
+        return sequence >= targetSequence && LuckHandler.slipsThreads(target);
     }
 
     public void release(LivingEntity target) {

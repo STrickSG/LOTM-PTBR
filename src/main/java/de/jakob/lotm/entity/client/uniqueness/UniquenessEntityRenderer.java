@@ -43,7 +43,8 @@ public class UniquenessEntityRenderer extends EntityRenderer<UniquenessEntity> {
             poseStack.pushPose();
             poseStack.translate(0, 1.35 + Mth.sin(tick * 0.06F) * 0.12, 0);
             poseStack.mulPose(Axis.YP.rotationDegrees(tick * 0.4F));
-            UniquenessRelicRenderer.render(pathway, poseStack, bufferSource, LightTexture.FULL_BRIGHT, tick, 2.2F, entity.getId());
+            UniquenessRelicRenderer.render(pathway, poseStack, bufferSource, LightTexture.FULL_BRIGHT, tick, 2.2F, entity.getId(),
+                    UniquenessRelicRenderer.View.WORLD);
             poseStack.popPose();
             return;
         }

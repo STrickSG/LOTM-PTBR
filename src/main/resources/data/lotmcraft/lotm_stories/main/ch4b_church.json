@@ -1,0 +1,2007 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Chapter 4B: The Church. Travel to the city and tell your story at the churches (Evernight - Nighthawks, Lord of Storms - Mandated Punishers, Eternal Blazing Sun - Inquisition, Earth Mother - Fertility Order, God of Combat - Twilight Vanguard). Only because you walked out of a Beyonder incident do they offer you their division, and they promise to open a file on your village. Your mentor sends you to the Brennan farm (a farmhand drank a potion bought from a man in a grey coat); you investigate, put down what's in the barn, report, and receive the formula plus its ingredients - never a potion. You brew it yourself, drink it, and the file gives you the first lead. Mentor lines are matched with story_mentor_{var:church}. Sets: church, mentor_name, division, potion_name, first_clue_id.",
+  "quests": {
+    "church_travel": {
+      "chapter": "path_church",
+      "title": "The Road to the City",
+      "description": "Head for the city - it's marked on your map. Keep to the road, and don't travel at night if you can help it.",
+      "on_start": [
+        {
+          "type": "resolve_location",
+          "locations": [
+            "city",
+            "church_evernight",
+            "church_storms",
+            "church_sun",
+            "church_earth",
+            "church_combat"
+          ]
+        },
+        {
+          "type": "actionbar",
+          "text": {
+            "text": "The pull is gone. For the first time since I woke, the road just... lets me go.",
+            "italic": true,
+            "color": "gray"
+          }
+        },
+        {
+          "type": "dialogue",
+          "speaker": "The Figure",
+          "lines": [
+            {
+              "text": "The Figure rises, brushes the ash from its coat, and turns to the empty air beside the bench as if someone had knocked.",
+              "italic": true,
+              "color": "gray"
+            },
+            "We'll meet again. Most people I talk to, I meet again."
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 90,
+          "actions": [
+            {
+              "type": "npc",
+              "tag": "story_figure",
+              "vanish": {
+                "when": "now",
+                "effect": "door"
+              }
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "city",
+          "radius": 75,
+          "name": "the city"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "spawnpoint",
+          "target": "self",
+          "location": "city.front"
+        },
+        {
+          "type": "dialogue",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Five churches. The Figure said to tell them what I survived.",
+              "italic": true
+            },
+            {
+              "text": "I can tell all of them before I decide. Nobody said I had to kneel at the first door.",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "next": "church_testimony"
+    },
+    "church_testimony": {
+      "chapter": "path_church",
+      "title": "What You Survived",
+      "description": "Five churches stand around the city. Tell their clergy what happened in your village - and listen to what they offer in return.",
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "church_joined",
+          "description": "Tell your story and join a church"
+        }
+      ],
+      "next": "church_task_brief",
+      "waypoints": [
+        {
+          "location": "church_evernight",
+          "name": {
+            "text": "Church of the Evernight Goddess"
+          }
+        },
+        {
+          "location": "church_storms",
+          "name": {
+            "text": "Church of the Lord of Storms"
+          }
+        },
+        {
+          "location": "church_sun",
+          "name": {
+            "text": "Church of the Eternal Blazing Sun"
+          }
+        },
+        {
+          "location": "church_earth",
+          "name": {
+            "text": "Church of the Earth Mother"
+          }
+        },
+        {
+          "location": "church_combat",
+          "name": {
+            "text": "Church of the God of Combat"
+          }
+        }
+      ]
+    },
+    "church_task_brief": {
+      "chapter": "path_church",
+      "title": "No Formula for Free",
+      "description": "Your church has assigned you a mentor. Before anyone hands you a formula, they want to see you work.",
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "mentor_briefed",
+          "description": "Meet {var:mentor_name}"
+        }
+      ],
+      "next": "church_task"
+    },
+    "church_task": {
+      "chapter": "path_church",
+      "title": "The Brennan Farm",
+      "description": "A farmhand drank something he bought from a stranger, and now something lives in his barn. Look around properly before you go near it.",
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "brennan_farm",
+          "radius": 24,
+          "name": "the Brennan farm",
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The door has been torn off its hinges from the inside.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ]
+        },
+        {
+          "type": "inspect",
+          "location": "brennan_farm.clue_bed",
+          "radius": 1.8,
+          "description": "Examine the bed"
+        },
+        {
+          "type": "inspect",
+          "location": "brennan_farm.clue_vial",
+          "radius": 1.8,
+          "description": "Find what he drank"
+        },
+        {
+          "type": "inspect",
+          "location": "brennan_farm.clue_journal",
+          "radius": 1.8,
+          "description": "Read what he left behind"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The blood trail runs out of the house and across the yard. To the barn.",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "next": "church_task_lurker"
+    },
+    "church_task_lurker": {
+      "chapter": "path_church",
+      "title": "What Lives in the Barn",
+      "description": "Whatever Tom Brennan became is still in the barn.",
+      "on_start": [
+        {
+          "type": "beyonder",
+          "location": "brennan_farm.barn",
+          "pathway": "twilight_giant",
+          "sequence": 9,
+          "hostile": true,
+          "skin": "victorian_4",
+          "name": {
+            "text": "What Was Tom Brennan",
+            "color": "dark_red"
+          },
+          "tag": "story_brennan_lurker",
+          "unique": true
+        }
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_brennan_lurker",
+          "description": "Put Tom Brennan to rest",
+          "waypoint": "brennan_farm.barn"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "He was humming, at the end. The same three notes, over and over.",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "next": "church_task_report"
+    },
+    "church_task_report": {
+      "chapter": "path_church",
+      "title": "Report",
+      "description": "Tell {var:mentor_name} what happened at the Brennan farm.",
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "task_reported",
+          "description": "Report to {var:mentor_name}"
+        }
+      ],
+      "next": "church_brew"
+    },
+    "church_brew": {
+      "chapter": "path_church",
+      "title": "Your Own Hands",
+      "description": "You have the {var:potion_name} formula and its ingredients. Place the brewing cauldron, put the formula in its slot, add the ingredients - and brew it yourself.",
+      "objectives": [
+        {
+          "type": "condition",
+          "description": "Brew the {var:potion_name} potion",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "lotmcraft:sleepless_potion"
+              },
+              {
+                "type": "has_item",
+                "item": "lotmcraft:sailor_potion"
+              },
+              {
+                "type": "has_item",
+                "item": "lotmcraft:bard_potion"
+              },
+              {
+                "type": "has_item",
+                "item": "lotmcraft:planter_potion"
+              },
+              {
+                "type": "has_item",
+                "item": "lotmcraft:warrior_potion"
+              },
+              {
+                "type": "sequence",
+                "max": 9
+              }
+            ]
+          }
+        }
+      ],
+      "next": "church_drink"
+    },
+    "church_drink": {
+      "chapter": "path_church",
+      "title": "The First Step",
+      "description": "Drink the potion you brewed. Act out what it makes you, and it won't take you over.",
+      "objectives": [
+        {
+          "type": "sequence",
+          "max": 9,
+          "description": "Drink the potion and become a Beyonder"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "It's still me. Something else, too - but still me.",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "next": "church_lead"
+    },
+    "church_lead": {
+      "chapter": "path_church",
+      "title": "The File",
+      "description": "{var:mentor_name} promised to open a file on your village. Go and hear what's in it.",
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "church_lead",
+          "description": "Speak with {var:mentor_name}"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act1_complete",
+          "value": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 120,
+          "actions": [
+            {
+              "type": "title",
+              "title": {
+                "text": "End of Act 1",
+                "color": "gold"
+              },
+              "subtitle": "The Survivor",
+              "stay": 100
+            },
+            {
+              "type": "delay",
+              "ticks": 160,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "act2_church_arrival"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "priest_evernight",
+      "entity": {
+        "tag": "story_priest_evernight"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_testimony"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "told_evernight",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "told_evernight",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Evernight Deacon",
+              "lines": [
+                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "italic": true
+                },
+                {
+                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "italic": true
+                },
+                {
+                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Evernight Deacon",
+              "lines": [
+                "Ash that wouldn't settle. One door untouched. And you, asleep in the middle of it.",
+                {
+                  "text": "The deacon's lantern hand has gone very still.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "People don't walk out of that. Not people who were never Beyonders to begin with.",
+                "The Goddess keeps watch while others sleep. We have a division for people who've seen what you've seen and kept their minds: the Nighthawks.",
+                "They don't take everyone. They'd take you - if you'll take their work first."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Evernight Deacon",
+              "lines": [
+                "You came back. The lanterns are still lit."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "join_evernight"
+        }
+      ]
+    },
+    {
+      "id": "priest_storms",
+      "entity": {
+        "tag": "story_priest_storms"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_testimony"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "told_storms",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "told_storms",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Storm Chaplain",
+              "lines": [
+                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "italic": true
+                },
+                {
+                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "italic": true
+                },
+                {
+                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Storm Chaplain",
+              "lines": [
+                "Hah. A whole village gone and you slept through it? No - don't answer that. Look at your hands.",
+                {
+                  "text": "They're steady. He seems to like that.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "The Lord of Storms likes survivors. Storms don't care who you were, only whether you're still standing after.",
+                "Most folk who live through a Beyonder mess are mad by the end of the week. You're not. That makes you useful.",
+                "We keep a company of the useful: the Mandated Punishers. We're the ones who go in when it's already gone wrong."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Storm Chaplain",
+              "lines": [
+                "Still dry? Not for long."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "join_storms"
+        }
+      ]
+    },
+    {
+      "id": "priest_sun",
+      "entity": {
+        "tag": "story_priest_sun"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_testimony"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "told_sun",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "told_sun",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Sun Acolyte",
+              "lines": [
+                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "italic": true
+                },
+                {
+                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "italic": true
+                },
+                {
+                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Sun Acolyte",
+              "lines": [
+                "Stand in the light, please. Further. There.",
+                {
+                  "text": "The acolyte watches your shadow for a long time, as if waiting for it to do something on its own.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Those who walk out of a Beyonder event are sometimes... changed. Something follows them out. Nothing followed you. Not that I can see.",
+                "That is rare enough that the Inquisition will want you. We are the ones who find what hides from the light - and you have already looked at it once and lived."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Sun Acolyte",
+              "lines": [
+                "Still clean. Good."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "join_sun"
+        }
+      ]
+    },
+    {
+      "id": "priest_earth",
+      "entity": {
+        "tag": "story_priest_earth"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_testimony"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "told_earth",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "told_earth",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Harvest Sister",
+              "lines": [
+                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "italic": true
+                },
+                {
+                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "italic": true
+                },
+                {
+                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Harvest Sister",
+              "lines": [
+                "Oh, child. Sit down before you fall down. When did you last eat?",
+                {
+                  "text": "She listens to all of it with her hand over her mouth, and only takes it away at the part about the ash circle.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "We heard about your village. The land there will grieve for years.",
+                "And you walked out of it whole. That doesn't happen. The Fertility Order looks after what survives things it shouldn't - fields, animals, people.",
+                "They'd want you. Gently, mind. But they'd want you."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Harvest Sister",
+              "lines": [
+                "Have you eaten? You haven't. Here - no, sit."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "join_earth"
+        }
+      ]
+    },
+    {
+      "id": "priest_combat",
+      "entity": {
+        "tag": "story_priest_combat"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_testimony"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "told_combat",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "told_combat",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Iron Chaplain",
+              "lines": [
+                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "italic": true
+                },
+                {
+                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "italic": true
+                },
+                {
+                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Iron Chaplain",
+              "lines": [
+                "Everyone dead but you. Not a scratch on you. And you came here on your own feet.",
+                {
+                  "text": "The chaplain looks you over the way a smith looks over a blade that came out of the fire the wrong colour.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Luck isn't a virtue. Getting up afterwards is.",
+                "The God of Combat keeps a fighting order for people who have already stood on the worst day of their lives and stayed standing: the Twilight Vanguard.",
+                "You'll earn the formula like everyone earns everything here."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Iron Chaplain",
+              "lines": [
+                "Back already? The anvil's still warm."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "join_combat"
+        }
+      ]
+    },
+    {
+      "id": "mentor_brief",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_task_brief"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "evernight"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Night-Watch Officer Selwyn",
+              "lines": [
+                "I'm Selwyn. I keep the night watch. Now, apparently, I keep you as well.",
+                "You'll have heard we don't hand out potions. We don't. We hand out work, and the people who come back from it get a formula."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "storms"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Captain Brann Hale",
+              "lines": [
+                "Hale. Captain, once. Now I teach landlubbers how not to drown.",
+                "Nobody here gets a potion for showing up. You get a job. Come back from the job, you get a formula."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "sun"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Brother Aurelian",
+              "lines": [
+                "I am Aurelian. I will not pretend to be gentle.",
+                "The Inquisition does not give its formulas to people it has not watched work. So: work."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "earth"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Sister Maren",
+              "lines": [
+                "I'm Maren. I was born two valleys over from yours - I knew your village, a little.",
+                "The Order doesn't simply hand out potions, love. We see how you treat living things first. Even the ones that have gone wrong."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "combat"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Warden Dagny Roth",
+              "lines": [
+                "Dagny Roth. Warden of the Twilight Vanguard.",
+                "No one in the Vanguard has ever been given a potion. They've been given a fight, and a formula when they came back from it."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "There's a farm south-east of the city. The Brennan place.",
+            "Three weeks ago their farmhand, Tom, bought something in a little bottle from a stranger at the market. Drank it the same night.",
+            "Since then nobody's seen Tom. The family packed up and left, and the neighbours hear something in the barn after dark.",
+            "Go and look. Look properly - the bed, the house, whatever he left behind - before you go anywhere near that barn."
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "evernight"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Night-Watch Officer Selwyn",
+              "lines": [
+                "Go at dusk if you want to see it. Go at noon if you want to come back."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "storms"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Captain Brann Hale",
+              "lines": [
+                "If it's bad, run. Running is a tactic. Drowning isn't."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "sun"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Brother Aurelian",
+              "lines": [
+                "Whatever you find, do not let it talk to you. Things like that are very persuasive."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "earth"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Sister Maren",
+              "lines": [
+                "Be kind if you can. Be quick if you can't."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "combat"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Warden Dagny Roth",
+              "lines": [
+                "Watch the ground, not its eyes. Whatever it was, it'll be faster than you."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "waypoint",
+          "location": "brennan_farm",
+          "name": {
+            "text": "The Brennan farm",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "give",
+          "target": "self",
+          "item": "minecraft:iron_sword"
+        },
+        {
+          "type": "give",
+          "target": "self",
+          "item": "minecraft:bread",
+          "count": 6
+        },
+        {
+          "type": "trigger",
+          "id": "mentor_briefed"
+        }
+      ]
+    },
+    {
+      "id": "mentor_waiting_task",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "if": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "church_task"
+          },
+          {
+            "type": "quest_active",
+            "quest": "church_task_lurker"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "The Brennan farm. South-east. It's on your map, even if it isn't on anyone else's."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mentor_report",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_task_report"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The farmhand - Tom. He's dead. Whatever he turned into was waiting in the barn.",
+              "italic": true
+            },
+            {
+              "text": "He bought the bottle from a man in a grey coat. The man asked him about his dreams.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "evernight"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Night-Watch Officer Selwyn",
+              "lines": [
+                "Tom Brennan. We'll write him down properly - he was a person before he was a case.",
+                "You looked before you walked in. You read the journal. That's most of the job, and the part nobody teaches.",
+                "Here is the Sleepless formula and what it calls for. Brew it yourself; a potion you didn't make is a potion you don't understand.",
+                "Do it at night. Nothing good was ever done in a hurry at night - but some things are only done well then."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:sleepless",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:shadowless_demonic_wolf_blood",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:siskun_demon_worm_nest",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:ankh_gate_ashes",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "minecraft:amethyst_shard",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:midnight_beauty_flower",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "storms"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Captain Brann Hale",
+              "lines": [
+                "Dead, then. Poor fool drank something he couldn't hold and it held him instead.",
+                "You did fine. Better than fine - you came back.",
+                "The Sailor's formula and the makings for it. Brew it yourself. A sailor who can't tie his own knots dies in his first storm.",
+                "It'll burn going down and you'll feel the tide in your blood for a week."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:sailor",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:strong_liquor",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:deep_sea_marlin_blood",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "minecraft:kelp",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "minecraft:sea_pickle",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:murloc_bladder",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "sun"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Brother Aurelian",
+              "lines": [
+                "Then the light reached it, in the end. Good.",
+                "You did not hesitate at the barn. I watched you come back; you did not look away from your own hands.",
+                "The Bard's formula, and its ingredients. You will brew it yourself - the Sun gives no one anything they will not carry.",
+                "Sing to the sun when you drink, and it will answer. Doubt it, and it will burn you hollow."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:bard",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:red_wine",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:midsummer_grass",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "minecraft:glowstone_dust",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "minecraft:sunflower",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:crystal_sunflower",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "earth"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Sister Maren",
+              "lines": [
+                "Poor Tom. His mother used to bring cheese to our autumn fair.",
+                "You did what had to be done, and you're still shaking about it. That's the right way round.",
+                "Here's the Planter's formula and what it needs. Brew it yourself - things only grow properly for the hands that planted them.",
+                "Drink it slowly, and eat something after. I mean it."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:planter",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:dragon_blood_grass_powder",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:purified_water",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:tornapple_jimsonweed_juice",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "minecraft:prismarine_shard",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:planter_characteristic",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "combat"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Warden Dagny Roth",
+              "lines": [
+                "It's done, then. You didn't run and you didn't freeze. Good.",
+                "Most recruits come back from their first real fight and need a week. You need a meal and a bandage. That tells me something.",
+                "The Warrior's formula and everything it calls for. Brew it yourself. A Warrior who can't hold a ladle steady can't hold a line.",
+                "Drink it standing up."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:warrior",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:basil",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:red_chestnut_flower",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:shadowless_demonic_wolf_blood",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:purified_water",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:flying_unicorn_horn",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "has_item",
+            "item": "lotmcraft:brewing_cauldron",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "lotmcraft:brewing_cauldron"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "And take a cauldron. The recipe goes in its slot, the ingredients go in the pot. Every one of them, nothing extra."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "A man in a grey coat asking about dreams... I'll put that in the file. Brew your potion. Then drink it - and then come and find me."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "task_reported"
+        }
+      ]
+    },
+    {
+      "id": "mentor_waiting_brew",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "if": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "church_brew"
+          },
+          {
+            "type": "quest_active",
+            "quest": "church_drink"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "has_item",
+            "item": "lotmcraft:brewing_cauldron"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "Place the cauldron, put the formula in its slot, then the ingredients. Nobody can brew it for you."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "Lost the cauldron already? Here. Try to keep this one."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:brewing_cauldron"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mentor_lead",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_lead"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "evernight"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Night-Watch Officer Selwyn",
+              "lines": [
+                "We opened the file on your village, as promised. Since then one of our watchers keeps dreaming the same dream.",
+                "A woman at a table set for three, waiting. In the Spirit World, that kind of dream is a signpost. Someone is still holding a light for you.",
+                "Write down your dreams, too. All of them."
+              ]
+            },
+            {
+              "type": "give_book",
+              "target": "self",
+              "title": "Dream Journal",
+              "author": "Night Watch",
+              "pages": [
+                "The watcher's dream, copied out:\n\nA table set for three. Two places burned. One woman, waiting, with her back to the door.\n\nShe says a name. It is yours."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "first_clue_id",
+              "value": "evernight_dream"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "storms"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Captain Brann Hale",
+              "lines": [
+                "The file's open, like we promised. And I found something in the harbour logs.",
+                "A ship - the Grey Gull - took on one passenger the week your village burned. Paid in old coin. Asked about your village by name before she sailed.",
+                "Could be nothing. I don't think it's nothing."
+              ]
+            },
+            {
+              "type": "give_book",
+              "target": "self",
+              "title": "Ship's Record",
+              "author": "Harbour Office",
+              "pages": [
+                "GREY GULL - passenger manifest\n\n1 passenger, female, boarded at night.\nFare: old coin.\nNote in margin: \"asked twice about the village by the mill.\""
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "first_clue_id",
+              "value": "storms_ship_record"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "sun"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Brother Aurelian",
+              "lines": [
+                "I will be honest with you, because you will hear it anyway. We opened the file on your village. It was not empty.",
+                "The Church already had a file on your mother. Older than your village's end. It calls her tainted.",
+                "If we find her, we will not free her first and ask questions after. Know that before you go looking."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "first_clue_id",
+              "value": "sun_tainted"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "earth"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Sister Maren",
+              "lines": [
+                "We opened the file on your village. And the farmers around it are saying strange things.",
+                "That the fields there grew back overnight - in a circle. And that the circle points somewhere. Toward the hills, they say.",
+                "The land remembers who walked on it. Maybe it remembers her."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "first_clue_id",
+              "value": "earth_rumor"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "combat"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Warden Dagny Roth",
+              "lines": [
+                "The file's open. Our scouts went over your valley the morning after, before the Sun's people trampled everything.",
+                "One cart left the valley that dawn. Four riders, no banners, grey coats. They took the hill road and didn't stop to water the horses.",
+                "Nobody rides like that unless they're carrying something they can't afford to lose."
+              ]
+            },
+            {
+              "type": "give_book",
+              "target": "self",
+              "title": "Scout's Report",
+              "author": "Twilight Vanguard",
+              "pages": [
+                "Morning after the fire.\n\nCart tracks, heavy, leaving the valley by the hill road. Four horses. No stops.\n\nRiders seen at the ford: grey coats, hoods up. One looked back at the smoke. The others did not."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "first_clue_id",
+              "value": "combat_cart"
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "church_lead"
+        }
+      ]
+    },
+    {
+      "id": "brennan_bed",
+      "block": {
+        "location": "brennan_farm.clue_bed",
+        "radius": 1.8
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_task"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The bed is scorched from the inside out - the straw under the sheet is charcoal, the blanket on top barely singed.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Whatever burned here burned in the shape of a man lying down.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Like the ash at home. Fire doesn't do that.",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brennan_vial",
+      "block": {
+        "location": "brennan_farm.clue_vial",
+        "radius": 1.8
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_task"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A little glass bottle, cracked, on the windowsill. A sticky dark ring dried in the bottom. It still smells sweet.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "No label. No recipe. Just the potion, sold to someone who had no idea what it would ask of him.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brennan_journal",
+      "block": {
+        "location": "brennan_farm.clue_journal",
+        "radius": 1.8
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_task"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A farmhand's notebook - mostly weather and egg counts. The last pages are different.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "give_book",
+          "target": "self",
+          "title": "Tom Brennan's Notebook",
+          "author": "Tom Brennan",
+          "pages": [
+            "Bought it off a man at the market. Grey coat, kind voice. Said it would make me strong enough that nobody would push me around again.\n\nHe asked if anyone in my family had strange dreams. Funny thing to ask.",
+            "Drank it. Burned like lamp oil. Felt like I could lift the barn.\n\nCan't sleep. Everything smells like meat.",
+            "There's singing at night. Nobody else hears it.\n\nI'm going to sleep in the barn so I don't hurt anyone."
+          ]
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "join_evernight",
+      "speaker": "Evernight Deacon",
+      "lines": [
+        "Will you keep watch with us?"
+      ],
+      "options": [
+        {
+          "id": "join",
+          "text": "Join the Church of the Evernight Goddess (Nighthawks)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "church",
+              "value": "evernight"
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_name",
+              "value": "Night-Watch Officer Selwyn"
+            },
+            {
+              "type": "set_var",
+              "name": "division",
+              "value": "Nighthawks"
+            },
+            {
+              "type": "set_var",
+              "name": "potion_name",
+              "value": "Sleepless"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Evernight Deacon",
+              "lines": [
+                "Then the Nighthawks have a new recruit, and your village has a file. Both opened tonight, by lantern light.",
+                "Officer Selwyn will take you from here. Try not to startle him."
+              ]
+            },
+            {
+              "type": "waypoint",
+              "id": "my_church",
+              "location": "church_evernight",
+              "name": {
+                "text": "Your church: Church of the Evernight Goddess",
+                "color": "gold"
+              },
+              "announce": false
+            },
+            {
+              "type": "trigger",
+              "id": "church_joined"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not yet. I want to hear the others first.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "join_storms",
+      "speaker": "Storm Chaplain",
+      "lines": [
+        "Will you stand in the storm with us?"
+      ],
+      "options": [
+        {
+          "id": "join",
+          "text": "Join the Church of the Lord of Storms (Mandated Punishers)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "church",
+              "value": "storms"
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_name",
+              "value": "Captain Brann Hale"
+            },
+            {
+              "type": "set_var",
+              "name": "division",
+              "value": "Mandated Punishers"
+            },
+            {
+              "type": "set_var",
+              "name": "potion_name",
+              "value": "Sailor"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Storm Chaplain",
+              "lines": [
+                "Ha! Good. And we'll open a file on your village - the harbour clerks will be furious, which is half the fun.",
+                "Captain Hale will take you in hand. Mind his temper."
+              ]
+            },
+            {
+              "type": "waypoint",
+              "id": "my_church",
+              "location": "church_storms",
+              "name": {
+                "text": "Your church: Church of the Lord of Storms",
+                "color": "gold"
+              },
+              "announce": false
+            },
+            {
+              "type": "trigger",
+              "id": "church_joined"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not yet. I want to hear the others first.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "join_sun",
+      "speaker": "Sun Acolyte",
+      "lines": [
+        "Will you walk in the light?"
+      ],
+      "options": [
+        {
+          "id": "join",
+          "text": "Join the Church of the Eternal Blazing Sun (Inquisition)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "church",
+              "value": "sun"
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_name",
+              "value": "Brother Aurelian"
+            },
+            {
+              "type": "set_var",
+              "name": "division",
+              "value": "Inquisition"
+            },
+            {
+              "type": "set_var",
+              "name": "potion_name",
+              "value": "Bard"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Sun Acolyte",
+              "lines": [
+                "The light accepts you. For now. Your village will be entered into the Inquisition's files - a fire like that is our concern too.",
+                "Brother Aurelian will instruct you."
+              ]
+            },
+            {
+              "type": "waypoint",
+              "id": "my_church",
+              "location": "church_sun",
+              "name": {
+                "text": "Your church: Church of the Eternal Blazing Sun",
+                "color": "gold"
+              },
+              "announce": false
+            },
+            {
+              "type": "trigger",
+              "id": "church_joined"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not yet. I want to hear the others first.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "join_earth",
+      "speaker": "Harvest Sister",
+      "lines": [
+        "Will you stay with us, child?"
+      ],
+      "options": [
+        {
+          "id": "join",
+          "text": "Join the Church of the Earth Mother (Fertility Order)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "church",
+              "value": "earth"
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_name",
+              "value": "Sister Maren"
+            },
+            {
+              "type": "set_var",
+              "name": "division",
+              "value": "Fertility Order"
+            },
+            {
+              "type": "set_var",
+              "name": "potion_name",
+              "value": "Planter"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Harvest Sister",
+              "lines": [
+                "Welcome home. And we'll open a file on your village - the land deserves to be known, and so do its people.",
+                "Sister Maren will look after you - she's from near your valley."
+              ]
+            },
+            {
+              "type": "waypoint",
+              "id": "my_church",
+              "location": "church_earth",
+              "name": {
+                "text": "Your church: Church of the Earth Mother",
+                "color": "gold"
+              },
+              "announce": false
+            },
+            {
+              "type": "trigger",
+              "id": "church_joined"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not yet. I want to hear the others first.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "join_combat",
+      "speaker": "Iron Chaplain",
+      "lines": [
+        "Will you stand with the Vanguard?"
+      ],
+      "options": [
+        {
+          "id": "join",
+          "text": "Join the Church of the God of Combat (Twilight Vanguard)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "church",
+              "value": "combat"
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_name",
+              "value": "Warden Dagny Roth"
+            },
+            {
+              "type": "set_var",
+              "name": "division",
+              "value": "Twilight Vanguard"
+            },
+            {
+              "type": "set_var",
+              "name": "potion_name",
+              "value": "Warrior"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Iron Chaplain",
+              "lines": [
+                "Good. The Vanguard will open a file on your village. When we find who did it, you'll be there.",
+                "Warden Roth is at the dummies. She's expecting you; she's always expecting someone."
+              ]
+            },
+            {
+              "type": "waypoint",
+              "id": "my_church",
+              "location": "church_combat",
+              "name": {
+                "text": "Your church: Church of the God of Combat",
+                "color": "gold"
+              },
+              "announce": false
+            },
+            {
+              "type": "trigger",
+              "id": "church_joined"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not yet. I want to hear the others first.",
+          "actions": []
+        }
+      ]
+    }
+  ]
+}

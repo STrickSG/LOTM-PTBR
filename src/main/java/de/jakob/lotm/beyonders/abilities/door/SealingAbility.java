@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.TheCorroderAbility;
@@ -41,6 +42,7 @@ public class SealingAbility extends Ability {
 
     public SealingAbility(String id) {
         super(id, 25, "sealing");
+        optimalDistance = 12.0f;
         canBeCopied = false;
         interactionRadius = 5;
         interactionCacheTicks = 20 * 14;
@@ -172,5 +174,10 @@ public class SealingAbility extends Ability {
                 }
             });
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(targetLoc, level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && !NPCAI.targetHas(entity, MobEffects.MOVEMENT_SLOWDOWN);
     }
 }

@@ -131,4 +131,9 @@ public class DeceiveMindsAbility extends SelectableAbility {
     public static DeceiveMindsAbility get() {
         return (DeceiveMindsAbility) LOTMCraft.abilityHandler.getById("deceive_minds_ability");
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

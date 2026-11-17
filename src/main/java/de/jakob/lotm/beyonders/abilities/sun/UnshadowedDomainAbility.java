@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
@@ -30,6 +31,7 @@ import java.util.Map;
 public class UnshadowedDomainAbility extends Ability {
     public UnshadowedDomainAbility(String id) {
         super(id, 50, "purification", "purification_holy", "light_source", "light_strong", "light_weak");
+        optimalDistance = 15.0f;
         interactionRadius = 40;
         interactionCacheTicks = 20 * 30;
 
@@ -99,5 +101,10 @@ public class UnshadowedDomainAbility extends Ability {
             if(state.is(Blocks.LIGHT))
                 level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
         }), (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(entity.position(), level)));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 35);
     }
 }

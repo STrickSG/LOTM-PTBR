@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.sound.ModSounds;
@@ -23,6 +24,7 @@ import java.util.Map;
 public class WarSongAbility extends Ability {
     public WarSongAbility(String id) {
         super(id, 70, "morale_boost");
+        hasOptimalDistance = false;
         interactionRadius = 20;
         interactionCacheTicks = 20 * 30;
         canBeShared = false;
@@ -67,5 +69,10 @@ public class WarSongAbility extends Ability {
             loc.setPosition(entity.position());
             loc.setLevel(entity.level());
         }, (ServerLevel) level);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && !entity.hasEffect(MobEffects.MOVEMENT_SPEED);
     }
 }

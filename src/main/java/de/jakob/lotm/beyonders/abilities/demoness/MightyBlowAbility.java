@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -60,4 +61,8 @@ public class MightyBlowAbility extends Ability {
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.MACE_SMASH_GROUND, entity.getSoundSource(), 0.9f, 1.1f);
     }
 
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 3);
+    }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.effect.ModEffects;
@@ -36,6 +37,7 @@ public class HairEntanglementAbility extends Ability {
 
     public HairEntanglementAbility(String id) {
         super(id, 3);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 4, 5, 6));
@@ -184,5 +186,10 @@ public class HairEntanglementAbility extends Ability {
 
             tick.addAndGet(1);
         }, null, level, () -> AbilityUtil.getTimeInArea(null, startLoc));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && !NPCAI.targetHas(entity, ModEffects.ASLEEP);
     }
 }

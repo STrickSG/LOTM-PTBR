@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.LOTMCraft;
@@ -52,6 +53,7 @@ public class BloodSovereignAbility extends SelectableAbility {
 
     public BloodSovereignAbility(String id) {
         super(id, 12f, "blood", "corruption");
+        optimalDistance = 8.0f;
         canBeUsedInArtifact = false;
 
         hasDynamicCooldown = true;
@@ -243,34 +245,16 @@ public class BloodSovereignAbility extends SelectableAbility {
     }
 
     @Override
-    public boolean shouldUseAbility(LivingEntity entity) {
-        if (!super.shouldUseAbility(entity)) {
-            return false;
-        }
-
-        if (!(entity.level() instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-
-        int seq = AbilityUtil.getSeqWithArt(entity, this);
-
-        return AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 10)
-                .stream()
-                .anyMatch(t -> AbilityUtil.mayDamage(entity, t)
-                        && !AbilityUtil.isTargetSignificantlyStronger(seq, BeyonderData.getSequence(t)));
-    }
-
-    @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return 0;
-        }
-
-        long nearbyTargets = AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 10)
+        if (!(level instanceof ServerLevel serverLevel) || !NPCAI.hasTarget(entity)) return -1;
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        List<LivingEntity> nearby = AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 10)
                 .stream()
                 .filter(t -> AbilityUtil.mayDamage(entity, t))
-                .count();
-
-        return nearbyTargets > 1 ? 0 : 1;
+                .toList();
+        if (nearby.stream().allMatch(t -> AbilityUtil.isTargetSignificantlyStronger(seq, BeyonderData.getSequence(t)))) {
+            return NPCAI.attack(entity, 30) ? npcFirst(entity, 1) : -1;
+        }
+        return nearby.size() > 1 ? npcFirst(entity, 0, 1) : npcFirst(entity, 1, 0);
     }
 }

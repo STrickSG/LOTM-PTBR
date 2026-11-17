@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
@@ -74,5 +75,10 @@ public class DeliveringJudgmentAbility extends Ability {
             sp.sendSystemMessage(Component.translatable("ability.lotmcraft.delivering_judgment.no_target")
                     .withStyle(ChatFormatting.RED));
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && !ProhibitionAbility.FAIL_COUNT_BY_ENTITY.isEmpty();
     }
 }

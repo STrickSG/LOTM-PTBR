@@ -729,7 +729,7 @@ public class DevilWorshipAbility extends SelectableAbility {
             devil.getPersistentData().putBoolean("PuppetSummoned", true);
             devil.getPersistentData().putUUID("PuppetSummonOwner", owner.getUUID());
             level.addFreshEntity(devil);
-            SubordinateUtils.turnEntityIntoSubordinate(devil, owner, true);
+            SubordinateUtils.turnEntityIntoSubordinate(devil, owner);
         } else {
             level.addFreshEntity(devil);
             devil.setTarget(owner);

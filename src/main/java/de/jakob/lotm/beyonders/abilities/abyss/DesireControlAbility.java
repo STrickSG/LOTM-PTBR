@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -29,6 +30,7 @@ public class DesireControlAbility extends SelectableAbility {
 
     public DesireControlAbility(String id) {
         super(id, 10.0f);
+        optimalDistance = 12.0f;
     }
 
     @Override
@@ -160,5 +162,11 @@ public class DesireControlAbility extends SelectableAbility {
             return 3;
         }
         return 2;
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.within(entity, 25)) return -1;
+        return NPCAI.enemiesNear(entity, 10) >= 2 ? npcFirst(entity, 1, 0) : npcFirst(entity, 0);
     }
 }

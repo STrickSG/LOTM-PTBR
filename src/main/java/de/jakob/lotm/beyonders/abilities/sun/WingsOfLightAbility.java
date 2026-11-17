@@ -102,4 +102,9 @@ public class WingsOfLightAbility extends ToggleAbility {
         }
 
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

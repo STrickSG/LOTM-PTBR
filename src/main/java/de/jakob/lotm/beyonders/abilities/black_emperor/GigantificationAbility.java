@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
@@ -33,6 +34,7 @@ public class GigantificationAbility extends ToggleAbility {
 
     public GigantificationAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         canBeShared = false;
@@ -169,5 +171,10 @@ public class GigantificationAbility extends ToggleAbility {
     @Override
     protected float getSpiritualityCost() {
         return 0;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity);
     }
 }

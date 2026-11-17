@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -34,6 +35,7 @@ public class AbyssalAwakeningAbility extends ToggleAbility {
 
     public AbyssalAwakeningAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         canBeUsedInArtifact = false;
@@ -84,5 +86,10 @@ public class AbyssalAwakeningAbility extends ToggleAbility {
     }
     private static boolean isModType(DamageSource s) {
         return s.typeHolder().unwrapKey().map(k -> k.location().getNamespace().equals(LOTMCraft.MOD_ID)).orElse(false);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && (NPCAI.worthy(entity) || NPCAI.health(entity) < 0.6f);
     }
 }

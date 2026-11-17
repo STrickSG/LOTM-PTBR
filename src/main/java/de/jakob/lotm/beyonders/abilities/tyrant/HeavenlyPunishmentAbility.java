@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.GiantLightningEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -19,6 +20,7 @@ import java.util.Map;
 public class HeavenlyPunishmentAbility extends Ability {
     public HeavenlyPunishmentAbility(String id) {
         super(id, 8);
+        optimalDistance = 15.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -55,5 +57,10 @@ public class HeavenlyPunishmentAbility extends Ability {
 
         GiantLightningEntity lightning = new GiantLightningEntity(level, entity, targetLoc, 50, 6, baseDamage, BeyonderData.isGriefingEnabled(entity), 0, 200* multiplier(entity), 0x6522a8);
         level.addFreshEntity(lightning);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, NPCAI.castRange(entity)) && NPCAI.canSee(entity);
     }
 }

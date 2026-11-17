@@ -10,6 +10,7 @@ import de.jakob.lotm.beyonders.abilities.darkness.SpiritualityTideAbility;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.beyonders.abilities.door.passives.VoidImmunityAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ProxyAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAbility;
 import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.effect.FoolingEffect;
@@ -18,7 +19,6 @@ import de.jakob.lotm.network.packets.toClient.SyncBeyonderDataPacket;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import de.jakob.lotm.item.ModItems;
-import de.jakob.lotm.item.custom.SubordinateControllerItem;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncOnHoldAbilityPacket;
 import de.jakob.lotm.network.packets.toClient.SyncToggleAbilityPacket;
@@ -146,8 +146,10 @@ public class BeyonderDataTickHandler {
                 LuckComponent luckComponent = livingEntity.getData(ModAttachments.LUCK_COMPONENT);
 
                 // Remove Luck gradually
-                if(luckComponent.getLuck() > PassiveLuckAbility.getNormalLuckForEntity(livingEntity)) {
-                    luckComponent.addLuckWithMin(-1, PassiveLuckAbility.getNormalLuckForEntity(livingEntity));
+                int luckFloor = PassiveLuckAbility.getNormalLuckForEntity(livingEntity)
+                        + FateAbility.extraCap(livingEntity);
+                if(luckComponent.getLuck() > luckFloor) {
+                    luckComponent.addLuckWithMin(-1, luckFloor);
                 }
             }
 
@@ -210,13 +212,6 @@ public class BeyonderDataTickHandler {
             // Slowly digest potion
             if(player.tickCount % 20 == 0) {
                 BeyonderData.digest(player, 1 / (20 * 60 * 60f), true);
-            }
-        }
-
-        // Tick special items
-        if(player.tickCount % 5 == 0) {
-            if(player.getMainHandItem().is(ModItems.SUBORDINATE_CONTROLLER.get()) && player.getMainHandItem().getItem() instanceof SubordinateControllerItem) {
-                SubordinateControllerItem.onHold(player, player.getMainHandItem());
             }
         }
     }

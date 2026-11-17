@@ -81,6 +81,18 @@ public class ApprenticeDoorEntity extends Entity {
         this.setXRot(0);
     }
 
+    public static ApprenticeDoorEntity visual(EntityType<?> type, Level level, Direction facing, Vec3 position, int duration) {
+        ApprenticeDoorEntity door = new ApprenticeDoorEntity(type, level);
+        door.setFacing(facing);
+        door.duration = duration;
+        door.entityData.set(TOTAL_DURATION, duration);
+        door.entityData.set(VISUAL_ONLY, true);
+        door.setPos(position.x, position.y, position.z);
+        door.setYRot(facing.toYRot());
+        door.setXRot(0);
+        return door;
+    }
+
     public ApprenticeDoorEntity createExitDoor() {
         BlockPos arrival = BlockPos.containing(teleportPos.x, teleportPos.y, teleportPos.z);
         if (!level().getBlockState(arrival).isAir())

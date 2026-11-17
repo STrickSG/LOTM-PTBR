@@ -39,7 +39,7 @@ public class LightTrigger extends TriggerBase {
         float light = serverLevel.getRawBrightness(entity.blockPosition(), 0);
 
         if(numbers.checkOperation(value, light)){
-            action.perform(level, entity, casterId);
+            action.action(level, entity, casterId);
             return 1;
         }
 

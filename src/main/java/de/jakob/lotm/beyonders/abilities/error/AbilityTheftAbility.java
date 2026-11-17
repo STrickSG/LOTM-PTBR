@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.TheftHandler;
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionTransfer;
@@ -24,6 +25,7 @@ import java.util.Map;
 public class AbilityTheftAbility extends SelectableAbility {
     public AbilityTheftAbility(String id) {
         super(id, 3f);
+        optimalDistance = 10.0f;
         canBeCopied = false;
         canBeReplicated = false;
         canBeShared = false;
@@ -104,5 +106,9 @@ public class AbilityTheftAbility extends SelectableAbility {
             stolen = CorruptionTransfer.steal(caster, targetPlayer);
         }
         AbilityUtil.sendActionBar(entity, Component.literal(stolen ? "You take the corruption into yourself." : "The corruption slips away.").withColor(0x6d32a8));
+    }
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && NPCAI.targetIsBeyonder(entity) ? 0 : -1;
     }
 }

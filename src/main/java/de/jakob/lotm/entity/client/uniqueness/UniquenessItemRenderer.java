@@ -38,7 +38,12 @@ public class UniquenessItemRenderer extends BlockEntityWithoutLevelRenderer {
         if (context == ItemDisplayContext.GUI) {
             poseStack.translate(0, Mth.sin(time * 0.08F) * 0.03F, 0);
         }
-        UniquenessRelicRenderer.render(item.getPathway(), poseStack, buffer, packedLight, time, 1.0F);
+        UniquenessRelicRenderer.View view = switch (context) {
+            case GUI -> UniquenessRelicRenderer.View.GUI;
+            case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND -> UniquenessRelicRenderer.View.VIEW;
+            default -> UniquenessRelicRenderer.View.WORLD;
+        };
+        UniquenessRelicRenderer.render(item.getPathway(), poseStack, buffer, packedLight, time, 1.0F, 0, view);
         poseStack.popPose();
     }
 }

@@ -137,4 +137,9 @@ public class EyeOfDeathAbility extends ToggleAbility {
             event.setAmount(event.getAmount() * 1.35f);
         }
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

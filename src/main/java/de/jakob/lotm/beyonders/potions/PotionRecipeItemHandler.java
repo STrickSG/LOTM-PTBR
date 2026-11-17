@@ -116,6 +116,21 @@ public class PotionRecipeItemHandler {
         return recipes.get(0);
     }
 
+    public static List<PotionRecipeItem> recipesOfSequence(int sequence) {
+        if (!PotionRecipes.initialized) {
+            PotionRecipes.initPotionRecipes();
+            initializeRecipes();
+        }
+        return ITEMS.getEntries()
+                .stream()
+                .map(DeferredHolder::get)
+                .filter(i -> i instanceof PotionRecipeItem)
+                .map(i -> ((PotionRecipeItem) i))
+                .filter(i -> i.getRecipe() != null)
+                .filter(i -> i.getRecipe().potion().getSequence() == sequence)
+                .toList();
+    }
+
     public static PotionRecipeItem selectRandomRecipeOfSequence(RandomSource random, int sequence) {
         if(!PotionRecipes.initialized) {
             PotionRecipes.initPotionRecipes();

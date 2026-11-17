@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.BlackHoleEntity;
@@ -17,6 +18,7 @@ import java.util.Map;
 public class BlackHoleAbility extends Ability {
     public BlackHoleAbility(String id) {
         super(id, 20 * 60 * 2, "space_warp");
+        optimalDistance = 15.0f;
         canBeCopied = false;
         canBeShared = false;
 
@@ -57,5 +59,10 @@ public class BlackHoleAbility extends Ability {
                 entity);
 
         level.addFreshEntity(blackHole);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, NPCAI.castRange(entity)) && NPCAI.canSee(entity);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Earthquake;
 import de.jakob.lotm.util.BeyonderData;
@@ -18,6 +19,7 @@ public class EarthquakeAbility extends Ability {
 
     public EarthquakeAbility(String id) {
         super(id, 16, "explosion");
+        optimalDistance = 10.0f;
         interactionRadius = 70;
         interactionCacheTicks = 20 * 25;
 
@@ -56,4 +58,9 @@ public class EarthquakeAbility extends Ability {
                 (int) (65* multiplier), damage,
                 entity, false);
         }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 30);
+    }
 }

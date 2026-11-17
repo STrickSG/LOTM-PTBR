@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -14,6 +15,7 @@ import java.util.Map;
 public class DevilTransformationAbility extends ToggleAbility {
     public DevilTransformationAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         this.canBeUsedInArtifact = false;
 
         this.cannotBeStolen = true; // as long as it is not implemented
@@ -50,5 +52,10 @@ public class DevilTransformationAbility extends ToggleAbility {
     @Override
     public void stop(Level level, LivingEntity entity) {
 
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && (NPCAI.worthy(entity) || NPCAI.health(entity) < 0.6f);
     }
 }
