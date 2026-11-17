@@ -35,6 +35,11 @@ public class PacketHandler {
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
         registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.AscensionVisualPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.AscensionVisualPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.AscensionVisualPacket::handle);
+
+        registrar.playToClient(
                 de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket.TYPE,
                 de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket::handle);

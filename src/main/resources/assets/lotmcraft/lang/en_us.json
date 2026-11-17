@@ -5391,5 +5391,11 @@
   "story.lotmcraft.command.disabled": "Story mode is disabled in this world. An operator can turn it on with /story enable.",
   "story.lotmcraft.command.no_choice": "You have no pending decisions.",
   "story.lotmcraft.objective.inspect": "Examine %s",
-  "entity.lotmcraft.story_npc": "Story NPC"
+  "entity.lotmcraft.story_npc": "Story NPC",
+  "lotm.ascension.sequence": "Sequence %s",
+  "lotm.ascension.pathway": "%s Pathway",
+  "lotm.ascension.rank.demigod": "Demigod",
+  "lotm.ascension.rank.angel": "Angel",
+  "lotm.ascension.rank.true_god": "True God",
+  "lotm.ascension.lost_control": "Lost Control"
 }

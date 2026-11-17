@@ -2940,5 +2940,11 @@
   "story.lotmcraft.command.disabled": "Der Story-Modus ist in dieser Welt deaktiviert. Ein Operator kann ihn mit /story enable aktivieren.",
   "story.lotmcraft.command.no_choice": "Du hast keine offenen Entscheidungen.",
   "story.lotmcraft.objective.inspect": "Untersuche %s",
-  "entity.lotmcraft.story_npc": "Story-NPC"
+  "entity.lotmcraft.story_npc": "Story-NPC",
+  "lotm.ascension.sequence": "Sequenz %s",
+  "lotm.ascension.pathway": "Pfad: %s",
+  "lotm.ascension.rank.demigod": "Halbgott",
+  "lotm.ascension.rank.angel": "Engel",
+  "lotm.ascension.rank.true_god": "Wahrer Gott",
+  "lotm.ascension.lost_control": "Kontrolle verloren"
 }
