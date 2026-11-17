@@ -2,11 +2,12 @@ package de.jakob.lotm.beyonders.corruption;
 
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 
 
 public final class StackCorruptionBonus {
     private StackCorruptionBonus() {}
-    public static float bonus(ServerPlayer player, String pathway) {
+    public static float bonus(LivingEntity player, String pathway) {
         int own = BeyonderData.getSequence(player, false, true);
         int[] stacks = BeyonderData.getCharStacks(player);
         String[] history = BeyonderData.getPathwayHistory(player);

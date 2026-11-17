@@ -36,7 +36,7 @@ public record RecipeCorruptionSource(String recipePathway, int recipeSequence, C
             int recipeSequence = recipe.potion().getSequence();
             String recipePathway = recipe.potion().getPathway();
             if (!CorruptionExposureHandler.shouldCorrupt(recipeSequence, playerSeq)) continue;
-            CorruptionManager.applyCorruption(player, new RecipeCorruptionSource(recipePathway, recipeSequence));
+            CorruptionManager.applyCorruption(player, new RecipeCorruptionSource(recipePathway, recipeSequence),false);
         }
     }
 }

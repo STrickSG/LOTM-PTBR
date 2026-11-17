@@ -24,6 +24,6 @@ public record AbilityCorruptionSource(float baseAmount, CorruptionTarget targetM
     public static void inflict(LivingEntity caster, LivingEntity target, float baseAmount, CorruptionTarget mode, @Nullable String specificPathway) {
         if (caster.level().isClientSide()) return;
         OptionalInt casterSeq = BeyonderData.isBeyonder(caster) ? OptionalInt.of(BeyonderData.getSequence(caster, false, true)) : OptionalInt.empty();
-        CorruptionManager.applyCorruption(target, new AbilityCorruptionSource(baseAmount, mode, specificPathway, BeyonderData.getPathway(caster, true), casterSeq));
+        CorruptionManager.applyCorruption(target, new AbilityCorruptionSource(baseAmount, mode, specificPathway, BeyonderData.getPathway(caster, true), casterSeq),true);
     }
 }

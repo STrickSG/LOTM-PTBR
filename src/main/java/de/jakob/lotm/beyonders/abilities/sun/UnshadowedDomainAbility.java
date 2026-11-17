@@ -1,6 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
@@ -89,6 +91,9 @@ public class UnshadowedDomainAbility extends Ability {
                     .stream()
                     .filter(e -> (AbilityUtil.isUndeadOrEvil(e)) && (e != null))
                     .forEach(e -> e.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity),  baseDamage));
+            AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, startPos, 40).forEach(e -> {
+                CorruptionStatus.weaken(e, 40, CorruptionHealing.maxLevel(entity));
+            });
         }, () -> blocks.forEach(b -> {
             BlockState state = level.getBlockState(b);
             if(state.is(Blocks.LIGHT))

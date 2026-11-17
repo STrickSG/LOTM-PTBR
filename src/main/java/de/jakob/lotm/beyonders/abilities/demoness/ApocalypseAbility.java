@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.demoness;
 
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
@@ -55,6 +56,7 @@ public class ApocalypseAbility extends Ability {
         Vec3 loc = entity.position();
 
         EffectManager.playEffect(EffectIds.APOCALYPSE, loc.x, loc.y, loc.z, serverLevel, entity);
+        CorruptionStatus.apocalypse(entity, 30);
 
         double yLevel = loc.y - 1;
 

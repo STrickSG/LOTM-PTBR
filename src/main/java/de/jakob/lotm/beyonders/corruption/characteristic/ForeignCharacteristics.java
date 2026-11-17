@@ -17,14 +17,14 @@ import java.util.Collections;
 import java.util.Map;
 
 public final class ForeignCharacteristics {
+
     public enum Result { EATEN, BLOCKED }
+
     private ForeignCharacteristics() {}
-    //reading
+
+    //reading (BeyonderData delegates here)
     public static Map<String, Integer> nonAdjChars(LivingEntity entity) {
-        if (entity.level().isClientSide()) {
-            return entity instanceof Player player && player.isLocalPlayer()
-                    ? ClientCorruptionCache.getNonAdjChars() : Collections.emptyMap();
-        }
+        if (entity.level().isClientSide()) return entity instanceof Player player && player.isLocalPlayer() ? ClientCorruptionCache.getNonAdjChars() : Collections.emptyMap();
         return entity instanceof ServerPlayer player ? CorruptionManager.get(player).nonAdjChars() : Collections.emptyMap();
     }
     public static boolean grantsAbility(LivingEntity entity, Map<String, Integer> requirements) {
@@ -40,6 +40,7 @@ public final class ForeignCharacteristics {
     public static Result tryEat(ServerPlayer player, ItemStack stack, String pathway, int sequence) {
         if (!BeyonderData.isBeyonder(player) || sequence < 1) return Result.BLOCKED;
         if (sequence < BeyonderData.getSequence(player, false, true)) {
+            say(player, "This characteristic is beyond you.");
             return Result.BLOCKED;
         }
         PathwayConflicts.Outcome outcome = PathwayConflicts.onCharacteristic(player, pathway, sequence);
@@ -51,10 +52,6 @@ public final class ForeignCharacteristics {
         }
         BeyonderData.setDigestionProgress(player, 0f);
         CorruptedCharacteristics.absorb(player, stack);
-        if (CorruptionManager.get(player).isMeterFull()) {
-            CorruptionManager.awardPermanentTier(player);
-            return Result.EATEN;
-        }
         say(player, outcome == PathwayConflicts.Outcome.FIRST_NON_ADJACENT ? "A foreign pathway takes root in you." : "The foreign pathway deepens.");
         return Result.EATEN;
     }
@@ -64,16 +61,10 @@ public final class ForeignCharacteristics {
         CorruptionComponent component = CorruptionManager.get(player);
         if (!component.hasNonAdj()) return "--- Non-adj char stack: none\n";
         StringBuilder sb = new StringBuilder();
-        sb.append("\n--- Non-adj pathway: ").append(component.getNonAdjPathway())
-                .append(" (taken in at Seq ").append(component.getAbsorbedAtSequence())
-                .append(", original pathway ").append(component.getOriginPathway()).append(")\n");
+        sb.append("\n--- Non-adj pathway: ").append(component.getNonAdjPathway()).append(" (taken in at Seq ").append(component.getAbsorbedAtSequence()).append(", original pathway ").append(component.getOriginPathway()).append(")\n");
         sb.append("--- Non-adj char stack: ").append(Arrays.toString(Arrays.copyOfRange(component.getNonAdjStacks(), 0, 10))).append("\n");
         sb.append("--- Conflict corruption (Major): ").append(String.join(", ", component.getNonAdjMajorPathways())).append("\n");
         sb.append("--- Permanent meter: ").append(Math.round(component.permanentMeter())).append("%\n");
         return sb.toString();
-    }
-    public static int getNonAdjCount(LivingEntity entity, String pathway, int sequence) {
-        String key = pathway + ":" + sequence;
-        return nonAdjChars(entity).getOrDefault(key, 0);
     }
 }

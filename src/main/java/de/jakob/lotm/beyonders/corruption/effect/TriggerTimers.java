@@ -6,10 +6,15 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+
 public final class TriggerTimers {
+
     private static final Map<String, Long> nextEligible = new ConcurrentHashMap<>();
     private TriggerTimers() {}
-    private static String key(ServerPlayer player, String name) {return player.getUUID() + ":" + name;}
+    private static String key(ServerPlayer player, String name) {
+        return player.getUUID() + ":" + name;
+    }
+
     public static boolean roll(ServerPlayer player, String name, int cooldownTicks, float chancePerTick) {
         if (!cooldownOver(player, name, cooldownTicks, true)) return false;
         if (player.getRandom().nextFloat() >= chancePerTick) return false;
@@ -19,11 +24,6 @@ public final class TriggerTimers {
     public static boolean trigger(ServerPlayer player, String name, int cooldownTicks) {
         if (!cooldownOver(player, name, cooldownTicks, false)) return false;
         restart(player, name, cooldownTicks);
-        return true;
-    }
-    public static boolean interval(ServerPlayer player, String name, int ticks) {
-        if (!cooldownOver(player, name, ticks, true)) return false;
-        restart(player, name, ticks);
         return true;
     }
     private static boolean cooldownOver(ServerPlayer player, String name, int cooldownTicks, boolean startIfAbsent) {

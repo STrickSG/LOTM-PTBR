@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
 import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.LOTMCraft;
@@ -72,6 +74,18 @@ public class RequiemAbility extends SelectableAbility {
                 "ability.lotmcraft.requiem.spirituality",
                 "ability.lotmcraft.requiem.souls",
                 "ability.lotmcraft.requiem.mind",
+                "ability.lotmcraft.requiem.mind_self",
+                "ability.lotmcraft.requiem.soothe_corruption"
+        };
+    }
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        if (sequence == 0) return getAllAbilityNames();
+        return new String[]{
+                "ability.lotmcraft.requiem.sooth",
+                "ability.lotmcraft.requiem.spirituality",
+                "ability.lotmcraft.requiem.souls",
+                "ability.lotmcraft.requiem.mind",
                 "ability.lotmcraft.requiem.mind_self"
         };
     }
@@ -83,6 +97,7 @@ public class RequiemAbility extends SelectableAbility {
             case 2 -> soothSouls(level, entity);
             case 3 -> soothMind(level, entity);
             case 4 -> soothMind(level, entity, entity);
+            case 5 -> sootheCorruption(level, entity);
             default -> sooth(level, entity);
         }
     }
@@ -268,6 +283,15 @@ public class RequiemAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), SoundSource.PLAYERS, 1, 1.4f);
         if (level instanceof ServerLevel serverLevel)
             FxHandler.playAtFeet(serverLevel, "requiem_soothe", target);
+    }
+    private void sootheCorruption(Level level, LivingEntity entity) {
+        if (level.isClientSide) return;
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
+        if (target == null) target = entity;
+        // puts corruption up to the caster's limit to sleep for 5min; Complete is never soothed
+        CorruptionStatus.soothe(target, 20 * 300, CorruptionHealing.maxLevel(entity));
+        level.playSound(null, target.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), SoundSource.PLAYERS, 1, 1.6f);
+        if (level instanceof ServerLevel serverLevel) FxHandler.playAtFeet(serverLevel, "requiem_soothe", target);
     }
 
     private void refund(LivingEntity entity) {

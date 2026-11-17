@@ -27,6 +27,6 @@ public record BeyonderObservationSource(String observedPathway, int observedSequ
         int observedSeq = BeyonderData.getSequence(observed, false, true);
         int observerSeq = BeyonderData.getSequence(observer, false, true);
         if (!CorruptionExposureHandler.shouldCorrupt(observedSeq, observerSeq)) return;
-        CorruptionManager.applyCorruption(observer, new BeyonderObservationSource(BeyonderData.getPathway(observed, true), observedSeq));
+        CorruptionManager.applyCorruption(observer, new BeyonderObservationSource(BeyonderData.getPathway(observed, true), observedSeq),false);
     }
 }

@@ -21,7 +21,7 @@ public class WheelOfFortuneNormalEffects implements CorruptionEffectProvider {
 
     @Override
     public void tick(ServerPlayer player, CorruptionTier tier) {
-        if (!TriggerTimers.interval(player, "wof_calamity", INTERVAL_TICKS)) return;
+        if (!TriggerTimers.trigger(player, "wof_calamity", INTERVAL_TICKS)) return;
 
         ServerLevel level = player.serverLevel();
         double angle = player.getRandom().nextDouble() * Math.PI * 2;
