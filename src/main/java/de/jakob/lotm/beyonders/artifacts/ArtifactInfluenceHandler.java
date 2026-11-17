@@ -60,7 +60,7 @@ public final class ArtifactInfluenceHandler {
     private static final double CALLING_RANGE = 128;
     private static final int STARVING_DAMAGE_INTERVAL_SECONDS = 5;
     private static final Set<String> HUNGRY_PATHWAYS = Set.of("mother", "abyss", "red_priest");
-    private static final float[] SEALED_SANITY_DRAIN = {0.12f / 60f, 0.06f / 60f};
+    private static final float[] SEALED_SANITY_DRAIN = {0.12f / 60f, 0.06f / 60f, 0.03f / 60f};
     private static final float UNSEALED_SANITY_MULTIPLIER = 3f;
     private static final int[] FEEDING_INTERVAL_SECONDS = {60 * 5, 60 * 10, 60 * 20, 60 * 40};
     private static final String[] DIRECTIONS = {"East", "South-East", "South", "South-West", "West", "North-West", "North", "North-East", "East"};
@@ -148,7 +148,7 @@ public final class ArtifactInfluenceHandler {
     }
 
     public static boolean refuses(Player player, SealedArtifactData data) {
-        if (SealedArtifactHandler.getGrade(data.sequence()) != SENTIENT_GRADE || AppraisalPassiveAbility.nullifiesArtifacts(player)) return false;
+        if (SealedArtifactHandler.getGrade(data.sequence()) != SENTIENT_GRADE || AppraisalPassiveAbility.immuneTo(player, data.sequence())) return false;
         boolean weaker = !BeyonderData.isBeyonder(player) || BeyonderData.getSequence(player, false, true) > data.sequence();
         return weaker && player.getRandom().nextFloat() < 0.3f;
     }
@@ -160,15 +160,11 @@ public final class ArtifactInfluenceHandler {
         ItemStack stack = strongest(player);
         SealedArtifactData data = stack.isEmpty() ? null : stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
 
-        if (AppraisalPassiveAbility.nullifiesArtifacts(player)) {
-            influence.remove(id);
-            warned.remove(id);
-            return;
-        }
+        boolean immune = data != null && AppraisalPassiveAbility.immuneTo(player, data.sequence());
         feed(player);
         drainSanity(player);
 
-        int safe = data == null ? Integer.MAX_VALUE : SealedArtifactHandler.getSafeCarrySeconds(SealedArtifactHandler.getGrade(data.sequence()));
+        int safe = data == null || immune ? Integer.MAX_VALUE : SealedArtifactHandler.getSafeCarrySeconds(SealedArtifactHandler.getGrade(data.sequence()));
         if (data == null || safe == Integer.MAX_VALUE) {
             Float current = influence.get(id);
             if (current != null) {
@@ -187,7 +183,7 @@ public final class ArtifactInfluenceHandler {
             }
         }
 
-        if (data == null || isSealed(stack)) return;
+        if (data == null || isSealed(stack) || immune) return;
         int grade = SealedArtifactHandler.getGrade(data.sequence());
         if (grade <= LEAKING_GRADE && (player.tickCount / 20) % CALLING_INTERVAL_SECONDS == 0) call(player, data);
         if (grade == SENTIENT_GRADE && player.getRandom().nextFloat() < SENTIENT_WHISPER_CHANCE) {
@@ -203,7 +199,7 @@ public final class ArtifactInfluenceHandler {
             ItemStack stack = player.getItemInHand(hand);
             if (!isActive(stack)) continue;
             SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
-            if (SealedArtifactHandler.getGrade(data.sequence()) > maxGrade || data.abilities().isEmpty()) continue;
+            if (SealedArtifactHandler.getGrade(data.sequence()) > maxGrade || data.abilities().isEmpty() || AppraisalPassiveAbility.immuneTo(player, data.sequence())) continue;
             int selected = Math.min(stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0), data.abilities().size() - 1);
             Ability ability = data.abilities().get(selected);
             AbilityUtil.setArtifactScaling(player, data.pathway(), data.sequence());
@@ -245,13 +241,14 @@ public final class ArtifactInfluenceHandler {
     }
 
     private static void drainSanity(ServerPlayer player) {
-        if (AppraisalPassiveAbility.nullifiesArtifacts(player)) return;
         float drain = 0f;
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             if (!isArtifact(stack)) continue;
-            int grade = SealedArtifactHandler.getGrade(stack.get(ModDataComponents.SEALED_ARTIFACT_DATA).sequence());
+            int sequence = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA).sequence();
+            if (AppraisalPassiveAbility.immuneTo(player, sequence)) continue;
+            int grade = SealedArtifactHandler.getGrade(sequence);
             if (grade < SEALED_SANITY_DRAIN.length) drain += SEALED_SANITY_DRAIN[grade] * (isSealed(stack) ? 1f : UNSEALED_SANITY_MULTIPLIER);
         }
         if (drain > 0) player.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(drain, player);
@@ -266,7 +263,7 @@ public final class ArtifactInfluenceHandler {
             ItemStack stack = inventory.getItem(i);
             if (!isArtifact(stack)) continue;
             SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
-            if (!isHungry(data)) continue;
+            if (!isHungry(data) || AppraisalPassiveAbility.immuneTo(player, data.sequence())) continue;
             Long fed = stack.get(ModDataComponents.SEALED_ARTIFACT_LAST_FED);
             if (fed == null) {
                 stack.set(ModDataComponents.SEALED_ARTIFACT_LAST_FED, now);

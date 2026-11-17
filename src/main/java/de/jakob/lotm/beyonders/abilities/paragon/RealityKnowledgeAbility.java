@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.custom.StoneGolemEntity;
 import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
@@ -41,6 +42,7 @@ import java.util.Map;
 
 public class RealityKnowledgeAbility extends SelectableAbility {
     private static final double DESTRUCTION_RADIUS = 12;
+    private static final float DESTRUCTION_DAMAGE = 100f;
     private static final int MAX_DESTROYED_BLOCKS = 8000;
     private static final int TARGET_RANGE = 40;
     private static final int LOSS_OF_CONTROL_TICKS = 20 * 15;
@@ -94,6 +96,12 @@ public class RealityKnowledgeAbility extends SelectableAbility {
         }
     }
 
+    private static boolean isInformation(LivingEntity target) {
+        if (InformationTransformationAbility.isActive(target)) return true;
+        TransformationComponent transformation = target.getData(ModAttachments.TRANSFORMATION_COMPONENT);
+        return transformation.isTransformed() && transformation.getTransformationIndex() == TransformationComponent.TransformationType.CONCEPTUALIZATION.getIndex();
+    }
+
     private static void disableInformationAbilities(LivingEntity target) {
         InformationTransformationAbility.disrupt(target);
         TransformationComponent transformation = target.getData(ModAttachments.TRANSFORMATION_COMPONENT);
@@ -119,6 +127,8 @@ public class RealityKnowledgeAbility extends SelectableAbility {
             }
             if (!(target instanceof LivingEntity living) || AllyUtil.areAllies(entity, living)) continue;
             if (living instanceof Player player) stripArtifacts(player);
+            if (!isInformation(living)) continue;
+            living.hurt(ModDamageTypes.source(level, ModDamageTypes.INFORMATION_DESTRUCTION, entity), DESTRUCTION_DAMAGE);
             disableInformationAbilities(living);
         }
         if (BeyonderData.isGriefingEnabled(entity)) {

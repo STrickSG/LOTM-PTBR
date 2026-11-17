@@ -55,6 +55,7 @@ public abstract class Ability {
     public boolean canBeCopied = true;
     public boolean cannotBeStolen = false;
     public boolean canBeUsedInArtifact = true;
+    public boolean canBeUsedInCharm = true;
     public boolean canBeReplicated = true;
     public boolean canBeShared = true;
     public boolean canBeUsedWhileControlling = true;

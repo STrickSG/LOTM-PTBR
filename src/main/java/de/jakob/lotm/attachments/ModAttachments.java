@@ -1,5 +1,6 @@
 package de.jakob.lotm.attachments;
 
+import io.netty.buffer.ByteBuf;
 import java.util.List;
 import com.mojang.serialization.Codec;
 import de.jakob.lotm.LOTMCraft;
@@ -48,6 +49,7 @@ public class ModAttachments {
     public static final Supplier<AttachmentType<Set<String>>> BODY_MODIFICATIONS = ATTACHMENT_TYPES.register("body_modifications",
             () -> AttachmentType.<Set<String>>builder(() -> new HashSet<>())
                     .serialize(Codec.STRING.listOf().xmap(l -> (Set<String>) new HashSet<>(l), s -> List.copyOf(s)))
+                    .sync(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.<ByteBuf, String, Set<String>>collection(HashSet::new)))
                     .copyOnDeath()
                     .build());
 

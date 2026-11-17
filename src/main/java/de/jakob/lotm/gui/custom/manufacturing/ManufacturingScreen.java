@@ -72,7 +72,9 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
     private static Component tokenName(String token) {
         String value = token.substring(2);
         return switch (token.charAt(0)) {
-            case 'C' -> value.contains("#") ? Component.translatable(value.split("#", 3)[2]) : Component.translatable("lotmcraft." + value);
+            case 'C' -> value.contains("#")
+                    ? Component.translatable("gui.lotmcraft.manufacturing.sub_ability", Component.translatable("lotmcraft." + value.split("#", 3)[0]), Component.translatable(value.split("#", 3)[2]))
+                    : Component.translatable("lotmcraft." + value);
             case 'A' -> Component.translatable("lotmcraft." + value);
             case 'N' -> Component.translatable("lotm.negative_effect." + value);
             case 'W' -> Component.translatable("lotm.mythical.weapon." + value);
@@ -158,6 +160,7 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
                 case 'G' -> details.add(Component.translatable("lotm.golem.tier." + token.substring(2) + ".description").withStyle(ChatFormatting.GRAY));
                 case 'R' -> details.add(requirementLine(token.substring(2)));
                 case 'U' -> details.add(Component.translatable("gui.lotmcraft.body_modification.undo", token.substring(2)).withStyle(ChatFormatting.YELLOW));
+                case 'V' -> details.add(Component.translatable("gui.lotmcraft.body_modification.remove_installed", token.substring(2)).withStyle(ChatFormatting.YELLOW));
                 case 'X' -> details.add(Component.translatable("gui.lotmcraft.body_modification.installed_count", token.substring(2)).withStyle(ChatFormatting.GREEN));
                 case 'K' -> details.add(Component.translatable("gui.lotmcraft.body_modification.weight", token.substring(2)).withStyle(ChatFormatting.DARK_GRAY));
                 default -> {

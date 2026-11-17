@@ -49,7 +49,7 @@ public class SealedArtifactEffectHandler {
 
             // Worms of a Trojan Horse living inside the artifact keep most of its backlash away from their host
             if (ParasitationAbility.isArtifactParasitizedBy(stack, player) && player.getRandom().nextInt(4) != 0) continue;
-            if (AppraisalPassiveAbility.avoidsBacklash(player)) continue;
+            if (AppraisalPassiveAbility.immuneTo(player, stack.get(ModDataComponents.SEALED_ARTIFACT_DATA).sequence())) continue;
 
             boolean mainHand = i == inventory.selected;
             boolean inHand = mainHand || i == Inventory.SLOT_OFFHAND;

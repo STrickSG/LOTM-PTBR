@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.manufacturing;
 
+import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.InstalledArtifacts;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationHandler;
@@ -94,7 +95,16 @@ public class BodyModificationMenu extends ManufacturingMenu {
                     pending.add("add:" + modification.id());
                     costs.add(0f);
                 }
-                if (has) {
+                if (has && modification.id().equals("installed_artifact") && !onGolem()) {
+                    List<ItemStack> artifacts = InstalledArtifacts.get(player);
+                    for (int i = 0; i < artifacts.size(); i++) {
+                        String name = artifacts.get(i).getOrDefault(ModDataComponents.SEALED_ARTIFACT_NAME, "?");
+                        options.add("D:" + name + ";V:" + modification.weight() * BodyModifications.RAW_MEAT_PER_WEIGHT);
+                        pending.add("artifact:" + i);
+                        costs.add(0f);
+                    }
+                }
+                else if (has) {
                     options.add("M:" + modification.id() + ";U:" + modification.weight() * BodyModifications.RAW_MEAT_PER_WEIGHT + ";X:" + count + ";*");
                     pending.add("remove:" + modification.id());
                     costs.add(0f);
@@ -117,10 +127,32 @@ public class BodyModificationMenu extends ManufacturingMenu {
     }
 
     @Override
+    protected ItemStack craftSecondary(ServerPlayer player, int option) {
+        if (option >= pending.size() || !pending.get(option).startsWith("artifact:")) return ItemStack.EMPTY;
+        BodyModifications.Modification modification = BodyModifications.get("installed_artifact");
+        if (modification == null) return ItemStack.EMPTY;
+        if (!BodyModifications.canUndo(player, modification)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.body_modification.no_meat").withStyle(ChatFormatting.RED));
+            return ItemStack.EMPTY;
+        }
+        ItemStack artifact = InstalledArtifacts.removeAt(player, Integer.parseInt(pending.get(option).substring(9)));
+        if (artifact.isEmpty()) return ItemStack.EMPTY;
+        BodyModifications.consumeUndo(player, modification);
+        Set<String> installed = new HashSet<>(BodyModifications.installed(player));
+        BodyModifications.removeInstance(installed, modification.id());
+        BodyModifications.setInstalled(player, installed);
+        InstalledArtifacts.refresh(player);
+        BodyModificationHandler.onChanged(player);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1f, 0.8f);
+        return artifact;
+    }
+
+    @Override
     protected ItemStack craft(ServerPlayer player, int option) {
         if (option >= pending.size() || pending.get(option).isEmpty()) return ItemStack.EMPTY;
         if (onGolem() && (!target.isAlive() || target.distanceTo(player) > GOLEM_RANGE)) return ItemStack.EMPTY;
         String action = pending.get(option);
+        if (action.startsWith("artifact:")) return ItemStack.EMPTY;
         boolean forceAdd = action.startsWith("add:");
         boolean forceRemove = action.startsWith("remove:");
         if (forceAdd) action = action.substring(4);

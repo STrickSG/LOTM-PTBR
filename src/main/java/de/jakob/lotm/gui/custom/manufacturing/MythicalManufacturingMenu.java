@@ -40,7 +40,7 @@ public class MythicalManufacturingMenu extends ManufacturingMenu {
     }
 
     private static boolean charmable(Ability ability) {
-        return ability.canBeUsedInArtifact && !(ability instanceof ToggleAbility) && !KnowledgeModifications.abilityBlocked(ability.getId());
+        return ability.canBeUsedInArtifact && ability.canBeUsedInCharm && !(ability instanceof ToggleAbility) && !KnowledgeModifications.abilityBlocked(ability.getId());
     }
 
     @Override

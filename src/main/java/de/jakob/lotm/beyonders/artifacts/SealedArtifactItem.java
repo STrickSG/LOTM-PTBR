@@ -115,7 +115,7 @@ public class SealedArtifactItem extends Item {
         NeoForge.EVENT_BUS.post(new ArtifactUsedEvent(player, stack, ability.getId()));
 
         // Apply Use-Only Negative Effects
-        boolean appraised = AppraisalPassiveAbility.avoidsBacklash(player);
+        boolean appraised = AppraisalPassiveAbility.immuneTo(player, data.sequence());
         for (NegativeEffect effect : data.negativeEffect()) {
             if (!appraised && NegativeEffect.useOnlyTick.contains(effect.getType())) {
                 effect.apply(player, true, List.of(data.pathway()), ArtifactInfluenceHandler.isSealed(stack), ArtifactInfluenceHandler.amplification(player));

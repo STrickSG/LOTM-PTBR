@@ -66,7 +66,7 @@ public final class GolemHandler {
                     new Tier("enhanced", 0, 4, 8, false, false, List.of(BodyModifications.Requirement.item(Items.IRON_BLOCK, 3), BodyModifications.Requirement.gems(1))),
                     new Tier("beyonder_5", 0, 4, 5, true, false, List.of(BodyModifications.Requirement.item(Items.IRON_BLOCK, 3), BodyModifications.Requirement.item(Items.GOLD_BLOCK, 1),
                             BodyModifications.Requirement.gems(5), BodyModifications.Requirement.characteristic(5))),
-                    new Tier("beyonder_3", 0, 3, 3, true, false, List.of(BodyModifications.Requirement.item(Items.GOLD_BLOCK, 3), BodyModifications.Requirement.item(Items.DIAMOND_BLOCK, 1),
+                    new Tier("beyonder_3", 0, 4, 3, true, false, List.of(BodyModifications.Requirement.item(Items.GOLD_BLOCK, 3), BodyModifications.Requirement.item(Items.DIAMOND_BLOCK, 1),
                             BodyModifications.Requirement.gems(20), BodyModifications.Requirement.characteristic(3))),
                     new Tier("beyonder_2", 0, 3, 2, true, false, List.of(BodyModifications.Requirement.item(Items.NETHERITE_BLOCK, 3),
                             BodyModifications.Requirement.gems(40), BodyModifications.Requirement.characteristic(2))),

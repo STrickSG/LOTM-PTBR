@@ -11,6 +11,7 @@ import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -142,6 +143,7 @@ public class ConceptualizationAbility extends ToggleAbility {
             return;
         }
 
-        event.setAmount(event.getAmount() * 0.6f);
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        event.setCanceled(true);
     }
 }

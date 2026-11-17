@@ -68,6 +68,15 @@ public final class InstalledArtifacts {
         refresh(player);
     }
 
+    public static ItemStack removeAt(ServerPlayer player, int index) {
+        List<ItemStack> artifacts = new ArrayList<>(get(player));
+        if (index < 0 || index >= artifacts.size()) return ItemStack.EMPTY;
+        ItemStack removed = artifacts.remove(index);
+        player.setData(ModAttachments.INSTALLED_ARTIFACTS, artifacts);
+        refresh(player);
+        return removed;
+    }
+
     public static ItemStack removeLast(ServerPlayer player) {
         List<ItemStack> artifacts = new ArrayList<>(get(player));
         if (artifacts.isEmpty()) return ItemStack.EMPTY;

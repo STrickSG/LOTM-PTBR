@@ -41,7 +41,7 @@ public class CharmItem extends Item {
         String pathway = stack.get(ModDataComponents.BLOOD_PATHWAY);
         Integer sequence = stack.get(ModDataComponents.BLOOD_SEQUENCE);
         Ability ability = abilityId == null ? null : LOTMCraft.abilityHandler.getById(abilityId);
-        if (ability == null || pathway == null || sequence == null || isExpired(stack, level)) {
+        if (ability == null || !ability.canBeUsedInCharm || pathway == null || sequence == null || isExpired(stack, level)) {
             AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.charm.faded").withStyle(ChatFormatting.GRAY));
             return InteractionResultHolder.fail(stack);
         }
@@ -62,18 +62,30 @@ public class CharmItem extends Item {
         return InteractionResultHolder.consume(stack);
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    private static Component abilityName(ItemStack stack) {
         String abilityId = stack.get(ModDataComponents.CHARM_ABILITY);
-        if (abilityId == null) return;
+        if (abilityId == null) return null;
         Component name = Component.translatable("lotmcraft." + abilityId);
         Integer sub = stack.get(ModDataComponents.CHARM_SUB);
         Integer sequence = stack.get(ModDataComponents.BLOOD_SEQUENCE);
         if (sub != null && sequence != null && LOTMCraft.abilityHandler.getById(abilityId) instanceof SelectableAbility selectable) {
             String[] subs = selectable.getSequenceDependantAbilityNames(sequence);
-            if (sub < subs.length) name = Component.translatable(subs[sub]);
+            if (sub < subs.length) name = Component.translatable("gui.lotmcraft.manufacturing.sub_ability", name, Component.translatable(subs[sub]));
         }
+        return name;
+    }
+
+    @Override
+    public @NotNull Component getName(@NotNull ItemStack stack) {
+        Component name = abilityName(stack);
+        return name == null ? super.getName(stack) : Component.translatable("item.lotmcraft.charm.named", name);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        Component name = abilityName(stack);
+        if (name == null) return;
         tooltip.add(Component.translatable("item.lotmcraft.charm.ability", name).withStyle(ChatFormatting.GOLD));
     }
 }
