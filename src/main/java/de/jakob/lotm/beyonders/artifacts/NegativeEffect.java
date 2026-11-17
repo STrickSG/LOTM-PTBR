@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.artifacts;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeModifications;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.jakob.lotm.LOTMCraft;
@@ -21,6 +22,10 @@ import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Items;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -70,11 +75,28 @@ public class NegativeEffect {
                             .fieldOf("type").forGetter(e -> e.type),
                     Codec.INT.fieldOf("strength").forGetter(e -> e.sequence),
                     Codec.STRING.optionalFieldOf("mob_effect", "").forGetter(e ->
-                            e.mobEffect != null ? e.mobEffect.toString() : ""),
+                            e.mobEffect == null ? "" : e.mobEffect.unwrapKey().map(key -> key.location().toString()).orElse("")),
                     Codec.INT.fieldOf("effect_amplifier").forGetter(e -> e.effectAmplifier)
             ).apply(instance, (type, strength, effectStr, amplifier) ->
-                    new NegativeEffect(type, strength, null, amplifier))
+                    new NegativeEffect(type, strength, mobEffectFromId(effectStr), amplifier))
     );
+
+    private static final Set<NegativeEffectType> GENERAL_TYPES = EnumSet.of(
+            NegativeEffectType.SLOWNESS,
+            NegativeEffectType.HEAR_SOUNDS,
+            NegativeEffectType.MINING_FATIGUE,
+            NegativeEffectType.DRAIN_HEALTH,
+            NegativeEffectType.NEAR_DEATH_PULSE,
+            NegativeEffectType.HEART_STOP,
+            NegativeEffectType.DRAIN_HUNGER,
+            NegativeEffectType.HEARING_WHISPERS
+    );
+
+    private static Holder<MobEffect> mobEffectFromId(String id) {
+        ResourceLocation location = id.isEmpty() ? null : ResourceLocation.tryParse(id);
+        if (location == null) return null;
+        return BuiltInRegistries.MOB_EFFECT.getHolder(location).<Holder<MobEffect>>map(holder -> holder).orElse(null);
+    }
 
     public static List<NegativeEffect> createDefault() {
         // Return a safe default negative effect
@@ -94,7 +116,7 @@ public class NegativeEffect {
                 applyCommonEffects(player);
                 break;
             case SLOWER_IN_HOT_PLACES:
-                if (player.tickCount % 200 == 0) {
+                if (pulse) {
                     if ((player.level().getBiome(player.blockPosition()).value().getBaseTemperature()) >= .8
                             || (getBlockInRadius(player, player.blockPosition(), 5 + getEffectLevelForSequence(sequence), Blocks.FIRE))) {
                         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 220, getEffectLevelForSequence(sequence), false, false));
@@ -137,7 +159,7 @@ public class NegativeEffect {
     private void applyErrorEffects(Player player) {
         switch (type) {
             case GOLD_ITEM_DEBUFF:
-                if (player.tickCount % 200 == 0) {
+                if (pulse) {
                     for (ItemStack stack : player.getInventory().items) {
                         if (stack.is(ItemTags.PIGLIN_LOVED)) {
                             return;
@@ -212,14 +234,14 @@ public class NegativeEffect {
     private void applyDoorEffects(Player player) {
         switch (type) {
             case FULL_MOON_WHISPERS: // Temporarily reused Whispers Code, may change later
-                if (player.tickCount % getWhisperIntervalForSequence(sequence) == 0) {
+                if (pulse) {
                     player.displayClientMessage(Component.translatable("lotm.whisper." + player.getRandom().nextInt(5)), true);
                     SanityComponent sanityComponent = player.getData(ModAttachments.SANITY_COMPONENT);
                     sanityComponent.increaseSanityAndSync(-0.01f * (10 - sequence), player);
                 }
                 break;
             case RANDOM_TELEPORT:
-                if (player.tickCount % getTeleportIntervalForSequence(sequence) == 0) {
+                if (pulse) {
                     double range = 5 + (10 - sequence) * 2;
                     double x = player.getX() + (player.getRandom().nextDouble() - 0.5) * range * 2;
                     double z = player.getZ() + (player.getRandom().nextDouble() - 0.5) * range * 2;
@@ -231,7 +253,7 @@ public class NegativeEffect {
     private void applySunEffects(Player player) {
         switch (type) {
             case SLOWER_IN_COLD_PLACES:
-                if (player.tickCount % 200 == 0) {
+                if (pulse) {
                     if ((player.level().getBiome(player.blockPosition()).value().coldEnoughToSnow(player.blockPosition()))
                             || (getBlockInRadius(player, player.blockPosition(), 5 + getEffectLevelForSequence(sequence), Blocks.SNOW))) {
                         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 220, getEffectLevelForSequence(sequence), false, false));
@@ -254,7 +276,7 @@ public class NegativeEffect {
                 applyCommonEffects(player);
                 break;
             case STRUCK_BY_LIGHTNING:
-                if (player.tickCount % getIntervalForSequenceAndMultiplier(sequence, 3) == 0) {
+                if (pulse) {
                     if (player instanceof ServerPlayer serverPlayer) {
                         LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(serverPlayer.serverLevel());
 
@@ -267,7 +289,7 @@ public class NegativeEffect {
                 }
                 break;
             case WEAKNESS_WHEN_ALONE:
-                if (player.tickCount % 20 == 0) {
+                if (pulse) {
                     boolean entitiesNearby = !player.level().getEntitiesOfClass(
                             LivingEntity.class,
                             player.getBoundingBox().inflate(8.0),
@@ -283,12 +305,12 @@ public class NegativeEffect {
     private void applyVisionaryEffects(Player player) {
         switch (type) {
             case MENTAL_PLAGUE:
-                if (player.tickCount % 200 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(ModEffects.MENTAL_PLAGUE, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
             case SPIRIT_HAUNTING:
-                if (player.tickCount % getSpiritHauntIntervalForSequence(sequence) == 0) {
+                if (pulse) {
                     if (player instanceof ServerPlayer serverPlayer) {
                         double vexHealth = 14 + (getEffectLevelForSequence(sequence) * 2);
                         double vexDamage = 4.0 + getEffectLevelForSequence(sequence) * 0.5;
@@ -316,12 +338,12 @@ public class NegativeEffect {
     private void applyDemonessEffects(Player player) {
         switch (type) {
             case PETRIFICATION:
-                if (player.tickCount % 200 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(ModEffects.PETRIFICATION, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
             case CHARM_BACKLASH:
-                if (player.tickCount % 140 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, false, false));
                 }
                 break;
@@ -344,12 +366,12 @@ public class NegativeEffect {
             case TARGETED_BY_ENTITIES: applyCommonEffects(player);
                 break;
             case WITHER:
-                if (player.tickCount % 80 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
             case CRIMSON_CHAIN:
-                if (player.tickCount % 20 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, false));
                     player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 40, 1, false, false));
                 }
@@ -359,12 +381,12 @@ public class NegativeEffect {
     private void applyDarknessEffects(Player player) {
         switch (type) {
             case BLINDNESS:
-                if (player.tickCount % 80 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
             case ASLEEP:
-                if (player.tickCount % 200 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(ModEffects.ASLEEP, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
@@ -373,17 +395,17 @@ public class NegativeEffect {
     private void applyMotherEffects(Player player) {
         switch (type) {
             case MUTATED:
-                if (player.tickCount % 80 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(ModEffects.MUTATED, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
             case POISON:
-                if (player.tickCount % 80 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(MobEffects.POISON, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
             case SILK_TRAP:
-                if (player.tickCount % 300 == 0) {
+                if (pulse) {
                     BlockPos feet = player.blockPosition();
                     BlockPos head = feet.above();
                     if (player.level().getBlockState(feet).isAir()) {
@@ -399,14 +421,14 @@ public class NegativeEffect {
     private void applyMonsterEffects(Player player) {
         switch (type) {
             case BAD_LUCK:
-                if (player.tickCount % 80 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(MobEffects.UNLUCK, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
             case CALAMITY_ATTRACTION:
                 break;
             case FATE_SPIN:
-                if (player.tickCount % 300 == 0) {
+                if (pulse) {
                     int roll = player.getRandom().nextInt(5);
                     switch (roll) {
                         case 0 -> player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 200, 0, false, false));
@@ -422,7 +444,7 @@ public class NegativeEffect {
     private void applyAbyssEffects(Player player) {
         switch (type) {
             case NAUSEA:
-                if (player.tickCount % 80 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
@@ -432,19 +454,19 @@ public class NegativeEffect {
     private void applyCommonEffects(Player player) {
         switch (type) {
             case BREATH_DEPLETION:
-                if (player.tickCount % getIntervalForSequenceAndMultiplier(sequence, 1) == 0) {
+                if (pulse) {
                     player.setAirSupply(0);
                     player.hurt(player.damageSources().drown(), Math.max(1, 1 + getEffectLevelForSequence(sequence)/2));
                 }
                 break;
             case BURN:
-                if (player.tickCount % getIntervalForSequenceAndMultiplier(sequence, 1) == 0) {
+                if (pulse) {
                     player.setRemainingFireTicks(40);
                     player.hurt(player.damageSources().onFire(), Math.max(1, 1 + getEffectLevelForSequence(sequence)/2));
                 }
                 break;
             case TARGETED_BY_ENTITIES:
-                if (player.tickCount % getIntervalForSequenceAndMultiplier(sequence, 2) == 0) {
+                if (pulse) {
                     for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(10 + ((9 - sequence) * 3)))) {
                         mob.setTarget(player);
                     }}
@@ -456,12 +478,12 @@ public class NegativeEffect {
     private void applyGeneralEffects(Player player) {
         switch (type) {
             case SLOWNESS:
-                if (player.tickCount % 80 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
             case HEAR_SOUNDS:
-                if (player.tickCount % getIntervalForSequenceAndMultiplier(sequence, 1) == 0) {
+                if (pulse) {
                     if (player instanceof ServerPlayer serverPlayer) {
                         Holder<SoundEvent> holder = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.LOUD_SOUND_1.get());
 
@@ -479,19 +501,19 @@ public class NegativeEffect {
                 }
                 break;
             case MINING_FATIGUE:
-                if (player.tickCount % 100 == 0) {
+                if (pulse) {
                     player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 40, getEffectLevelForSequence(sequence), false, false));
                 }
                 break;
             case DRAIN_HEALTH:
-                if (player.tickCount % 20 == 0) {
+                if (pulse) {
                     player.hurt(player.damageSources().magic(), (float) DamageLookup.lookupDamage(sequence >= 0 ? Math.clamp(sequence - 1, 0, 9) : -1, 1f) * (float) BeyonderData.getMultiplierForSequence(sequence));
                 }
                 break;
             case NEAR_DEATH_PULSE:
                 if (sequence <= 2) {
                     int ndpInterval = (sequence == 1) ? 20 * 15 : 20 * 30;
-                    if (player.tickCount % ndpInterval == 0) {
+                    if (pulse) {
                         float killChance = (sequence == 1) ? 0.12f : 0.06f;
                         if (player.getRandom().nextFloat() < killChance) {
                             player.hurt(player.damageSources().magic(), player.getMaxHealth() * 2);
@@ -505,19 +527,19 @@ public class NegativeEffect {
             case HEART_STOP:
                 if (sequence <= 2) {
                     int hsInterval = (sequence == 1) ? 20 * 20 : 20 * 40;
-                    if (player.tickCount % hsInterval == 0) {
+                    if (pulse) {
                         int amplifier = (sequence == 1) ? 2 : 1;
                         player.addEffect(new MobEffectInstance(MobEffects.HARM, 1, amplifier, false, true));
                     }
                 }
                 break;
             case DRAIN_HUNGER:
-                if (player.tickCount % 20 == 0) {
+                if (pulse) {
                     player.getFoodData().setFoodLevel(player.getFoodData().getFoodLevel() - 1);
                 }
                 break;
             case HEARING_WHISPERS:
-                if (player.tickCount % getWhisperIntervalForSequence(sequence) == 0) {
+                if (pulse) {
                     player.displayClientMessage(Component.translatable("lotm.whisper." + player.getRandom().nextInt(5)), true);
                     SanityComponent sanityComponent = player.getData(ModAttachments.SANITY_COMPONENT);
                     sanityComponent.increaseSanityAndSync(-0.01f * (10 - sequence), player);
@@ -527,7 +549,21 @@ public class NegativeEffect {
     }
 
 
+    public static List<NegativeEffectType> availableEffects(String pathway, int sequence) {
+        List<NegativeEffectType> effects = new ArrayList<>(getPathwayEffects(pathway, sequence));
+        for (NegativeEffectType type : getPathwayEffects("default", sequence)) {
+            if (!effects.contains(type)) effects.add(type);
+        }
+        return effects;
+    }
+
     private static List<NegativeEffectType> getPathwayEffects(String pathway, int sequence) {
+        List<NegativeEffectType> raw = getRawPathwayEffects(pathway, sequence);
+        List<NegativeEffectType> allowed = raw.stream().filter(type -> KnowledgeModifications.negativeAllowed(sequence, type.name())).toList();
+        return allowed.isEmpty() ? raw : allowed;
+    }
+
+    private static List<NegativeEffectType> getRawPathwayEffects(String pathway, int sequence) {
         return switch (pathway) {
             case "fool" -> Stream.of(
                     NegativeEffectType.BURN,
@@ -545,7 +581,42 @@ public class NegativeEffect {
             ).filter(Objects::nonNull).toList();
 
             case "door" -> Stream.of(
-                    (sequence <= 5) ? NegativeEffectType.RANDOM_TELEPORT : null
+                    (sequence <= 5) ? NegativeEffectType.RANDOM_TELEPORT : NegativeEffectType.SHORT_BLINK
+            ).filter(Objects::nonNull).toList();
+
+            case "death" -> Stream.of(
+                    NegativeEffectType.GRAVE_CHILL,
+                    NegativeEffectType.ROTTING_PROVISIONS,
+                    (sequence <= 6) ? NegativeEffectType.UNDEAD_ATTRACTION : null
+            ).filter(Objects::nonNull).toList();
+
+            case "hanged_man" -> Stream.of(
+                    NegativeEffectType.DEGENERATION,
+                    NegativeEffectType.DEPRAVITY,
+                    (sequence <= 6) ? NegativeEffectType.BLOOD_PRICE : null
+            ).filter(Objects::nonNull).toList();
+
+            case "twilight_giant" -> Stream.of(
+                    NegativeEffectType.TWILIGHT_DECLINE,
+                    NegativeEffectType.LAST_STAND_FRAILTY,
+                    (sequence <= 6) ? NegativeEffectType.WORN_EQUIPMENT : null
+            ).filter(Objects::nonNull).toList();
+
+            case "justiciar" -> Stream.of(
+                    NegativeEffectType.RIGID_ORDER,
+                    NegativeEffectType.JUDGEMENT,
+                    (sequence <= 6) ? NegativeEffectType.LAW_BINDING : null
+            ).filter(Objects::nonNull).toList();
+
+            case "black_emperor" -> Stream.of(
+                    NegativeEffectType.WEALTH_DRAIN,
+                    NegativeEffectType.DISORDER,
+                    (sequence <= 6) ? NegativeEffectType.CORRODED_EQUIPMENT : null
+            ).filter(Objects::nonNull).toList();
+
+            case "white_tower" -> Stream.of(
+                    NegativeEffectType.INFORMATION_OVERLOAD,
+                    NegativeEffectType.FORGETFULNESS
             ).filter(Objects::nonNull).toList();
 
             case "sun" -> Stream.of(
@@ -615,6 +686,134 @@ public class NegativeEffect {
     }
 
     private int potencyMultiplier = 1;
+    private boolean pulse = true;
+
+    private static final Set<NegativeEffectType> EXTENDED_TYPES = EnumSet.of(
+            NegativeEffectType.GRAVE_CHILL,
+            NegativeEffectType.ROTTING_PROVISIONS,
+            NegativeEffectType.UNDEAD_ATTRACTION,
+            NegativeEffectType.DEGENERATION,
+            NegativeEffectType.DEPRAVITY,
+            NegativeEffectType.BLOOD_PRICE,
+            NegativeEffectType.TWILIGHT_DECLINE,
+            NegativeEffectType.LAST_STAND_FRAILTY,
+            NegativeEffectType.WORN_EQUIPMENT,
+            NegativeEffectType.RIGID_ORDER,
+            NegativeEffectType.JUDGEMENT,
+            NegativeEffectType.LAW_BINDING,
+            NegativeEffectType.WEALTH_DRAIN,
+            NegativeEffectType.DISORDER,
+            NegativeEffectType.CORRODED_EQUIPMENT,
+            NegativeEffectType.INFORMATION_OVERLOAD,
+            NegativeEffectType.FORGETFULNESS,
+            NegativeEffectType.SHORT_BLINK
+    );
+
+    private void applyExtendedEffects(Player player) {
+        int amplifier = Math.min(getEffectLevelForSequence(sequence), 3);
+        int interval = getIntervalForSequenceAndMultiplier(sequence, 2);
+        switch (type) {
+            case GRAVE_CHILL -> {
+                if (!pulse) return;
+                player.setTicksFrozen(Math.min(player.getTicksRequiredToFreeze() + 60, player.getTicksFrozen() + 80));
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, amplifier, false, false));
+            }
+            case ROTTING_PROVISIONS -> {
+                if (!pulse) return;
+                for (ItemStack stack : player.getInventory().items) {
+                    if (stack.isEmpty() || !stack.has(DataComponents.FOOD) || stack.is(Items.ROTTEN_FLESH)) continue;
+                    stack.shrink(1);
+                    if (!player.getInventory().add(new ItemStack(Items.ROTTEN_FLESH))) player.drop(new ItemStack(Items.ROTTEN_FLESH), false);
+                    return;
+                }
+            }
+            case UNDEAD_ATTRACTION -> {
+                if (!pulse) return;
+                for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24), mob -> mob.getType().is(EntityTypeTags.UNDEAD))) {
+                    mob.setTarget(player);
+                }
+            }
+            case DEGENERATION -> {
+                if (!pulse) return;
+                player.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0, false, false));
+                player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 200, amplifier, false, false));
+            }
+            case DEPRAVITY -> {
+                if (!pulse) return;
+                player.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(0.005f * (10 - sequence), player);
+            }
+            case BLOOD_PRICE -> player.hurt(player.damageSources().magic(), 2f + (9 - sequence) * 0.5f);
+            case TWILIGHT_DECLINE -> {
+                if (!pulse) return;
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 140, amplifier, false, false));
+                player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 140, amplifier, false, false));
+            }
+            case LAST_STAND_FRAILTY -> {
+                if (!pulse || player.getHealth() > player.getMaxHealth() / 2) return;
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, amplifier, false, false));
+            }
+            case WORN_EQUIPMENT -> {
+                if (!pulse) return;
+                for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                    ItemStack armor = player.getItemBySlot(slot);
+                    if (armor.isDamageableItem()) armor.hurtAndBreak(1 + (9 - sequence), player, slot);
+                }
+            }
+            case RIGID_ORDER -> {
+                if (!pulse || !player.isSprinting()) return;
+                player.setSprinting(false);
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, amplifier, false, false));
+            }
+            case JUDGEMENT -> {
+                player.hurt(player.damageSources().magic(), 1f + (9 - sequence) * 0.4f);
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, amplifier, false, false));
+            }
+            case LAW_BINDING -> player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 4, false, false));
+            case WEALTH_DRAIN -> {
+                if (!pulse) return;
+                for (ItemStack stack : player.getInventory().items) {
+                    if (stack.is(Items.EMERALD) || stack.is(Items.GOLD_INGOT) || stack.is(Items.DIAMOND)) {
+                        stack.shrink(1);
+                        return;
+                    }
+                }
+            }
+            case DISORDER -> {
+                if (!pulse) return;
+                int first = player.getRandom().nextInt(9);
+                int second = player.getRandom().nextInt(9);
+                ItemStack swapped = player.getInventory().getItem(first);
+                player.getInventory().setItem(first, player.getInventory().getItem(second));
+                player.getInventory().setItem(second, swapped);
+            }
+            case CORRODED_EQUIPMENT -> {
+                if (!pulse) return;
+                ItemStack held = player.getMainHandItem();
+                if (held.isDamageableItem()) held.hurtAndBreak(2 + (9 - sequence), player, EquipmentSlot.MAINHAND);
+            }
+            case INFORMATION_OVERLOAD -> {
+                if (!pulse) return;
+                player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, false, false));
+                player.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(0.003f * (10 - sequence), player);
+            }
+            case FORGETFULNESS -> {
+                if (!pulse) return;
+                player.giveExperiencePoints(-(5 + (9 - sequence) * 5));
+            }
+            case SHORT_BLINK -> {
+                if (!pulse) return;
+                double angle = player.getRandom().nextDouble() * Math.PI * 2;
+                double distance = 2 + player.getRandom().nextDouble() * 2;
+                BlockPos target = BlockPos.containing(player.getX() + Math.cos(angle) * distance, player.getY(), player.getZ() + Math.sin(angle) * distance);
+                if (player.level().getBlockState(target).getCollisionShape(player.level(), target).isEmpty()
+                        && player.level().getBlockState(target.above()).getCollisionShape(player.level(), target.above()).isEmpty()) {
+                    player.teleportTo(target.getX() + 0.5, player.getY(), target.getZ() + 0.5);
+                }
+            }
+            default -> {
+            }
+        }
+    }
 
     /**
      * Applies the negative effect to a player
@@ -623,6 +822,16 @@ public class NegativeEffect {
      */
 
     public void apply(Player player, boolean inMainHand, List<String> pathway) {
+        apply(player, inMainHand, pathway, false);
+    }
+
+    public void apply(Player player, boolean inMainHand, List<String> pathway, boolean sealed) {
+        apply(player, inMainHand, pathway, sealed, 1);
+    }
+
+    public void apply(Player player, boolean inMainHand, List<String> pathway, boolean sealed, int amplification) {
+        pulse = true;
+        potencyMultiplier = 1;
         if(!player.level().isClientSide) {
             DoorAuthorityData doorData = DoorAuthorityData.get((ServerLevel) player.level());
             if (doorData.isActive()) {
@@ -634,19 +843,34 @@ public class NegativeEffect {
                 }
             }
         }
+        potencyMultiplier *= Math.max(1, amplification);
 
-        if (pathway.contains("fool")) applyFoolEffects(player);
-        else if (pathway.contains("error")) applyErrorEffects(player);
-        else if (pathway.contains("door")) applyDoorEffects(player);
-        else if (pathway.contains("sun")) applySunEffects(player);
-        else if (pathway.contains("tyrant")) applyTyrantEffects(player);
-        else if (pathway.contains("visionary")) applyVisionaryEffects(player);
-        else if (pathway.contains("demoness")) applyDemonessEffects(player);
-        else if (pathway.contains("hunter")) applyHunterEffects(player);
-        else if (pathway.contains("darkness")) applyDarknessEffects(player);
-        else if (pathway.contains("mother")) applyMotherEffects(player);
-        else if (pathway.contains("wheel_of_fortune")) applyMonsterEffects(player);
-        else if (pathway.contains("abyss")) applyAbyssEffects(player);
+        if (GENERAL_TYPES.contains(type)) {
+            applyGeneralEffects(player);
+            return;
+        }
+        if (type == NegativeEffectType.FULL_MOON_WHISPERS) {
+            applyDoorEffects(player);
+            return;
+        }
+        if (EXTENDED_TYPES.contains(type)) {
+            applyExtendedEffects(player);
+            return;
+        }
+
+        String owner = ownerOf(type, pathway);
+        if (owner.equals("fool")) applyFoolEffects(player);
+        else if (owner.equals("error")) applyErrorEffects(player);
+        else if (owner.equals("door")) applyDoorEffects(player);
+        else if (owner.equals("sun")) applySunEffects(player);
+        else if (owner.equals("tyrant")) applyTyrantEffects(player);
+        else if (owner.equals("visionary")) applyVisionaryEffects(player);
+        else if (owner.equals("demoness")) applyDemonessEffects(player);
+        else if (owner.equals("red_priest")) applyHunterEffects(player);
+        else if (owner.equals("darkness")) applyDarknessEffects(player);
+        else if (owner.equals("mother")) applyMotherEffects(player);
+        else if (owner.equals("wheel_of_fortune")) applyMonsterEffects(player);
+        else if (owner.equals("abyss")) applyAbyssEffects(player);
         else applyGeneralEffects(player);
     }
 
@@ -745,24 +969,61 @@ public class NegativeEffect {
      * Creates a random negative effect appropriate for a pathway and sequence
      */
     public static List<NegativeEffect> createRandom(String pathway, int sequence, Random random, String baseItem) {
+        return createRandom(pathway, sequence, random, baseItem, 0);
+    }
+
+    private static final Map<NegativeEffectType, String> OWNERS = new EnumMap<>(NegativeEffectType.class);
+
+    private static String ownerOf(NegativeEffectType type, List<String> pathways) {
+        for (String pathway : pathways) {
+            if (getRawPathwayEffects(pathway, 0).contains(type)) return pathway;
+        }
+        synchronized (OWNERS) {
+            if (OWNERS.isEmpty()) {
+                for (String pathway : BeyonderData.pathways) {
+                    for (NegativeEffectType owned : getRawPathwayEffects(pathway, 0)) OWNERS.putIfAbsent(owned, pathway);
+                }
+            }
+        }
+        return OWNERS.getOrDefault(type, pathways.isEmpty() ? "" : pathways.getFirst());
+    }
+
+    public static List<NegativeEffect> createMixed(List<String> pathways, int sequence, Random random, int total) {
+        List<NegativeEffectType> pathwayEffects = new ArrayList<>();
+        for (String pathway : pathways) {
+            for (NegativeEffectType type : getPathwayEffects(pathway, sequence)) {
+                if (!pathwayEffects.contains(type)) pathwayEffects.add(type);
+            }
+        }
+        List<NegativeEffectType> defaultEffects = new ArrayList<>(getPathwayEffects("default", sequence));
+        Collections.shuffle(pathwayEffects, random);
+        Collections.shuffle(defaultEffects, random);
+
+        List<NegativeEffect> finalEffects = new ArrayList<>();
+        for (int i = 0; i < Math.min(total, pathwayEffects.size()); i++) {
+            finalEffects.add(new NegativeEffect(pathwayEffects.get(i), sequence, null, sequence));
+        }
+        for (int i = 0; finalEffects.size() < total && i < defaultEffects.size(); i++) {
+            finalEffects.add(new NegativeEffect(defaultEffects.get(i), sequence, null, sequence));
+        }
+        return finalEffects;
+    }
+
+    public static List<NegativeEffect> createRandom(String pathway, int sequence, Random random, String baseItem, int extraNegatives) {
         List<NegativeEffectType> pathwayEffects = new ArrayList<>(getPathwayEffects(pathway, sequence));
         List<NegativeEffectType> defaultEffects = new ArrayList<>(getPathwayEffects("default", sequence));
 
         Collections.shuffle(pathwayEffects, random);
         Collections.shuffle(defaultEffects, random);
 
-        int totalEffects = (sequence <= 1) ? 7 :
-                    (sequence <= 2) ? 6 :
-                    (sequence <= 4) ? 5 :
-                    (sequence <= 7) ? 4 : 3;
+        int totalEffects = switch (SealedArtifactHandler.getGrade(sequence)) {
+            case 0 -> 5 + random.nextInt(3);
+            case 1 -> 4 + random.nextInt(2);
+            case 2 -> 3 + random.nextInt(2);
+            default -> 2 + random.nextInt(2);
+        } + extraNegatives;
 
-        if (baseItem.equals("star")) {
-            totalEffects -= 2;
-        } else if (baseItem.equals("gem")) {
-            totalEffects -= 1;
-        }
-
-        totalEffects = Math.max(0, totalEffects);
+        totalEffects = Math.max(1, totalEffects);
 
         List<NegativeEffect> finalEffects = new ArrayList<>();
 
@@ -846,15 +1107,51 @@ public class NegativeEffect {
         HEAR_SOUNDS,
         NEAR_DEATH_PULSE,
         HEART_STOP,
-        FULL_MOON_WHISPERS;
+        FULL_MOON_WHISPERS,
+
+        // death
+        GRAVE_CHILL,
+        ROTTING_PROVISIONS,
+        UNDEAD_ATTRACTION,
+
+        // hanged man
+        DEGENERATION,
+        DEPRAVITY,
+        BLOOD_PRICE,
+
+        // twilight giant
+        TWILIGHT_DECLINE,
+        LAST_STAND_FRAILTY,
+        WORN_EQUIPMENT,
+
+        // justiciar
+        RIGID_ORDER,
+        JUDGEMENT,
+        LAW_BINDING,
+
+        // black emperor
+        WEALTH_DRAIN,
+        DISORDER,
+        CORRODED_EQUIPMENT,
+
+        // white tower
+        INFORMATION_OVERLOAD,
+        FORGETFULNESS,
+
+        // door
+        SHORT_BLINK;
     }
 
     public static List<NegativeEffect.NegativeEffectType> handOnlyTick = List.of(
+            NegativeEffect.NegativeEffectType.SHORT_BLINK,
             NegativeEffect.NegativeEffectType.RANDOM_TELEPORT,
             NegativeEffect.NegativeEffectType.DRAIN_HEALTH
     );
 
     public static List<NegativeEffect.NegativeEffectType> useOnlyTick = List.of(
+            NegativeEffect.NegativeEffectType.BLOOD_PRICE,
+            NegativeEffect.NegativeEffectType.JUDGEMENT,
+            NegativeEffect.NegativeEffectType.LAW_BINDING,
             NegativeEffect.NegativeEffectType.TURN_TO_MARIONETTE,
             NegativeEffect.NegativeEffectType.WISH_CALAMITY,
             NegativeEffect.NegativeEffectType.STOP_TIME,
@@ -865,6 +1162,20 @@ public class NegativeEffect {
     );
 
     public static List<NegativeEffect.NegativeEffectType> hotBarOnlyTick = List.of(
+            NegativeEffect.NegativeEffectType.GRAVE_CHILL,
+            NegativeEffect.NegativeEffectType.ROTTING_PROVISIONS,
+            NegativeEffect.NegativeEffectType.UNDEAD_ATTRACTION,
+            NegativeEffect.NegativeEffectType.DEGENERATION,
+            NegativeEffect.NegativeEffectType.DEPRAVITY,
+            NegativeEffect.NegativeEffectType.TWILIGHT_DECLINE,
+            NegativeEffect.NegativeEffectType.LAST_STAND_FRAILTY,
+            NegativeEffect.NegativeEffectType.WORN_EQUIPMENT,
+            NegativeEffect.NegativeEffectType.RIGID_ORDER,
+            NegativeEffect.NegativeEffectType.WEALTH_DRAIN,
+            NegativeEffect.NegativeEffectType.DISORDER,
+            NegativeEffect.NegativeEffectType.CORRODED_EQUIPMENT,
+            NegativeEffect.NegativeEffectType.INFORMATION_OVERLOAD,
+            NegativeEffect.NegativeEffectType.FORGETFULNESS,
             NegativeEffect.NegativeEffectType.SLOWER_IN_HOT_PLACES,
             NegativeEffect.NegativeEffectType.GOLD_ITEM_DEBUFF,
             NegativeEffect.NegativeEffectType.LOSE_CONCEPTS,

@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.beyonders.abilities.paragon.passives.AnalysisAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.passives.SpiritWorldMentorAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.passives.LearningAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.*;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Corroder.BloodlineMindRotterAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
@@ -39,6 +42,10 @@ import de.jakob.lotm.beyonders.abilities.fool.passives.*;
 import de.jakob.lotm.beyonders.abilities.justiciar.passives.ChaosHuntingAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.passives.EnhancedMentalAttributesAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.passives.PhysicalEnhancementsJusticiarAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.passives.AdaptationAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.passives.AppraisalPassiveAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.passives.PhysicalEnhancementsParagonAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.passives.RecallAbility;
 import de.jakob.lotm.beyonders.abilities.mother.passives.PhysicalEnhancementsMotherAbility;
 import de.jakob.lotm.beyonders.abilities.red_priest.passive.FireResistanceAbility;
 import de.jakob.lotm.beyonders.abilities.red_priest.passive.FlamingHitAbility;
@@ -90,6 +97,13 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PhysicalEnhancementsVisionaryAbility("physical_enhancements_visionary_ability"));
         passiveAbilities.add(new PhysicalEnhancementsWheelOfFortuneAbility("physical_enhancements_wheel_of_fortune_ability"));
         passiveAbilities.add(new PhysicalEnhancementsJusticiarAbility("physical_enhancements_justiciar_ability"));
+        passiveAbilities.add(new PhysicalEnhancementsParagonAbility("physical_enhancements_paragon_ability"));
+        passiveAbilities.add(new RecallAbility("recall_ability"));
+        passiveAbilities.add(new AdaptationAbility("adaptation_ability"));
+        passiveAbilities.add(new AppraisalPassiveAbility("appraisal_passive_ability"));
+        passiveAbilities.add(new LearningAbility("learning_ability"));
+        passiveAbilities.add(new SpiritWorldMentorAbility("spirit_world_mentor_ability"));
+        passiveAbilities.add(new AnalysisAbility("analysis_ability"));
         passiveAbilities.add(new PhysicalEnhancementsDeathAbility("physical_enhancements_death_ability"));
         passiveAbilities.add(new PhysicalEnhancementsEmperorAbility("physical_enhancements_black_emperor_ability"));
 

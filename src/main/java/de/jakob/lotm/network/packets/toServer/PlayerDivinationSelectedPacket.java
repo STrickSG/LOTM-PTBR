@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.toServer;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.door.DimensionSightAbility;
@@ -135,6 +136,14 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         String mislead = ConcealmentAuthorityAbility.misleadPlayer(player, targetPlayer);
         if (mislead != null) {
             player.sendSystemMessage(Component.literal(mislead));
+            return;
+        }
+
+        if (KnowledgeSpiritHandler.onDivined(player, targetPlayer)) return;
+        Component falseInformation = targetPlayer == null ? null
+                : KnowledgeSpiritHandler.falseResult(player, KnowledgeSpiritHandler.KIND_PLAYER, targetPlayer.getUUID().toString(), targetPlayer.getGameProfile().getName());
+        if (falseInformation != null) {
+            player.sendSystemMessage(falseInformation);
             return;
         }
 

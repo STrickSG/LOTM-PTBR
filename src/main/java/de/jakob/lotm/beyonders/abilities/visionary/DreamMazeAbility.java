@@ -151,7 +151,7 @@ public class DreamMazeAbility extends SelectableAbility {
         }
     }
 
-    private void sendIntoDreamMaze(LivingEntity target, UUID casterUUID,
+    public void sendIntoDreamMaze(LivingEntity target, UUID casterUUID,
                                    ServerLevel fromLevel, DreamMazeData data) {
         ServerLevel mazeLevel = fromLevel.getServer().getLevel(ModDimensions.DREAM_MAZE_DIMENSION_KEY);
         if (mazeLevel == null) return;

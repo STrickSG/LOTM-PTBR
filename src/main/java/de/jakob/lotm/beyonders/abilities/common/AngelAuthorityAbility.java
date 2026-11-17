@@ -7,6 +7,7 @@ import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.dimension.spirit_world.SpiritWorldHandler;
 import de.jakob.lotm.particle.ModParticles;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
 import de.jakob.lotm.beyonders.potions.BeyonderPotion;
@@ -123,6 +124,7 @@ public class AngelAuthorityAbility extends SelectableAbility {
         if (selectedCharacteristic == null) return;
 
         ItemStack characteristicToDrop = new ItemStack(selectedCharacteristic);
+        CorruptedCharacteristics.copy(handStack, characteristicToDrop);
         level.addFreshEntity(new ItemEntity(level, x, y, z, characteristicToDrop));
 
         handStack.shrink(1);

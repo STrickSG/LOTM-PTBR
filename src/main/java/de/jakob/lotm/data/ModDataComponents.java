@@ -7,6 +7,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.component.CustomData;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -97,6 +98,39 @@ public class ModDataComponents {
                             .persistent(Codec.STRING)
                             .build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SEALED_ARTIFACT_NEXT_PULSE =
+            DATA_COMPONENT_TYPES.register("sealed_artifact_next_pulse",
+                    () -> DataComponentType.<Long>builder()
+                            .persistent(Codec.LONG)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SEALED_ARTIFACT_LAST_FED =
+            DATA_COMPONENT_TYPES.register("sealed_artifact_last_fed",
+                    () -> DataComponentType.<Long>builder()
+                            .persistent(Codec.LONG)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SEALED_ARTIFACT_NAME =
+            DATA_COMPONENT_TYPES.register("sealed_artifact_name",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SEALED_ARTIFACT_APPRAISED =
+            DATA_COMPONENT_TYPES.register("sealed_artifact_appraised",
+                    () -> DataComponentType.<Boolean>builder()
+                            .persistent(Codec.BOOL)
+                            .networkSynchronized(ByteBufCodecs.BOOL)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SEALED_ARTIFACT_SEALED =
+            DATA_COMPONENT_TYPES.register("sealed_artifact_sealed",
+                    () -> DataComponentType.<Boolean>builder()
+                            .persistent(Codec.BOOL)
+                            .networkSynchronized(ByteBufCodecs.BOOL)
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SEALED_ARTIFACT_GENERATED_FAILED =
             DATA_COMPONENT_TYPES.register("sealed_artifact_generated_failed",
                     () -> DataComponentType.<Boolean>builder()
@@ -140,6 +174,72 @@ public class ModDataComponents {
                             .build()
             );
 
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> BLOOD_PATHWAY =
+            DATA_COMPONENT_TYPES.register("blood_pathway",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BLOOD_SEQUENCE =
+            DATA_COMPONENT_TYPES.register("blood_sequence",
+                    () -> DataComponentType.<Integer>builder()
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> CHARM_ABILITY =
+            DATA_COMPONENT_TYPES.register("charm_ability",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARM_SUB =
+            DATA_COMPONENT_TYPES.register("charm_sub",
+                    () -> DataComponentType.<Integer>builder()
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MYTHICAL_WEAPON =
+            DATA_COMPONENT_TYPES.register("mythical_weapon",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> MYTHICAL_EXPIRES =
+            DATA_COMPONENT_TYPES.register("mythical_expires",
+                    () -> DataComponentType.<Long>builder()
+                            .persistent(Codec.LONG)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> GOLEM_DATA =
+            DATA_COMPONENT_TYPES.register("golem_data",
+                    () -> DataComponentType.<CustomData>builder()
+                            .persistent(CustomData.CODEC)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> KNOWLEDGE_SPIRIT =
+            DATA_COMPONENT_TYPES.register("knowledge_spirit",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> INSTALLED_ARTIFACT_OWNER =
+            DATA_COMPONENT_TYPES.register("installed_artifact_owner",
+                    () -> DataComponentType.<UUID>builder()
+                            .persistent(UUIDUtil.CODEC)
+                            .networkSynchronized(UUIDUtil.STREAM_CODEC)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> MANUFACTURED_EXPIRES =
+            DATA_COMPONENT_TYPES.register("manufactured_expires",
+                    () -> DataComponentType.<Long>builder()
+                            .persistent(Codec.LONG)
+                            .build());
 
     public static void register(IEventBus eventBus) {
         DATA_COMPONENT_TYPES.register(eventBus);

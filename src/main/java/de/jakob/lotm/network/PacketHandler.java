@@ -1,5 +1,7 @@
 package de.jakob.lotm.network;
 
+import de.jakob.lotm.network.packets.toServer.RenameArtifactDesignPacket;
+import de.jakob.lotm.network.packets.toClient.OpenArtifactDesignNamePacket;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.network.packets.toServer.CreateContractPayload;
 import de.jakob.lotm.network.packets.toClient.*;
@@ -383,6 +385,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenArtifactDesignNamePacket.TYPE,
+                OpenArtifactDesignNamePacket.STREAM_CODEC,
+                OpenArtifactDesignNamePacket::handle
+        );
+
+        registrar.playToServer(
+                RenameArtifactDesignPacket.TYPE,
+                RenameArtifactDesignPacket.STREAM_CODEC,
+                RenameArtifactDesignPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenDivinationMisleadScreenPacket.TYPE,
                 OpenDivinationMisleadScreenPacket.STREAM_CODEC,
                 OpenDivinationMisleadScreenPacket::handle
@@ -734,6 +748,11 @@ public class PacketHandler {
                 DevilWorshipNetwork.OpenSummonScreen.TYPE,
                 DevilWorshipNetwork.OpenSummonScreen.STREAM_CODEC,
                 DevilWorshipNetwork.OpenSummonScreen::handle
+        );
+        registrar.playToClient(
+                SyncManufacturingOptionsPacket.TYPE,
+                SyncManufacturingOptionsPacket.STREAM_CODEC,
+                SyncManufacturingOptionsPacket::handle
         );
         registrar.playToClient(
                 SyncCorruptionPacket.TYPE,

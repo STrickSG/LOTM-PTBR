@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.beyonders.abilities.paragon.SurvivalKnowledgeAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
@@ -74,7 +75,7 @@ public class LuckySenseAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         nextRoll.remove(entity.getUUID());
         showing.remove(entity.getUUID());
-        if (level.isClientSide && !superiorOn(entity)) ErrorClientFlags.observationFocusActive = false;
+        if (level.isClientSide && !superiorOn(entity) && !SurvivalKnowledgeAbility.isActive(entity)) ErrorClientFlags.observationFocusActive = false;
     }
 
     private void roll(Level level, LivingEntity entity) {
@@ -82,7 +83,7 @@ public class LuckySenseAbility extends ToggleAbility {
         boolean proc = sequence <= 4 || level.getRandom().nextFloat() < 0.5f;
         showing.put(entity.getUUID(), proc);
         nextRoll.put(entity.getUUID(), level.getGameTime() + MINUTE);
-        if (proc || superiorOn(entity)) ErrorClientFlags.observationFocusActive = true;
+        if (proc || superiorOn(entity) || SurvivalKnowledgeAbility.isActive(entity)) ErrorClientFlags.observationFocusActive = true;
         else ErrorClientFlags.observationFocusActive = false;
     }
 

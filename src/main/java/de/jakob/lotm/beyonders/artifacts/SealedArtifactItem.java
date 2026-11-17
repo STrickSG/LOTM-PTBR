@@ -3,9 +3,12 @@ package de.jakob.lotm.beyonders.artifacts;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.attachments.DoorAuthorityData;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.paragon.passives.AppraisalPassiveAbility;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.events.custom.ArtifactUsedEvent;
 import de.jakob.lotm.gamerule.ModGameRules;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
@@ -38,8 +41,23 @@ import java.util.Objects;
 
 public class SealedArtifactItem extends Item {
 
+    private static final float[] SANITY_COST = {0.1f, 0.06f, 0.03f, 0.01f};
+    private static final float[] UNSEAL_COST = {80000f, 20000f, 5000f, 1000f};
+
     public SealedArtifactItem(Properties properties) {
         super(properties);
+    }
+
+    private static void unseal(Player player, ItemStack stack, int grade) {
+        float cost = UNSEAL_COST[grade];
+        if (!BeyonderData.isBeyonder(player) || (!player.isCreative() && BeyonderData.getSpirituality(player) < cost)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.unseal_failed", (int) cost).withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (!player.isCreative()) BeyonderData.reduceSpirituality(player, cost);
+        stack.remove(ModDataComponents.SEALED_ARTIFACT_SEALED);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.CHAIN_BREAK, player.getSoundSource(), 1.0f, 0.6f);
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.unsealed").withStyle(ChatFormatting.GOLD));
     }
 
     @Override
@@ -67,21 +85,40 @@ public class SealedArtifactItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
+        int grade = SealedArtifactHandler.getGrade(data.sequence());
+        if (ArtifactInfluenceHandler.isSealed(stack) && player.isShiftKeyDown()) {
+            unseal(player, stack, grade);
+            return InteractionResultHolder.fail(stack);
+        }
+
+        if (ArtifactInfluenceHandler.refuses(player, data)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.refuses").withStyle(ChatFormatting.DARK_RED));
+            return InteractionResultHolder.fail(stack);
+        }
+
         // Get the currently selected ability
         int selectedIndex = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0);
 
         Ability ability = data.abilities().get(selectedIndex);
 
+        boolean beyonder = BeyonderData.isBeyonder(player);
+        if (!ability.canUse(player, false, beyonder, false)) {
+            return InteractionResultHolder.fail(stack);
+        }
+
         AbilityUtil.setArtifactScaling(player, data.pathway(), data.sequence());
 
         // Use the ability
-        ability.useAbility((ServerLevel) level, player, true, false, true, false);
+        ability.useAbility((ServerLevel) level, player, beyonder, false, true, false);
+        if (!beyonder) player.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(SANITY_COST[grade], player);
+        ArtifactInfluenceHandler.onArtifactUsed((ServerPlayer) player, stack, data);
         NeoForge.EVENT_BUS.post(new ArtifactUsedEvent(player, stack, ability.getId()));
 
         // Apply Use-Only Negative Effects
+        boolean appraised = AppraisalPassiveAbility.avoidsBacklash(player);
         for (NegativeEffect effect : data.negativeEffect()) {
-            if (NegativeEffect.useOnlyTick.contains(effect.getType())) {
-                effect.apply(player, true, List.of(data.pathway()));
+            if (!appraised && NegativeEffect.useOnlyTick.contains(effect.getType())) {
+                effect.apply(player, true, List.of(data.pathway()), ArtifactInfluenceHandler.isSealed(stack), ArtifactInfluenceHandler.amplification(player));
             }
         }
 
@@ -95,14 +132,24 @@ public class SealedArtifactItem extends Item {
         SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
         if (data == null) return;
 
+        if (!isAppraised(stack)) {
+            addDivider(tooltipComponents);
+            tooltipComponents.add(Component.translatable("lotm.sealed_artifact.unappraised").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            return;
+        }
+
         int selectedIndex = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0);
-        if(selectedIndex >= data.abilities().size()) return;
-        Ability selectedAbility = data.abilities().get(selectedIndex);
+        Ability selectedAbility = selectedIndex < data.abilities().size() ? data.abilities().get(selectedIndex) : null;
         int pathwayColor = BeyonderData.pathwayInfos.get(data.pathway()).color();
 
         addDivider(tooltipComponents);
         addPathwayInfo(tooltipComponents, data, pathwayColor);
-        addSelectedAbility(tooltipComponents, selectedAbility, pathwayColor);
+        tooltipComponents.add(label("lotm.sealed_artifact.grade")
+                .append(Component.literal(String.valueOf(SealedArtifactHandler.getGrade(data.sequence()))).withColor(pathwayColor)));
+        if (ArtifactInfluenceHandler.isSealed(stack)) {
+            tooltipComponents.add(Component.translatable("lotm.sealed_artifact.sealed_state").withStyle(ChatFormatting.AQUA));
+        }
+        if (selectedAbility != null) addSelectedAbility(tooltipComponents, selectedAbility, pathwayColor);
         addDivider(tooltipComponents);
         addAbilityList(tooltipComponents, data, pathwayColor);
         addDivider(tooltipComponents);
@@ -115,6 +162,10 @@ public class SealedArtifactItem extends Item {
 
         if (!(entity instanceof ServerPlayer player)) return;
 
+        if (stack.has(ModDataComponents.SEALED_ARTIFACT_DATA) && !stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) {
+            stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.randomName());
+        }
+
         boolean generated = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED, false);
         boolean failed = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED_FAILED, false);
         if (generated) return;
@@ -126,14 +177,16 @@ public class SealedArtifactItem extends Item {
         if(baseType == null || sequence == null || path == null) return;
 
         if(!failed){
-            SealedArtifactData data = SealedArtifactHandler.createSealedArtifactData(path, sequence, baseType);
+            SealedArtifactData data = SealedArtifactHandler.createSealedArtifactData(path, sequence, baseType, CorruptedCharacteristics.isCorrupted(stack) ? 1 : 0);
 
             stack.set(ModDataComponents.SEALED_ARTIFACT_DATA, data);
+            if (!stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.randomName());
             stack.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
         }
         else{
             ItemStack newStack = new ItemStack(Objects.requireNonNull(BeyonderCharacteristicItemHandler
                     .selectCharacteristicOfPathwayAndSequence(path, sequence)));
+            CorruptedCharacteristics.copy(stack, newStack);
 
             level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_PLACE, player.getSoundSource(), 1.0f, 1.0f);
             player.closeContainer();
@@ -238,6 +291,22 @@ public class SealedArtifactItem extends Item {
         }
 
         String baseType = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, "item");
+        String randomName = stack.get(ModDataComponents.SEALED_ARTIFACT_NAME);
+        if (randomName != null && randomName.contains(":")) {
+            String[] parts = randomName.split(":");
+            MutableComponent name = Component.translatable("lotm.sealed_artifact.random_name",
+                    Component.translatable("lotm.artifact_name.adjective." + parts[0]),
+                    Component.translatable("lotm.sealed_artifact.type." + baseType),
+                    Component.translatable("lotm.artifact_name.epithet." + parts[1]));
+            return isAppraised(stack) ? name.withColor(BeyonderData.pathwayInfos.get(data.pathway()).color()) : name;
+        }
+        if (randomName != null && !randomName.isBlank()) {
+            MutableComponent name = Component.literal(randomName);
+            return isAppraised(stack) ? name.withColor(BeyonderData.pathwayInfos.get(data.pathway()).color()) : name;
+        }
+        if (!isAppraised(stack)) {
+            return Component.translatable("lotm.sealed_artifact.unappraised_name", Component.translatable("lotm.sealed_artifact.type." + baseType));
+        }
         String pathway = data.pathway();
 
         int color = BeyonderData.pathwayInfos.get(pathway).color();
@@ -247,6 +316,10 @@ public class SealedArtifactItem extends Item {
                         Component.translatable("lotm.sealed_artifact.type." + baseType),
                         Component.translatable("lotm.sealed_artifact.pathway." + pathway + "_1"))
                 .withColor(color);
+    }
+
+    public static boolean isAppraised(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_APPRAISED, false);
     }
 
     /**

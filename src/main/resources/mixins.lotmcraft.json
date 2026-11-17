@@ -10,6 +10,8 @@
     "MercuryPushMixin",
     "SignConcealMixin",
     "PlayerPhantomMixin",
+    "PlayerEnchantMixin",
+    "AnvilArtifactMixin",
     "EntityPhantomMixin",
     "RandomStateAccessor",
     "LivingEntityRendererFregoliMixin",

@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.handlers;
 
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignNameScreen;
 import com.lowdragmc.photon.client.fx.*;
 import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.LOTMCraft;
@@ -166,6 +167,10 @@ public class ClientHandler {
 
     public static void openBlessingMenu(OpenBlessingMenuPacket packet) {
         Minecraft.getInstance().setScreen(new BlessingWheelScreen(packet.kind(), packet.sequence(), packet.casterSequence()));
+    }
+
+    public static void openArtifactDesignNameScreen(int index, String name) {
+        Minecraft.getInstance().setScreen(new ArtifactDesignNameScreen(index, name));
     }
 
     public static void openDivinationMisleadScreen(List<String> lines) {

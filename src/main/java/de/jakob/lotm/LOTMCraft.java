@@ -1,5 +1,9 @@
 package de.jakob.lotm;
 
+import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactSummonMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignMenu;
+import de.jakob.lotm.gui.custom.manufacturing.IngredientSummonMenu;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.enums.PlayState;
@@ -173,6 +177,12 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactManufacturingMenu;
+import de.jakob.lotm.gui.custom.manufacturing.BodyModificationMenu;
+import de.jakob.lotm.gui.custom.manufacturing.GolemCreationMenu;
+import de.jakob.lotm.gui.custom.manufacturing.KnowledgeSpiritMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ManufacturingScreen;
+import de.jakob.lotm.gui.custom.manufacturing.MythicalManufacturingMenu;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -479,6 +489,16 @@ public class LOTMCraft
             event.register(ModMenuTypes.JUSTICE_PRINCIPLES.get(), JusticePrincipleScreen::new);
             event.register(ModMenuTypes.MALICE_SEED_MENU.get(), MaliceSeedScreen::new);
             event.register(ModMenuTypes.CONCEALED_BUNDLE_MENU.get(), ConcealedBundleScreen::new);
+            event.register(ModMenuTypes.ARTIFACT_MANUFACTURING_MENU.get(), ManufacturingScreen<ArtifactManufacturingMenu>::new);
+            event.register(ModMenuTypes.MYTHICAL_MANUFACTURING_MENU.get(), ManufacturingScreen<MythicalManufacturingMenu>::new);
+            event.register(ModMenuTypes.BODY_MODIFICATION_MENU.get(), ManufacturingScreen<BodyModificationMenu>::new);
+            event.register(ModMenuTypes.GOLEM_CREATION_MENU.get(), ManufacturingScreen<GolemCreationMenu>::new);
+            event.register(ModMenuTypes.KNOWLEDGE_SPIRIT_MENU.get(), ManufacturingScreen<KnowledgeSpiritMenu>::new);
+            event.register(ModMenuTypes.INGREDIENT_SUMMON_MENU.get(), ManufacturingScreen<IngredientSummonMenu>::new);
+            event.register(ModMenuTypes.ARTIFACT_DESIGN_MENU.get(), ManufacturingScreen<ArtifactDesignMenu>::new);
+            event.register(ModMenuTypes.ARTIFACT_SUMMON_MENU.get(), ManufacturingScreen<ArtifactSummonMenu>::new);
+            event.register(ModMenuTypes.MODIFY_KNOWLEDGE_MENU.get(), ManufacturingScreen<ModifyKnowledgeMenu>::new);
+            event.register(ModMenuTypes.DIVINE_MANUFACTURING_MENU.get(), ManufacturingScreen<ArtifactDesignMenu>::new);
         }
 
         @SubscribeEvent

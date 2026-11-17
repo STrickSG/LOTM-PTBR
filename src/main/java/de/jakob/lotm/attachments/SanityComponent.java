@@ -1,5 +1,6 @@
 package de.jakob.lotm.attachments;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.AbyssMentalResistanceAbility;
@@ -52,6 +53,7 @@ public class SanityComponent {
 
             amount *= AbyssMentalResistanceAbility.reduceSanityDrain(entity);
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
+            amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
         }
 
         this.sanity += amount;
@@ -102,6 +104,7 @@ public class SanityComponent {
             amount *= de.jakob.lotm.beyonders.abilities.error.passives.MentalResistanceAbility.getSanityAttackMultiplier(entity);
             amount *= AbyssMentalResistanceAbility.reduceSanityDrain(entity);
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
+            amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
         }
 
         this.sanity += amount;

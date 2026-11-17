@@ -1,0 +1,177 @@
+package de.jakob.lotm.gui.custom.manufacturing;
+
+import de.jakob.lotm.beyonders.abilities.paragon.handler.InstalledArtifacts;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationHandler;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModifications;
+import de.jakob.lotm.gui.ModMenuTypes;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class BodyModificationMenu extends ManufacturingMenu {
+    private static final int BASE_GOLEM_MODIFICATIONS = 2;
+    private static final int ADVANCED_GOLEM_MODIFICATIONS = 4;
+    private static final int ADVANCED_SEQUENCE = 3;
+    private static final int MASTER_GOLEM_MODIFICATIONS = 6;
+    private static final int MASTER_SEQUENCE = 2;
+    private static final int ANGEL_GOLEM_MODIFICATIONS = 8;
+    private static final int ANGEL_SEQUENCE = 1;
+    private static final int GOD_GOLEM_MODIFICATIONS = 10;
+    private static final int GOD_SEQUENCE = 0;
+    private static final double GOLEM_RANGE = 8;
+
+    private final List<String> pending = new ArrayList<>();
+    private final LivingEntity target;
+    private boolean initialized = false;
+
+    public BodyModificationMenu(int containerId, Inventory inventory) {
+        this(containerId, inventory, inventory.player);
+    }
+
+    public BodyModificationMenu(int containerId, Inventory inventory, LivingEntity target) {
+        super(ModMenuTypes.BODY_MODIFICATION_MENU.get(), containerId, inventory, false);
+        this.target = target;
+    }
+
+    private boolean onGolem() {
+        return target != player;
+    }
+
+    private int sequence() {
+        return BeyonderData.isBeyonder(player) ? BeyonderData.getSequence(player, false, true) : 10;
+    }
+
+    private int golemLimit() {
+        if (sequence() <= GOD_SEQUENCE) return GOD_GOLEM_MODIFICATIONS;
+        if (sequence() <= ANGEL_SEQUENCE) return ANGEL_GOLEM_MODIFICATIONS;
+        if (sequence() <= MASTER_SEQUENCE) return MASTER_GOLEM_MODIFICATIONS;
+        return sequence() <= ADVANCED_SEQUENCE ? ADVANCED_GOLEM_MODIFICATIONS : BASE_GOLEM_MODIFICATIONS;
+    }
+
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (!initialized && player instanceof ServerPlayer) {
+            initialized = true;
+            refreshOptions();
+        }
+    }
+
+    @Override
+    protected void computeOptions(List<String> options, List<Float> costs) {
+        pending.clear();
+        int sequence = sequence();
+        Set<String> installed = BodyModifications.installed(target);
+        if (onGolem()) options.add("I:golem_modifications:" + installed.size() + ":" + golemLimit());
+        else options.add("I:modification_load:" + BodyModifications.weight(player) + ":" + Math.round(BodyModifications.capReduction(player) * 1000f) / 10f);
+        pending.add("");
+        costs.add(0f);
+        for (BodyModifications.Modification modification : BodyModifications.all()) {
+            if (onGolem() ? !modification.forGolems() : !modification.forPlayers()) continue;
+            int count = BodyModifications.count(installed, modification.id());
+            boolean has = count > 0;
+            if (!has && sequence > modification.maxSequence() && !player.isCreative()) continue;
+            if (BodyModifications.stackable(modification, onGolem())) {
+                if (sequence <= modification.maxSequence() || player.isCreative()) {
+                    StringBuilder add = new StringBuilder("M:").append(modification.id());
+                    for (BodyModifications.Requirement requirement : modification.requirements()) add.append(";R:").append(requirement.encode());
+                    if (!onGolem()) add.append(";K:").append(modification.weight());
+                    add.append(";X:").append(count);
+                    options.add(add.toString());
+                    pending.add("add:" + modification.id());
+                    costs.add(0f);
+                }
+                if (has) {
+                    options.add("M:" + modification.id() + ";U:" + modification.weight() * BodyModifications.RAW_MEAT_PER_WEIGHT + ";X:" + count + ";*");
+                    pending.add("remove:" + modification.id());
+                    costs.add(0f);
+                }
+                continue;
+            }
+            StringBuilder option = new StringBuilder("M:").append(modification.id());
+            if (has) {
+                option.append(";U:").append(modification.weight() * BodyModifications.RAW_MEAT_PER_WEIGHT);
+            }
+            else {
+                for (BodyModifications.Requirement requirement : modification.requirements()) option.append(";R:").append(requirement.encode());
+            }
+            if (!onGolem()) option.append(";K:").append(modification.weight());
+            if (has) option.append(";*");
+            options.add(option.toString());
+            pending.add(modification.id());
+            costs.add(0f);
+        }
+    }
+
+    @Override
+    protected ItemStack craft(ServerPlayer player, int option) {
+        if (option >= pending.size() || pending.get(option).isEmpty()) return ItemStack.EMPTY;
+        if (onGolem() && (!target.isAlive() || target.distanceTo(player) > GOLEM_RANGE)) return ItemStack.EMPTY;
+        String action = pending.get(option);
+        boolean forceAdd = action.startsWith("add:");
+        boolean forceRemove = action.startsWith("remove:");
+        if (forceAdd) action = action.substring(4);
+        if (forceRemove) action = action.substring(7);
+        BodyModifications.Modification modification = BodyModifications.get(action);
+        if (modification == null) return ItemStack.EMPTY;
+        Set<String> installed = new HashSet<>(BodyModifications.installed(target));
+        boolean installedAlready = BodyModifications.count(installed, modification.id()) > 0;
+        if (forceRemove || (!forceAdd && installedAlready)) {
+            if (!BodyModifications.canUndo(player, modification)) {
+                AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.body_modification.no_meat").withStyle(ChatFormatting.RED));
+                return ItemStack.EMPTY;
+            }
+            BodyModifications.consumeUndo(player, modification);
+            BodyModifications.removeInstance(installed, modification.id());
+            BodyModifications.setInstalled(target, installed);
+            ItemStack returned = ItemStack.EMPTY;
+            if (modification.id().equals("installed_artifact")) {
+                InstalledArtifacts.returnForRemoval(player, BodyModifications.count(installed, "installed_artifact"));
+            }
+            if (BodyModifications.disguiseModel(modification.id()) != null) target.setData(ModAttachments.GOLEM_DISGUISE, "");
+            BodyModificationHandler.onChanged(target);
+            player.level().playSound(null, target.blockPosition(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1f, 0.8f);
+            return returned;
+        }
+        if (onGolem() && installed.size() >= golemLimit() && !player.isCreative()) {
+            AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.body_modification.golem_limit").withStyle(ChatFormatting.RED));
+            return ItemStack.EMPTY;
+        }
+        if (!modification.group().isEmpty()) {
+            for (String other : installed) {
+                BodyModifications.Modification existing = BodyModifications.get(other);
+                if (existing != null && existing.group().equals(modification.group())) {
+                    AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.body_modification.conflict").withStyle(ChatFormatting.RED));
+                    return ItemStack.EMPTY;
+                }
+            }
+        }
+        if (!BodyModifications.meets(player, modification)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.body_modification.missing").withStyle(ChatFormatting.RED));
+            return ItemStack.EMPTY;
+        }
+        ItemStack artifact = BodyModifications.consume(player, modification);
+        if (modification.id().equals("installed_artifact") && artifact.isEmpty()) return ItemStack.EMPTY;
+        String disguise = BodyModifications.disguiseModel(modification.id());
+        if (disguise != null) target.setData(ModAttachments.GOLEM_DISGUISE, disguise);
+        BodyModifications.addInstance(installed, modification.id());
+        BodyModifications.setInstalled(target, installed);
+        if (modification.id().equals("installed_artifact")) InstalledArtifacts.add(player, artifact);
+        BodyModificationHandler.onChanged(target);
+        player.level().playSound(null, target.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.8f, 1.4f);
+        return ItemStack.EMPTY;
+    }
+}

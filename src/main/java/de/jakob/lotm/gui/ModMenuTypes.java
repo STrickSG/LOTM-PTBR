@@ -1,7 +1,16 @@
 package de.jakob.lotm.gui;
 
+import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactSummonMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignMenu;
+import de.jakob.lotm.gui.custom.manufacturing.IngredientSummonMenu;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.gui.custom.artifact_wheel.ArtifactWheelMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactManufacturingMenu;
+import de.jakob.lotm.gui.custom.manufacturing.BodyModificationMenu;
+import de.jakob.lotm.gui.custom.manufacturing.GolemCreationMenu;
+import de.jakob.lotm.gui.custom.manufacturing.KnowledgeSpiritMenu;
+import de.jakob.lotm.gui.custom.manufacturing.MythicalManufacturingMenu;
 import de.jakob.lotm.gui.custom.cohort.CohortMenu;
 import de.jakob.lotm.gui.custom.concealed_bundle.ConcealedBundleMenu;
 import de.jakob.lotm.gui.custom.copied_ability_wheel.CopiedAbilityWheelMenu;
@@ -139,6 +148,36 @@ public class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ConcealedBundleMenu>> CONCEALED_BUNDLE_MENU =
             MENU_TYPES.register("concealed_bundle_menu", () -> IMenuTypeExtension.create(ConcealedBundleMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ArtifactManufacturingMenu>> ARTIFACT_MANUFACTURING_MENU =
+            MENU_TYPES.register("artifact_manufacturing_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new ArtifactManufacturingMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<MythicalManufacturingMenu>> MYTHICAL_MANUFACTURING_MENU =
+            MENU_TYPES.register("mythical_manufacturing_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new MythicalManufacturingMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<BodyModificationMenu>> BODY_MODIFICATION_MENU =
+            MENU_TYPES.register("body_modification_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new BodyModificationMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<GolemCreationMenu>> GOLEM_CREATION_MENU =
+            MENU_TYPES.register("golem_creation_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new GolemCreationMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<KnowledgeSpiritMenu>> KNOWLEDGE_SPIRIT_MENU =
+            MENU_TYPES.register("knowledge_spirit_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new KnowledgeSpiritMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<IngredientSummonMenu>> INGREDIENT_SUMMON_MENU =
+            MENU_TYPES.register("ingredient_summon_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new IngredientSummonMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ArtifactDesignMenu>> ARTIFACT_DESIGN_MENU =
+            MENU_TYPES.register("artifact_design_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new ArtifactDesignMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ArtifactSummonMenu>> ARTIFACT_SUMMON_MENU =
+            MENU_TYPES.register("artifact_summon_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new ArtifactSummonMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ModifyKnowledgeMenu>> MODIFY_KNOWLEDGE_MENU =
+            MENU_TYPES.register("modify_knowledge_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new ModifyKnowledgeMenu(id, inventory)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ArtifactDesignMenu>> DIVINE_MANUFACTURING_MENU =
+            MENU_TYPES.register("divine_manufacturing_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new ArtifactDesignMenu(id, inventory, true)));
 
     public static void register(IEventBus eventBus) {
         MENU_TYPES.register(eventBus);

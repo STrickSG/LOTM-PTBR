@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import de.jakob.lotm.beyonders.abilities.paragon.passives.AnalysisAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
@@ -134,6 +135,10 @@ public class StoryWritingAbility extends ToggleAbility {
         }
 
         var target = player.level().getPlayerByUUID(trigger.getTarget());
+        if (AnalysisAbility.immune(target)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.story_writing.failed"));
+            return;
+        }
         if (target != null) {
             if (target instanceof ServerPlayer playerTarget)
                 if(VisionaryHandler.shouldFailAndTrigger(BeyonderData.getSequence(player), player, playerTarget, null))

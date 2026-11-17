@@ -49,6 +49,8 @@ public class DangerPremonitionDivinationAbility extends ToggleAbility {
                         "darkness", 4
                 ));
 
+        reqs.put("paragon", 6);
+
         for(String pathway : BeyonderData.pathways) {
             if (!reqs.containsKey(pathway) && !pathway.equalsIgnoreCase("death"))
                 reqs.put(pathway, 4);

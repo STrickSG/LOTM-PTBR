@@ -1,10 +1,14 @@
 package de.jakob.lotm.beyonders.artifacts;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeModifications;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import de.jakob.lotm.util.BeyonderData;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -16,6 +20,10 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
  */
 @EventBusSubscriber
 public class SealedArtifactAnvilRecipe {
+    private static final float BASE_FAIL_CHANCE = 0.7f;
+    private static final float FAIL_CHANCE_PER_SEQUENCE = 0.12f;
+    private static final float MIN_FAIL_CHANCE = 0.05f;
+    private static final float MAX_FAIL_CHANCE = 0.9f;
 
     @SubscribeEvent
     public static void onAnvilUpdate(AnvilUpdateEvent event) {
@@ -34,9 +42,15 @@ public class SealedArtifactAnvilRecipe {
             return;
         }
 
+        if (!SealedArtifactHandler.isBaseForGrade(SealedArtifactHandler.getBaseTypeName(left.getItem()), SealedArtifactHandler.getGrade(characteristic.getSequence()))) {
+            return;
+        }
+
         ItemStack result = switch (SealedArtifactHandler.getBaseTypeName(left.getItem())) {
             case "gem" -> new ItemStack(ModItems.SEALED_ARTIFACT_GEM);
             case "star" -> new ItemStack(ModItems.SEALED_ARTIFACT_STAR);
+            case "bell" -> new ItemStack(ModItems.SEALED_ARTIFACT_BELL);
+            case "chain" -> new ItemStack(ModItems.SEALED_ARTIFACT_CHAIN);
             default -> new ItemStack(ModItems.SEALED_ARTIFACT);
         };
 
@@ -62,18 +76,19 @@ public class SealedArtifactAnvilRecipe {
         result.set(ModDataComponents.SEALED_ARTIFACT_GENERATED_PATH, characteristic.getPathway());
 
         result.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, false);
+        CorruptedCharacteristics.copy(right, result);
 
         var level = event.getPlayer().level();
         if(!level.isClientSide)
             result.set(ModDataComponents.SEALED_ARTIFACT_GENERATED_FAILED,
-                isFailed((ServerLevel) level, characteristic.getSequence()));
+                isFailed((ServerLevel) level, characteristic.getSequence(), event.getPlayer()));
 
         // A Cryptologist with active Decryption already sees what the artifact will become before forging it
         if(!level.isClientSide
                 && !result.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED_FAILED, false)
                 && de.jakob.lotm.beyonders.abilities.error.DecryptionAbility.isDecrypting(event.getPlayer())) {
             result.set(ModDataComponents.SEALED_ARTIFACT_DATA,
-                    SealedArtifactHandler.createSealedArtifactData(characteristic.getPathway(), characteristic.getSequence(), baseType));
+                    SealedArtifactHandler.createSealedArtifactData(characteristic.getPathway(), characteristic.getSequence(), baseType, CorruptedCharacteristics.isCorrupted(right) ? 1 : 0));
             result.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
         }
 
@@ -90,12 +105,11 @@ public class SealedArtifactAnvilRecipe {
         event.setMaterialCost(1);
     }
 
-    public static boolean isFailed(ServerLevel level, int seq){
-        float additional = 0.0f;
-
-        additional += seq < 7 && seq > 0 ? Math.min((7 - seq) * 0.15f, .5f) : 0;
-
-        return level.random.nextFloat() < 0.2f + additional;
+    public static boolean isFailed(ServerLevel level, int seq, Player crafter){
+        if (crafter == null || !BeyonderData.isBeyonder(crafter)) return level.random.nextFloat() < MAX_FAIL_CHANCE;
+        int gap = BeyonderData.getSequence(crafter, false, true) - seq;
+        float chance = Math.clamp(Math.clamp(BASE_FAIL_CHANCE + gap * FAIL_CHANCE_PER_SEQUENCE, MIN_FAIL_CHANCE, MAX_FAIL_CHANCE) + KnowledgeModifications.failOffset(), 0f, 1f);
+        return level.random.nextFloat() < chance;
     }
 
 }

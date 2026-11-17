@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.toServer;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
@@ -43,6 +44,12 @@ public record StructureDivinationSelectedPacket(String structureId) implements C
 
         // Only answer a screen the divination ability actually opened, and only with one of the offered structures
         if (!PendingSelectionRequests.consume(player, DivinationAbility.STRUCTURE_DIVINATION, packet.structureId())) return;
+
+        Component falseInformation = KnowledgeSpiritHandler.falseResult(player, KnowledgeSpiritHandler.KIND_STRUCTURE, packet.structureId(), KnowledgeSpiritHandler.readable(packet.structureId()));
+        if (falseInformation != null) {
+            player.sendSystemMessage(falseInformation);
+            return;
+        }
 
         ServerLevel level = player.serverLevel();
         ResourceLocation structureKey = ResourceLocation.tryParse(packet.structureId());
