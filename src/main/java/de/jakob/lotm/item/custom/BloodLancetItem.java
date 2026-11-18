@@ -46,7 +46,8 @@ public class BloodLancetItem extends Item {
             AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.blood_lancet.not_beyonder").withStyle(ChatFormatting.GRAY));
             return false;
         }
-        ItemStack blood = new ItemStack(ModItems.BEYONDER_BLOOD.get());
+        ItemStack blood = new ItemStack(ModItems.BLOOD.get());
+        blood.set(ModDataComponents.BLOOD_OWNER, target.getUUID().toString());
         blood.set(ModDataComponents.BLOOD_PATHWAY, BeyonderData.getPathway(target));
         blood.set(ModDataComponents.BLOOD_SEQUENCE, BeyonderData.getSequence(target));
         target.hurt(player.damageSources().playerAttack(player), HARVEST_DAMAGE);

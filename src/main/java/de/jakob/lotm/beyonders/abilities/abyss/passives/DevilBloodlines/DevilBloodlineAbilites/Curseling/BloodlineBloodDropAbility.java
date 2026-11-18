@@ -13,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import de.jakob.lotm.util.BeyonderData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -69,6 +70,10 @@ public class BloodlineBloodDropAbility extends ToggleAbility {
         if (RANDOM.nextDouble() < DROP_CHANCE && attacker.distanceTo(victim) < DROP_RANGE) {
             ItemStack blood = new ItemStack(ModItems.BLOOD.get());
             blood.set(ModDataComponents.BLOOD_OWNER, victim.getUUID().toString());
+            if (BeyonderData.isBeyonder(victim)) {
+                blood.set(ModDataComponents.BLOOD_PATHWAY, BeyonderData.getPathway(victim));
+                blood.set(ModDataComponents.BLOOD_SEQUENCE, BeyonderData.getSequence(victim));
+            }
             victim.spawnAtLocation(blood);
         }
     }

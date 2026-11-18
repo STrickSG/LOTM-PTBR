@@ -40,7 +40,6 @@ public class ModItems {
     public static final DeferredItem<Item> ONE_SOLI = ITEMS.registerItem("one_soli", Item::new, new Item.Properties());
     public static final DeferredItem<Item> CRYSTAL_BALL = ITEMS.registerItem("crystal_ball", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BLOOD_LANCET = ITEMS.registerItem("blood_lancet", BloodLancetItem::new, new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> BEYONDER_BLOOD = ITEMS.registerItem("beyonder_blood", BeyonderBloodItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CHARM = ITEMS.registerItem("charm", CharmItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> SPIRITUALITY_GEM = ITEMS.registerItem("spirituality_gem", SpiritualityGemItem::new, new Item.Properties().stacksTo(64));
     public static final DeferredItem<Item> BLANK_CHARM = ITEMS.registerItem("blank_charm", Item::new, new Item.Properties().stacksTo(16));
@@ -50,7 +49,7 @@ public class ModItems {
     public static final DeferredItem<Item> MOD_ICON = ITEMS.registerItem("lotm_icon", Item::new, new Item.Properties());
     public static final DeferredItem<Item> PAPER_FIGURINE_SUBSTITUTE = ITEMS.registerItem("paper_figurine_substitute", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> MIRROR = ITEMS.registerItem("mirror", Item::new, new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> BLOOD = ITEMS.registerItem("blood", Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BLOOD = ITEMS.registerItem("blood", BeyonderBloodItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> STORY_BOOK = ITEMS.registerItem("story_book", StoryBookItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> CONTRACT_ITEM = ITEMS.registerItem("contract", ContractItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> SKIN_MASK = ITEMS.registerItem("skin_mask", SkinMaskItem::new, new Item.Properties().stacksTo(1));
