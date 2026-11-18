@@ -18,7 +18,8 @@
     "AbstractClientPlayerFregoliMixin",
     "MultiNoiseBiomeSourceMixin",
     "StructureTemplateAccessor",
-    "ChernobylCarverMixin"
+    "ChernobylCarverMixin",
+    "RelicSchematicMixin"
   ],
   "client": [
     "EntityGlowMixin",

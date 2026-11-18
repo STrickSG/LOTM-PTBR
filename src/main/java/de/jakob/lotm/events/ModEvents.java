@@ -448,6 +448,7 @@ public class ModEvents {
         AllyCommand.register(event.getDispatcher());
         OpenPathwaySelectionCommand.register(event.getDispatcher());
         CopiedAbilitiesCommand.register(event.getDispatcher());
+        ArtifactCommand.register(event.getDispatcher(), event.getBuildContext());
         ProxyAbility.registerCommands(event.getDispatcher());
         ServantsAbility.registerCommands(event.getDispatcher());
         ResetPlayerShapeCommand.register(event.getDispatcher());

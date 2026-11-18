@@ -160,6 +160,14 @@ public final class ArtifactFormationHandler {
         Inventory inventory = player.getInventory();
         long now = player.level().getGameTime();
         for (int i = 0; i < inventory.getContainerSize(); i++) stamp(inventory.getItem(i), now);
+        boolean formedAny = false;
+        for (int formed = 0; formed < MAX_RELICS_PER_CHECK; formed++) {
+            int base = nextBase(inventory, now);
+            if (base < 0) break;
+            form(player.serverLevel(), player.blockPosition(), inventory, base);
+            formedAny = true;
+        }
+        if (formedAny) inventory.setChanged();
     }
 
     @SubscribeEvent
@@ -225,7 +233,7 @@ public final class ArtifactFormationHandler {
         int bondedSlot = -1;
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
-            if (!isCatalyst(stack)) continue;
+            if (!isCatalyst(stack) || (container instanceof Inventory && i != Inventory.SLOT_OFFHAND)) continue;
             bonded = stack.copyWithCount(1);
             bondedSlot = i;
             break;
@@ -233,8 +241,8 @@ public final class ArtifactFormationHandler {
 
         ItemStack artifact = createRelic(base, additional, RelicGenerator.Method.TIME, bonded, consumed, new Random(level.random.nextLong()));
         if (bondedSlot >= 0 && artifact.has(ModDataComponents.SEALED_ARTIFACT_BONDED)) container.getItem(bondedSlot).shrink(1);
-        boolean placed = false;
-        for (int i = 0; i < container.getContainerSize(); i++) {
+        boolean placed = container instanceof Inventory inventory && inventory.add(artifact);
+        for (int i = 0; i < container.getContainerSize() && !placed && !(container instanceof Inventory); i++) {
             if (container.getItem(i).isEmpty()) {
                 container.setItem(i, artifact);
                 placed = true;

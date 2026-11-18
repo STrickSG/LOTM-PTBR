@@ -434,17 +434,23 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
         if (server.getTickCount() % SWEEP_INTERVAL != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID id = player.getUUID();
-            strip(player.getInventory().items, id);
-            strip(player.getInventory().armor, id);
-            strip(player.getInventory().offhand, id);
-            if (storedAway(player.containerMenu.getCarried(), id)) player.containerMenu.setCarried(ItemStack.EMPTY);
+            boolean changed = strip(player.getInventory().items, id);
+            changed |= strip(player.getInventory().armor, id);
+            changed |= strip(player.getInventory().offhand, id);
+            if (storedAway(player.containerMenu.getCarried(), id)) {
+                player.containerMenu.setCarried(ItemStack.EMPTY);
+                changed = true;
+            }
             for (Slot slot : player.containerMenu.slots) {
                 if (!storedAway(slot.getItem(), slot.container instanceof Inventory ? id : null)) continue;
                 slot.set(ItemStack.EMPTY);
+                changed = true;
             }
-            player.getInventory().setChanged();
-            player.containerMenu.broadcastChanges();
-            player.containerMenu.sendAllDataToRemote();
+            if (changed) {
+                player.getInventory().setChanged();
+                player.containerMenu.broadcastChanges();
+                player.containerMenu.sendAllDataToRemote();
+            }
             clearAway(player.getEnderChestInventory());
         }
         for (ServerLevel level : server.getAllLevels()) {
@@ -475,11 +481,14 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
         }
     }
 
-    private static void strip(List<ItemStack> stacks, UUID holder) {
+    private static boolean strip(List<ItemStack> stacks, UUID holder) {
+        boolean changed = false;
         for (int i = 0; i < stacks.size(); i++) {
             if (!storedAway(stacks.get(i), holder)) continue;
             stacks.set(i, ItemStack.EMPTY);
+            changed = true;
         }
+        return changed;
     }
 
     private static void clearAway(Container container) {
