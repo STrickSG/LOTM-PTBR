@@ -46,7 +46,8 @@ public final class RelicGenerator {
             if (!pathways.contains(source.pathway())) pathways.add(source.pathway());
         }
         List<PricedAbility> pool = abilityPool(pathways, sequence);
-        boolean bonded = bondedType != null && pool.stream().anyMatch(priced -> priced.ability().getArtifactType() == bondedType);
+        boolean anyAbility = bondedType == ArtifactAbilityType.BLOCK;
+        boolean bonded = bondedType != null && (anyAbility || pool.stream().anyMatch(priced -> priced.ability().getArtifactType() == bondedType));
         float abilityMultiplier = bonus * (method == Method.PARAGON ? PARAGON_ABILITY_MULTIPLIER : 1f);
         float negativeMultiplier = bonus;
         if (!bonded) negativeMultiplier *= UNBONDED_NEGATIVE_MULTIPLIER;
@@ -56,9 +57,9 @@ public final class RelicGenerator {
 
         int abilityPoints = Math.round(ABILITY_POINTS[sequence] * abilityMultiplier);
         int negativePoints = Math.round(NEGATIVE_POINTS[sequence] * negativeMultiplier);
-        List<Ability> abilities = pickAbilities(pool, bonded ? bondedType : null, abilityPoints, random);
+        List<Ability> abilities = pickAbilities(pool, bonded && !anyAbility ? bondedType : null, abilityPoints, random);
         List<NegativeEffect> negatives = pickNegatives(pathways, sequence, negativePoints, corrupted || method == Method.CORRUPTION, random);
-        ArtifactAbilityType type = abilities.isEmpty() ? (bonded ? bondedType : ArtifactAbilityType.ITEM) : abilities.getFirst().getArtifactType();
+        ArtifactAbilityType type = anyAbility || abilities.isEmpty() ? (bonded ? bondedType : ArtifactAbilityType.ITEM) : abilities.getFirst().getArtifactType();
         return new Relic(new SealedArtifactData(base.pathway(), sequence, abilities, negatives, type.name()), bonded);
     }
 

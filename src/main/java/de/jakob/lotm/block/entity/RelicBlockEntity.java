@@ -25,6 +25,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -32,9 +42,14 @@ public class RelicBlockEntity extends BlockEntity {
     private static final double EFFECT_RADIUS = 6;
     private static final int MIN_PULSE_SECONDS = 8;
     private static final int MAX_PULSE_SECONDS = 15;
+    private static final double CAST_RADIUS = 12;
+    private static final int MIN_CAST_SECONDS = 30;
+    private static final int MAX_CAST_SECONDS = 90;
+    private static final int SEALED_CAST_MULTIPLIER = 2;
 
     private ItemStack relic = ItemStack.EMPTY;
     private long nextPulse = 0;
+    private long nextCast = 0;
 
     public RelicBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RELIC_BLOCK_BE.get(), pos, state);
@@ -84,6 +99,11 @@ public class RelicBlockEntity extends BlockEntity {
         }
         level.sendParticles(ParticleTypes.SCULK_SOUL, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5, 1, 0.3, 0.1, 0.3, 0.01);
         long now = level.getGameTime();
+        if (nextCast == 0) scheduleCast(level, now);
+        else if (now >= nextCast) {
+            scheduleCast(level, now);
+            castNear(level, data);
+        }
         if (now < nextPulse) return;
         nextPulse = now + 20L * (MIN_PULSE_SECONDS + level.random.nextInt(MAX_PULSE_SECONDS - MIN_PULSE_SECONDS + 1));
         boolean sealed = ArtifactInfluenceHandler.isSealed(relic);
@@ -97,11 +117,52 @@ public class RelicBlockEntity extends BlockEntity {
         }
     }
 
+    private void scheduleCast(ServerLevel level, long now) {
+        int multiplier = ArtifactInfluenceHandler.isSealed(relic) ? SEALED_CAST_MULTIPLIER : 1;
+        nextCast = now + 20L * multiplier * (MIN_CAST_SECONDS + level.random.nextInt(MAX_CAST_SECONDS - MIN_CAST_SECONDS + 1));
+        setChanged();
+    }
+
+    private void castNear(ServerLevel level, SealedArtifactData data) {
+        List<Ability> abilities = data.abilities().stream().filter(ability -> !(ability instanceof ToggleAbility)).toList();
+        if (abilities.isEmpty()) return;
+        Vec3 center = worldPosition.getCenter();
+        LivingEntity target = null;
+        double best = CAST_RADIUS * CAST_RADIUS;
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(worldPosition).inflate(CAST_RADIUS), LivingEntity::isAlive)) {
+            if (entity instanceof Player player && (player.isSpectator() || player.isCreative())) continue;
+            if (AppraisalPassiveAbility.immuneTo(entity, data.sequence())) continue;
+            double distance = entity.distanceToSqr(center);
+            if (distance < best) {
+                best = distance;
+                target = entity;
+            }
+        }
+        if (target == null) return;
+        Ability ability = abilities.get(level.random.nextInt(abilities.size()));
+        BeyonderNPCEntity caster = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, true, data.pathway(), data.sequence());
+        caster.setPos(center.x, worldPosition.getY() + 1, center.z);
+        caster.setShouldDrop(false);
+        caster.setInvisible(true);
+        caster.setSilent(true);
+        level.addFreshEntity(caster);
+        caster.setTarget(target);
+        caster.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        AbilityUtil.setArtifactScaling(caster, data.pathway(), data.sequence());
+        try {
+            ability.useAbility(level, caster, false, false, false, false);
+        } finally {
+            caster.discard();
+        }
+        level.sendParticles(ParticleTypes.SCULK_SOUL, center.x, worldPosition.getY() + 1.1, center.z, 12, 0.3, 0.3, 0.3, 0.03);
+    }
+
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
         if (!relic.isEmpty()) tag.put("relic", relic.save(registries));
         tag.putLong("next_pulse", nextPulse);
+        tag.putLong("next_cast", nextCast);
     }
 
     @Override
@@ -109,6 +170,7 @@ public class RelicBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         relic = tag.contains("relic") ? ItemStack.parseOptional(registries, tag.getCompound("relic")) : ItemStack.EMPTY;
         nextPulse = tag.getLong("next_pulse");
+        nextCast = tag.getLong("next_cast");
     }
 
     @Override

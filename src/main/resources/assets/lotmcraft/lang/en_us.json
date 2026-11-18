@@ -2109,6 +2109,8 @@
   "lotm.body_mod.disguise_beyonder_npc.description": "The golem takes on the appearance of a rogue beyonder",
   "item.lotmcraft.charm.ability": "Holds one use of %s",
   "item.lotmcraft.charm.faded": "The charm's power has faded",
+  "item.lotmcraft.charm.active": "The charm is active. Use it again to end the effect",
+  "item.lotmcraft.charm.active_tooltip": "Active: use again to end the effect",
   "item.lotmcraft.mythical_weapon.faded": "The power within %s has faded",
   "lotm.mythical.weapon.fire": "Mythical: Burning",
   "lotm.mythical.weapon.fire.description": "Deals bonus fire damage and sets targets ablaze",

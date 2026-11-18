@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 
 import java.util.Arrays;
 import java.util.List;
@@ -41,6 +42,16 @@ public class CharmItem extends Item {
         String pathway = stack.get(ModDataComponents.BLOOD_PATHWAY);
         Integer sequence = stack.get(ModDataComponents.BLOOD_SEQUENCE);
         Ability ability = abilityId == null ? null : LOTMCraft.abilityHandler.getById(abilityId);
+        if (ability instanceof ToggleAbility toggle && stack.getOrDefault(ModDataComponents.CHARM_ACTIVE, false)) {
+            if (toggle.isActiveForEntity(player) && pathway != null && sequence != null) {
+                AbilityUtil.setArtifactScaling(player, pathway, sequence);
+                toggle.useAbility((ServerLevel) level, player, false, false, true, false);
+            }
+            level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.4f);
+            if (player.isCreative()) stack.remove(ModDataComponents.CHARM_ACTIVE);
+            else stack.shrink(1);
+            return InteractionResultHolder.consume(stack);
+        }
         if (ability == null || !ability.canBeUsedInCharm || pathway == null || sequence == null || isExpired(stack, level)) {
             AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.charm.faded").withStyle(ChatFormatting.GRAY));
             return InteractionResultHolder.fail(stack);
@@ -58,6 +69,16 @@ public class CharmItem extends Item {
         AbilityUtil.setArtifactScaling(player, pathway, sequence);
         ability.useAbility((ServerLevel) level, player, false, false, true, false);
         level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.6f);
+        if (ability instanceof ToggleAbility toggle && toggle.isActiveForEntity(player)) {
+            if (stack.getCount() > 1 && !player.isCreative()) {
+                ItemStack active = stack.split(1);
+                active.set(ModDataComponents.CHARM_ACTIVE, true);
+                if (!player.getInventory().add(active)) player.drop(active, false);
+            }
+            else stack.set(ModDataComponents.CHARM_ACTIVE, true);
+            AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.charm.active").withStyle(ChatFormatting.GOLD));
+            return InteractionResultHolder.consume(stack);
+        }
         if (!player.isCreative()) stack.shrink(1);
         return InteractionResultHolder.consume(stack);
     }
@@ -76,6 +97,11 @@ public class CharmItem extends Item {
     }
 
     @Override
+    public boolean isFoil(@NotNull ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.CHARM_ACTIVE, false) || super.isFoil(stack);
+    }
+
+    @Override
     public @NotNull Component getName(@NotNull ItemStack stack) {
         Component name = abilityName(stack);
         return name == null ? super.getName(stack) : Component.translatable("item.lotmcraft.charm.named", name);
@@ -87,5 +113,6 @@ public class CharmItem extends Item {
         Component name = abilityName(stack);
         if (name == null) return;
         tooltip.add(Component.translatable("item.lotmcraft.charm.ability", name).withStyle(ChatFormatting.GOLD));
+        if (stack.getOrDefault(ModDataComponents.CHARM_ACTIVE, false)) tooltip.add(Component.translatable("item.lotmcraft.charm.active_tooltip").withStyle(ChatFormatting.YELLOW));
     }
 }
