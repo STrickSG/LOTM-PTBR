@@ -231,6 +231,16 @@ public class SealedArtifactItem extends Item {
     }
 
     @Override
+    public boolean shouldCauseReequipAnimation(@NotNull ItemStack oldStack, @NotNull ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
+    }
+
+    @Override
+    public boolean shouldCauseBlockBreakReset(@NotNull ItemStack oldStack, @NotNull ItemStack newStack) {
+        return !ItemStack.isSameItem(oldStack, newStack);
+    }
+
+    @Override
     public boolean isEnchantable(@NotNull ItemStack stack) {
         return !bondedEquipment(stack).isEmpty() || super.isEnchantable(stack);
     }
