@@ -25,8 +25,6 @@ public enum ArtifactAbilityType {
             "bite", "arrow", "bolt", "bullet", "shot", "axe", "whip", "dagger", "cut", "pierce", "weapon", "hammer", "scythe", "knife", "stab");
     private static final List<String> ARMOR_WORDS = List.of("armor", "armour", "shield", "barrier", "skin", "defen", "protect", "ward", "guard",
             "resist", "immun", "halo", "aegis", "flesh", "scale", "shell", "mail");
-    private static final List<String> BLOCK_WORDS = List.of("wall", "trap", "door", "domain", "kingdom", "field", "zone", "plant", "garden", "nest",
-            "totem", "altar", "gate", "seal", "prison", "cage", "house", "forest", "tower", "fortress");
 
     private static boolean matches(String id, List<String> words) {
         for (String word : words) {
@@ -39,7 +37,6 @@ public enum ArtifactAbilityType {
         String id = ability.getId().toLowerCase(Locale.ROOT);
         if (matches(id, WEAPON_WORDS)) return WEAPON;
         if (matches(id, ARMOR_WORDS)) return ARMOR;
-        if (matches(id, BLOCK_WORDS)) return BLOCK;
         return ITEM;
     }
 
