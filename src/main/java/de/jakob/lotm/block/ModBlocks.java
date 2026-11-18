@@ -120,12 +120,14 @@ public class ModBlocks {
             () -> new SealingCaseBlock(BlockBehaviour.Properties.of()
                     .strength(3.0f, 1200f)
                     .sound(SoundType.METAL)
+                    .noOcclusion()
             ));
 
     public static final DeferredBlock<Block> ARTIFACT_GATE = registerBlock("artifact_gate",
             () -> new ArtifactGateBlock(BlockBehaviour.Properties.of()
                     .strength(5.0f, 1200f)
                     .sound(SoundType.METAL)
+                    .noOcclusion()
             ));
 
     public static final DeferredBlock<Block> RELIC_BLOCK = BLOCKS.register("relic_block",

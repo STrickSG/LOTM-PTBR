@@ -51,6 +51,10 @@ public class ArtifactSealingAbility extends Ability {
         };
     }
 
+    public static int sealSeconds(int casterSequence) {
+        return 60 * Math.max(1, 10 - casterSequence);
+    }
+
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
         if (level.isClientSide() || !(entity instanceof ServerPlayer player)) return;
@@ -81,10 +85,14 @@ public class ArtifactSealingAbility extends Ability {
         }
 
         boolean sealed = ArtifactInfluenceHandler.isSealed(stack);
-        if (sealed) stack.remove(ModDataComponents.SEALED_ARTIFACT_SEALED);
-        else stack.set(ModDataComponents.SEALED_ARTIFACT_SEALED, true);
+        int seconds = sealSeconds(BeyonderData.getSequence(player, false, true));
+        if (sealed) ArtifactInfluenceHandler.breakTimedSeal(stack);
+        else {
+            stack.set(ModDataComponents.SEALED_ARTIFACT_SEALED, true);
+            stack.set(ModDataComponents.SEALED_UNTIL, level.getGameTime() + seconds * 20L);
+        }
 
-        AbilityUtil.sendActionBar(player, Component.translatable(sealed ? "ability.lotmcraft.artifact_sealing.unsealed" : "ability.lotmcraft.artifact_sealing.sealed").withColor(0xBFA7FF));
+        AbilityUtil.sendActionBar(player, (sealed ? Component.translatable("ability.lotmcraft.artifact_sealing.unsealed") : Component.translatable("ability.lotmcraft.artifact_sealing.sealed", seconds)).withColor(0xBFA7FF));
         ParticleUtil.spawnParticles((ServerLevel) level, sealed ? ParticleTypes.SOUL : ParticleTypes.ENCHANT, player.position().add(0, 1, 0), 60, 0.6, 0.05);
         level.playSound(null, player.blockPosition(), sealed ? SoundEvents.CHAIN_BREAK : SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0f, 0.7f);
     }

@@ -36,6 +36,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import de.jakob.lotm.block.entity.SealingCaseBlockEntity;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.Map;
 import java.util.Set;
@@ -67,6 +68,8 @@ public final class ArtifactInfluenceHandler {
     private static final int[] FEEDING_INTERVAL_SECONDS = {60 * 5, 60 * 10, 60 * 20, 60 * 40};
     private static final String[] DIRECTIONS = {"East", "South-East", "South", "South-West", "West", "North-West", "North", "North-East", "East"};
 
+    private static volatile long serverTime = 0L;
+
     private static final Map<UUID, Float> influence = new ConcurrentHashMap<>();
     private static final Set<UUID> warned = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> starvingWarned = ConcurrentHashMap.newKeySet();
@@ -76,7 +79,9 @@ public final class ArtifactInfluenceHandler {
     }
 
     public static boolean isSealed(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SEALED, false);
+        if (!stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SEALED, false)) return false;
+        Long until = stack.get(ModDataComponents.SEALED_UNTIL);
+        return until == null || serverTime < until;
     }
 
     public static boolean isArtifact(ItemStack stack) {
@@ -156,8 +161,35 @@ public final class ArtifactInfluenceHandler {
     }
 
     @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        serverTime = event.getServer().overworld().getGameTime();
+    }
+
+    public static boolean sealExpired(ItemStack stack, long now) {
+        Long until = stack.get(ModDataComponents.SEALED_UNTIL);
+        return until != null && now >= until;
+    }
+
+    public static void breakTimedSeal(ItemStack stack) {
+        stack.remove(ModDataComponents.SEALED_ARTIFACT_SEALED);
+        stack.remove(ModDataComponents.SEALED_UNTIL);
+    }
+
+    private static void expireSeals(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!sealExpired(stack, now)) continue;
+            breakTimedSeal(stack);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.artifact_sealing.expired", stack.getHoverName()).withStyle(ChatFormatting.DARK_PURPLE));
+        }
+    }
+
+    @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
+        expireSeals(player);
         UUID id = player.getUUID();
         ItemStack stack = strongest(player);
         SealedArtifactData data = stack.isEmpty() ? null : stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);

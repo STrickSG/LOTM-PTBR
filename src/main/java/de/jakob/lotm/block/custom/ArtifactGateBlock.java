@@ -124,12 +124,17 @@ public class ArtifactGateBlock extends BaseEntityBlock {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
+    private static final VoxelShape OPEN_NORTH = Block.box(0, 0, 0, 16, 16, 8);
+    private static final VoxelShape OPEN_SOUTH = Block.box(0, 0, 8, 16, 16, 16);
+    private static final VoxelShape OPEN_WEST = Block.box(0, 0, 0, 8, 16, 16);
+    private static final VoxelShape OPEN_EAST = Block.box(8, 0, 0, 16, 16, 16);
+
     private static VoxelShape edge(Direction side) {
         return switch (side) {
-            case SOUTH -> NORTH;
-            case WEST -> EAST;
-            case EAST -> WEST;
-            default -> SOUTH;
+            case SOUTH -> OPEN_SOUTH;
+            case WEST -> OPEN_WEST;
+            case EAST -> OPEN_EAST;
+            default -> OPEN_NORTH;
         };
     }
 

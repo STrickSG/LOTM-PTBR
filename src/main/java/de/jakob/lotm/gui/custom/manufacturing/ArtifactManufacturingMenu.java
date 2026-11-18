@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import de.jakob.lotm.beyonders.artifacts.RelicGenerator;
 import de.jakob.lotm.beyonders.artifacts.ArtifactAbilityType;
+import de.jakob.lotm.beyonders.artifacts.ArtifactInfluenceHandler;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -273,7 +274,11 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         artifact.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
         artifact.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
         artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(main().getItem(), new Random(player.getRandom().nextLong())));
-        if (ingredient().getOrDefault(ModDataComponents.SEALED_ARTIFACT_SEALED, false)) artifact.set(ModDataComponents.SEALED_ARTIFACT_SEALED, true);
+        if (ArtifactInfluenceHandler.isSealed(ingredient())) {
+            artifact.set(ModDataComponents.SEALED_ARTIFACT_SEALED, true);
+            Long until = ingredient().get(ModDataComponents.SEALED_UNTIL);
+            if (until != null) artifact.set(ModDataComponents.SEALED_UNTIL, until);
+        }
         CorruptedCharacteristics.copy(ingredient(), artifact);
         main().shrink(1);
         ingredient().shrink(1);

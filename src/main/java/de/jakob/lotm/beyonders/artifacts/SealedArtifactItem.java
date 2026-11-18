@@ -81,6 +81,7 @@ public class SealedArtifactItem extends Item {
         }
         if (!player.isCreative()) BeyonderData.reduceSpirituality(player, cost);
         stack.remove(ModDataComponents.SEALED_ARTIFACT_SEALED);
+        stack.remove(ModDataComponents.SEALED_UNTIL);
         player.level().playSound(null, player.blockPosition(), SoundEvents.CHAIN_BREAK, player.getSoundSource(), 1.0f, 0.6f);
         AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.unsealed").withStyle(ChatFormatting.GOLD));
     }

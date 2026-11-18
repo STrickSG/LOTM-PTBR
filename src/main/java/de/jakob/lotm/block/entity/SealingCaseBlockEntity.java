@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 
 import java.util.UUID;
 
@@ -128,11 +129,18 @@ public class SealingCaseBlockEntity extends BaseContainerBlockEntity {
         return gate != null && gate.powered() && gate.roomContains(worldPosition) && artifactSequence >= gate.sequence();
     }
 
-    public boolean suppresses(ItemStack stack) {
+    public static int sequenceOf(ItemStack stack) {
         SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
-        if (data == null) return false;
-        if (gateSupports(data.sequence())) return true;
-        return attuned() && locked && durability > 0 && data.sequence() >= sealSequence();
+        if (data != null && ArtifactInfluenceHandler.isArtifact(stack)) return data.sequence();
+        if (stack.getItem() instanceof BeyonderCharacteristicItem characteristic && !ArtifactInfluenceHandler.isSealed(stack)) return characteristic.getSequence();
+        return -1;
+    }
+
+    public boolean suppresses(ItemStack stack) {
+        int sequence = sequenceOf(stack);
+        if (sequence < 0) return false;
+        if (gateSupports(sequence)) return true;
+        return attuned() && locked && durability > 0 && sequence >= sealSequence();
     }
 
     public float gateCost() {
@@ -140,8 +148,8 @@ public class SealingCaseBlockEntity extends BaseContainerBlockEntity {
         if (gate == null || !gate.attuned()) return 0f;
         float cost = 0f;
         for (ItemStack stack : items) {
-            SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
-            if (data != null && data.sequence() >= gate.sequence()) cost += ArtifactGateBlockEntity.sealingCost(data.sequence());
+            int sequence = sequenceOf(stack);
+            if (sequence >= gate.sequence()) cost += ArtifactGateBlockEntity.sealingCost(sequence);
         }
         return cost;
     }
@@ -151,10 +159,10 @@ public class SealingCaseBlockEntity extends BaseContainerBlockEntity {
         float perSecond = 0f;
         int sequence = sealSequence();
         for (ItemStack stack : items) {
-            SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
-            if (data == null || !ArtifactInfluenceHandler.isArtifact(stack) || gateSupports(data.sequence())) continue;
-            if (!locked || data.sequence() < sequence) continue;
-            perSecond += STRAIN_PER_MINUTE * (1 + data.sequence() - sequence) / 60f;
+            int itemSequence = sequenceOf(stack);
+            if (itemSequence < 0 || gateSupports(itemSequence)) continue;
+            if (!locked || itemSequence < sequence) continue;
+            perSecond += STRAIN_PER_MINUTE * (10 - itemSequence) / 60f;
         }
         if (perSecond <= 0f) return;
         strain += perSecond;

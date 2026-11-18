@@ -249,6 +249,13 @@ public class ModDataComponents {
                             .networkSynchronized(ByteBufCodecs.STRING_UTF8)
                             .build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SEALED_UNTIL =
+            DATA_COMPONENT_TYPES.register("sealed_until",
+                    () -> DataComponentType.<Long>builder()
+                            .persistent(Codec.LONG)
+                            .networkSynchronized(ByteBufCodecs.VAR_LONG)
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> LIVING_RELIC =
             DATA_COMPONENT_TYPES.register("living_relic",
                     () -> DataComponentType.<CompoundTag>builder()
@@ -271,6 +278,13 @@ public class ModDataComponents {
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> DECAY_STARTED =
             DATA_COMPONENT_TYPES.register("decay_started",
+                    () -> DataComponentType.<Long>builder()
+                            .persistent(Codec.LONG)
+                            .networkSynchronized(ByteBufCodecs.VAR_LONG)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> DECAY_PAUSED =
+            DATA_COMPONENT_TYPES.register("decay_paused",
                     () -> DataComponentType.<Long>builder()
                             .persistent(Codec.LONG)
                             .networkSynchronized(ByteBufCodecs.VAR_LONG)

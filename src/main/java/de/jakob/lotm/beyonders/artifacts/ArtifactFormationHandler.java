@@ -31,6 +31,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import de.jakob.lotm.block.entity.SealingCaseBlockEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,7 +75,29 @@ public final class ArtifactFormationHandler {
     }
 
     public static void stamp(ItemStack stack, long now) {
+        Long paused = stack.get(ModDataComponents.DECAY_PAUSED);
+        if (paused != null) {
+            stack.remove(ModDataComponents.DECAY_PAUSED);
+            if (isDecaying(stack)) stack.set(ModDataComponents.DECAY_STARTED, now - paused);
+            return;
+        }
         if (isDecaying(stack) && !stack.has(ModDataComponents.DECAY_STARTED)) stack.set(ModDataComponents.DECAY_STARTED, now);
+    }
+
+    private static void pause(ItemStack stack, long now) {
+        if (stack.has(ModDataComponents.DECAY_PAUSED)) return;
+        Long started = stack.get(ModDataComponents.DECAY_STARTED);
+        stack.remove(ModDataComponents.DECAY_STARTED);
+        stack.set(ModDataComponents.DECAY_PAUSED, started == null ? 0L : Math.max(0L, now - started));
+    }
+
+    private static boolean suppressed(Container container, ItemStack stack) {
+        return container instanceof SealingCaseBlockEntity sealing && sealing.suppresses(stack);
+    }
+
+    private static void update(Container container, ItemStack stack, long now) {
+        if (suppressed(container, stack)) pause(stack, now);
+        else stamp(stack, now);
     }
 
     private static boolean decayed(ItemStack stack, long now) {
@@ -106,7 +129,7 @@ public final class ArtifactFormationHandler {
         if (pos == null || !(player.level().getBlockEntity(pos) instanceof Container container)) return;
         long now = player.level().getGameTime();
         for (Slot slot : event.getContainer().slots) {
-            if (!(slot.container instanceof Inventory)) stamp(slot.getItem(), now);
+            if (!(slot.container instanceof Inventory)) update(slot.container, slot.getItem(), now);
         }
         track(player.serverLevel(), pos, container);
     }
@@ -152,7 +175,7 @@ public final class ArtifactFormationHandler {
                 continue;
             }
             if (pendingLoot(blockEntity)) continue;
-            for (int i = 0; i < container.getContainerSize(); i++) stamp(container.getItem(i), now);
+            for (int i = 0; i < container.getContainerSize(); i++) update(container, container.getItem(i), now);
             for (int formed = 0; formed < MAX_RELICS_PER_CHECK; formed++) {
                 int base = nextBase(container, now);
                 if (base < 0) break;
@@ -192,7 +215,7 @@ public final class ArtifactFormationHandler {
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
             RelicGenerator.Source source = sourceOf(stack);
-            if (source == null || source.sequence() < base.sequence() || !RelicGenerator.absorbable(base, source)) continue;
+            if (source == null || source.sequence() < base.sequence() || suppressed(container, stack) || !RelicGenerator.absorbable(base, source)) continue;
             for (int count = 0; count < stack.getCount(); count++) additional.add(source);
             consumed.add(stack.copy());
             container.setItem(i, ItemStack.EMPTY);
