@@ -1608,15 +1608,15 @@
     "solo_advance8": {
       "chapter": "act2_solo",
       "title": "The Second Potion",
-      "description": "You've earned the Sequence 8 formula. Gather what it still calls for, brew it in your cauldron, and drink it.",
+      "description": "Two jobs done. When your potion has settled, Wren can get you the Sequence 8 formula - or you can find your own.",
       "on_start": [
         {
           "type": "dialogue",
           "target": "all",
           "speaker": "Wren",
           "lines": [
-            "Two jobs, and you're still you. Here - Crane's formula, like I promised. And the parts he had lying around.",
-            "The rest you'll gather. Grisel might sell you what you can't find, if you smile. Don't smile at Grisel."
+            "Two jobs, and you're still you. When that potion's settled, I can get you Crane's formula.",
+            "Or you can do it the hard way. Grisel sells what you can't find, if you smile. Don't smile at Grisel."
           ]
         }
       ],
@@ -1634,11 +1634,6 @@
           "description": "Digest your current potion: act out its role until it settles",
           "on_complete": [
             {
-              "type": "brewing_kit",
-              "sequence": 8,
-              "ingredients": "mod"
-            },
-            {
               "type": "actionbar",
               "target": "all",
               "text": {
@@ -1646,6 +1641,10 @@
                 "color": "light_purple",
                 "italic": true
               }
+            },
+            {
+              "type": "show_choice",
+              "choice": "offer_solo_advance8"
             }
           ]
         },
@@ -1655,7 +1654,7 @@
             "type": "has_brewing_kit",
             "sequence": 8
           },
-          "description": "Gather every ingredient the formula lists"
+          "description": "Get the formula - from them, or your own way - and gather every ingredient it lists"
         },
         {
           "type": "sequence",
@@ -2698,6 +2697,90 @@
           "id": "letters_read"
         }
       ]
+    },
+    {
+      "id": "reoffer_solo_advance8_0",
+      "entity": {
+        "tag": "story_wren"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_solo_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_solo_advance8"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_solo_advance8_1",
+      "entity": {
+        "tag": "story_wren_room"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_solo_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_solo_advance8"
+        }
+      ]
     }
   ],
   "choices": [
@@ -3462,6 +3545,141 @@
             {
               "type": "trigger",
               "id": "gamble_brewed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offer_solo_advance8",
+      "speaker": "Wren",
+      "lines": [
+        "Crane owes me a favour. I can turn it into your next formula, and the parts he's got lying around.",
+        "Or you can do it the hard way. I won't think less of you. I'll think you're mad, but not less."
+      ],
+      "options": [
+        {
+          "id": "take",
+          "text": "Accept the formula",
+          "actions": [
+            {
+              "type": "brewing_kit",
+              "sequence": 8,
+              "ingredients": "mod"
+            },
+            {
+              "type": "set_var",
+              "name": "kit8_solo_advance8",
+              "value": "taken"
+            },
+            {
+              "type": "add_var",
+              "name": "faction_debt",
+              "amount": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The formula, and most of what it calls for. Somewhere, someone writes your name in a ledger.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Refuse - find it yourself",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "kit8_solo_advance8",
+              "value": "refused"
+            },
+            {
+              "type": "add_var",
+              "name": "independence",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "No. If I'm going to climb, I'll find my own ladder.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "bm_found",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "bm_password",
+                  "value": 1
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "A folded note in your pocket you didn't put there: 'Under Crane's pawnshop. A grey lantern, unlit. - a friend'",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "black_market.entrance",
+                      "name": {
+                        "text": "Under the pawnshop",
+                        "color": "gold"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "hoard_pages",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "delay",
+                  "ticks": 400,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Rumour has it a dead collector hid formulas all over the countryside. Innkeepers and elders talk.",
+                        "color": "gray",
+                        "italic": true
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }

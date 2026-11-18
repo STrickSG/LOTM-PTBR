@@ -592,6 +592,22 @@
           ]
         },
         {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "mother_notes",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "mother_trust",
+              "amount": 1
+            }
+          ]
+        },
+        {
           "type": "spawn",
           "location": "sasrir_palace.mother",
           "tag": "story_a7_mother",
@@ -2236,6 +2252,103 @@
               {
                 "type": "var",
                 "name": "a7_asked_family",
+                "invert": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "letters",
+          "text": "\"I found your letters. A collector kept them.\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a7_asked_letters",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "Wenzel. Of course Wenzel. He took them from the house the winter you were born, and I let him.",
+                  "color": "white"
+                },
+                {
+                  "text": "I thought: if anyone ever finds them, it will be someone who goes looking in the dark. I hoped it would be you. I was afraid it would be you.",
+                  "color": "white"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "mother_notes",
+                "op": ">=",
+                "value": 5
+              },
+              "then": [
+                {
+                  "type": "add_var",
+                  "name": "mother_trust",
+                  "amount": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Mother",
+                  "lines": [
+                    {
+                      "text": "All of them? Even the last one. Then you know I knew. And you came anyway.",
+                      "color": "white"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "quest_completed",
+                "quest": "side_hoard"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Mother",
+                  "lines": [
+                    {
+                      "text": "His ledger said 'line', didn't it. He sold the grey coats our family's name for the price of a winter's coal.",
+                      "color": "white"
+                    },
+                    {
+                      "text": "Don't hate him for it. He hid the letters from them, too. Collectors are like that. They can't let go of anything.",
+                      "color": "white"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a7_mother"
+            }
+          ],
+          "visible_if": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "mother_notes",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "type": "var",
+                "name": "a7_asked_letters",
                 "invert": true
               }
             ]

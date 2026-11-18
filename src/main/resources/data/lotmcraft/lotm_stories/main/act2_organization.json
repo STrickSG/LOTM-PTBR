@@ -1366,15 +1366,15 @@
     "order_advance8": {
       "chapter": "act2_order",
       "title": "The Second Potion",
-      "description": "You've earned the Sequence 8 formula. Gather what it still calls for, brew it in your cauldron, and drink it.",
+      "description": "Two jobs done. When your potion has settled, the Order will offer you the Sequence 8 formula - or you can find your own.",
       "on_start": [
         {
           "type": "dialogue",
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Two jobs, and nobody died. Here: the next formula, and what we could spare for it.",
-            "Whatever's missing, you'll find yourself. Brew it here if you like - the cauldron doesn't care whose roof it's under. Do you?"
+            "Two jobs, and nobody died. When your potion settles, there's a formula with your name on it.",
+            "Or there isn't, if you'd rather scrounge. The cauldron doesn't care whose roof it's under. Do you?"
           ]
         }
       ],
@@ -1392,11 +1392,6 @@
           "description": "Digest your current potion: act out its role until it settles",
           "on_complete": [
             {
-              "type": "brewing_kit",
-              "sequence": 8,
-              "ingredients": "mod"
-            },
-            {
               "type": "actionbar",
               "target": "all",
               "text": {
@@ -1404,6 +1399,10 @@
                 "color": "light_purple",
                 "italic": true
               }
+            },
+            {
+              "type": "show_choice",
+              "choice": "offer_order_advance8"
             }
           ]
         },
@@ -1413,7 +1412,7 @@
             "type": "has_brewing_kit",
             "sequence": 8
           },
-          "description": "Gather every ingredient the formula lists"
+          "description": "Get the formula - from them, or your own way - and gather every ingredient it lists"
         },
         {
           "type": "sequence",
@@ -1848,7 +1847,7 @@
     "order_advance7": {
       "chapter": "act2_order",
       "title": "The Third Potion",
-      "description": "Thorough work gets noticed. You have the Sequence 7 formula and everything it needs - brew it when you're ready.",
+      "description": "Thorough work gets noticed. Once your potion settles, the Order will offer the Sequence 7 formula and its makings.",
       "on_start": [
         {
           "type": "dialogue",
@@ -1856,7 +1855,7 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             "You did more than was asked. That gets rewarded here, whatever else people say about us.",
-            "The next formula, and everything it calls for. Don't drink it until the last one has settled."
+            "Let the last one settle. Then we'll see about the next."
           ]
         },
         {
@@ -1875,11 +1874,6 @@
           "description": "Digest your current potion: act out its role until it settles",
           "on_complete": [
             {
-              "type": "brewing_kit",
-              "sequence": 7,
-              "ingredients": "mod"
-            },
-            {
               "type": "actionbar",
               "target": "all",
               "text": {
@@ -1887,6 +1881,10 @@
                 "color": "light_purple",
                 "italic": true
               }
+            },
+            {
+              "type": "show_choice",
+              "choice": "offer_order_advance7"
             }
           ]
         },
@@ -2913,6 +2911,90 @@
           "choice": "order_board_menu"
         }
       ]
+    },
+    {
+      "id": "reoffer_order_advance8_0",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_order_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_order_advance8"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_order_advance7_0",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit7_order_advance7",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 8
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 7
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_order_advance7"
+        }
+      ]
     }
   ],
   "choices": [
@@ -3460,6 +3542,276 @@
                 {
                   "type": "start_quest",
                   "quest": "order_closing"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offer_order_advance8",
+      "speaker": "Lieutenant Hester",
+      "lines": [
+        "You've digested it. I can tell - you stopped fidgeting.",
+        "Next formula, and what we could spare for it. Nothing's free down here. You'll pay it back in jobs."
+      ],
+      "options": [
+        {
+          "id": "take",
+          "text": "Accept the formula",
+          "actions": [
+            {
+              "type": "brewing_kit",
+              "sequence": 8,
+              "ingredients": "mod"
+            },
+            {
+              "type": "set_var",
+              "name": "kit8_order_advance8",
+              "value": "taken"
+            },
+            {
+              "type": "add_var",
+              "name": "faction_debt",
+              "amount": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The formula, and most of what it calls for. Somewhere, someone writes your name in a ledger.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Refuse - find it yourself",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "kit8_order_advance8",
+              "value": "refused"
+            },
+            {
+              "type": "add_var",
+              "name": "independence",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "No. If I'm going to climb, I'll find my own ladder.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "bm_found",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "bm_password",
+                  "value": 1
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "A folded note in your pocket you didn't put there: 'Under Crane's pawnshop. A grey lantern, unlit. - a friend'",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "black_market.entrance",
+                      "name": {
+                        "text": "Under the pawnshop",
+                        "color": "gold"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "hoard_pages",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "delay",
+                  "ticks": 400,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Rumour has it a dead collector hid formulas all over the countryside. Innkeepers and elders talk.",
+                        "color": "gray",
+                        "italic": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offer_order_advance7",
+      "speaker": "Lieutenant Hester",
+      "lines": [
+        "The Order looks after its own. Sequence 7, and everything it calls for.",
+        "Say yes and you're ours a bit more. Say no and I'll pretend I'm not offended."
+      ],
+      "options": [
+        {
+          "id": "take",
+          "text": "Accept the formula",
+          "actions": [
+            {
+              "type": "brewing_kit",
+              "sequence": 7,
+              "ingredients": "mod"
+            },
+            {
+              "type": "set_var",
+              "name": "kit7_order_advance7",
+              "value": "taken"
+            },
+            {
+              "type": "add_var",
+              "name": "faction_debt",
+              "amount": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The formula, and most of what it calls for. Somewhere, someone writes your name in a ledger.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Refuse - find it yourself",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "kit7_order_advance7",
+              "value": "refused"
+            },
+            {
+              "type": "add_var",
+              "name": "independence",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "No. If I'm going to climb, I'll find my own ladder.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "bm_found",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "bm_password",
+                  "value": 1
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "A folded note in your pocket you didn't put there: 'Under Crane's pawnshop. A grey lantern, unlit. - a friend'",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "black_market.entrance",
+                      "name": {
+                        "text": "Under the pawnshop",
+                        "color": "gold"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "hoard_pages",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "delay",
+                  "ticks": 400,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Rumour has it a dead collector hid formulas all over the countryside. Innkeepers and elders talk.",
+                        "color": "gray",
+                        "italic": true
+                      }
+                    }
+                  ]
                 }
               ]
             }

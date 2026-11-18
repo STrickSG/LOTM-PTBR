@@ -1090,3 +1090,36 @@ The story JSON for Acts 4-7 is written by `tools/story/gen_act4.py` .. `gen_act7
   stone or soil left at a marker is cleared once a player comes within 48 blocks.
 - More roads: the city to every church, the Act 2 job sites and the Memorial; church spurs; the hamlets; and in the
   Forsaken Land the broken `god_road` between the shore, the three regions, the City of Silver and the palace.
+
+## Other ways to a potion
+
+The factions no longer simply hand the next potion over. Every way of getting a formula or its rare ingredients costs
+something: a debt, emeralds, or exploring.
+
+- **Offers you can refuse** (`tools/story/gen_offers.py`, patches Acts 2-3). When the digestion gate of
+  `church_advance8/7`, `order_advance8/7`, `solo_advance8` or `act3_owed7` finishes, the mentor, Hester, Wren or a
+  runner offers the formula and its rare ingredients (`offer_<quest>`). Accepting gives the kit and adds `faction_debt`.
+  Refusing adds `independence`, and if the player hasn't found the black market yet, a note slips them the password
+  and marks the pawnshop. Changing your mind: ask the same NPC again while you still lack the kit.
+- **The black market exchange** (`main/secrets.json`, once `bm_found` or Act 3). Lysander Crane sells the formula for
+  the next sequence; Mother Grisel sells its rare ingredients (`brewing_kit` with `sequence` -1 = one above the
+  player's). Prices rise with the sequence: formulas 8/14/20/30/40 emeralds, ingredients 10/16/24/34/46 for
+  Sequence 8/7/6/5/4. Each is sold once per sequence.
+- **Wenzel the Hoarder** (`side_hoard`). A dead collector's five caches - buried cellars outside Ferrow and
+  Brookhollow, a hollow oak east of the old village, a burned alchemist's tower south-west of the city, a smugglers'
+  cove past the Storm harbour - each hold a piece of the next potion (a formula, the main ingredient or two
+  supplementary ones) and a note with part of the vault's lever order. Any three open the way to his vault under a
+  cairn near the safehouse: levers middle, right, left (a wrong order resets them and lets out vermin); the hoard is a
+  full kit, emeralds and a grey ledger with the mother's name in it. The quest starts from a map piece: the catacomb's
+  chest, or Pip the fence sells one.
+- **Letters in her hand** (`side_mother_letters`). Five letters in the mother's handwriting, in the catacomb, the
+  oak, the tower, the cove and the vault (`mother_notes`, each also a `mother_clue_count`). The locket hums when one
+  is within 24 blocks. In Act 7, three or more raise `mother_trust`, and the mother has an answer about them (more
+  with all five, or with Wenzel's ledger).
+- **The saint under the city** (`side_catacomb`). A catacomb under a fallen grave at the city's edge; an emerald in
+  the saint's bowl digests the current potion a little.
+- **Rumours.** The inn, the hamlet elders and the harbourmaster each mention one of the secret places once (from Act 2)
+  and mark it on the map.
+
+The secret places are built by `tools/story/build_secrets.py` (`catacomb`, `hollow_oak`, `alchemist_tower`,
+`smuggler_cove`, `secret_cellar_a/b`, `collector_vault`); all are lazy and blend into the terrain.

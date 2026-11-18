@@ -134,7 +134,7 @@
     "act3_owed7": {
       "chapter": "act3",
       "title": "The Formula You Were Owed",
-      "description": "The Sequence 7 formula you didn't earn in time last month - and everything it needs. Brew it when you're ready.",
+      "description": "The Sequence 7 formula you didn't earn in time last month. Once your potion settles, it can be yours - at a price.",
       "on_start": [
         {
           "type": "set_var",
@@ -165,11 +165,6 @@
           "description": "Digest your current potion: act out its role until it settles",
           "on_complete": [
             {
-              "type": "brewing_kit",
-              "sequence": 7,
-              "ingredients": "mod"
-            },
-            {
               "type": "actionbar",
               "target": "all",
               "text": {
@@ -177,6 +172,10 @@
                 "color": "light_purple",
                 "italic": true
               }
+            },
+            {
+              "type": "show_choice",
+              "choice": "offer_act3_owed7"
             }
           ]
         },
@@ -6223,6 +6222,141 @@
             {
               "type": "start_quest",
               "quest": "act3_witness"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offer_act3_owed7",
+      "speaker": "A Runner",
+      "lines": [
+        "A parcel, sealed, with your name on it. The formula you were owed, and its makings.",
+        "Whoever sent it will want something for it. They always do."
+      ],
+      "options": [
+        {
+          "id": "take",
+          "text": "Accept the formula",
+          "actions": [
+            {
+              "type": "brewing_kit",
+              "sequence": 7,
+              "ingredients": "mod"
+            },
+            {
+              "type": "set_var",
+              "name": "kit7_act3_owed7",
+              "value": "taken"
+            },
+            {
+              "type": "add_var",
+              "name": "faction_debt",
+              "amount": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The formula, and most of what it calls for. Somewhere, someone writes your name in a ledger.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Refuse - find it yourself",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "kit7_act3_owed7",
+              "value": "refused"
+            },
+            {
+              "type": "add_var",
+              "name": "independence",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "No. If I'm going to climb, I'll find my own ladder.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "bm_found",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "bm_password",
+                  "value": 1
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "A folded note in your pocket you didn't put there: 'Under Crane's pawnshop. A grey lantern, unlit. - a friend'",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "black_market.entrance",
+                      "name": {
+                        "text": "Under the pawnshop",
+                        "color": "gold"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "hoard_pages",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "delay",
+                  "ticks": 400,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Rumour has it a dead collector hid formulas all over the countryside. Innkeepers and elders talk.",
+                        "color": "gray",
+                        "italic": true
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }

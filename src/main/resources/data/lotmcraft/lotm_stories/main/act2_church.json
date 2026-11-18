@@ -4596,15 +4596,15 @@
     "church_advance8": {
       "chapter": "act2_church",
       "title": "The Second Potion",
-      "description": "You've earned the Sequence 8 formula. Gather what it still calls for, brew it in your cauldron, and drink it.",
+      "description": "Two duties done. When your potion has settled, the Church will offer you the Sequence 8 formula - or you can find your own.",
       "on_start": [
         {
           "type": "dialogue",
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Two duties, done well. The Church keeps its promises: your next formula, and what we have of its ingredients.",
-            "The rest you'll find yourself. That's part of it."
+            "Two duties, done well. The Church keeps its promises.",
+            "When your potion has settled, come to me. There will be a formula, if you want one. There's always a formula, if you want one."
           ]
         }
       ],
@@ -4620,11 +4620,6 @@
           "description": "Digest your current potion: act out its role until it settles",
           "on_complete": [
             {
-              "type": "brewing_kit",
-              "sequence": 8,
-              "ingredients": "mod"
-            },
-            {
               "type": "actionbar",
               "target": "all",
               "text": {
@@ -4632,6 +4627,10 @@
                 "color": "light_purple",
                 "italic": true
               }
+            },
+            {
+              "type": "show_choice",
+              "choice": "offer_church_advance8"
             }
           ]
         },
@@ -4641,7 +4640,7 @@
             "type": "has_brewing_kit",
             "sequence": 8
           },
-          "description": "Gather every ingredient the formula lists"
+          "description": "Get the formula - from them, or your own way - and gather every ingredient it lists"
         },
         {
           "type": "sequence",
@@ -4671,7 +4670,7 @@
     "church_advance7": {
       "chapter": "act2_church",
       "title": "The Third Potion",
-      "description": "Thorough work gets noticed. You have the Sequence 7 formula and everything it needs - brew it when you're ready.",
+      "description": "Thorough work gets noticed. Once your potion settles, the Church will offer the Sequence 7 formula and its makings.",
       "on_start": [
         {
           "type": "dialogue",
@@ -4679,7 +4678,7 @@
           "speaker": "{var:mentor_name}",
           "lines": [
             "You did more than was asked. That gets rewarded here, whatever else people say about us.",
-            "The next formula, and everything it calls for. Don't drink it until the last one has settled."
+            "Let the last potion settle first. Then we'll talk about the next."
           ]
         },
         {
@@ -4698,11 +4697,6 @@
           "description": "Digest your current potion: act out its role until it settles",
           "on_complete": [
             {
-              "type": "brewing_kit",
-              "sequence": 7,
-              "ingredients": "mod"
-            },
-            {
               "type": "actionbar",
               "target": "all",
               "text": {
@@ -4710,6 +4704,10 @@
                 "color": "light_purple",
                 "italic": true
               }
+            },
+            {
+              "type": "show_choice",
+              "choice": "offer_church_advance7"
             }
           ]
         },
@@ -6711,6 +6709,426 @@
         {
           "type": "trigger",
           "id": "ledger_told"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance8_0",
+      "entity": {
+        "tag": "story_mentor_combat"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_church_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance8"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance8_1",
+      "entity": {
+        "tag": "story_mentor_earth"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_church_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance8"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance8_2",
+      "entity": {
+        "tag": "story_mentor_evernight"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_church_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance8"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance8_3",
+      "entity": {
+        "tag": "story_mentor_storms"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_church_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance8"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance8_4",
+      "entity": {
+        "tag": "story_mentor_sun"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_church_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance8"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance7_0",
+      "entity": {
+        "tag": "story_mentor_combat"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit7_church_advance7",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 8
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 7
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance7"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance7_1",
+      "entity": {
+        "tag": "story_mentor_earth"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit7_church_advance7",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 8
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 7
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance7"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance7_2",
+      "entity": {
+        "tag": "story_mentor_evernight"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit7_church_advance7",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 8
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 7
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance7"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance7_3",
+      "entity": {
+        "tag": "story_mentor_storms"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit7_church_advance7",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 8
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 7
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance7"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_church_advance7_4",
+      "entity": {
+        "tag": "story_mentor_sun"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit7_church_advance7",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 8
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 7
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_church_advance7"
         }
       ]
     }
@@ -8841,6 +9259,276 @@
                 {
                   "type": "start_quest",
                   "quest": "church_closing"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offer_church_advance8",
+      "speaker": "{var:mentor_name}",
+      "lines": [
+        "Your potion has settled. I can feel it from here.",
+        "The Church will give you the next formula, and what we have of its makings. Take it, and the Church will ask things of you. That's how it works."
+      ],
+      "options": [
+        {
+          "id": "take",
+          "text": "Accept the formula",
+          "actions": [
+            {
+              "type": "brewing_kit",
+              "sequence": 8,
+              "ingredients": "mod"
+            },
+            {
+              "type": "set_var",
+              "name": "kit8_church_advance8",
+              "value": "taken"
+            },
+            {
+              "type": "add_var",
+              "name": "faction_debt",
+              "amount": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The formula, and most of what it calls for. Somewhere, someone writes your name in a ledger.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Refuse - find it yourself",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "kit8_church_advance8",
+              "value": "refused"
+            },
+            {
+              "type": "add_var",
+              "name": "independence",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "No. If I'm going to climb, I'll find my own ladder.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "bm_found",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "bm_password",
+                  "value": 1
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "A folded note in your pocket you didn't put there: 'Under Crane's pawnshop. A grey lantern, unlit. - a friend'",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "black_market.entrance",
+                      "name": {
+                        "text": "Under the pawnshop",
+                        "color": "gold"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "hoard_pages",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "delay",
+                  "ticks": 400,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Rumour has it a dead collector hid formulas all over the countryside. Innkeepers and elders talk.",
+                        "color": "gray",
+                        "italic": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offer_church_advance7",
+      "speaker": "{var:mentor_name}",
+      "lines": [
+        "Settled again. Good.",
+        "The Sequence 7 formula is yours if you want it. So is the debt. The Church never forgets a debt, and never calls it one."
+      ],
+      "options": [
+        {
+          "id": "take",
+          "text": "Accept the formula",
+          "actions": [
+            {
+              "type": "brewing_kit",
+              "sequence": 7,
+              "ingredients": "mod"
+            },
+            {
+              "type": "set_var",
+              "name": "kit7_church_advance7",
+              "value": "taken"
+            },
+            {
+              "type": "add_var",
+              "name": "faction_debt",
+              "amount": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The formula, and most of what it calls for. Somewhere, someone writes your name in a ledger.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Refuse - find it yourself",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "kit7_church_advance7",
+              "value": "refused"
+            },
+            {
+              "type": "add_var",
+              "name": "independence",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "No. If I'm going to climb, I'll find my own ladder.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "bm_found",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "bm_password",
+                  "value": 1
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "A folded note in your pocket you didn't put there: 'Under Crane's pawnshop. A grey lantern, unlit. - a friend'",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "black_market.entrance",
+                      "name": {
+                        "text": "Under the pawnshop",
+                        "color": "gold"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "hoard_pages",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "delay",
+                  "ticks": 400,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Rumour has it a dead collector hid formulas all over the countryside. Innkeepers and elders talk.",
+                        "color": "gray",
+                        "italic": true
+                      }
+                    }
+                  ]
                 }
               ]
             }
