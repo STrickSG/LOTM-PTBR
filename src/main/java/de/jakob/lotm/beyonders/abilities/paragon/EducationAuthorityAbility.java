@@ -8,23 +8,26 @@ import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.level.Level;
+import de.jakob.lotm.effect.ModEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class EducationAuthorityAbility extends SelectableAbility {
     private static final int TARGET_RANGE = 30;
+    private static final int INTELLIGENCE_DURATION = 20 * 120;
+    public static final float INTELLIGENCE_SANITY = 0.7f;
+
+    public static float intelligenceDrain(LivingEntity entity) {
+        return entity.hasEffect(ModEffects.INCREASED_INTELLIGENCE) ? INTELLIGENCE_SANITY : 1f;
+    }
 
     public EducationAuthorityAbility(String id) {
         super(id, 2f);
@@ -45,37 +48,26 @@ public class EducationAuthorityAbility extends SelectableAbility {
     @Override
     protected String[] getAllAbilityNames() {
         return new String[]{
-                "ability.lotmcraft.education_authority.educate",
-                "ability.lotmcraft.education_authority.maze"
+                "ability.lotmcraft.education_authority.maze",
+                "ability.lotmcraft.education_authority.intelligence"
         };
     }
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        if (abilityIndex == 0) educate(serverLevel, entity);
-        else banish(serverLevel, entity);
+        if (abilityIndex == 0) banish(serverLevel, entity);
+        else increaseIntelligence(serverLevel, entity);
     }
 
-    private void educate(ServerLevel level, LivingEntity entity) {
-        if (!(AbilityUtil.getTargetEntity(entity, TARGET_RANGE, 1.5f, true, true) instanceof Villager villager)) {
-            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.education_authority.no_villager").withStyle(ChatFormatting.RED));
-            return;
-        }
-        List<VillagerProfession> professions = new ArrayList<>();
-        for (VillagerProfession profession : BuiltInRegistries.VILLAGER_PROFESSION) {
-            if (profession != VillagerProfession.NONE && profession != VillagerProfession.NITWIT) professions.add(profession);
-        }
-        if (professions.isEmpty()) return;
-        int current = professions.indexOf(villager.getVillagerData().getProfession());
-        VillagerProfession next = professions.get((current + 1) % professions.size());
-        villager.setVillagerData(villager.getVillagerData().setProfession(next));
-        villager.setVillagerXp(0);
-        villager.setOffers(null);
-        level.sendParticles(ParticleTypes.ENCHANT, villager.getX(), villager.getEyeY(), villager.getZ(), 30, 0.4, 0.4, 0.4, 0.5);
-        level.playSound(null, villager.blockPosition(), SoundEvents.VILLAGER_WORK_LIBRARIAN, SoundSource.NEUTRAL, 1f, 1f);
-        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.education_authority.educated",
-                Component.translatable("entity.minecraft.villager." + BuiltInRegistries.VILLAGER_PROFESSION.getKey(next).getPath())).withStyle(ChatFormatting.GOLD));
+    private void increaseIntelligence(ServerLevel level, LivingEntity entity) {
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, TARGET_RANGE, 1.5f, true, true);
+        if (target == null) target = entity;
+        target.addEffect(new MobEffectInstance(ModEffects.INCREASED_INTELLIGENCE, INTELLIGENCE_DURATION, 0, false, false, false));
+        level.sendParticles(ParticleTypes.ENCHANT, target.getX(), target.getEyeY(), target.getZ(), 60, 0.4, 0.5, 0.4, 1);
+        level.playSound(null, target.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1.2f);
+        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.education_authority.intelligence_granted", target.getDisplayName()).withStyle(ChatFormatting.GOLD));
+        if (target != entity) AbilityUtil.sendActionBar(target, Component.translatable("ability.lotmcraft.education_authority.intelligence_received").withStyle(ChatFormatting.GOLD));
     }
 
     private void banish(ServerLevel level, LivingEntity entity) {

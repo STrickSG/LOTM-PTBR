@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
+import de.jakob.lotm.beyonders.artifacts.SealedArtifactHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -124,7 +125,7 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
                     ? Component.translatable("lotm.sealed_artifact.design_name",
                     Component.translatable("lotm.artifact_name.adjective." + value.split(":")[0]),
                     Component.translatable("lotm.artifact_name.epithet." + value.split(":")[1]))
-                    : Component.literal(value);
+                    : SealedArtifactHandler.nameComponent(value, null, null);
             default -> Component.literal(value);
         };
     }

@@ -17,6 +17,8 @@ import de.jakob.lotm.util.data.PathwayInfos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import de.jakob.lotm.rendering.SealedArtifactModels;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.gui.components.StringWidget;
@@ -164,6 +166,8 @@ public class ClientEvents {
     private static void registerSealedArtifactTint(Item item, RegisterColorHandlersEvent.Item event) {
         event.register(
                 (stack, tintIndex) -> {
+                    Item bonded = SealedArtifactModels.bondedDisplayItem(stack);
+                    if (bonded != null) return Minecraft.getInstance().getItemColors().getColor(new ItemStack(bonded), tintIndex);
                     if (tintIndex == 1) {
                         // Read data from the stack however you like
                         SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);

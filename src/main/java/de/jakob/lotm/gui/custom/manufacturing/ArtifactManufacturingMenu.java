@@ -19,6 +19,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import de.jakob.lotm.beyonders.artifacts.RelicGenerator;
+import de.jakob.lotm.beyonders.artifacts.ArtifactAbilityType;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,10 +31,8 @@ import java.util.Set;
 
 public class ArtifactManufacturingMenu extends ManufacturingMenu {
     private static final int OPTION_COUNT = 3;
-    private static final int NEGATIVE_REDUCTION = 1;
-    private static final int CHOSEN_NEGATIVE_REDUCTION = 2;
     private static final float COST_PER_SEQUENCE = 100f;
-    private static final int[] BASE_NEGATIVES = {5, 4, 3, 2};
+    private static final int[] NEGATIVES_PER_GRADE = {4, 3, 2, 1};
     private static final int[] ABILITY_LIMIT = {3, 2, 2, 1};
     private static final int MAX_STRONGER_SEQUENCES = 2;
     private static final String SEED_KEY = "lotm_manufacturing_seed";
@@ -53,12 +53,17 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         super(ModMenuTypes.ARTIFACT_MANUFACTURING_MENU.get(), containerId, inventory);
     }
 
+    private ArtifactAbilityType bondedType() {
+        return SealedArtifactHandler.isTypedBaseItem(main().getItem()) ? ArtifactAbilityType.ofItem(main().getItem()) : ArtifactAbilityType.ITEM;
+    }
+
     private boolean validInputs() {
         ItemStack base = main();
         ItemStack characteristic = ingredient();
-        return !base.isEmpty() && !(base.getItem() instanceof BeyonderCharacteristicItem) && !(base.getItem() instanceof SealedArtifactItem)
-                && characteristic.getItem() instanceof BeyonderCharacteristicItem
-                && !characteristic.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SEALED, false);
+        if (base.isEmpty() || !(characteristic.getItem() instanceof BeyonderCharacteristicItem item)) return false;
+        if (SealedArtifactHandler.isTypedBaseItem(base.getItem())) return true;
+        return SealedArtifactHandler.isValidBaseItem(base.getItem())
+                && SealedArtifactHandler.isBaseForGrade(SealedArtifactHandler.getBaseTypeName(base.getItem()), SealedArtifactHandler.getGrade(item.getSequence()));
     }
 
     private void resetChoice() {
@@ -81,7 +86,7 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
 
     private int requiredNegatives(int sequence, boolean corrupted) {
         int grade = SealedArtifactHandler.getGrade(sequence);
-        return Math.max(1, BASE_NEGATIVES[grade] - CHOSEN_NEGATIVE_REDUCTION) + (corrupted ? 1 : 0);
+        return NEGATIVES_PER_GRADE[grade] + (corrupted ? 1 : 0);
     }
 
     private List<Ability> abilityPool(BeyonderCharacteristicItem characteristic) {
@@ -89,6 +94,9 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         for (Ability ability : LOTMCraft.abilityHandler.getByPathwayAndSequence(characteristic.getPathway(), characteristic.getSequence())) {
             if (ability.canBeUsedInArtifact && !KnowledgeModifications.abilityBlocked(ability.getId())) pool.add(ability);
         }
+        ArtifactAbilityType bondedType = bondedType();
+        List<Ability> typed = pool.stream().filter(ability -> ability.getArtifactType() == bondedType).toList();
+        if (!typed.isEmpty()) pool = new ArrayList<>(typed);
         pool.sort(Comparator.comparingInt((Ability ability) -> ability.getRequirements().get(characteristic.getPathway())).thenComparing(Ability::getId));
         return pool;
     }
@@ -156,11 +164,12 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         int extra = CorruptedCharacteristics.isCorrupted(ingredient()) ? 1 : 0;
         long seed = manufacturingSeed() ^ ((long) BuiltInRegistries.ITEM.getKey(characteristic).hashCode() << 16) ^ (chosenNegatives == null ? 0L : STAGE_SALT);
         for (int i = 0; i < OPTION_COUNT; i++) {
-            SealedArtifactData generated = SealedArtifactHandler.createSealedArtifactData(characteristic.getPathway(), characteristic.getSequence(), baseType, extra, new Random(seed + i * OPTION_SALT));
+            SealedArtifactData generated = SealedArtifactHandler.createSealedArtifactData(characteristic.getPathway(), characteristic.getSequence(),
+                    bondedType(), extra, RelicGenerator.Method.PARAGON, new Random(seed + i * OPTION_SALT));
             StringBuilder option = new StringBuilder();
             if (chosenNegatives == null) {
-                List<NegativeEffect> negatives = new ArrayList<>(generated.negativeEffect());
-                for (int r = 0; r < NEGATIVE_REDUCTION && negatives.size() > 1; r++) negatives.removeLast();
+                List<NegativeEffect> negatives = fitNegatives(generated.negativeEffect(), characteristic,
+                        requiredNegatives(characteristic.getSequence(), extra > 0), new Random(seed + i * OPTION_SALT + 1));
                 pendingNegatives.add(negatives);
                 option.append("S:backlash_design");
                 for (NegativeEffect negative : negatives) option.append(";N:").append(negative.getType().name().toLowerCase());
@@ -174,6 +183,22 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
             }
             options.add(option.toString());
         }
+    }
+
+    private static List<NegativeEffect> fitNegatives(List<NegativeEffect> generated, BeyonderCharacteristicItem characteristic, int count, Random random) {
+        List<NegativeEffect> negatives = new ArrayList<>();
+        Set<NegativeEffect.NegativeEffectType> types = new LinkedHashSet<>();
+        for (NegativeEffect negative : generated) {
+            if (negatives.size() >= count) break;
+            if (types.add(negative.getType())) negatives.add(negative);
+        }
+        List<NegativeEffect.NegativeEffectType> available = new ArrayList<>(NegativeEffect.availableEffects(characteristic.getPathway(), characteristic.getSequence()));
+        available.removeAll(types);
+        while (negatives.size() < count && !available.isEmpty()) {
+            NegativeEffect.NegativeEffectType type = available.remove(random.nextInt(available.size()));
+            negatives.add(new NegativeEffect(type, characteristic.getSequence(), null, characteristic.getSequence()));
+        }
+        return negatives;
     }
 
     @Override
@@ -244,9 +269,11 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         artifact.set(ModDataComponents.SEALED_ARTIFACT_DATA, data);
         artifact.set(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, baseType);
         artifact.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0);
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_BONDED, BuiltInRegistries.ITEM.getKey(main().getItem()).toString());
         artifact.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
         artifact.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
-        artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.randomName());
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(main().getItem(), new Random(player.getRandom().nextLong())));
+        if (ingredient().getOrDefault(ModDataComponents.SEALED_ARTIFACT_SEALED, false)) artifact.set(ModDataComponents.SEALED_ARTIFACT_SEALED, true);
         CorruptedCharacteristics.copy(ingredient(), artifact);
         main().shrink(1);
         ingredient().shrink(1);

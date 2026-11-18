@@ -46,9 +46,7 @@ public final class GolemHandler {
     private static final double ASSIST_RANGE = 32;
     private static final double UNIQUENESS_RANGE = 16;
     private static final int ARMY_SIZE = 5;
-    private static final ResourceLocation ARMY_HEALTH = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "golem_army_health");
-    private static final ResourceLocation ARMY_DAMAGE = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "golem_army_damage");
-    private static final ResourceLocation ARMY_ARMOR = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "golem_army_armor");
+    private static final int ARMY_SEQUENCE = 3;
     private static final ResourceLocation ENHANCED_HEALTH = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "golem_enhanced_health");
     private static final ResourceLocation ENHANCED_DAMAGE = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "golem_enhanced_damage");
 
@@ -121,10 +119,13 @@ public final class GolemHandler {
             golem.setHealth(golem.getMaxHealth());
         }
         if (tier.id().equals("army")) {
-            addPermanent(golem.getAttribute(Attributes.MAX_HEALTH), ARMY_HEALTH, 260);
-            addPermanent(golem.getAttribute(Attributes.ATTACK_DAMAGE), ARMY_DAMAGE, 25);
-            addPermanent(golem.getAttribute(Attributes.ARMOR), ARMY_ARMOR, 12);
-            golem.setHealth(golem.getMaxHealth());
+            List<String> pathways = BeyonderData.implementedPathways.stream().distinct()
+                    .filter(pathway -> !pathway.equals("paragon") && BeyonderData.getHighestImplementedSequence(pathway) <= ARMY_SEQUENCE).toList();
+            if (!pathways.isEmpty()) {
+                BeyonderData.setBeyonder(golem, pathways.get(level.random.nextInt(pathways.size())), ARMY_SEQUENCE, true, true, true, false);
+                golem.goalSelector.addGoal(4, new AbilityUseGoal(golem));
+                golem.setHealth(golem.getMaxHealth());
+            }
         }
         if (tier.beyonder() && characteristic.getItem() instanceof BeyonderCharacteristicItem item) {
             int sequence = tier.golemSequence() == 1 && nearUniqueness(player) ? 0 : tier.golemSequence();

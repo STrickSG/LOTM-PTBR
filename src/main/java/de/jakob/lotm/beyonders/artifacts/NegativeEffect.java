@@ -549,6 +549,42 @@ public class NegativeEffect {
     }
 
 
+    private static final Map<NegativeEffectType, Integer> POINT_COSTS = new EnumMap<>(NegativeEffectType.class);
+
+    public static List<NegativeEffectType> relicPool(List<String> pathways, int sequence) {
+        List<NegativeEffectType> pool = new ArrayList<>();
+        for (String pathway : pathways) {
+            for (NegativeEffectType type : getPathwayEffects(pathway, sequence)) {
+                if (!pool.contains(type)) pool.add(type);
+            }
+        }
+        for (NegativeEffectType type : getPathwayEffects("default", sequence)) {
+            if (!pool.contains(type)) pool.add(type);
+        }
+        return pool;
+    }
+
+    public static int pointCost(NegativeEffectType type) {
+        synchronized (POINT_COSTS) {
+            Integer cached = POINT_COSTS.get(type);
+            if (cached != null) return cached;
+            int available = 0;
+            List<String> owners = new ArrayList<>(BeyonderData.pathways);
+            owners.add("default");
+            for (int sequence = 9; sequence >= 0 && available == 0; sequence--) {
+                for (String pathway : owners) {
+                    if (getRawPathwayEffects(pathway, sequence).contains(type)) {
+                        available = sequence;
+                        break;
+                    }
+                }
+            }
+            int cost = 1 + (9 - available) / 2;
+            POINT_COSTS.put(type, cost);
+            return cost;
+        }
+    }
+
     public static List<NegativeEffectType> availableEffects(String pathway, int sequence) {
         List<NegativeEffectType> effects = new ArrayList<>(getPathwayEffects(pathway, sequence));
         for (NegativeEffectType type : getPathwayEffects("default", sequence)) {

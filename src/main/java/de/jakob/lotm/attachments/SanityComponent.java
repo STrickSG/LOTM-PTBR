@@ -1,5 +1,6 @@
 package de.jakob.lotm.attachments;
 
+import de.jakob.lotm.beyonders.abilities.paragon.EducationAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
@@ -52,6 +53,7 @@ public class SanityComponent {
             }
 
             amount *= AbyssMentalResistanceAbility.reduceSanityDrain(entity);
+            amount *= EducationAuthorityAbility.intelligenceDrain(entity);
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
             amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
         }
@@ -103,6 +105,7 @@ public class SanityComponent {
         if (amount < 0) {
             amount *= de.jakob.lotm.beyonders.abilities.error.passives.MentalResistanceAbility.getSanityAttackMultiplier(entity);
             amount *= AbyssMentalResistanceAbility.reduceSanityDrain(entity);
+            amount *= EducationAuthorityAbility.intelligenceDrain(entity);
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
             amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
         }

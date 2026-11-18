@@ -31,6 +31,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
+import de.jakob.lotm.beyonders.artifacts.ArtifactAbilityType;
 
 import java.util.*;
 
@@ -56,6 +57,7 @@ public abstract class Ability {
     public boolean cannotBeStolen = false;
     public boolean canBeUsedInArtifact = true;
     public boolean canBeUsedInCharm = true;
+    public ArtifactAbilityType artifactType = null;
     public boolean canBeReplicated = true;
     public boolean canBeShared = true;
     public boolean canBeUsedWhileControlling = true;
@@ -469,6 +471,11 @@ public abstract class Ability {
             return null;
         }
         return description.withStyle(ChatFormatting.DARK_GRAY);
+    }
+
+    public ArtifactAbilityType getArtifactType() {
+        if (artifactType == null) artifactType = ArtifactAbilityType.classify(this);
+        return artifactType;
     }
 
     public String getId() {

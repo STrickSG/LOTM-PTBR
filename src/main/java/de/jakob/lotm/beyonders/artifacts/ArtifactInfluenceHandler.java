@@ -35,6 +35,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import de.jakob.lotm.block.entity.SealingCaseBlockEntity;
 
 import java.util.Map;
 import java.util.Set;
@@ -51,6 +52,7 @@ public final class ArtifactInfluenceHandler {
     private static final double CONTAINER_RADIUS = 8;
     private static final int CONTAINER_INTERVAL = 20 * 60;
     private static final int LEAKING_GRADE = 1;
+    private static final int CONTAINER_LEAKING_GRADE = 2;
     private static final int SENTIENT_GRADE = 0;
     private static final float SELF_TRIGGER_SANITY = 0.2f;
     private static final float SELF_TRIGGER_CHANCE = 0.02f;
@@ -326,7 +328,7 @@ public final class ArtifactInfluenceHandler {
     }
 
     private static boolean leaks(ItemStack stack) {
-        return isActive(stack) && SealedArtifactHandler.getGrade(stack.get(ModDataComponents.SEALED_ARTIFACT_DATA).sequence()) <= LEAKING_GRADE;
+        return isActive(stack) && SealedArtifactHandler.getGrade(stack.get(ModDataComponents.SEALED_ARTIFACT_DATA).sequence()) <= CONTAINER_LEAKING_GRADE;
     }
 
     @SubscribeEvent
@@ -343,6 +345,7 @@ public final class ArtifactInfluenceHandler {
             for (int i = 0; i < container.getContainerSize(); i++) {
                 ItemStack stack = container.getItem(i);
                 if (!leaks(stack)) continue;
+                if (container instanceof SealingCaseBlockEntity sealing && sealing.suppresses(stack)) continue;
                 SealedArtifactData candidate = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
                 if (leaking == null || candidate.sequence() < leaking.sequence()) leaking = candidate;
             }

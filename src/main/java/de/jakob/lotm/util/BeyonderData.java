@@ -109,7 +109,6 @@ public class BeyonderData {
             "death",
             "justiciar",
             "black_emperor",
-            "justiciar",
             "twilight_giant",
             "paragon"
     );

@@ -35,6 +35,31 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.core.BlockPos;
+import de.jakob.lotm.block.ModBlocks;
+import de.jakob.lotm.block.entity.RelicBlockEntity;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.common.ItemAbility;
 
 import java.util.List;
 import java.util.Objects;
@@ -91,38 +116,175 @@ public class SealedArtifactItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
+        return activate((ServerLevel) level, player, stack) ? InteractionResultHolder.success(stack) : InteractionResultHolder.fail(stack);
+    }
+
+    public static boolean activate(ServerLevel level, Player player, ItemStack stack) {
+        SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+        if (data == null || data.abilities().isEmpty()) return false;
+        int grade = SealedArtifactHandler.getGrade(data.sequence());
         if (ArtifactInfluenceHandler.refuses(player, data)) {
             AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.refuses").withStyle(ChatFormatting.DARK_RED));
-            return InteractionResultHolder.fail(stack);
+            return false;
         }
+        if (LivingRelics.refusesNow(player, stack)) return false;
 
         // Get the currently selected ability
-        int selectedIndex = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0);
+        int selectedIndex = Math.min(stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0), data.abilities().size() - 1);
 
         Ability ability = data.abilities().get(selectedIndex);
 
         boolean beyonder = BeyonderData.isBeyonder(player);
         if (!ability.canUse(player, false, beyonder, false)) {
-            return InteractionResultHolder.fail(stack);
+            return false;
         }
 
         AbilityUtil.setArtifactScaling(player, data.pathway(), data.sequence());
 
         // Use the ability
-        ability.useAbility((ServerLevel) level, player, beyonder, false, true, false);
+        ability.useAbility(level, player, beyonder && !LivingRelics.freeCast(stack), false, true, false);
+        LivingRelics.onUsed(player, stack);
         if (!beyonder) player.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(SANITY_COST[grade], player);
         ArtifactInfluenceHandler.onArtifactUsed((ServerPlayer) player, stack, data);
         NeoForge.EVENT_BUS.post(new ArtifactUsedEvent(player, stack, ability.getId()));
 
         // Apply Use-Only Negative Effects
-        boolean appraised = AppraisalPassiveAbility.immuneTo(player, data.sequence());
+        boolean appraised = AppraisalPassiveAbility.immuneTo(player, data.sequence()) || LivingRelics.blocksNegatives(stack);
         for (NegativeEffect effect : data.negativeEffect()) {
             if (!appraised && NegativeEffect.useOnlyTick.contains(effect.getType())) {
                 effect.apply(player, true, List.of(data.pathway()), ArtifactInfluenceHandler.isSealed(stack), ArtifactInfluenceHandler.amplification(player));
             }
         }
 
-        return InteractionResultHolder.success(stack);
+        return true;
+    }
+
+    @Override
+    public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
+        ItemStack stack = context.getItemInHand();
+        SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+        Player player = context.getPlayer();
+        if (data == null || data.type() != ArtifactAbilityType.BLOCK || player == null || !player.isShiftKeyDown()) return InteractionResult.PASS;
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
+        if (!level.getBlockState(pos).canBeReplaced()) return InteractionResult.FAIL;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        level.setBlockAndUpdate(pos, ModBlocks.RELIC_BLOCK.get().defaultBlockState());
+        if (level.getBlockEntity(pos) instanceof RelicBlockEntity relic) relic.setRelic(stack.copyWithCount(1));
+        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.BLOCKS, 1f, 0.8f);
+        stack.shrink(1);
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public boolean isBarVisible(@NotNull ItemStack stack) {
+        return stack.has(ModDataComponents.SEALED_ARTIFACT_DATA) && ArtifactDurability.get(stack) < ArtifactDurability.max(stack);
+    }
+
+    @Override
+    public int getBarWidth(@NotNull ItemStack stack) {
+        int max = ArtifactDurability.max(stack);
+        return max <= 0 ? 0 : Math.round(13f * ArtifactDurability.get(stack) / max);
+    }
+
+    @Override
+    public int getBarColor(@NotNull ItemStack stack) {
+        int max = ArtifactDurability.max(stack);
+        float fraction = max <= 0 ? 0f : Math.max(0f, (float) ArtifactDurability.get(stack) / max);
+        return Mth.hsvToRgb(fraction / 3f, 1f, 1f);
+    }
+
+    @Override
+    public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
+        ArtifactDurability.tickItemEntity(entity);
+        LivingRelics.tickWandering(entity);
+        return false;
+    }
+
+    @Override
+    public boolean canBeHurtBy(ItemStack stack, DamageSource source) {
+        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    private static final float WEAPON_DAMAGE = 5f;
+    private static final float WEAPON_SPEED = -2.4f;
+
+    public static ItemStack bondedEquipment(ItemStack stack) {
+        String bonded = stack.get(ModDataComponents.SEALED_ARTIFACT_BONDED);
+        ResourceLocation id = bonded == null ? null : ResourceLocation.tryParse(bonded);
+        if (id == null) return ItemStack.EMPTY;
+        Item item = BuiltInRegistries.ITEM.get(id);
+        return SealedArtifactHandler.isTypedBaseItem(item) ? new ItemStack(item) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public @NotNull ItemAttributeModifiers getDefaultAttributeModifiers(@NotNull ItemStack stack) {
+        ItemStack equipment = bondedEquipment(stack);
+        if (!equipment.isEmpty()) return equipment.getAttributeModifiers();
+        SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+        if (data == null || data.type() != ArtifactAbilityType.WEAPON) return super.getDefaultAttributeModifiers(stack);
+        return ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, WEAPON_DAMAGE, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, WEAPON_SPEED, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build();
+    }
+
+    @Override
+    public boolean isEnchantable(@NotNull ItemStack stack) {
+        return !bondedEquipment(stack).isEmpty() || super.isEnchantable(stack);
+    }
+
+    @Override
+    public int getEnchantmentValue(@NotNull ItemStack stack) {
+        ItemStack equipment = bondedEquipment(stack);
+        return equipment.isEmpty() ? super.getEnchantmentValue(stack) : equipment.getItem().getEnchantmentValue(equipment);
+    }
+
+    @Override
+    public boolean supportsEnchantment(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
+        ItemStack equipment = bondedEquipment(stack);
+        return equipment.isEmpty() ? super.supportsEnchantment(stack, enchantment) : equipment.getItem().supportsEnchantment(equipment, enchantment);
+    }
+
+    @Override
+    public boolean isPrimaryItemFor(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
+        ItemStack equipment = bondedEquipment(stack);
+        return equipment.isEmpty() ? super.isPrimaryItemFor(stack, enchantment) : equipment.getItem().isPrimaryItemFor(equipment, enchantment);
+    }
+
+    @Override
+    public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
+        ItemStack equipment = bondedEquipment(stack);
+        return equipment.isEmpty() ? super.canPerformAction(stack, itemAbility) : equipment.getItem().canPerformAction(equipment, itemAbility);
+    }
+
+    @Override
+    public boolean canDisableShield(@NotNull ItemStack stack, @NotNull ItemStack shield, @NotNull LivingEntity entity, @NotNull LivingEntity attacker) {
+        ItemStack equipment = bondedEquipment(stack);
+        return equipment.isEmpty() ? super.canDisableShield(stack, shield, entity, attacker) : equipment.getItem().canDisableShield(equipment, shield, entity, attacker);
+    }
+
+    @Override
+    public float getDestroySpeed(@NotNull ItemStack stack, @NotNull BlockState state) {
+        ItemStack equipment = bondedEquipment(stack);
+        return equipment.isEmpty() ? super.getDestroySpeed(stack, state) : equipment.getDestroySpeed(state);
+    }
+
+    @Override
+    public boolean isCorrectToolForDrops(@NotNull ItemStack stack, @NotNull BlockState state) {
+        ItemStack equipment = bondedEquipment(stack);
+        return equipment.isEmpty() ? super.isCorrectToolForDrops(stack, state) : equipment.isCorrectToolForDrops(state);
+    }
+
+    @Override
+    public @Nullable EquipmentSlot getEquipmentSlot(@NotNull ItemStack stack) {
+        SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+        if (data == null || data.type() != ArtifactAbilityType.ARMOR) return super.getEquipmentSlot(stack);
+        String bonded = stack.get(ModDataComponents.SEALED_ARTIFACT_BONDED);
+        ResourceLocation id = bonded == null ? null : ResourceLocation.tryParse(bonded);
+        if (id != null && BuiltInRegistries.ITEM.get(id) instanceof ArmorItem armor) return armor.getEquipmentSlot();
+        if (id != null && BuiltInRegistries.ITEM.get(id) instanceof ShieldItem) return EquipmentSlot.OFFHAND;
+        return EquipmentSlot.CHEST;
     }
 
     @Override
@@ -146,8 +308,27 @@ public class SealedArtifactItem extends Item {
         addPathwayInfo(tooltipComponents, data, pathwayColor);
         tooltipComponents.add(label("lotm.sealed_artifact.grade")
                 .append(Component.literal(String.valueOf(SealedArtifactHandler.getGrade(data.sequence()))).withColor(pathwayColor)));
+        tooltipComponents.add(label("lotm.sealed_artifact.durability")
+                .append(Component.literal(ArtifactDurability.get(stack) + " / " + ArtifactDurability.max(stack)).withColor(pathwayColor)));
+        tooltipComponents.add(label("lotm.sealed_artifact.ability_type")
+                .append(Component.translatable(data.type().translationKey()).withColor(pathwayColor)));
         if (ArtifactInfluenceHandler.isSealed(stack)) {
             tooltipComponents.add(Component.translatable("lotm.sealed_artifact.sealed_state").withStyle(ChatFormatting.AQUA));
+        }
+        if (LivingRelics.isLiving(stack)) {
+            LivingRelics.Mood mood = LivingRelics.moodLevel(stack);
+            ChatFormatting moodColor = mood == LivingRelics.Mood.HIGH ? ChatFormatting.GOLD : mood == LivingRelics.Mood.LOW ? ChatFormatting.DARK_RED : ChatFormatting.GRAY;
+            tooltipComponents.add(Component.translatable("lotm.sealed_artifact.living").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+            tooltipComponents.add(label("lotm.sealed_artifact.mood")
+                    .append(Component.translatable("lotm.living_relic.mood." + mood.name().toLowerCase()).withStyle(moodColor))
+                    .append(Component.literal(" (" + LivingRelics.mood(stack) + ")").withStyle(ChatFormatting.DARK_GRAY)));
+            MutableComponent desires = label("lotm.sealed_artifact.desires");
+            List<String> wanted = LivingRelics.desires(stack);
+            for (int i = 0; i < wanted.size(); i++) {
+                if (i > 0) desires.append(Component.literal(", ").withStyle(ChatFormatting.GRAY));
+                desires.append(Component.translatable("lotm.living_relic.desire." + wanted.get(i)).withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            tooltipComponents.add(desires);
         }
         if (selectedAbility != null) addSelectedAbility(tooltipComponents, selectedAbility, pathwayColor);
         addDivider(tooltipComponents);
@@ -163,8 +344,9 @@ public class SealedArtifactItem extends Item {
         if (!(entity instanceof ServerPlayer player)) return;
 
         if (stack.has(ModDataComponents.SEALED_ARTIFACT_DATA) && !stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) {
-            stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.randomName());
+            stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(stack));
         }
+        if (player.tickCount % 20 == 0) ArtifactDurability.regen(stack, level.getGameTime());
 
         boolean generated = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED, false);
         boolean failed = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED_FAILED, false);
@@ -177,10 +359,10 @@ public class SealedArtifactItem extends Item {
         if(baseType == null || sequence == null || path == null) return;
 
         if(!failed){
-            SealedArtifactData data = SealedArtifactHandler.createSealedArtifactData(path, sequence, baseType, CorruptedCharacteristics.isCorrupted(stack) ? 1 : 0);
+            SealedArtifactData data = SealedArtifactHandler.createForStack(path, sequence, stack, CorruptedCharacteristics.isCorrupted(stack) ? 1 : 0);
 
             stack.set(ModDataComponents.SEALED_ARTIFACT_DATA, data);
-            if (!stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.randomName());
+            if (!stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(stack));
             stack.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
         }
         else{
@@ -292,17 +474,9 @@ public class SealedArtifactItem extends Item {
 
         String baseType = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, "item");
         String randomName = stack.get(ModDataComponents.SEALED_ARTIFACT_NAME);
-        if (randomName != null && randomName.contains(":")) {
-            String[] parts = randomName.split(":");
-            MutableComponent name = Component.translatable("lotm.sealed_artifact.random_name",
-                    Component.translatable("lotm.artifact_name.adjective." + parts[0]),
-                    Component.translatable("lotm.sealed_artifact.type." + baseType),
-                    Component.translatable("lotm.artifact_name.epithet." + parts[1]));
-            return isAppraised(stack) ? name.withColor(BeyonderData.pathwayInfos.get(data.pathway()).color()) : name;
-        }
-        if (randomName != null && !randomName.isBlank()) {
-            MutableComponent name = Component.literal(randomName);
-            return isAppraised(stack) ? name.withColor(BeyonderData.pathwayInfos.get(data.pathway()).color()) : name;
+        MutableComponent named = SealedArtifactHandler.nameComponent(randomName, baseType, isAppraised(stack) ? data : null);
+        if (named != null) {
+            return isAppraised(stack) ? named.withColor(BeyonderData.pathwayInfos.get(data.pathway()).color()) : named;
         }
         if (!isAppraised(stack)) {
             return Component.translatable("lotm.sealed_artifact.unappraised_name", Component.translatable("lotm.sealed_artifact.type." + baseType));

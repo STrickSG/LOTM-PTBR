@@ -11,6 +11,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.nbt.CompoundTag;
 
 import java.util.Map;
 import java.util.UUID;
@@ -239,6 +240,40 @@ public class ModDataComponents {
             DATA_COMPONENT_TYPES.register("manufactured_expires",
                     () -> DataComponentType.<Long>builder()
                             .persistent(Codec.LONG)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SEALED_ARTIFACT_BONDED =
+            DATA_COMPONENT_TYPES.register("sealed_artifact_bonded",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> LIVING_RELIC =
+            DATA_COMPONENT_TYPES.register("living_relic",
+                    () -> DataComponentType.<CompoundTag>builder()
+                            .persistent(CompoundTag.CODEC)
+                            .networkSynchronized(ByteBufCodecs.COMPOUND_TAG)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SEALED_ARTIFACT_DURABILITY =
+            DATA_COMPONENT_TYPES.register("sealed_artifact_durability",
+                    () -> DataComponentType.<Integer>builder()
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SEALED_ARTIFACT_LAST_STRAIN =
+            DATA_COMPONENT_TYPES.register("sealed_artifact_last_strain",
+                    () -> DataComponentType.<Long>builder()
+                            .persistent(Codec.LONG)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> DECAY_STARTED =
+            DATA_COMPONENT_TYPES.register("decay_started",
+                    () -> DataComponentType.<Long>builder()
+                            .persistent(Codec.LONG)
+                            .networkSynchronized(ByteBufCodecs.VAR_LONG)
                             .build());
 
     public static void register(IEventBus eventBus) {

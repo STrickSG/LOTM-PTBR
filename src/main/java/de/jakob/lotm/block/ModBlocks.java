@@ -116,6 +116,25 @@ public class ModBlocks {
                     .dynamicShape()
                     .isRedstoneConductor((s, l, p) -> false)));
 
+    public static final DeferredBlock<Block> SEALING_CASE = registerBlock("sealing_case",
+            () -> new SealingCaseBlock(BlockBehaviour.Properties.of()
+                    .strength(3.0f, 1200f)
+                    .sound(SoundType.METAL)
+            ));
+
+    public static final DeferredBlock<Block> ARTIFACT_GATE = registerBlock("artifact_gate",
+            () -> new ArtifactGateBlock(BlockBehaviour.Properties.of()
+                    .strength(5.0f, 1200f)
+                    .sound(SoundType.METAL)
+            ));
+
+    public static final DeferredBlock<Block> RELIC_BLOCK = BLOCKS.register("relic_block",
+            () -> new RelicBlock(BlockBehaviour.Properties.of()
+                    .strength(3.0f, 1200f)
+                    .noOcclusion()
+                    .sound(SoundType.AMETHYST)
+            ));
+
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);
         registerBlockItem(name, toReturn);

@@ -31,7 +31,8 @@
     "ConcealmentParticleMixin",
     "IsleStormWeatherMixin",
     "IsleDuskSkyMixin",
-    "SpectatorFocusPauseMixin"
+    "SpectatorFocusPauseMixin",
+    "ArtifactArmorLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

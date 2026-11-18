@@ -3,11 +3,13 @@ package de.jakob.lotm.beyonders.artifacts;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
+import de.jakob.lotm.beyonders.potions.BeyonderPotion;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.item.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,26 +20,31 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class ArtifactFormationHandler {
-    private static final int FORMATION_INTERVAL = 20 * 60 * 5;
-    private static final float FORMATION_CHANCE = 0.25f;
-    private static final int MAX_CHARACTERISTICS = 3;
-    private static final int MAX_ABILITIES = 3;
+    public static final long DECAY_TICKS = 24000L * 3;
+    private static final int CHECK_INTERVAL = 200;
+    private static final int STAMP_INTERVAL = 100;
+    private static final int MAX_RELICS_PER_CHECK = 16;
 
     private static final Map<UUID, BlockPos> openedContainers = new ConcurrentHashMap<>();
 
@@ -48,19 +55,42 @@ public final class ArtifactFormationHandler {
         return stack.getItem() instanceof BeyonderCharacteristicItem && !ArtifactInfluenceHandler.isSealed(stack);
     }
 
-    private static boolean isCatalyst(ItemStack stack) {
-        return !stack.isEmpty() && !(stack.getItem() instanceof BeyonderCharacteristicItem) && !(stack.getItem() instanceof SealedArtifactItem);
+    private static boolean isDecaying(ItemStack stack) {
+        return isFreeCharacteristic(stack) || stack.getItem() instanceof BeyonderPotion;
     }
 
-    private static boolean canForm(Container container) {
-        int characteristics = 0;
-        boolean catalyst = false;
-        for (int i = 0; i < container.getContainerSize(); i++) {
-            ItemStack stack = container.getItem(i);
-            if (isFreeCharacteristic(stack)) characteristics += stack.getCount();
-            else if (isCatalyst(stack)) catalyst = true;
+    public static boolean isCatalyst(ItemStack stack) {
+        return !stack.isEmpty() && !(stack.getItem() instanceof BeyonderCharacteristicItem) && !(stack.getItem() instanceof SealedArtifactItem)
+                && !(stack.getItem() instanceof BeyonderPotion);
+    }
+
+    public static RelicGenerator.Source sourceOf(ItemStack stack) {
+        if (isFreeCharacteristic(stack)) {
+            BeyonderCharacteristicItem characteristic = (BeyonderCharacteristicItem) stack.getItem();
+            return new RelicGenerator.Source(characteristic.getPathway(), characteristic.getSequence());
         }
-        return characteristics >= 2 || (characteristics >= 1 && catalyst);
+        if (stack.getItem() instanceof BeyonderPotion potion) return new RelicGenerator.Source(potion.getPathway(), potion.getSequence());
+        return null;
+    }
+
+    public static void stamp(ItemStack stack, long now) {
+        if (isDecaying(stack) && !stack.has(ModDataComponents.DECAY_STARTED)) stack.set(ModDataComponents.DECAY_STARTED, now);
+    }
+
+    private static boolean decayed(ItemStack stack, long now) {
+        Long started = stack.get(ModDataComponents.DECAY_STARTED);
+        return isDecaying(stack) && started != null && now - started >= DECAY_TICKS;
+    }
+
+    private static boolean hasDecaying(Container container) {
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            if (isDecaying(container.getItem(i))) return true;
+        }
+        return false;
+    }
+
+    private static boolean pendingLoot(BlockEntity blockEntity) {
+        return blockEntity instanceof RandomizableContainerBlockEntity randomizable && randomizable.getLootTable() != null;
     }
 
     @SubscribeEvent
@@ -74,87 +104,112 @@ public final class ArtifactFormationHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         BlockPos pos = openedContainers.remove(player.getUUID());
         if (pos == null || !(player.level().getBlockEntity(pos) instanceof Container container)) return;
-        boolean hasCharacteristic = false;
+        long now = player.level().getGameTime();
         for (Slot slot : event.getContainer().slots) {
-            if (slot.container instanceof Inventory) continue;
-            if (isFreeCharacteristic(slot.getItem())) {
-                hasCharacteristic = true;
-                break;
-            }
+            if (!(slot.container instanceof Inventory)) stamp(slot.getItem(), now);
         }
-        ArtifactStorageData data = ArtifactStorageData.get(player.serverLevel());
-        if (hasCharacteristic && canForm(container)) data.addFormation(pos);
+        track(player.serverLevel(), pos, container);
+    }
+
+    private static void track(ServerLevel level, BlockPos pos, Container container) {
+        ArtifactStorageData data = ArtifactStorageData.get(level);
+        if (hasDecaying(container)) data.addFormation(pos);
         else data.removeFormation(pos);
     }
 
     @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk)) return;
+        List<BlockPos> found = new ArrayList<>();
+        for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+            if (blockEntity instanceof Container container && !pendingLoot(blockEntity) && hasDecaying(container)) found.add(blockEntity.getBlockPos());
+        }
+        if (found.isEmpty()) return;
+        level.getServer().execute(() -> {
+            ArtifactStorageData data = ArtifactStorageData.get(level);
+            for (BlockPos pos : found) data.addFormation(pos);
+        });
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % STAMP_INTERVAL != 0) return;
+        Inventory inventory = player.getInventory();
+        long now = player.level().getGameTime();
+        for (int i = 0; i < inventory.getContainerSize(); i++) stamp(inventory.getItem(i), now);
+    }
+
+    @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % FORMATION_INTERVAL != 0) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % CHECK_INTERVAL != 0) return;
         ArtifactStorageData data = ArtifactStorageData.get(level);
+        long now = level.getGameTime();
         for (BlockPos pos : data.getFormations()) {
             if (!level.isLoaded(pos)) continue;
-            if (!(level.getBlockEntity(pos) instanceof Container container) || !canForm(container)) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (!(blockEntity instanceof Container container) || !hasDecaying(container)) {
                 data.removeFormation(pos);
                 continue;
             }
-            if (level.random.nextFloat() >= FORMATION_CHANCE) continue;
-            form(level, pos, container);
-            if (!canForm(container)) data.removeFormation(pos);
+            if (pendingLoot(blockEntity)) continue;
+            for (int i = 0; i < container.getContainerSize(); i++) stamp(container.getItem(i), now);
+            for (int formed = 0; formed < MAX_RELICS_PER_CHECK; formed++) {
+                int base = nextBase(container, now);
+                if (base < 0) break;
+                form(level, pos, container, base);
+            }
+            container.setChanged();
+            track(level, pos, container);
         }
     }
 
-    private static void form(ServerLevel level, BlockPos pos, Container container) {
-        List<Integer> characteristicSlots = new ArrayList<>();
-        List<Integer> catalystSlots = new ArrayList<>();
+    private static int nextBase(Container container, long now) {
+        int best = -1;
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack stack = container.getItem(i);
-            if (isFreeCharacteristic(stack)) characteristicSlots.add(i);
-            else if (isCatalyst(stack)) catalystSlots.add(i);
+            if (!decayed(stack, now)) continue;
+            if (best < 0) {
+                best = i;
+                continue;
+            }
+            ItemStack current = container.getItem(best);
+            int sequence = sourceOf(stack).sequence();
+            int bestSequence = sourceOf(current).sequence();
+            if (sequence < bestSequence || (sequence == bestSequence
+                    && stack.getOrDefault(ModDataComponents.DECAY_STARTED, now) < current.getOrDefault(ModDataComponents.DECAY_STARTED, now))) best = i;
         }
-        Collections.shuffle(characteristicSlots);
-        Collections.shuffle(catalystSlots);
+        return best;
+    }
 
-        int available = 0;
-        for (int slot : characteristicSlots) available += container.getItem(slot).getCount();
-        boolean useCatalyst = !catalystSlots.isEmpty() && (available == 1 || level.random.nextBoolean());
-        if (!useCatalyst && available < 2) return;
-        int wanted = useCatalyst ? 1 + level.random.nextInt(MAX_CHARACTERISTICS) : 2 + level.random.nextInt(MAX_CHARACTERISTICS - 1);
-        wanted = Math.min(wanted, available);
-
-        List<String> pathways = new ArrayList<>();
-        List<Integer> sequences = new ArrayList<>();
+    private static void form(ServerLevel level, BlockPos pos, Container container, int baseSlot) {
+        ItemStack baseStack = container.getItem(baseSlot);
+        RelicGenerator.Source base = sourceOf(baseStack);
         List<ItemStack> consumed = new ArrayList<>();
-        int taken = 0;
-        for (int slot : characteristicSlots) {
-            ItemStack stack = container.getItem(slot);
-            while (taken < wanted && !stack.isEmpty()) {
-                BeyonderCharacteristicItem characteristic = (BeyonderCharacteristicItem) stack.getItem();
-                pathways.add(characteristic.getPathway());
-                sequences.add(characteristic.getSequence());
-                consumed.add(stack.copyWithCount(1));
-                stack.shrink(1);
-                taken++;
-            }
-            if (taken >= wanted) break;
-        }
-        if (useCatalyst) container.getItem(catalystSlots.getFirst()).shrink(1);
+        consumed.add(baseStack.copyWithCount(1));
+        baseStack.shrink(1);
 
-        int abilityCount = level.random.nextInt(MAX_ABILITIES + 1);
-        SealedArtifactData artifactData = SealedArtifactHandler.createNaturalArtifactData(pathways, sequences, abilityCount);
-        ItemStack artifact = new ItemStack(ModItems.SEALED_ARTIFACT.get());
-        artifact.set(ModDataComponents.SEALED_ARTIFACT_DATA, artifactData);
-        artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.randomName());
-        artifact.set(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, "item");
-        artifact.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0);
-        artifact.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
-        artifact.set(ModDataComponents.SEALED_ARTIFACT_SEALED, true);
-        for (ItemStack source : consumed) {
-            if (CorruptedCharacteristics.isCorrupted(source)) {
-                CorruptedCharacteristics.copy(source, artifact);
-                break;
-            }
+        List<RelicGenerator.Source> additional = new ArrayList<>();
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            RelicGenerator.Source source = sourceOf(stack);
+            if (source == null || source.sequence() < base.sequence() || !RelicGenerator.absorbable(base, source)) continue;
+            for (int count = 0; count < stack.getCount(); count++) additional.add(source);
+            consumed.add(stack.copy());
+            container.setItem(i, ItemStack.EMPTY);
         }
 
+        ItemStack bonded = ItemStack.EMPTY;
+        int bondedSlot = -1;
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (!isCatalyst(stack)) continue;
+            bonded = stack.copyWithCount(1);
+            bondedSlot = i;
+            break;
+        }
+
+        ItemStack artifact = createRelic(base, additional, RelicGenerator.Method.TIME, bonded, consumed, new Random(level.random.nextLong()));
+        if (bondedSlot >= 0 && artifact.has(ModDataComponents.SEALED_ARTIFACT_BONDED)) container.getItem(bondedSlot).shrink(1);
         boolean placed = false;
         for (int i = 0; i < container.getContainerSize(); i++) {
             if (container.getItem(i).isEmpty()) {
@@ -166,9 +221,37 @@ public final class ArtifactFormationHandler {
         if (!placed) {
             Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, artifact);
         }
-        container.setChanged();
         level.sendParticles(ParticleTypes.SCULK_SOUL, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 20, 0.3, 0.3, 0.3, 0.02);
         level.playSound(null, pos, SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.BLOCKS, 0.6f, 0.5f);
+    }
+
+    public static ItemStack createRelic(RelicGenerator.Source base, List<RelicGenerator.Source> additional, RelicGenerator.Method method,
+                                        ItemStack bonded, List<ItemStack> consumed, Random random) {
+        boolean corrupted = consumed.stream().anyMatch(CorruptedCharacteristics::isCorrupted);
+        RelicGenerator.Relic relic = RelicGenerator.generate(base, additional, method,
+                bonded.isEmpty() ? null : ArtifactAbilityType.ofItem(bonded.getItem()), corrupted, random);
+        boolean isBonded = relic.bonded() && !bonded.isEmpty();
+        ItemStack artifact = new ItemStack(ModItems.SEALED_ARTIFACT.get());
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_DATA, relic.data());
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(isBonded ? bonded.getItem() : null, random));
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, "item");
+        if (isBonded) artifact.set(ModDataComponents.SEALED_ARTIFACT_BONDED, BuiltInRegistries.ITEM.getKey(bonded.getItem()).toString());
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0);
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_SEALED, true);
+        if (random.nextFloat() < LivingRelics.LIVING_CHANCE) {
+            List<String> pathways = new ArrayList<>();
+            pathways.add(base.pathway());
+            for (RelicGenerator.Source source : additional) pathways.add(source.pathway());
+            LivingRelics.init(artifact, pathways, random);
+        }
+        for (ItemStack source : consumed) {
+            if (CorruptedCharacteristics.isCorrupted(source)) {
+                CorruptedCharacteristics.copy(source, artifact);
+                break;
+            }
+        }
+        return artifact;
     }
 
     @SubscribeEvent
@@ -176,6 +259,11 @@ public final class ArtifactFormationHandler {
         ItemStack stack = event.getItemStack();
         if (stack.getItem() instanceof BeyonderCharacteristicItem && ArtifactInfluenceHandler.isSealed(stack)) {
             event.getToolTip().add(Component.translatable("lotm.sealed_characteristic").withStyle(ChatFormatting.AQUA));
+            return;
         }
+        Long started = stack.get(ModDataComponents.DECAY_STARTED);
+        if (started == null || event.getEntity() == null || !isDecaying(stack)) return;
+        long remaining = Math.max(0, DECAY_TICKS - (event.getEntity().level().getGameTime() - started));
+        event.getToolTip().add(Component.translatable("lotm.characteristic.decay", remaining / 24000, (remaining % 24000) / 1000).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

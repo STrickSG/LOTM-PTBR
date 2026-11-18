@@ -14,6 +14,9 @@ import net.minecraft.world.item.component.CustomData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import de.jakob.lotm.beyonders.abilities.paragon.passives.AppraisalPassiveAbility;
+import java.util.Random;
 
 /**
  * Handles anvil recipes for creating sealed artifacts
@@ -38,11 +41,12 @@ public class SealedArtifactAnvilRecipe {
             return;
         }
 
-        if (!SealedArtifactHandler.isValidBaseItem(left.getItem())) {
+        boolean typedBase = SealedArtifactHandler.isTypedBaseItem(left.getItem());
+        if (!typedBase && !SealedArtifactHandler.isValidBaseItem(left.getItem())) {
             return;
         }
 
-        if (!SealedArtifactHandler.isBaseForGrade(SealedArtifactHandler.getBaseTypeName(left.getItem()), SealedArtifactHandler.getGrade(characteristic.getSequence()))) {
+        if (!typedBase && !SealedArtifactHandler.isBaseForGrade(SealedArtifactHandler.getBaseTypeName(left.getItem()), SealedArtifactHandler.getGrade(characteristic.getSequence()))) {
             return;
         }
 
@@ -69,6 +73,8 @@ public class SealedArtifactAnvilRecipe {
 
         // Initialize selected ability index
         result.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0);
+        result.set(ModDataComponents.SEALED_ARTIFACT_BONDED, BuiltInRegistries.ITEM.getKey(left.getItem()).toString());
+        result.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(left.getItem(), new Random(event.getPlayer().getRandom().nextLong())));
 
         result.set(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, baseType);
 
@@ -86,10 +92,11 @@ public class SealedArtifactAnvilRecipe {
         // A Cryptologist with active Decryption already sees what the artifact will become before forging it
         if(!level.isClientSide
                 && !result.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED_FAILED, false)
-                && de.jakob.lotm.beyonders.abilities.error.DecryptionAbility.isDecrypting(event.getPlayer())) {
+                && AppraisalPassiveAbility.foresees(event.getPlayer(), characteristic.getSequence())) {
             result.set(ModDataComponents.SEALED_ARTIFACT_DATA,
-                    SealedArtifactHandler.createSealedArtifactData(characteristic.getPathway(), characteristic.getSequence(), baseType, CorruptedCharacteristics.isCorrupted(right) ? 1 : 0));
+                    SealedArtifactHandler.createForStack(characteristic.getPathway(), characteristic.getSequence(), result, CorruptedCharacteristics.isCorrupted(right) ? 1 : 0));
             result.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
+            result.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
         }
 
         event.setOutput(result);

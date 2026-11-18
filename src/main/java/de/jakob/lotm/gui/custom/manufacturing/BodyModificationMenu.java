@@ -33,6 +33,7 @@ public class BodyModificationMenu extends ManufacturingMenu {
     private static final int GOD_GOLEM_MODIFICATIONS = 10;
     private static final int GOD_SEQUENCE = 0;
     private static final double GOLEM_RANGE = 8;
+    private static final int MAX_STACK = 5;
 
     private final List<String> pending = new ArrayList<>();
     private final LivingEntity target;
@@ -150,7 +151,7 @@ public class BodyModificationMenu extends ManufacturingMenu {
     @Override
     protected ItemStack craft(ServerPlayer player, int option) {
         if (option >= pending.size() || pending.get(option).isEmpty()) return ItemStack.EMPTY;
-        if (onGolem() && (!target.isAlive() || target.distanceTo(player) > GOLEM_RANGE)) return ItemStack.EMPTY;
+        if (onGolem() && (!target.isAlive() || !target.getBoundingBox().inflate(GOLEM_RANGE).contains(player.position()))) return ItemStack.EMPTY;
         String action = pending.get(option);
         if (action.startsWith("artifact:")) return ItemStack.EMPTY;
         boolean forceAdd = action.startsWith("add:");
@@ -177,6 +178,12 @@ public class BodyModificationMenu extends ManufacturingMenu {
             BodyModificationHandler.onChanged(target);
             player.level().playSound(null, target.blockPosition(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1f, 0.8f);
             return returned;
+        }
+        if (!installedAlready || forceAdd) {
+            if (BodyModifications.count(installed, modification.id()) >= MAX_STACK && BodyModifications.stackable(modification, onGolem())) {
+                AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.body_modification.stack_limit", MAX_STACK).withStyle(ChatFormatting.RED));
+                return ItemStack.EMPTY;
+            }
         }
         if (onGolem() && installed.size() >= golemLimit() && !player.isCreative()) {
             AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.body_modification.golem_limit").withStyle(ChatFormatting.RED));

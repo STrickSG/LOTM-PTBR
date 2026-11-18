@@ -60,8 +60,7 @@ public final class BodyModifications {
                 case "artifact" -> stack -> stack.getItem() instanceof SealedArtifactItem && stack.has(ModDataComponents.SEALED_ARTIFACT_DATA) && !stack.has(ModDataComponents.MANUFACTURED_EXPIRES);
                 case "shulker" -> stack -> stack.getItem() instanceof BlockItem block && block.getBlock() instanceof ShulkerBoxBlock;
                 case "characteristic" -> stack -> stack.getItem() instanceof BeyonderCharacteristicItem characteristic
-                        && String.valueOf(characteristic.getSequence()).equals(pathway)
-                        && !stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SEALED, false);
+                        && String.valueOf(characteristic.getSequence()).equals(pathway);
                 default -> stack -> stack.is(item);
             };
         }

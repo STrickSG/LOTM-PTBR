@@ -30,6 +30,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -115,6 +118,10 @@ public class AngelAuthorityAbility extends SelectableAbility {
                 data = player.getItemInHand(InteractionHand.MAIN_HAND).get(ModDataComponents.SEALED_ARTIFACT_DATA);
                 handStack = player.getItemInHand(InteractionHand.MAIN_HAND);
                 if (data == null) return;
+            }
+            if (handStack.has(ModDataComponents.MANUFACTURED_EXPIRES)) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.angel_authority.temporary_artifact").withStyle(ChatFormatting.RED));
+                return;
             }
 
             selectedCharacteristic = BeyonderCharacteristicItemHandler.

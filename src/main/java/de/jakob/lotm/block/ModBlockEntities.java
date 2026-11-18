@@ -7,6 +7,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import de.jakob.lotm.block.entity.SealingCaseBlockEntity;
+import de.jakob.lotm.block.entity.ArtifactGateBlockEntity;
+import de.jakob.lotm.block.entity.RelicBlockEntity;
 
 import java.util.function.Supplier;
 
@@ -29,6 +32,18 @@ public class ModBlockEntities {
     public static final Supplier<BlockEntityType<RitualisticTableBlockEntity>> RITUALISTIC_TABLE_BE =
             BLOCK_ENTITIES.register("ritualistic_table_be", () -> BlockEntityType.Builder.of(
                     RitualisticTableBlockEntity::new, ModBlocks.RITUALISTIC_TABLE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SealingCaseBlockEntity>> SEALING_CASE_BE =
+            BLOCK_ENTITIES.register("sealing_case_be", () ->
+                    BlockEntityType.Builder.of(SealingCaseBlockEntity::new, ModBlocks.SEALING_CASE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArtifactGateBlockEntity>> ARTIFACT_GATE_BE =
+            BLOCK_ENTITIES.register("artifact_gate_be", () ->
+                    BlockEntityType.Builder.of(ArtifactGateBlockEntity::new, ModBlocks.ARTIFACT_GATE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RelicBlockEntity>> RELIC_BLOCK_BE =
+            BLOCK_ENTITIES.register("relic_block_be", () ->
+                    BlockEntityType.Builder.of(RelicBlockEntity::new, ModBlocks.RELIC_BLOCK.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MysticalRingBlockEntity>> MYSTICAL_RING_BE =
             BLOCK_ENTITIES.register("mystical_ring_be", () ->

@@ -46,6 +46,7 @@ public class SealedArtifactEffectHandler {
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             if (!ArtifactInfluenceHandler.isArtifact(stack) || !pulse(player, stack, now)) continue;
+            if (LivingRelics.blocksNegatives(stack)) continue;
 
             // Worms of a Trojan Horse living inside the artifact keep most of its backlash away from their host
             if (ParasitationAbility.isArtifactParasitizedBy(stack, player) && player.getRandom().nextInt(4) != 0) continue;
@@ -62,6 +63,10 @@ public class SealedArtifactEffectHandler {
         boolean sealed = ArtifactInfluenceHandler.isSealed(stack);
         int min = sealed ? SEALED_MIN_SECONDS : UNSEALED_MIN_SECONDS;
         int max = sealed ? SEALED_MAX_SECONDS : UNSEALED_MAX_SECONDS;
+        if (LivingRelics.moodLevel(stack) == LivingRelics.Mood.LOW) {
+            min = Math.max(1, min / 2);
+            max = Math.max(min + 1, max / 2);
+        }
         long next = now + 20L * (min + player.getRandom().nextInt(max - min + 1));
         Long scheduled = stack.get(ModDataComponents.SEALED_ARTIFACT_NEXT_PULSE);
         if (scheduled != null && now < scheduled && scheduled - now <= 20L * max) return false;

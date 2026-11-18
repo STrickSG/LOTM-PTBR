@@ -1,11 +1,16 @@
 package de.jakob.lotm.beyonders.artifacts;
 
-import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeModifications;
-import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.data.PathwayInfos;
+import de.jakob.lotm.data.ModDataComponents;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
@@ -17,7 +22,7 @@ public class SealedArtifactHandler {
     private static final Set<Item> VALID_BASE_ITEMS = new HashSet<>(Arrays.asList(
             Items.BELL,
             Items.CHAIN,
-            Items.NETHERITE_SWORD,
+            Items.NETHERITE_INGOT,
             Items.HEART_OF_THE_SEA,
             Items.NETHER_STAR
     ));
@@ -25,7 +30,9 @@ public class SealedArtifactHandler {
     private static final Random RANDOM = new Random();
 
     public static final int NAME_ADJECTIVES = 58;
+    public static final String RELIC_PREFIX = "relic|";
     public static final int NAME_EPITHETS = 66;
+    public static final int NAME_TITLES = 64;
 
     public static String randomName() {
         return RANDOM.nextInt(NAME_ADJECTIVES) + ":" + RANDOM.nextInt(NAME_EPITHETS);
@@ -69,7 +76,7 @@ public class SealedArtifactHandler {
     public static String getBaseTypeName(Item item) {
         if (item == Items.BELL) return "bell";
         if (item == Items.CHAIN) return "chain";
-        if (item == Items.NETHERITE_SWORD) return "sword";
+        if (item == Items.NETHERITE_INGOT) return "sword";
         if (item == Items.HEART_OF_THE_SEA) return "gem";
         if (item == Items.NETHER_STAR) return "star";
         return "item";
@@ -94,83 +101,75 @@ public class SealedArtifactHandler {
     }
 
     public static SealedArtifactData createSealedArtifactData(String pathway, Integer sequence, String baseItem, int extraNegatives, Random random) {
-        // Get 1-3 random abilities
-        List<Ability> abilities = selectRandomAbilities(pathway, sequence, random);
-
-        // Create negative effect
-        List<NegativeEffect> negativeEffect = NegativeEffect.createRandom(pathway, sequence, random, baseItem, extraNegatives);
-
-        return new SealedArtifactData(pathway, sequence, abilities, negativeEffect);
+        return createSealedArtifactData(pathway, sequence, baseItem, extraNegatives, RelicGenerator.Method.ANVIL, random);
     }
 
-    public static SealedArtifactData createNaturalArtifactData(List<String> pathways, List<Integer> sequences, int abilityCount) {
-        int primary = 0;
-        for (int i = 1; i < sequences.size(); i++) {
-            if (sequences.get(i) < sequences.get(primary)) primary = i;
-        }
-        List<Ability> abilities = new ArrayList<>();
-        for (int i = 0; i < abilityCount; i++) {
-            int source = RANDOM.nextInt(pathways.size());
-            Ability ability = getPathwayAbilities(pathways.get(source), sequences.get(source), false, abilities);
-            if (ability != null && !abilities.contains(ability)) abilities.add(ability);
-        }
-        int sequence = sequences.get(primary);
-        List<String> involved = new ArrayList<>(pathways);
-        List<NegativeEffect> negativeEffects = NegativeEffect.createMixed(involved, sequence, RANDOM, abilities.size() + 3);
-        return new SealedArtifactData(pathways.get(primary), sequence, abilities, negativeEffects);
+    public static SealedArtifactData createSealedArtifactData(String pathway, Integer sequence, String baseItem, int extraNegatives, RelicGenerator.Method method, Random random) {
+        return createSealedArtifactData(pathway, sequence, ArtifactAbilityType.ofBaseType(baseItem), extraNegatives, method, random);
     }
 
-    /**
-     * Selects 1-2 random abilities from the pathway at or above the sequence
-     */
-    private static List<Ability> selectRandomAbilities(String pathway, int sequence, Random random) {
-        List<Ability> pathwayAbilities = new ArrayList<>();
+    public static SealedArtifactData createSealedArtifactData(String pathway, Integer sequence, ArtifactAbilityType bondedType, int extraNegatives, RelicGenerator.Method method, Random random) {
+        return RelicGenerator.generate(new RelicGenerator.Source(pathway, sequence), List.of(), method, bondedType, extraNegatives > 0, random).data();
+    }
 
-        // always add one ability from the same sequence
-        addAbility(pathwayAbilities, getPathwayAbilities(pathway, sequence, true, pathwayAbilities, random));
+    public static boolean isTypedBaseItem(Item item) {
+        ArtifactAbilityType type = ArtifactAbilityType.ofItem(item);
+        return type == ArtifactAbilityType.WEAPON || type == ArtifactAbilityType.ARMOR;
+    }
 
-        int extra = switch (getGrade(sequence)) {
-            case 0 -> 2;
-            case 1 -> 1;
-            case 2 -> random.nextBoolean() ? 1 : 0;
-            default -> 0;
+    public static SealedArtifactData createForStack(String pathway, int sequence, ItemStack artifact, int extraNegatives) {
+        String bonded = artifact.get(ModDataComponents.SEALED_ARTIFACT_BONDED);
+        ResourceLocation id = bonded == null ? null : ResourceLocation.tryParse(bonded);
+        Item bondedItem = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
+        ArtifactAbilityType type = isTypedBaseItem(bondedItem) ? ArtifactAbilityType.ofItem(bondedItem)
+                : ArtifactAbilityType.ofBaseType(artifact.getOrDefault(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, "item"));
+        return createSealedArtifactData(pathway, sequence, type, extraNegatives, RelicGenerator.Method.ANVIL, RANDOM);
+    }
+
+    public static String relicName(Item bonded, Random random) {
+        String item = bonded == null || bonded == Items.AIR ? "" : BuiltInRegistries.ITEM.getKey(bonded).toString();
+        return RELIC_PREFIX + random.nextInt(NAME_ADJECTIVES) + "|" + item + "|" + random.nextInt(NAME_TITLES);
+    }
+
+    public static String relicName(ItemStack artifact) {
+        String bonded = artifact.get(ModDataComponents.SEALED_ARTIFACT_BONDED);
+        ResourceLocation id = bonded == null ? null : ResourceLocation.tryParse(bonded);
+        Item item = id != null ? BuiltInRegistries.ITEM.get(id) : switch (artifact.getOrDefault(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, "item")) {
+            case "bell" -> Items.BELL;
+            case "chain" -> Items.CHAIN;
+            case "sword" -> Items.NETHERITE_INGOT;
+            case "gem" -> Items.HEART_OF_THE_SEA;
+            case "star" -> Items.NETHER_STAR;
+            default -> null;
         };
-        for (int i = 0; i < extra; i++) {
-            addAbility(pathwayAbilities, getPathwayAbilities(pathway, sequence, false, pathwayAbilities, random));
-        }
-
-        return pathwayAbilities;
+        return relicName(item, new Random(RANDOM.nextLong()));
     }
 
-    /**
-     * Gets all abilities for a pathway at or above a sequence (higher sequence number = lower rank)
-     */
-    private static void addAbility(List<Ability> abilities, Ability ability) {
-        if (ability != null && !abilities.contains(ability)) abilities.add(ability);
-    }
-
-    private static Ability getPathwayAbilities(String pathway, int targetSequence, boolean exact, List<Ability> excluded) {
-        return getPathwayAbilities(pathway, targetSequence, exact, excluded, RANDOM);
-    }
-
-    private static Ability getPathwayAbilities(String pathway, int targetSequence, boolean exact, List<Ability> excluded, Random random) {
-        Ability validAbility;
-        if (exact){
-            validAbility = LOTMCraft.abilityHandler.getRandomAbility(pathway, targetSequence, random, exact, excluded);
-        } else {
-            validAbility = LOTMCraft.abilityHandler.getRandomAbility(pathway, targetSequence, random, exact, excluded);
+    public static MutableComponent nameComponent(String name, String baseType, SealedArtifactData data) {
+        if (name == null || name.isBlank()) return null;
+        if (name.startsWith(RELIC_PREFIX)) {
+            String[] parts = name.split("\\|", 4);
+            Component adjective = Component.translatable("lotm.artifact_name.adjective." + (parts.length > 1 ? parts[1] : "0"));
+            String itemId = parts.length > 2 ? parts[2] : "";
+            ResourceLocation id = itemId.isEmpty() ? null : ResourceLocation.tryParse(itemId);
+            Component item = id == null ? Component.translatable("lotm.sealed_artifact.unbonded") : BuiltInRegistries.ITEM.get(id).getDescription();
+            PathwayInfos info = data == null ? null : BeyonderData.pathwayInfos.get(data.pathway());
+            Component title = parts.length > 3 ? Component.translatable("lotm.artifact_name.title." + parts[3]) : null;
+            if (info == null || data.sequence() < 0 || data.sequence() >= info.sequenceNames().length) {
+                return title == null ? Component.translatable("lotm.sealed_artifact.relic_name_short", adjective, item)
+                        : Component.translatable("lotm.sealed_artifact.relic_name_short_titled", title, adjective, item);
+            }
+            Component sequence = Component.translatable("lotm.sequence." + info.sequenceNames()[data.sequence()]);
+            return title == null ? Component.translatable("lotm.sealed_artifact.relic_name", adjective, item, sequence)
+                    : Component.translatable("lotm.sealed_artifact.relic_name_titled", adjective, item, title, sequence);
         }
-
-        // if it loops to seq10, return a default ability
-        if (targetSequence > 9) {
-            return LOTMCraft.abilityHandler.getById("ally_ability");
+        if (name.matches("\\d+:\\d+")) {
+            String[] parts = name.split(":");
+            return Component.translatable("lotm.sealed_artifact.random_name",
+                    Component.translatable("lotm.artifact_name.adjective." + parts[0]),
+                    Component.translatable("lotm.sealed_artifact.type." + (baseType == null ? "item" : baseType)),
+                    Component.translatable("lotm.artifact_name.epithet." + parts[1]));
         }
-
-        // If no ability found at target sequence, try higher sequences
-        if ((validAbility == null) || !validAbility.canBeUsedInArtifact || KnowledgeModifications.abilityBlocked(validAbility.getId())) {
-            return getPathwayAbilities(pathway, targetSequence + 1, exact, excluded, random);
-        }
-
-        return validAbility;
+        return Component.literal(name);
     }
 }

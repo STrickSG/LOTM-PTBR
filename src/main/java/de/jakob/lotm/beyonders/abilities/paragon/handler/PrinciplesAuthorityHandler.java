@@ -88,6 +88,13 @@ public final class PrinciplesAuthorityHandler {
         return null;
     }
 
+    private static Field fieldOf(Entity caster, Principle principle) {
+        for (Field field : FIELDS) {
+            if (field.principle() == principle && field.caster().equals(caster.getUUID())) return field;
+        }
+        return null;
+    }
+
     private static boolean casterOf(Entity entity, Principle principle) {
         for (Field field : FIELDS) {
             if (field.principle() == principle && field.caster().equals(entity.getUUID())) return true;
@@ -120,7 +127,7 @@ public final class PrinciplesAuthorityHandler {
         for (Field field : FIELDS) {
             if (!field.dimension().equals(level.dimension())) continue;
             AABB box = AABB.ofSize(field.center(), field.radius() * 2, field.radius() * 2, field.radius() * 2);
-            List<Entity> entities = level.getEntities((Entity) null, box, entity -> field.contains(entity) && !entity.getUUID().equals(field.caster()));
+            List<Entity> entities = level.getEntities((Entity) null, box, field::contains);
             switch (field.principle()) {
                 case NEGATE_GRAVITY -> {
                     for (Entity entity : entities) {
@@ -197,25 +204,27 @@ public final class PrinciplesAuthorityHandler {
         LivingEntity entity = event.getEntity();
         if (!(entity.level() instanceof ServerLevel level) || event.getDistance() < 1) return;
         Field field = find(entity, Principle.INCREASE_GRAVITY);
-        if (field == null || entity.getUUID().equals(field.caster()) || BodyModifications.has(entity, "bone_density")) return;
+        if (field == null || BodyModifications.has(entity, "bone_density")) return;
         float damage = FALL_BASE_DAMAGE + FALL_DAMAGE_PER_BLOCK * event.getDistance();
         entity.hurt(ModDamageTypes.source(level, ModDamageTypes.IMPACT, casterEntity(level, field)), damage);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (FIELDS.isEmpty() || reflecting) return;
+        if (FIELDS.isEmpty()) return;
         LivingEntity victim = event.getEntity();
+        if (reflecting) {
+            if (casterOf(victim, Principle.THIRD_LAW)) event.setCanceled(true);
+            return;
+        }
         if (!(victim.level() instanceof ServerLevel level)) return;
         DamageSource source = event.getSource();
         Entity attackerEntity = source.getEntity();
         LivingEntity attacker = attackerEntity instanceof LivingEntity living ? living : null;
 
-        if (casterOf(victim, Principle.THIRD_LAW)) {
-            event.setCanceled(true);
-            return;
-        }
+        boolean protectedCaster = casterOf(victim, Principle.THIRD_LAW);
         Field third = find(victim, Principle.THIRD_LAW);
+        if (third == null && protectedCaster) third = fieldOf(victim, Principle.THIRD_LAW);
         if (third != null && attacker != null && attacker != victim) {
             event.setCanceled(true);
             float amount = event.getAmount();
@@ -225,6 +234,10 @@ public final class PrinciplesAuthorityHandler {
             } finally {
                 reflecting = false;
             }
+            return;
+        }
+        if (protectedCaster) {
+            event.setCanceled(true);
             return;
         }
 
