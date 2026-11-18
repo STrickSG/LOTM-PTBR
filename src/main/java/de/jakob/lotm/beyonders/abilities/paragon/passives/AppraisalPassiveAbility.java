@@ -13,6 +13,7 @@ import java.util.Map;
 
 public class AppraisalPassiveAbility extends PassiveAbility {
     private static final int MASTERY_SEQUENCE = 3;
+    private static final float NEGATIVE_REDUCTION = 0.5f;
 
     public AppraisalPassiveAbility(String id) {
         super(id);
@@ -32,7 +33,8 @@ public class AppraisalPassiveAbility extends PassiveAbility {
     }
 
     public static boolean immuneTo(LivingEntity entity, int artifactSequence) {
-        return isAppraiser(entity) && BeyonderData.getSequence(entity) <= artifactSequence;
+        if (!isAppraiser(entity)) return false;
+        return BeyonderData.getSequence(entity) <= MASTERY_SEQUENCE || entity.getRandom().nextFloat() < NEGATIVE_REDUCTION;
     }
 
     public static boolean foresees(Player player, int artifactSequence) {
