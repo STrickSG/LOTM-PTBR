@@ -138,13 +138,6 @@ public class ModBlocks {
                     .noOcclusion()
             ));
 
-    public static final DeferredBlock<Block> ARTIFACT_GATE_EVERNIGHT_SHROUDED = registerBlock("artifact_gate_evernight_shrouded",
-            () -> new ArtifactGateBlock(BlockBehaviour.Properties.of()
-                    .strength(5.0f, 1200f)
-                    .sound(SoundType.METAL)
-                    .noOcclusion()
-            ));
-
     public static final DeferredBlock<Block> ARTIFACT_GATE_STEAM = registerBlock("artifact_gate_steam",
             () -> new ArtifactGateBlock(BlockBehaviour.Properties.of()
                     .strength(5.0f, 1200f)
