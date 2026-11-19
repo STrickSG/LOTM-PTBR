@@ -194,6 +194,7 @@ import org.apache.logging.log4j.Logger;
 import de.jakob.lotm.block.entity.renderer.RelicBlockEntityRenderer;
 import de.jakob.lotm.block.entity.renderer.SealingCaseBlockEntityRenderer;
 import de.jakob.lotm.gui.custom.manufacturing.BodyModificationScreen;
+import de.jakob.lotm.block.entity.renderer.ClockworkGateRenderer;
 
 @Mod(LOTMCraft.MOD_ID)
 public class LOTMCraft
@@ -509,6 +510,7 @@ public class LOTMCraft
             event.registerBlockEntityRenderer(ModBlockEntities.RITUALISTIC_TABLE_BE.get(), RitualisticTableBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.RELIC_BLOCK_BE.get(), RelicBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.SEALING_CASE_BE.get(), SealingCaseBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.ARTIFACT_GATE_BE.get(), ClockworkGateRenderer::new);
             event.registerEntityRenderer(ModEntities.BRIBE_PROJECTILE.get(),
                     ThrownItemRenderer::new);
         }

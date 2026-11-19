@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "B": {
-      "item": "minecraft:bricks"
+      "item": "minecraft:stone_bricks"
     },
     "I": {
       "item": "minecraft:iron_block"
