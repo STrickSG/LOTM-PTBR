@@ -23,7 +23,7 @@ import java.util.Map;
 
 public class EnvironmentControllerAbility extends ToggleAbility {
     private static final int RANGE = 16;
-    private static final float INSTANT = 1_000_000f;
+    private static final float INSTANT = 1000000f;
 
     public EnvironmentControllerAbility(String id) {
         super(id);
