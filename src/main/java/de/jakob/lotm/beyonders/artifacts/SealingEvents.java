@@ -22,7 +22,7 @@ import de.jakob.lotm.block.custom.ArtifactGateBlock;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class SealingEvents {
-    private static final float SPIRITUALITY_PER_DURABILITY = 5f;
+    private static final float SPIRITUALITY_PER_DURABILITY = 50f;
 
     private SealingEvents() {
     }

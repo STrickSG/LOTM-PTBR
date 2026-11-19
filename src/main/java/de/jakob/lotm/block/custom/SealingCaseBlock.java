@@ -46,7 +46,7 @@ public class SealingCaseBlock extends BaseEntityBlock {
     public static final MapCodec<SealingCaseBlock> CODEC = simpleCodec(SealingCaseBlock::new);
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final float SPIRITUALITY_PER_DURABILITY = 5f;
+    private static final float SPIRITUALITY_PER_DURABILITY = 50f;
     private static final VoxelShape NORTH_SHAPE = Block.box(2.5, 0, 0, 12.5, 10.5, 16);
     private static final VoxelShape SOUTH_SHAPE = Block.box(3.5, 0, 0, 13.5, 10.5, 16);
     private static final VoxelShape EAST_SHAPE = Block.box(0, 0, 2.5, 16, 10.5, 12.5);
