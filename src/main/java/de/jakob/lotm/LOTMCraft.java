@@ -193,6 +193,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import de.jakob.lotm.block.entity.renderer.RelicBlockEntityRenderer;
 import de.jakob.lotm.block.entity.renderer.SealingCaseBlockEntityRenderer;
+import de.jakob.lotm.gui.custom.manufacturing.BodyModificationScreen;
 
 @Mod(LOTMCraft.MOD_ID)
 public class LOTMCraft
@@ -493,7 +494,7 @@ public class LOTMCraft
             event.register(ModMenuTypes.CONCEALED_BUNDLE_MENU.get(), ConcealedBundleScreen::new);
             event.register(ModMenuTypes.ARTIFACT_MANUFACTURING_MENU.get(), ManufacturingScreen<ArtifactManufacturingMenu>::new);
             event.register(ModMenuTypes.MYTHICAL_MANUFACTURING_MENU.get(), ManufacturingScreen<MythicalManufacturingMenu>::new);
-            event.register(ModMenuTypes.BODY_MODIFICATION_MENU.get(), ManufacturingScreen<BodyModificationMenu>::new);
+            event.register(ModMenuTypes.BODY_MODIFICATION_MENU.get(), BodyModificationScreen::new);
             event.register(ModMenuTypes.GOLEM_CREATION_MENU.get(), ManufacturingScreen<GolemCreationMenu>::new);
             event.register(ModMenuTypes.KNOWLEDGE_SPIRIT_MENU.get(), ManufacturingScreen<KnowledgeSpiritMenu>::new);
             event.register(ModMenuTypes.INGREDIENT_SUMMON_MENU.get(), ManufacturingScreen<IngredientSummonMenu>::new);

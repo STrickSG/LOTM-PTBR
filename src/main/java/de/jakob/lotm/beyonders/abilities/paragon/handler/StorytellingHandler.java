@@ -29,6 +29,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import java.util.Set;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,35 +38,12 @@ import java.util.UUID;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class StorytellingHandler {
     private static final String BANISHED_KEY = "lotm_story_banished";
-    private static final String DIMENSION_KEY = "lotm_story_dimension";
+    public static final ResourceKey<Level> STORY_WORLD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "story_world"));
+    private static final int STORY_WORLD_SURFACE = 4;
     private static final double RADIUS = 15;
     private static boolean returning = false;
 
     private StorytellingHandler() {
-    }
-
-    private static List<ResourceKey<Level>> dimensions(ServerLevel level) {
-        List<ResourceKey<Level>> keys = new ArrayList<>();
-        for (ServerLevel candidate : level.getServer().getAllLevels()) keys.add(candidate.dimension());
-        keys.sort((a, b) -> a.location().toString().compareTo(b.location().toString()));
-        return keys;
-    }
-
-    public static ResourceKey<Level> selectedDimension(ServerPlayer caster) {
-        ResourceLocation id = ResourceLocation.tryParse(caster.getPersistentData().getString(DIMENSION_KEY));
-        if (id != null) {
-            ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
-            if (caster.server.getLevel(key) != null) return key;
-        }
-        return caster.server.getLevel(Level.NETHER) != null ? Level.NETHER : Level.OVERWORLD;
-    }
-
-    public static void cycleDimension(ServerPlayer caster) {
-        List<ResourceKey<Level>> keys = dimensions(caster.serverLevel());
-        int index = keys.indexOf(selectedDimension(caster));
-        ResourceKey<Level> next = keys.get((index + 1) % keys.size());
-        caster.getPersistentData().putString(DIMENSION_KEY, next.location().toString());
-        AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.civilization_authority.story_world_set", next.location().toString()).withStyle(ChatFormatting.GOLD));
     }
 
     public static void tell(ServerLevel level, ServerPlayer caster) {
@@ -73,15 +51,14 @@ public final class StorytellingHandler {
         ListTag creatures = new ListTag();
         ListTag players = new ListTag();
         List<String> names = new ArrayList<>();
-        ServerLevel exile = caster.server.getLevel(selectedDimension(caster));
+        ServerLevel exile = caster.server.getLevel(STORY_WORLD);
         for (LivingEntity target : AbilityUtil.getNearbyEntities(caster, level, caster.position(), RADIUS)) {
             if (AllyUtil.areAllies(caster, target) || AbilityUtil.isTargetSignificantlyStronger(caster, target)) continue;
             if (target instanceof ServerPlayer player) {
                 if (exile == null || player.isCreative() || player.isSpectator()) continue;
                 int x = player.getBlockX();
                 int z = player.getBlockZ();
-                int y = exile.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                if (exile.dimension().equals(Level.NETHER)) y = 64;
+                int y = STORY_WORLD_SURFACE;
                 player.getPersistentData().putUUID(BANISHED_KEY, bookId);
                 returning = true;
                 try {

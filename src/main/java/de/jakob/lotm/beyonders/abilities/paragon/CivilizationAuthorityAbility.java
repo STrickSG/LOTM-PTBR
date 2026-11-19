@@ -37,6 +37,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
+import net.minecraft.world.SimpleMenuProvider;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,8 +96,7 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
                 "ability.lotmcraft.civilization_authority.transportation",
                 "ability.lotmcraft.civilization_authority.transportation_failure",
                 "ability.lotmcraft.civilization_authority.fall",
-                "ability.lotmcraft.civilization_authority.storytelling",
-                "ability.lotmcraft.civilization_authority.story_dimension"
+                "ability.lotmcraft.civilization_authority.storytelling"
         };
     }
 
@@ -124,9 +124,6 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
             case 7 -> fall(serverLevel, entity);
             case 8 -> {
                 if (entity instanceof ServerPlayer player) StorytellingHandler.tell(serverLevel, player);
-            }
-            case 9 -> {
-                if (entity instanceof ServerPlayer player) StorytellingHandler.cycleDimension(player);
             }
         }
     }

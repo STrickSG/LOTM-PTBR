@@ -29,7 +29,8 @@ public class StoryOfCivilizationItem extends Item {
         if (!(context.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
         BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
         StorytellingHandler.release(level, pos, data.copyTag());
-        stack.shrink(1);
+        if (context.getPlayer() != null) context.getPlayer().setItemInHand(context.getHand(), ItemStack.EMPTY);
+        else stack.shrink(1);
         return InteractionResult.CONSUME;
     }
 

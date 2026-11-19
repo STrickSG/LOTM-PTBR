@@ -111,10 +111,6 @@ public class RealityKnowledgeAbility extends SelectableAbility {
     }
 
     private void destroyInformation(ServerLevel level, LivingEntity entity) {
-        if (!InformationTransformationAbility.isActive(entity)) {
-            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.reality_knowledge.needs_information").withStyle(ChatFormatting.RED));
-            return;
-        }
         AABB area = entity.getBoundingBox().inflate(DESTRUCTION_RADIUS);
         for (Entity target : level.getEntities(entity, area, other -> other.distanceTo(entity) <= DESTRUCTION_RADIUS)) {
             if (target instanceof ItemEntity item) {

@@ -130,7 +130,7 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
         };
     }
 
-    private static Component rowLabel(int index, String option) {
+    static Component rowLabel(int index, String option) {
         String[] tokens = option.split(";");
         if (tokens[0].startsWith("I:")) {
             String[] info = tokens[0].split(":");
@@ -162,7 +162,7 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
         };
     }
 
-    private static List<Component> tooltip(String option) {
+    static List<Component> tooltip(String option) {
         MutableComponent powers = Component.empty();
         MutableComponent negatives = Component.empty();
         boolean anyPower = false;
