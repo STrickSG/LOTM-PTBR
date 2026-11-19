@@ -1,3 +1,417 @@
 {
-  "parent": "lotmcraft:block/sealing_case"
+ "textures": {
+  "box": "lotmcraft:item/sealing_case_box",
+  "case": "lotmcraft:block/sealing_case",
+  "particle": "lotmcraft:block/sealing_case"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    2.0,
+    3.0
+   ],
+   "to": [
+    16.0,
+    12.0,
+    13.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      12.5,
+      8.5
+     ],
+     "texture": "#box"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      8.5,
+      7.5,
+      16.0
+     ],
+     "texture": "#box"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      0.0,
+      12.5,
+      8.5
+     ],
+     "texture": "#box"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      8.5,
+      7.5,
+      16.0
+     ],
+     "texture": "#box"
+    },
+    "up": {
+     "uv": [
+      8.0,
+      11.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#box"
+    },
+    "down": {
+     "uv": [
+      8.0,
+      11.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#box"
+    }
+   }
+  },
+  {
+   "from": [
+    4.0,
+    12.0,
+    7.0
+   ],
+   "to": [
+    6.0,
+    16.0,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box"
+    },
+    "east": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box"
+    },
+    "south": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box"
+    },
+    "west": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box"
+    }
+   }
+  },
+  {
+   "from": [
+    10.0,
+    12.0,
+    7.0
+   ],
+   "to": [
+    12.0,
+    16.0,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box"
+    },
+    "east": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box"
+    },
+    "south": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box"
+    },
+    "west": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box"
+    }
+   }
+  },
+  {
+   "from": [
+    3.99,
+    14.99,
+    6.99
+   ],
+   "to": [
+    12.01,
+    17.01,
+    9.01
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.0,
+      8.5,
+      16.0,
+      11.0
+     ],
+     "texture": "#box"
+    },
+    "east": {
+     "uv": [
+      12.5,
+      3.5,
+      14.5,
+      5.5
+     ],
+     "texture": "#box"
+    },
+    "south": {
+     "uv": [
+      12.0,
+      8.5,
+      16.0,
+      11.0
+     ],
+     "texture": "#box"
+    },
+    "west": {
+     "uv": [
+      12.5,
+      3.5,
+      14.5,
+      5.5
+     ],
+     "texture": "#box"
+    },
+    "up": {
+     "uv": [
+      7.5,
+      8.5,
+      12.0,
+      11.0
+     ],
+     "texture": "#box"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      8.5,
+      12.0,
+      11.0
+     ],
+     "texture": "#box"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.2,
+    0.8,
+    2.8
+   ],
+   "to": [
+    16.2,
+    12.2,
+    13.2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      11.5,
+      8.5
+     ],
+     "texture": "#case"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      8.5,
+      6.0,
+      16.0
+     ],
+     "texture": "#case"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      0.0,
+      11.5,
+      8.5
+     ],
+     "texture": "#case"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      8.5,
+      6.0,
+      16.0
+     ],
+     "texture": "#case"
+    },
+    "up": {
+     "uv": [
+      6.0,
+      11.0,
+      14.0,
+      16.0
+     ],
+     "texture": "#case"
+    }
+   }
+  }
+ ],
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    113.48,
+    -76.39,
+    42.19
+   ],
+   "translation": [
+    1,
+    -2.75,
+    -3
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    123.49,
+    -78.83,
+    55.52
+   ],
+   "translation": [
+    1.5,
+    -3.5,
+    -3.25
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    157.75,
+    -87.35,
+    124.06
+   ],
+   "translation": [
+    1,
+    -0.25,
+    1.75
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    91.97,
+    61.74,
+    -46.06
+   ],
+   "translation": [
+    0,
+    -1.5,
+    -1
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    4.5,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "gui": {
+   "translation": [
+    0,
+    -1,
+    0
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "head": {
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "fixed": {
+   "translation": [
+    0,
+    0,
+    1
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  }
+ }
 }

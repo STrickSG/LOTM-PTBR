@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 
 import java.util.UUID;
 
@@ -239,6 +240,63 @@ public class SealingCaseBlockEntity extends BaseContainerBlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, SealingCaseBlockEntity entity) {
-        if (level instanceof ServerLevel serverLevel) entity.serverTick(serverLevel);
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (level.getGameTime() % 5 == 0) entity.openersCounter.recheckOpeners(level, pos, state);
+        entity.serverTick(serverLevel);
+    }
+
+    private static final float LID_SPEED = 0.1f;
+    private int openCount = 0;
+    private float openness = 0f;
+    private float previousOpenness = 0f;
+
+    private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
+        @Override
+        protected void onOpen(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state) {
+            level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5f, 0.7f);
+        }
+
+        @Override
+        protected void onClose(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state) {
+            level.playSound(null, pos, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.5f, 0.7f);
+        }
+
+        @Override
+        protected void openerCountChanged(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, int count, int openCount) {
+            level.blockEvent(pos, state.getBlock(), 1, openCount);
+        }
+
+        @Override
+        protected boolean isOwnContainer(@NotNull Player player) {
+            return !player.containerMenu.slots.isEmpty() && player.containerMenu.slots.getFirst().container == SealingCaseBlockEntity.this;
+        }
+    };
+
+    @Override
+    public void startOpen(@NotNull Player player) {
+        if (!remove && !player.isSpectator() && level != null) openersCounter.incrementOpeners(player, level, getBlockPos(), getBlockState());
+    }
+
+    @Override
+    public void stopOpen(@NotNull Player player) {
+        if (!remove && !player.isSpectator() && level != null) openersCounter.decrementOpeners(player, level, getBlockPos(), getBlockState());
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int type) {
+        if (id == 1) {
+            openCount = type;
+            return true;
+        }
+        return super.triggerEvent(id, type);
+    }
+
+    public float openness(float partialTick) {
+        return previousOpenness + (openness - previousOpenness) * partialTick;
+    }
+
+    public static void clientTick(Level level, BlockPos pos, BlockState state, SealingCaseBlockEntity entity) {
+        entity.previousOpenness = entity.openness;
+        entity.openness = Math.max(0f, Math.min(1f, entity.openness + (entity.openCount > 0 ? LID_SPEED : -LID_SPEED)));
     }
 }

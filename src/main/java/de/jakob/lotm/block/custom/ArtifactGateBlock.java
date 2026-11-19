@@ -48,10 +48,10 @@ public class ArtifactGateBlock extends BaseEntityBlock {
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, WIDTH * HEIGHT - 1);
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
-    private static final VoxelShape NORTH = Block.box(0, 0, 13, 16, 16, 16);
-    private static final VoxelShape SOUTH = Block.box(0, 0, 0, 16, 16, 3);
-    private static final VoxelShape WEST = Block.box(13, 0, 0, 16, 16, 16);
-    private static final VoxelShape EAST = Block.box(0, 0, 0, 3, 16, 16);
+    private static final VoxelShape NORTH = Block.box(0, 0, 10, 16, 16, 16);
+    private static final VoxelShape SOUTH = Block.box(0, 0, 0, 16, 16, 6);
+    private static final VoxelShape WEST = Block.box(10, 0, 0, 16, 16, 16);
+    private static final VoxelShape EAST = Block.box(0, 0, 0, 6, 16, 16);
 
     public ArtifactGateBlock(Properties properties) {
         super(properties);

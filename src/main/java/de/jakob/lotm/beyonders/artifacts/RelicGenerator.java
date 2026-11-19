@@ -18,7 +18,7 @@ public final class RelicGenerator {
     public record Relic(SealedArtifactData data, boolean bonded) {}
 
     private static final int[] ABILITY_POINTS = {20, 16, 13, 11, 9, 7, 6, 4, 3, 2};
-    private static final int[] NEGATIVE_POINTS = {24, 19, 16, 13, 11, 9, 7, 6, 5, 4};
+    private static final int[] NEGATIVE_POINTS = {24, 24, 19, 16, 13, 11, 9, 7, 6, 5};
     private static final float SAME_PATHWAY_BONUS = 0.15f;
     private static final float NEIGHBOR_BONUS = 0.10f;
     private static final float UNBONDED_NEGATIVE_MULTIPLIER = 1.2f;
@@ -26,6 +26,8 @@ public final class RelicGenerator {
     private static final float CORRUPTION_NEGATIVE_MULTIPLIER = 1.35f;
     private static final float CORRUPTED_NEGATIVE_MULTIPLIER = 1.25f;
     private static final float PARAGON_ABILITY_MULTIPLIER = 1.15f;
+    private static final int HEAVY_GRADE = 1;
+    private static final int HEAVY_COST = 6;
 
     private RelicGenerator() {
     }
@@ -107,6 +109,14 @@ public final class RelicGenerator {
         List<NegativeEffect.NegativeEffectType> pool = NegativeEffect.relicPool(pathways, sequence);
         List<NegativeEffect.NegativeEffectType> chosen = new ArrayList<>();
         int remaining = points;
+        if (SealedArtifactHandler.getGrade(sequence) <= HEAVY_GRADE) {
+            List<NegativeEffect.NegativeEffectType> heavy = pool.stream().filter(type -> NegativeEffect.pointCost(type) >= HEAVY_COST).toList();
+            if (!heavy.isEmpty()) {
+                NegativeEffect.NegativeEffectType picked = heavy.get(random.nextInt(heavy.size()));
+                chosen.add(picked);
+                remaining -= NegativeEffect.pointCost(picked);
+            }
+        }
         while (true) {
             int budget = remaining;
             List<NegativeEffect.NegativeEffectType> affordable = pool.stream()

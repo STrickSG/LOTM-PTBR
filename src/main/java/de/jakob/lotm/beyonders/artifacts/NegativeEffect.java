@@ -564,7 +564,70 @@ public class NegativeEffect {
         return pool;
     }
 
+    private static final Map<NegativeEffectType, Integer> DANGER_COSTS = Map.ofEntries(
+            Map.entry(NegativeEffectType.STOP_TIME, 8),
+            Map.entry(NegativeEffectType.WISH_CALAMITY, 8),
+            Map.entry(NegativeEffectType.NEAR_DEATH_PULSE, 8),
+            Map.entry(NegativeEffectType.LOSE_ABILITIES, 8),
+            Map.entry(NegativeEffectType.HEART_STOP, 7),
+            Map.entry(NegativeEffectType.LOSE_CONCEPTS, 7),
+            Map.entry(NegativeEffectType.TURN_TO_MARIONETTE, 7),
+            Map.entry(NegativeEffectType.STRUCK_BY_LIGHTNING, 7),
+            Map.entry(NegativeEffectType.RANDOM_TELEPORT, 6),
+            Map.entry(NegativeEffectType.PETRIFICATION, 6),
+            Map.entry(NegativeEffectType.DRAIN_HEALTH, 6),
+            Map.entry(NegativeEffectType.WITHER, 6),
+            Map.entry(NegativeEffectType.BLOOD_PRICE, 6),
+            Map.entry(NegativeEffectType.CALAMITY_ATTRACTION, 6),
+            Map.entry(NegativeEffectType.UNDEAD_ATTRACTION, 5),
+            Map.entry(NegativeEffectType.TARGETED_BY_ENTITIES, 5),
+            Map.entry(NegativeEffectType.MUTATED, 5),
+            Map.entry(NegativeEffectType.MENTAL_PLAGUE, 5),
+            Map.entry(NegativeEffectType.CONFLICT_WITH_ARTIFACTS, 5),
+            Map.entry(NegativeEffectType.JUDGEMENT, 5),
+            Map.entry(NegativeEffectType.CORRODED_EQUIPMENT, 5),
+            Map.entry(NegativeEffectType.WORN_EQUIPMENT, 5),
+            Map.entry(NegativeEffectType.ASLEEP, 4),
+            Map.entry(NegativeEffectType.POISON, 4),
+            Map.entry(NegativeEffectType.CURSED, 4),
+            Map.entry(NegativeEffectType.SILK_TRAP, 4),
+            Map.entry(NegativeEffectType.DEPRAVITY, 4),
+            Map.entry(NegativeEffectType.SPIRIT_HAUNTING, 4),
+            Map.entry(NegativeEffectType.FULL_MOON_WHISPERS, 4),
+            Map.entry(NegativeEffectType.BREATH_DEPLETION, 4),
+            Map.entry(NegativeEffectType.LAST_STAND_FRAILTY, 4),
+            Map.entry(NegativeEffectType.DEGENERATION, 4),
+            Map.entry(NegativeEffectType.WEALTH_DRAIN, 4),
+            Map.entry(NegativeEffectType.LAW_BINDING, 4),
+            Map.entry(NegativeEffectType.BLINDNESS, 3),
+            Map.entry(NegativeEffectType.BURN, 3),
+            Map.entry(NegativeEffectType.CRIMSON_CHAIN, 3),
+            Map.entry(NegativeEffectType.DRAIN_HUNGER, 3),
+            Map.entry(NegativeEffectType.GRAVE_CHILL, 3),
+            Map.entry(NegativeEffectType.TWILIGHT_DECLINE, 3),
+            Map.entry(NegativeEffectType.BAD_LUCK, 3),
+            Map.entry(NegativeEffectType.FATE_SPIN, 3),
+            Map.entry(NegativeEffectType.DISORDER, 3),
+            Map.entry(NegativeEffectType.RIGID_ORDER, 3),
+            Map.entry(NegativeEffectType.INFORMATION_OVERLOAD, 3),
+            Map.entry(NegativeEffectType.HEARING_WHISPERS, 3),
+            Map.entry(NegativeEffectType.SLOWNESS, 2),
+            Map.entry(NegativeEffectType.MINING_FATIGUE, 2),
+            Map.entry(NegativeEffectType.NAUSEA, 2),
+            Map.entry(NegativeEffectType.CHARM_BACKLASH, 2),
+            Map.entry(NegativeEffectType.FORGETFULNESS, 2),
+            Map.entry(NegativeEffectType.SHORT_BLINK, 2),
+            Map.entry(NegativeEffectType.WEAKNESS_WHEN_ALONE, 2),
+            Map.entry(NegativeEffectType.ROTTING_PROVISIONS, 2),
+            Map.entry(NegativeEffectType.GOLD_ITEM_DEBUFF, 2),
+            Map.entry(NegativeEffectType.HEAR_SOUNDS, 1),
+            Map.entry(NegativeEffectType.SLOWER_IN_HOT_PLACES, 1),
+            Map.entry(NegativeEffectType.SLOWER_IN_COLD_PLACES, 1)
+    );
+
     public static int pointCost(NegativeEffectType type) {
+        Integer danger = DANGER_COSTS.get(type);
+        if (danger != null) return danger;
         synchronized (POINT_COSTS) {
             Integer cached = POINT_COSTS.get(type);
             if (cached != null) return cached;

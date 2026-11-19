@@ -1,0 +1,137 @@
+{
+ "parent": "lotmcraft:item/charm_blank",
+ "overrides": [
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.01
+   },
+   "model": "lotmcraft:item/charm_abyss"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.02
+   },
+   "model": "lotmcraft:item/charm_black_emperor"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.03
+   },
+   "model": "lotmcraft:item/charm_chained"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.04
+   },
+   "model": "lotmcraft:item/charm_darkness"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.05
+   },
+   "model": "lotmcraft:item/charm_death"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.06
+   },
+   "model": "lotmcraft:item/charm_demoness"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.07
+   },
+   "model": "lotmcraft:item/charm_door"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.08
+   },
+   "model": "lotmcraft:item/charm_error"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.09
+   },
+   "model": "lotmcraft:item/charm_fool"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.1
+   },
+   "model": "lotmcraft:item/charm_hanged_man"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.11
+   },
+   "model": "lotmcraft:item/charm_hermit"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.12
+   },
+   "model": "lotmcraft:item/charm_justiciar"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.13
+   },
+   "model": "lotmcraft:item/charm_moon"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.14
+   },
+   "model": "lotmcraft:item/charm_mother"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.15
+   },
+   "model": "lotmcraft:item/charm_paragon"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.16
+   },
+   "model": "lotmcraft:item/charm_red_priest"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.17
+   },
+   "model": "lotmcraft:item/charm_sun"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.18
+   },
+   "model": "lotmcraft:item/charm_twilight_giant"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.19
+   },
+   "model": "lotmcraft:item/charm_tyrant"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.2
+   },
+   "model": "lotmcraft:item/charm_visionary"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.21
+   },
+   "model": "lotmcraft:item/charm_wheel_of_fortune"
+  },
+  {
+   "predicate": {
+    "lotmcraft:pathway": 0.22
+   },
+   "model": "lotmcraft:item/charm_white_tower"
+  }
+ ]
+}
