@@ -28,6 +28,11 @@ public class SpiritualityGemItem extends Item {
         return BeyonderData.getMaxSpirituality(REFERENCE_PATHWAY, BeyonderData.getSequence(entity, false, true)) * FRACTION;
     }
 
+    public static float chargeValue(LivingEntity entity) {
+        float value = value(entity);
+        return value > 0 ? value : BeyonderData.getMaxSpirituality(REFERENCE_PATHWAY, 9) * FRACTION;
+    }
+
     public static float offhandValue(LivingEntity entity) {
         return entity.getOffhandItem().getItem() instanceof SpiritualityGemItem ? value(entity) : 0f;
     }

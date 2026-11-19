@@ -1887,6 +1887,7 @@
   "block.lotmcraft.artifact_gate.too_weak": "The gate is attuned to someone stronger",
   "block.lotmcraft.artifact_gate.attuned": "The gate is attuned to you (Sequence %s)",
   "block.lotmcraft.artifact_gate.info": "Stored: %s | Collected: %s | Upkeep: %s/s | %s",
+  "block.lotmcraft.artifact_gate.charged": "Gate charged with %s spirituality (stored: %s)",
   "block.lotmcraft.artifact_gate.active": "Sealing",
   "block.lotmcraft.artifact_gate.inactive": "Not sealing",
   "ability.lotmcraft.angel_authority.temporary_artifact": "A temporary artifact cannot be shattered",

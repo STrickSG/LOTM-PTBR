@@ -39,6 +39,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import de.jakob.lotm.item.custom.SpiritualityGemItem;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionHand;
 
 public class ArtifactGateBlock extends BaseEntityBlock {
     public static final MapCodec<ArtifactGateBlock> CODEC = simpleCodec(ArtifactGateBlock::new);
@@ -165,6 +168,18 @@ public class ArtifactGateBlock extends BaseEntityBlock {
     @Override
     protected @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
         return RenderShape.MODEL;
+    }
+
+    @Override
+    protected @NotNull ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+        if (!(stack.getItem() instanceof SpiritualityGemItem)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level.isClientSide() || !(level.getBlockEntity(masterPos(pos, state)) instanceof ArtifactGateBlockEntity gate)) return ItemInteractionResult.SUCCESS;
+        float amount = SpiritualityGemItem.chargeValue(player);
+        gate.charge(amount);
+        if (!player.isCreative()) stack.shrink(1);
+        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1f, 1.2f);
+        AbilityUtil.sendActionBar(player, Component.translatable("block.lotmcraft.artifact_gate.charged", Math.round(amount), Math.round(gate.stored())).withStyle(ChatFormatting.AQUA));
+        return ItemInteractionResult.CONSUME;
     }
 
     @Override

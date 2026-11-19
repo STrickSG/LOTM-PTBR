@@ -38,11 +38,15 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import de.jakob.lotm.item.custom.SpiritualityGemItem;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionHand;
 
 public class SealingCaseBlock extends BaseEntityBlock {
     public static final MapCodec<SealingCaseBlock> CODEC = simpleCodec(SealingCaseBlock::new);
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private static final float SPIRITUALITY_PER_DURABILITY = 5f;
     private static final VoxelShape NORTH_SHAPE = Block.box(2.5, 0, 0, 12.5, 10.5, 16);
     private static final VoxelShape SOUTH_SHAPE = Block.box(3.5, 0, 0, 13.5, 10.5, 16);
     private static final VoxelShape EAST_SHAPE = Block.box(0, 0, 2.5, 16, 10.5, 12.5);
@@ -100,6 +104,22 @@ public class SealingCaseBlock extends BaseEntityBlock {
 
     private static void bar(Player player, String key, Object... args) {
         AbilityUtil.sendActionBar(player, Component.translatable(key, args).withStyle(ChatFormatting.AQUA));
+    }
+
+    @Override
+    protected @NotNull ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+        if (!(stack.getItem() instanceof SpiritualityGemItem)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof SealingCaseBlockEntity sealing)) return ItemInteractionResult.SUCCESS;
+        int missing = sealing.maxDurability() - sealing.durability();
+        if (missing <= 0) {
+            bar(player, "block.lotmcraft.sealing_case.full", sealing.durability(), sealing.maxDurability());
+            return ItemInteractionResult.CONSUME;
+        }
+        sealing.restore(Math.max(1, Math.round(SpiritualityGemItem.chargeValue(player) / SPIRITUALITY_PER_DURABILITY)));
+        if (!player.isCreative()) stack.shrink(1);
+        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1f, 1.2f);
+        bar(player, "block.lotmcraft.sealing_case.restored", sealing.durability(), sealing.maxDurability());
+        return ItemInteractionResult.CONSUME;
     }
 
     @Override

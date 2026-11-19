@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -133,15 +134,18 @@ public class LifeExtractionAbility extends SelectableAbility {
 
     private static void drain(ServerLevel level, LivingEntity entity, List<LivingEntity> targets, float damage, boolean absorb) {
         float total = 0;
+        float harvested = 0;
         for (LivingEntity target : targets) {
             float before = target.getHealth();
             target.hurt(ModDamageTypes.source(level, ModDamageTypes.SPIRITUAL, entity), damage);
-            total += Math.max(0, before - target.getHealth());
+            float dealt = Math.max(0, before - target.getHealth());
+            total += dealt;
+            if (target.isDeadOrDying() && (BeyonderData.isBeyonder(target) || SpiritHandler.isSpirit(target))) harvested += Math.max(dealt, target.getMaxHealth());
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 10, 0.3, 0.3, 0.3, 0);
         }
         if (absorb) entity.heal(total * ABSORB_FRACTION);
-        else if (entity instanceof Player player && total > 0) {
-            ItemStack gems = new ItemStack(ModItems.SPIRITUALITY_GEM.get(), Math.max(1, Math.round(total / DAMAGE_PER_GEM)));
+        else if (entity instanceof Player player && harvested > 0) {
+            ItemStack gems = new ItemStack(ModItems.SPIRITUALITY_GEM.get(), Math.max(1, Math.round(harvested / DAMAGE_PER_GEM)));
             if (!player.getInventory().add(gems)) player.drop(gems, false);
         }
     }

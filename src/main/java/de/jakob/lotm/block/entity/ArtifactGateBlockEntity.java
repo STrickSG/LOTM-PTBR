@@ -101,6 +101,12 @@ public class ArtifactGateBlockEntity extends BlockEntity {
         return roomValid && room.contains(pos.asLong());
     }
 
+    public void charge(float amount) {
+        stored += amount;
+        total += amount;
+        setChanged();
+    }
+
     public List<BlockPos> cases() {
         return cases;
     }
