@@ -1,7 +1,7 @@
 package de.jakob.lotm.block.entity;
 
 import de.jakob.lotm.beyonders.abilities.paragon.passives.AppraisalPassiveAbility;
-import de.jakob.lotm.beyonders.artifacts.LivingRelics;
+import de.jakob.lotm.beyonders.artifacts.LivingArtifacts;
 import de.jakob.lotm.beyonders.artifacts.ArtifactInfluenceHandler;
 import de.jakob.lotm.beyonders.artifacts.NegativeEffect;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-public class RelicBlockEntity extends BlockEntity {
+public class ArtifactBlockEntity extends BlockEntity {
     private static final double EFFECT_RADIUS = 6;
     private static final int MIN_PULSE_SECONDS = 8;
     private static final int MAX_PULSE_SECONDS = 15;
@@ -47,30 +47,30 @@ public class RelicBlockEntity extends BlockEntity {
     private static final int MAX_CAST_SECONDS = 90;
     private static final int SEALED_CAST_MULTIPLIER = 2;
 
-    private ItemStack relic = ItemStack.EMPTY;
+    private ItemStack artifact = ItemStack.EMPTY;
     private long nextPulse = 0;
     private long nextCast = 0;
 
-    public RelicBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.RELIC_BLOCK_BE.get(), pos, state);
+    public ArtifactBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.ARTIFACT_BLOCK_BE.get(), pos, state);
     }
 
-    public ItemStack relic() {
-        return relic;
+    public ItemStack artifact() {
+        return artifact;
     }
 
-    public void setRelic(ItemStack relic) {
-        this.relic = relic;
+    public void setArtifact(ItemStack artifact) {
+        this.artifact = artifact;
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
     public SealedArtifactData data() {
-        return relic.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+        return artifact.get(ModDataComponents.SEALED_ARTIFACT_DATA);
     }
 
     public BlockState bondedState() {
-        String bonded = relic.get(ModDataComponents.SEALED_ARTIFACT_BONDED);
+        String bonded = artifact.get(ModDataComponents.SEALED_ARTIFACT_BONDED);
         ResourceLocation id = bonded == null ? null : ResourceLocation.tryParse(bonded);
         if (id != null && BuiltInRegistries.ITEM.get(id) instanceof BlockItem blockItem) return blockItem.getBlock().defaultBlockState();
         return Blocks.AMETHYST_BLOCK.defaultBlockState();
@@ -90,7 +90,7 @@ public class RelicBlockEntity extends BlockEntity {
     }
 
     public void serverTick(ServerLevel level) {
-        if (level.getGameTime() % 20 != 0 || relic.isEmpty()) return;
+        if (level.getGameTime() % 20 != 0 || artifact.isEmpty()) return;
         SealedArtifactData data = data();
         if (data == null) return;
         if (suppressed()) {
@@ -106,10 +106,10 @@ public class RelicBlockEntity extends BlockEntity {
         }
         if (now < nextPulse) return;
         nextPulse = now + 20L * (MIN_PULSE_SECONDS + level.random.nextInt(MAX_PULSE_SECONDS - MIN_PULSE_SECONDS + 1));
-        boolean sealed = ArtifactInfluenceHandler.isSealed(relic);
+        boolean sealed = ArtifactInfluenceHandler.isSealed(artifact);
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || player.isCreative() || player.distanceToSqr(worldPosition.getCenter()) > EFFECT_RADIUS * EFFECT_RADIUS) continue;
-            if (AppraisalPassiveAbility.immuneTo(player, data.sequence()) || LivingRelics.blocksNegatives(relic)) continue;
+            if (AppraisalPassiveAbility.immuneTo(player, data.sequence()) || LivingArtifacts.blocksNegatives(artifact)) continue;
             for (NegativeEffect effect : data.negativeEffect()) {
                 if (NegativeEffect.useOnlyTick.contains(effect.getType())) continue;
                 effect.apply(player, false, List.of(data.pathway()), sealed, 1);
@@ -118,7 +118,7 @@ public class RelicBlockEntity extends BlockEntity {
     }
 
     private void scheduleCast(ServerLevel level, long now) {
-        int multiplier = ArtifactInfluenceHandler.isSealed(relic) ? SEALED_CAST_MULTIPLIER : 1;
+        int multiplier = ArtifactInfluenceHandler.isSealed(artifact) ? SEALED_CAST_MULTIPLIER : 1;
         nextCast = now + 20L * multiplier * (MIN_CAST_SECONDS + level.random.nextInt(MAX_CAST_SECONDS - MIN_CAST_SECONDS + 1));
         setChanged();
     }
@@ -160,7 +160,7 @@ public class RelicBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
-        if (!relic.isEmpty()) tag.put("relic", relic.save(registries));
+        if (!artifact.isEmpty()) tag.put("artifact", artifact.save(registries));
         tag.putLong("next_pulse", nextPulse);
         tag.putLong("next_cast", nextCast);
     }
@@ -168,7 +168,7 @@ public class RelicBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
-        relic = tag.contains("relic") ? ItemStack.parseOptional(registries, tag.getCompound("relic")) : ItemStack.EMPTY;
+        artifact = tag.contains("artifact") ? ItemStack.parseOptional(registries, tag.getCompound("artifact")) : ItemStack.EMPTY;
         nextPulse = tag.getLong("next_pulse");
         nextCast = tag.getLong("next_cast");
     }
@@ -183,7 +183,7 @@ public class RelicBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, RelicBlockEntity entity) {
+    public static void tick(Level level, BlockPos pos, BlockState state, ArtifactBlockEntity entity) {
         if (level instanceof ServerLevel serverLevel) entity.serverTick(serverLevel);
     }
 }

@@ -551,7 +551,7 @@ public class NegativeEffect {
 
     private static final Map<NegativeEffectType, Integer> POINT_COSTS = new EnumMap<>(NegativeEffectType.class);
 
-    public static List<NegativeEffectType> relicPool(List<String> pathways, int sequence) {
+    public static List<NegativeEffectType> artifactPool(List<String> pathways, int sequence) {
         List<NegativeEffectType> pool = new ArrayList<>();
         for (String pathway : pathways) {
             for (NegativeEffectType type : getPathwayEffects(pathway, sequence)) {

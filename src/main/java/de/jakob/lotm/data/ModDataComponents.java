@@ -263,8 +263,8 @@ public class ModDataComponents {
                             .networkSynchronized(ByteBufCodecs.VAR_LONG)
                             .build());
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> LIVING_RELIC =
-            DATA_COMPONENT_TYPES.register("living_relic",
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> LIVING_ARTIFACT =
+            DATA_COMPONENT_TYPES.register("living_artifact",
                     () -> DataComponentType.<CompoundTag>builder()
                             .persistent(CompoundTag.CODEC)
                             .networkSynchronized(ByteBufCodecs.COMPOUND_TAG)

@@ -56,7 +56,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import de.jakob.lotm.block.custom.RelicBlock;
+import de.jakob.lotm.block.custom.ArtifactBlock;
 
 import java.util.*;
 import java.util.regex.Pattern;
@@ -314,7 +314,7 @@ public class ConcealmentAbility extends SelectableAbility {
                         return;
                     }
 
-                    if(blockState.isAir() || blockState.getBlock() instanceof RelicBlock) {
+                    if(blockState.isAir() || blockState.getBlock() instanceof ArtifactBlock) {
                         processedBlocks.add(blockPos);
                         return;
                     }

@@ -49,7 +49,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public final class LivingRelics {
+public final class LivingArtifacts {
     public static final float LIVING_CHANCE = 0.2f;
     public static final int HIGH_MOOD = 50;
     public static final int LOW_MOOD = -50;
@@ -74,12 +74,12 @@ public final class LivingRelics {
     private static final double CARRIER_TELEPORT_RANGE = 96;
     private static final double CARRIER_SPEED = 0.8;
     private static final int WANDER_REPEAT_TICKS = 2400;
-    private static final String CARRIER = "lotm_relic_carrier";
-    private static final String CARRIER_FORMER = "lotm_relic_former";
+    private static final String CARRIER = "lotm_artifact_carrier";
+    private static final String CARRIER_FORMER = "lotm_artifact_former";
 
     public enum Mood {HIGH, NEUTRAL, LOW}
 
-    private LivingRelics() {
+    private LivingArtifacts() {
     }
 
     private static List<String> pathwayDesires(String pathway) {
@@ -108,21 +108,21 @@ public final class LivingRelics {
         CompoundTag tag = new CompoundTag();
         tag.put("desires", desires);
         tag.putInt("mood", 0);
-        stack.set(ModDataComponents.LIVING_RELIC, tag);
+        stack.set(ModDataComponents.LIVING_ARTIFACT, tag);
     }
 
     public static boolean isLiving(ItemStack stack) {
-        return stack.has(ModDataComponents.LIVING_RELIC);
+        return stack.has(ModDataComponents.LIVING_ARTIFACT);
     }
 
     private static CompoundTag tag(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.LIVING_RELIC, new CompoundTag());
+        return stack.getOrDefault(ModDataComponents.LIVING_ARTIFACT, new CompoundTag());
     }
 
     private static void update(ItemStack stack, Consumer<CompoundTag> change) {
         CompoundTag tag = tag(stack).copy();
         change.accept(tag);
-        stack.set(ModDataComponents.LIVING_RELIC, tag);
+        stack.set(ModDataComponents.LIVING_ARTIFACT, tag);
     }
 
     public static int mood(ItemStack stack) {
@@ -166,7 +166,7 @@ public final class LivingRelics {
 
     public static boolean refusesNow(Player player, ItemStack stack) {
         if (moodLevel(stack) != Mood.LOW || player.getRandom().nextFloat() >= LOW_REFUSE_CHANCE) return false;
-        AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_relic.refuses").withStyle(ChatFormatting.DARK_RED));
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_artifact.refuses").withStyle(ChatFormatting.DARK_RED));
         return true;
     }
 
@@ -234,22 +234,22 @@ public final class LivingRelics {
             int mood = mood(stack);
             if (mood <= LOW_MOOD && player.getRandom().nextFloat() < SELF_CAST_CHANCE) {
                 castOn(player, stack);
-                AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_relic.self_cast").withStyle(ChatFormatting.DARK_RED));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_artifact.self_cast").withStyle(ChatFormatting.DARK_RED));
             }
             if (mood <= MURDEROUS_MOOD && player.getRandom().nextFloat() < MURDER_CHANCE) {
                 player.hurt(player.damageSources().magic(), MURDER_DAMAGE);
-                AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_relic.murder").withStyle(ChatFormatting.DARK_RED));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_artifact.murder").withStyle(ChatFormatting.DARK_RED));
             }
             if (mood <= HOSTILE_MOOD && player.getRandom().nextFloat() < LEAVE_CHANCE) {
-                ItemStack relic = stack.copy();
+                ItemStack artifact = stack.copy();
                 inventory.setItem(slot, ItemStack.EMPTY);
-                spawnCarrier(level, player.position(), relic, player.getUUID());
-                player.sendSystemMessage(Component.translatable("lotm.living_relic.left").withStyle(ChatFormatting.DARK_RED));
+                spawnCarrier(level, player.position(), artifact, player.getUUID());
+                player.sendSystemMessage(Component.translatable("lotm.living_artifact.left").withStyle(ChatFormatting.DARK_RED));
             }
         }
     }
 
-    private static void spawnCarrier(ServerLevel level, Vec3 at, ItemStack relic, UUID former) {
+    private static void spawnCarrier(ServerLevel level, Vec3 at, ItemStack artifact, UUID former) {
         Allay allay = EntityType.ALLAY.create(level);
         if (allay == null) return;
         allay.moveTo(at.x, at.y + 1, at.z);
@@ -259,7 +259,7 @@ public final class LivingRelics {
         allay.setNoGravity(true);
         allay.setSilent(true);
         allay.setPersistenceRequired();
-        allay.setItemInHand(InteractionHand.MAIN_HAND, relic);
+        allay.setItemInHand(InteractionHand.MAIN_HAND, artifact);
         allay.getPersistentData().putBoolean(CARRIER, true);
         allay.getPersistentData().putUUID(CARRIER_FORMER, former);
         level.addFreshEntity(allay);
@@ -269,8 +269,8 @@ public final class LivingRelics {
     public static void onCarrierTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof Allay allay) || !(allay.level() instanceof ServerLevel level) || !allay.getPersistentData().getBoolean(CARRIER)) return;
         if (allay.tickCount % 5 != 0) return;
-        ItemStack relic = allay.getMainHandItem();
-        if (relic.isEmpty()) {
+        ItemStack artifact = allay.getMainHandItem();
+        if (artifact.isEmpty()) {
             allay.discard();
             return;
         }
@@ -291,7 +291,7 @@ public final class LivingRelics {
         }
         double distance = Math.sqrt(best);
         if (distance <= CARRIER_DROP_RANGE) {
-            ItemStack dropped = relic.copy();
+            ItemStack dropped = artifact.copy();
             update(dropped, tag -> tag.putLong("wandering", level.getGameTime()));
             ItemEntity item = new ItemEntity(level, allay.getX(), allay.getY(), allay.getZ(), dropped);
             level.addFreshEntity(item);
@@ -312,9 +312,9 @@ public final class LivingRelics {
         if (!(entity.level() instanceof ServerLevel level) || !isLiving(entity.getItem())) return;
         CompoundTag tag = tag(entity.getItem());
         if (!tag.contains("wandering") || level.getGameTime() - tag.getLong("wandering") < WANDER_REPEAT_TICKS) return;
-        ItemStack relic = entity.getItem().copy();
+        ItemStack artifact = entity.getItem().copy();
         UUID former = tag.hasUUID("owner") ? tag.getUUID("owner") : UUID.randomUUID();
-        spawnCarrier(level, entity.position(), relic, former);
+        spawnCarrier(level, entity.position(), artifact, former);
         entity.discard();
     }
 
@@ -355,7 +355,7 @@ public final class LivingRelics {
             if (moodLevel(stack) != Mood.HIGH || now - tag(stack).getLong("danger") < DANGER_COOLDOWN) continue;
             update(stack, tag -> tag.putLong("danger", now));
             SealedArtifactItem.activate(player.serverLevel(), player, stack);
-            AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_relic.protects").withStyle(ChatFormatting.GOLD));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_artifact.protects").withStyle(ChatFormatting.GOLD));
             return;
         }
     }
@@ -363,25 +363,25 @@ public final class LivingRelics {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onDrops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        List<ItemStack> returning = new ArrayList<>(player.getData(ModAttachments.RETURNING_RELICS));
+        List<ItemStack> returning = new ArrayList<>(player.getData(ModAttachments.RETURNING_ARTIFACTS));
         event.getDrops().removeIf(drop -> {
             if (moodLevel(drop.getItem()) != Mood.HIGH) return false;
             returning.add(drop.getItem().copy());
             return true;
         });
-        player.setData(ModAttachments.RETURNING_RELICS, returning);
+        player.setData(ModAttachments.RETURNING_ARTIFACTS, returning);
     }
 
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        List<ItemStack> returning = player.getData(ModAttachments.RETURNING_RELICS);
+        List<ItemStack> returning = player.getData(ModAttachments.RETURNING_ARTIFACTS);
         if (returning.isEmpty()) return;
-        for (ItemStack relic : returning) {
-            if (!player.getInventory().add(relic.copy())) player.drop(relic.copy(), false);
+        for (ItemStack artifact : returning) {
+            if (!player.getInventory().add(artifact.copy())) player.drop(artifact.copy(), false);
         }
-        player.setData(ModAttachments.RETURNING_RELICS, List.of());
+        player.setData(ModAttachments.RETURNING_ARTIFACTS, List.of());
         player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.2f);
-        player.sendSystemMessage(Component.translatable("lotm.living_relic.returned").withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(Component.translatable("lotm.living_artifact.returned").withStyle(ChatFormatting.GOLD));
     }
 }

@@ -74,7 +74,7 @@ public class SealedArtifactAnvilRecipe {
         // Initialize selected ability index
         result.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0);
         result.set(ModDataComponents.SEALED_ARTIFACT_BONDED, BuiltInRegistries.ITEM.getKey(left.getItem()).toString());
-        result.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(left.getItem(), new Random(event.getPlayer().getRandom().nextLong())));
+        result.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.artifactName(left.getItem(), new Random(event.getPlayer().getRandom().nextLong())));
 
         result.set(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, baseType);
 

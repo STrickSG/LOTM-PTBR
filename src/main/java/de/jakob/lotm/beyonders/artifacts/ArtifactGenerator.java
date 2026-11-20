@@ -10,12 +10,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
-public final class RelicGenerator {
+public final class ArtifactGenerator {
     public enum Method {ANVIL, TIME, LOSING_CONTROL, CORRUPTION, PARAGON}
 
     public record Source(String pathway, int sequence) {}
 
-    public record Relic(SealedArtifactData data, boolean bonded) {}
+    public record GeneratedArtifact(SealedArtifactData data, boolean bonded) {}
 
     private static final int[] ABILITY_POINTS = {20, 16, 13, 11, 9, 7, 6, 4, 3, 2};
     private static final int[] NEGATIVE_POINTS = {24, 24, 19, 16, 13, 11, 9, 7, 6, 5};
@@ -29,14 +29,14 @@ public final class RelicGenerator {
     private static final int HEAVY_GRADE = 1;
     private static final int HEAVY_COST = 6;
 
-    private RelicGenerator() {
+    private ArtifactGenerator() {
     }
 
     public static boolean absorbable(Source base, Source other) {
         return other.pathway().equals(base.pathway()) || PathwayConflicts.adjacent(base.pathway(), other.pathway());
     }
 
-    public static Relic generate(Source base, List<Source> additional, Method method, ArtifactAbilityType bondedType, boolean corrupted, Random random) {
+    public static GeneratedArtifact generate(Source base, List<Source> additional, Method method, ArtifactAbilityType bondedType, boolean corrupted, Random random) {
         int sequence = Math.max(0, Math.min(9, base.sequence()));
         List<String> pathways = new ArrayList<>();
         pathways.add(base.pathway());
@@ -62,7 +62,7 @@ public final class RelicGenerator {
         List<Ability> abilities = pickAbilities(pool, bonded && !anyAbility ? bondedType : null, abilityPoints, random);
         List<NegativeEffect> negatives = pickNegatives(pathways, sequence, negativePoints, corrupted || method == Method.CORRUPTION, random);
         ArtifactAbilityType type = anyAbility || abilities.isEmpty() ? (bonded ? bondedType : ArtifactAbilityType.ITEM) : abilities.getFirst().getArtifactType();
-        return new Relic(new SealedArtifactData(base.pathway(), sequence, abilities, negatives, type.name()), bonded);
+        return new GeneratedArtifact(new SealedArtifactData(base.pathway(), sequence, abilities, negatives, type.name()), bonded);
     }
 
     private record PricedAbility(Ability ability, int cost) {}
@@ -106,7 +106,7 @@ public final class RelicGenerator {
     }
 
     private static List<NegativeEffect> pickNegatives(List<String> pathways, int sequence, int points, boolean severe, Random random) {
-        List<NegativeEffect.NegativeEffectType> pool = NegativeEffect.relicPool(pathways, sequence);
+        List<NegativeEffect.NegativeEffectType> pool = NegativeEffect.artifactPool(pathways, sequence);
         List<NegativeEffect.NegativeEffectType> chosen = new ArrayList<>();
         int remaining = points;
         if (SealedArtifactHandler.getGrade(sequence) <= HEAVY_GRADE) {

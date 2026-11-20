@@ -19,7 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import de.jakob.lotm.beyonders.artifacts.RelicGenerator;
+import de.jakob.lotm.beyonders.artifacts.ArtifactGenerator;
 import de.jakob.lotm.beyonders.artifacts.ArtifactAbilityType;
 import de.jakob.lotm.beyonders.artifacts.ArtifactInfluenceHandler;
 
@@ -166,7 +166,7 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         long seed = manufacturingSeed() ^ ((long) BuiltInRegistries.ITEM.getKey(characteristic).hashCode() << 16) ^ (chosenNegatives == null ? 0L : STAGE_SALT);
         for (int i = 0; i < OPTION_COUNT; i++) {
             SealedArtifactData generated = SealedArtifactHandler.createSealedArtifactData(characteristic.getPathway(), characteristic.getSequence(),
-                    bondedType(), extra, RelicGenerator.Method.PARAGON, new Random(seed + i * OPTION_SALT));
+                    bondedType(), extra, ArtifactGenerator.Method.PARAGON, new Random(seed + i * OPTION_SALT));
             StringBuilder option = new StringBuilder();
             if (chosenNegatives == null) {
                 List<NegativeEffect> negatives = fitNegatives(generated.negativeEffect(), characteristic,
@@ -273,7 +273,7 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         artifact.set(ModDataComponents.SEALED_ARTIFACT_BONDED, BuiltInRegistries.ITEM.getKey(main().getItem()).toString());
         artifact.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
         artifact.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
-        artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(main().getItem(), new Random(player.getRandom().nextLong())));
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.artifactName(main().getItem(), new Random(player.getRandom().nextLong())));
         if (ArtifactInfluenceHandler.isSealed(ingredient())) {
             artifact.set(ModDataComponents.SEALED_ARTIFACT_SEALED, true);
             Long until = ingredient().get(ModDataComponents.SEALED_UNTIL);

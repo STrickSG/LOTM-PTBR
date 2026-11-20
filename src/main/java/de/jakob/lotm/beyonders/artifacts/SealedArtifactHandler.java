@@ -30,7 +30,7 @@ public class SealedArtifactHandler {
     private static final Random RANDOM = new Random();
 
     public static final int NAME_ADJECTIVES = 58;
-    public static final String RELIC_PREFIX = "relic|";
+    public static final String ARTIFACT_NAME_PREFIX = "artifact|";
     public static final int NAME_EPITHETS = 66;
     public static final int NAME_TITLES = 64;
 
@@ -101,15 +101,15 @@ public class SealedArtifactHandler {
     }
 
     public static SealedArtifactData createSealedArtifactData(String pathway, Integer sequence, String baseItem, int extraNegatives, Random random) {
-        return createSealedArtifactData(pathway, sequence, baseItem, extraNegatives, RelicGenerator.Method.ANVIL, random);
+        return createSealedArtifactData(pathway, sequence, baseItem, extraNegatives, ArtifactGenerator.Method.ANVIL, random);
     }
 
-    public static SealedArtifactData createSealedArtifactData(String pathway, Integer sequence, String baseItem, int extraNegatives, RelicGenerator.Method method, Random random) {
+    public static SealedArtifactData createSealedArtifactData(String pathway, Integer sequence, String baseItem, int extraNegatives, ArtifactGenerator.Method method, Random random) {
         return createSealedArtifactData(pathway, sequence, ArtifactAbilityType.ofBaseType(baseItem), extraNegatives, method, random);
     }
 
-    public static SealedArtifactData createSealedArtifactData(String pathway, Integer sequence, ArtifactAbilityType bondedType, int extraNegatives, RelicGenerator.Method method, Random random) {
-        return RelicGenerator.generate(new RelicGenerator.Source(pathway, sequence), List.of(), method, bondedType, extraNegatives > 0, random).data();
+    public static SealedArtifactData createSealedArtifactData(String pathway, Integer sequence, ArtifactAbilityType bondedType, int extraNegatives, ArtifactGenerator.Method method, Random random) {
+        return ArtifactGenerator.generate(new ArtifactGenerator.Source(pathway, sequence), List.of(), method, bondedType, extraNegatives > 0, random).data();
     }
 
     public static boolean isTypedBaseItem(Item item) {
@@ -123,15 +123,15 @@ public class SealedArtifactHandler {
         Item bondedItem = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
         ArtifactAbilityType type = isTypedBaseItem(bondedItem) ? ArtifactAbilityType.ofItem(bondedItem)
                 : ArtifactAbilityType.ofBaseType(artifact.getOrDefault(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, "item"));
-        return createSealedArtifactData(pathway, sequence, type, extraNegatives, RelicGenerator.Method.ANVIL, RANDOM);
+        return createSealedArtifactData(pathway, sequence, type, extraNegatives, ArtifactGenerator.Method.ANVIL, RANDOM);
     }
 
-    public static String relicName(Item bonded, Random random) {
+    public static String artifactName(Item bonded, Random random) {
         String item = bonded == null || bonded == Items.AIR ? "" : BuiltInRegistries.ITEM.getKey(bonded).toString();
-        return RELIC_PREFIX + random.nextInt(NAME_ADJECTIVES) + "|" + item + "|" + random.nextInt(NAME_TITLES);
+        return ARTIFACT_NAME_PREFIX + random.nextInt(NAME_ADJECTIVES) + "|" + item + "|" + random.nextInt(NAME_TITLES);
     }
 
-    public static String relicName(ItemStack artifact) {
+    public static String artifactName(ItemStack artifact) {
         String bonded = artifact.get(ModDataComponents.SEALED_ARTIFACT_BONDED);
         ResourceLocation id = bonded == null ? null : ResourceLocation.tryParse(bonded);
         Item item = id != null ? BuiltInRegistries.ITEM.get(id) : switch (artifact.getOrDefault(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE, "item")) {
@@ -142,12 +142,12 @@ public class SealedArtifactHandler {
             case "star" -> Items.NETHER_STAR;
             default -> null;
         };
-        return relicName(item, new Random(RANDOM.nextLong()));
+        return artifactName(item, new Random(RANDOM.nextLong()));
     }
 
     public static MutableComponent nameComponent(String name, String baseType, SealedArtifactData data) {
         if (name == null || name.isBlank()) return null;
-        if (name.startsWith(RELIC_PREFIX)) {
+        if (name.startsWith(ARTIFACT_NAME_PREFIX)) {
             String[] parts = name.split("\\|", 4);
             Component adjective = Component.translatable("lotm.artifact_name.adjective." + (parts.length > 1 ? parts[1] : "0"));
             String itemId = parts.length > 2 ? parts[2] : "";
@@ -156,12 +156,12 @@ public class SealedArtifactHandler {
             PathwayInfos info = data == null ? null : BeyonderData.pathwayInfos.get(data.pathway());
             Component title = parts.length > 3 ? Component.translatable("lotm.artifact_name.title." + parts[3]) : null;
             if (info == null || data.sequence() < 0 || data.sequence() >= info.sequenceNames().length) {
-                return title == null ? Component.translatable("lotm.sealed_artifact.relic_name_short", adjective, item)
-                        : Component.translatable("lotm.sealed_artifact.relic_name_short_titled", title, adjective, item);
+                return title == null ? Component.translatable("lotm.sealed_artifact.artifact_name_short", adjective, item)
+                        : Component.translatable("lotm.sealed_artifact.artifact_name_short_titled", title, adjective, item);
             }
             Component sequence = Component.translatable("lotm.sequence." + info.sequenceNames()[data.sequence()]);
-            return title == null ? Component.translatable("lotm.sealed_artifact.relic_name", adjective, item, sequence)
-                    : Component.translatable("lotm.sealed_artifact.relic_name_titled", adjective, item, title, sequence);
+            return title == null ? Component.translatable("lotm.sealed_artifact.artifact_name", adjective, item, sequence)
+                    : Component.translatable("lotm.sealed_artifact.artifact_name_titled", adjective, item, title, sequence);
         }
         if (name.matches("\\d+:\\d+")) {
             String[] parts = name.split(":");

@@ -152,8 +152,8 @@ public class ModBlocks {
                     .noOcclusion()
             ));
 
-    public static final DeferredBlock<Block> RELIC_BLOCK = BLOCKS.register("relic_block",
-            () -> new RelicBlock(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<Block> ARTIFACT_BLOCK = BLOCKS.register("artifact_block",
+            () -> new ArtifactBlock(BlockBehaviour.Properties.of()
                     .strength(3.0f, 1200f)
                     .noOcclusion()
                     .sound(SoundType.AMETHYST)

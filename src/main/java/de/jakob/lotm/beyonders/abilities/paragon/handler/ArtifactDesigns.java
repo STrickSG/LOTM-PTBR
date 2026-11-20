@@ -97,7 +97,7 @@ public final class ArtifactDesigns {
         artifact.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0);
         artifact.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
         artifact.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
-        artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(artifact));
+        artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.artifactName(artifact));
         return artifact;
     }
 

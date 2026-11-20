@@ -27,16 +27,16 @@ public final class ArtifactDeathFormation {
     private ArtifactDeathFormation() {
     }
 
-    private static RelicGenerator.Method methodOf(DamageSource source) {
-        if (source.is(ModDamageTypes.CORRUPTION)) return RelicGenerator.Method.CORRUPTION;
-        if (source.is(ModDamageTypes.LOOSING_CONTROL)) return RelicGenerator.Method.LOSING_CONTROL;
+    private static ArtifactGenerator.Method methodOf(DamageSource source) {
+        if (source.is(ModDamageTypes.CORRUPTION)) return ArtifactGenerator.Method.CORRUPTION;
+        if (source.is(ModDamageTypes.LOOSING_CONTROL)) return ArtifactGenerator.Method.LOSING_CONTROL;
         return null;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDrops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) return;
-        RelicGenerator.Method method = methodOf(event.getSource());
+        ArtifactGenerator.Method method = methodOf(event.getSource());
         if (method == null) return;
 
         ItemEntity baseEntity = null;
@@ -48,12 +48,12 @@ public final class ArtifactDeathFormation {
         if (baseEntity == null) return;
 
         ItemStack baseStack = baseEntity.getItem();
-        RelicGenerator.Source base = ArtifactFormationHandler.sourceOf(baseStack);
+        ArtifactGenerator.Source base = ArtifactFormationHandler.sourceOf(baseStack);
         List<ItemStack> consumed = new ArrayList<>();
         consumed.add(baseStack.copyWithCount(1));
         baseStack.shrink(1);
 
-        List<RelicGenerator.Source> additional = new ArrayList<>();
+        List<ArtifactGenerator.Source> additional = new ArrayList<>();
         List<ItemEntity> bondCandidates = new ArrayList<>();
         Iterator<ItemEntity> iterator = event.getDrops().iterator();
         while (iterator.hasNext()) {
@@ -63,8 +63,8 @@ public final class ArtifactDeathFormation {
                 iterator.remove();
                 continue;
             }
-            RelicGenerator.Source source = ArtifactFormationHandler.sourceOf(stack);
-            if (source != null && source.sequence() >= base.sequence() && RelicGenerator.absorbable(base, source)) {
+            ArtifactGenerator.Source source = ArtifactFormationHandler.sourceOf(stack);
+            if (source != null && source.sequence() >= base.sequence() && ArtifactGenerator.absorbable(base, source)) {
                 for (int count = 0; count < stack.getCount(); count++) additional.add(source);
                 consumed.add(stack.copy());
                 iterator.remove();
@@ -81,12 +81,12 @@ public final class ArtifactDeathFormation {
             bonded = chosen.getItem().copyWithCount(1);
         }
 
-        ItemStack relic = ArtifactFormationHandler.createRelic(base, additional, method, bonded, consumed, random);
-        if (chosen != null && relic.has(ModDataComponents.SEALED_ARTIFACT_BONDED)) {
+        ItemStack artifact = ArtifactFormationHandler.createArtifact(base, additional, method, bonded, consumed, random);
+        if (chosen != null && artifact.has(ModDataComponents.SEALED_ARTIFACT_BONDED)) {
             chosen.getItem().shrink(1);
             if (chosen.getItem().isEmpty()) event.getDrops().remove(chosen);
         }
-        event.getDrops().add(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), relic));
+        event.getDrops().add(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), artifact));
         level.sendParticles(ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 1, player.getZ(), 40, 0.4, 0.6, 0.4, 0.03);
         level.playSound(null, player.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 1f, 0.5f);
     }

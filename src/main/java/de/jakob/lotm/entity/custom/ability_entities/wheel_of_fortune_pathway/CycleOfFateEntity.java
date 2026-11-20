@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import de.jakob.lotm.block.custom.RelicBlock;
+import de.jakob.lotm.block.custom.ArtifactBlock;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -139,7 +139,7 @@ public class CycleOfFateEntity extends Entity {
                         BlockPos immutablePos = mutablePos.immutable();
 
                         BlockState state = serverLevel.getBlockState(immutablePos);
-                        if (state.getBlock() instanceof RelicBlock) continue;
+                        if (state.getBlock() instanceof ArtifactBlock) continue;
                         BlockEntity blockEntity = serverLevel.getBlockEntity(immutablePos);
 
                         RecordedBlock recordedBlock = new RecordedBlock(

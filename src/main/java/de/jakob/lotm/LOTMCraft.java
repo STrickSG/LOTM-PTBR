@@ -191,7 +191,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import de.jakob.lotm.block.entity.renderer.RelicBlockEntityRenderer;
+import de.jakob.lotm.block.entity.renderer.ArtifactBlockEntityRenderer;
 import de.jakob.lotm.block.entity.renderer.SealingCaseBlockEntityRenderer;
 import de.jakob.lotm.gui.custom.manufacturing.BodyModificationScreen;
 import de.jakob.lotm.block.entity.renderer.ClockworkGateRenderer;
@@ -508,7 +508,7 @@ public class LOTMCraft
         @SubscribeEvent
         public static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(ModBlockEntities.RITUALISTIC_TABLE_BE.get(), RitualisticTableBlockEntityRenderer::new);
-            event.registerBlockEntityRenderer(ModBlockEntities.RELIC_BLOCK_BE.get(), RelicBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.ARTIFACT_BLOCK_BE.get(), ArtifactBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.SEALING_CASE_BE.get(), SealingCaseBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.ARTIFACT_GATE_BE.get(), ClockworkGateRenderer::new);
             event.registerEntityRenderer(ModEntities.BRIBE_PROJECTILE.get(),

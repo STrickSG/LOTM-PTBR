@@ -19,7 +19,7 @@
     "MultiNoiseBiomeSourceMixin",
     "StructureTemplateAccessor",
     "ChernobylCarverMixin",
-    "RelicSchematicMixin"
+    "ArtifactSchematicMixin"
   ],
   "client": [
     "EntityGlowMixin",

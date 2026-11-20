@@ -52,7 +52,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.core.BlockPos;
 import de.jakob.lotm.block.ModBlocks;
-import de.jakob.lotm.block.entity.RelicBlockEntity;
+import de.jakob.lotm.block.entity.ArtifactBlockEntity;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.core.Holder;
@@ -128,7 +128,7 @@ public class SealedArtifactItem extends Item {
             AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.refuses").withStyle(ChatFormatting.DARK_RED));
             return false;
         }
-        if (LivingRelics.refusesNow(player, stack)) return false;
+        if (LivingArtifacts.refusesNow(player, stack)) return false;
 
         // Get the currently selected ability
         int selectedIndex = Math.min(stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_SELECTED, 0), data.abilities().size() - 1);
@@ -143,14 +143,14 @@ public class SealedArtifactItem extends Item {
         AbilityUtil.setArtifactScaling(player, data.pathway(), data.sequence());
 
         // Use the ability
-        ability.useAbility(level, player, beyonder && !LivingRelics.freeCast(stack), false, true, false);
-        LivingRelics.onUsed(player, stack);
+        ability.useAbility(level, player, beyonder && !LivingArtifacts.freeCast(stack), false, true, false);
+        LivingArtifacts.onUsed(player, stack);
         if (!beyonder) player.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(SANITY_COST[grade], player);
         ArtifactInfluenceHandler.onArtifactUsed((ServerPlayer) player, stack, data);
         NeoForge.EVENT_BUS.post(new ArtifactUsedEvent(player, stack, ability.getId()));
 
         // Apply Use-Only Negative Effects
-        boolean appraised = AppraisalPassiveAbility.immuneTo(player, data.sequence()) || LivingRelics.blocksNegatives(stack);
+        boolean appraised = AppraisalPassiveAbility.immuneTo(player, data.sequence()) || LivingArtifacts.blocksNegatives(stack);
         for (NegativeEffect effect : data.negativeEffect()) {
             if (!appraised && NegativeEffect.useOnlyTick.contains(effect.getType())) {
                 effect.apply(player, true, List.of(data.pathway()), ArtifactInfluenceHandler.isSealed(stack), ArtifactInfluenceHandler.amplification(player));
@@ -170,8 +170,8 @@ public class SealedArtifactItem extends Item {
         BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
         if (!level.getBlockState(pos).canBeReplaced()) return InteractionResult.FAIL;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        level.setBlockAndUpdate(pos, ModBlocks.RELIC_BLOCK.get().defaultBlockState());
-        if (level.getBlockEntity(pos) instanceof RelicBlockEntity relic) relic.setRelic(stack.copyWithCount(1));
+        level.setBlockAndUpdate(pos, ModBlocks.ARTIFACT_BLOCK.get().defaultBlockState());
+        if (level.getBlockEntity(pos) instanceof ArtifactBlockEntity artifact) artifact.setArtifact(stack.copyWithCount(1));
         level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.BLOCKS, 1f, 0.8f);
         stack.shrink(1);
         return InteractionResult.CONSUME;
@@ -198,7 +198,7 @@ public class SealedArtifactItem extends Item {
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
         ArtifactDurability.tickItemEntity(entity);
-        LivingRelics.tickWandering(entity);
+        LivingArtifacts.tickWandering(entity);
         return false;
     }
 
@@ -326,18 +326,18 @@ public class SealedArtifactItem extends Item {
         if (ArtifactInfluenceHandler.isSealed(stack)) {
             tooltipComponents.add(Component.translatable("lotm.sealed_artifact.sealed_state").withStyle(ChatFormatting.AQUA));
         }
-        if (LivingRelics.isLiving(stack)) {
-            LivingRelics.Mood mood = LivingRelics.moodLevel(stack);
-            ChatFormatting moodColor = mood == LivingRelics.Mood.HIGH ? ChatFormatting.GOLD : mood == LivingRelics.Mood.LOW ? ChatFormatting.DARK_RED : ChatFormatting.GRAY;
+        if (LivingArtifacts.isLiving(stack)) {
+            LivingArtifacts.Mood mood = LivingArtifacts.moodLevel(stack);
+            ChatFormatting moodColor = mood == LivingArtifacts.Mood.HIGH ? ChatFormatting.GOLD : mood == LivingArtifacts.Mood.LOW ? ChatFormatting.DARK_RED : ChatFormatting.GRAY;
             tooltipComponents.add(Component.translatable("lotm.sealed_artifact.living").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
             tooltipComponents.add(label("lotm.sealed_artifact.mood")
-                    .append(Component.translatable("lotm.living_relic.mood." + mood.name().toLowerCase()).withStyle(moodColor))
-                    .append(Component.literal(" (" + LivingRelics.mood(stack) + ")").withStyle(ChatFormatting.DARK_GRAY)));
+                    .append(Component.translatable("lotm.living_artifact.mood." + mood.name().toLowerCase()).withStyle(moodColor))
+                    .append(Component.literal(" (" + LivingArtifacts.mood(stack) + ")").withStyle(ChatFormatting.DARK_GRAY)));
             MutableComponent desires = label("lotm.sealed_artifact.desires");
-            List<String> wanted = LivingRelics.desires(stack);
+            List<String> wanted = LivingArtifacts.desires(stack);
             for (int i = 0; i < wanted.size(); i++) {
                 if (i > 0) desires.append(Component.literal(", ").withStyle(ChatFormatting.GRAY));
-                desires.append(Component.translatable("lotm.living_relic.desire." + wanted.get(i)).withStyle(ChatFormatting.LIGHT_PURPLE));
+                desires.append(Component.translatable("lotm.living_artifact.desire." + wanted.get(i)).withStyle(ChatFormatting.LIGHT_PURPLE));
             }
             tooltipComponents.add(desires);
         }
@@ -355,7 +355,7 @@ public class SealedArtifactItem extends Item {
         if (!(entity instanceof ServerPlayer player)) return;
 
         if (stack.has(ModDataComponents.SEALED_ARTIFACT_DATA) && !stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) {
-            stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(stack));
+            stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.artifactName(stack));
         }
         if (player.tickCount % 20 == 0) ArtifactDurability.regen(stack, level.getGameTime());
 
@@ -373,7 +373,7 @@ public class SealedArtifactItem extends Item {
             SealedArtifactData data = SealedArtifactHandler.createForStack(path, sequence, stack, CorruptedCharacteristics.isCorrupted(stack) ? 1 : 0);
 
             stack.set(ModDataComponents.SEALED_ARTIFACT_DATA, data);
-            if (!stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(stack));
+            if (!stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.artifactName(stack));
             stack.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
         }
         else{

@@ -108,7 +108,7 @@ public final class ArtifactDurability {
     @SubscribeEvent
     public static void onDamaged(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0) return;
-        if (!breaksRelics(event.getSource())) return;
+        if (!breaksArtifacts(event.getSource())) return;
         int amount = HURT_STRAIN + Math.round(event.getNewDamage() * HURT_STRAIN_PER_DAMAGE);
         for (EquipmentSlot slot : HELD_AND_WORN) {
             ItemStack stack = player.getItemBySlot(slot);
@@ -116,7 +116,7 @@ public final class ArtifactDurability {
         }
     }
 
-    private static boolean breaksRelics(DamageSource source) {
+    private static boolean breaksArtifacts(DamageSource source) {
         if (source.is(ModDamageTypes.PURIFICATION)) return true;
         return source.getEntity() instanceof LivingEntity attacker && BeyonderData.isBeyonder(attacker) && BeyonderData.getSequence(attacker) <= 0;
     }

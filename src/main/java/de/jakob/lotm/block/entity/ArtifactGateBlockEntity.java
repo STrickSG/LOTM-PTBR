@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import de.jakob.lotm.block.custom.ArtifactGateBlock;
-import de.jakob.lotm.block.custom.RelicBlock;
+import de.jakob.lotm.block.custom.ArtifactBlock;
 import de.jakob.lotm.block.custom.SealingCaseBlock;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.FallingBlock;
@@ -54,7 +54,7 @@ public class ArtifactGateBlockEntity extends BlockEntity {
     private boolean powered = false;
     private final Set<Long> room = new HashSet<>();
     private final List<BlockPos> cases = new ArrayList<>();
-    private final List<BlockPos> relics = new ArrayList<>();
+    private final List<BlockPos> artifacts = new ArrayList<>();
     private boolean roomValid = false;
 
     public ArtifactGateBlockEntity(BlockPos pos, BlockState state) {
@@ -140,14 +140,14 @@ public class ArtifactGateBlockEntity extends BlockEntity {
     private static boolean wall(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof ArtifactGateBlock) return true;
-        if (state.getBlock() instanceof SealingCaseBlock || state.getBlock() instanceof RelicBlock) return false;
+        if (state.getBlock() instanceof SealingCaseBlock || state.getBlock() instanceof ArtifactBlock) return false;
         return state.isCollisionShapeFullBlock(level, pos) && !(state.getBlock() instanceof FallingBlock) && !state.is(BlockTags.DIRT);
     }
 
     private void scanRoom(ServerLevel level) {
         room.clear();
         cases.clear();
-        relics.clear();
+        artifacts.clear();
         roomValid = false;
         BlockState gateState = getBlockState();
         if (!(gateState.getBlock() instanceof ArtifactGateBlock)) return;
@@ -197,7 +197,7 @@ public class ArtifactGateBlockEntity extends BlockEntity {
                         sealing.setLocked(locked);
                     }
                 }
-                if (level.getBlockEntity(pos) instanceof RelicBlockEntity) relics.add(pos);
+                if (level.getBlockEntity(pos) instanceof ArtifactBlockEntity) artifacts.add(pos);
             }
             return;
         }
@@ -231,8 +231,8 @@ public class ArtifactGateBlockEntity extends BlockEntity {
         for (BlockPos pos : cases) {
             if (level.getBlockEntity(pos) instanceof SealingCaseBlockEntity sealing && worldPosition.equals(sealing.gatePos())) consumption += sealing.gateCost();
         }
-        for (BlockPos pos : relics) {
-            if (level.getBlockEntity(pos) instanceof RelicBlockEntity relic) consumption += relic.gateCost(this);
+        for (BlockPos pos : artifacts) {
+            if (level.getBlockEntity(pos) instanceof ArtifactBlockEntity artifact) consumption += artifact.gateCost(this);
         }
         powered = stored >= consumption;
         if (powered) stored -= consumption;

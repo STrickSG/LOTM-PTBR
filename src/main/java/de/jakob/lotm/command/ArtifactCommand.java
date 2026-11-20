@@ -8,8 +8,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import de.jakob.lotm.beyonders.artifacts.ArtifactAbilityType;
 import de.jakob.lotm.beyonders.artifacts.ArtifactFormationHandler;
-import de.jakob.lotm.beyonders.artifacts.LivingRelics;
-import de.jakob.lotm.beyonders.artifacts.RelicGenerator;
+import de.jakob.lotm.beyonders.artifacts.LivingArtifacts;
+import de.jakob.lotm.beyonders.artifacts.ArtifactGenerator;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactHandler;
 import de.jakob.lotm.data.ModDataComponents;
@@ -62,16 +62,16 @@ public class ArtifactCommand {
         for (ServerPlayer player : targets) {
             Random random = new Random(player.getRandom().nextLong());
             ItemStack bonded = item == null ? ItemStack.EMPTY : new ItemStack(item);
-            ItemStack relic = ArtifactFormationHandler.createRelic(new RelicGenerator.Source(pathway, sequence), List.of(), RelicGenerator.Method.TIME, bonded, List.of(), random);
-            if (item != null && !relic.has(ModDataComponents.SEALED_ARTIFACT_BONDED)) {
-                SealedArtifactData data = relic.get(ModDataComponents.SEALED_ARTIFACT_DATA);
-                relic.set(ModDataComponents.SEALED_ARTIFACT_DATA, new SealedArtifactData(data.pathway(), data.sequence(), data.abilities(), data.negativeEffect(), ArtifactAbilityType.ofItem(item).name()));
-                relic.set(ModDataComponents.SEALED_ARTIFACT_BONDED, BuiltInRegistries.ITEM.getKey(item).toString());
-                relic.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.relicName(item, random));
+            ItemStack artifact = ArtifactFormationHandler.createArtifact(new ArtifactGenerator.Source(pathway, sequence), List.of(), ArtifactGenerator.Method.TIME, bonded, List.of(), random);
+            if (item != null && !artifact.has(ModDataComponents.SEALED_ARTIFACT_BONDED)) {
+                SealedArtifactData data = artifact.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+                artifact.set(ModDataComponents.SEALED_ARTIFACT_DATA, new SealedArtifactData(data.pathway(), data.sequence(), data.abilities(), data.negativeEffect(), ArtifactAbilityType.ofItem(item).name()));
+                artifact.set(ModDataComponents.SEALED_ARTIFACT_BONDED, BuiltInRegistries.ITEM.getKey(item).toString());
+                artifact.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.artifactName(item, random));
             }
-            if (living && !LivingRelics.isLiving(relic)) LivingRelics.init(relic, List.of(pathway), random);
-            relic.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
-            if (!player.getInventory().add(relic)) player.drop(relic, false);
+            if (living && !LivingArtifacts.isLiving(artifact)) LivingArtifacts.init(artifact, List.of(pathway), random);
+            artifact.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
+            if (!player.getInventory().add(artifact)) player.drop(artifact, false);
         }
         source.sendSuccess(() -> Component.literal("Gave a " + pathway + " sequence " + sequence + " artifact to " + targets.size() + " player(s)"), true);
         return targets.size();

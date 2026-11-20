@@ -9,7 +9,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import de.jakob.lotm.block.entity.SealingCaseBlockEntity;
 import de.jakob.lotm.block.entity.ArtifactGateBlockEntity;
-import de.jakob.lotm.block.entity.RelicBlockEntity;
+import de.jakob.lotm.block.entity.ArtifactBlockEntity;
 
 import java.util.function.Supplier;
 
@@ -42,9 +42,9 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(ArtifactGateBlockEntity::new, ModBlocks.ARTIFACT_GATE.get(),
                             ModBlocks.ARTIFACT_GATE_EVERNIGHT.get(), ModBlocks.ARTIFACT_GATE_STEAM.get(), ModBlocks.ARTIFACT_GATE_CLOCKWORK.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RelicBlockEntity>> RELIC_BLOCK_BE =
-            BLOCK_ENTITIES.register("relic_block_be", () ->
-                    BlockEntityType.Builder.of(RelicBlockEntity::new, ModBlocks.RELIC_BLOCK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArtifactBlockEntity>> ARTIFACT_BLOCK_BE =
+            BLOCK_ENTITIES.register("artifact_block_be", () ->
+                    BlockEntityType.Builder.of(ArtifactBlockEntity::new, ModBlocks.ARTIFACT_BLOCK.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MysticalRingBlockEntity>> MYSTICAL_RING_BE =
             BLOCK_ENTITIES.register("mystical_ring_be", () ->
