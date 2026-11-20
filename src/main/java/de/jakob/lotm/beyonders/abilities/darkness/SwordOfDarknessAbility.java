@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -68,6 +69,7 @@ public class SwordOfDarknessAbility extends Ability {
 
     public SwordOfDarknessAbility(String id) {
         super(id, 8, "darkness");
+        optimalDistance = 8.0f;
         autoClear = false;
         canBeShared = false;
 
@@ -233,5 +235,10 @@ public class SwordOfDarknessAbility extends Ability {
     @Override
     protected float getSpiritualityCost() {
         return 3000;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 20);
     }
 }

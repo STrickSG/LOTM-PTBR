@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.data.Location;
@@ -21,6 +22,7 @@ import java.util.Map;
 public class RagingBlowsAbility extends Ability {
     public RagingBlowsAbility(String id) {
         super(id, 1.2f);
+        optimalDistance = 2.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 2, 2, 3, 3, 3));
@@ -57,5 +59,10 @@ public class RagingBlowsAbility extends Ability {
                 AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 2.75f, ModDamageTypes.IMPACT,damage, pos, true, false);
             }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 3.5);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,6 +15,7 @@ public class KnowledgeAbility extends ToggleAbility {
 
     public KnowledgeAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         tickRate = 20;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(80f, 60f, 40f, 30f, 20f));
@@ -45,5 +47,10 @@ public class KnowledgeAbility extends ToggleAbility {
 
     public static boolean isActive(LivingEntity entity) {
         return ToggleAbility.getActiveAbilitiesForEntity(entity).stream().anyMatch(ability -> ability instanceof KnowledgeAbility);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

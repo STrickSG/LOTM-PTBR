@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
@@ -20,6 +21,7 @@ import java.util.*;
 public class StructuralCollapseAbility extends Ability {
     public StructuralCollapseAbility(String id) {
         super(id, 15, "destruction");
+        optimalDistance = 15.0f;
         interactionRadius = 35;
         canBeShared = false;
 
@@ -93,5 +95,10 @@ public class StructuralCollapseAbility extends Ability {
                 }
             });
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, NPCAI.castRange(entity)) && NPCAI.canSee(entity);
     }
 }

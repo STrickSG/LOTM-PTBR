@@ -2,6 +2,7 @@ package de.jakob.lotm.util;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.WordsOfMisfortuneAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.acting.ActingCapHelper;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
@@ -111,12 +112,14 @@ public class BeyonderData {
             "black_emperor",
             "twilight_giant",
             "paragon"
+            "hanged_man"
     );
 
     public static int getHighestImplementedSequence(String pathway) {
         return switch (pathway) {
             case "mother", "darkness", "fool", "wheel_of_fortune", "error", "visionary", "demoness", "red_priest", "sun", "tyrant", "door", "abyss", "death","justiciar" -> 1;
             case "paragon" -> 1;
+            case "hanged_man" -> 1;
             default -> 9;
         };
     }
@@ -587,10 +590,11 @@ public class BeyonderData {
             return 0f;
 
         return switch (path){
-            case "darkness", "fool", "wheel_of_fortune" -> getMaxSpirituality(seq, 3.5f);
+            case "wheel_of_fortune","moon" -> getMaxSpirituality(seq, 4f);
+            case "darkness", "fool" -> getMaxSpirituality(seq, 3.5f);
             case "door", "death" -> getMaxSpirituality(seq, 3);
             case "twilight_giant", "hermit", "error" -> getMaxSpirituality(seq, 2);
-            case "demoness", "white_tower", "visionary", "sun", "tyrant", "hanged_man", "moon",
+            case "demoness", "white_tower", "visionary", "sun", "tyrant", "hanged_man",
                  "mother", "abyss", "black_emperor", "justiciar", "chained"
                     -> getMaxSpirituality(seq, 1);
             case "red_priest" -> getMaxSpirituality(seq, 0.8f);
@@ -801,6 +805,9 @@ public class BeyonderData {
             amount *= (player.level().getGameRules().getInt(ModGameRules.DIGESTION_RATE) / 10f);
             // Worm of Time: a player whose time was stolen digests slower
             if(amount > 0) amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(player);
+            if(amount > 0 && player instanceof ServerPlayer serverPlayer) {
+                amount *= WordsOfMisfortuneAbility.digestion(serverPlayer);
+            }
         }
         float newAmount = Math.min(1.0f, current + amount);
 

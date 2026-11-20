@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.ChaosVortexEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -15,6 +16,7 @@ import java.util.Map;
 public class ChaosAuthorityAbility extends SelectableAbility {
     public ChaosAuthorityAbility(String id) {
         super(id, 20);
+        optimalDistance = 12.0f;
 
         baseDamage = 6f;
     }
@@ -54,4 +56,8 @@ public class ChaosAuthorityAbility extends SelectableAbility {
         serverLevel.addFreshEntity(vortex);
     }
 
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.attack(entity, 30) && NPCAI.worthy(entity) ? 0 : -1;
+    }
 }

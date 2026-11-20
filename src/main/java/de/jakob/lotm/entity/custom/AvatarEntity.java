@@ -3,6 +3,7 @@ package de.jakob.lotm.entity.custom;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.entity.goals.AbilityUseGoal;
+import de.jakob.lotm.entity.goals.BeyonderCombatGoal;
 import de.jakob.lotm.entity.goals.RangedCombatGoal;
 import de.jakob.lotm.entity.goals.avatar.AvatarTargetGoal;
 import de.jakob.lotm.util.BeyonderData;
@@ -113,17 +114,14 @@ public class AvatarEntity extends PathfinderMob {
 
         this.goalSelector.removeAllGoals(goal -> goal instanceof MeleeAttackGoal
                 || goal instanceof WaterAvoidingRandomStrollGoal
-                || goal instanceof RangedCombatGoal);
+                || goal instanceof RangedCombatGoal ||
+                goal instanceof BeyonderCombatGoal);
         this.targetSelector.removeAllGoals(goal -> goal instanceof NearestAttackableTargetGoal
                 || goal instanceof HurtByTargetGoal);
 
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
 
-        if (AbilityUseGoal.hasRangedOption(this)) {
-            this.goalSelector.addGoal(3, new RangedCombatGoal(this, 1.0D, 8.0F, 16.0F));
-        } else {
-            this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0D, false));
-        }
+        this.goalSelector.addGoal(3, new BeyonderCombatGoal(this, 1.0D));
 
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Monster.class, true));

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
@@ -48,6 +49,7 @@ public class LoopHoleCreationAbility extends SelectableAbility {
 
     public LoopHoleCreationAbility(String id) {
         super(id, 16f);
+        optimalDistance = 15.0f;
         autoClear = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(7, 13, 16));
@@ -537,5 +539,10 @@ public class LoopHoleCreationAbility extends SelectableAbility {
         failChance = Math.min(Math.max(failChance, 0.0), 0.95);
 
         return random.nextDouble() < failChance;
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.attack(entity, 40) && NPCAI.target(entity).isInvulnerable() ? npcFirst(entity, 2) : -1;
     }
 }

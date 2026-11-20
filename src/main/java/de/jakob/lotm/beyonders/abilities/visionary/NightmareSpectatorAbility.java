@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
@@ -27,6 +28,7 @@ public class NightmareSpectatorAbility extends Ability {
 
     public NightmareSpectatorAbility(String id) {
         super(id, 10f);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(3, 3, 5, 7, 8, 10, 10, 10, 10, 10));
@@ -99,5 +101,10 @@ public class NightmareSpectatorAbility extends Ability {
         target.hurt(ModDamageTypes.source(level, ModDamageTypes.IMAGINATION, entity), baseDamage);
 
         target.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference((0.085f), target, entitySeq, BeyonderData.getSequence(target));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

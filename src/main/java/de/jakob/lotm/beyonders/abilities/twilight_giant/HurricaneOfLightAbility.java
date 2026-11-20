@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionDamageBonus;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.AnimationUtil;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -64,6 +66,7 @@ public class HurricaneOfLightAbility extends ToggleAbility {
 
     public HurricaneOfLightAbility(String id) {
         super(id, "purification");
+        optimalDistance = 10.0f;
         interactionRadius = RADIUS;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(80f, 60f, 50f, 40f, 30f, 25f, 20f));
@@ -169,7 +172,7 @@ public class HurricaneOfLightAbility extends ToggleAbility {
                 target.hurtMarked = true;
             }
             if (BeyonderData.getSequence(entity) == 6 && !ArsenalOfDawnAbility.isEvil(target)) continue;
-            float amount = ArsenalOfDawnAbility.isEvil(target) ? damage * EVIL_MULTIPLIER : damage;
+            float amount = (ArsenalOfDawnAbility.isEvil(target) ? damage * EVIL_MULTIPLIER : damage)* CorruptionDamageBonus.multiplier(target);
             if (!twilight) {
                 if (target.hurt(source, amount)) sear(serverLevel, target, false);
                 continue;
@@ -285,5 +288,10 @@ public class HurricaneOfLightAbility extends ToggleAbility {
         if (instance == null) return;
         instance.removeModifier(ROOT_ID);
         if (rooted) instance.addTransientModifier(new AttributeModifier(ROOT_ID, -1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 25);
     }
 }

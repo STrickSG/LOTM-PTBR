@@ -1,11 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.attachments.FogComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.MeteorEntity;
@@ -36,6 +38,7 @@ import java.util.Map;
 public class DisasterManifestationAbility extends SelectableAbility {
     public DisasterManifestationAbility(String id) {
         super(id, 4);
+        optimalDistance = 15.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
 
@@ -63,7 +66,8 @@ public class DisasterManifestationAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.disaster_manifestation.meteor",
                 "ability.lotmcraft.disaster_manifestation.ice_age",
-                "ability.lotmcraft.disaster_manifestation.tornados"
+                "ability.lotmcraft.disaster_manifestation.tornados",
+                "ability.lotmcraft.disaster_manifestation.catastrophe"
         };
     }
 
@@ -77,7 +81,13 @@ public class DisasterManifestationAbility extends SelectableAbility {
             case 0 -> spawnMeteor(serverLevel, entity);
             case 1 -> iceAge(serverLevel, entity);
             case 2 -> createTornados(serverLevel, entity);
+            case 3 -> strengthen(serverLevel, entity);
         }
+    }
+    private void strengthen(ServerLevel level, LivingEntity entity) {   // makes existing corruption effects one tier higher (up to Major); never inflicts any
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
+        if (target == null) target = entity;
+        CorruptionStatus.boost(target, 20 * 60);
     }
 
     private void iceAge(ServerLevel serverLevel, LivingEntity entity) {
@@ -178,5 +188,11 @@ public class DisasterManifestationAbility extends SelectableAbility {
             additionalTornado.setPos(pos.add(randomOffset));
             serverLevel.addFreshEntity(additionalTornado);
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.worthy(entity, NPCAI.castRange(entity)) || !NPCAI.canSee(entity)) return -1;
+        return npcPick(entity, 0, 1, 2);
     }
 }

@@ -1,6 +1,9 @@
 package de.jakob.lotm.beyonders.corruption.characteristic;
 
 import de.jakob.lotm.attachments.CorruptionComponent;
+import de.jakob.lotm.attachments.HistoricalVoidComponent;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.fool.HistoricalVoidSummoningAbility;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
 import de.jakob.lotm.util.BeyonderData;
@@ -12,68 +15,132 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Collections;
 import java.util.Map;
 
 public final class ForeignCharacteristics {
     public enum Result { EATEN, BLOCKED }
     private ForeignCharacteristics() {}
-    //reading
+    //reading (BeyonderData delegates here)
     public static Map<String, Integer> nonAdjChars(LivingEntity entity) {
         if (entity.level().isClientSide()) {
-            return entity instanceof Player player && player.isLocalPlayer()
-                    ? ClientCorruptionCache.getNonAdjChars() : Collections.emptyMap();
+            return entity instanceof Player player && player.isLocalPlayer() ? ClientCorruptionCache.getNonAdjChars() : Collections.emptyMap();
         }
         return entity instanceof ServerPlayer player ? CorruptionManager.get(player).nonAdjChars() : Collections.emptyMap();
     }
     public static boolean grantsAbility(LivingEntity entity, Map<String, Integer> requirements) {
         for (Map.Entry<String, Integer> entry : nonAdjChars(entity).entrySet()) {
-            int split = entry.getKey().lastIndexOf(':');
+            String key = entry.getKey().startsWith("!") ? entry.getKey().substring(1) : entry.getKey();   // "!" = the non-adjacent row
+            int split = key.lastIndexOf(':');
             if (split < 0) continue;
-            Integer required = requirements.get(entry.getKey().substring(0, split));
-            if (required != null && required == Integer.parseInt(entry.getKey().substring(split + 1))) return true;
+            Integer required = requirements.get(key.substring(0, split));
+            if (required != null && required == Integer.parseInt(key.substring(split + 1))) return true;
         }
         return false;
+    }
+    public static boolean isBorrowingSequence(ServerPlayer player) {
+        HistoricalVoidComponent data = player.getData(ModAttachments.HISTORICAL_VOID_COMPONENT.get());
+        for (HistoricalVoidComponent.SummonInfo info : data.activeSummonTimes.values()) {
+            if (info.type() == HistoricalVoidSummoningAbility.SummonType.SEQUENCE) return true;
+        }
+        return false;
+    }
+    public static boolean isFullyDigested(Player player) {
+        return BeyonderData.getDigestionProgress(player) >= 1.0f;
     }
     //eating
     public static Result tryEat(ServerPlayer player, ItemStack stack, String pathway, int sequence) {
         if (!BeyonderData.isBeyonder(player) || sequence < 1) return Result.BLOCKED;
+        if (isBorrowingSequence(player)) {
+            say(player, "You cannot take this in while a Sequence is borrowed.");
+            return Result.BLOCKED;
+        }
+        if (!isFullyDigested(player)) {
+            return Result.BLOCKED;
+        }
+
         if (sequence < BeyonderData.getSequence(player, false, true)) {
             return Result.BLOCKED;
         }
+
         PathwayConflicts.Outcome outcome = PathwayConflicts.onCharacteristic(player, pathway, sequence);
         switch (outcome) {
-            case FATAL, IGNORED, SAME_PATHWAY -> { return Result.BLOCKED; }
-            case DIGESTION_REQUIRED -> { say(player, "You must be fully digested."); return Result.BLOCKED; }
-            case FIRST_NON_ADJACENT -> PathwayConflicts.startNonAdjacent(player, pathway, sequence);
-            case MORE_NON_ADJACENT -> PathwayConflicts.addNonAdjacent(player, sequence);
+            case FATAL, IGNORED, SAME_PATHWAY, DIGESTION_REQUIRED -> { return Result.BLOCKED; }
+            default -> PathwayConflicts.applyOutcome(player, outcome, pathway, sequence);
         }
         BeyonderData.setDigestionProgress(player, 0f);
         CorruptedCharacteristics.absorb(player, stack);
-        if (CorruptionManager.get(player).isMeterFull()) {
-            CorruptionManager.awardPermanentTier(player);
-            return Result.EATEN;
-        }
-        say(player, outcome == PathwayConflicts.Outcome.FIRST_NON_ADJACENT ? "A foreign pathway takes root in you." : "The foreign pathway deepens.");
+        say(player, switch (outcome) {
+            case FIRST_NON_ADJACENT -> "A foreign pathway takes root in you.";
+            default -> "The foreign pathway deepens.";
+        });
         return Result.EATEN;
     }
-    private static void say(ServerPlayer player, String text) {AbilityUtil.sendActionBar(player, Component.literal(text).withColor(0xa3a3ff));}
+
+    private static void say(ServerPlayer player, String text) {
+        AbilityUtil.sendActionBar(player, Component.literal(text).withColor(0xa3a3ff));
+    }
+
     //Beyonder Map text
-    public static String describe(ServerPlayer player) {
-        CorruptionComponent component = CorruptionManager.get(player);
-        if (!component.hasNonAdj()) return "--- Non-adj char stack: none\n";
-        StringBuilder sb = new StringBuilder();
-        sb.append("\n--- Non-adj pathway: ").append(component.getNonAdjPathway())
-                .append(" (taken in at Seq ").append(component.getAbsorbedAtSequence())
-                .append(", original pathway ").append(component.getOriginPathway()).append(")\n");
-        sb.append("--- Non-adj char stack: ").append(Arrays.toString(Arrays.copyOfRange(component.getNonAdjStacks(), 0, 10))).append("\n");
-        sb.append("--- Conflict corruption (Major): ").append(String.join(", ", component.getNonAdjMajorPathways())).append("\n");
-        sb.append("--- Permanent meter: ").append(Math.round(component.permanentMeter())).append("%\n");
+
+    private static String stack(int[] row) {
+        return Arrays.toString(Arrays.copyOfRange(row, 0, 10));
+    }
+    private static String heldAt(String[] history, String pathway) {
+        List<Integer> held = new ArrayList<>();
+        for (int i = history.length - 1; i >= 0; i--) if (pathway.equals(history[i])) held.add(i);   // 9 down to 0
+        if (held.isEmpty()) return "never held";
+        StringBuilder sb = new StringBuilder("Seq ");
+        int start = held.get(0), previous = start;
+        for (int i = 1; i <= held.size(); i++) {
+            if (i < held.size() && held.get(i) == previous - 1) { previous = held.get(i); continue; }
+            if (sb.length() > 4) sb.append(", ");
+            sb.append(start == previous ? String.valueOf(start) : start + "-" + previous);
+            if (i < held.size()) { start = held.get(i); previous = start; }
+        }
         return sb.toString();
     }
-    public static int getNonAdjCount(LivingEntity entity, String pathway, int sequence) {
-        String key = pathway + ":" + sequence;
-        return nonAdjChars(entity).getOrDefault(key, 0);
+    public static String describe(ServerPlayer player) {
+        CorruptionComponent component = CorruptionManager.get(player);
+        String[] history = BeyonderData.getPathwayHistory(player);
+        String original = PathwayConflicts.originalPathway(history);
+        String current = BeyonderData.getPathway(player, true);
+        Map<String, int[]> rows = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> entry : component.adjChars().entrySet()) {
+            int split = entry.getKey().lastIndexOf(':');
+            rows.computeIfAbsent(entry.getKey().substring(0, split), k -> new int[11])[Integer.parseInt(entry.getKey().substring(split + 1))] += entry.getValue();
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("\n--- Original pathway: ").append(original.isEmpty() ? "none" : original).append("\n");
+        if (!original.isEmpty() && !original.equals(current)) {
+            sb.append("--- Original adj char stack: ").append(stack(rows.getOrDefault(original, new int[11]))).append("\n");
+        }
+        List<String> order = new ArrayList<>();                                   // journey order, original excluded
+        for (int i = history.length - 1; i >= 0; i--) {
+            if (history[i] != null && !history[i].isEmpty() && !history[i].equals(original) && !order.contains(history[i])) order.add(history[i]);
+        }
+        for (String pathway : rows.keySet()) if (!pathway.equals(original) && !order.contains(pathway)) order.add(pathway);
+        if (order.isEmpty()) sb.append("--- Adj pathway: none\n");
+        for (String pathway : order) {
+            sb.append("--- Adj pathway: ").append(pathway).append(" (").append(heldAt(history, pathway)).append(")\n");
+            sb.append("--- Adj char stack: ").append(stack(rows.getOrDefault(pathway, new int[11]))).append("\n");
+        }
+        if (component.hasNonAdj()) {
+            sb.append("--- Non-adj pathway: ").append(component.getNonAdjPathway())
+                    .append(" (taken in at Seq ").append(component.getAbsorbedAtSequence())
+                    .append(", original pathway ").append(component.getOriginPathway()).append(")\n");
+            sb.append("--- Non-adj char stack: ").append(stack(component.getNonAdjStacks())).append("\n");
+        }
+        Map<String, Float> points = component.getPermanentPoints();
+        if (!points.isEmpty()) {
+            StringBuilder perm = new StringBuilder();
+            points.forEach((pathway, value) -> perm.append(perm.length() > 0 ? ", " : "").append(pathway).append(" ").append(Math.round(value)));
+            sb.append("--- Permanent corruption (100 per tier): ").append(perm).append("\n");
+        }
+        return sb.toString();
     }
 }

@@ -1,22 +1,26 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TeamComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
-import de.jakob.lotm.gui.custom.cohort.CohortMenuProvider;
+import de.jakob.lotm.gui.custom.command.CommandMenuData;
+import de.jakob.lotm.gui.custom.command.CommandMenuService;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.CohortUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.TeamUtils;
 import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -25,12 +29,26 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import org.joml.Vector3f;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class ChainOfCommandAbility extends SelectableAbility {
 
     public static ChainOfCommandAbility instance;
+
+    private static final int FOCUS_COST = 20;
+    private static final int ALLEVIATION_COST = 20;
+    private static final int UPKEEP_INTERVAL = 5;
+    private static final double ALLEVIATION_RANGE = 48.0;
+
+    private static final Map<UUID, AtomicBoolean> FOCUS_LOOPS = new ConcurrentHashMap<>();
+    private static final Map<UUID, AtomicBoolean> ALLEVIATION_LOOPS = new ConcurrentHashMap<>();
+    // Stops shared damage from triggering another round of sharing
+    private static boolean sharingDamage = false;
+
+    private final DustParticleOptions dust = new DustParticleOptions(new Vector3f(.55f, .08f, .06f), 1.6f);
+    private final DustParticleOptions gold = new DustParticleOptions(new Vector3f(.95f, .72f, .3f), 1.1f);
 
     public ChainOfCommandAbility(String id) {
         super(id, 1);
@@ -56,14 +74,9 @@ public class ChainOfCommandAbility extends SelectableAbility {
         return 0;
     }
 
-    private final DustParticleOptions dust = new DustParticleOptions(new Vector3f(.2f, .1f, .1f), 2);
-
-    private final int FOCUS_COST = 20;
-    private final int ALLEVIATION_COST = 20;
-
     @Override
     protected String[] getAllAbilityNames() {
-        return new String[] {
+        return new String[]{
                 "ability.lotmcraft.chain_of_command.invite_soldier",
                 "ability.lotmcraft.chain_of_command.damage_focus",
                 "ability.lotmcraft.chain_of_command.damage_alleviation",
@@ -71,207 +84,198 @@ public class ChainOfCommandAbility extends SelectableAbility {
         };
     }
 
-
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
+        if (level.isClientSide || !(entity instanceof ServerPlayer player) || !(level instanceof ServerLevel serverLevel)) return;
         switch (selectedAbility) {
-            case 0 -> invite(level, entity);
-            case 1 -> damageBoost(level, entity);
-            case 2 -> damageAlleviation(level, entity);
-            case 3 -> manage(level, entity);
-
-        }
-    }
-
-
-
-    private void damageAlleviation(Level level, LivingEntity entity) {
-        if(level.isClientSide || !(entity instanceof ServerPlayer player)) return;
-        if(isNotAllowed(player, false)) return;
-        AtomicBoolean done = new AtomicBoolean(false);
-        if(!CohortUtil.isAlleviation(player)) {
-            CohortUtil.setAlleviation(player, true);
-            player.sendSystemMessage(Component.literal("Damage Alleviation has been activated").withStyle(ChatFormatting.GREEN));
-            done.set(false);
-        } else {
-            CohortUtil.setAlleviation(player, false);
-            player.sendSystemMessage(Component.literal("Damage Alleviation has been deactivated").withStyle(ChatFormatting.RED));
-            done.set(true);
-        }
-
-        if(CohortUtil.isAlleviation(player)) {
-            ServerScheduler.scheduleUntil((ServerLevel) level, () -> {
-                if(!CohortUtil.isAlleviation(player)) done.set(true);
-                BeyonderData.reduceSpirituality(entity, ALLEVIATION_COST);
-                if(BeyonderData.getSpirituality(entity) < ALLEVIATION_COST) {
-                    CohortUtil.setAlleviation(player, false);
-                    done.set(true);
-                }
-            }, 5, null, done);
-        }
-    }
-
-    private void damageBoost(Level level, LivingEntity entity) {
-        if(level.isClientSide || !(entity instanceof ServerPlayer player)) return;
-        if(isNotAllowed(player, true)) return;
-        AtomicBoolean done = new AtomicBoolean(false);
-        if(!CohortUtil.isFocus(player)) {
-            CohortUtil.setFocus(player, true);
-            player.sendSystemMessage(Component.literal("Damage Focus has been activated").withStyle(ChatFormatting.GREEN));
-            done.set(false);
-
-        } else {
-            CohortUtil.setFocus(player, false);
-            player.sendSystemMessage(Component.literal("Damage Focus has been deactivated").withStyle(ChatFormatting.RED));
-            done.set(true);
-        }
-
-        if(CohortUtil.isFocus(player)) ServerScheduler.scheduleUntil((ServerLevel) level, () -> {
-            if(!CohortUtil.isFocus(player)) done.set(true);
-            BeyonderData.reduceSpirituality(entity, FOCUS_COST);
-            if(BeyonderData.getSpirituality(entity) < FOCUS_COST) {
-                CohortUtil.setFocus(player, false);
-                done.set(true);
+            case 0 -> invite(serverLevel, player);
+            case 1 -> toggleFocus(serverLevel, player);
+            case 2 -> toggleAlleviation(serverLevel, player);
+            case 3 -> manage(player);
+            default -> {
             }
-        }, 5, null, done);
+        }
     }
 
-    private void manage(Level level, LivingEntity entity) {
-        if(level.isClientSide || !(entity instanceof ServerPlayer player)) return;
-        if(isNotAllowed(player, false)) return;
-        HashMap<String, List<String[]>> members = CohortUtil.getAllMembersGrouped(entity);
-        player.openMenu(new CohortMenuProvider(members));
-    }
-
-    public void invite(Level level, LivingEntity entity) {
-        if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        if (!(entity instanceof ServerPlayer player)) {
-            return;
-        }
-
-        LivingEntity target = AbilityUtil.getTargetEntity(entity, 3, 1.5f);
+    private void invite(ServerLevel level, ServerPlayer player) {
+        LivingEntity target = AbilityUtil.getTargetEntity(player, 3, 1.5f);
         if (target == null) {
-            if (entity instanceof ServerPlayer serverPlayer) {
-                ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.translatable("ability.lotmcraft.chain_of_command.no_entity_found").withColor(0xFFff124d));
-                serverPlayer.connection.send(packet);
+            fail(player, Component.translatable("ability.lotmcraft.chain_of_command.no_entity_found"));
+            return;
+        }
+
+        if (target instanceof ServerPlayer targetPlayer) {
+            if (CohortUtil.addMember(player, targetPlayer) == 0) AbilityUtil.refund(player, this);
+            return;
+        }
+
+        if (SubordinateUtils.isSubordinateOf(target, player.getUUID())) {
+            fail(player, Component.translatable("ability.lotmcraft.chain_of_command.already_yours", target.getDisplayName()));
+            return;
+        }
+
+        int casterSeq = AbilityUtil.getSeqWithArt(player, this);
+        boolean weakEnough = !BeyonderData.isBeyonder(target) || BeyonderData.getSequence(target) > casterSeq;
+        ParticleUtil.spawnParticles(level, dust, target.position().add(0, target.getBbHeight() / 2, 0), 70, .45, target.getBbHeight() / 2, .45, 0);
+
+        if (!weakEnough || SubordinateUtils.isSubordinate(target) || !SubordinateUtils.turnEntityIntoSubordinate(target, player)) {
+            fail(player, Component.translatable("ability.lotmcraft.chain_of_command.no_consent"));
+            return;
+        }
+
+        ParticleUtil.spawnParticles(level, gold, target.position().add(0, target.getBbHeight() + 0.2, 0), 25, .3, .1, .3, 0.02);
+        level.playSound(null, target.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1f, 0.8f);
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.chain_of_command.enlisted", target.getDisplayName())
+                .withColor(0xD9AE5B));
+    }
+
+    private void toggleFocus(ServerLevel level, ServerPlayer player) {
+        TeamComponent team = TeamUtils.get(player);
+        if (CohortUtil.isFocus(player)) {
+            stopLoop(FOCUS_LOOPS, player.getUUID());
+            CohortUtil.setFocus(player, false);
+            player.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.focus_off").withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (team.isInTeam()) {
+            refundWith(player, Component.translatable("ability.lotmcraft.chain_of_command.not_leader"));
+            return;
+        }
+        if (!team.hasMembers()) {
+            refundWith(player, Component.translatable("ability.lotmcraft.chain_of_command.no_cohort"));
+            return;
+        }
+
+        CohortUtil.setFocus(player, true);
+        player.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.focus_on").withStyle(ChatFormatting.GREEN));
+        startUpkeep(level, player.getUUID(), FOCUS_LOOPS, FOCUS_COST, CohortUtil::isFocus, p -> CohortUtil.setFocus(p, false));
+    }
+
+    private void toggleAlleviation(ServerLevel level, ServerPlayer player) {
+        TeamComponent team = TeamUtils.get(player);
+        if (CohortUtil.isAlleviation(player)) {
+            stopLoop(ALLEVIATION_LOOPS, player.getUUID());
+            CohortUtil.setAlleviation(player, false);
+            player.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.alleviation_off").withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (team.isInTeam()) {
+            refundWith(player, Component.translatable("ability.lotmcraft.chain_of_command.not_leader"));
+            return;
+        }
+        if (!team.hasMembers() && SubordinateUtils.getLoadedSubordinates(player).isEmpty()) {
+            refundWith(player, Component.translatable("ability.lotmcraft.chain_of_command.no_followers"));
+            return;
+        }
+
+        CohortUtil.setAlleviation(player, true);
+        player.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.alleviation_on").withStyle(ChatFormatting.GREEN));
+        startUpkeep(level, player.getUUID(), ALLEVIATION_LOOPS, ALLEVIATION_COST, CohortUtil::isAlleviation, p -> CohortUtil.setAlleviation(p, false));
+    }
+
+    private interface PlayerCheck { boolean test(ServerPlayer player); }
+    private interface PlayerAction { void run(ServerPlayer player); }
+
+    // Looked up by UUID each run so the loop survives respawns and ends on logout
+    private static void startUpkeep(ServerLevel level, UUID playerId, Map<UUID, AtomicBoolean> loops, int cost,
+                                    PlayerCheck active, PlayerAction deactivate) {
+        stopLoop(loops, playerId);
+        AtomicBoolean done = new AtomicBoolean(false);
+        loops.put(playerId, done);
+        MinecraftServer server = level.getServer();
+        ServerScheduler.scheduleUntil(level, () -> {
+            ServerPlayer current = server.getPlayerList().getPlayer(playerId);
+            if (current == null || !active.test(current)) {
+                done.set(true);
+                return;
+            }
+            if (!current.isAlive()) return;
+            if (BeyonderData.getSpirituality(current) < cost) {
+                deactivate.run(current);
+                current.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.exhausted").withStyle(ChatFormatting.RED));
+                done.set(true);
+                return;
+            }
+            BeyonderData.reduceSpirituality(current, cost);
+        }, UPKEEP_INTERVAL, () -> loops.remove(playerId, done), done);
+    }
+
+    private static void stopLoop(Map<UUID, AtomicBoolean> loops, UUID playerId) {
+        AtomicBoolean old = loops.remove(playerId);
+        if (old != null) old.set(true);
+    }
+
+    private void manage(ServerPlayer player) {
+        AbilityUtil.refund(player, this);
+        CommandMenuService.open(player, CommandMenuData.TAB_COHORT);
+    }
+
+    private void fail(ServerPlayer player, Component message) {
+        AbilityUtil.sendActionBar(player, message.copy().withColor(0xFFFF124D));
+        AbilityUtil.refund(player, this);
+    }
+
+    private void refundWith(ServerPlayer player, Component message) {
+        player.sendSystemMessage(message.copy().withStyle(ChatFormatting.RED));
+        AbilityUtil.refund(player, this);
+    }
+
+    @SubscribeEvent
+    public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
+        if (sharingDamage || instance == null) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!CohortUtil.isAlleviation(player) || !instance.canUse(player)) return;
+        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (event.getAmount() <= 0) return;
+
+        List<LivingEntity> sharers = new ArrayList<>();
+        for (ServerPlayer member : CohortUtil.getOnlineMembers(player)) {
+            if (member.level() == player.level() && member.isAlive() && !member.isCreative() && !member.isSpectator()
+                    && member.distanceTo(player) <= ALLEVIATION_RANGE) {
+                sharers.add(member);
+            }
+        }
+        for (LivingEntity sub : SubordinateUtils.getLoadedSubordinates(player)) {
+            if (sub.level() == player.level() && sub.isAlive() && sub.distanceTo(player) <= ALLEVIATION_RANGE) {
+                sharers.add(sub);
+            }
+        }
+        if (sharers.isEmpty()) return;
+
+        float share = event.getAmount() / (sharers.size() + 1);
+        event.setAmount(share);
+        sharingDamage = true;
+        try {
+            for (LivingEntity sharer : sharers) {
+                sharer.hurt(event.getSource(), share);
+            }
+        } finally {
+            sharingDamage = false;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAttacking(LivingIncomingDamageEvent event) {
+        if (sharingDamage || instance == null) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer attacker)) return;
+        TeamComponent team = TeamUtils.get(attacker);
+
+        if (!team.isInTeam()) {
+            if (team.isDamageFocus() && team.hasMembers() && instance.canUse(attacker)) {
+                event.setAmount(event.getAmount() * 2.0f);
             }
             return;
         }
 
-        int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-        int targetSeq = BeyonderData.getSequence(target);
-        if (target instanceof ServerPlayer serverPlayer) {
-            TeamComponent team = player.getData(ModAttachments.TEAM_COMPONENT.get());
-            if(!CohortUtil.getALlPlayers(player).isEmpty()) {
-                if (!team.leaderUUID().equals(player.getStringUUID())) {
-                    player.sendSystemMessage(Component.literal("you are not the leader of this team").withStyle(ChatFormatting.RED));
-                    return;
-                }
-            }
-            CohortUtil.addMember(player, serverPlayer);
-        } else {
-            if (!BeyonderData.isBeyonder(target) || targetSeq > entitySeq) {
-                SubordinateUtils.turnEntityIntoSubordinate(target, player, false);
-                ParticleUtil.spawnParticles(serverLevel, dust, target.position().add(0, target.getEyeHeight() / 2, 0), 95, .5, target.getEyeHeight() / 2, .5, 0);
-            } else {
-                ParticleUtil.spawnParticles(serverLevel, dust, target.position().add(0, target.getEyeHeight() / 2, 0), 95, .5, target.getEyeHeight() / 2, .5, 0);
-                if (entity instanceof ServerPlayer serverPlayer) {
-                    ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.translatable("ability.lotmcraft.chain_of_command.no_entity_found").withColor(0xFFff124d));
-                    serverPlayer.connection.send(packet);
-                }
-            }
-
-            SubordinateUtils.turnEntityIntoSubordinate(target, player);
-            ParticleUtil.spawnParticles(serverLevel, dust, target.position().add(0, target.getEyeHeight() / 2, 0), 95, .5, target.getEyeHeight() / 2, .5, 0);
-
-
-        }
+        ServerPlayer leader = TeamUtils.getOnlineLeader(attacker);
+        if (leader == null || leader == attacker || !CohortUtil.isFocus(leader)) return;
+        int count = Math.max(1, TeamUtils.get(leader).memberCount());
+        event.setAmount(event.getAmount() * (1.0f - 0.5f / count));
     }
 
-
-
-
-
-@SubscribeEvent
-public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
-    LivingEntity entity = event.getEntity();
-
-    if(!instance.canUse(entity)) {
-        return;
+    public static void onLogin(ServerPlayer player) {
+        stopLoop(FOCUS_LOOPS, player.getUUID());
+        stopLoop(ALLEVIATION_LOOPS, player.getUUID());
+        CohortUtil.resetToggles(player);
     }
-
-    if(!(entity.level() instanceof ServerLevel) || !(entity instanceof ServerPlayer player)) return;
-    if(CohortUtil.isAlleviation(player)) {
-        if(!player.getData(ModAttachments.TEAM_COMPONENT.get()).isLeader(player)) return;
-        HashMap<String, List<String[]>> all = CohortUtil.getAllMembersGrouped(entity);
-        List<String[]> members = all.get("players").stream().filter(e -> e.length > 2).toList();
-
-        List<LivingEntity> subordinates = CohortUtil.getAllSubordinates(entity);
-        if(members.isEmpty() && subordinates.isEmpty()) return;
-        float count = (subordinates.size()+members.size() + 1);
-        float damageForEach = event.getAmount() / count;
-        event.setAmount(damageForEach);
-        subordinates.stream().filter(e -> !instance.canUse(e)).forEach(e -> e.hurt(event.getSource(), damageForEach));
-        for(String[] member : members) {
-            if(player.getServer().getPlayerList().getPlayer(UUID.fromString(member[0])) instanceof ServerPlayer serverPlayer) {
-                serverPlayer.hurt(event.getSource(), damageForEach);
-
-            }
-        }
-    }
-
-
-}
-
-@SubscribeEvent
-public static void onAttacking(LivingIncomingDamageEvent event) {
-    if(!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
-    if(!instance.canUse(player)) return;
-    if(CohortUtil.isFocus(player)) {
-        if(CohortUtil.getLeaderUUID(player) == null) return;
-        if(Objects.equals(CohortUtil.getLeaderUUID(player), player.getUUID().toString())) {
-            event.setAmount(event.getAmount()*2.0f);
-        } else {
-            if (!(event.getSource().getEntity() instanceof LivingEntity ent)) return;
-
-            int count = CohortUtil.getALlPlayers(ent).size();
-            if (count < 1) count = 1;
-
-            float multiplier = 1.0f - 0.5f / count;
-            event.setAmount(event.getAmount() * multiplier);
-        }
-    }
-}
-
-    private boolean isNotAllowed(ServerPlayer player, boolean both) {
-        TeamComponent team = player.getData(ModAttachments.TEAM_COMPONENT.get());
-        if(both) {
-            if (CohortUtil.getALlPlayers(player).isEmpty()) {
-                player.sendSystemMessage(Component.literal("You are not a part of a Red Priest Team").withStyle(ChatFormatting.RED));
-                AbilityUtil.refund(player, this);
-                return true;
-            }
-            if (!team.leaderUUID().equals(player.getStringUUID())) {
-                player.sendSystemMessage(Component.literal("you are not the leader of this team").withStyle(ChatFormatting.RED));
-                AbilityUtil.refund(player, this);
-                return true;
-            }
-        } else {
-            if (CohortUtil.getAllMembers(player).isEmpty()) {
-                player.sendSystemMessage(Component.literal("You are not a part of a Red Priest Cohort").withStyle(ChatFormatting.RED));
-                AbilityUtil.refund(player, this);
-                return true;
-            } else if (!CohortUtil.getALlPlayers(player).isEmpty() && !team.leaderUUID().equals(player.getStringUUID())) {
-                player.sendSystemMessage(Component.literal("you are not the leader of this team").withStyle(ChatFormatting.RED));
-                AbilityUtil.refund(player, this);
-                return true;
-            }
-        }
-        return false;
-    }
-
-
 }

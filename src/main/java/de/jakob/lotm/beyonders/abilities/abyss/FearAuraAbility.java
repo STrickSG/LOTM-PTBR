@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -64,6 +65,7 @@ public class FearAuraAbility extends ToggleAbility {
 
     public FearAuraAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         autoClear = false;
         postsUsedAbilityEventManually = true;
         interactionRadius = RADIUS;
@@ -213,4 +215,8 @@ public class FearAuraAbility extends ToggleAbility {
         fearReplaying.remove(id);
     }
 
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 16);
+    }
 }

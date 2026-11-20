@@ -19,8 +19,16 @@ public record  RitualRecipe(
         ParticleColor particleColor,
         String bookColor,
         int durationTicks,
-        Result result
+        Result result,
+        float failureChance,
+        @javax.annotation.Nullable Backlash backlash
 ) {
+
+    public record Backlash(String type, int power) {}
+
+    public Backlash backlashOrDefault() {
+        return backlash != null && backlash.type() != null ? backlash : new Backlash("spiritual_recoil", 3);
+    }
 
     public record Sacrifice(String item, int count) {}
 
@@ -46,6 +54,18 @@ public record  RitualRecipe(
             ItemStack candle,
             List<ItemStack> sacrifices,
             int sequence,
+            List<String> honorificLines
+    ) {
+        if (sequence > this.conditions.minSequence()) {
+            return false;
+        }
+
+        return matchesIgnoringSequence(candle, sacrifices, honorificLines);
+    }
+
+    public boolean matchesIgnoringSequence(
+            ItemStack candle,
+            List<ItemStack> sacrifices,
             List<String> honorificLines
     ) {
         if (!BuiltInRegistries.ITEM.getKey(candle.getItem()).toString().equals(this.candle)) {
@@ -80,10 +100,6 @@ public record  RitualRecipe(
             if (!providedSacrifices.equals(requiredSacrifices)) {
                 return false;
             }
-        }
-
-        if (sequence > this.conditions.minSequence()) {
-            return false;
         }
 
         if (!honorificLines.stream()

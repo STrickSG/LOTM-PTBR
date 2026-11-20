@@ -4,9 +4,10 @@ import de.jakob.lotm.beyonders.abilities.paragon.passives.AnalysisAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
-import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.triggers.TriggerHelper;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -139,14 +140,20 @@ public class StoryWritingAbility extends ToggleAbility {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.story_writing.failed"));
             return;
         }
+        var target = player.server.getPlayerList().getPlayer(trigger.getTarget());
         if (target != null) {
-            if (target instanceof ServerPlayer playerTarget)
-                if(VisionaryHandler.shouldFailAndTrigger(BeyonderData.getSequence(player), player, playerTarget, null))
-                    return;
+            if ("visionary".equals(BeyonderData.getPathway(target))
+                    && VisionaryHandler.shouldFailAndTrigger(BeyonderData.getSequence(player), player, target, null))
+                return;
         }
         else{
             if(VisionaryHandler.shouldFailAndTriggerOfflineTarget(BeyonderData.getSequence(player), player,BeyonderData.playerMap.get(trigger.getTarget()).get()))
                 return;
+        }
+
+        if (target instanceof LivingEntity living && DisorderAuthorityPassiveAbility.rejectsCue(player.getUUID(), living)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.story_writing.failed"));
+            return;
         }
 
         BeyonderData.playerMap.addProphecy(trigger.getTarget(), new Prophecy(trigger.getTarget(), trigger, trigger.getType(), player.getUUID()));

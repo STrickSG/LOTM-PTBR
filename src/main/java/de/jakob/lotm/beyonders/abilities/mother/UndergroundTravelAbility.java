@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -28,6 +29,7 @@ import java.util.Map;
 public class UndergroundTravelAbility extends Ability {
     public UndergroundTravelAbility(String id) {
         super(id, 3f);
+        optimalDistance = 12.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 3, 4));
@@ -92,5 +94,10 @@ public class UndergroundTravelAbility extends Ability {
                 e.hurtMarked = true;
             }
         }, (ServerLevel) level);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.inRange(entity, 5, 20) && NPCAI.chance(entity, 0.4f);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -29,6 +30,7 @@ import java.util.*;
 public class TorrentialDownpourAbility extends Ability {
     public TorrentialDownpourAbility(String id) {
         super(id, 25, "water", "water_strong");
+        optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         interactionRadius = 25;
         interactionCacheTicks = 20 * 30;
@@ -145,4 +147,9 @@ public class TorrentialDownpourAbility extends Ability {
     }
 
     public record TorrentialDownpourData(Location loc, UUID downpourId, boolean frozen, int sequence) {}
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 25);
+    }
 }

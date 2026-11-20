@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.TornadoEntity;
@@ -16,6 +17,7 @@ import java.util.Map;
 public class HurricaneAbility extends Ability {
     public HurricaneAbility(String id) {
         super(id, 10f, "explosion");
+        optimalDistance = 15.0f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(9000f, 4000f, 2250f, 1500f, 1200f));
@@ -50,5 +52,10 @@ public class HurricaneAbility extends Ability {
 
         tornado.setPos(pos);
         level.addFreshEntity(tornado);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

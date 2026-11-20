@@ -489,6 +489,12 @@ public class BeyonderEventHandler {
         if (newDigestion <= 0f && new Random().nextFloat() < 0.01f) {
             // Capture pathway before regression changes it — the dropped characteristic belongs to the old pathway/seq
             String pathwayBeforeRegress = BeyonderData.getPathway(victim);
+            ItemStack droppedChar = null;
+            BeyonderCharacteristicItem preItem = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathwayBeforeRegress, victimSeq);
+            if (preItem != null && victim instanceof ServerPlayer vsp) {
+                droppedChar = new ItemStack(preItem.asItem());
+                CorruptedCharacteristics.transferHighest(vsp, droppedChar);
+            }
             // Check if victim has a characteristic stack at their current sequence
             boolean hasStack = BeyonderData.getCurrentCharStack(victim) > 0;
 
@@ -509,11 +515,7 @@ public class BeyonderEventHandler {
 
             // Always give the attacker the corresponding characteristic item (not for void-summoned puppets or players possessing one)
             if (!victim.getPersistentData().getBoolean("VoidSummoned")) {
-                BeyonderCharacteristicItem charItem = BeyonderCharacteristicItemHandler
-                        .selectCharacteristicOfPathwayAndSequence(pathwayBeforeRegress, victimSeq);
-                if (charItem != null && attacker instanceof Player attackerPlayer) {
-                    attackerPlayer.getInventory().add(new ItemStack(charItem.asItem()));
-                }
+                if (droppedChar != null && attacker instanceof Player attackerPlayer) attackerPlayer.getInventory().add(droppedChar);
             }
 
             // Either way, reset digestion to full so the victim isn't immediately vulnerable again

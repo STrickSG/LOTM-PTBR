@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class HolyEyeAbility extends ToggleAbility {
     public HolyEyeAbility(String id) {
         super(id, "light_source", "light_strong", "light_weak", "purification");
+        optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         tickRate = 1;
 
@@ -69,5 +71,10 @@ public class HolyEyeAbility extends ToggleAbility {
     @Override
     public void stop(Level level, LivingEntity entity) {
 
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 25);
     }
 }

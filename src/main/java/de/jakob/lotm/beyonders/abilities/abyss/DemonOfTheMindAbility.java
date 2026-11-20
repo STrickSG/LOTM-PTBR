@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
@@ -42,6 +43,7 @@ public class DemonOfTheMindAbility extends ToggleAbility {
 
     public DemonOfTheMindAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         canBeUsedInArtifact = true;
@@ -109,5 +111,10 @@ public class DemonOfTheMindAbility extends ToggleAbility {
         affected.remove(id);
         mindPending.remove(id);
         mindReplaying.remove(id);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Calamity;
@@ -14,6 +15,7 @@ import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -31,9 +33,10 @@ public class CalamityAttractionAbility extends SelectableAbility {
 
     public CalamityAttractionAbility(String id) {
         super(id, 10);
+        optimalDistance = 10.0f;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(10000f, 4700f, 3500f, 2500f, 2500f, 2000f, 2000f));
+        dynamicSpirituality = new LinkedList<>(List.of(8000f, 5000f, 5000f, 3000f, 3000f, 2000f, 2000f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(4, 5, 6, 7, 8, 9, 10));
@@ -41,9 +44,15 @@ public class CalamityAttractionAbility extends SelectableAbility {
         baseDamage = 3.5f;
     }
 
-    public static float damageFor(int sequence) {
-        int clamped = Math.max(0, Math.min(6, sequence));
-        return 36f + (6 - clamped) * 18f;
+    private static final float METEOR_DAMAGE = 25f;
+    private static final float TORNADO_DAMAGE = 0.8f;
+    private static final float QUAKE_DAMAGE = (4f / 3f + 1.3f) / 2f;
+
+    public static float damageFor(int sequence, Calamity calamity) {
+        float scale = (14 - Math.clamp(sequence, 0, 9)) / 12f;
+        if (calamity instanceof Meteor) return METEOR_DAMAGE * scale;
+        if (calamity instanceof Tornado) return TORNADO_DAMAGE * scale;
+        return QUAKE_DAMAGE * scale;
     }
 
     public static boolean guaranteesDodge(LivingEntity entity) {
@@ -53,13 +62,13 @@ public class CalamityAttractionAbility extends SelectableAbility {
 
     public static void spawnAt(ServerLevel level, Vec3 pos, int sequence, boolean grief, LivingEntity caster) {
         Calamity calamity = CALAMITIES[level.getRandom().nextInt(CALAMITIES.length)];
-        float damage = damageFor(sequence);
-        if (calamity instanceof Meteor) damage *= 1.75f;
-        calamity.spawnCalamity(level, pos, damage, grief, caster);
+        calamity.spawnCalamity(level, pos, damageFor(sequence, calamity), grief, caster);
     }
 
     public static boolean attractionOff(LivingEntity entity) {
-        return Boolean.TRUE.equals(attractionDisabled.get(entity.getUUID()));
+        Boolean stored = attractionDisabled.get(entity.getUUID());
+        if (stored != null) return stored;
+        return BeyonderData.getSequence(entity) <= 4;
     }
 
     public static void spawnOwned(ServerLevel level, LivingEntity owner, Vec3 pos, int sequence, boolean grief) {
@@ -77,7 +86,9 @@ public class CalamityAttractionAbility extends SelectableAbility {
     }
 
     public static void showLanding(ServerLevel level, LivingEntity entity, Vec3 pos) {
-        level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y + 0.2, pos.z, 6, 0.15, 0.5, 0.15, 0.01);
+        if (entity instanceof ServerPlayer player) {
+            level.sendParticles(player, ParticleTypes.END_ROD, true, pos.x, pos.y + 0.2, pos.z, 6, 0.15, 0.5, 0.15, 0.01);
+        }
         AbilityUtil.sendActionBar(entity, Component.translatable(
                 "ability.lotmcraft.passive_calamity_attraction.landing",
                 (int) pos.x, (int) pos.y, (int) pos.z
@@ -122,9 +133,9 @@ public class CalamityAttractionAbility extends SelectableAbility {
     }
 
     private void toggleAttraction(LivingEntity entity) {
-        boolean off = !Boolean.TRUE.equals(attractionDisabled.get(entity.getUUID()));
-        if (off) attractionDisabled.put(entity.getUUID(), true);
-        else attractionDisabled.remove(entity.getUUID());
+        if (entity.level().isClientSide) return;
+        boolean off = !attractionOff(entity);
+        attractionDisabled.put(entity.getUUID(), off);
         AbilityUtil.sendActionBar(entity, Component.translatable(off
                 ? "ability.lotmcraft.calamity_attraction.off"
                 : "ability.lotmcraft.calamity_attraction.on").withColor(0xFFc0f6fc));
@@ -146,7 +157,9 @@ public class CalamityAttractionAbility extends SelectableAbility {
         if (ForesightAbility.sees(entity)) {
             showLanding(serverLevel, entity, targetPos);
             ServerScheduler.scheduleForDuration(0, 10, delay, () -> {
-                serverLevel.sendParticles(ParticleTypes.END_ROD, targetPos.x, targetPos.y + 0.2, targetPos.z, 4, 0.1, 0.4, 0.1, 0.01);
+                if (entity instanceof ServerPlayer player) {
+                    serverLevel.sendParticles(player, ParticleTypes.END_ROD, true, targetPos.x, targetPos.y + 0.2, targetPos.z, 4, 0.1, 0.4, 0.1, 0.01);
+                }
             }, null, serverLevel);
         } else {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.passive_calamity_attraction.approaching_calamity").withColor(0xFFc0f6fc));
@@ -154,5 +167,11 @@ public class CalamityAttractionAbility extends SelectableAbility {
         ServerScheduler.scheduleDelayed(delay, () -> {
             spawnOwned(serverLevel, entity, targetPos, sequence, BeyonderData.isGriefingEnabled(entity));
         }, serverLevel);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        return npcPick(entity, 0, 1);
     }
 }

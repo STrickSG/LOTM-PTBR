@@ -44,10 +44,9 @@ public final class CorruptionSequenceScaling {
         int difference = targetSequence - sourceSequence;
         if (difference == 0) return 1.0f;
         if (difference > 0) {
-            return (float) Math.pow(4.0, difference);
+            return (float) Math.pow(2.0, difference);
         }
-
-        return (float) Math.pow(0.5, -difference);
+        return (float) Math.pow(0.25, -difference);
     }
 
 }

@@ -30,10 +30,13 @@
     "EntityGlowMixin",
     "ConcealmentRenderMixin",
     "ConcealmentParticleMixin",
+    "CycleRenderMixin",
+    "CycleParticleMixin",
     "IsleStormWeatherMixin",
     "IsleDuskSkyMixin",
     "SpectatorFocusPauseMixin",
     "ArtifactArmorLayerMixin"
+    "CreateWorldGameTabMixin"
   ],
   "injectors": {
     "defaultRequire": 1

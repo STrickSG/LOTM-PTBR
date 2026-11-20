@@ -218,4 +218,9 @@ public class StealCharacteristicAbility extends SelectableAbility {
     public static StealCharacteristicAbility get() {
         return (StealCharacteristicAbility) LOTMCraft.abilityHandler.getById("steal_characteristic_ability");
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

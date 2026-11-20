@@ -1,6 +1,8 @@
 package de.jakob.lotm.events;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.beyonders.abilities.darkness.NightmareAbility;
 import de.jakob.lotm.effect.ModEffects;
@@ -14,6 +16,7 @@ import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toServer.InventoryOpenedPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
+import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -27,6 +30,10 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -85,6 +92,8 @@ public class ClientEvents {
         LOTMCraft.previousSharedAbilityKey = new KeyMapping("key.beyonders.previous_shared_ability", GLFW.GLFW_KEY_COMMA, "key.categories.beyonders");
         LOTMCraft.openMarionetteMenuKey = new KeyMapping("key.beyonders.open_marionette_menu", GLFW.GLFW_KEY_B, "key.categories.beyonders");
         LOTMCraft.nextMarionetteKey = new KeyMapping("key.beyonders.next_marionette", GLFW.GLFW_KEY_X, "key.categories.beyonders");
+        LOTMCraft.openSubordinateMenuKey = new KeyMapping("key.beyonders.open_subordinate_menu", KeyConflictContext.IN_GAME,
+                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.beyonders");
         LOTMCraft.toggleTickFreezeKey = new KeyMapping("key.beyonders.toggle_tick_freeze", KeyConflictContext.IN_GAME,
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.beyonders");
 
@@ -110,6 +119,7 @@ public class ClientEvents {
         event.register(LOTMCraft.previousSharedAbilityKey);
         event.register(LOTMCraft.openMarionetteMenuKey);
         event.register(LOTMCraft.nextMarionetteKey);
+        event.register(LOTMCraft.openSubordinateMenuKey);
         event.register(LOTMCraft.toggleTickFreezeKey);
     }
 
@@ -190,8 +200,23 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onRevelationFog(ViewportEvent.RenderFog event) {
+        if (!mercurySight() || event.getType() != FogType.NONE) return;
+        event.setFogShape(FogShape.SPHERE);
+        event.setNearPlaneDistance(4f);
+        event.setFarPlaneDistance(28f);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
         Minecraft mc = Minecraft.getInstance();
+        if (mercurySight()) {
+            event.setRed(0.75f);
+            event.setGreen(0.8f);
+            event.setBlue(0.84f);
+            return;
+        }
         if (mc.player != null && mc.player.level().dimension().equals(ModDimensions.DREAM_MAZE_DIMENSION_KEY)
                 && (NightmareAbility.hasActiveNightmare(mc.player) || NightmareAbility.isAffectedByNightmare(mc.player))) {
             int color = 0xFFff2b4f; // ARGB (0xAARRGGBB)
@@ -214,6 +239,13 @@ public class ClientEvents {
         input.forwardImpulse = -input.forwardImpulse;
         input.leftImpulse    = -input.leftImpulse;
 
+    }
+
+    private static boolean mercurySight() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || LOTMCraft.abilityHandler == null) return false;
+        Ability revelation = LOTMCraft.abilityHandler.getById("revelation_of_fate_ability");
+        return revelation instanceof ToggleAbility toggle && toggle.isActiveForEntity(mc.player);
     }
 
     @SubscribeEvent

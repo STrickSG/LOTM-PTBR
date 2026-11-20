@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.particle.ModParticles;
@@ -146,5 +147,15 @@ public class VerdictExileAbility extends Ability {
             ParticleUtil.spawnParticles(level, ParticleTypes.END_ROD,
                     target.position().add(0, 1, 0), 3, 0.5, 0.8);
         }, level);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 25) && (NPCAI.shouldEscape(entity) || NPCAI.outnumbered(entity));
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return 3f;
     }
 }

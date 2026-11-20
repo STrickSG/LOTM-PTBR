@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.MysticalDoorEntity;
@@ -28,6 +29,7 @@ import java.util.*;
 public class SpaceTimeLabyrinthAbility extends Ability {
     public SpaceTimeLabyrinthAbility(String id) {
         super(id,20);
+        optimalDistance = 10.0f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(40000f, 20000f));
@@ -131,5 +133,10 @@ public class SpaceTimeLabyrinthAbility extends Ability {
     @Override
     protected float getSpiritualityCost() {
         return 4000;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 20) && NPCAI.worthy(entity);
     }
 }

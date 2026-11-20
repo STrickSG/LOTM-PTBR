@@ -2,7 +2,10 @@ package de.jakob.lotm.util.playerMap;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
+import de.jakob.lotm.beyonders.abilities.visionary.prophecy.triggers.TriggerEnum;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.RevelationOfFateAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.UniquenessComponent;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
@@ -108,6 +111,8 @@ public class PlayerMap extends SavedData {
     public void addProphecy(UUID entity, Prophecy prophecy){
         if (!contains(entity)) return;
         ServerPlayer online = server == null || server.getServer() == null ? null : server.getServer().getPlayerList().getPlayer(entity);
+        int window = online == null ? -1 : DisorderAuthorityPassiveAbility.cueWindow(prophecy.casterId(), online);
+        if (window < -1) return;
         // Trojan Horse of Destiny senses prophecies that are woven around them
         de.jakob.lotm.beyonders.abilities.error.handler.FateHandler.onProphecyAdded(entity, prophecy);
 
@@ -117,8 +122,12 @@ public class PlayerMap extends SavedData {
         map.put(entity, StoredData.builder.copyFrom(map.get(entity)).prophecies(list).build());
 
         setDirty();
-        if (online != null && (prophecy.casterId() == null || !prophecy.casterId().equals(entity))) {
+        if (window != 0 && online != null && (prophecy.casterId() == null || !prophecy.casterId().equals(entity))) {
             FateKeeperAbility.notify(online, prophecy);
+        }
+        if (online != null) RevelationOfFateAbility.woven(online);
+        if (window > 0 && prophecy.triggerType() == TriggerEnum.INSTANT) {
+            FateKeeperAbility.postponeInstant(prophecy, online, window);
         }
     }
 

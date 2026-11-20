@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
@@ -15,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -34,8 +36,15 @@ public class DoorTransfigurationAbility extends ToggleAbility {
     private static final int DOOR_BURST_DELAY = 35;
     private static final double BURST_RADIUS = 4.5;
 
+    private static final int NPC_MAX_ESCAPES = 3;
+    private static final int NPC_MAX_ACTIVE_TICKS = 20 * 8;
+    private static final int NPC_COOLDOWN_TICKS = 20 * 30;
+    private static final HashMap<UUID, Integer> npcEscapes = new HashMap<>();
+    private static final HashMap<UUID, Long> npcActivatedAt = new HashMap<>();
+
     public DoorTransfigurationAbility(String id) {
         super(id, "escape");
+        hasOptimalDistance = false;
 
         this.tickRate = 1;
         canBeReplicated = false;
@@ -54,12 +63,22 @@ public class DoorTransfigurationAbility extends ToggleAbility {
 
         if(BeyonderData.getSpirituality(entity) < getCost(BeyonderData.getSequence(entity))) {
             cancel((ServerLevel) level, entity);
+            return;
+        }
+
+        Long activatedAt = npcActivatedAt.get(entity.getUUID());
+        if(!(entity instanceof Player) && activatedAt != null && level.getGameTime() - activatedAt >= NPC_MAX_ACTIVE_TICKS) {
+            cancel((ServerLevel) level, entity);
         }
     }
 
     @Override
     public void start(Level level, LivingEntity entity) {
         if(level.isClientSide) return;
+        if(!(entity instanceof Player)) {
+            npcActivatedAt.put(entity.getUUID(), level.getGameTime());
+            npcEscapes.put(entity.getUUID(), 0);
+        }
     }
 
     @Override
@@ -69,6 +88,11 @@ public class DoorTransfigurationAbility extends ToggleAbility {
         }
 
         lastEscape.remove(entity.getUUID());
+
+        if(!(entity instanceof Player) && npcActivatedAt.remove(entity.getUUID()) != null) {
+            npcEscapes.remove(entity.getUUID());
+            entity.getData(ModAttachments.COOLDOWN_COMPONENT).setCooldown(getId(), NPC_COOLDOWN_TICKS);
+        }
 
         // players who still carry the old door transformation get turned back
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
@@ -165,6 +189,10 @@ public class DoorTransfigurationAbility extends ToggleAbility {
             level.playSound(null, oldLoc.x, oldLoc.y, oldLoc.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.5f, 1.3f);
             level.playSound(null, oldLoc.x, oldLoc.y, oldLoc.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, .7f, 1.5f);
         }, level);
+
+        if(!(entity instanceof Player) && npcEscapes.merge(entity.getUUID(), 1, Integer::sum) >= NPC_MAX_ESCAPES) {
+            ability.forceCancel(level, entity);
+        }
     }
 
     private static Vec3 findTeleportLoc(LivingEntity entity, Entity attacker) {
@@ -198,5 +226,16 @@ public class DoorTransfigurationAbility extends ToggleAbility {
         }
 
         return fallback;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity)
+                && (NPCAI.health(entity) < 0.6f || (NPCAI.recentlyHurt(entity, 20) && NPCAI.within(entity, 8)));
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 3f : 1f;
     }
 }

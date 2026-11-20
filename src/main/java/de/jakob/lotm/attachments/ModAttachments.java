@@ -438,6 +438,30 @@ public class ModAttachments {
             () -> AttachmentType.builder(() -> 0L).build()
     );
 
+    public static final Supplier<AttachmentType<MemorizedRitualsComponent>> MEMORIZED_RITUALS =
+            ATTACHMENT_TYPES.register("memorized_rituals", () ->
+                    AttachmentType.serializable(MemorizedRitualsComponent::new)
+                            .sync(MemorizedRitualsComponent.STREAM_CODEC)
+                            .copyOnDeath()
+                            .build()
+            );
+
+    public static final Supplier<AttachmentType<HangedManComponent>> HANGED_MAN_COMPONENT =
+            ATTACHMENT_TYPES.register("hanged_man_component", () ->
+                    AttachmentType.serializable(HangedManComponent::new)
+                            .sync(HangedManComponent.STREAM_CODEC)
+                            .copyOnDeath()
+                            .build()
+            );
+
+    public static final Supplier<AttachmentType<GrazedSoulsComponent>> GRAZED_SOULS =
+            ATTACHMENT_TYPES.register("grazed_souls", () ->
+                    AttachmentType.serializable(GrazedSoulsComponent::new)
+                            .sync((holder, to) -> holder == to, GrazedSoulsComponent.STREAM_CODEC)
+                            .copyOnDeath()
+                            .build()
+            );
+
     public static void register(IEventBus eventBus) {
         ATTACHMENT_TYPES.register(eventBus);
     }

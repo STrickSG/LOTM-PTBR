@@ -18,6 +18,8 @@
   "particle_color": { "r": 0.1, "g": 0.1, "b": 0.1 },
   "book_color": "DARK_GRAY",
   "duration_ticks": 250,
+  "failure_chance": 0.0,
+  "backlash": { "type": "decay", "power": 3 },
   "result": {
     "type": "potion_effect",
     "params": {

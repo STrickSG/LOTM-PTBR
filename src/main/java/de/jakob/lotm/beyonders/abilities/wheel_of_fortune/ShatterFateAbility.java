@@ -1,7 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.context.implementations.ActionStringContext;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.implementations.CalamityAction;
@@ -24,9 +26,10 @@ public class ShatterFateAbility extends Ability {
 
     public ShatterFateAbility(String id) {
         super(id, 12);
+        optimalDistance = 12.0f;
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(7000f, 4500f, 3200f, 2400f));
+        dynamicSpirituality = new LinkedList<>(List.of(12000f, 10000f, 5200f, 2400f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10, 12, 16));
     }
@@ -49,7 +52,11 @@ public class ShatterFateAbility extends Ability {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.shatter_fate.none").withColor(0xFFc0f6fc));
             return;
         }
-        if (DisorderAuthorityPassiveAbility.immune(player)) {
+        if (FateKeeperPassiveAbility.resists(player, "shattered")) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate_keeper.held").withColor(0xFFc0f6fc));
+            return;
+        }
+        if (DisorderAuthorityPassiveAbility.immune(entity, player)) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.shatter_fate.immune").withColor(0xFFc0f6fc));
             return;
         }
@@ -70,5 +77,10 @@ public class ShatterFateAbility extends Ability {
         context.string = kind;
         UUID caster = prophecy.casterId() == null ? target.getUUID() : prophecy.casterId();
         new CalamityAction(context).action(level, target, caster);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 24) && NPCAI.worthy(entity);
     }
 }

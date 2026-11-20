@@ -89,4 +89,9 @@ public class FloatingWindAbility extends ToggleAbility {
             player.onUpdateAbilities();
         }
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

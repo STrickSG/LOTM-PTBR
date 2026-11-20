@@ -1,7 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightAging;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.particle.ModParticles;
@@ -9,7 +11,9 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,6 +29,7 @@ import java.util.Map;
 public class HealingAbility extends SelectableAbility {
     public HealingAbility(String id) {
         super(id, 10);
+        hasOptimalDistance = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 2, 4, 5, 7, 8, 9, 10));
@@ -46,7 +51,7 @@ public class HealingAbility extends SelectableAbility {
 
     @Override
     protected String[] getAllAbilityNames() {
-        return new String[]{"ability.lotmcraft.healing.self", "ability.lotmcraft.healing.others"};
+        return new String[]{"ability.lotmcraft.healing.self", "ability.lotmcraft.healing.others", "ability.lotmcraft.healing.soul_suture"};
     }
 
     @Override
@@ -57,7 +62,19 @@ public class HealingAbility extends SelectableAbility {
         switch(abilityIndex) {
             case 0 -> healYourself(level, entity);
             case 1 -> healOthers(level, entity);
+            case 2 -> soulSuture(level, entity);
         }
+    }
+    private void soulSuture(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+
+        LivingEntity looked = AbilityUtil.getTargetEntity(entity, 10, 2);
+        LivingEntity target = looked != null ? looked : entity;
+        if (!(target instanceof ServerPlayer player)) return;
+
+        level.playSound(null, target.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1.3f);
+        boolean healed = CorruptionHealing.soulSuture(entity, player);
+        AbilityUtil.sendActionBar(entity, Component.literal(healed ? "The wounds of the soul are sewn shut." : "There is nothing to mend.").withColor(0x6bdb94));
     }
 
     private void healOthers(Level level, LivingEntity entity) {
@@ -125,4 +142,13 @@ public class HealingAbility extends SelectableAbility {
         };
     }
 
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.health(entity) < (NPCAI.hasTarget(entity) ? 0.55f : 0.9f) ? npcFirst(entity, 0) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 5f : 2f;
+    }
 }

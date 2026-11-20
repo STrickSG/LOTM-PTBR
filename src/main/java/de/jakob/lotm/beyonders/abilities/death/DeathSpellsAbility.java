@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -26,6 +27,7 @@ public class DeathSpellsAbility extends SelectableAbility {
 
     public DeathSpellsAbility(String id) {
         super(id, 3);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 2, 2, 3, 3));
@@ -178,5 +180,12 @@ public class DeathSpellsAbility extends SelectableAbility {
                 ParticleUtil.spawnParticles(level, ParticleTypes.ASH, target.getEyePosition(), 20, 0.8);
             }
         }, level, () -> AbilityUtil.getTimeInArea(caster, new Location(caster.position(), level)));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 20)) return -1;
+        if (NPCAI.health(entity) < 0.6f && npcHasSub(entity, 1)) return 1;
+        return npcPick(entity, 0, 1);
     }
 }

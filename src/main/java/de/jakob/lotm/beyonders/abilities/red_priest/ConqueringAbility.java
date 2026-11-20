@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
@@ -25,6 +26,7 @@ import java.util.Map;
 public class ConqueringAbility extends Ability {
     public ConqueringAbility(String id) {
         super(id, 40, "morale_boost");
+        optimalDistance = 6.0f;
         canBeShared = false;
 
         hasDynamicSpirituality = true;
@@ -73,5 +75,10 @@ public class ConqueringAbility extends Ability {
                 }
             }
         });
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 12);
     }
 }

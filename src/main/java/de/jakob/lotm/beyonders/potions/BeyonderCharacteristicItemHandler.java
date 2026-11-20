@@ -109,6 +109,16 @@ public class BeyonderCharacteristicItemHandler {
         return recipes.getLast();
     }
 
+    public static List<BeyonderCharacteristicItem> characteristicsOfSequence(int sequence) {
+        return ITEMS.getEntries()
+                .stream()
+                .map(DeferredHolder::get)
+                .filter(i -> i instanceof BeyonderCharacteristicItem)
+                .map(i -> ((BeyonderCharacteristicItem) i))
+                .filter(i -> i.getSequence() == sequence)
+                .toList();
+    }
+
     public static BeyonderCharacteristicItem selectCharacteristicOfPathwayAndSequence(String pathway, int sequence) {
         List<BeyonderCharacteristicItem> recipes = ITEMS.getEntries()
                 .stream()

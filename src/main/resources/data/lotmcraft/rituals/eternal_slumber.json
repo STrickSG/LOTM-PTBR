@@ -1,0 +1,76 @@
+{
+  "id": "lotmcraft:eternal_slumber",
+  "discovered_from": "lotmcraft:lullaby_of_the_evernight",
+  "candle": "minecraft:black_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:white_wool",
+      "count": 3
+    },
+    {
+      "item": "minecraft:poppy",
+      "count": 4
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Evernight that swallows every dawn",
+      "Silence deeper than the last breath of the world",
+      "Lay all who surround me into a sleep without end."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 4
+  },
+  "particle_color": {
+    "r": 0.05,
+    "g": 0.02,
+    "b": 0.15
+  },
+  "book_color": "DARK_BLUE",
+  "duration_ticks": 350,
+  "failure_chance": 0.2,
+  "backlash": {
+    "type": "darkness",
+    "power": 8
+  },
+  "result": {
+    "type": "potion_effect",
+    "params": {
+      "effects": [
+        {
+          "id": "minecraft:slowness",
+          "duration_ticks": 400,
+          "amplifier": 5,
+          "target": "nearby",
+          "max_distance": 24
+        },
+        {
+          "id": "minecraft:blindness",
+          "duration_ticks": 400,
+          "amplifier": 0,
+          "target": "nearby",
+          "max_distance": 24
+        },
+        {
+          "id": "minecraft:weakness",
+          "duration_ticks": 600,
+          "amplifier": 2,
+          "target": "nearby",
+          "max_distance": 24
+        },
+        {
+          "id": "minecraft:mining_fatigue",
+          "duration_ticks": 600,
+          "amplifier": 2,
+          "target": "nearby",
+          "max_distance": 24
+        }
+      ]
+    }
+  }
+}

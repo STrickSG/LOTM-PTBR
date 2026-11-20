@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness.passives;
 
 import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritualityAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;

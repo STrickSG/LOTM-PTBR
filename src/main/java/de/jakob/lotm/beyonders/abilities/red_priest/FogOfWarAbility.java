@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.particle.ModParticles;
@@ -23,6 +24,7 @@ import java.util.Map;
 public class FogOfWarAbility extends ToggleAbility {
     public FogOfWarAbility(String id) {
         super(id, "fog");
+        hasOptimalDistance = false;
         interactionRadius = 20;
         canBeShared = false;
 
@@ -73,5 +75,10 @@ public class FogOfWarAbility extends ToggleAbility {
 
     @Override
     public void stop(Level level, LivingEntity entity) {
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 20);
     }
 }

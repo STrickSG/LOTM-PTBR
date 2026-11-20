@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
@@ -49,6 +50,7 @@ public class HorrorAuraAbility extends ToggleAbility {
 
     public HorrorAuraAbility(String id) {
         super(id, "darkness");
+        hasOptimalDistance = false;
         autoClear = false;
         doesNotIncreaseDigestion = false;
         postsUsedAbilityEventManually = true;
@@ -207,5 +209,10 @@ public class HorrorAuraAbility extends ToggleAbility {
             case 0 -> 0.19f;
             default -> 0.06168f;
         };
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 16);
     }
 }

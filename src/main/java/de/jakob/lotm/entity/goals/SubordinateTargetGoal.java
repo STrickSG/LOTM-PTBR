@@ -1,8 +1,8 @@
 package de.jakob.lotm.entity.goals;
 
-import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
@@ -12,96 +12,90 @@ import java.util.EnumSet;
 import java.util.UUID;
 
 public class SubordinateTargetGoal extends TargetGoal {
-    private final Mob marionette;
-    private Player controller;
+    private static final int MEMORY_TICKS = 200;
+    private static final double MAX_RANGE = 32.0;
+    private static final double STAY_DEFEND_RANGE = 16.0;
 
-    public SubordinateTargetGoal(Mob marionette) {
-        super(marionette, false);
-        this.marionette = marionette;
-        // Only control targeting
+    private final Mob subordinate;
+    private UUID controllerUUID;
+    private Player controller;
+    private LivingEntity candidate;
+
+    public SubordinateTargetGoal(Mob subordinate) {
+        super(subordinate, false);
+        this.subordinate = subordinate;
         this.setFlags(EnumSet.of(Flag.TARGET));
     }
 
     @Override
     public boolean canUse() {
-        if (!getControllerAndCheckValid()) return false;
+        SubordinateComponent component = subordinate.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
+        if (!component.isSubordinate() || !component.shouldAttack()) return false;
+        try {
+            controllerUUID = UUID.fromString(component.getControllerUUID());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        controller = subordinate.level().getPlayerByUUID(controllerUUID);
+        if (controller != null && !controller.isAlive()) controller = null;
 
-        SubordinateComponent component = marionette.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
+        LivingEntity current = subordinate.getTarget();
+        if (current != null && (current.level() != subordinate.level()
+                || SubordinateUtils.isFriendly(controllerUUID, controller, current))) {
+            subordinate.setTarget(null);
+        }
 
-        // Only target when in follow mode
-        if (!component.isFollowMode()) return false;
-
-        if(!component.shouldAttack()) return false;
-
-        // Check if there's someone to target
-        return findValidTarget() != null;
+        candidate = findTarget(component.isFollowMode());
+        return candidate != null && candidate != subordinate.getTarget();
     }
 
     @Override
     public boolean canContinueToUse() {
-        // This goal stops immediately after setting a target
-        // Let attack goals take over
         return false;
     }
 
     @Override
     public void start() {
-        LivingEntity target = findValidTarget();
-
-        if (target != null && target != controller && target != marionette) {
-            marionette.setTarget(target);
-        }
+        if (candidate != null) subordinate.setTarget(candidate);
+        candidate = null;
     }
 
-//    @Override
-//    public void tick() {
-//        // Clear invalid targets (including controller!)
-//        LivingEntity currentTarget = marionette.getTarget();
-//        if (currentTarget != null &&
-//                (!currentTarget.isAlive() || currentTarget.isRemoved() ||
-//                        currentTarget == controller || currentTarget == marionette)) {
-//            marionette.setTarget(null);
-//            marionette.setLastHurtByMob(null); // Clear last hurt by reference
-//        }
-//
-//        // Extra safety: if somehow targeting controller, clear immediately
-//        if (marionette.getTarget() == controller) {
-//            marionette.setTarget(null);
-//            marionette.setLastHurtByMob(null);
-//        }
-//    }
+    // TargetGoal#stop would clear the target this goal just handed over
+    @Override
+    public void stop() {
+    }
 
-    private LivingEntity findValidTarget() {
+    private LivingEntity findTarget(boolean following) {
+        LivingEntity attacker = subordinate.getLastHurtByMob();
+        if (attacker != null && subordinate.tickCount - subordinate.getLastHurtByMobTimestamp() < MEMORY_TICKS
+                && isValid(attacker, MAX_RANGE)) {
+            return attacker;
+        }
         if (controller == null) return null;
 
-        // Defend controller if attacked (higher priority)
+        double range = following ? MAX_RANGE : STAY_DEFEND_RANGE;
+
         LivingEntity controllerAttacker = controller.getLastHurtByMob();
-        if (controllerAttacker != null && controllerAttacker.isAlive() &&
-                controllerAttacker != marionette && controllerAttacker != controller) {
+        if (controllerAttacker != null && controller.tickCount - controller.getLastHurtByMobTimestamp() < MEMORY_TICKS
+                && isValid(controllerAttacker, range)) {
             return controllerAttacker;
         }
 
-        // Fight what the controller fights
-        LivingEntity controllerTarget = controller.getLastHurtMob();
-        if (controllerTarget != null && controllerTarget.isAlive() &&
-                controllerTarget != marionette && controllerTarget != controller) {
-            return controllerTarget;
+        if (following) {
+            LivingEntity controllerTarget = controller.getLastHurtMob();
+            if (controllerTarget != null && controller.tickCount - controller.getLastHurtMobTimestamp() < MEMORY_TICKS
+                    && isValid(controllerTarget, range)) {
+                return controllerTarget;
+            }
         }
-
         return null;
     }
 
-    private boolean getControllerAndCheckValid() {
-        SubordinateComponent component = marionette.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
-        if (!component.isSubordinate()) return false;
-
-        try {
-            UUID controllerUUID = UUID.fromString(component.getControllerUUID());
-            controller = marionette.level().getPlayerByUUID(controllerUUID);
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-
-        return controller != null && controller.isAlive();
+    private boolean isValid(LivingEntity target, double range) {
+        if (target == subordinate || !target.isAlive() || target.isRemoved()) return false;
+        if (target.level() != subordinate.level()) return false;
+        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return false;
+        if (subordinate.distanceToSqr(target) > range * range) return false;
+        return !SubordinateUtils.isFriendly(controllerUUID, controller, target);
     }
 }

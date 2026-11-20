@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.abyss.DevilWorship.DevilWorshipAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -42,6 +43,7 @@ public class DemonicSpellsAbility extends SelectableAbility {
 
     public DemonicSpellsAbility(String id) {
         super(id, 3f);
+        optimalDistance = 8.0f;
         postsUsedAbilityEventManually = true;
 
         hasDynamicCooldown = true;
@@ -226,5 +228,19 @@ public class DemonicSpellsAbility extends SelectableAbility {
     }
     private void castProjection(LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {DevilWorshipAbility.castProjection(player);}
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if ((NPCAI.inDanger(entity) || (NPCAI.recentlyHurt(entity, 30) && NPCAI.chance(entity, 0.3f))) && npcHasSub(entity, 1)) return 1;
+        if (!NPCAI.attack(entity, 20)) return -1;
+        if (NPCAI.within(entity, 7) && npcHasSub(entity, 2)) return 2;
+        return npcPick(entity, 0, 2);
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 2.5f : 1f;
     }
 }

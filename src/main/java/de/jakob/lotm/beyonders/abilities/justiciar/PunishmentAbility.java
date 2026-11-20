@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
@@ -309,5 +310,10 @@ public class PunishmentAbility extends Ability {
         if (casterUUID == null) return;
 
         triggerPunishment(casterUUID, livingPlacer, serverLevel, "ability.lotmcraft.punishment.reason_arson");
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 20);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -37,6 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class WaterMasteryAbility extends SelectableAbility {
     public WaterMasteryAbility(String id) {
         super(id, 5f, "water", "water_strong");
+        optimalDistance = 8.0f;
         interactionRadius = 30;
         interactionCacheTicks = 20 * 30;
 
@@ -190,4 +192,8 @@ public class WaterMasteryAbility extends SelectableAbility {
         }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(targetPos, level)));
     }
 
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.attack(entity, 12) && (NPCAI.inDanger(entity) || NPCAI.chance(entity, 0.3f)) ? npcFirst(entity, 0) : -1;
+    }
 }

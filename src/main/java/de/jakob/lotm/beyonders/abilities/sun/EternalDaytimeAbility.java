@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
@@ -71,6 +72,7 @@ public class EternalDaytimeAbility extends Ability {
 
     public EternalDaytimeAbility(String id) {
         super(id, 3f, INTERACTION_FLAGS);
+        optimalDistance = 12.0f;
         interactionRadius = RADIUS;
         canBeShared = false;
         canBeCopied = false;
@@ -330,5 +332,10 @@ public class EternalDaytimeAbility extends Ability {
         if(isInEternalDaytime(entity)) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 30);
     }
 }

@@ -1,0 +1,72 @@
+{
+  "id": "lotmcraft:above_the_gray_fog",
+  "discovered_from": "lotmcraft:tarot_of_the_hidden_lord",
+  "candle": "minecraft:gray_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:totem_of_undying",
+      "count": 1
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 4
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "The Fool that does not belong to this era",
+      "The mysterious ruler above the gray fog",
+      "The King of Yellow and Black who wields good luck."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 3
+  },
+  "particle_color": {
+    "r": 0.55,
+    "g": 0.55,
+    "b": 0.6
+  },
+  "book_color": "GRAY",
+  "duration_ticks": 400,
+  "failure_chance": 0.25,
+  "backlash": {
+    "type": "madness",
+    "power": 9
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "restore_sanity",
+          "target": "self",
+          "max_distance": -1,
+          "power": 10
+        },
+        {
+          "effect": "make_lucky",
+          "target": "self",
+          "max_distance": -1,
+          "power": 7
+        },
+        {
+          "effect": "replenish_spirituality",
+          "target": "self",
+          "max_distance": -1,
+          "power": 10
+        },
+        {
+          "effect": "cleanse",
+          "target": "self",
+          "max_distance": -1,
+          "power": 1
+        }
+      ]
+    }
+  }
+}

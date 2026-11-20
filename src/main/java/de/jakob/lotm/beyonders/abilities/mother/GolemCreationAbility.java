@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.helper.AllyUtil;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class GolemCreationAbility extends Ability {
     public GolemCreationAbility(String id) {
         super(id, 10);
+        hasOptimalDistance = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(3000f, 1800f, 1500f, 1500f, 1500f));
@@ -61,5 +63,10 @@ public class GolemCreationAbility extends Ability {
 
         golem.setHealth(200.0F);
         AllyUtil.makeAllies(entity, golem, false);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

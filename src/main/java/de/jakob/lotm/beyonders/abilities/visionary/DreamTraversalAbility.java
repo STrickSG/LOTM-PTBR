@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ParasitationComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritualityAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.network.packets.toClient.OpenPlayerDivinationScreenPacket;
@@ -149,6 +150,11 @@ public class DreamTraversalAbility extends SelectableAbility {
 
         int entitySeq = BeyonderData.getSequence(entity);
         if (VisionaryHandler.shouldFailAndTrigger(entitySeq, entity, target, this)) {
+            return;
+        }
+
+        if (HighSpiritualityAbility.blocksDream(entity, target)) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.high_spirituality.dream").withColor(0xFFc0f6fc));
             return;
         }
 
@@ -403,5 +409,10 @@ public class DreamTraversalAbility extends SelectableAbility {
 
     public static boolean isHiding(UUID uuid) {
         return hideMap.containsKey(uuid);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
     }
 }

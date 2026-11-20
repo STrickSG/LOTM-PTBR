@@ -1,0 +1,60 @@
+{
+  "id": "lotmcraft:harvest_blessing",
+  "discovered_from": "lotmcraft:planters_almanac",
+  "candle": "minecraft:green_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:wheat_seeds",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "count": 6
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "count": 1
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Mother Earth who nurtures every seed",
+      "Womb from which every harvest springs",
+      "Bless this land and the body that tends it."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 8
+  },
+  "particle_color": {
+    "r": 0.3,
+    "g": 0.8,
+    "b": 0.2
+  },
+  "book_color": "GREEN",
+  "duration_ticks": 250,
+  "failure_chance": 0.05,
+  "backlash": {
+    "type": "overgrowth",
+    "power": 3
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "bloom",
+          "target": "self",
+          "max_distance": -1,
+          "power": 5
+        },
+        {
+          "effect": "heal",
+          "target": "self",
+          "max_distance": -1,
+          "power": 5
+        }
+      ]
+    }
+  }
+}

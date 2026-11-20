@@ -18,12 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Per-player corruption state.
- *  - permanent: pathway -> tier (the Corruption Tab). Never contains NONE.
- *  - temporary: pathway -> percent (the Corruption Meter contributions).
- * Pathways are tracked independently and need not be on the player's Beyonder Map.
- */
+
 public class CorruptionComponent {
 
     public static final float METER_CAP = 100f;
@@ -31,25 +26,17 @@ public class CorruptionComponent {
 
     private final Map<String, CorruptionTier> permanent = new LinkedHashMap<>();
     private final Map<String, Float> temporary = new LinkedHashMap<>();
-
-    /** A pathway conflict (see PathwayConflicts): `original` and `foreign` carry Major corruption until it is resolved. */
     public record Conflict(String original, List<String> originalGroup, String foreign) {}
-
-    /** Foreign pathways recorded on the Beyonder Map by absorbing a non-adjacent characteristic. */
     private final Set<String> heldPathways = new LinkedHashSet<>();
     private final List<Conflict> conflicts = new ArrayList<>();
 
-    // ---------------------------------------------------------------- non-adjacent characteristics (see PathwayConflicts)
-
-    /** Highest permanent addition to the meter the non-adjacent stacks can make, so the meter cannot be full forever. */
-    private static final float MAX_PERMANENT_METER = 95f;
-
+    //non-adjacent characteristics (see PathwayConflicts)
     private String nonAdjPathway = "";
     private final int[] nonAdjStacks = new int[11];
-    private int nonAdjPivot = 10;                 // Sequence of the first non-adjacent characteristic eaten
-    private int absorbedAtSequence = 10;          // the player's own Sequence when it was eaten
-    private String originPathway = "";            // the player's pathway when it was eaten
-    private final List<String> nonAdjMajorPathways = new ArrayList<>();   // pathways given Major corruption by it
+    private int nonAdjPivot = 10;
+    private int absorbedAtSequence = 10;
+    private String originPathway = "";
+    private final List<String> nonAdjMajorPathways = new ArrayList<>();
 
     public boolean hasNonAdj() { return !nonAdjPathway.isEmpty(); }
     public String getNonAdjPathway() { return nonAdjPathway; }
@@ -68,11 +55,9 @@ public class CorruptionComponent {
         originPathway = origin;
         nonAdjMajorPathways.addAll(majorPathways);
     }
-
     public void addNonAdj(int charSequence) {
         if (hasNonAdj() && charSequence >= 0 && charSequence <= 10) nonAdjStacks[charSequence]++;
     }
-
     public void clearNonAdj() {
         nonAdjPathway = "";
         java.util.Arrays.fill(nonAdjStacks, 0);
@@ -81,22 +66,21 @@ public class CorruptionComponent {
         originPathway = "";
         nonAdjMajorPathways.clear();
     }
-
-    /** The non-adjacent characteristics eaten, as "pathway:sequence" -> count. */
     public Map<String, Integer> nonAdjChars() {
-        Map<String, Integer> chars = new LinkedHashMap<>();
-        if (!hasNonAdj()) return chars;
-        for (int s = 0; s < nonAdjStacks.length; s++) {
-            if (nonAdjStacks[s] > 0) chars.put(nonAdjPathway + ":" + s, nonAdjStacks[s]);
+        Map<String, Integer> chars = new LinkedHashMap<>(adjChars());
+        if (hasNonAdj()) {
+            for (int s = 0; s < nonAdjStacks.length; s++) {
+                if (nonAdjStacks[s] > 0) chars.put("!" + nonAdjPathway + ":" + s, nonAdjStacks[s]);   // "!" marks the non-adjacent row
+            }
         }
         return chars;
     }
-
-    /**
-     * Permanent amount (percent) the non-adjacent stacks keep on the meter for that pathway. The first characteristic
-     * eaten adds nothing; each later one adds 100% * 0.5 ^ (its Sequence - the first one's Sequence): with a Sequence 1
-     * first, Sequence 2 adds 50%, Sequence 3 25%, Sequence 4 12.5%. Another of the SAME Sequence as the first adds 100%.
-     */
+    public Map<String, Integer> adjChars() {
+        Map<String, Integer> chars = new LinkedHashMap<>();
+        for (CharRecord r : records) chars.merge(r.pathway() + ":" + r.charSeq(), r.count(), Integer::sum);
+        return chars;
+    }
+    public boolean hasAdj() { return !records.isEmpty(); }
     public float permanentMeter() {
         if (!hasNonAdj()) return 0f;
         float total = 0f;
@@ -109,18 +93,111 @@ public class CorruptionComponent {
                 total += count * (float) Math.min(100.0, 100.0 * Math.pow(0.5, s - nonAdjPivot));
             }
         }
-        return Math.min(total, MAX_PERMANENT_METER);
+        return total;
     }
-
-    /** Temporary corruption plus the permanent part, which belongs to the non-adjacent pathway. */
     private Map<String, Float> effectiveTemporary() {
         Map<String, Float> merged = new LinkedHashMap<>(temporary);
-        float floor = permanentMeter();
-        if (floor > 0f) merged.merge(nonAdjPathway, floor, Float::sum);
+        permanentContribution().forEach((pathway, amount) -> merged.merge(pathway, amount, Float::sum));
         return merged;
     }
+    public Map<String, Float> getPermanentPoints() {
+        Map<String, Float> points = new LinkedHashMap<>();
+        Set<String> pathways = new LinkedHashSet<>();
+        for (CharRecord r : records) pathways.add(r.pathway());
+        if (hasNonAdj()) { pathways.add(nonAdjPathway); pathways.addAll(nonAdjMajorPathways); }
+        for (String pathway : pathways) {
+            float total = lockedFloor(pathway).level() * 100f;
+            for (CharRecord r : records) if (r.pathway().equals(pathway)) total += r.pct() * r.count();
+            if (hasNonAdj() && pathway.equals(nonAdjPathway)) total += permanentMeter();
+            if (total > 0f) points.put(pathway, total);
+        }
+        return points;
+    }
+    private Map<String, Float> permanentContribution() {
+        Map<String, Float> contribution = new LinkedHashMap<>();
+        getPermanentPoints().forEach((pathway, points) -> {
+            float shown = points - 100f * getTier(pathway).level();
+            if (shown > 0f) contribution.put(pathway, shown);
+        });
+        return contribution;
+    }
+    public Map<String, Float> getRawTemporary() {
+        return Collections.unmodifiableMap(temporary);
+    }
 
-    /** Recorded conflict pathways plus the non-adjacent pathway (so ALL_PATHWAYS corruption reaches it). */
+    //locks: corruption that cannot be lowered
+    public CorruptionTier lockedFloor(String pathway) {
+        int level = hasNonAdj() && nonAdjMajorPathways.contains(pathway) ? CorruptionTier.MAJOR.level() : 0;
+        for (CharRecord r : records) {
+            if (r.pathway().equals(pathway)) level = Math.max(level, r.lock());
+        }
+        return CorruptionTier.fromLevel(level);
+    }
+    public boolean canLower(String pathway) {
+        return getTier(pathway).level() > lockedFloor(pathway).level();
+    }
+
+    //characteristics of OTHER pathways (your journey)
+    public record CharRecord(String pathway, int charSeq, int count, int eatenAt, int kind, float pct, int lock) {}
+    private final List<CharRecord> records = new ArrayList<>();
+    private String stackPathway = "";
+    private int lastSequence = 10;
+    public String getStackPathway() { return stackPathway; }
+    public void setStackPathway(String pathway) { stackPathway = pathway; }
+    public int getLastSequence() { return lastSequence; }
+    public void setLastSequence(int sequence) { lastSequence = sequence; }
+    public boolean hasSwitchedRow(String pathway) {
+        for (CharRecord r : records) if (r.kind() == 0 && r.pathway().equals(pathway)) return true;
+        return false;
+    }
+    public void moveToSwitched(String pathway, int[] stacks) {
+        for (int i = 0; i < records.size(); i++) {
+            CharRecord r = records.get(i);
+            if (r.kind() == 2 && r.pathway().equals(pathway)) records.set(i, new CharRecord(r.pathway(), r.charSeq(), r.count(), r.eatenAt(), 0, r.pct(), r.lock()));
+        }
+    }
+    public int[] takeSwitched(String pathway) {
+        int[] counts = null;
+        List<CharRecord> kept = new ArrayList<>();
+        for (CharRecord r : records) {
+            if (r.pct() > 0f || r.lock() > 0) {
+                kept.add(new CharRecord(r.pathway(), r.charSeq(), r.count(), r.eatenAt(), 2, r.pct(), r.lock()));
+            } else {
+                if (counts == null) counts = new int[11];
+                counts[r.charSeq()] += r.count();
+            }
+        }
+        records.clear();
+        records.addAll(kept);
+        return counts;
+    }
+
+    public void addEaten(String pathway, int charSequence, int eatenAtSequence, int kind, float pct, int lock) {
+        records.add(new CharRecord(pathway, charSequence, 1, eatenAtSequence, kind, pct, lock));
+    }
+    public boolean releaseMajorLocks() {
+        boolean any = false;
+        for (int i = 0; i < records.size(); i++) {
+            CharRecord r = records.get(i);
+            if (r.lock() == 3) {
+                records.set(i, new CharRecord(r.pathway(), r.charSeq(), r.count(), r.eatenAt(), r.kind(), r.pct(), 0));
+                any = true;
+            }
+        }
+        return any;
+    }
+    public List<CharRecord> purgeEatenBefore(int newSequence) {
+        List<CharRecord> removed = new ArrayList<>();
+        records.removeIf(r -> {
+            if (r.eatenAt() < newSequence) { removed.add(r); return true; }
+            return false;
+        });
+        return removed;
+    }
+
+    public void clearAdj() {
+        records.clear();
+    }
     public Set<String> getHeldPathways() {
         Set<String> all = new LinkedHashSet<>(heldPathways);
         if (hasNonAdj()) all.add(nonAdjPathway);
@@ -132,35 +209,27 @@ public class CorruptionComponent {
     public void addConflict(Conflict conflict) { conflicts.add(conflict); }
     public void removeConflict(Conflict conflict) { conflicts.remove(conflict); }
 
-    // ---------------------------------------------------------------- permanent
-
+    //permanent
     public CorruptionTier getTier(String pathway) {
         return permanent.getOrDefault(pathway, CorruptionTier.NONE);
     }
-
-    /** NONE removes the entry entirely. */
     public void setTier(String pathway, CorruptionTier tier) {
         if (tier == CorruptionTier.NONE) permanent.remove(pathway);
         else permanent.put(pathway, tier);
     }
-
     public Map<String, CorruptionTier> getPermanent() {
         return Collections.unmodifiableMap(permanent);
     }
-
     public void replacePermanent(Map<String, CorruptionTier> data) {
         permanent.clear();
         data.forEach(this::setTier);
     }
 
-    // ---------------------------------------------------------------- temporary
-
-    /** Adds the full amount to one pathway; never split between pathways. */
+    //temporary
     public void addTemporary(String pathway, float percent) {
         if (percent <= 0f) return;
         temporary.merge(pathway, percent, Float::sum);
     }
-
     public void reduceTemporary(String pathway, float percent) {
         if (percent <= 0f) return;
         Float current = temporary.get(pathway);
@@ -169,47 +238,35 @@ public class CorruptionComponent {
         if (remaining <= 0f) temporary.remove(pathway);
         else temporary.put(pathway, remaining);
     }
-
     public float getTemporary(String pathway) {
         return effectiveTemporary().getOrDefault(pathway, 0f);
     }
-
     public Map<String, Float> getTemporaryView() {
         return Collections.unmodifiableMap(effectiveTemporary());
     }
-
     public void replaceTemporary(Map<String, Float> data) {
         temporary.clear();
         temporary.putAll(data);
     }
-
     public void clearTemporary() {
         temporary.clear();
     }
-
-    /** Removes every permanent corruption and the whole meter. */
     public void clearAll() {
         permanent.clear();
         temporary.clear();
         clearNonAdj();
+        clearAdj();
+        stackPathway = "";
+        lastSequence = 10;
     }
-
-    /**
-     * Overall meter value in percent. Currently the sum of all pathway contributions.
-     * Doc open question: how all-pathway corruption interacts with the 100% threshold -
-     * this is the single place to change if that rule changes.
-     */
     public float getMeterValue() {
         float total = 0f;
         for (float v : effectiveTemporary().values()) total += v;
         return total;
     }
-
     public boolean isMeterFull() {
         return getMeterValue() >= METER_CAP;
     }
-
-    /** All pathways sharing the highest temporary percentage (usually exactly one). */
     public List<String> getHighestTemporaryPathways() {
         float max = 0f;
         Map<String, Float> effective = effectiveTemporary();
@@ -221,9 +278,7 @@ public class CorruptionComponent {
         }
         return result;
     }
-
-    // ---------------------------------------------------------------- persistence
-
+    //persistence
     public static final IAttachmentSerializer<CompoundTag, CorruptionComponent> SERIALIZER =
             new IAttachmentSerializer<>() {
                 @Override
@@ -245,6 +300,13 @@ public class CorruptionComponent {
                     component.absorbedAtSequence = na.contains("absorbedAt") ? na.getInt("absorbedAt") : 10;
                     component.originPathway = na.getString("origin");
                     for (Tag t : na.getList("majors", Tag.TAG_STRING)) component.nonAdjMajorPathways.add(t.getAsString());
+                    component.stackPathway = tag.getString("stackPathway");
+                    component.lastSequence = tag.contains("lastSequence") ? tag.getInt("lastSequence") : 10;
+                    for (Tag t : tag.getList("records", Tag.TAG_COMPOUND)) {
+                        CompoundTag r = (CompoundTag) t;
+                        component.records.add(new CharRecord(r.getString("pathway"), r.getInt("charSeq"), r.getInt("count"),
+                                r.getInt("eatenAt"), r.getInt("kind"), r.getFloat("pct"), r.getInt("lock")));
+                    }
                     for (Tag t : tag.getList("held", Tag.TAG_STRING)) component.heldPathways.add(t.getAsString());
                     for (Tag t : tag.getList("conflicts", Tag.TAG_COMPOUND)) {
                         CompoundTag c = (CompoundTag) t;
@@ -254,7 +316,6 @@ public class CorruptionComponent {
                     }
                     return component;
                 }
-
                 @Override
                 public CompoundTag write(CorruptionComponent component, HolderLookup.Provider lookup) {
                     CompoundTag tag = new CompoundTag();
@@ -277,6 +338,21 @@ public class CorruptionComponent {
                     component.nonAdjMajorPathways.forEach(m -> majors.add(StringTag.valueOf(m)));
                     na.put("majors", majors);
                     tag.put("nonAdj", na);
+                    tag.putString("stackPathway", component.stackPathway);
+                    tag.putInt("lastSequence", component.lastSequence);
+                    ListTag recordList = new ListTag();
+                    for (CharRecord r : component.records) {
+                        CompoundTag rt = new CompoundTag();
+                        rt.putString("pathway", r.pathway());
+                        rt.putInt("charSeq", r.charSeq());
+                        rt.putInt("count", r.count());
+                        rt.putInt("eatenAt", r.eatenAt());
+                        rt.putInt("kind", r.kind());
+                        rt.putFloat("pct", r.pct());
+                        rt.putInt("lock", r.lock());
+                        recordList.add(rt);
+                    }
+                    tag.put("records", recordList);
                     ListTag conflictList = new ListTag();
                     for (Conflict c : component.conflicts) {
                         CompoundTag ct = new CompoundTag();

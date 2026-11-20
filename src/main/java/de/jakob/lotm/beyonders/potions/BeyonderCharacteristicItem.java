@@ -1,12 +1,14 @@
 package de.jakob.lotm.beyonders.potions;
 
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -53,45 +55,39 @@ public class BeyonderCharacteristicItem extends Item {
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-
-        if(level.isClientSide) {
-            return InteractionResultHolder.success(stack);
-        }
-
+        if(level.isClientSide) return InteractionResultHolder.success(stack);
         var item = stack.getItem();
-
         if(!(item instanceof BeyonderCharacteristicItem beChar)) return InteractionResultHolder.fail(stack);
-
-        if(ControllingUtils.isControlling(player)){
-            return InteractionResultHolder.fail(stack);
-        }
-
+        if(ControllingUtils.isControlling(player))return InteractionResultHolder.fail(stack);
+        if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResultHolder.fail(stack);
+        if (ForeignCharacteristics.isBorrowingSequence(serverPlayer)) return InteractionResultHolder.fail(stack);
+        if (!ForeignCharacteristics.isFullyDigested(serverPlayer)) return InteractionResultHolder.fail(stack);
         int seq = beChar.getSequence();
         String path = beChar.getPathway();
-
-        if(path.equals(BeyonderData.getPathway(player))){
-            if(seq >= BeyonderData.getSequence(player)){
-                var stacks = BeyonderData.getCharStacks(player);
-
-                if(stacks[seq] >= 0 && seq >= 1 && BeyonderData.getDigestionProgress(player) == 1.0){
-                    BeyonderData.setCharStack(player, (stacks[seq] + 1), seq, true);
-                    BeyonderData.setDigestionProgress(player, 0);
-                    if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) CorruptedCharacteristics.absorb(serverPlayer, stack);
-                    player.setItemInHand(hand, ItemStack.EMPTY);
-                    return InteractionResultHolder.success(ItemStack.EMPTY);
-                }
-            }
-            return InteractionResultHolder.fail(stack);
-        }
-        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            ItemStack consumedCharacteristic = stack.copyWithCount(1);
+        boolean withinRank = seq >= BeyonderData.getSequence(player) && seq >= 1;
+        if (withinRank && PathwayConflicts.matchesHistory(serverPlayer, path, seq)) {
+            var stacks = BeyonderData.getCharStacks(player);
+            BeyonderData.setCharStack(player, (stacks[seq] + 1), seq, true);
+            BeyonderData.setDigestionProgress(player, 0);
+            CorruptedCharacteristics.absorb(serverPlayer, stack);
             player.setItemInHand(hand, ItemStack.EMPTY);
-            if (ForeignCharacteristics.tryEat(serverPlayer, consumedCharacteristic, path, seq) == ForeignCharacteristics.Result.EATEN) {return InteractionResultHolder.success(ItemStack.EMPTY);}
-            if (player.isAlive()) player.setItemInHand(hand, stack);
-            return InteractionResultHolder.fail(stack);
+            return InteractionResultHolder.success(ItemStack.EMPTY);
+        }
+        if (path.equals(BeyonderData.getPathway(player))) {
+            if (!withinRank) return InteractionResultHolder.fail(stack);
+            PathwayConflicts.onOwnCharacteristic(serverPlayer, path, seq);
+            BeyonderData.setDigestionProgress(player, 0);
+            CorruptedCharacteristics.absorb(serverPlayer, stack);
+            player.setItemInHand(hand, ItemStack.EMPTY);
+            return InteractionResultHolder.success(ItemStack.EMPTY);
         }
 
+        ItemStack consumedCharacteristic = stack.copyWithCount(1);
+        player.setItemInHand(hand, ItemStack.EMPTY);
+        if (ForeignCharacteristics.tryEat(serverPlayer, consumedCharacteristic, path, seq) == ForeignCharacteristics.Result.EATEN) {
+            return InteractionResultHolder.success(ItemStack.EMPTY);
+        }
+        if (player.isAlive()) player.setItemInHand(hand, stack);
         return InteractionResultHolder.fail(stack);
-
     }
 }

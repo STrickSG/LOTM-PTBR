@@ -5,6 +5,7 @@ import de.jakob.lotm.beyonders.sefirah.SefirahHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncGriefingGamerulePacket;
 import de.jakob.lotm.network.packets.toClient.SyncPreLoadGamerulePacket;
+import de.jakob.lotm.story.engine.StoryManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.GameRules;
@@ -27,6 +28,7 @@ public class ModGameRules {
     public static GameRules.Key<GameRules.BooleanValue> ALLOW_SEFIROT;
     public static GameRules.Key<GameRules.BooleanValue> LOTM_REVIVE_NO_ITEM_DROPS;
     public static GameRules.Key<GameRules.BooleanValue> DO_CORRUPT_CHAR;
+    public static GameRules.Key<GameRules.BooleanValue> STORY_MODE;
 
     public static GameRules.Key<GameRules.IntegerValue> MAX_ALLY_COUNT;
 
@@ -46,6 +48,12 @@ public class ModGameRules {
     public static GameRules.Key<GameRules.IntegerValue> PASSIVE_TWILIGHT_AGING_MINUTES;
 
     public static void register() {
+        STORY_MODE = GameRules.register(
+                "lotmStoryMode",
+                GameRules.Category.MISC,
+                GameRules.BooleanValue.create(false, (server, value) -> StoryManager.refresh(server))
+        );
+
         ALLOW_GRIEFING = GameRules.register(
                 "allowAbilityGriefing",
                 GameRules.Category.MISC,

@@ -94,10 +94,6 @@ public class ModMenuTypes {
             MENU_TYPES.register("recipe_menu", () ->
                     IMenuTypeExtension.create(RecipeMenu::new));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<CohortMenu>> COHORT_MENU =
-            MENU_TYPES.register("cohort_menu", () ->
-                    IMenuTypeExtension.create(CohortMenu::new));
-
     public static final DeferredHolder<MenuType<?>, MenuType<BrewingCauldronMenu>> BREWING_CAULDRON_MENU =
             MENU_TYPES.register("brewing_cauldron_menu", () ->
                 IMenuTypeExtension.create(BrewingCauldronMenu::new));

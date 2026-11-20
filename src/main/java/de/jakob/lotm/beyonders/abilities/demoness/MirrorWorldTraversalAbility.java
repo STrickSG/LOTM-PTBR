@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritualityAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.handlers.GlassScanJob;
 import de.jakob.lotm.dimension.MirrorGateManager;
 import de.jakob.lotm.dimension.ModDimensions;
@@ -124,6 +125,9 @@ public class MirrorWorldTraversalAbility extends SelectableAbility {
             level.playSound(null, entity.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 0.8F);
             return;
         }
+
+        HighSpiritualityAbility.mirrored(entity);
+        if (HighSpiritualityAbility.blocksTeleport(entity)) return;
 
         level.playSound(null, entity.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.0F, 0.7F);
 

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -42,6 +43,7 @@ public class DemonicAttributeAbility extends SelectableAbility {
 
     public DemonicAttributeAbility(String id) {
         super(id, 7);
+        optimalDistance = 8.0f;
         postsUsedAbilityEventManually = true;
 
         hasDynamicCooldown = true;
@@ -267,4 +269,9 @@ public class DemonicAttributeAbility extends SelectableAbility {
                 () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
     }
 
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 15)) return -1;
+        return npcPick(entity, 0, 1, 2);
+    }
 }

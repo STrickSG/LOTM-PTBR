@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.entity.custom.ability_entities.death_pathway.UnderworldGateEntity;
@@ -35,6 +36,7 @@ public class DoorToTheUnderworldAbility extends SelectableAbility {
 
     public DoorToTheUnderworldAbility(String id) {
         super(id, 10f, "death");
+        optimalDistance = 5.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(4, 5, 6, 7, 8, 10));
@@ -132,5 +134,10 @@ public class DoorToTheUnderworldAbility extends SelectableAbility {
             return;
         }
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.door_to_the_underworld.released").withColor(0xFF334f23));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.within(entity, 8) ? 0 : -1;
     }
 }

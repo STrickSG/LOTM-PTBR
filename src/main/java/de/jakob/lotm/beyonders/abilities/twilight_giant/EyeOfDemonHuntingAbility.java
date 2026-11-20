@@ -6,12 +6,14 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAbility;
 import de.jakob.lotm.beyonders.abilities.fool.passives.DangerPremonitionAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionDamageBonus;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncDemonHuntingGazePacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -87,6 +89,7 @@ public class EyeOfDemonHuntingAbility extends ToggleAbility {
         if (!(entity instanceof ServerPlayer player)) return;
         showSanity(serverLevel, player);
         showFootprints(serverLevel, player);
+        if (player.tickCount % 10 < tickRate) showCorruption(player);
         if (player.tickCount % GAZE_INTERVAL < tickRate) warnGazes(serverLevel, player);
     }
 
@@ -173,7 +176,17 @@ public class EyeOfDemonHuntingAbility extends ToggleAbility {
             PacketHandler.sendToPlayer(viewer, new SyncDemonHuntingGazePacket(threat.getId(), pulses));
         }
     }
+    private static void showCorruption(ServerPlayer viewer) {
+        LivingEntity looked = AbilityUtil.getTargetEntity(viewer, GAZE_RANGE, 2);
+        String text = looked == null ? null : CorruptionDamageBonus.describe(looked);
+        if (text != null) AbilityUtil.sendActionBar(viewer, Component.literal(text).withColor(0xb04bd6));
+    }
 
     private record Footprint(Vec3 position, long time, ResourceKey<Level> dimension) {
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
     }
 }

@@ -123,4 +123,9 @@ public class ZombieDisguiseAbility extends ToggleAbility {
         // Remove resistance
         entity.removeEffect(MobEffects.DAMAGE_RESISTANCE);
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

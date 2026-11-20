@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.projectiles.SpearOfLightProjectileEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class SpearOfLightAbility extends Ability {
     public SpearOfLightAbility(String id) {
         super(id, 2.5f, "purification", "light_source", "light_strong", "light_weak");
+        optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
 
@@ -54,5 +56,10 @@ public class SpearOfLightAbility extends Ability {
         spear.setPos(startPos.x, startPos.y, startPos.z); // Set initial position
         spear.shoot(direction.x, direction.y, direction.z, 6.5f, 0);
         level.addFreshEntity(spear);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 40);
     }
 }

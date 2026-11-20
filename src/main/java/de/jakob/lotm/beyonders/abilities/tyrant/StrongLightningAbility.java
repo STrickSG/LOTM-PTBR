@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.StrongLightningEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class StrongLightningAbility extends Ability {
     public StrongLightningAbility(String id) {
         super(id, 2f);
+        optimalDistance = 15.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 3));
@@ -54,5 +56,10 @@ public class StrongLightningAbility extends Ability {
 
         StrongLightningEntity lightning = new StrongLightningEntity(level, entity, targetLoc, 50, 6, damage, BeyonderData.isGriefingEnabled(entity), 1, 200* multiplier(entity), 0xe0ac00);
         level.addFreshEntity(lightning);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

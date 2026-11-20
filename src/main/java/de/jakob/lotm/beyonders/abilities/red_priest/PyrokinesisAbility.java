@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -30,6 +31,7 @@ public class PyrokinesisAbility extends SelectableAbility {
 
     public PyrokinesisAbility(String id) {
         super(id, 1.25f, "burning");
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 2, 2, 3, 3));
@@ -211,5 +213,10 @@ public class PyrokinesisAbility extends SelectableAbility {
         );
     }
 
-
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 30)) return -1;
+        if (NPCAI.within(entity, 6) && NPCAI.chance(entity, 0.5f) && npcHasSub(entity, 1)) return 1;
+        return npcPick(entity, 0, 2, 3);
+    }
 }

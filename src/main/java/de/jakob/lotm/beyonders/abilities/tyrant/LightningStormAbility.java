@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.StrongLightningEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -20,6 +21,7 @@ import java.util.Map;
 public class LightningStormAbility extends Ability {
     public LightningStormAbility(String id) {
         super(id, 20, "explosion");
+        optimalDistance = 12.0f;
         interactionRadius = 35;
         interactionCacheTicks = 20 * 17;
         canBeShared = false;
@@ -81,5 +83,10 @@ public class LightningStormAbility extends Ability {
         });
 
 
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 25);
     }
 }

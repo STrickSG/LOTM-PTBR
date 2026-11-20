@@ -586,4 +586,9 @@ public class SpiritChannelingAbility extends SelectableAbility {
     public static SpiritType getCapturedSpiritType(UUID playerUUID) {
         return capturedSpirits.get(playerUUID);
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false && super.shouldUseAbility(entity);
+    }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -25,6 +26,7 @@ import java.util.Map;
 public class WrathOfTheOceanAbility extends SelectableAbility {
     public WrathOfTheOceanAbility(String id) {
         super(id, 50);
+        optimalDistance = 15.0f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(20000f, 8000f, 5000f, 3000f));
@@ -137,5 +139,11 @@ public class WrathOfTheOceanAbility extends SelectableAbility {
                                 t.position().add(0, 0.2, 0), 1.2, 16);
                     });
         }, level);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.worthy(entity, 60)) return -1;
+        return NPCAI.within(entity, 6) ? npcFirst(entity, 1, 0) : npcFirst(entity, 0);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -184,5 +185,15 @@ public class ExecutionAbility extends Ability {
         level.sendParticles(ParticleTypes.FLASH, tx, ty + 1.0, tz, 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, tx, ty + 0.5, tz, 3, 0.3, 0.1, 0.3, 0);
         level.sendParticles(ParticleTypes.SNOWFLAKE, tx, ty + 1.5, tz, 40, 0.8, 0.5, 0.8, 0.2);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 20) && (NPCAI.targetHealth(entity) < 0.5f || NPCAI.worthy(entity));
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.targetHealth(entity) < 0.3f ? 3f : 1f;
     }
 }

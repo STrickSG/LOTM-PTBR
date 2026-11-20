@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.MarionetteComponent;
@@ -13,7 +14,7 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -42,6 +43,7 @@ public class CharmAbility extends Ability {
 
     public CharmAbility(String id) {
         super(id, 2, "charm");
+        optimalDistance = 8.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 3));
@@ -122,13 +124,8 @@ public class CharmAbility extends Ability {
 
         // Charm can break puppet soldier loyalty
         if(target instanceof BeyonderNPCEntity npc && npc.isPuppetWarrior()) {
-            SubordinateComponent subComp = target.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
-            if(subComp.isSubordinate()) {
-                subComp.setSubordinate(false);
-                subComp.setControllerUUID("");
-                if(target instanceof Mob mob) {
-                    mob.setTarget(null);
-                }
+            if(SubordinateUtils.isSubordinate(target)) {
+                SubordinateUtils.release(target);
             }
         }
 
@@ -205,5 +202,10 @@ public class CharmAbility extends Ability {
         player.setXRot(pitch);
         player.setYHeadRot(yaw);
         player.connection.send(new ClientboundPlayerLookAtPacket(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, caster, net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 15);
     }
 }

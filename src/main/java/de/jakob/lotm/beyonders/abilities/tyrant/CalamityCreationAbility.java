@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.attachments.ActiveShaderComponent;
 import de.jakob.lotm.attachments.FogComponent;
@@ -39,6 +40,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class CalamityCreationAbility extends SelectableAbility {
     public CalamityCreationAbility(String id) {
         super(id, 25);
+        optimalDistance = 15.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
 
@@ -246,5 +248,11 @@ public class CalamityCreationAbility extends SelectableAbility {
             additionalTornado.setPos(pos.add(randomOffset));
             serverLevel.addFreshEntity(additionalTornado);
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.worthy(entity, NPCAI.castRange(entity)) || !NPCAI.canSee(entity)) return -1;
+        return npcPick(entity, 0, 1, 2, 3);
     }
 }

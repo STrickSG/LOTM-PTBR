@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.util.helper.FxHandler;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -35,6 +36,7 @@ import java.util.Map;
 public class HolySongAbility extends SelectableAbility {
     public HolySongAbility(String id) {
         super(id, 20, "purification", "light_weak", "morale_boost");
+        hasOptimalDistance = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 7, 10, 13, 15, 16, 17, 18, 19, 20));
@@ -137,5 +139,12 @@ public class HolySongAbility extends SelectableAbility {
         if (event.getEntity().level() instanceof ServerLevel level) {
             stopSong(level, event.getEntity());
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if ((entity.hasEffect(ModEffects.LOOSING_CONTROL) || NPCAI.health(entity) < 0.6f) && npcHasSub(entity, 1)) return 1;
+        return entity.hasEffect(MobEffects.DAMAGE_BOOST) ? -1 : npcFirst(entity, 0);
     }
 }

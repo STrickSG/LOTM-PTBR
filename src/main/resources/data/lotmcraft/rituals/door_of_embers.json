@@ -1,0 +1,47 @@
+{
+  "id": "lotmcraft:door_of_embers",
+  "discovered_from": "lotmcraft:apprentices_door_primer",
+  "candle": "minecraft:orange_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:obsidian",
+      "count": 4
+    },
+    {
+      "item": "minecraft:flint_and_steel",
+      "count": 1
+    },
+    {
+      "item": "minecraft:magma_cream",
+      "count": 2
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Wanderer who knows a door hidden in every wall",
+      "Key that turns in locks no hand has ever shaped",
+      "Open a door to the burning world beneath."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 7
+  },
+  "particle_color": {
+    "r": 0.9,
+    "g": 0.4,
+    "b": 0.1
+  },
+  "book_color": "GOLD",
+  "duration_ticks": 300,
+  "failure_chance": 0.1,
+  "backlash": {
+    "type": "spatial_rift",
+    "power": 5
+  },
+  "result": {
+    "type": "open_portal",
+    "params": {
+      "destination": "minecraft:the_nether"
+    }
+  }
+}

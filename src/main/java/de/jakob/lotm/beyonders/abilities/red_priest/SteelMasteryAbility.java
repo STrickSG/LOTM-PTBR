@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -31,6 +32,7 @@ public class SteelMasteryAbility extends SelectableAbility {
 
     public SteelMasteryAbility(String id) {
         super(id, 2);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 3));
@@ -117,5 +119,12 @@ public class SteelMasteryAbility extends SelectableAbility {
         if(skinAbility == null) return;
 
         skinAbility.useAbility((ServerLevel) level, entity);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.recentlyHurt(entity, 60) && !entity.hasEffect(MobEffects.DAMAGE_RESISTANCE) && npcHasSub(entity, 0)) return 0;
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && !NPCAI.targetHas(entity, MobEffects.MOVEMENT_SLOWDOWN) ? npcFirst(entity, 1) : -1;
     }
 }

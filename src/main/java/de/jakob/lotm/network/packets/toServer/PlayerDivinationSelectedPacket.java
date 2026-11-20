@@ -3,6 +3,7 @@ package de.jakob.lotm.network.packets.toServer;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.door.DimensionSightAbility;
 import de.jakob.lotm.beyonders.abilities.door.PositionAuthority.PositionFlickerAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.CombatAuthorityAbility;
@@ -30,6 +31,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.UUID;
 
 import static de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler.checkAsleep;
+import de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility;
 
 public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSelectionWorkType types) implements CustomPacketPayload {
     public static final Type<PlayerDivinationSelectedPacket> TYPE =
@@ -128,7 +130,12 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             return;
         }
 
-        if (ConcealmentAuthorityAbility.undivinable(targetPlayer)) {
+        if (targetPlayer != null && FateAbility.fateHidden(targetPlayer) && !FateAbility.commandsFate(player)) {
+            player.sendSystemMessage(Component.literal("§cDivination failed"));
+            return;
+        }
+
+        if (ConcealmentAuthorityAbility.undivinable(targetPlayer) || LordOfShadowsAbility.concealed(targetPlayer)) {
             player.sendSystemMessage(Component.literal("§cDivination failed"));
             return;
         }

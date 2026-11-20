@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.util.BeyonderData;
@@ -198,5 +199,10 @@ public class ExileOfBalanceAbility extends Ability {
             RingEffectManager.createRingForAll(target.position(), 4f, 55,
                     1.0f, 0.92f, 0.6f, 0.7f, 1.5f, 5f, serverLevel);
         }, serverLevel);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15) && NPCAI.worthy(entity);
     }
 }

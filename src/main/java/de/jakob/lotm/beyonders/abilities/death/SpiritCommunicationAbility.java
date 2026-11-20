@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.common.DangerPremonitionDivinationAbility;
 import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
@@ -42,6 +43,7 @@ public class SpiritCommunicationAbility extends SelectableAbility {
 
     public SpiritCommunicationAbility(String id) {
         super(id, 7f);
+        optimalDistance = 10.0f;
         canBeCopied = false;
         canBeReplicated = false;
         cannotBeStolen = true;
@@ -138,5 +140,10 @@ public class SpiritCommunicationAbility extends SelectableAbility {
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, (int) (60* multiplier(entity)), 100, false, true, true));
         target.setTicksFrozen(target.getTicksRequiredToFreeze() + 60);
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int) (60* multiplier(entity)), 1, false, true, true));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.attack(entity, 20) && !NPCAI.targetHas(entity, MobEffects.MOVEMENT_SLOWDOWN) ? npcFirst(entity, 3) : -1;
     }
 }

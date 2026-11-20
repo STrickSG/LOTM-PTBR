@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
@@ -34,6 +35,7 @@ public class FlameCageAbility extends Ability {
 
     public FlameCageAbility(String id) {
         super(id, 60f, "burning");
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(23, 27, 31, 37, 43, 51, 60));
@@ -102,4 +104,9 @@ public class FlameCageAbility extends Ability {
     }
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) { activeCages.clear(); }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 20);
+    }
 }

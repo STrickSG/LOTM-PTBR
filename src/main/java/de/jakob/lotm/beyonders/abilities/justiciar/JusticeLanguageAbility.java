@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -274,5 +275,13 @@ public class JusticeLanguageAbility extends SelectableAbility {
         }, serverLevel, () -> target.isAlive());
 
         AbilityUtil.sendActionBar(attacker, Component.literal("§6⚖ §eFlog §fapplied §6⚖"));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 20)) return -1;
+        if (NPCAI.within(entity, 8) && NPCAI.chance(entity, 0.5f) && npcHasSub(entity, 2)) return 2;
+        if (NPCAI.targetHealth(entity) < 0.4f && npcHasSub(entity, 1)) return 1;
+        return npcFirst(entity, 0);
     }
 }

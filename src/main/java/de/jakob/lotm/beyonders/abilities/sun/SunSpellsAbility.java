@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -46,6 +47,7 @@ public class SunSpellsAbility extends SelectableAbility {
 
     public SunSpellsAbility(String id) {
         super(id, 4, "light_source", "purification", "light_weak");
+        optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
 
         interactionCacheTicks = 20 * 20;
@@ -190,5 +192,12 @@ public class SunSpellsAbility extends SelectableAbility {
             event.setAmount(event.getAmount() * 0.9f);
             ParticleUtil.spawnParticles(level, ParticleTypes.END_ROD, entity.getEyePosition(), 10, .3, .3, .3, .075);
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (!entity.hasEffect(MobEffects.DAMAGE_BOOST) && NPCAI.chance(entity, 0.3f) && npcHasSub(entity, 1)) return 1;
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) ? npcFirst(entity, 0) : -1;
     }
 }

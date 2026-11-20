@@ -209,16 +209,14 @@ public class UnderworldGateEntity extends Entity {
             level.playSound(null, getX(), getY() + 2, getZ(), SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD.value(), SoundSource.HOSTILE, 1.0f, 0.8f);
         }
 
-        ParticleUtil.spawnParticles(level, ParticleTypes.SOUL, threshold.add(0, 0.2, 0), 2, .9, 0.2, .9, 0.01);
-        if (tickCount % 2 == 0) {
-            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, threshold.x, threshold.y + 0.1, threshold.z, 1, 1.6, 0.05, 1.6, 0.005);
+        if (tickCount > 30 && tickCount % 9 == 0) {
+            level.sendParticles(ParticleTypes.SOUL, threshold.x, threshold.y + 0.3, threshold.z, 1, 0.9, 0.2, 0.4, 0.005);
         }
-        if (tickCount % 3 == 0) {
-            level.sendParticles(SHADOW_DUST, ground.x, ground.y + 0.15, ground.z, 4, 2.6, 0.05, 2.6, 0);
-            level.sendParticles(ParticleTypes.SMOKE, ground.x, ground.y + 0.3, ground.z, 2, 2.0, 0.1, 2.0, 0.01);
+        if (tickCount % 5 == 0) {
+            level.sendParticles(SHADOW_DUST, ground.x, ground.y + 0.15, ground.z, 2, 2.6, 0.05, 2.6, 0);
         }
-        if (tickCount % 6 == 0) {
-            level.sendParticles(ParticleTypes.SCULK_SOUL, getX(), getY() + 3.2, getZ(), 1, 1.0, 1.4, 1.0, 0.02);
+        if (tickCount % 8 == 0) {
+            level.sendParticles(ParticleTypes.ASH, getX(), getY() + 4.4, getZ(), 2, 1.6, 0.1, 0.5, 0);
         }
     }
 
@@ -227,15 +225,8 @@ public class UnderworldGateEntity extends Entity {
         FxHandler.play(level, "underworld_gate_close", ground, 1.0, FxHandler.yawTowards(getLookAngle()));
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.HOSTILE, 2.0f, 0.4f);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.HOSTILE, 1.4f, 0.6f);
-        for (int i = 0; i < 36; i++) {
-            double a = i / 36.0 * Math.PI * 2;
-            double r = 3.5;
-            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, ground.x + Math.cos(a) * r, ground.y + 0.3, ground.z + Math.sin(a) * r,
-                    0, -Math.cos(a), 0.35, -Math.sin(a), 0.25);
-        }
-        level.sendParticles(ParticleTypes.SCULK_SOUL, getX(), getY() + 3, getZ(), 30, 0.8, 1.6, 0.8, 0.05);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 2.5, getZ(), 30, 1.0, 1.8, 1.0, 0.03);
-        level.sendParticles(SHADOW_DUST, ground.x, ground.y + 0.2, ground.z, 50, 2.0, 0.3, 2.0, 0);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 2.5, getZ(), 12, 1.0, 1.8, 1.0, 0.02);
+        level.sendParticles(SHADOW_DUST, ground.x, ground.y + 0.2, ground.z, 30, 2.0, 0.3, 2.0, 0);
     }
 
     private void tickSpirits(ServerLevel level) {
@@ -278,7 +269,7 @@ public class UnderworldGateEntity extends Entity {
         mob.setPos(groundPos.x, groundPos.y, groundPos.z);
         level.addFreshEntity(mob);
 
-        SubordinateUtils.turnEntityIntoSubordinate(mob, owner, false);
+        SubordinateUtils.turnEntityIntoSubordinate(mob, owner);
 
         SUMMONS.computeIfAbsent(owner.getUUID(), k -> new ArrayList<>()).add(mob);
 
