@@ -59,7 +59,7 @@ public class SealingCaseBlockEntity extends BaseContainerBlockEntity {
     }
 
     public int durability() {
-        return durability;
+        return Math.min(durability, maxDurability());
     }
 
     public boolean attuned() {
@@ -156,7 +156,12 @@ public class SealingCaseBlockEntity extends BaseContainerBlockEntity {
     }
 
     public void serverTick(ServerLevel level) {
-        if (level.getGameTime() % 20 != 0 || !attuned() || durability <= 0) return;
+        if (level.getGameTime() % 20 != 0) return;
+        if (durability > maxDurability()) {
+            durability = maxDurability();
+            changed();
+        }
+        if (!attuned() || durability <= 0) return;
         float perSecond = 0f;
         int sequence = sealSequence();
         for (ItemStack stack : items) {
