@@ -7,8 +7,11 @@ import de.jakob.lotm.beyonders.corruption.CorruptionImmunity;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.PathwayPriorityResolver;
+import de.jakob.lotm.beyonders.artifacts.SealedArtifactHandler;
+import de.jakob.lotm.beyonders.artifacts.SealedArtifactItem;
 import de.jakob.lotm.beyonders.corruption.handlers.CorruptionDeathHandler;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
+import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -101,6 +104,11 @@ public final class CorruptedCharacteristics {
         return tag.contains(KEY) ? decode(tag.getString(KEY)) : null;
     }
     public static boolean isCorrupted(ItemStack stack) {return read(stack) != null;}
+    public static void copy(ItemStack from, ItemStack to) {
+        Corruption corruption = read(from);
+        if (corruption != null) attach(to, corruption.pathway(), corruption.tier());
+        else if (hasStamp(from)) stamp(to);
+    }
     // Moving tier corruption onto characteristics
     public static void transferHighest(ServerPlayer player, ItemStack stack) {
         if (!enabled(player.level())) return;
@@ -157,6 +165,16 @@ public final class CorruptedCharacteristics {
 
     public static boolean tryDivine(ServerPlayer player, Ability divination) {
         ItemStack held = player.getMainHandItem();
+        if (held.getItem() instanceof SealedArtifactItem && held.has(ModDataComponents.SEALED_ARTIFACT_DATA)) {
+            Corruption corruption = read(held);
+            CorruptionTier tier = corruption == null ? CorruptionTier.NONE : corruption.tier();
+            int grade = SealedArtifactHandler.getGrade(held.get(ModDataComponents.SEALED_ARTIFACT_DATA).sequence());
+            Component text = AbilityUtil.getSeqWithArt(player, divination) > neededSequence(tier)
+                    ? Component.literal("No danger was divined.")
+                    : Component.translatable(corruption == null ? "lotm.sealed_artifact.divined" : "lotm.sealed_artifact.divined_corrupted", grade);
+            AbilityUtil.sendActionBar(player, text.copy().withColor(0xa3a3ff));
+            return true;
+        }
         if (!(held.getItem() instanceof BeyonderCharacteristicItem)) return false;
 
         Corruption corruption = read(held);

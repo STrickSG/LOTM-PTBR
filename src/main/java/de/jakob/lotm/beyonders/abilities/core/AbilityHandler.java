@@ -1,5 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.beyonders.abilities.paragon.LearningAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.DivineManufacturingAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.RealityKnowledgeAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.EducationAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.CivilizationAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.PrinciplesAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.ManufacturingAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.InformationTransformationAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.*;
 import de.jakob.lotm.beyonders.abilities.black_emperor.*;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.ColdBloodedSeedAbility;
@@ -17,6 +25,18 @@ import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBlo
 import de.jakob.lotm.beyonders.abilities.abyss.FlameSpellsAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.SwordOfLavaAbility;
 import de.jakob.lotm.beyonders.abilities.common.*;
+import de.jakob.lotm.beyonders.abilities.paragon.AlchemyAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.AppraisalAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.LifeExtractionAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.AstronomyAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.BodyModificationAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.DissociationAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.EnvironmentControllerAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.GolemCreationParagonAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.KnowledgeSpiritAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.KnowledgeParagonAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.ManufacturingAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.SurvivalKnowledgeAbility;
 import de.jakob.lotm.beyonders.abilities.common.LuckPerceptionAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.*;
 import de.jakob.lotm.beyonders.abilities.darkness.*;
@@ -65,6 +85,29 @@ public class AbilityHandler {
         abilities.add(new MythicalCreatureFormAbility("mythical_creature_form_ability"));
         abilities.add(new LuckPerceptionAbility("luck_perception_ability"));
         abilities.add(new ExpelCorruptionAbility("expel_corruption_ability"));
+        abilities.add(new ArtifactSealingAbility("artifact_sealing_ability"));
+
+        // PARAGON
+        abilities.add(new KnowledgeParagonAbility("knowledge_paragon_ability"));
+        abilities.add(new SurvivalKnowledgeAbility("survival_knowledge_ability"));
+        abilities.add(new AppraisalAbility("appraisal_ability"));
+        abilities.add(new ManufacturingAbility("manufacturing_ability"));
+        abilities.add(new AstronomyAbility("astronomy_ability"));
+        abilities.add(new AlchemyAbility("alchemy_ability"));
+        abilities.add(new LifeExtractionAbility("life_extraction_ability"));
+        abilities.add(new BodyModificationAbility("body_modification_ability"));
+        abilities.add(new GolemCreationParagonAbility("golem_creation_paragon_ability"));
+        abilities.add(new KnowledgeSpiritAbility("knowledge_spirit_ability"));
+        abilities.add(new EnvironmentControllerAbility("environment_controller_ability"));
+        abilities.add(new DissociationAbility("dissociation_ability"));
+        abilities.add(new InformationTransformationAbility("information_transformation_ability"));
+        abilities.add(new ManufacturingAuthorityAbility("manufacturing_authority_ability"));
+        abilities.add(new PrinciplesAuthorityAbility("principles_authority_ability"));
+        abilities.add(new CivilizationAuthorityAbility("civilization_authority_ability"));
+        abilities.add(new EducationAuthorityAbility("education_authority_ability"));
+        abilities.add(new RealityKnowledgeAbility("reality_knowledge_ability"));
+        abilities.add(new DivineManufacturingAbility("divine_manufacturing_ability"));
+        abilities.add(new LearningAuthorityAbility("learning_authority_ability"));
 
         // SUN PATHWAY
         abilities.add(new HolySongAbility("holy_song_ability"));

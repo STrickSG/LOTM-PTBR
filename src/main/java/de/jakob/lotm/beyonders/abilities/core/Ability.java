@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.InstalledArtifacts;
+import de.jakob.lotm.item.custom.SpiritualityGemItem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Phantom.BloodlinePhantomAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
@@ -31,6 +33,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
+import de.jakob.lotm.beyonders.artifacts.ArtifactAbilityType;
 
 import java.util.*;
 
@@ -55,6 +58,8 @@ public abstract class Ability {
     public boolean canBeCopied = true;
     public boolean cannotBeStolen = false;
     public boolean canBeUsedInArtifact = true;
+    public boolean canBeUsedInCharm = true;
+    public ArtifactAbilityType artifactType = null;
     public boolean canBeReplicated = true;
     public boolean canBeShared = true;
     public boolean canBeUsedWhileControlling = true;
@@ -154,6 +159,7 @@ public abstract class Ability {
         // Consume spirituality
         if(shouldConsumeSpirituality(newUser) && consumeSpirituality) {
             float cost = getInflatedSpiritualityCost(newUser, serverLevel, seq) * RequiemAbility.consumption(newUser);
+            cost -= SpiritualityGemItem.consumeFor(newUser, cost);
             float current = BeyonderData.getSpirituality(newUser);
 
             // A spirituality shortfall (up to 30%) is paid in sanity: deeper deficits and pricier abilities cost more,
@@ -328,6 +334,8 @@ public abstract class Ability {
 
         if(!BeyonderData.isBeyonder(entity)) return false;
 
+        if (InstalledArtifacts.grants(entity, getId())) return true;
+
         if (!meetsBloodlineRequirement(entity)) {return false;}
 
         String pathway = BeyonderData.getPathway(entity, true);
@@ -405,7 +413,7 @@ public abstract class Ability {
         AbilityCooldownComponent component = entity.getData(ModAttachments.COOLDOWN_COMPONENT);
         if(component.isOnCooldown(id)) return false;
 
-        if((BeyonderData.getSpirituality(entity) < getSpiritualityCost() * BeyonderData.getSpiritualityCostMultiplier()) && doesConsumeSpirituality) return false;
+        if((BeyonderData.getSpirituality(entity) + SpiritualityGemItem.offhandValue(entity) < getSpiritualityCost() * BeyonderData.getSpiritualityCostMultiplier()) && doesConsumeSpirituality) return false;
 
         if(!(entity instanceof Player) && !canBeUsedByNPC) return false;
 
@@ -491,6 +499,11 @@ public abstract class Ability {
             return null;
         }
         return description.withStyle(ChatFormatting.DARK_GRAY);
+    }
+
+    public ArtifactAbilityType getArtifactType() {
+        if (artifactType == null) artifactType = ArtifactAbilityType.classify(this);
+        return artifactType;
     }
 
     public String getId() {

@@ -10,13 +10,16 @@
     "MercuryPushMixin",
     "SignConcealMixin",
     "PlayerPhantomMixin",
+    "PlayerEnchantMixin",
+    "AnvilArtifactMixin",
     "EntityPhantomMixin",
     "RandomStateAccessor",
     "LivingEntityRendererFregoliMixin",
     "AbstractClientPlayerFregoliMixin",
     "MultiNoiseBiomeSourceMixin",
     "StructureTemplateAccessor",
-    "ChernobylCarverMixin"
+    "ChernobylCarverMixin",
+    "ArtifactSchematicMixin"
   ],
   "client": [
     "EntityGlowMixin",
@@ -32,6 +35,7 @@
     "IsleStormWeatherMixin",
     "IsleDuskSkyMixin",
     "SpectatorFocusPauseMixin",
+    "ArtifactArmorLayerMixin"
     "CreateWorldGameTabMixin"
   ],
   "injectors": {

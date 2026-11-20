@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.acting;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModifications;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.network.PacketHandler;
@@ -42,7 +43,7 @@ public class ActingCapHelper {
         if (BeyonderData.getSequence(player) == 0) return 1f;
         if (player.isCreative()) return 1f;
         if (player.level() instanceof ServerLevel serverLevel && isCapSuppressed(serverLevel)) return 1f;
-        return Math.max(0f, 1f - getCapReduction(player));
+        return Math.max(0f, 1f - getCapReduction(player) - BodyModifications.capReduction(player));
     }
 
     public static float getEffectiveCap(LivingEntity entity) {

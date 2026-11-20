@@ -7,6 +7,7 @@ import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.dimension.spirit_world.SpiritWorldHandler;
 import de.jakob.lotm.particle.ModParticles;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
 import de.jakob.lotm.beyonders.potions.BeyonderPotion;
@@ -29,6 +30,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -115,6 +119,10 @@ public class AngelAuthorityAbility extends SelectableAbility {
                 handStack = player.getItemInHand(InteractionHand.MAIN_HAND);
                 if (data == null) return;
             }
+            if (handStack.has(ModDataComponents.MANUFACTURED_EXPIRES)) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.angel_authority.temporary_artifact").withStyle(ChatFormatting.RED));
+                return;
+            }
 
             selectedCharacteristic = BeyonderCharacteristicItemHandler.
                     selectCharacteristicOfPathwayAndSequence(data.pathway(), data.sequence());
@@ -123,6 +131,7 @@ public class AngelAuthorityAbility extends SelectableAbility {
         if (selectedCharacteristic == null) return;
 
         ItemStack characteristicToDrop = new ItemStack(selectedCharacteristic);
+        CorruptedCharacteristics.copy(handStack, characteristicToDrop);
         level.addFreshEntity(new ItemEntity(level, x, y, z, characteristicToDrop));
 
         handStack.shrink(1);

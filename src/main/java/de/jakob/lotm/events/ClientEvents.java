@@ -7,6 +7,7 @@ import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.beyonders.abilities.darkness.NightmareAbility;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.data.ClientCorrosionFovCache;
+import de.jakob.lotm.beyonders.artifacts.SealedArtifactItem;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.item.ModItems;
@@ -19,6 +20,8 @@ import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import de.jakob.lotm.rendering.SealedArtifactModels;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.gui.components.StringWidget;
@@ -168,12 +171,17 @@ public class ClientEvents {
         registerSealedArtifactTint(ModItems.SEALED_ARTIFACT_CHAIN.get(), event);
     }
 
+    private static final int UNAPPRAISED_TINT = 0xFF8A8A8A;
+
     private static void registerSealedArtifactTint(Item item, RegisterColorHandlersEvent.Item event) {
         event.register(
                 (stack, tintIndex) -> {
+                    Item bonded = SealedArtifactModels.bondedDisplayItem(stack);
+                    if (bonded != null) return Minecraft.getInstance().getItemColors().getColor(new ItemStack(bonded), tintIndex);
                     if (tintIndex == 1) {
                         // Read data from the stack however you like
                         SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+                        if (data != null && !SealedArtifactItem.isAppraised(stack)) return UNAPPRAISED_TINT;
                         if (data != null) {
                             String pathway = data.pathway();
                             return BeyonderData.pathwayInfos.get(pathway).color();

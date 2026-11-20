@@ -56,6 +56,9 @@ public class ModEffects {
     public static final Holder<MobEffect> COMBAT_MASTERY = MOB_EFFECTS.register("combat_mastery",
             () -> new CombatMasteryEffect(MobEffectCategory.BENEFICIAL, 0x944b16));
 
+    public static final Holder<MobEffect> INCREASED_INTELLIGENCE = MOB_EFFECTS.register("increased_intelligence",
+            () -> new IncreasedIntelligenceEffect(MobEffectCategory.BENEFICIAL, 0xf58e40));
+
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);
     }

@@ -190,7 +190,7 @@ public class ModGameRules {
         ALLOW_ARTIFACTS_WITH_NO_NEGATIVES = GameRules.register(
                 "allowArtifactsWithNoNegatives",
                 GameRules.Category.MISC,
-                GameRules.BooleanValue.create(false)
+                GameRules.BooleanValue.create(true)
         );
 
         MAX_ALLY_COUNT = GameRules.register(

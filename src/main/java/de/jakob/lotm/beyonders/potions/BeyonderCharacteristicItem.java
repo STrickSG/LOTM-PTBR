@@ -46,6 +46,7 @@ public class BeyonderCharacteristicItem extends Item {
 
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
+        if (entity.getAge() >= stack.getEntityLifespan(entity.level()) - 1) return false;
         entity.setInvulnerable(true);
         entity.setUnlimitedLifetime();
         return false;

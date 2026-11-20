@@ -14,15 +14,16 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class ToggleAbility extends Ability {
 
-    private static final HashMap<UUID, HashSet<ToggleAbility>> activeAbilities = new HashMap<>();
-    private static final HashMap<UUID, HashSet<ToggleAbility>> activeAbilitiesClientCache = new HashMap<>();
+    private static final Map<UUID, Set<ToggleAbility>> activeAbilities = new ConcurrentHashMap<>();
+    private static final Map<UUID, Set<ToggleAbility>> activeAbilitiesClientCache = new ConcurrentHashMap<>();
 
 
     public int tickRate = 5;
@@ -40,7 +41,7 @@ public abstract class ToggleAbility extends Ability {
         }
 
         if(!activeAbilities.containsKey(entity.getUUID()) || !activeAbilities.get(entity.getUUID()).contains(this)) {
-            activeAbilities.putIfAbsent(entity.getUUID(), new HashSet<>());
+            activeAbilities.putIfAbsent(entity.getUUID(), ConcurrentHashMap.newKeySet());
             activeAbilities.get(entity.getUUID()).add(this);
             start(level, entity);
             PacketHandler.sendToAllPlayersInSameLevel(new SyncToggleAbilityPacket(entity.getId(), getId(), SyncToggleAbilityPacket.Action.START.getValue()), (ServerLevel) level);
@@ -126,7 +127,7 @@ public abstract class ToggleAbility extends Ability {
             return;
         }
 
-        activeAbilitiesClientCache.putIfAbsent(entity.getUUID(), new HashSet<>());
+        activeAbilitiesClientCache.putIfAbsent(entity.getUUID(), ConcurrentHashMap.newKeySet());
         if(active) {
             activeAbilitiesClientCache.get(entity.getUUID()).add(this);
         }
@@ -147,6 +148,8 @@ public abstract class ToggleAbility extends Ability {
         // clear the old ones
         cleanUp((ServerLevel) entity.level(), entity);
 
-        activeAbilities.put(entity.getUUID(), newAbilities);
+        Set<ToggleAbility> abilities = ConcurrentHashMap.newKeySet();
+        abilities.addAll(newAbilities);
+        activeAbilities.put(entity.getUUID(), abilities);
     }
 }

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "C": {
+      "item": "minecraft:chest"
+    }
+  },
+  "pattern": [
+    "IOI",
+    "OCO",
+    "IOI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lotmcraft:sealing_case"
+  }
+}

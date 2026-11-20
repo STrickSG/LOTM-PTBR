@@ -1,5 +1,6 @@
 package de.jakob.lotm.util.helper;
 
+import de.jakob.lotm.beyonders.abilities.paragon.passives.SpiritWorldMentorAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
@@ -74,6 +75,7 @@ public class DivinationUtil {
         divinationPower += getSefirotPower(serverPlayer);
         if (ForesightAbility.sees(serverPlayer)) divinationPower += 8;
         divinationPower += MercuryBodyAbility.bonus(serverPlayer);
+        divinationPower += SpiritWorldMentorAbility.bonus(serverPlayer);
         if (CorruptionEffects.hasAtLeast(serverPlayer, "wheel_of_fortune", CorruptionTier.MAJOR)) {
             divinationPower += WheelOfFortuneMajorEffects.penalty(serverPlayer);
         }

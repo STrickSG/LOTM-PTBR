@@ -1,10 +1,15 @@
 package de.jakob.lotm.attachments;
 
+import io.netty.buffer.ByteBuf;
+import java.util.List;
+import com.mojang.serialization.Codec;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
@@ -34,6 +39,56 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+
+    public static final Supplier<AttachmentType<List<ItemStack>>> ARTIFACT_DESIGNS = ATTACHMENT_TYPES.register("artifact_designs",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<Set<String>>> BODY_MODIFICATIONS = ATTACHMENT_TYPES.register("body_modifications",
+            () -> AttachmentType.<Set<String>>builder(() -> new HashSet<>())
+                    .serialize(Codec.STRING.listOf().xmap(l -> (Set<String>) new HashSet<>(l), s -> List.copyOf(s)))
+                    .sync(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.<ByteBuf, String, Set<String>>collection(HashSet::new)))
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<String>> GOLEM_DISGUISE = ATTACHMENT_TYPES.register("golem_disguise",
+            () -> AttachmentType.builder(() -> "")
+                    .serialize(Codec.STRING)
+                    .sync(ByteBufCodecs.STRING_UTF8)
+                    .build());
+
+    public static final Supplier<AttachmentType<CompoundTag>> CIVILIZATION_ANCHOR = ATTACHMENT_TYPES.register("civilization_anchor",
+            () -> AttachmentType.builder(() -> new CompoundTag())
+                    .serialize(CompoundTag.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<List<ItemStack>>> RETURNING_ARTIFACTS = ATTACHMENT_TYPES.register("returning_artifacts",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<List<ItemStack>>> INSTALLED_ARTIFACTS = ATTACHMENT_TYPES.register("installed_artifacts",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<List<String>>> INSTALLED_ABILITIES = ATTACHMENT_TYPES.register("installed_abilities",
+            () -> AttachmentType.<List<String>>builder(() -> List.of())
+                    .serialize(Codec.STRING.listOf())
+                    .sync(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()))
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<ItemStack>> INSTALLED_ARTIFACT = ATTACHMENT_TYPES.register("installed_artifact",
+            () -> AttachmentType.builder(() -> ItemStack.EMPTY)
+                    .serialize(ItemStack.OPTIONAL_CODEC)
+                    .copyOnDeath()
+                    .build());
 
     public static final Supplier<AttachmentType<Set<ResourceLocation>>> INSIDE_NOW = ATTACHMENT_TYPES.register("inside_now",
             () -> AttachmentType.<Set<ResourceLocation>>builder(() -> new HashSet<>()).build());

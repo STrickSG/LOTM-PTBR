@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.toServer;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.network.packets.handlers.PendingTeleportRequests;
 import de.jakob.lotm.network.packets.handlers.TeleportUse;
@@ -51,6 +52,11 @@ public record TeleportToCoordinatesPacket(TeleportUse use, int x, int y, int z) 
             }
             if (packet.y() < level.getMinBuildHeight() || packet.y() >= level.getMaxBuildHeight()) {
                 reject(player, packet, "outside build height");
+                return;
+            }
+
+            if (packet.use() == TeleportUse.FALSE_INFORMATION) {
+                KnowledgeSpiritHandler.submitFalseInformation(player, target);
                 return;
             }
 
