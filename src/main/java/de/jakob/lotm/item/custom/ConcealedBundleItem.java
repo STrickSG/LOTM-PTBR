@@ -38,12 +38,6 @@ public class ConcealedBundleItem extends Item {
         return owner != null && owner.equals(entity.getUUID());
     }
 
-    public static boolean canOpen(ItemStack stack, LivingEntity entity) {
-        if (isOwner(stack, entity)) return true;
-        int seq = ConcealedBundleAbility.sequenceOf(stack.getOrDefault(ModDataComponents.CONCEALED_BUNDLE_SIZE, 0));
-        return "door".equals(BeyonderData.getPathway(entity)) && BeyonderData.getSequence(entity) <= seq;
-    }
-
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -51,11 +45,6 @@ public class ConcealedBundleItem extends Item {
             fade(stack, player);
             return InteractionResultHolder.fail(stack);
         }
-        if (!canOpen(stack, player)) {
-            if (!level.isClientSide) AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.concealed_bundle.not_owner").withStyle(ChatFormatting.GRAY));
-            return InteractionResultHolder.fail(stack);
-        }
-
         if (player instanceof ServerPlayer serverPlayer) {
             int size = stack.getOrDefault(ModDataComponents.CONCEALED_BUNDLE_SIZE, 0);
             stack.set(ModDataComponents.CONCEALED_BUNDLE_OPENS, opens(stack) + 1);

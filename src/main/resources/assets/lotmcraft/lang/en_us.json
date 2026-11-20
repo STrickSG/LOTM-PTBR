@@ -1029,7 +1029,6 @@
   "item.lotmcraft.concealed_bundle": "Concealed Bundle",
   "item.lotmcraft.concealed_bundle.size": "%s slots",
   "item.lotmcraft.concealed_bundle.opens": "Opened %s/%s times",
-  "item.lotmcraft.concealed_bundle.not_owner": "The bundle refuses to open",
   "item.lotmcraft.concealed_bundle.faded": "The old concealed space fades away",
   "lotmcraft.space_concealment_ability": "Space Concealment",
   "lotmcraft.space_concealment_ability.description": "Separate a fixed space. Sneak while using to remove all concealed spaces. Use Collapse spaces to destroy anything inside and hurt entities.",

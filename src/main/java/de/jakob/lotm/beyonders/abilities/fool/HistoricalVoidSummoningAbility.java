@@ -66,6 +66,8 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import de.jakob.lotm.item.custom.SpiritualityGemItem;
+import de.jakob.lotm.item.custom.ConcealedBundleItem;
+import net.minecraft.world.item.BundleItem;
 
 import java.lang.reflect.Method;
 import java.util.*;
@@ -847,6 +849,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
         if (stack.getItem() instanceof BeyonderCharacteristicItem) return true;
         if (stack.getItem() instanceof BeyonderPotion) return true;
         if (stack.getItem() instanceof SpiritualityGemItem) return true;
+        if (stack.getItem() instanceof BundleItem || stack.getItem() instanceof ConcealedBundleItem) return true;
         return Config.items.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
