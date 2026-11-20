@@ -59,6 +59,19 @@ public final class StoryExtras {
         return spec > 0 ? spec : BeyonderData.getSequence(p) + spec;
     }
 
+    private static void teleportWithFollowers(ServerPlayer p, ServerLevel level, Vec3 to, float yaw) {
+        List<net.minecraft.world.entity.LivingEntity> followers = p.serverLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(32),
+                e -> de.jakob.lotm.util.helper.subordinates.SubordinateUtils.isSubordinateOf(e, p.getUUID()));
+        p.fallDistance = 0;
+        p.teleportTo(level, to.x, to.y, to.z, yaw, 0);
+        int n = 0;
+        for (net.minecraft.world.entity.LivingEntity f : followers) {
+            double a = n++ * 2.1;
+            f.teleportTo(level, to.x + Math.cos(a) * 1.5, to.y, to.z + Math.sin(a) * 1.5, java.util.Set.of(), f.getYRot(), f.getXRot());
+        }
+    }
+
     private static boolean holds(ServerPlayer p, ItemStack need) {
         int n = 0;
         for (ItemStack s : p.getInventory().items) if (s.is(need.getItem())) n += s.getCount();
@@ -86,12 +99,13 @@ public final class StoryExtras {
                     List<ItemStack> all = ingredients(r);
                     for (int k = 0; k < all.size(); k++) {
                         ItemStack need = all.get(k);
-                        if (!slots.isEmpty()) {
-                            if (slots.contains(k)) give.add(need.copy());
-                            continue;
-                        }
                         String ns = BuiltInRegistries.ITEM.getKey(need.getItem()).getNamespace();
                         boolean vanilla = ns.equals("minecraft");
+                        if (!slots.isEmpty()) {
+                            boolean wanted = which.equals("all") || (which.equals("mod") && !vanilla) || (which.equals("vanilla") && vanilla);
+                            if (slots.contains(k) && wanted) give.add(need.copy());
+                            continue;
+                        }
                         if (which.equals("all") || (which.equals("mod") && !vanilla) || (which.equals("vanilla") && vanilla)) give.add(need.copy());
                     }
                     for (ItemStack s : give) {
@@ -161,6 +175,46 @@ public final class StoryExtras {
                             net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 0.7f);
                 }
                 StoryManager.markDirty(ctx.progress());
+            };
+        });
+        StoryActions.register("death_guard", json -> {
+            boolean remove = StoryJson.getBool(json, "remove", false);
+            String trigger = StoryJson.getString(json, "trigger", "");
+            boolean once = StoryJson.getBool(json, "once", true);
+            float heal = StoryJson.getFloat(json, "heal", 0.3f);
+            de.jakob.lotm.story.engine.StoryContext.Target t = StoryActions.target(json);
+            return ctx -> {
+                for (ServerPlayer p : ctx.targets(t)) {
+                    if (remove) de.jakob.lotm.story.engine.StoryCombat.clearDeathGuard(p);
+                    else de.jakob.lotm.story.engine.StoryCombat.setDeathGuard(p, trigger, once, heal);
+                }
+            };
+        });
+        StoryActions.register("forsaken_landfall", json -> {
+            int along = StoryJson.getInt(json, "along", 220);
+            de.jakob.lotm.story.engine.StoryContext.Target t = StoryActions.target(json);
+            return ctx -> {
+                var isle = de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsle.state();
+                ServerLevel overworld = ctx.server().overworld();
+                for (ServerPlayer p : ctx.targets(t)) {
+                    if (isle != null) {
+                        var frame = de.jakob.lotm.dimension.forsaken_land.isle.court.CourtFrame.of(isle.geometry());
+                        int middle = de.jakob.lotm.dimension.forsaken_land.isle.court.CourtFrame.WIDTH / 2;
+                        int x = frame.worldX(along, middle), z = frame.worldZ(along, middle);
+                        int y = overworld.getChunk(x >> 4, z >> 4).getHeight(
+                                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
+                        teleportWithFollowers(p, overworld, new Vec3(x + 0.5, Math.max(y, overworld.getSeaLevel() + 1), z + 0.5), frame.yaw(false));
+                    } else {
+                        ServerLevel dest = ctx.server().getLevel(de.jakob.lotm.dimension.forsaken_land.ForsakenLand.DIMENSION);
+                        if (dest == null) continue;
+                        Vec3 pos = de.jakob.lotm.dimension.forsaken_land.isle.court.ForsakenCourt.arrival(dest);
+                        if (pos == null) {
+                            int y = dest.getChunk(0, 0).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 8, 8) + 1;
+                            pos = new Vec3(8.5, y, 8.5);
+                        }
+                        teleportWithFollowers(p, dest, pos, p.getYRot());
+                    }
+                }
             };
         });
         StoryActions.register("store_day", json -> {

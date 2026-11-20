@@ -340,6 +340,9 @@ public final class StoryActions {
             boolean invulnerable = StoryJson.getBool(json, "invulnerable", false);
             boolean noAi = StoryJson.getBool(json, "no_ai", false);
             boolean unique = StoryJson.getBool(json, "unique", false);
+            boolean unkillable = StoryJson.getBool(json, "unkillable", false);
+            boolean bossBar = StoryJson.getBool(json, "boss_bar", false);
+            double health = StoryJson.getDouble(json, "health", 0);
             float yaw = StoryJson.getFloat(json, "yaw", 0);
             net.minecraft.nbt.CompoundTag replace = !json.has("replace") || (json.get("replace").isJsonPrimitive()
                     && json.getAsJsonPrimitive("replace").isBoolean() && !json.get("replace").getAsBoolean()) ? null
@@ -366,8 +369,13 @@ public final class StoryActions {
                     pos = new Vec3(x, y, z);
                 }
                 if (level == null) return;
-                StoryLocations.spawn(level, id, snbt, pos.x, pos.y, pos.z, yaw, tag,
+                net.minecraft.world.entity.Entity spawned = StoryLocations.spawn(level, id, snbt, pos.x, pos.y, pos.z, yaw, tag,
                         name.isEmpty() ? null : name.resolve(ctx, ctx.player()), invulnerable, noAi, persistent);
+                if (spawned instanceof net.minecraft.world.entity.LivingEntity living) {
+                    if (unkillable) living.addTag(de.jakob.lotm.story.engine.StoryCombat.UNKILLABLE_TAG);
+                    if (health > 0) de.jakob.lotm.story.engine.StoryCombat.setMaxHealth(living, health);
+                    if (bossBar) de.jakob.lotm.story.engine.StoryCombat.trackBoss(living);
+                }
             };
         });
         register("resolve_location", json -> {
@@ -544,6 +552,7 @@ public final class StoryActions {
         StoryWorldActions.register();
         StoryBeyonderActions.register();
         StoryExtras.register();
+        StoryForsaken.register();
     }
 
     public static List<StoryAction> parseWorldBlock(JsonObject world) {

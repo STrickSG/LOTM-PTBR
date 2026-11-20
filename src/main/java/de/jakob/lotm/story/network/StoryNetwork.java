@@ -30,7 +30,7 @@ public final class StoryNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar(LOTMCraft.MOD_ID).versioned("story-3");
+        var registrar = event.registrar(LOTMCraft.MOD_ID).versioned("story-5");
         registrar.playToClient(Sync.TYPE, Sync.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onSync(p.view())));
         registrar.playToClient(Dialogue.TYPE, Dialogue.STREAM_CODEC,
@@ -43,6 +43,8 @@ public final class StoryNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onPrepare(p)));
         registrar.playToClient(History.TYPE, History.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onHistory(p.history())));
+        registrar.playToClient(Cutscene.TYPE, Cutscene.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> de.jakob.lotm.story.client.StoryCutscene.handle(p)));
         registrar.playToServer(Choose.TYPE, Choose.STREAM_CODEC, Choose::handle);
         registrar.playToServer(RequestHistory.TYPE, RequestHistory.STREAM_CODEC, RequestHistory::handle);
     }
@@ -99,6 +101,20 @@ public final class StoryNetwork {
         public static final Type<History> TYPE = new Type<>(id("story_history"));
         public static final StreamCodec<RegistryFriendlyByteBuf, History> STREAM_CODEC =
                 StoryHistory.STREAM_CODEC.map(History::new, History::history);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record Cutscene(int flags, double x, double y, double z, float speed) implements CustomPacketPayload {
+        public static final int LOCK = 1, HIDE_HUD = 2, MUTE = 4, THIRD_PERSON = 8, WALK = 16, STOP = 32, LETTERBOX = 64,
+                FADE_OUT = 128, FADE_IN = 256, LOOK = 512, LOOK_CLEAR = 1024;
+        public static final Type<Cutscene> TYPE = new Type<>(id("story_cutscene"));
+        public static final StreamCodec<ByteBuf, Cutscene> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Cutscene::flags,
+                ByteBufCodecs.DOUBLE, Cutscene::x,
+                ByteBufCodecs.DOUBLE, Cutscene::y,
+                ByteBufCodecs.DOUBLE, Cutscene::z,
+                ByteBufCodecs.FLOAT, Cutscene::speed,
+                Cutscene::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

@@ -213,12 +213,21 @@ e.g. `"reach the crypt"` spawning what waits inside:
 | `sequence` | `max`, `pathway` (optional) | a member is a Beyonder of Sequence `max` or stronger (lower number) |
 | `use_ability` | `ability` (optional ability id) | Beyonder abilities are used |
 | `advancement` | `advancement` | a member has the advancement |
-| `trigger` | `id` | `/story trigger <players> <id>` is run, a `trigger` action fires, or Java code calls it. Good for command blocks. In a `sequential` quest a trigger that arrives before its step is up is kept and counts when the step comes up |
+| `trigger` | `id` | `/story trigger <players> <id>` is run, a `trigger` action fires, or Java code calls it. Good for command blocks |
 | `condition` | `condition` / `conditions` | the conditions hold. Give it a `description` |
 | `wait` | `seconds` | that much time has passed since the quest started |
 
 `collect`, `reach`, `dimension`, `structure`, `biome`, `sequence`, `advancement`, `condition` and `wait` are
 checked once per second. The others react to events immediately.
+
+**Order doesn't matter.** In a `sequential` quest, anything done for a step that hasn't come up yet - a boss killed
+before its guards, a clue found early, a trigger, someone talked to too soon - is kept and counts the moment that step
+comes up (each event counts for one step). A tagged story enemy that dies without a player's hand (lava, a fall,
+another mob) is credited to the nearest member within 128 blocks.
+
+**Enemies come back.** While a `kill` objective with a `tag` is open, or while a quest lists the tag in `"leash": [...]`
+(use it for "defeat them" objectives built on `near_entity` with `invert`), such enemies that end up more than 36
+blocks from every member are brought back beside a player and set on them.
 
 ## Actions
 
@@ -259,6 +268,7 @@ who triggered it). Every action also accepts an `"if": [conditions]` guard.
 | `set_beyonder` | `pathway`, `sequence` |
 | `beyonder` | Spawns the mod's Beyonder NPCs: `pathway` (empty = random, `"player"` = the nearest player's), `sequence` (default 9; `0` = the nearest player's, `-1` = one stronger), `hostile` (default true), `skin` (an NPC skin name from `textures/entity/npc/`, e.g. `victorian_4`), `name`, `tag`, `count`, `spread`, `unique`, and `location` (+ `dx/dy/dz`) or `dx/dy/dz` relative to the player |
 | `companion` | A friendly Beyonder that **follows the player and fights with them** (the mod's subordinate system) and is added as their **ally** (no friendly fire). Same fields as `beyonder`, plus `target` (`all` = one per online member, `self`) |
+| | `spawn`, `beyonder` and `companion` also take `unkillable` (takes every hit and plays every hurt animation, but never drops below 1 health: an enemy the player can't beat, a companion that must survive), `boss_bar` (a boss health bar for players within 48 blocks) and `health` (max health). A `skin` with a folder (`story_npc/wren`) is looked up under `textures/entity/` |
 | `dismiss_companions` | `tag`: companions with that tag leave (released, un-allied, removed) |
 | `time` | `set` (number or `sunrise`, `day`, `noon`, `sunset`, `night`, `midnight`), `keep_day` (default true: jump forward instead of rewinding the day counter), **or** `add` (ticks) |
 | `weather` | `weather` (`clear`, `rain`, `thunder`), `duration` (seconds, default 600) |
@@ -271,6 +281,15 @@ who triggered it). Every action also accepts an `"if": [conditions]` guard.
 | `gamemode` | `mode` (`survival`, `creative`, `adventure`, `spectator`) |
 | `heal` | Full health and food |
 | `remove_entities` | `tag`: removes all entities with that tag (e.g. story NPCs) |
+| `death_guard` | `trigger`, `once` (default true), `heal` (0-1, default 0.3) **or** `remove: true`: a blow that would kill the player is cancelled instead - they keep `heal` of their health, get a moment of protection, and the `trigger` fires (story "anomalies", fights the player may lose without dying). It stays on the player until it fires (`once`) or is removed |
+| `forsaken_landfall` | `along` (default 220): sets the targets (and their companions) down in the Forsaken Isle's gap, at the Giant King's Court, facing inland - from there they walk onto the isle and into the Forsaken Land. Without an isle (non-noise worlds) it takes them straight into the Forsaken Land |
+| `ember` | The **Ember Charm**: `level` (1-5; gives the charm if the player has none), `add` (upgrade), `flicker` (true/false: the light stutters), `dim` (0-3: weaker until cleared), `remove` (the light is gone). In the Forsaken Land the charm keeps real light around its bearer (light blocks, wider at higher levels), protects them from the land's darkness, slows hostile mobs inside the light and burns those tagged `lotm_story_lightbane` (from level 3 it burns every hostile mob a little). Condition `ember` with `min` |
+| `cutscene` | `lock` (default true), `hide_hud` (default true; titles, the action bar and the story atmosphere stay), `mute_music` (default true), `third_person`: locks movement and interaction until `{"type": "cutscene", "lock": false}` |
+| `player_walk` | `location` (+ `dx`/`dz`), `speed` (0.1-1, default 0.5) or `stop: true`: during a cutscene, walks the player there (turning, jumping steps) |
+| `gather_companions` | `tag` (optional): companions left in another dimension or far away come to their player (e.g. after crossing into the Forsaken Land) |
+| `open_door` | `location`, `radius` (default 3), `open` (default true): opens (or shuts) the doors and trapdoors around a location - iron vault doors included |
+| `fade` | `out` (default true: to black; false: back from black), `seconds` (default 1.5) |
+| `camera` | `look_at` (a location, + `dx`/`dy`/`dz`, `dy` default 1.6) or `look_at_entity` (a tag): during a cutscene the camera turns there; without either it lets go. Cutscenes also take `letterbox` (default true: black bars top and bottom) |
 | `brewing_kit` | `sequence` (or `-1` = one above the player's), `pathway` (default: the player's), `recipe` (default true), `ingredients`: `all` / `mod` (only the mod's own; vanilla ones are left to gather) / `vanilla` / `none`, or `slots`: indices into the recipe (`[4]` = main ingredient, `[0, 1]` = the first two supplementary ones). Hands out the formula and ingredients of the player's own pathway - every story-given item is a story item |
 | `digest` | `amount` (0-1): digestion, for acting that fits the potion |
 | `sanity` | `amount`: negative drains the mod's sanity, positive steadies it (0-1) |
@@ -369,6 +388,8 @@ later session uses the same spot. A location can
 | Field | Meaning |
 |---|---|
 | `at: "spawn"` / `x`,`y`,`z` / `relative_to` + `dx`,`dz` (`dy`) / `locate` | Where it is. Without `y` the ground height is used |
+| `at: "forsaken_arrival"` / `"forsaken_court"` / `"chernobyl"` | Places the world generator made in the Forsaken Land (the dimension is set for you): where crossing from the Forsaken Isle sets players down, the Giant King's Court, and the Chernobyl site nearest to `near` (another location), with `.entrance`, `.deep` (the walkable spot inside that is the longest walk from the entrance) and `.center`. `dx`/`dz` shift the first two |
+| `dimension` | Which dimension the location is in (default the overworld). Locations `relative_to` a Forsaken Land location need `"dimension": "lotmcraft:forsaken_land"` too |
 | `toward`, `fraction` (default 0.5) or `distance`, `side` | With `relative_to`: on the way towards another location, e.g. halfway between the village and the city, `side` blocks to the right of the line. Good for places "on the road" when the other end isn't at a fixed spot |
 | `locate`, `search_radius`, `max_distance`, `fallback` | Find a naturally generated structure (id or `#tag`) no further than `max_distance` blocks; otherwise use `fallback` |
 | `structure` | Structure template to build there (centered on the spot). Its height is the median of the terrain across the whole footprint, like worldgen structures |
@@ -907,3 +928,198 @@ Flags: `act3_side`, `act3_intel`, `done3.<favour>`, `act3_market_done`, `act3_se
 New builds (`tools/story/build_act3.py`): `ceremony_ground` (markers `entry`, `rooftop`, `stage`, `chancellor`,
 `decoy`, `guard_1`..`guard_4`, `escort_1`, `escort_2`, `ward_1`..`ward_3`, `hall_door`, `side_door`, `defender`,
 `kitchen`, `crowd`) and `city_cistern` (`ground_level` 9; `entry`, `bottom`, `deep`, `lockbox`).
+
+## Act 4: The Pursuit
+
+A road story east of the city, in `main/act4.json`. It starts a few seconds after "End of Act 3" (`act4_bridge`). The
+path is `a4_path`: `order` (Act 3 side `order` / `alone-order`), `church` (`church` / `alone-church`) or `alone`.
+Abilities can't grief the world from Act 4 on (`allowAbilityGriefing` false; the main story's `world` block sets it too).
+
+| Quest | |
+|---|---|
+| `act4_departure` | The path's contact (Hester; the mentor or, for `alone-church`, Envoy Cask; Wren) sends a companion along: **Nell Ashby** (Order initiate, keen, secretly reporting back), **Gideon Rook** (veteran of the player's church, pathway by church) or **Wren**. Companions are `unkillable` and follow the player across acts |
+| `act4_withering` | **Hollowmere**, a town under quarantine, eaten by warped growth: three growth clues, Granny Wilmot ("the family tree goes back further than anyone remembers") and Dr. Quist, the Ashdown house (the locket reacts to the baby - a dormant carrier), the degenerates, then save / end / abandon Elias (`act4_withering_choice`). The Order's courier letter gives the convoy schedule |
+| `act4_aurora_contact` | **Sister Lumen** of the Aurora Order at Hollowmere's chapel: accept a small favour, refuse, or walk on to the waystation without speaking (`act4_aurora_contact` accepted / refused / ignored) |
+| `act4_fortress` | **The Order's waystation**, three layers - the gate, the yard, the keep - each by social, stealth or combat (path-flavoured options: the inner-circle ring and a doubt to hide, the Church's forged writ and Veil Incense, Crane's skeleton keys). Clean layers raise `a4_intel` (3 = one fewer escort at the yard). Records of the patient and the sealed chamber built to her measure. `act4_fortress_method` = the approach used most |
+| `act4_harbor` | **Grey Haven**, the harbour of lost ships: the fog wears at sanity (the Last Bell's fire steadies it), Harbourmaster Moss, **Pilot Orla Teague**, a Spirit World episode at the end of the middle pier, the drowned. `act4_rival`: Dace Morrow, the rival brewer from Act 2's Midnight Duel, chasing the same ship (ally / fight / ignore) |
+| `act4_ambush` | **The convoy** at the rail yard: break three spirit wards (not on the Order path, where the player is officially part of the escort), a boarding clock (`act4_clock`, more escorts if it runs out), the sealed carriage, the mother's one line: *"You found me... Don't let them see you."* On the Order path: stay at your post or cut her loose. Then **Marek Sallow**, Enforcer of the Order (Red Priest 5): `unkillable`, no health bar - he takes every hit and never falls. A death guard on the player turns the killing blow into the anomaly ("the wound does not open"); after 45 seconds without one, the anomaly happens anyway. The Figure sees it and is shaken, and calls Sallow off. Escape: with the Aurora Order (if accepted), by Rook's sacrifice (Church), or through the Spirit World. Nell reveals she reported everything if you attacked; Wren runs |
+| `act4_aftermath` | Waking at **Maud Teague's cottage** (the refuge): weakened for 30 minutes (fades over Act 5), Orla saw the black ship sail into the fog, the Sequence 5 formula (Hester, the Church, or Crane via Wren), the Sequence 6 potion fully digested |
+
+Flags: `act4_companion_id`, `act4_companion_status` (with_player / wounded / lost / traitor / fled / returned),
+`companion_name`, `act4_withering_choice`, `act4_fortress_method`, `act4_aurora_contact`, `act4_convoy_outcome`
+(companion_lost / player_wounded), `act4_mother_seen`, `a4_mother_line`, `act4_figure_saw_anomaly`, `act4_figure_shaken`,
+`act4_enforcer_weakness`, `act4_order_doubt`, `act4_order_suspects`, `act4_rival`, `act4_guide_secured`,
+`figure_status`, `mother_clue_count`, `anomaly_events_seen`, `act4_complete`.
+
+New builds (`tools/story/build_act4.py`; `ship()` there is shared by Act 5):
+
+| Template | Markers |
+|---|---|
+| `withering_town` (64x64) | `entry`, `square`, `elder`, `doctor`, `family_house`, `patient`, `cradle`, `letter`, `post_door`, `chapel`, `aurora`, `tree`, `board`, `growth_1`..`growth_3` |
+| `waystation_fortress` (56x56) | `approach`, `gatekeeper`, `gate`, `drain`, `drain_in`, `yard`, `barracks`, `patrol_1`..`patrol_4`, `keep_door`, `archive`, `records`, `chamber_door`, `chamber`, `warden`, `exit` |
+| `lost_harbor` (`ground_level` 6) | `entry`, `quay`, `harbourmaster`, `tavern`, `rival`, `guide`, `spirit`, `ghost_ship`, `ship_deck`, `berth`, `lighthouse`, `aurora` |
+| `convoy_yard` (`ground_level` 4) | `approach`, `ward_1`..`ward_3`, `guard_1`..`guard_4`, `carriage`, `mother`, `clock`, `figure`, `ship`, `enforcer`, `escape`, `task_force` |
+
+## Act 5: The Ascent
+
+`main/act5.json`, a few seconds after "End of Act 4" (`act5_bridge`).
+
+| Quest | |
+|---|---|
+| `act5_recovery` | At the refuge, in any order: rest; **the Figure** - in person on the Order path, otherwise a letter (answer it under the hawthorn, or burn it). He reveals he is a door-keeper of the Twilight Hermit Order and why he can't believe you survived; asked whether he was told what she is for, he admits he wasn't (`figure_status` ally / uncertain / enemy, by the answer); the seed in the mother's line (Ada's family tree if Elias was saved, the copied records otherwise); **the Aurora Order's version** (a vessel for something that must not be completed); **the locket** opens by itself |
+| `act5_trials` | Five trials, any three, like Act 3's market: each pays one slot of the player's own Sequence 5 recipe (main ingredient, then two pairs); more pay emeralds and digestion; all five give the **Fogbreaker Charm**. Trials start when the player reaches their site |
+| `a5_library` | **The Drowned Library** (puzzle / Spirit World): the Drowned Librarian's riddle - wake the seals in the order *sinks, floats, remembers* (wrong order resets and drains sanity), cross into the Spirit World at the deep end, take the sealed text |
+| `a5_beast` | **The Beast of the Salt Flats** (boss): Hunter Isolde Kade, arm three traps (they slow and weaken the beast), set the bait; she fights at your side |
+| `a5_bargain` | **The Merchant Prince's Bargain** (social): Casimir Vell's poisoned welcome (an anomaly), then bluff (better with standing), pay 24 emeralds, or owe him a favour (`act5_prince_favor_owed`) |
+| `a5_cathedral` | **The Ruined Cathedral** (dungeon): shades in the nave, the relic of an absent god, and the Hollow Saint in the crypt - confront it (a boss with a face from the same bloodline) or leave it sleeping (sanity) |
+| `a5_storm` | **The Storm Eye** (survival): lightning and dread outside the stone shelters (a death guard turns the one strike that would kill into an anomaly), the cache at the eye - take what you came for, or stay for the heart of the storm (more reward, storm remnants) |
+| `act5_advance5` | Brew and drink Sequence 5 (skipped at Sequence 5 or stronger); the yard's wounds close |
+| `act5_passage` | Choose who takes you across: **the Order** (swear Hester's oath - the pretense of loyalty), **the Aurora** (light the dead lighthouse at Grey Haven with the Dawn Lamp), **the Church** (sign the Writ of Limits). Choosing outside your path costs standing; none of it decides Act 7 |
+| `act5_crossing` | Aboard the crossing ship (`crossing_ship`, placed 90 blocks up, inside the fog): the Wall of Fog - the crew hear voices, and the fog parts around the player (an anomaly). **Marek Sallow returns - one fight**, boss bar, killable. He is weakened if you saw his weakness at the yard, slowed by the Fogbreaker Charm, lit up by the Aurora, and your companion fights with you. Lose (a death guard), and he leaves - it costs your companion (lost at sea) or your purse and nerves. Win or lose, the ship runs aground at the Giant King's Court (`forsaken_landfall`), and the act ends when the player walks into the Forsaken Land |
+
+Flags: `act5_trials_done`, `done5.<trial>`, `act5_all_trials`, `act5_passage` (order / aurora / church),
+`act5_enforcer_defeated`, `act5_companion_status`, `figure_status`, `figure_admitted`, `act5_seed_known`,
+`act5_aurora_version`, `act5_locket_opened`, `act5_prince_deal`, `act5_prince_favor_owed`, `act5_cathedral`,
+`act5_storm`, `act5_order_pretense`, `act5_church_writ`, `act5_lighthouse_lit`, `act5_complete`.
+
+New builds (`tools/story/build_act5.py`):
+
+| Template | Markers |
+|---|---|
+| `refuge` | `door`, `gate`, `bed`, `table`, `hearth`, `locket`, `companion`, `shrine`, `figure`, `aurora`, `messenger` |
+| `drowned_library` (`ground_level` 13) | `entry`, `stairs`, `hall`, `keeper`, `seal_1`..`seal_3`, `deep`, `sealed_text` |
+| `salt_flats` | `entry`, `camp`, `hunter`, `trap_1`..`trap_3`, `bait`, `overlook`, `lair` |
+| `merchant_villa` | `gate`, `garden`, `steward`, `table`, `prince`, `guard_1`, `guard_2`, `vault` |
+| `ruined_cathedral` (`ground_level` 6) | `entry`, `nave`, `side_chapel`, `altar`, `relic`, `crypt`, `thing` |
+| `storm_eye` | `edge`, `mid`, `ring_1`..`ring_3`, `eye`, `cache` |
+| `crossing_ship` (placed with `y_offset` 90) | `deck`, `bow`, `stern`, `helm`, `mast`, `captain`, `enforcer`, `cabin`, `companion`, `rail` |
+
+## Act 6: The Forsaken Land
+
+`main/act6.json`, the moment the player walks into the Forsaken Land at the end of Act 5 (`act6_bridge`). Everything is
+laid out from `fl_arrival` (behind the Giant King's Court) in the `lotmcraft:forsaken_land` dimension.
+
+| Quest | |
+|---|---|
+| `act6_culling` | The one forced sequence (`cutscene` + `player_walk`, HUD faded, music off, third person). The party leader of the passage the player chose (Captain Thorne / Sister Lumen / Admiral-Chaplain Strand) gives the **Ember Charm**; the party walks inland and is taken one by one, each differently: the sailor steps out of the light for a lantern, the veteran holds off something unseen and is cut off mid-sentence, the priest prays and walks into the dark, and the companion (or Pilot Orla, if the companion is gone) shoves the player into the light and is swallowed at its edge. With the Fogbreaker Charm (all five Act 5 trials) the companion is only *separated* and turns up again at the Stranger's Camp |
+| `act6_wandering` | Open exploration: any two of three regions (the Ashen Plains, the Drowned Quarter, the Weeping Forest) and any four of eight quests, each paying one supplementary Sequence 4 ingredient. Sanity wears down slowly out here |
+| Quests | **The Last Lantern** (escort the wanderer Ilka to the shrine inside your light), **The Hollow Choir** (ring the bells in the mourners' order: low, high, between), **Remnant of the Harvest** (two of five fruits are traps), **The Cartographer's Ghost** (three notes; the map marks the other sites and the City of Silver), **Trial of the Broken Idol** (boss), **The Bargain in the Dark** (a stronger charm for a favour, called in during Act 7), **Fire Under the Ash** (fire-ravens and the Ash-Smith; the charm grows stronger), **A Stranger's Camp** (three strangers, one of them the Order's; who keeps watch; Old Tamsin trades food). Hints of the Order: fresh ruts, a burned camp, a hooded figure far off |
+| `act6_city` | **The City of Silver** (the world's own city, found with `locate`; the council ward is a story build by its gate): weapons drawn, then lowered; the six-member council and the city's history; one task - **The Lamp Engine** ("first the dark, then the touch, then the blaze"), **The Breach** (three waves at the east wall), **The Traitor in the Archive** (three clues, name the spy); the reveal (a bound woman taken to the Court), *the light that hides*, the Sequence 4 formula. Relation allied / neutral / hostile (Aurora +1, Order -1, task +2, a wrong accusation -2); allied cities send two scouts |
+| `act6_chernobyl` | **Chernobyl** (the world's own, nearest to the city): silent wardens who answer only "Dawn.", the light flickers, then dims inside; the vision in the deepest chamber (the Ancient Sun God, the seed in a nameless villager and the line down to her, Adam's plan for Sasrir's palace, the True Creator hiding the player); the warden fight (the wardens are light-bane; a death guard keeps it from ending the act). Reward: the main Sequence 4 ingredient and a much stronger charm |
+| `act6_ascend4`, `act6_road` | Brew and drink Sequence 4; walk back to the Giant King's Court and watch the convoy carry her through the palace gate. End of Act 6 at the gate |
+
+Flags: `act6_culling_cast`, `act6_companion` (taken / separated / found / none), `act6_companion_alive`,
+`act6_regions_explored`, `act6_wandering_quests_done`, `done6.<quest>`, `act6_silver_task`, `act6_silver_relation`,
+`act6_light_that_hides`, `act6_truth_known`, `act6_dark_favor`, `act6_spotted`, `act6_trusted`, `act6_chernobyl_complete`,
+`act6_sequence4_brewed`, `act6_complete`.
+
+## Act 7: The Choice
+
+`main/act7.json`, a few seconds after "End of Act 6".
+
+| Quest | |
+|---|---|
+| `act7_ascension` | At the gate: the Sequence 3 formula and four ingredients; the locket and the charm in the lamp niche make the main one. Brew and drink |
+| `act7_court` | Inside the palace: Order sentries, three braziers lit with the player's light, a second watch, allies by earlier choices (Silver scouts if allied, a knight on the Church expedition, Aurora operatives with their own aims), Sasrir asleep |
+| `act7_mother` | Her Act 4 line, what she knew (the locket was a warning), the full truth (the Ancient Sun God's contingency, Adam, the merge, the concealment), the Ashdown baby (only with the dormant carrier from Act 4), what she wants. `mother_trust` grows with what the player found and said |
+| `act7_confrontation` | The Figure by `figure_status`: ally - turns on the Order and holds a door shut at great cost; uncertain - asks the player what to do (help only if she trusts them); enemy - fights to the end. The vanguard in a shrinking arena, Marek Sallow (Sequence 4 if he lost in Act 5, else 3), then the Figure if an enemy. The well's favour comes due here |
+| `act7_choice` | The scene freezes. **Kill her** (in peace or in fear, by `mother_trust`), **let it happen**, or - only with 10+ mother clues, the companion alive, the City of Silver allied and 6+ anomalies - **sever the seed**: the locket, the light and the concealment, given up together |
+| `act7_epilogue` | Kill: the ruins, the Aurora's envoy and an offered alliance, the charm dims, the Order hunts the player. Allow: the sky changes, the Order kneels, Hester leads the player away. Sever: she stands, weakened; the charm is gone and the player is seen for the first time. A last word from a surviving companion. `end_story` with `kill` / `allow` / `sever` |
+
+Flags: `act7_sequence3_brewed`, `mother_trust`, `act7_figure_outcome` (turned / sacrificed / helped / stood_aside /
+fought / fell), `act7_choice`, `act7_exposed`, `act7_aurora_alliance`, `aurora_standing`, `order_standing`, `act7_complete`.
+
+New builds (`tools/story/build_act6.py`):
+
+| Template | Markers |
+|---|---|
+| `ashen_plains` | `entry`, `camp`, `books`, `mural`, `tracks`, `field`, `crop_1`..`crop_5`, `wanderer`, `herd`, `note`, `figure_far` |
+| `drowned_quarter` (`ground_level` 5) | `entry`, `altar`, `choir_1`..`choir_3`, `statue`, `shrine`, `note`, `mural` |
+| `weeping_forest` | `entry`, `fire`, `trader`, `stranger_1`..`stranger_3`, `companion`, `note`, `shrine` |
+| `broken_idol` | `entry`, `idol` |
+| `old_forge` (`ground_level` 11) | `entry`, `hall`, `furnace`, `smith`, `relic` |
+| `dark_well` | `entry`, `well` |
+| `silver_ward` | `outside`, `gate`, `watch`, `council`, `council_1`..`council_6`, `engine`, `engine_core`, `archive`, `records`, `clue_1`..`clue_3`, `suspect_1`..`suspect_3`, `breach`, `breach_out`, `escort` |
+| `sasrir_palace` | `outside`, `gate`, `niche`, `inside`, `hall`, `brazier_1`..`brazier_3`, `sentry_1`..`sentry_4`, `aurora`, `scouts`, `sleeper`, `sleeper_view`, `ritual`, `mother`, `figure`, `enforcer`, `vanguard_1`..`vanguard_4`, `arena` |
+
+The story JSON for Acts 4-7 is written by `tools/story/gen_act4.py` .. `gen_act7.py` (helpers in `storygen.py`);
+`tools/story/validate_story.py` checks references, markers and triggers across all story files.
+
+## Living world
+
+- **Followers stay with you.** Any follower (story companions, subordinates in follow mode) that ends up more than 28
+  blocks away - chasing something too far, left behind by a teleport, or in another dimension - is brought back beside
+  its player. One fighting something close to the player is left alone up to 48 blocks.
+- **Clickable story blocks sparkle.** Within 8 blocks, a block the player can click right now (an open block interaction
+  or `inspect` objective) shows a faint glow, only to that player.
+- `main/world_life.json` (from `tools/story/gen_world.py`, builds in `build_world.py`):
+  - Hamlets: **Ferrow** (south of the city), **Brookhollow** (on the east road), **Saltmarsh** (by Grey Haven), each with
+    villagers, a bounty board (repeatable hunts) and its own side quests: The Lamplighter's Round, The Miller's Daughter
+    (the old tower), Nets in the Fog, The Widow's Candle (a ghost at the Grey Haven lighthouse), The Ferrow Pit (three
+    bouts), A Song for the Drowned Lantern (a verse from each hamlet).
+  - **Letters Never Sent**: eight unsent letters from a soldier who saw the village burn, along the whole road.
+  - In the Forsaken Land: five shrine stones to light (Lamps for the Lost; the charm grows), four ruins with murals
+    (Echoes of the Fallen), three abandoned camps.
+  - Companion conversations in every act (`companion_bond`), and extra main beats: Night on the Road (Act 4), Letters
+    from Home (Act 5), the Grey Patrol (Act 6).
+  - The `lived_road` path style puts windmills, roadside graveyards, ruined towers, fishers' huts, farmsteads, camps and
+    shrines along the roads of Acts 4-5 and the hamlet roads.
+- Places of every act sit closer together than before (only affects places not yet placed in a world).
+
+| Template | Markers |
+|---|---|
+| `hamlet_ferrow`, `hamlet_brookhollow`, `hamlet_saltmarsh` | `entry`, `green`, `well`, `board`, `elder`, `smith`, `kid`, `letter`, `pond`, `ring`, `lamp_1`..`lamp_4` |
+| `windmill`, `roadside_graveyard`, `ruined_tower`, `fisher_hut` | road features (`ruined_tower`: `inside`, `letter`) |
+| `fl_ruin`, `fl_camp`, `fl_shrine_stone` | `mural`, `statue` / `cache`, `fire` / `stone` |
+
+## Pacing and potions
+
+- **Every potion waits on digestion.** Each advancement (Acts 2-7) first asks the player to digest their current potion
+  (`digestion` 0.95 - acting out its role). In Acts 2 and 3 (and Act 7) the formula and ingredients are only handed out
+  once that's done.
+- **Common ingredients are gathered by the player.** Overworld hand-outs and rewards (Acts 2-5) give only the mod's rare
+  ingredients (`"ingredients": "mod"`, which now also filters `slots`). The Forsaken Land acts still give everything.
+- **More work per potion.** Act 2: the Sequence 8 formula after three jobs (was two), the board needs five (was four).
+  Act 3: four market favours (was three). Act 5: four trials (was three). Act 6: five of the land's quests (was four).
+  Act 4 no longer digests the Sequence 6 potion for free.
+- **Joining is a meeting.** On the Order's road, Hester takes the player inside the safehouse to meet the Figure, Ansel,
+  Corin Vale and Odile Marsh before the first task (`org_meeting`). On the Church's road the mentor walks them into the
+  church and introduces two squad-mates of that church's division (`church_meeting`) before the Brennan farm. In new
+  worlds the welcome NPCs stand inside the safehouse and churches instead of on the doorstep.
+- **Markers no longer leave stone behind.** A marker's cell is cleared when its place is built; in older worlds, natural
+  stone or soil left at a marker is cleared once a player comes within 48 blocks.
+- More roads: the city to every church, the Act 2 job sites and the Memorial; church spurs; the hamlets; and in the
+  Forsaken Land the broken `god_road` between the shore, the three regions, the City of Silver and the palace.
+
+## Other ways to a potion
+
+The factions no longer simply hand the next potion over. Every way of getting a formula or its rare ingredients costs
+something: a debt, emeralds, or exploring.
+
+- **Offers you can refuse** (`tools/story/gen_offers.py`, patches Acts 2-3). When the digestion gate of
+  `church_advance8/7`, `order_advance8/7`, `solo_advance8` or `act3_owed7` finishes, the mentor, Hester, Wren or a
+  runner offers the formula and its rare ingredients (`offer_<quest>`). Accepting gives the kit and adds `faction_debt`.
+  Refusing adds `independence`, and if the player hasn't found the black market yet, a note slips them the password
+  and marks the pawnshop. Changing your mind: ask the same NPC again while you still lack the kit.
+- **The black market exchange** (`main/secrets.json`, once `bm_found` or Act 3). Lysander Crane sells the formula for
+  the next sequence; Mother Grisel sells its rare ingredients (`brewing_kit` with `sequence` -1 = one above the
+  player's). Prices rise with the sequence: formulas 8/14/20/30/40 emeralds, ingredients 10/16/24/34/46 for
+  Sequence 8/7/6/5/4. Each is sold once per sequence.
+- **Wenzel the Hoarder** (`side_hoard`). A dead collector's five caches - buried cellars outside Ferrow and
+  Brookhollow, a hollow oak east of the old village, a burned alchemist's tower south-west of the city, a smugglers'
+  cove past the Storm harbour - each hold a piece of the next potion (a formula, the main ingredient or two
+  supplementary ones) and a note with part of the vault's lever order. Any three open the way to his vault under a
+  cairn near the safehouse: levers middle, right, left (a wrong order resets them and lets out vermin); the hoard is a
+  full kit, emeralds and a grey ledger with the mother's name in it. The quest starts from a map piece: the catacomb's
+  chest, or Pip the fence sells one.
+- **Letters in her hand** (`side_mother_letters`). Five letters in the mother's handwriting, in the catacomb, the
+  oak, the tower, the cove and the vault (`mother_notes`, each also a `mother_clue_count`). The locket hums when one
+  is within 24 blocks. In Act 7, three or more raise `mother_trust`, and the mother has an answer about them (more
+  with all five, or with Wenzel's ledger).
+- **The saint under the city** (`side_catacomb`). A catacomb under a fallen grave at the city's edge; an emerald in
+  the saint's bowl digests the current potion a little.
+- **Rumours.** The inn, the hamlet elders and the harbourmaster each mention one of the secret places once (from Act 2)
+  and mark it on the map.
+
+The secret places are built by `tools/story/build_secrets.py` (`catacomb`, `hollow_oak`, `alchemist_tower`,
+`smuggler_cove`, `secret_cellar_a/b`, `collector_vault`); all are lazy and blend into the terrain.

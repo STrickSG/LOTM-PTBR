@@ -95,7 +95,7 @@
           "description": "Tell your story and join a church"
         }
       ],
-      "next": "church_task_brief",
+      "next": "church_meeting",
       "waypoints": [
         {
           "location": "church_evernight",
@@ -365,6 +365,899 @@
           ]
         }
       ]
+    },
+    "church_meeting": {
+      "chapter": "path_church",
+      "title": "Your Squad",
+      "description": "Your mentor takes you inside to meet the people you'll serve with.",
+      "mode": "any",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Not on the steps. Come inside - there are people you need to meet."
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "evernight"
+          },
+          "then": [
+            {
+              "type": "npc",
+              "tag": "story_mentor_evernight",
+              "walk_to": "church_evernight.base",
+              "dz": 2,
+              "speed": 0.55
+            },
+            {
+              "type": "npc",
+              "tag": "story_priest_evernight",
+              "walk_to": "church_evernight.base",
+              "dx": -3,
+              "dz": 4,
+              "speed": 0.5
+            },
+            {
+              "type": "spawn",
+              "location": "church_evernight.base",
+              "tag": "story_squad_a",
+              "name": {
+                "text": "Nighthawk Rosamund Kell",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_11.png",
+                "slim": true
+              },
+              "yaw": 180,
+              "dx": -2,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "church_evernight.base",
+              "tag": "story_squad_b",
+              "name": {
+                "text": "Nighthawk Pike",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_5.png"
+              },
+              "yaw": 180,
+              "dx": 2,
+              "unique": true
+            },
+            {
+              "type": "waypoint",
+              "location": "church_evernight.base",
+              "name": {
+                "text": "Inside the church",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "storms"
+          },
+          "then": [
+            {
+              "type": "npc",
+              "tag": "story_mentor_storms",
+              "walk_to": "church_storms.base",
+              "dz": 2,
+              "speed": 0.55
+            },
+            {
+              "type": "npc",
+              "tag": "story_priest_storms",
+              "walk_to": "church_storms.base",
+              "dx": -3,
+              "dz": 4,
+              "speed": 0.5
+            },
+            {
+              "type": "spawn",
+              "location": "church_storms.base",
+              "tag": "story_squad_a",
+              "name": {
+                "text": "Punisher Hal Grummet",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_2.png"
+              },
+              "yaw": 180,
+              "dx": -2,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "church_storms.base",
+              "tag": "story_squad_b",
+              "name": {
+                "text": "Punisher Sloane",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_15.png",
+                "slim": true
+              },
+              "yaw": 180,
+              "dx": 2,
+              "unique": true
+            },
+            {
+              "type": "waypoint",
+              "location": "church_storms.base",
+              "name": {
+                "text": "Inside the church",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "sun"
+          },
+          "then": [
+            {
+              "type": "npc",
+              "tag": "story_mentor_sun",
+              "walk_to": "church_sun.base",
+              "dz": 2,
+              "speed": 0.55
+            },
+            {
+              "type": "npc",
+              "tag": "story_priest_sun",
+              "walk_to": "church_sun.base",
+              "dx": -3,
+              "dz": 4,
+              "speed": 0.5
+            },
+            {
+              "type": "spawn",
+              "location": "church_sun.base",
+              "tag": "story_squad_a",
+              "name": {
+                "text": "Inquisitor Aldric Fenn",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/mage.png"
+              },
+              "yaw": 180,
+              "dx": -2,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "church_sun.base",
+              "tag": "story_squad_b",
+              "name": {
+                "text": "Sister Juniper",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_13.png",
+                "slim": true
+              },
+              "yaw": 180,
+              "dx": 2,
+              "unique": true
+            },
+            {
+              "type": "waypoint",
+              "location": "church_sun.base",
+              "name": {
+                "text": "Inside the church",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "earth"
+          },
+          "then": [
+            {
+              "type": "npc",
+              "tag": "story_mentor_earth",
+              "walk_to": "church_earth.base",
+              "dz": 2,
+              "speed": 0.55
+            },
+            {
+              "type": "npc",
+              "tag": "story_priest_earth",
+              "walk_to": "church_earth.base",
+              "dx": -3,
+              "dz": 4,
+              "speed": 0.5
+            },
+            {
+              "type": "spawn",
+              "location": "church_earth.base",
+              "tag": "story_squad_a",
+              "name": {
+                "text": "Brother Tobias Reed",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/medieval_guy.png"
+              },
+              "yaw": 180,
+              "dx": -2,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "church_earth.base",
+              "tag": "story_squad_b",
+              "name": {
+                "text": "Sister Wila",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_14.png",
+                "slim": true
+              },
+              "yaw": 180,
+              "dx": 2,
+              "unique": true
+            },
+            {
+              "type": "waypoint",
+              "location": "church_earth.base",
+              "name": {
+                "text": "Inside the church",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "combat"
+          },
+          "then": [
+            {
+              "type": "npc",
+              "tag": "story_mentor_combat",
+              "walk_to": "church_combat.base",
+              "dz": 2,
+              "speed": 0.55
+            },
+            {
+              "type": "npc",
+              "tag": "story_priest_combat",
+              "walk_to": "church_combat.base",
+              "dx": -3,
+              "dz": 4,
+              "speed": 0.5
+            },
+            {
+              "type": "spawn",
+              "location": "church_combat.base",
+              "tag": "story_squad_a",
+              "name": {
+                "text": "Vanguard Kerrigan",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/knight.png"
+              },
+              "yaw": 180,
+              "dx": -2,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "church_combat.base",
+              "tag": "story_squad_b",
+              "name": {
+                "text": "Vanguard Ivo",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/steampunk_2.png"
+              },
+              "yaw": 180,
+              "dx": 2,
+              "unique": true
+            },
+            {
+              "type": "waypoint",
+              "location": "church_combat.base",
+              "name": {
+                "text": "Inside the church",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "church_meeting_done",
+          "description": "Follow your mentor inside and meet your squad"
+        }
+      ],
+      "every": {
+        "seconds": 1,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "evernight"
+                },
+                {
+                  "type": "near",
+                  "location": "church_evernight.base",
+                  "radius": 5
+                },
+                {
+                  "type": "var",
+                  "name": "w_church_met",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_church_met",
+                "value": 1
+              },
+              {
+                "type": "cutscene",
+                "lock": true,
+                "hide_hud": true,
+                "mute_music": false,
+                "letterbox": true
+              },
+              {
+                "type": "camera",
+                "look_at": "church_evernight.base"
+              },
+              {
+                "type": "delay",
+                "ticks": 420,
+                "actions": [
+                  {
+                    "type": "cutscene",
+                    "lock": false
+                  }
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "This is your squad - the part of the Nighthawks you'll actually see. You'll eat with them, bleed with them, and file reports about both."
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 60,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Nighthawk Rosamund Kell",
+                    "lines": [
+                      "We work nights, we sleep days, and we don't talk about either."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 120,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Nighthawk Pike",
+                    "lines": [
+                      "Pike. I carry the lantern. You'll learn why."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 190,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "{var:mentor_name}",
+                    "lines": [
+                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                      "So: a task first. Come here when you're ready for it."
+                    ]
+                  },
+                  {
+                    "type": "trigger",
+                    "id": "church_meeting_done"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "storms"
+                },
+                {
+                  "type": "near",
+                  "location": "church_storms.base",
+                  "radius": 5
+                },
+                {
+                  "type": "var",
+                  "name": "w_church_met",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_church_met",
+                "value": 1
+              },
+              {
+                "type": "cutscene",
+                "lock": true,
+                "hide_hud": true,
+                "mute_music": false,
+                "letterbox": true
+              },
+              {
+                "type": "camera",
+                "look_at": "church_storms.base"
+              },
+              {
+                "type": "delay",
+                "ticks": 420,
+                "actions": [
+                  {
+                    "type": "cutscene",
+                    "lock": false
+                  }
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "This is your squad - the part of the Mandated Punishers you'll actually see. You'll eat with them, bleed with them, and file reports about both."
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 60,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Punisher Hal Grummet",
+                    "lines": [
+                      "If it breaks the law of the sea or the law of the Lord, we break it back."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 120,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Punisher Sloane",
+                    "lines": [
+                      "Sloane. I swim better than I fight. You'll be glad of it."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 190,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "{var:mentor_name}",
+                    "lines": [
+                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                      "So: a task first. Come here when you're ready for it."
+                    ]
+                  },
+                  {
+                    "type": "trigger",
+                    "id": "church_meeting_done"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "sun"
+                },
+                {
+                  "type": "near",
+                  "location": "church_sun.base",
+                  "radius": 5
+                },
+                {
+                  "type": "var",
+                  "name": "w_church_met",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_church_met",
+                "value": 1
+              },
+              {
+                "type": "cutscene",
+                "lock": true,
+                "hide_hud": true,
+                "mute_music": false,
+                "letterbox": true
+              },
+              {
+                "type": "camera",
+                "look_at": "church_sun.base"
+              },
+              {
+                "type": "delay",
+                "ticks": 420,
+                "actions": [
+                  {
+                    "type": "cutscene",
+                    "lock": false
+                  }
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "This is your squad - the part of the Inquisition you'll actually see. You'll eat with them, bleed with them, and file reports about both."
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 60,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Inquisitor Aldric Fenn",
+                    "lines": [
+                      "We purify what can be purified. The rest, we burn with a clear conscience."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 120,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Sister Juniper",
+                    "lines": [
+                      "Juniper. I keep the records of what we burned. They're long."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 190,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "{var:mentor_name}",
+                    "lines": [
+                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                      "So: a task first. Come here when you're ready for it."
+                    ]
+                  },
+                  {
+                    "type": "trigger",
+                    "id": "church_meeting_done"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "earth"
+                },
+                {
+                  "type": "near",
+                  "location": "church_earth.base",
+                  "radius": 5
+                },
+                {
+                  "type": "var",
+                  "name": "w_church_met",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_church_met",
+                "value": 1
+              },
+              {
+                "type": "cutscene",
+                "lock": true,
+                "hide_hud": true,
+                "mute_music": false,
+                "letterbox": true
+              },
+              {
+                "type": "camera",
+                "look_at": "church_earth.base"
+              },
+              {
+                "type": "delay",
+                "ticks": 420,
+                "actions": [
+                  {
+                    "type": "cutscene",
+                    "lock": false
+                  }
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "This is your squad - the part of the Fertility Order you'll actually see. You'll eat with them, bleed with them, and file reports about both."
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 60,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Brother Tobias Reed",
+                    "lines": [
+                      "We mend. Fields, bones, people. Sometimes we have to cut first."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 120,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Sister Wila",
+                    "lines": [
+                      "Wila. If you bleed, come to me. Don't be brave about it."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 190,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "{var:mentor_name}",
+                    "lines": [
+                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                      "So: a task first. Come here when you're ready for it."
+                    ]
+                  },
+                  {
+                    "type": "trigger",
+                    "id": "church_meeting_done"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "combat"
+                },
+                {
+                  "type": "near",
+                  "location": "church_combat.base",
+                  "radius": 5
+                },
+                {
+                  "type": "var",
+                  "name": "w_church_met",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_church_met",
+                "value": 1
+              },
+              {
+                "type": "cutscene",
+                "lock": true,
+                "hide_hud": true,
+                "mute_music": false,
+                "letterbox": true
+              },
+              {
+                "type": "camera",
+                "look_at": "church_combat.base"
+              },
+              {
+                "type": "delay",
+                "ticks": 420,
+                "actions": [
+                  {
+                    "type": "cutscene",
+                    "lock": false
+                  }
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "This is your squad - the part of the Twilight Vanguard you'll actually see. You'll eat with them, bleed with them, and file reports about both."
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 60,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Vanguard Kerrigan",
+                    "lines": [
+                      "We stand at the front so nobody else has to. Don't make that pointless."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 120,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "Vanguard Ivo",
+                    "lines": [
+                      "Ivo. I'll spar with you every morning. You'll hate me by Thursday."
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 190,
+                "actions": [
+                  {
+                    "type": "dialogue",
+                    "target": "all",
+                    "speaker": "{var:mentor_name}",
+                    "lines": [
+                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                      "So: a task first. Come here when you're ready for it."
+                    ]
+                  },
+                  {
+                    "type": "trigger",
+                    "id": "church_meeting_done"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "next": "church_task_brief"
     }
   },
   "interactions": [
@@ -1682,6 +2575,42 @@
             "Bought it off a man at the market. Grey coat, kind voice. Said it would make me strong enough that nobody would push me around again.\n\nHe asked if anyone in my family had strange dreams. Funny thing to ask.",
             "Drank it. Burned like lamp oil. Felt like I could lift the barn.\n\nCan't sleep. Everything smells like meat.",
             "There's singing at night. Nobody else hears it.\n\nI'm going to sleep in the barn so I don't hurt anyone."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad_idle",
+      "entity": {
+        "tag": "story_squad_a"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Your squad",
+          "lines": [
+            {
+              "text": "They nod. One of them pushes a cup of something hot across the table.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squad_idle_b",
+      "entity": {
+        "tag": "story_squad_b"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Your squad",
+          "lines": [
+            "Back already? The mentor's waiting on you."
           ]
         }
       ]
