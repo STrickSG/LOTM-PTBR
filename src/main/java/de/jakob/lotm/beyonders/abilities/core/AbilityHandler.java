@@ -84,7 +84,6 @@ public class AbilityHandler {
         abilities.add(new AngelFlightAbility("angel_authority_flight"));
         abilities.add(new MythicalCreatureFormAbility("mythical_creature_form_ability"));
         abilities.add(new LuckPerceptionAbility("luck_perception_ability"));
-        abilities.add(new ExpelCorruptionAbility("expel_corruption_ability"));
         abilities.add(new ArtifactSealingAbility("artifact_sealing_ability"));
 
         // PARAGON

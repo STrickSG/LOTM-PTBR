@@ -35,7 +35,7 @@
     "IsleStormWeatherMixin",
     "IsleDuskSkyMixin",
     "SpectatorFocusPauseMixin",
-    "ArtifactArmorLayerMixin"
+    "ArtifactArmorLayerMixin",
     "CreateWorldGameTabMixin"
   ],
   "injectors": {
