@@ -39,9 +39,9 @@ public class ArtifactGateBlockEntity extends BlockEntity {
     public static final int MIN_CASE_SPACING = 1;
     private static final int SCAN_INTERVAL = 200;
     private static final double DRAIN_RADIUS = 100;
-    private static final float DRAIN_FRACTION_PER_TICK = 0.0001f;
+    private static final float DRAIN_FRACTION_PER_TICK = 0.00025f;
     private static final float ROOM_CORRUPTION = 0.5f;
-    private static final float COST_PER_STRENGTH = 0.5f;
+    private static final float[] COST_PER_SECOND = {60f, 55f, 50f, 35f, 25f, 20f, 15f, 10f, 5f, 3f};
 
     private static final Set<ArtifactGateBlockEntity> LOADED = ConcurrentHashMap.newKeySet();
 
@@ -62,7 +62,7 @@ public class ArtifactGateBlockEntity extends BlockEntity {
     }
 
     public static float sealingCost(int artifactSequence) {
-        return (10 - artifactSequence) * COST_PER_STRENGTH;
+        return COST_PER_SECOND[Math.max(0, Math.min(9, artifactSequence))];
     }
 
     public boolean attuned() {
