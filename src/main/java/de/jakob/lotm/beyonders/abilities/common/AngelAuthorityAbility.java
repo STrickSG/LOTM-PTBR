@@ -33,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -102,12 +104,20 @@ public class AngelAuthorityAbility extends SelectableAbility {
         flightSkill.useAbility(level, player);
     }
 
+    private static boolean isVoidCopy(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains("VoidSummonTime");
+    }
+
     public void artifactShattering(Player player, Level level, double x, double y, double z){
         BeyonderCharacteristicItem selectedCharacteristic = null;
         ItemStack handStack = player.getInventory().offhand.getFirst();
         var item = handStack.getItem();
 
         if(item instanceof BeyonderPotion potion){
+            if (isVoidCopy(handStack)) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.angel_authority.temporary_artifact").withStyle(ChatFormatting.RED));
+                return;
+            }
             selectedCharacteristic = BeyonderCharacteristicItemHandler.
                     selectCharacteristicOfPathwayAndSequence(potion.getPathway(), potion.getSequence());
         }
@@ -119,7 +129,7 @@ public class AngelAuthorityAbility extends SelectableAbility {
                 handStack = player.getItemInHand(InteractionHand.MAIN_HAND);
                 if (data == null) return;
             }
-            if (handStack.has(ModDataComponents.MANUFACTURED_EXPIRES)) {
+            if (handStack.has(ModDataComponents.MANUFACTURED_EXPIRES) || isVoidCopy(handStack)) {
                 AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.angel_authority.temporary_artifact").withStyle(ChatFormatting.RED));
                 return;
             }
