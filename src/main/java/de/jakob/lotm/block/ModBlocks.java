@@ -145,6 +145,13 @@ public class ModBlocks {
                     .noOcclusion()
             ));
 
+    public static final DeferredBlock<Block> ARTIFACT_GATE_SUN = registerBlock("artifact_gate_sun",
+            () -> new ArtifactGateBlock(BlockBehaviour.Properties.of()
+                    .strength(5.0f, 1200f)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+            ));
+
     public static final DeferredBlock<Block> ARTIFACT_GATE_CLOCKWORK = registerBlock("artifact_gate_clockwork",
             () -> new ClockworkGateBlock(BlockBehaviour.Properties.of()
                     .strength(5.0f, 1200f)

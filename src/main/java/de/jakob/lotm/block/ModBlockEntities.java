@@ -40,7 +40,7 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArtifactGateBlockEntity>> ARTIFACT_GATE_BE =
             BLOCK_ENTITIES.register("artifact_gate_be", () ->
                     BlockEntityType.Builder.of(ArtifactGateBlockEntity::new, ModBlocks.ARTIFACT_GATE.get(),
-                            ModBlocks.ARTIFACT_GATE_EVERNIGHT.get(), ModBlocks.ARTIFACT_GATE_STEAM.get(), ModBlocks.ARTIFACT_GATE_CLOCKWORK.get()).build(null));
+                            ModBlocks.ARTIFACT_GATE_EVERNIGHT.get(), ModBlocks.ARTIFACT_GATE_STEAM.get(), ModBlocks.ARTIFACT_GATE_SUN.get(), ModBlocks.ARTIFACT_GATE_CLOCKWORK.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArtifactBlockEntity>> ARTIFACT_BLOCK_BE =
             BLOCK_ENTITIES.register("artifact_block_be", () ->
