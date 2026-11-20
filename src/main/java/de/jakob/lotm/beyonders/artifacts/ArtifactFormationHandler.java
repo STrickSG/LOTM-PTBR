@@ -32,6 +32,10 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import de.jakob.lotm.block.entity.SealingCaseBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +49,7 @@ public final class ArtifactFormationHandler {
     public static final long DECAY_TICKS = 24000L * 3;
     private static final int CHECK_INTERVAL = 200;
     private static final int STAMP_INTERVAL = 100;
+    private static final int SINGLE_CHECK_INTERVAL = 40;
     private static final int MAX_ARTIFACTS_PER_CHECK = 16;
 
     private static final Map<UUID, BlockPos> openedContainers = new ConcurrentHashMap<>();
@@ -119,7 +124,53 @@ public final class ArtifactFormationHandler {
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.level().getBlockEntity(event.getPos()) instanceof Container) openedContainers.put(player.getUUID(), event.getPos().immutable());
+        BlockEntity blockEntity = player.level().getBlockEntity(event.getPos());
+        if (!(blockEntity instanceof Container container)) return;
+        openedContainers.put(player.getUUID(), event.getPos().immutable());
+        if (!pendingLoot(blockEntity) && hasDecaying(container)) processContainer(player.serverLevel(), event.getPos(), container, player.level().getGameTime());
+    }
+
+    private static void processContainer(ServerLevel level, BlockPos pos, Container container, long now) {
+        for (int i = 0; i < container.getContainerSize(); i++) update(container, container.getItem(i), now);
+        for (int formed = 0; formed < MAX_ARTIFACTS_PER_CHECK; formed++) {
+            int base = nextBase(container, now);
+            if (base < 0) break;
+            form(level, pos, container, base);
+        }
+        container.setChanged();
+        track(level, pos, container);
+    }
+
+    public static boolean expired(ItemStack stack, long now) {
+        return decayed(stack, now);
+    }
+
+    public static ItemStack formSingle(ServerLevel level, Vec3 at, ItemStack stack) {
+        ItemStack artifact = createArtifact(sourceOf(stack), List.of(), ArtifactGenerator.Method.TIME, ItemStack.EMPTY, List.of(stack.copyWithCount(1)), new Random(level.random.nextLong()));
+        level.sendParticles(ParticleTypes.SCULK_SOUL, at.x, at.y + 0.5, at.z, 20, 0.3, 0.3, 0.3, 0.02);
+        level.playSound(null, BlockPos.containing(at), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.BLOCKS, 0.6f, 0.5f);
+        return artifact;
+    }
+
+    @SubscribeEvent
+    public static void onEntityTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity().level() instanceof ServerLevel level) || event.getEntity().tickCount % SINGLE_CHECK_INTERVAL != 0) return;
+        long now = level.getGameTime();
+        if (event.getEntity() instanceof ItemEntity item) {
+            ItemStack stack = item.getItem();
+            if (!decayed(stack, now)) return;
+            ItemStack artifact = formSingle(level, item.position(), stack);
+            if (stack.getCount() > 1) {
+                stack.shrink(1);
+                item.setItem(stack);
+                level.addFreshEntity(new ItemEntity(level, item.getX(), item.getY(), item.getZ(), artifact));
+            }
+            else item.setItem(artifact);
+        }
+        else if (event.getEntity() instanceof ItemFrame frame) {
+            ItemStack stack = frame.getItem();
+            if (decayed(stack, now)) frame.setItem(formSingle(level, frame.position(), stack));
+        }
     }
 
     @SubscribeEvent
@@ -156,9 +207,16 @@ public final class ArtifactFormationHandler {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % STAMP_INTERVAL != 0) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Inventory inventory = player.getInventory();
         long now = player.level().getGameTime();
+        ItemStack carried = player.containerMenu.getCarried();
+        if (player.tickCount % SINGLE_CHECK_INTERVAL == 0 && decayed(carried, now)) {
+            ItemStack artifact = formSingle(player.serverLevel(), player.position(), carried);
+            carried.shrink(1);
+            if (!inventory.add(artifact)) player.drop(artifact, false);
+        }
+        if (player.tickCount % STAMP_INTERVAL != 0) return;
         for (int i = 0; i < inventory.getContainerSize(); i++) stamp(inventory.getItem(i), now);
         boolean formedAny = false;
         for (int formed = 0; formed < MAX_ARTIFACTS_PER_CHECK; formed++) {
@@ -183,14 +241,7 @@ public final class ArtifactFormationHandler {
                 continue;
             }
             if (pendingLoot(blockEntity)) continue;
-            for (int i = 0; i < container.getContainerSize(); i++) update(container, container.getItem(i), now);
-            for (int formed = 0; formed < MAX_ARTIFACTS_PER_CHECK; formed++) {
-                int base = nextBase(container, now);
-                if (base < 0) break;
-                form(level, pos, container, base);
-            }
-            container.setChanged();
-            track(level, pos, container);
+            processContainer(level, pos, container, now);
         }
     }
 

@@ -32,6 +32,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
+import de.jakob.lotm.beyonders.artifacts.ArtifactFormationHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -190,6 +191,10 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
         if(potion == null)
             return;
         ItemStack mainIngredient = itemHandler.getStackInSlot(INPUT_SLOT_MAIN);
+        if (level instanceof ServerLevel server && ArtifactFormationHandler.expired(mainIngredient, level.getGameTime())) {
+            itemHandler.setStackInSlot(INPUT_SLOT_MAIN, ArtifactFormationHandler.formSingle(server, worldPosition.getCenter(), mainIngredient));
+            return;
+        }
         CorruptedCharacteristics.Corruption corruption = level.getGameRules().getBoolean(ModGameRules.DO_CORRUPT_CHAR) ? CorruptedCharacteristics.read(mainIngredient) : null;
 
         for (int slot : SUPPLEMENTARY_SLOTS) {
