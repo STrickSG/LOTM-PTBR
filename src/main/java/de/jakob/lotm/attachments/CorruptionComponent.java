@@ -23,6 +23,7 @@ public class CorruptionComponent {
 
     public static final float METER_CAP = 100f;
     private static final float TIE_EPSILON = 0.0001f;
+
     private final Map<String, CorruptionTier> permanent = new LinkedHashMap<>();
     private final Map<String, Float> temporary = new LinkedHashMap<>();
     public record Conflict(String original, List<String> originalGroup, String foreign) {}
@@ -30,7 +31,6 @@ public class CorruptionComponent {
     private final List<Conflict> conflicts = new ArrayList<>();
 
     //non-adjacent characteristics (see PathwayConflicts)
-
     private String nonAdjPathway = "";
     private final int[] nonAdjStacks = new int[11];
     private int nonAdjPivot = 10;
@@ -55,7 +55,9 @@ public class CorruptionComponent {
         originPathway = origin;
         nonAdjMajorPathways.addAll(majorPathways);
     }
-    public void addNonAdj(int charSequence) {if (hasNonAdj() && charSequence >= 0 && charSequence <= 10) nonAdjStacks[charSequence]++;}
+    public void addNonAdj(int charSequence) {
+        if (hasNonAdj() && charSequence >= 0 && charSequence <= 10) nonAdjStacks[charSequence]++;
+    }
     public void clearNonAdj() {
         nonAdjPathway = "";
         java.util.Arrays.fill(nonAdjStacks, 0);
@@ -65,74 +67,136 @@ public class CorruptionComponent {
         nonAdjMajorPathways.clear();
     }
     public Map<String, Integer> nonAdjChars() {
-        Map<String, Integer> chars = new LinkedHashMap<>();
+        Map<String, Integer> chars = new LinkedHashMap<>(adjChars());
         if (hasNonAdj()) {
-            for (int s = 0; s < nonAdjStacks.length; s++) if (nonAdjStacks[s] > 0) chars.put(nonAdjPathway + ":" + s, nonAdjStacks[s]);
-        }
-        for (Map.Entry<String, int[]> entry : adjStacks.entrySet()) {
-            for (int s = 0; s < entry.getValue().length; s++) if (entry.getValue()[s] > 0) chars.put(entry.getKey() + ":" + s, entry.getValue()[s]);
+            for (int s = 0; s < nonAdjStacks.length; s++) {
+                if (nonAdjStacks[s] > 0) chars.put("!" + nonAdjPathway + ":" + s, nonAdjStacks[s]);   // "!" marks the non-adjacent row
+            }
         }
         return chars;
     }
     public Map<String, Integer> adjChars() {
         Map<String, Integer> chars = new LinkedHashMap<>();
-        for (Map.Entry<String, int[]> entry : adjStacks.entrySet()) {
-            for (int s = 0; s < entry.getValue().length; s++) if (entry.getValue()[s] > 0) chars.put(entry.getKey() + ":" + s, entry.getValue()[s]);
-        }
+        for (CharRecord r : records) chars.merge(r.pathway() + ":" + r.charSeq(), r.count(), Integer::sum);
         return chars;
     }
+    public boolean hasAdj() { return !records.isEmpty(); }
     public float permanentMeter() {
         if (!hasNonAdj()) return 0f;
         float total = 0f;
         for (int s = 0; s < nonAdjStacks.length; s++) {
             int count = nonAdjStacks[s];
             if (count == 0) continue;
-            if (s == nonAdjPivot) total += (count - 1) * 100f;
-            else total += count * (float) Math.min(100.0, 100.0 * Math.pow(0.5, s - nonAdjPivot));
+            if (s == nonAdjPivot) {
+                total += (count - 1) * 100f;
+            } else {
+                total += count * (float) Math.min(100.0, 100.0 * Math.pow(0.5, s - nonAdjPivot));
+            }
         }
         return total;
     }
     private Map<String, Float> effectiveTemporary() {
         Map<String, Float> merged = new LinkedHashMap<>(temporary);
-        float floor = permanentMeter();
-        if (floor > 0f) merged.merge(nonAdjPathway, floor, Float::sum);
-        adjFloors().forEach((pathway, amount) -> merged.merge(pathway, amount, Float::sum));
+        permanentContribution().forEach((pathway, amount) -> merged.merge(pathway, amount, Float::sum));
         return merged;
+    }
+    public Map<String, Float> getPermanentPoints() {
+        Map<String, Float> points = new LinkedHashMap<>();
+        Set<String> pathways = new LinkedHashSet<>();
+        for (CharRecord r : records) pathways.add(r.pathway());
+        if (hasNonAdj()) { pathways.add(nonAdjPathway); pathways.addAll(nonAdjMajorPathways); }
+        for (String pathway : pathways) {
+            float total = lockedFloor(pathway).level() * 100f;
+            for (CharRecord r : records) if (r.pathway().equals(pathway)) total += r.pct() * r.count();
+            if (hasNonAdj() && pathway.equals(nonAdjPathway)) total += permanentMeter();
+            if (total > 0f) points.put(pathway, total);
+        }
+        return points;
+    }
+    private Map<String, Float> permanentContribution() {
+        Map<String, Float> contribution = new LinkedHashMap<>();
+        getPermanentPoints().forEach((pathway, points) -> {
+            float shown = points - 100f * getTier(pathway).level();
+            if (shown > 0f) contribution.put(pathway, shown);
+        });
+        return contribution;
     }
     public Map<String, Float> getRawTemporary() {
         return Collections.unmodifiableMap(temporary);
     }
+
     //locks: corruption that cannot be lowered
-    public CorruptionTier lockedFloor(String pathway) {return hasNonAdj() && nonAdjMajorPathways.contains(pathway) ? CorruptionTier.MAJOR : CorruptionTier.NONE;}
-    public boolean canLower(String pathway) {return getTier(pathway).level() > lockedFloor(pathway).level();}
-    //adjacent characteristics of an EARLIER pathway
-    private final Map<String, int[]> adjStacks = new LinkedHashMap<>();
-    private int adjSwitchSeq = 10;
-    private String adjOrigin = "";
-
-    public boolean hasAdj() { return !adjStacks.isEmpty(); }
-    public String getAdjOrigin() { return adjOrigin; }
-
-    public void addAdj(String pathway, int sequence, int switchSequence, String origin) {
-        if (adjStacks.isEmpty()) {
-            adjSwitchSeq = switchSequence;
-            adjOrigin = origin;
+    public CorruptionTier lockedFloor(String pathway) {
+        int level = hasNonAdj() && nonAdjMajorPathways.contains(pathway) ? CorruptionTier.MAJOR.level() : 0;
+        for (CharRecord r : records) {
+            if (r.pathway().equals(pathway)) level = Math.max(level, r.lock());
         }
-        adjStacks.computeIfAbsent(pathway, k -> new int[11])[sequence]++;
+        return CorruptionTier.fromLevel(level);
     }
+    public boolean canLower(String pathway) {
+        return getTier(pathway).level() > lockedFloor(pathway).level();
+    }
+
+    //characteristics of OTHER pathways (your journey)
+    public record CharRecord(String pathway, int charSeq, int count, int eatenAt, int kind, float pct, int lock) {}
+    private final List<CharRecord> records = new ArrayList<>();
+    private String stackPathway = "";
+    private int lastSequence = 10;
+    public String getStackPathway() { return stackPathway; }
+    public void setStackPathway(String pathway) { stackPathway = pathway; }
+    public int getLastSequence() { return lastSequence; }
+    public void setLastSequence(int sequence) { lastSequence = sequence; }
+    public boolean hasSwitchedRow(String pathway) {
+        for (CharRecord r : records) if (r.kind() == 0 && r.pathway().equals(pathway)) return true;
+        return false;
+    }
+    public void moveToSwitched(String pathway, int[] stacks) {
+        for (int i = 0; i < records.size(); i++) {
+            CharRecord r = records.get(i);
+            if (r.kind() == 2 && r.pathway().equals(pathway)) records.set(i, new CharRecord(r.pathway(), r.charSeq(), r.count(), r.eatenAt(), 0, r.pct(), r.lock()));
+        }
+    }
+    public int[] takeSwitched(String pathway) {
+        int[] counts = null;
+        List<CharRecord> kept = new ArrayList<>();
+        for (CharRecord r : records) {
+            if (r.pct() > 0f || r.lock() > 0) {
+                kept.add(new CharRecord(r.pathway(), r.charSeq(), r.count(), r.eatenAt(), 2, r.pct(), r.lock()));
+            } else {
+                if (counts == null) counts = new int[11];
+                counts[r.charSeq()] += r.count();
+            }
+        }
+        records.clear();
+        records.addAll(kept);
+        return counts;
+    }
+
+    public void addEaten(String pathway, int charSequence, int eatenAtSequence, int kind, float pct, int lock) {
+        records.add(new CharRecord(pathway, charSequence, 1, eatenAtSequence, kind, pct, lock));
+    }
+    public boolean releaseMajorLocks() {
+        boolean any = false;
+        for (int i = 0; i < records.size(); i++) {
+            CharRecord r = records.get(i);
+            if (r.lock() == 3) {
+                records.set(i, new CharRecord(r.pathway(), r.charSeq(), r.count(), r.eatenAt(), r.kind(), r.pct(), 0));
+                any = true;
+            }
+        }
+        return any;
+    }
+    public List<CharRecord> purgeEatenBefore(int newSequence) {
+        List<CharRecord> removed = new ArrayList<>();
+        records.removeIf(r -> {
+            if (r.eatenAt() < newSequence) { removed.add(r); return true; }
+            return false;
+        });
+        return removed;
+    }
+
     public void clearAdj() {
-        adjStacks.clear();
-        adjSwitchSeq = 10;
-        adjOrigin = "";
-    }
-    private Map<String, Float> adjFloors() {
-        Map<String, Float> floors = new LinkedHashMap<>();
-        for (Map.Entry<String, int[]> entry : adjStacks.entrySet()) {
-            float total = 0f;
-            for (int s = 0; s < entry.getValue().length; s++) if (entry.getValue()[s] > 0) total += entry.getValue()[s] * (float) Math.min(100.0, 100.0 * Math.pow(0.5, s - adjSwitchSeq));
-            if (total > 0f) floors.put(entry.getKey(), total);
-        }
-        return floors;
+        records.clear();
     }
     public Set<String> getHeldPathways() {
         Set<String> all = new LinkedHashSet<>(heldPathways);
@@ -144,17 +208,23 @@ public class CorruptionComponent {
     public List<Conflict> getConflicts() { return Collections.unmodifiableList(conflicts); }
     public void addConflict(Conflict conflict) { conflicts.add(conflict); }
     public void removeConflict(Conflict conflict) { conflicts.remove(conflict); }
+
     //permanent
-    public CorruptionTier getTier(String pathway) {return permanent.getOrDefault(pathway, CorruptionTier.NONE);}
+    public CorruptionTier getTier(String pathway) {
+        return permanent.getOrDefault(pathway, CorruptionTier.NONE);
+    }
     public void setTier(String pathway, CorruptionTier tier) {
         if (tier == CorruptionTier.NONE) permanent.remove(pathway);
         else permanent.put(pathway, tier);
     }
-    public Map<String, CorruptionTier> getPermanent() {return Collections.unmodifiableMap(permanent);}
+    public Map<String, CorruptionTier> getPermanent() {
+        return Collections.unmodifiableMap(permanent);
+    }
     public void replacePermanent(Map<String, CorruptionTier> data) {
         permanent.clear();
         data.forEach(this::setTier);
     }
+
     //temporary
     public void addTemporary(String pathway, float percent) {
         if (percent <= 0f) return;
@@ -168,32 +238,44 @@ public class CorruptionComponent {
         if (remaining <= 0f) temporary.remove(pathway);
         else temporary.put(pathway, remaining);
     }
-    public float getTemporary(String pathway) {return effectiveTemporary().getOrDefault(pathway, 0f);}
-    public Map<String, Float> getTemporaryView() {return Collections.unmodifiableMap(effectiveTemporary());}
+    public float getTemporary(String pathway) {
+        return effectiveTemporary().getOrDefault(pathway, 0f);
+    }
+    public Map<String, Float> getTemporaryView() {
+        return Collections.unmodifiableMap(effectiveTemporary());
+    }
     public void replaceTemporary(Map<String, Float> data) {
         temporary.clear();
         temporary.putAll(data);
     }
-    public void clearTemporary() {temporary.clear();}
+    public void clearTemporary() {
+        temporary.clear();
+    }
     public void clearAll() {
         permanent.clear();
         temporary.clear();
         clearNonAdj();
         clearAdj();
+        stackPathway = "";
+        lastSequence = 10;
     }
     public float getMeterValue() {
         float total = 0f;
         for (float v : effectiveTemporary().values()) total += v;
         return total;
     }
-    public boolean isMeterFull() {return getMeterValue() >= METER_CAP;}
+    public boolean isMeterFull() {
+        return getMeterValue() >= METER_CAP;
+    }
     public List<String> getHighestTemporaryPathways() {
         float max = 0f;
         Map<String, Float> effective = effectiveTemporary();
         for (float v : effective.values()) max = Math.max(max, v);
         List<String> result = new ArrayList<>();
         if (max <= 0f) return result;
-        for (Map.Entry<String, Float> e : effective.entrySet()) if (Math.abs(e.getValue() - max) <= TIE_EPSILON) result.add(e.getKey());
+        for (Map.Entry<String, Float> e : effective.entrySet()) {
+            if (Math.abs(e.getValue() - max) <= TIE_EPSILON) result.add(e.getKey());
+        }
         return result;
     }
     //persistence
@@ -218,12 +300,13 @@ public class CorruptionComponent {
                     component.absorbedAtSequence = na.contains("absorbedAt") ? na.getInt("absorbedAt") : 10;
                     component.originPathway = na.getString("origin");
                     for (Tag t : na.getList("majors", Tag.TAG_STRING)) component.nonAdjMajorPathways.add(t.getAsString());
-                    CompoundTag adj = tag.getCompound("adj");
-                    for (String key : adj.getAllKeys()) {
-                        component.adjStacks.put(key, java.util.Arrays.copyOf(adj.getIntArray(key), 11));
+                    component.stackPathway = tag.getString("stackPathway");
+                    component.lastSequence = tag.contains("lastSequence") ? tag.getInt("lastSequence") : 10;
+                    for (Tag t : tag.getList("records", Tag.TAG_COMPOUND)) {
+                        CompoundTag r = (CompoundTag) t;
+                        component.records.add(new CharRecord(r.getString("pathway"), r.getInt("charSeq"), r.getInt("count"),
+                                r.getInt("eatenAt"), r.getInt("kind"), r.getFloat("pct"), r.getInt("lock")));
                     }
-                    component.adjSwitchSeq = tag.contains("adjSwitch") ? tag.getInt("adjSwitch") : 10;
-                    component.adjOrigin = tag.getString("adjOrigin");
                     for (Tag t : tag.getList("held", Tag.TAG_STRING)) component.heldPathways.add(t.getAsString());
                     for (Tag t : tag.getList("conflicts", Tag.TAG_COMPOUND)) {
                         CompoundTag c = (CompoundTag) t;
@@ -233,7 +316,6 @@ public class CorruptionComponent {
                     }
                     return component;
                 }
-
                 @Override
                 public CompoundTag write(CorruptionComponent component, HolderLookup.Provider lookup) {
                     CompoundTag tag = new CompoundTag();
@@ -256,11 +338,21 @@ public class CorruptionComponent {
                     component.nonAdjMajorPathways.forEach(m -> majors.add(StringTag.valueOf(m)));
                     na.put("majors", majors);
                     tag.put("nonAdj", na);
-                    CompoundTag adj = new CompoundTag();
-                    component.adjStacks.forEach((k, v) -> adj.put(k, new IntArrayTag(v)));
-                    tag.put("adj", adj);
-                    tag.putInt("adjSwitch", component.adjSwitchSeq);
-                    tag.putString("adjOrigin", component.adjOrigin);
+                    tag.putString("stackPathway", component.stackPathway);
+                    tag.putInt("lastSequence", component.lastSequence);
+                    ListTag recordList = new ListTag();
+                    for (CharRecord r : component.records) {
+                        CompoundTag rt = new CompoundTag();
+                        rt.putString("pathway", r.pathway());
+                        rt.putInt("charSeq", r.charSeq());
+                        rt.putInt("count", r.count());
+                        rt.putInt("eatenAt", r.eatenAt());
+                        rt.putInt("kind", r.kind());
+                        rt.putFloat("pct", r.pct());
+                        rt.putInt("lock", r.lock());
+                        recordList.add(rt);
+                    }
+                    tag.put("records", recordList);
                     ListTag conflictList = new ListTag();
                     for (Conflict c : component.conflicts) {
                         CompoundTag ct = new CompoundTag();

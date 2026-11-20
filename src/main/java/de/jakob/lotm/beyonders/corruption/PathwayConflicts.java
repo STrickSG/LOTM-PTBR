@@ -1,4 +1,3 @@
-
 package de.jakob.lotm.beyonders.corruption;
 
 import de.jakob.lotm.LOTMCraft;
@@ -11,90 +10,178 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class PathwayConflicts {
-    public enum Outcome { SAME_PATHWAY, IGNORED, FATAL, DIGESTION_REQUIRED, FIRST_NON_ADJACENT, MORE_NON_ADJACENT, ADJACENT_EARLIER }
+
+    public enum Outcome { SAME_PATHWAY, IGNORED, FATAL, DIGESTION_REQUIRED, FIRST_NON_ADJACENT, MORE_NON_ADJACENT, ADJACENT }
+
+    private record Gain(float pct, int lock) {}
+    private static final Gain NO_GAIN = new Gain(0f, 0);
+
     private PathwayConflicts() {}
     public static boolean adjacent(String a, String b) {
         PathwayInfos info = BeyonderData.pathwayInfos.get(a);
-        return info != null && info.neighboringPathways() != null && Arrays.asList(info.neighboringPathways()).contains(b);
+        return info != null && info.neighboringPathways() != null && java.util.Arrays.asList(info.neighboringPathways()).contains(b);
+    }
+    //the journey
+    public static String originalPathway(String[] history) {
+        for (int i = history.length - 1; i >= 0; i--) {
+            if (history[i] != null && !history[i].isEmpty()) return history[i];
+        }
+        return "";
+    }
+    private static boolean inHistory(String[] history, String pathway) {
+        for (String entry : history) if (pathway.equals(entry)) return true;
+        return false;
+    }
+    public static boolean matchesHistory(ServerPlayer player, String pathway, int charSeq) {
+        String[] history = BeyonderData.getPathwayHistory(player);
+        if (charSeq >= 0 && charSeq < history.length && pathway.equals(history[charSeq])) return true;
+        return originalPathway(history).isEmpty() && pathway.equals(BeyonderData.getPathway(player, true));
+    }
+    private static Gain gain(ServerPlayer player, String pathway, int charSeq) {
+        String[] history = BeyonderData.getPathwayHistory(player);
+        int ownSequence = BeyonderData.getSequence(player, false, true);
+        if (ownSequence == 0) return NO_GAIN;
+
+        if (pathway.equals(originalPathway(history)) && originalPathway(history).equals(BeyonderData.getPathway(player, true))
+                && history[Math.min(Math.max(charSeq, 0), history.length - 1)] == null) {
+            return NO_GAIN;
+        }
+        if (charSeq >= 0 && charSeq < history.length && pathway.equals(history[charSeq])) return NO_GAIN;
+        int reference = -1;
+        for (int i = Math.min(charSeq, history.length) - 1; i >= 0; i--) {
+            if (pathway.equals(history[i])) { reference = i; break; }
+        }
+        if (reference < 0) return new Gain(0f, CorruptionTier.MAJOR.level());
+        int steps = charSeq - reference;
+        if (steps <= 1) return new Gain(0f, CorruptionTier.MINOR.level());
+        return new Gain((float) (100.0 * Math.pow(0.5, steps - 1)), 0);
     }
     //deciding
     public static Outcome onCharacteristic(ServerPlayer player, String charPathway, int charSequence) {
         String own = BeyonderData.getPathway(player, true);
         if (!BeyonderData.isBeyonder(player) || charPathway.equals(own)) return Outcome.SAME_PATHWAY;
+
         CorruptionComponent component = CorruptionManager.get(player);
         String nonAdjacent = component.getNonAdjPathway();
         if (!nonAdjacent.isEmpty()) {
-            if (charPathway.equals(nonAdjacent)) return BeyonderData.getDigestionProgress(player) < 1.0f ? Outcome.DIGESTION_REQUIRED : Outcome.MORE_NON_ADJACENT;
-            if (adjacent(own, charPathway) && !adjacent(nonAdjacent, charPathway)) return earlierPathway(player, charPathway, charSequence);
-            fatal(player, charPathway);      // another non-adjacent pathway, or one adjacent to your non-adjacent one, or a stranger
-            return Outcome.FATAL;
+            if (charPathway.equals(nonAdjacent)) {
+                return BeyonderData.getDigestionProgress(player) < 1.0f ? Outcome.DIGESTION_REQUIRED : Outcome.MORE_NON_ADJACENT;
+            }
+            if (!adjacent(own, charPathway) || adjacent(nonAdjacent, charPathway)) {
+                fatal(player, charPathway);
+                return Outcome.FATAL;
+            }
         }
-        if (adjacent(own, charPathway)) return earlierPathway(player, charPathway, charSequence);
-        if (BeyonderData.getSequence(player, false, true) > 2) {         // Sequence 9-3 cannot take in a foreign pathway
+        if (adjacent(own, charPathway)) {
+            return BeyonderData.getDigestionProgress(player) < 1.0f ? Outcome.DIGESTION_REQUIRED : Outcome.ADJACENT;
+        }
+        if (BeyonderData.getSequence(player, false, true) > 2) {         // non-adjacent below Sequence 2
             fatal(player, charPathway);
             return Outcome.FATAL;
         }
         return BeyonderData.getDigestionProgress(player) < 1.0f ? Outcome.DIGESTION_REQUIRED : Outcome.FIRST_NON_ADJACENT;
     }
-    private static Outcome earlierPathway(ServerPlayer player, String charPathway, int charSequence) {
-        String[] history = BeyonderData.getPathwayHistory(player);
-        if (charSequence < 0 || charSequence >= history.length || !charPathway.equals(history[charSequence])) return Outcome.IGNORED;
-        return BeyonderData.getDigestionProgress(player) < 1.0f ? Outcome.DIGESTION_REQUIRED : Outcome.ADJACENT_EARLIER;
+    public static boolean onOwnCharacteristic(ServerPlayer player, String pathway, int charSequence) {
+        if (matchesHistory(player, pathway, charSequence)) return false;
+        Gain gain = gain(player, pathway, charSequence);
+        CorruptionManager.get(player).addEaten(pathway, charSequence, BeyonderData.getSequence(player, false, true), 2, gain.pct(), gain.lock());
+        CorruptionManager.sync(player);
+        applyLock(player, pathway, gain.lock());
+        return true;
     }
-    public static Outcome onPotion(ServerPlayer player, String potionPathway, int potionSequence) {return Outcome.SAME_PATHWAY;}
+    public static Outcome onPotion(ServerPlayer player, String potionPathway, int potionSequence) {
+        if (!BeyonderData.isBeyonder(player)) return Outcome.SAME_PATHWAY;
+        if (BeyonderData.getDigestionProgress(player) < 1.0f) return Outcome.DIGESTION_REQUIRED;     // ALWAYS: a potion needs full digestion
+        String own = BeyonderData.getPathway(player, true);
+        if (potionPathway.equals(own) || adjacent(own, potionPathway)) return Outcome.SAME_PATHWAY;
+        if (potionSequence != BeyonderData.getSequence(player, false, true) - 1) return Outcome.SAME_PATHWAY;
+        return onCharacteristic(player, potionPathway, potionSequence);
+    }
     //applying
+    public static void applyOutcome(ServerPlayer player, Outcome outcome, String pathway, int charSequence) {
+        int ownSequence = BeyonderData.getSequence(player, false, true);
+        CorruptionComponent component = CorruptionManager.get(player);
+        switch (outcome) {
+            case FIRST_NON_ADJACENT -> startNonAdjacent(player, pathway, charSequence);
+            case MORE_NON_ADJACENT -> addNonAdjacent(player, charSequence);
+            case ADJACENT -> {
+                Gain gain = gain(player, pathway, charSequence);
+                int kind = inHistory(BeyonderData.getPathwayHistory(player), pathway) || component.hasSwitchedRow(pathway) ? 0 : 1;
+                component.addEaten(pathway, charSequence, ownSequence, kind, gain.pct(), gain.lock());
+                CorruptionManager.sync(player);
+                applyLock(player, pathway, gain.lock());
+            }
+            default -> { }
+        }
+    }
+    private static void applyLock(ServerPlayer player, String pathway, int lock) {
+        if (lock <= 0) return;
+        CorruptionTier tier = CorruptionTier.fromLevel(lock);
+        if (tier.isAbove(CorruptionManager.get(player).getTier(pathway))) {
+            CorruptionManager.setPermanentTier(player, pathway, tier);
+        }
+    }
+
     private static void fatal(ServerPlayer player, String charPathway) {
         CorruptionManager.setPermanentTier(player, charPathway, CorruptionTier.COMPLETE);
         if (player.isAlive()) CorruptionDeathHandler.killByCorruption(player, charPathway);
     }
-    public static void startNonAdjacent(ServerPlayer player, String pathway, int charSequence) {
+    private static void startNonAdjacent(ServerPlayer player, String pathway, int charSequence) {
         CorruptionComponent component = CorruptionManager.get(player);
         String own = BeyonderData.getPathway(player, true);
+
         Set<String> majors = new LinkedHashSet<>();
         majors.add(own);
         majors.add(pathway);
-        for (String earlier : BeyonderData.getPathwayHistory(player)) if (earlier != null && !earlier.isEmpty() && !earlier.equals(LOTMCraft.NON_BEYONDER_PATHWAY)) majors.add(earlier);
+        for (String earlier : BeyonderData.getPathwayHistory(player)) {
+            if (earlier != null && !earlier.isEmpty() && !earlier.equals(LOTMCraft.NON_BEYONDER_PATHWAY)) majors.add(earlier);
+        }
         majors.remove(LOTMCraft.NON_BEYONDER_PATHWAY);
         component.startNonAdj(pathway, charSequence, BeyonderData.getSequence(player, false, true), own, new ArrayList<>(majors));
-        for (String major : majors) if (!component.getTier(major).isAbove(CorruptionTier.NORMAL)) component.setTier(major, CorruptionTier.MAJOR);
+        for (String major : majors) {
+            if (!component.getTier(major).isAbove(CorruptionTier.NORMAL)) component.setTier(major, CorruptionTier.MAJOR);
+        }
         CorruptionManager.sync(player);
     }
-    public static void addAdjacent(ServerPlayer player, String pathway, int charSequence) {
-        String own = BeyonderData.getPathway(player, true);
-        String[] history = BeyonderData.getPathwayHistory(player);
-        int switchSequence = BeyonderData.getSequence(player, false, true);
-        for (int i = 0; i < history.length; i++) if (own.equals(history[i])) { switchSequence = i; break; }
-        CorruptionManager.get(player).addAdj(pathway, charSequence, switchSequence, own);
-        CorruptionManager.sync(player);
-    }
-    public static void addNonAdjacent(ServerPlayer player, int charSequence) {
+    private static void addNonAdjacent(ServerPlayer player, int charSequence) {
         CorruptionManager.get(player).addNonAdj(charSequence);
         CorruptionManager.sync(player);
     }
     public static void wipeNonAdjacent(ServerPlayer player) {
         CorruptionComponent component = CorruptionManager.get(player);
         if (!component.hasNonAdj()) return;
-        for (String pathway : component.getNonAdjMajorPathways()) if (component.getTier(pathway) == CorruptionTier.MAJOR) component.setTier(pathway, CorruptionTier.NONE);
+
+        for (String pathway : component.getNonAdjMajorPathways()) {
+            if (component.getTier(pathway) == CorruptionTier.MAJOR) component.setTier(pathway, CorruptionTier.NONE);
+        }
         component.clearNonAdj();
         CorruptionManager.sync(player);
     }
-    //validity
+    //per second
     @SubscribeEvent
     public static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
+        if (!BeyonderData.isBeyonder(player)) return;
         CorruptionComponent component = CorruptionManager.get(player);
-        if (component.hasAdj() && !BeyonderData.getPathway(player, true).equals(component.getAdjOrigin())) {
-            component.clearAdj();
-            CorruptionManager.sync(player);
-        }
+        int sequence = BeyonderData.getSequence(player, false, true);
+        if (sequence > component.getLastSequence()) loseCharsAbove(player, component, sequence);     // de-sequenced
+        component.setLastSequence(sequence);
+        if (sequence == 0 && component.releaseMajorLocks()) CorruptionManager.sync(player);          // Sequence 0: removable now
         if (!component.hasNonAdj()) return;
-        boolean regressedPast = BeyonderData.getSequence(player, false, true) > component.getAbsorbedAtSequence();
+        boolean regressedPast = sequence > component.getAbsorbedAtSequence();
         boolean pathwayChanged = !BeyonderData.getPathway(player, true).equals(component.getOriginPathway());
         if (regressedPast || pathwayChanged) wipeNonAdjacent(player);
     }
+    private static void loseCharsAbove(ServerPlayer player, CorruptionComponent component, int newSequence) {
+        List<CorruptionComponent.CharRecord> removed = component.purgeEatenBefore(newSequence);
+        if (removed.isEmpty()) return;
+        CorruptionManager.sync(player);
+    }
 }
-
