@@ -23,6 +23,7 @@ public final class ForsakenDarkness {
     public static boolean isLit(LivingEntity entity) {
         Level level = entity.level();
         if (entity.isOnFire()) return true;
+        if (de.jakob.lotm.story.engine.StoryLight.protects(entity)) return true;
         if (blockLight(level, entity.blockPosition()) >= MIN_BLOCK_LIGHT) return true;
         if (blockLight(level, BlockPos.containing(entity.getEyePosition())) >= MIN_BLOCK_LIGHT) return true;
         return emitsLight(entity.getMainHandItem()) || emitsLight(entity.getOffhandItem());

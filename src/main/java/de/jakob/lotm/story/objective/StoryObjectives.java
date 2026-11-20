@@ -78,6 +78,10 @@ public final class StoryObjectives {
     static final class Kill extends StoryObjective {
         private final EntityMatcher matcher;
         Kill(JsonObject json) { super(json); matcher = EntityMatcher.parse(json); }
+        @Override public @org.jetbrains.annotations.Nullable String killTag() {
+            String t = matcher.scoreboardTag();
+            return t == null || t.contains("{") ? null : t;
+        }
         @Override public int onEvent(StoryEvent e, StoryContext ctx) { return e instanceof StoryEvent.Kill k && matcher.test(k.victim(), ctx) ? 1 : 0; }
         @Override protected Component defaultDescription() { return tr("kill", matcher.describe()); }
     }
@@ -219,6 +223,7 @@ public final class StoryObjectives {
             block = json.has("block") ? BlockMatcher.parse(json, "block") : null;
             name = StoryJson.getString(json, "name", null);
         }
+        @Override public @org.jetbrains.annotations.Nullable String clickLocation() { return location; }
         @Override public int onEvent(StoryEvent e) {
             if (!(e instanceof StoryEvent.InspectBlock b)) return 0;
             if (block != null && !block.test(b.state())) return 0;

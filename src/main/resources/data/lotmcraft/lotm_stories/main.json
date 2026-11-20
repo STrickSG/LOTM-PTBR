@@ -22,7 +22,8 @@
       "doWeatherCycle": false,
       "doInsomnia": false,
       "doTraderSpawning": false,
-      "allowBeyonderSpawning": false
+      "allowBeyonderSpawning": false,
+      "allowAbilityGriefing": false
     }
   },
 
@@ -94,15 +95,15 @@
     },
 
     "safehouse": {
-      "relative_to": "village", "dx": -320, "dz": -240, "lazy": true,
+      "relative_to": "village", "dx": -240, "dz": -180, "lazy": true,
       "structure": "lotmcraft:beyonder_hideout", "ground_level": 1, "blend": true,
       "entities": [
-        {"at": "front", "dx": 0, "yaw": 180, "tag": "story_figure_safehouse",
+        {"at": "base", "dz": 2, "dx": 0, "yaw": 180, "tag": "story_figure_safehouse",
           "name": {"text": "The Figure", "color": "dark_gray"},
           "npc": {"form": "player", "skin": "lotmcraft:hooded_figure", "look_at_players": false, "keep_distance": 2.6}},
-        {"at": "front", "dx": 3, "yaw": 180, "tag": "story_org_hester", "name": "Hester",
+        {"at": "base", "dz": 2, "dx": 3, "yaw": 180, "tag": "story_org_hester", "name": "Hester",
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:cartographer\",level:5,type:\"minecraft:taiga\"}}"}},
-        {"at": "front", "dx": -3, "yaw": 180, "tag": "story_org_ansel", "name": "Ansel",
+        {"at": "base", "dz": 2, "dx": -3, "yaw": 180, "tag": "story_org_ansel", "name": "Ansel",
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:librarian\",level:5,type:\"minecraft:swamp\"}}"}}
       ]
     },
@@ -113,43 +114,43 @@
 
     "city": {
       "_comment": "The large Victorian city, built by the story (priority: first, so the road to it exists early). Everything around it keeps clear of its footprint.",
-      "relative_to": "village", "dx": 40, "dz": 470, "lazy": true, "priority": 100,
+      "relative_to": "village", "dx": 30, "dz": 380, "lazy": true, "priority": 100,
       "exclude_entities": ["lotmcraft:beyonder_spawner", "lotmcraft:beyonder_npc"],
       "structure": "lotmcraft:victorian_city_large", "ground_level": 9, "blend": true, "blend_margin": 14, "foundation": "minecraft:stone"
     },
     "church_evernight": {
       "relative_to": "city", "dx": -80, "dz": -180, "lazy": true, "structure": "lotmcraft:evernight_church", "ground_level": 0, "blend": true, "foundation": "minecraft:stone",
       "entities": [
-        {"at": "front", "dx": -2, "tag": "story_priest_evernight", "name": "Evernight Deacon", "yaw": 180,
+        {"at": "base", "dz": 2, "dx": -2, "tag": "story_priest_evernight", "name": "Evernight Deacon", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:cleric\",level:5,type:\"minecraft:taiga\"}}"}},
-        {"at": "front", "dx": 3, "tag": "story_mentor_evernight", "name": "Night-Watch Officer Selwyn", "yaw": 180,
+        {"at": "base", "dz": 2, "dx": 3, "tag": "story_mentor_evernight", "name": "Night-Watch Officer Selwyn", "yaw": 180,
           "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_6.png"}}
       ]
     },
     "church_storms": {
       "relative_to": "city", "dx": 110, "dz": -185, "lazy": true, "structure": "lotmcraft:storm_church", "ground_level": 1, "blend": true, "foundation": "minecraft:stone",
       "entities": [
-        {"at": "front", "dx": -2, "tag": "story_priest_storms", "name": "Storm Chaplain", "yaw": 180,
+        {"at": "base", "dz": 2, "dx": -2, "tag": "story_priest_storms", "name": "Storm Chaplain", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:cleric\",level:5,type:\"minecraft:swamp\"}}"}},
-        {"at": "front", "dx": 3, "tag": "story_mentor_storms", "name": "Captain Brann Hale", "yaw": 180,
+        {"at": "base", "dz": 2, "dx": 3, "tag": "story_mentor_storms", "name": "Captain Brann Hale", "yaw": 180,
           "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_2.png"}}
       ]
     },
     "church_sun": {
       "relative_to": "city", "dx": 0, "dz": 190, "lazy": true, "structure": "lotmcraft:blazing_sun_church", "ground_level": 0, "blend": true, "foundation": "minecraft:stone",
       "entities": [
-        {"at": "front", "dx": -2, "tag": "story_priest_sun", "name": "Sun Acolyte", "yaw": 180,
+        {"at": "base", "dz": 2, "dx": -2, "tag": "story_priest_sun", "name": "Sun Acolyte", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:cleric\",level:5,type:\"minecraft:desert\"}}"}},
-        {"at": "front", "dx": 3, "tag": "story_mentor_sun", "name": "Brother Aurelian", "yaw": 180,
+        {"at": "base", "dz": 2, "dx": 3, "tag": "story_mentor_sun", "name": "Brother Aurelian", "yaw": 180,
           "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/mage.png"}}
       ]
     },
     "church_earth": {
       "relative_to": "city", "dx": -195, "dz": 110, "lazy": true, "structure": "lotmcraft:harvest_church", "ground_level": 7, "blend": true, "foundation": "minecraft:stone",
       "entities": [
-        {"at": "front", "dx": -2, "tag": "story_priest_earth", "name": "Harvest Sister", "yaw": 180,
+        {"at": "base", "dz": 2, "dx": -2, "tag": "story_priest_earth", "name": "Harvest Sister", "yaw": 180,
           "npc": {"form": "minecraft:villager", "form_nbt": "{VillagerData:{profession:\"minecraft:farmer\",level:5,type:\"minecraft:plains\"}}"}},
-        {"at": "front", "dx": 3, "tag": "story_mentor_earth", "name": "Sister Maren", "yaw": 180,
+        {"at": "base", "dz": 2, "dx": 3, "tag": "story_mentor_earth", "name": "Sister Maren", "yaw": 180,
           "npc": {"form": "player", "skin": "lotmcraft:textures/entity/npc/victorian_11.png", "slim": true}}
       ]
     },
@@ -182,10 +183,10 @@
     },
     "brennan_farm": {
       "_comment": "The incident a church sends its new recruit to: a farmhand drank something he should not have.",
-      "relative_to": "city", "dx": 120, "dz": 280, "lazy": true, "structure": "lotmcraft:story/incident_farm", "ground_level": 1, "blend": true
+      "relative_to": "city", "dx": 100, "dz": 220, "lazy": true, "structure": "lotmcraft:story/incident_farm", "ground_level": 1, "blend": true
     },
     "trader_camp": {
-      "relative_to": "village", "dx": 300, "dz": 30, "lazy": true,
+      "relative_to": "village", "dx": 220, "dz": 30, "lazy": true,
       "structure": "lotmcraft:story/trader_camp", "ground_level": 1, "blend": true, "foundation": "minecraft:dirt",
       "entities": [
         {"at": "trader", "yaw": 180, "tag": "story_trader", "name": {"text": "The Trader", "color": "gold"},

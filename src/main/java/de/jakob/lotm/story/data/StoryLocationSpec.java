@@ -12,7 +12,7 @@ import java.util.Locale;
 
 public final class StoryLocationSpec {
 
-    public enum Mode { SPAWN, ABSOLUTE, RELATIVE, LOCATE }
+    public enum Mode { SPAWN, ABSOLUTE, RELATIVE, LOCATE, ANCHOR }
 
     public record EntitySpec(ResourceLocation entity, String at, double dx, double dy, double dz, String nbt,
                              @Nullable String tag, StoryText name, boolean invulnerable, boolean noAi, float yaw) {}
@@ -30,6 +30,8 @@ public final class StoryLocationSpec {
     public final double towardFraction;
     public final double side;
     public final @Nullable String locate;
+    public final @Nullable String anchor;
+    public final @Nullable String near;
     public final int searchRadius;
     public final int maxDistance;
     public final @Nullable StoryLocationSpec fallback;
@@ -62,7 +64,9 @@ public final class StoryLocationSpec {
         else if (json.has("relative_to")) mode = Mode.RELATIVE;
         else if (json.has("x") && json.has("z")) mode = Mode.ABSOLUTE;
         else if ("spawn".equals(StoryJson.getString(json, "at", "spawn"))) mode = Mode.SPAWN;
-        else throw new JsonParseException("Location '" + id + "' needs \"at\": \"spawn\", x/z, \"relative_to\" or \"locate\"");
+        else if (de.jakob.lotm.story.engine.StoryAnchors.isAnchor(StoryJson.getString(json, "at", ""))) mode = Mode.ANCHOR;
+        else throw new JsonParseException("Location '" + id + "' needs \"at\" (spawn, " + de.jakob.lotm.story.engine.StoryAnchors.NAMES
+                + "), x/z, \"relative_to\" or \"locate\"");
 
         x = StoryJson.getDouble(json, "x", 0);
         hasY = json.has("y");
@@ -79,6 +83,9 @@ public final class StoryLocationSpec {
         towardFraction = StoryJson.getDouble(json, "fraction", 0.5);
         side = StoryJson.getDouble(json, "side", 0);
         locate = StoryJson.getString(json, "locate", null);
+        anchor = mode == Mode.ANCHOR ? StoryJson.getString(json, "at", null) : null;
+        near = StoryJson.getString(json, "near", null);
+        if (near != null) StoryParseContext.refLocation(near);
         searchRadius = StoryJson.getInt(json, "search_radius", 16);
         maxDistance = StoryJson.getInt(json, "max_distance", 1000);
         fallback = json.has("fallback") ? new StoryLocationSpec(id, inherit(json, json.getAsJsonObject("fallback"))) : null;
@@ -102,7 +109,8 @@ public final class StoryLocationSpec {
         lazy = StoryJson.getBool(json, "lazy", false);
         priority = StoryJson.getInt(json, "priority", 0);
         for (String e : StoryJson.stringList(json, "exclude_entities")) excludeEntities.add(e.contains(":") ? e : "minecraft:" + e);
-        dimension = ResourceLocation.parse(StoryJson.getString(json, "dimension", "minecraft:overworld"));
+        dimension = ResourceLocation.parse(StoryJson.getString(json, "dimension",
+                anchor != null ? de.jakob.lotm.story.engine.StoryAnchors.dimension(anchor) : "minecraft:overworld"));
 
         entities = new ArrayList<>();
         for (JsonObject e : StoryJson.objectList(json.get("entities"))) {

@@ -324,18 +324,19 @@ public final class StoryManager {
             QuestState state = p.active().get(questId);
             if (quest == null || state == null) continue;
             state.ensureSize(quest.objectives().size());
-            boolean changed = false;
+            boolean changed = false, used = false, banked = false;
             for (int i = 0; i < quest.objectives().size(); i++) {
                 StoryObjective objective = quest.objectives().get(i);
                 if (state.get(i) >= objective.count()) continue;
                 if (!isEligible(quest, state, i)) {
-                    // A trigger for a step that hasn't come up yet (talked to someone too early): keep it for later,
-                    // instead of soft-locking the quest.
-                    if (event instanceof StoryEvent.Trigger) {
+                    // Anything done for a step that hasn't come up yet (a boss killed before its guards, a clue found
+                    // early, someone talked to too soon) is kept and counts when the step comes up - no soft-locks.
+                    if (!used && !banked) {
                         int early = objective.onEvent(event, ctx);
                         if (early > 0) {
                             state.setEarly(i, Math.min(objective.count(), state.early(i) + early));
                             changed = true;
+                            banked = true;
                         }
                     }
                     continue;
@@ -344,6 +345,7 @@ public final class StoryManager {
                 if (add > 0) {
                     state.set(i, Math.min(objective.count(), state.get(i) + add));
                     changed = true;
+                    used = true;
                     objectiveDone(ctx.withQuest(questId), quest, state, i);
                 }
             }
@@ -373,6 +375,37 @@ public final class StoryManager {
         }
         processEvent(ctx, new StoryEvent.Interact(player, target));
         return cancel;
+    }
+
+    public static List<net.minecraft.core.BlockPos> clickableNear(ServerPlayer player, double range) {
+        List<net.minecraft.core.BlockPos> out = new ArrayList<>();
+        StoryContext ctx = contextFor(player);
+        if (ctx == null) return out;
+        StoryProgress p = ctx.progress();
+        for (StoryDefinition.Interaction interaction : ctx.story().interactions()) {
+            StoryDefinition.BlockTarget target = interaction.block();
+            if (target == null || target.location() == null) continue;
+            if (interaction.once() && p.usedInteractions().contains(interaction.id())) continue;
+            net.minecraft.core.GlobalPos g = StoryLocations.peek(ctx.server(), ctx.story(), target.location());
+            if (g == null || !player.level().dimension().equals(g.dimension()) || g.pos().getCenter().distanceTo(player.position()) > range) continue;
+            if (!interaction.condition().test(ctx)) continue;
+            out.add(g.pos());
+        }
+        for (var entry : p.active().entrySet()) {
+            StoryQuest quest = ctx.story().quest(entry.getKey());
+            if (quest == null) continue;
+            QuestState state = entry.getValue();
+            for (int i = 0; i < quest.objectives().size(); i++) {
+                StoryObjective o = quest.objectives().get(i);
+                String loc = o.clickLocation();
+                if (loc == null || !isEligible(quest, state, i) || state.get(i) >= o.count()) continue;
+                net.minecraft.core.GlobalPos g = StoryLocations.peek(ctx.server(), ctx.story(), loc);
+                if (g != null && player.level().dimension().equals(g.dimension()) && g.pos().getCenter().distanceTo(player.position()) <= range) {
+                    out.add(g.pos());
+                }
+            }
+        }
+        return out;
     }
 
     public static boolean onInteractBlock(ServerPlayer player, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {

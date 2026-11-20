@@ -35,6 +35,11 @@ public abstract class StoryObjective {
     public final java.util.List<de.jakob.lotm.story.action.StoryAction> onComplete;
     public final @Nullable String waypoint;
 
+    public @Nullable String clickLocation() { return null; }
+
+    /** The scoreboard tag of what this objective wants killed (kept close to the players while it is open). */
+    public @Nullable String killTag() { return null; }
+
     public int count() {
         return count;
     }

@@ -98,7 +98,7 @@ public final class StoryEvents {
         }
         if (credited == null && !victim.getTags().isEmpty() && !(victim instanceof ServerPlayer)) {
             // A tagged story enemy died to lava, a fall, another mob...: credit the nearest player so quests can't get stuck.
-            if (level.getNearestPlayer(victim, 32) instanceof ServerPlayer near) credited = near;
+            if (level.getNearestPlayer(victim, 128) instanceof ServerPlayer near) credited = near;
         }
         if (credited != null) StoryManager.fireEvent(new StoryEvent.Kill(credited, victim));
     }
