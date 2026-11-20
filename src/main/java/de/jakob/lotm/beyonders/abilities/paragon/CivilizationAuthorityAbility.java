@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
 import net.minecraft.world.phys.Vec3;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -11,8 +12,6 @@ import java.util.Arrays;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.fool.miracle_creation.MiracleHandler;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.CivilizationHandler;
-import de.jakob.lotm.beyonders.corruption.CorruptionManager;
-import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.PendingTeleportRequests;
 import de.jakob.lotm.network.packets.handlers.TeleportUse;
@@ -37,7 +36,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
-import net.minecraft.world.SimpleMenuProvider;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -204,10 +202,7 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
             }
             target.clearFire();
             if (target instanceof ServerPlayer player) {
-                for (Map.Entry<String, CorruptionTier> entry : new HashMap<>(CorruptionManager.get(player).getPermanent()).entrySet()) {
-                    if (!entry.getValue().isAbove(CorruptionTier.MAJOR)) CorruptionManager.removePermanent(player, entry.getKey());
-                }
-                CorruptionManager.resetMeter(player);
+                CorruptionHealing.CorruptionHeal(entity, player);
             }
             level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + target.getBbHeight(), target.getZ(), 5, 0.4, 0.3, 0.4, 0);
         }

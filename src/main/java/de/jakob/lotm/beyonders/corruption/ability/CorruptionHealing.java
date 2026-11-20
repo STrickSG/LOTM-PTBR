@@ -1,17 +1,13 @@
 package de.jakob.lotm.beyonders.corruption.ability;
 
-import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.handlers.CorruptionDeathHandler;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 public final class CorruptionHealing {
@@ -43,12 +39,8 @@ public final class CorruptionHealing {
     public static void lowerMeter(ServerPlayer target, float percent) {
         CorruptionManager.reduceTemporary(target, null, percent);
     }
-    public static boolean soulSuture(LivingEntity caster, ServerPlayer target) {
+    public static boolean CorruptionHeal(LivingEntity caster, ServerPlayer target) {
         lowerMeter(target, 30f);
-        boolean changed = lowerTiers(target, maxLevel(caster), 1, false);
-        List<MobEffectInstance> harmful = target.getActiveEffects().stream()
-                .filter(i -> i.getEffect().value().getCategory() == MobEffectCategory.HARMFUL).toList();
-        harmful.forEach(i -> target.removeEffect(i.getEffect()));
-        return changed || !harmful.isEmpty();
+        return lowerTiers(target, maxLevel(caster), 1, false);
     }
 }
