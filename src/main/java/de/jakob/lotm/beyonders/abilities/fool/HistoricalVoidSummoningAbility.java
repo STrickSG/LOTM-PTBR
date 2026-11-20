@@ -65,6 +65,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import de.jakob.lotm.item.custom.SpiritualityGemItem;
 
 import java.lang.reflect.Method;
 import java.util.*;
@@ -845,6 +846,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
         if (stack.is(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "shulker_boxes")))) return true;
         if (stack.getItem() instanceof BeyonderCharacteristicItem) return true;
         if (stack.getItem() instanceof BeyonderPotion) return true;
+        if (stack.getItem() instanceof SpiritualityGemItem) return true;
         return Config.items.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
