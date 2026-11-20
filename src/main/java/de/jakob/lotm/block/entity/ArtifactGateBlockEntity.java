@@ -224,7 +224,7 @@ public class ArtifactGateBlockEntity extends BlockEntity {
         if (!pathway.isEmpty()) {
             AbilityCorruptionSource corruption = new AbilityCorruptionSource(ROOM_CORRUPTION, CorruptionTarget.SPECIFIC_PATHWAY, pathway, pathway, OptionalInt.of(sequence));
             for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, roomBounds(), living -> roomContains(living.blockPosition()))) {
-                CorruptionManager.applyCorruption(entity, corruption);
+                CorruptionManager.applyCorruption(entity, corruption, false);
             }
         }
         consumption = 0f;

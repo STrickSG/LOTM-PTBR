@@ -11,7 +11,6 @@ import de.jakob.lotm.gui.custom.manufacturing.BodyModificationMenu;
 import de.jakob.lotm.gui.custom.manufacturing.GolemCreationMenu;
 import de.jakob.lotm.gui.custom.manufacturing.KnowledgeSpiritMenu;
 import de.jakob.lotm.gui.custom.manufacturing.MythicalManufacturingMenu;
-import de.jakob.lotm.gui.custom.cohort.CohortMenu;
 import de.jakob.lotm.gui.custom.concealed_bundle.ConcealedBundleMenu;
 import de.jakob.lotm.gui.custom.copied_ability_wheel.CopiedAbilityWheelMenu;
 import de.jakob.lotm.gui.custom.encyclopedia.IngredientEncyclopediaMenu;

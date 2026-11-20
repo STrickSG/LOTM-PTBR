@@ -140,7 +140,6 @@ public class StoryWritingAbility extends ToggleAbility {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.story_writing.failed"));
             return;
         }
-        var target = player.server.getPlayerList().getPlayer(trigger.getTarget());
         if (target != null) {
             if ("visionary".equals(BeyonderData.getPathway(target))
                     && VisionaryHandler.shouldFailAndTrigger(BeyonderData.getSequence(player), player, target, null))

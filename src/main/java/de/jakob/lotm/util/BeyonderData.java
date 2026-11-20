@@ -111,7 +111,7 @@ public class BeyonderData {
             "justiciar",
             "black_emperor",
             "twilight_giant",
-            "paragon"
+            "paragon",
             "hanged_man"
     );
 

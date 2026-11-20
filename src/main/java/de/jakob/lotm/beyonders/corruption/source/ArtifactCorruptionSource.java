@@ -22,6 +22,6 @@ public record ArtifactCorruptionSource(String artifactPathway, int artifactSeque
     public static void apply(ServerPlayer player, String pathway, int sequence, float multiplier) {
         if (!BeyonderData.isBeyonder(player)) return;
         if (!CorruptionExposureHandler.shouldCorrupt(sequence, BeyonderData.getSequence(player, false, true))) return;
-        CorruptionManager.applyCorruption(player, new ArtifactCorruptionSource(pathway, sequence, multiplier));
+        CorruptionManager.applyCorruption(player, new ArtifactCorruptionSource(pathway, sequence, multiplier), false);
     }
 }
