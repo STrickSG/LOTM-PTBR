@@ -815,90 +815,82 @@ public class PotionRecipes {
 
         RECIPES.add(new PotionRecipe(
                 (BeyonderPotion) PotionItemHandler.CRIMINAL_POTION.get(),
-                new ItemStack(ModIngredients.POPLAR_TREE_LEAF_POWDER.get()),
-                new ItemStack(ModIngredients.BASIL.get()),
-                new ItemStack(ModIngredients.DISTILLED_LIQUOR.get()),
-                new ItemStack(Items.WARPED_FUNGUS),
-                new ItemStack(Objects.requireNonNull(
-                        BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence("abyss", 9)))
+                new ItemStack(ModIngredients.CRYSTAL_FEATHER_OF_A_MURDEROUS_BLACK_CROW.get()),
+                new ItemStack(ModIngredients.PIECE_OF_ILL_GOTTEN_GAIN.get()),
+                new ItemStack(ModIngredients.BOTTLE_OF_BLOOD_FROM_A_SAVAGE_DOG.get()),
+                new ItemStack(ModIngredients.DROPS_OF_TEARS_FROM_A_CRIME_VICTIM.get()),
+                new ItemStack(ModIngredients.HEAD_OF_A_SAVAGE_DOG.get())
         ));
 
         RECIPES.add(new PotionRecipe(
                 (BeyonderPotion) PotionItemHandler.UNWINGED_ANGEL_POTION.get(),
-                new ItemStack(ModIngredients.HONEYSUCKLE_EXTRACT.get()),
-                new ItemStack(ModIngredients.GRAPEVINE_POWDER.get()),
-                new ItemStack(ModIngredients.FIRE_SALAMANDER_BLOOD.get()),
-                new ItemStack(Items.CRIMSON_FUNGUS),
-                new ItemStack(Objects.requireNonNull(
-                        BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence("abyss", 8)))
+                new ItemStack(ModIngredients.HUMAN_HEART.get()),
+                new ItemStack(ModIngredients.TWIN_FLOWER_HYDROLAT.get()),
+                new ItemStack(ModIngredients.HEART_OF_A_SKINLESS_BLOOD_CAT.get()),
+                new ItemStack(ModIngredients.BOTTLE_OF_BLOOD_FROM_A_RAT_KING.get()),
+                new ItemStack(ModIngredients.REMAINS_FROM_A_RAT_KING.get())
         ));
 
         RECIPES.add(new PotionRecipe(
                 (BeyonderPotion) PotionItemHandler.SERIAL_KILLER_POTION.get(),
-                new ItemStack(ModIngredients.MAGMA_PYROXENE_POWDER.get()),
-                new ItemStack(ModIngredients.SUN_STAR_EXTRACT.get()),
-                new ItemStack(ModIngredients.MIDSUMMER_GRASS.get()),
-                new ItemStack(Items.SOUL_SAND),
-                new ItemStack(Objects.requireNonNull(
-                        BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence("abyss", 7)))
+                new ItemStack(ModIngredients.BEAK_OF_A_MAN_EATING_VULTURE.get()),
+                new ItemStack(ModIngredients.HUMAN_HEART.get()),
+                new ItemStack(ModIngredients.BOTTLE_OF_BLOOD_FROM_A_SHADOW_SERPENT.get()),
+                new ItemStack(ModIngredients.COMPLETE_SKIN_OF_A_PERSON.get()),
+                new ItemStack(ModIngredients.FANGS_OF_A_SHADOW_SERPENT.get())
         ));
 
         RECIPES.add(new PotionRecipe(
                 (BeyonderPotion) PotionItemHandler.DEVIL_POTION.get(),
-                new ItemStack(ModIngredients.JULY_WINE_JUICE.get()),
-                new ItemStack(ModIngredients.ELF_DARK_LEAF.get()),
-                new ItemStack(ModIngredients.ACONITE_JUICE.get()),
-                new ItemStack(Items.OBSIDIAN),
-                new ItemStack(Objects.requireNonNull(
-                        BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence("abyss", 6)))
+                new ItemStack(ModIngredients.TONGUE_OF_A_RED_EYED_EVIL_PANTHER.get()),
+                new ItemStack(ModIngredients.MOLTEN_LIQUID_FROM_A_DEMON_OF_MAGMA.get()),
+                new ItemStack(ModIngredients.BLACK_LILY_ESSENCE.get()),
+                new ItemStack(ModIngredients.FINGERS_LEFT_BEHIND_BY_AN_INFANT_KILLED_BY_ITS_PARENTS.get()),
+                new ItemStack(ModIngredients.HORN_FROM_A_DEMON_OF_MAGMA.get())
         ));
 
         RECIPES.add(new PotionRecipe(
                 (BeyonderPotion) PotionItemHandler.DESIRE_APOSTLE_POTION.get(),
-                new ItemStack(ModIngredients.DAWN_ROOSTER_BLOOD.get()),
-                new ItemStack(ModIngredients.SUN_ESSENTIAL_OIL.get()),
-                new ItemStack(ModIngredients.FINGERED_CITRON_POWDER.get()),
-                new ItemStack(Items.CLOCK),
-                new ItemStack(Objects.requireNonNull(
-                        BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence("abyss", 5)))
+                new ItemStack(ModIngredients.PITUITARY_GLAND_OF_A_INTELLIGENT_BEING.get()),
+                new ItemStack(ModIngredients.PURE_WHITE_POPPIES.get()),
+                new ItemStack(ModIngredients.SUCCUBUS_BLOOD.get()),
+                new ItemStack(ModIngredients.SON_OF_SORROWS_EYES.get()),
+                new ItemStack(ModIngredients.SUCCUBUS_SKIN.get())
         ));
 
         RECIPES.add(new PotionRecipe(
                 (BeyonderPotion) PotionItemHandler.DEMON_POTION.get(),
-                new ItemStack(ModIngredients.SOLIDIFIED_MAGMA.get()),
-                new ItemStack(ModIngredients.RADIANCE_SPIRIT_PACT_TREE_JUICE.get()),
-                new ItemStack(ModIngredients.AQUA_FERN_JUICE.get()),
-                new ItemStack(Items.COMPASS),
-                new ItemStack(Objects.requireNonNull(
-                        BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence("abyss", 4)))
+                new ItemStack(ModIngredients.DESIRE_DEVIL_BLOOD.get()),
+                new ItemStack(ModIngredients.BLACK_HEART_OF_AN_ARCHDEMON.get()),
+                new ItemStack(ModIngredients.BEYONDER_HEART.get()),
+                new ItemStack(ModIngredients.REPRODUCTIVE_ORGANS_OF_A_DESIRE_DEMON.get()),
+                new ItemStack(ModIngredients.BLOOD_CRYSTAL_OF_AN_ARCHDEMON.get())
         ));
 
         RECIPES.add(new PotionRecipe(
                 (BeyonderPotion) PotionItemHandler.BLATHERER_POTION.get(),
-                new ItemStack(ModIngredients.FINGERED_CITRON_JUICE.get()),
-                new ItemStack(ModIngredients.KING_OF_DAWN_ROOSTERS_BLOOD.get()),
-                new ItemStack(ModIngredients.SUN_DIVINE_BIRD_BLOOD.get()),
-                new ItemStack(Items.PAPER),
-                new ItemStack(Objects.requireNonNull(
-                        BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence("abyss", 3)))
+                new ItemStack(ModIngredients.BOTTLE_OF_TEARS_FROM_THOSE_WHO_FELL_INTO_DESPAIR.get()),
+                new ItemStack(ModIngredients.NATIVE_CREATURE_FROM_THE_SEA_OF_CONSCIOUSNESS.get()),
+                new ItemStack(ModIngredients.CURSE_FROM_A_DEMON_OF_SOULS.get()),
+                new ItemStack(ModIngredients.BRAIN_OF_A_WORD_DEVIL.get()),
+                new ItemStack(ModIngredients.SOUL_STONE_FROM_A_DEMON_OF_SOULS.get())
         ));
 
         RECIPES.add(new PotionRecipe(
                 (BeyonderPotion) PotionItemHandler.BLOODY_ARCHDUKE_POTION.get(),
-                new ItemStack(ModIngredients.HOLY_BRILLIANCE_ROCK_LIQUID.get()),
-                new ItemStack(ModIngredients.MUTATED_FINGERED_CITRON_JUICE.get()),
-                new ItemStack(ModIngredients.MAGMA_HEART_POWDER.get()),
-                new ItemStack(Items.BOOK),
-                new ItemStack(Objects.requireNonNull(
-                        BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence("abyss", 2)))
+                new ItemStack(ModIngredients.HEART_OF_A_TWIN_SERPENT_LORD.get()),
+                new ItemStack(ModIngredients.BOTTLE_OF_A_DEMON_PRINCES_ACIDIC_BLOOD.get()),
+                new ItemStack(ModIngredients.BOTTLE_OF_A_TWIN_SERPENT_LORDS_VENOMOUS_BLOOD.get()),
+                new ItemStack(ModIngredients.DROP_OF_A_TRUE_GODS_BLOOD.get()),//change to a type of blood drop
+                new ItemStack(ModIngredients.HEAD_OF_A_DEMON_PRINCE.get())
         ));
 
         RECIPES.add(new PotionRecipe(
                 (BeyonderPotion) PotionItemHandler.FILTHY_MONARCH_POTION.get(),
-                new ItemStack(ModIngredients.AUTUMN_CROCUS_ESSENCE.get()),
-                new ItemStack(ModIngredients.COW_TEETH_PAEONOL_POWDER.get()),
-                new ItemStack(ModIngredients.ELF_FLOWER_PETALS.get()),
-                new ItemStack(Items.GLASS_BOTTLE),
+                new ItemStack(ModIngredients.COMPLETELY_CORRUPTED_DIVINE_CREATURES.get()),
+                new ItemStack(ModIngredients.BLOOD_FROM_AN_ANGEL_THAT_HAS_LOST_CONTROL.get()),
+                new ItemStack(ModIngredients.ABOMINATION_FROM_A_LAND_OF_RUIN_DEFILEMENT_OR_CURSE.get()),
+                new ItemStack(ModIngredients.SOULS_DROWNING_IN_DESIRE.get()),
                 new ItemStack(Objects.requireNonNull(
                         BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence("abyss", 1)))
         ));
