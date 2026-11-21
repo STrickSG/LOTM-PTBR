@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -83,6 +84,8 @@ public class SteelMasteryAbility extends SelectableAbility {
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
 
+        FxHandler.playBeam(level, "steel_beam", entity.getEyePosition().subtract(0, 0.3, 0), FxHandler.chest(target));
+        FxHandler.playOnBody(level, "steel_chains_cast", target);
         PacketHandler.sendToNearbyPlayers(new PlayPhotonEntityEffectPacket("steel_chains", target.getId(), 0, -1.25, 0, 1.5, null, false, true, UUID.randomUUID(), true), level, entity.position(), 128);
 
         UUID taskId = ServerScheduler.scheduleForDuration(0, 5, (int) (20 * 8), () -> {

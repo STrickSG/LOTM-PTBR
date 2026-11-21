@@ -48,11 +48,6 @@
           "id": "order_intro",
           "description": "Speak with Lieutenant Hester below the shop",
           "waypoint": "order_undercroft.lieutenant"
-        },
-        {
-          "type": "trigger",
-          "id": "order_spirit_back",
-          "description": "Look through the veil with Hester"
         }
       ],
       "on_complete": [
@@ -1894,7 +1889,8 @@
           "description": "Brew and drink the Sequence 7 potion"
         }
       ],
-      "mode": "sequential"
+      "mode": "sequential",
+      "requires_sequence": 8
     }
   },
   "interactions": [
@@ -1946,64 +1942,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "One more thing, before any of that. Close your eyes. What do you see behind them?"
-          ]
-        },
-        {
-          "type": "effect",
-          "effect": "minecraft:darkness",
-          "duration": 60
-        },
-        {
-          "type": "delay",
-          "ticks": 30,
-          "actions": [
-            {
-              "type": "spirit_world",
-              "enter": true
-            },
-            {
-              "type": "dialogue",
-              "target": "self",
-              "speaker": "Lieutenant Hester",
-              "lines": [
-                {
-                  "text": "Colour without light. Shapes that are thoughts, drifting like ash. A pressure on the inside of your skull.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                "This is the Spirit World. Everything casts a shadow here - people, places, intentions. Don't stare at anything that stares back.",
-                "Breathe. You'll come back in a moment. Do you feel how thin you are here?"
-              ]
-            },
-            {
-              "type": "delay",
-              "ticks": 300,
-              "actions": [
-                {
-                  "type": "effect",
-                  "effect": "minecraft:blindness",
-                  "duration": 40
-                },
-                {
-                  "type": "spirit_world",
-                  "enter": false
-                },
-                {
-                  "type": "dialogue",
-                  "target": "self",
-                  "speaker": "Lieutenant Hester",
-                  "lines": [
-                    "...There. Back. Which is real, do you think? Don't answer. Nobody answers that well.",
-                    "Sanity is the price of looking. The board is through there. Pick something."
-                  ]
-                },
-                {
-                  "type": "trigger",
-                  "id": "order_spirit_back"
-                }
-              ]
-            }
+            "The board is through there. Pick something. Do you know what you want yet? You will."
           ]
         }
       ]
@@ -2877,8 +2816,8 @@
               "italic": true,
               "color": "gray"
             },
-            "You'll travel soon. A caravan leaves for the coast at the end of the month - and from the coast, further. Further than the maps go.",
-            "There's a place out there the gods walked away from. We have... business there.",
+            "There will be more work soon. Bigger work. Where, you'll hear when you need to.",
+            "Until then: keep your questions small, and your answers smaller.",
             "Rest. You'll need it."
           ]
         },
@@ -2927,7 +2866,8 @@
           },
           {
             "type": "sequence",
-            "min": 9
+            "min": 9,
+            "max": 9
           },
           {
             "type": "not",
@@ -2969,7 +2909,8 @@
           },
           {
             "type": "sequence",
-            "min": 8
+            "min": 8,
+            "max": 8
           },
           {
             "type": "not",

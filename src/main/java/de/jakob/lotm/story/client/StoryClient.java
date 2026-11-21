@@ -99,6 +99,10 @@ public final class StoryClient {
         syncedAt = System.currentTimeMillis();
     }
 
+    public static boolean dialogueActive() {
+        return Minecraft.getInstance().screen instanceof StoryDialogueScreen || !queued.isEmpty();
+    }
+
     public static void onDialogue(Component speaker, List<Component> lines) {
         show(screen -> screen.addPages(speaker, lines));
     }

@@ -6,7 +6,6 @@ package de.jakob.lotm.rendering.models.death;// Made with Blockbench 5.1.4
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.rendering.models.darkness.DarknessMythicalCreatureAnimations;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -20,6 +19,20 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 public class DeathMythicalCreatureModel<T extends Entity> extends HierarchicalModel<T> {
+	// <tweaks:fields>
+	private final ModelPart tw_Eye_Fire;
+	private final ModelPart tw_ex_soul;
+	private final ModelPart tw_ex_tuft_0;
+	private final ModelPart tw_ex_tuft_1;
+	private final ModelPart tw_ex_tuft_2;
+	private final ModelPart tw_ex_tuft_3;
+	private final ModelPart tw_jaw;
+	private final ModelPart tw_tail_middle;
+	private final ModelPart tw_tail_start;
+	private final ModelPart tw_tail_tip;
+	private final ModelPart tw_wing_left;
+	private final ModelPart tw_wing_right;
+	// </tweaks:fields>
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "death_mythical_creature"), "main");
 	private final ModelPart root;
@@ -90,6 +103,20 @@ public class DeathMythicalCreatureModel<T extends Entity> extends HierarchicalMo
 		this.mouth = this.Skull.getChild("mouth");
 		this.jaw = this.Skull.getChild("jaw");
 		this.Eye_Fire = this.Skull.getChild("Eye_Fire");
+		// <tweaks:init>
+		this.tw_Eye_Fire = root.getChild("Whole_model").getChild("Skull").getChild("Eye_Fire");
+		this.tw_ex_soul = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("body_below_wings").getChild("chest").getChild("ex_cage").getChild("ex_soul");
+		this.tw_ex_tuft_0 = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("body_below_wings").getChild("chest").getChild("ex_tuft_0");
+		this.tw_ex_tuft_1 = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("body_below_wings").getChild("body_below_chest").getChild("abdomen").getChild("ex_tuft_1");
+		this.tw_ex_tuft_2 = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("body_below_wings").getChild("body_below_chest").getChild("body_below_abdomen").getChild("waist").getChild("ex_tuft_2");
+		this.tw_ex_tuft_3 = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("body_below_wings").getChild("body_below_chest").getChild("body_below_abdomen").getChild("legs_body").getChild("legs").getChild("ex_tuft_3");
+		this.tw_jaw = root.getChild("Whole_model").getChild("Skull").getChild("jaw");
+		this.tw_tail_middle = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("body_below_wings").getChild("body_below_chest").getChild("body_below_abdomen").getChild("legs_body").getChild("body_below_legs").getChild("tail_start").getChild("tail_middle");
+		this.tw_tail_start = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("body_below_wings").getChild("body_below_chest").getChild("body_below_abdomen").getChild("legs_body").getChild("body_below_legs").getChild("tail_start");
+		this.tw_tail_tip = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("body_below_wings").getChild("body_below_chest").getChild("body_below_abdomen").getChild("legs_body").getChild("body_below_legs").getChild("tail_start").getChild("tail_middle").getChild("tail_tip");
+		this.tw_wing_left = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("Wings_body").getChild("wing_left");
+		this.tw_wing_right = root.getChild("Whole_model").getChild("Body").getChild("Body_below_neck").getChild("body_below_throat").getChild("Wings_body").getChild("wing_right");
+		// </tweaks:init>
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -420,7 +447,33 @@ public class DeathMythicalCreatureModel<T extends Entity> extends HierarchicalMo
 
 		PartDefinition cube_r115 = Eye_Fire.addOrReplaceChild("cube_r115", CubeListBuilder.create().texOffs(0, 10).addBox(0.0F, -0.5F, -0.5F, 0.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.3734F, 0.323F, -0.5724F, 0.2618F, -0.1309F, -0.3054F));
 
-		return LayerDefinition.create(meshdefinition, 16, 16);
+		// <tweaks:parts>
+		PartDefinition ex_horn_l_0 = Skull.addOrReplaceChild("ex_horn_l_0", CubeListBuilder.create().texOffs(0, 24).addBox(-0.375F, -1.5F, -0.375F, 0.75F, 1.5F, 0.75F), PartPose.offsetAndRotation(1.4547F, -1.1878F, -0.4541F, 0.55F, 0F, 0.35F));
+		PartDefinition ex_horn_l_1 = ex_horn_l_0.addOrReplaceChild("ex_horn_l_1", CubeListBuilder.create().texOffs(4, 24).addBox(-0.29F, -1.3F, -0.29F, 0.58F, 1.3F, 0.58F), PartPose.offsetAndRotation(0F, -1.38F, 0F, 0.45F, 0F, 0.12F));
+		PartDefinition ex_horn_l_2 = ex_horn_l_1.addOrReplaceChild("ex_horn_l_2", CubeListBuilder.create().texOffs(8, 24).addBox(-0.21F, -1.1F, -0.21F, 0.42F, 1.1F, 0.42F), PartPose.offsetAndRotation(0F, -1.196F, 0F, 0.45F, 0F, 0.12F));
+		PartDefinition ex_horn_r_0 = Skull.addOrReplaceChild("ex_horn_r_0", CubeListBuilder.create().texOffs(12, 24).addBox(-0.375F, -1.5F, -0.375F, 0.75F, 1.5F, 0.75F), PartPose.offsetAndRotation(-0.8365F, -1.2329F, -0.6495F, 0.55F, 0F, -0.35F));
+		PartDefinition ex_horn_r_1 = ex_horn_r_0.addOrReplaceChild("ex_horn_r_1", CubeListBuilder.create().texOffs(0, 27).addBox(-0.29F, -1.3F, -0.29F, 0.58F, 1.3F, 0.58F), PartPose.offsetAndRotation(0F, -1.38F, 0F, 0.45F, 0F, -0.12F));
+		PartDefinition ex_horn_r_2 = ex_horn_r_1.addOrReplaceChild("ex_horn_r_2", CubeListBuilder.create().texOffs(4, 27).addBox(-0.21F, -1.1F, -0.21F, 0.42F, 1.1F, 0.42F), PartPose.offsetAndRotation(0F, -1.196F, 0F, 0.45F, 0F, -0.12F));
+		PartDefinition ex_cage = chest.addOrReplaceChild("ex_cage", CubeListBuilder.create(), PartPose.offset(0.1603F, 1.1045F, 3.3072F));
+		PartDefinition ex_soul = ex_cage.addOrReplaceChild("ex_soul", CubeListBuilder.create().texOffs(0, 16).addBox(-0.6F, -0.6F, -0.6F, 1.2F, 1.2F, 1.2F), PartPose.offset(0F, 0.6F, 0F));
+		PartDefinition ex_rib_0_r = ex_cage.addOrReplaceChild("ex_rib_0_r", CubeListBuilder.create().texOffs(8, 16).addBox(-0.2F, 0F, -0.2F, 0.4F, 2.2F, 0.4F), PartPose.offsetAndRotation(-1.1F, -0.6F, -1.3F, 0F, 0F, 0.35F));
+		PartDefinition ex_ribt_0_r = ex_rib_0_r.addOrReplaceChild("ex_ribt_0_r", CubeListBuilder.create().texOffs(8, 27).addBox(-0.18F, 0F, -0.18F, 0.36F, 1.3F, 0.36F), PartPose.offsetAndRotation(0F, 2.1F, 0F, 0F, 0F, -0.8F));
+		PartDefinition ex_rib_0_l = ex_cage.addOrReplaceChild("ex_rib_0_l", CubeListBuilder.create().texOffs(12, 16).addBox(-0.2F, 0F, -0.2F, 0.4F, 2.2F, 0.4F), PartPose.offsetAndRotation(1.1F, -0.6F, -1.3F, 0F, 0F, -0.35F));
+		PartDefinition ex_ribt_0_l = ex_rib_0_l.addOrReplaceChild("ex_ribt_0_l", CubeListBuilder.create().texOffs(12, 27).addBox(-0.18F, 0F, -0.18F, 0.36F, 1.3F, 0.36F), PartPose.offsetAndRotation(0F, 2.1F, 0F, 0F, 0F, 0.8F));
+		PartDefinition ex_rib_1_r = ex_cage.addOrReplaceChild("ex_rib_1_r", CubeListBuilder.create().texOffs(0, 20).addBox(-0.2F, 0F, -0.2F, 0.4F, 2.2F, 0.4F), PartPose.offsetAndRotation(-1.1F, -0.6F, 0F, 0F, 0F, 0.35F));
+		PartDefinition ex_ribt_1_r = ex_rib_1_r.addOrReplaceChild("ex_ribt_1_r", CubeListBuilder.create().texOffs(0, 30).addBox(-0.18F, 0F, -0.18F, 0.36F, 1.3F, 0.36F), PartPose.offsetAndRotation(0F, 2.1F, 0F, 0F, 0F, -0.8F));
+		PartDefinition ex_rib_1_l = ex_cage.addOrReplaceChild("ex_rib_1_l", CubeListBuilder.create().texOffs(4, 20).addBox(-0.2F, 0F, -0.2F, 0.4F, 2.2F, 0.4F), PartPose.offsetAndRotation(1.1F, -0.6F, 0F, 0F, 0F, -0.35F));
+		PartDefinition ex_ribt_1_l = ex_rib_1_l.addOrReplaceChild("ex_ribt_1_l", CubeListBuilder.create().texOffs(4, 30).addBox(-0.18F, 0F, -0.18F, 0.36F, 1.3F, 0.36F), PartPose.offsetAndRotation(0F, 2.1F, 0F, 0F, 0F, 0.8F));
+		PartDefinition ex_rib_2_r = ex_cage.addOrReplaceChild("ex_rib_2_r", CubeListBuilder.create().texOffs(8, 20).addBox(-0.2F, 0F, -0.2F, 0.4F, 2.2F, 0.4F), PartPose.offsetAndRotation(-1.1F, -0.6F, 1.3F, 0F, 0F, 0.35F));
+		PartDefinition ex_ribt_2_r = ex_rib_2_r.addOrReplaceChild("ex_ribt_2_r", CubeListBuilder.create().texOffs(8, 30).addBox(-0.18F, 0F, -0.18F, 0.36F, 1.3F, 0.36F), PartPose.offsetAndRotation(0F, 2.1F, 0F, 0F, 0F, -0.8F));
+		PartDefinition ex_rib_2_l = ex_cage.addOrReplaceChild("ex_rib_2_l", CubeListBuilder.create().texOffs(12, 20).addBox(-0.2F, 0F, -0.2F, 0.4F, 2.2F, 0.4F), PartPose.offsetAndRotation(1.1F, -0.6F, 1.3F, 0F, 0F, -0.35F));
+		PartDefinition ex_ribt_2_l = ex_rib_2_l.addOrReplaceChild("ex_ribt_2_l", CubeListBuilder.create().texOffs(12, 30).addBox(-0.18F, 0F, -0.18F, 0.36F, 1.3F, 0.36F), PartPose.offsetAndRotation(0F, 2.1F, 0F, 0F, 0F, 0.8F));
+		PartDefinition ex_tuft_0 = chest.addOrReplaceChild("ex_tuft_0", CubeListBuilder.create().texOffs(0, 33).addBox(-0.45F, -1.5F, -0.45F, 0.9F, 1.5F, 0.9F).texOffs(0, 36).addBox(-0.22F, -2.3F, -0.22F, 0.45F, 0.8F, 0.45F), PartPose.offsetAndRotation(-0.3211F, -1.7856F, 1.4457F, -0.6F, 0F, 0F));
+		PartDefinition ex_tuft_1 = abdomen.addOrReplaceChild("ex_tuft_1", CubeListBuilder.create().texOffs(4, 33).addBox(-0.45F, -1.5F, -0.45F, 0.9F, 1.5F, 0.9F).texOffs(4, 36).addBox(-0.22F, -2.3F, -0.22F, 0.45F, 0.8F, 0.45F), PartPose.offsetAndRotation(-0.2115F, -1.8442F, 0.7945F, -0.6F, 0F, 0F));
+		PartDefinition ex_tuft_2 = waist.addOrReplaceChild("ex_tuft_2", CubeListBuilder.create().texOffs(8, 33).addBox(-0.45F, -1.5F, -0.45F, 0.9F, 1.5F, 0.9F).texOffs(8, 36).addBox(-0.22F, -2.3F, -0.22F, 0.45F, 0.8F, 0.45F), PartPose.offsetAndRotation(-0.0305F, -1.7492F, 0.8357F, -0.6F, 0F, 0F));
+		PartDefinition ex_tuft_3 = legs.addOrReplaceChild("ex_tuft_3", CubeListBuilder.create().texOffs(12, 33).addBox(-0.45F, -1.5F, -0.45F, 0.9F, 1.5F, 0.9F).texOffs(12, 36).addBox(-0.22F, -2.3F, -0.22F, 0.45F, 0.8F, 0.45F), PartPose.offsetAndRotation(0.1488F, -1.5994F, 1.7418F, -0.6F, 0F, 0F));
+		// </tweaks:parts>
+		return LayerDefinition.create(meshdefinition, 16, 38);
 	}
 
 	private float walkBlend = 0.0F;
@@ -483,6 +536,7 @@ public class DeathMythicalCreatureModel<T extends Entity> extends HierarchicalMo
 			// Write the lerped result
 			applyBlendedPose(this.idlePose, this.walkPose, this.walkBlend);
 		}
+		tweakAnim(ageInTicks / 20F, Mth.clamp(limbSwingAmount * 1.6F, 0F, 1F), limbSwing * 0.6662F); // tweaks:call
 	}
 
 
@@ -495,4 +549,30 @@ public class DeathMythicalCreatureModel<T extends Entity> extends HierarchicalMo
 	public ModelPart root() {
 		return root;
 	}
+	// <tweaks:anim>
+	/** Procedural layer from tools/fx/mythic_tweaks.py, added on top of the keyframe pose. */
+	private void tweakAnim(float t, float w, float c) {
+		tw_jaw.xRot += (Mth.sin(t * 0.9F) * 0.5F + 0.5F) * 0.35F;
+		{ float s = 1F + Mth.sin(t * 9F) * 0.1F + Mth.sin(t * 23F) * 0.05F; tw_Eye_Fire.xScale *= s; tw_Eye_Fire.yScale *= s; tw_Eye_Fire.zScale *= s; }
+		tw_wing_left.zRot += Mth.sin(t * 2.2F) * 0.16F * (1F - w) + Mth.sin(t * 5F) * 0.25F * w;
+		tw_wing_right.zRot += -(Mth.sin(t * 2.2F) * 0.16F * (1F - w) + Mth.sin(t * 5F) * 0.25F * w);
+		tw_tail_start.yRot += Mth.sin(t * 1.6F - 0.0F) * 0.12F;
+		tw_tail_middle.yRot += Mth.sin(t * 1.6F - 0.8F) * 0.12F;
+		tw_tail_tip.yRot += Mth.sin(t * 1.6F - 1.6F) * 0.12F;
+		{ float s = 1F + Mth.sin(t * 3.2F) * 0.18F; tw_ex_soul.xScale *= s; tw_ex_soul.yScale *= s; tw_ex_soul.zScale *= s; }
+		tw_ex_soul.yRot += t * 1.5F;
+		tw_ex_tuft_0.yScale *= 1F + Mth.sin(t * 8F + 0.0F) * 0.3F;
+		tw_ex_tuft_0.zRot += Mth.sin(t * 3F + 0.0F) * 0.15F;
+		tw_ex_tuft_1.yScale *= 1F + Mth.sin(t * 8F + 1.9F) * 0.3F;
+		tw_ex_tuft_1.zRot += Mth.sin(t * 3F + 1.0F) * 0.15F;
+		tw_ex_tuft_2.yScale *= 1F + Mth.sin(t * 8F + 3.8F) * 0.3F;
+		tw_ex_tuft_2.zRot += Mth.sin(t * 3F + 2.0F) * 0.15F;
+		tw_ex_tuft_3.yScale *= 1F + Mth.sin(t * 8F + 5.7F) * 0.3F;
+		tw_ex_tuft_3.zRot += Mth.sin(t * 3F + 3.0F) * 0.15F;
+	}
+
+	private static float gate(float v, float threshold) {
+		return v > threshold ? 1F : 0F;
+	}
+	// </tweaks:anim>
 }

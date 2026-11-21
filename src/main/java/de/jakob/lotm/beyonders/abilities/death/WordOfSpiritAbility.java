@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -57,7 +58,7 @@ public class WordOfSpiritAbility extends Ability {
         }
 
         target.addEffect(new MobEffectInstance(ModEffects.SPIRIT_CALLED, DURATION_TICKS, 0, false, true, true));
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.SOUL, target.getEyePosition(), 60, 0.5, 0.5, 0.5, 0.1);
+        FxHandler.playOnBody((ServerLevel) level, "word_of_spirit", target);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.word_of_spirit.applied").withColor(0xFF334f23));
     }
 

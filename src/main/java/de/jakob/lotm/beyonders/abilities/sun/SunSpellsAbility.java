@@ -128,7 +128,7 @@ public class SunSpellsAbility extends SelectableAbility {
 
         level.playSound(null, BlockPos.containing(targetLoc), SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 1, 1);
 
-        FxHandler.play((ServerLevel) level, "sun_sunshine", targetLoc, 1.0);
+        ServerScheduler.scheduleDelayed(2, () -> FxHandler.play((ServerLevel) level, "sun_sunshine", targetLoc, 1.0));
         level.playSound(null, BlockPos.containing(targetLoc), SoundEvents.AMETHYST_BLOCK_RESONATE, entity.getSoundSource(), 2, 0.6f);
 
         ServerScheduler.scheduleForDuration(0, 5, 20 * 12, () -> {

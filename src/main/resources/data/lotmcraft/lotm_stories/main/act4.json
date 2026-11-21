@@ -392,12 +392,13 @@
           "type": "start_quest",
           "quest": "act4_departure"
         }
-      ]
+      ],
+      "requires_sequence": 6
     },
     "act4_departure": {
       "chapter": "act4",
       "title": "The Road Out",
-      "description": "The mother is on the move toward the Forsaken Land. Whoever you answer to has something to say first - and someone to send with you.",
+      "description": "Your mother is being moved east, under seal. Whoever you answer to has something to say first - and someone to send with you.",
       "mode": "sequential",
       "on_start": [
         {
@@ -692,7 +693,7 @@
                   "then": [
                     {
                       "type": "waypoint",
-                      "location": "church_evernight",
+                      "location": "city.div_evernight_door",
                       "name": {
                         "text": "{var:mentor_name}",
                         "color": "gold"
@@ -710,7 +711,7 @@
                   "then": [
                     {
                       "type": "waypoint",
-                      "location": "church_storms",
+                      "location": "city.div_storms_door",
                       "name": {
                         "text": "{var:mentor_name}",
                         "color": "gold"
@@ -728,7 +729,7 @@
                   "then": [
                     {
                       "type": "waypoint",
-                      "location": "church_sun",
+                      "location": "city.div_sun_door",
                       "name": {
                         "text": "{var:mentor_name}",
                         "color": "gold"
@@ -746,7 +747,7 @@
                   "then": [
                     {
                       "type": "waypoint",
-                      "location": "church_earth",
+                      "location": "city.div_earth_door",
                       "name": {
                         "text": "{var:mentor_name}",
                         "color": "gold"
@@ -764,7 +765,7 @@
                   "then": [
                     {
                       "type": "waypoint",
-                      "location": "church_combat",
+                      "location": "city.div_combat_door",
                       "name": {
                         "text": "{var:mentor_name}",
                         "color": "gold"
@@ -857,7 +858,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -958,7 +960,7 @@
           "type": "trigger",
           "id": "a4_growth",
           "description": "Examine the growth (three places)",
-          "count": 3,
+          "count": 2,
           "waypoint": "withering_town.growth_1"
         },
         {
@@ -2600,7 +2602,8 @@
               "lock": true,
               "hide_hud": true,
               "mute_music": false,
-              "letterbox": true
+              "letterbox": true,
+              "until_dialogue": true
             },
             {
               "type": "camera",
@@ -3674,7 +3677,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The convoy crossed into the fog. The Forsaken Land of the Gods.",
+              "text": "The black ship sailed east, into weather no sane captain sails: the Berserk Sea.",
               "color": "gray",
               "italic": true
             },
@@ -4046,7 +4049,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The file says east. The Church can't send a fleet after a rumour - it can send you, and it can send Gideon Rook.",
+            "You have your leave. On paper it's an inquiry into the grey-coat trade on the east road - so the Church sends Gideon Rook with you, and Rook writes the reports.",
             "Rook has buried more Beyonders than you've met. Listen to him. And come back."
           ]
         },
@@ -7289,7 +7292,8 @@
                       "lock": true,
                       "hide_hud": true,
                       "mute_music": false,
-                      "letterbox": true
+                      "letterbox": true,
+                      "until_dialogue": true
                     },
                     {
                       "type": "camera",
@@ -7462,7 +7466,8 @@
                   "lock": true,
                   "hide_hud": true,
                   "mute_music": false,
-                  "letterbox": true
+                  "letterbox": true,
+                  "until_dialogue": true
                 },
                 {
                   "type": "camera",
@@ -7649,7 +7654,8 @@
                   "lock": true,
                   "hide_hud": true,
                   "mute_music": false,
-                  "letterbox": true
+                  "letterbox": true,
+                  "until_dialogue": true
                 },
                 {
                   "type": "camera",

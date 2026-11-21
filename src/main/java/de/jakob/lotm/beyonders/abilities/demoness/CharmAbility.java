@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
@@ -146,17 +147,23 @@ public class CharmAbility extends Ability {
         }
         boolean maliceAuthority = MaliceAuthorityAbility.isActiveFor(target);
 
+        ServerLevel serverLevel = (ServerLevel) level;
+        FxHandler.playOnBody(serverLevel, "charm", target);
+        UUID linger = FxHandler.playOnBody(serverLevel, "charm_linger", target);
+
         ServerScheduler.scheduleForDuration(0, 5, 20 * 5, () -> {
            if(!charmed.containsKey(target.getUUID()))
                return;
 
             if(InteractionHandler.isInteractionPossible(new Location(target.position(), target.level()), "purification", casterSequence)) {
                 charmed.remove(target.getUUID());
+                FxHandler.cancelOnEntity(serverLevel, linger);
                 target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 return;
             }
             if (maliceAuthority) {
                 charmed.remove(target.getUUID());
+                FxHandler.cancelOnEntity(serverLevel, linger);
                 ServerScheduler.scheduleForDuration(0, 1, 20 * 10,
                         () -> forceLookAt(target, entity),
                         () -> {},
@@ -164,9 +171,11 @@ public class CharmAbility extends Ability {
                 return;
             }
 
-            ParticleUtil.spawnParticles((ServerLevel) target.level(), ParticleTypes.HEART, target.getEyePosition().subtract(0, .4, 0), 6, .5);
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 2, 3, false, false, false));
-        }, () -> charmed.remove(target.getUUID()), (ServerLevel) level);
+        }, () -> {
+            charmed.remove(target.getUUID());
+            FxHandler.cancelOnEntity(serverLevel, linger);
+        }, (ServerLevel) level);
 
         charmed.put(target.getUUID(), entity.getUUID());
         ServerScheduler.scheduleDelayed(20 * 10, () -> {

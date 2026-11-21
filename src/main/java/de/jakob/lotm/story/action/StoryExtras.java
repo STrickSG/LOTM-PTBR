@@ -253,6 +253,7 @@ public final class StoryExtras {
     }
 
     public static void registerConditions() {
+        StoryConditions.register("forsaken_isle", json -> ctx -> de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsle.state() != null);
         StoryConditions.register("has_brewing_kit", json -> {
             int sequence = StoryJson.getInt(json, "sequence", -1);
             String pathway = StoryJson.getString(json, "pathway", "player");

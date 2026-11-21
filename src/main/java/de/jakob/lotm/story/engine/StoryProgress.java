@@ -68,6 +68,25 @@ public final class StoryProgress {
     private final Map<UUID, List<String>> pendingRewards = new HashMap<>();
     private final List<LogEntry> log = new ArrayList<>();
 
+    public record PendingDelay(long id, String key, long due, @Nullable UUID player, @Nullable String quest, boolean personal) {}
+
+    private final Map<Long, PendingDelay> delays = new LinkedHashMap<>();
+    private long nextDelayId = 1;
+
+    public PendingDelay addDelay(String key, long due, @Nullable UUID player, @Nullable String quest, boolean personal) {
+        PendingDelay d = new PendingDelay(nextDelayId++, key, due, player, quest, personal);
+        delays.put(d.id(), d);
+        return d;
+    }
+
+    public boolean takeDelay(long id) {
+        return delays.remove(id) != null;
+    }
+
+    public List<PendingDelay> delays() {
+        return new ArrayList<>(delays.values());
+    }
+
     public StoryProgress(String storyId, String groupKey) {
         this.storyId = storyId;
         this.groupKey = groupKey;
@@ -151,6 +170,7 @@ public final class StoryProgress {
         waypoints.clear();
         pendingRewards.clear();
         log.clear();
+        delays.clear();
     }
 
     public CompoundTag save() {
@@ -212,6 +232,20 @@ public final class StoryProgress {
         ListTag logTag = new ListTag();
         for (LogEntry e : log) logTag.add(e.save());
         tag.put("Log", logTag);
+
+        ListTag delaysTag = new ListTag();
+        for (PendingDelay d : delays.values()) {
+            CompoundTag c = new CompoundTag();
+            c.putLong("Id", d.id());
+            c.putString("Key", d.key());
+            c.putLong("Due", d.due());
+            if (d.player() != null) c.putUUID("Player", d.player());
+            if (d.quest() != null) c.putString("Quest", d.quest());
+            if (d.personal()) c.putBoolean("Personal", true);
+            delaysTag.add(c);
+        }
+        tag.put("Delays", delaysTag);
+        tag.putLong("NextDelay", nextDelayId);
         return tag;
     }
 
@@ -260,6 +294,16 @@ public final class StoryProgress {
             }
         }
         for (Tag t : tag.getList("Log", Tag.TAG_COMPOUND)) p.log.add(LogEntry.load((CompoundTag) t));
+        for (Tag t : tag.getList("Delays", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            PendingDelay d = new PendingDelay(c.getLong("Id"), c.getString("Key"), c.getLong("Due"),
+                    c.hasUUID("Player") ? c.getUUID("Player") : null, c.contains("Quest") ? c.getString("Quest") : null,
+                    c.getBoolean("Personal"));
+            p.delays.put(d.id(), d);
+        }
+        long maxId = 0;
+        for (Long id : p.delays.keySet()) maxId = Math.max(maxId, id);
+        p.nextDelayId = Math.max(Math.max(1, tag.getLong("NextDelay")), maxId + 1);
         return p;
     }
 

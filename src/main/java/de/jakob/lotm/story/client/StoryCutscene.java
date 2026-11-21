@@ -34,6 +34,9 @@ public final class StoryCutscene {
             VanillaGuiLayers.SUBTITLE_OVERLAY, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "story_atmosphere"), LAYER);
 
     private static boolean locked, hideHud, muteMusic, letterbox;
+    private static boolean untilDialogue, sawDialogue, unlockAsked;
+    private static int idleTicks;
+    private static final int IDLE_END = 14;
     private static @Nullable CameraType previousCamera;
     private static @Nullable Vec3 walkTarget, lookTarget;
     private static float walkSpeed = 0.5f;
@@ -55,7 +58,16 @@ public final class StoryCutscene {
         } else if ((f & StoryNetwork.Cutscene.LOOK_CLEAR) != 0) {
             lookTarget = null;
         } else {
-            apply((f & StoryNetwork.Cutscene.LOCK) != 0, (f & StoryNetwork.Cutscene.HIDE_HUD) != 0, (f & StoryNetwork.Cutscene.MUTE) != 0,
+            boolean lock = (f & StoryNetwork.Cutscene.LOCK) != 0;
+            if (lock) {
+                untilDialogue = (f & StoryNetwork.Cutscene.UNTIL_DIALOGUE) != 0;
+                sawDialogue = unlockAsked = false;
+                idleTicks = 0;
+            } else if (locked && untilDialogue && StoryClient.dialogueActive()) {
+                unlockAsked = true;
+                return;
+            }
+            apply(lock, (f & StoryNetwork.Cutscene.HIDE_HUD) != 0, (f & StoryNetwork.Cutscene.MUTE) != 0,
                     (f & StoryNetwork.Cutscene.THIRD_PERSON) != 0, (f & StoryNetwork.Cutscene.LETTERBOX) != 0);
         }
     }
@@ -72,6 +84,7 @@ public final class StoryCutscene {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }
         if (!lock) {
+            untilDialogue = sawDialogue = unlockAsked = false;
             walkTarget = null;
             lookTarget = null;
             if (previousCamera != null) mc.options.setCameraType(previousCamera);
@@ -95,6 +108,14 @@ public final class StoryCutscene {
         fadeO = fade;
         bars = Mth.approach(bars, letterbox ? 1f : 0f, 0.06f);
         fade = Mth.approach(fade, fadeTarget, fadeStep);
+        if (locked && untilDialogue) {
+            if (StoryClient.dialogueActive()) {
+                sawDialogue = true;
+                idleTicks = 0;
+            } else if ((sawDialogue || unlockAsked) && ++idleTicks >= IDLE_END) {
+                apply(false, false, false, false, false);
+            }
+        }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || lookTarget == null || walkTarget != null) return;
         Vec3 eye = player.getEyePosition();

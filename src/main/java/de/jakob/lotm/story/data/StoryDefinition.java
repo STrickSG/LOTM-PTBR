@@ -32,7 +32,8 @@ public final class StoryDefinition {
     public record BlockTarget(@Nullable String location, double radius, @Nullable StoryMatchers.BlockMatcher block) {}
 
     public record Barrier(String id, String location, double radius, StoryCondition activeWhen, List<StoryAction> onHit,
-                          @Nullable ResourceLocation sound, int cooldownTicks) {}
+                          @Nullable ResourceLocation sound, int cooldownTicks, boolean keepOut, @Nullable String exit,
+                          double floorDy) {}
 
     public record Area(String id, String location, double radius, StoryCondition activeWhen, List<Particles> particles,
                        float fogStart, float fogEnd, int fogColor, @Nullable ResourceLocation sound, int soundInterval,
@@ -150,7 +151,9 @@ public final class StoryDefinition {
                     barriers.put(bid, new Barrier(bid, loc, StoryJson.getDouble(b, "radius", 32),
                             StoryConditions.parseField(b, "active_when"), StoryActions.parseList(b.get("on_hit")),
                             b.has("sound") ? StoryJson.requireId(b, "sound") : ResourceLocation.withDefaultNamespace("ambient.soul_sand_valley.mood"),
-                            StoryJson.getInt(b, "cooldown", 60)));
+                            StoryJson.getInt(b, "cooldown", 60), StoryJson.getBool(b, "keep_out", false),
+                            refExit(StoryJson.getString(b, "exit", null)),
+                            StoryJson.getDouble(b, "floor_dy", Double.NaN)));
                 } catch (Exception e) {
                     warnings.add("Skipped barrier '" + bid + "' in " + file + ": " + e.getMessage());
                 }
@@ -382,4 +385,9 @@ public final class StoryDefinition {
         return Collections.unmodifiableMap(pathStyles);
     }
     public List<String> warnings() { return Collections.unmodifiableList(warnings); }
+
+    private static @Nullable String refExit(@Nullable String location) {
+        if (location != null) StoryParseContext.refLocation(location);
+        return location;
+    }
 }

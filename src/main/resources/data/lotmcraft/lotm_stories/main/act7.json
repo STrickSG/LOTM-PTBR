@@ -69,7 +69,8 @@
           "type": "start_quest",
           "quest": "act7_ascension"
         }
-      ]
+      ],
+      "requires_sequence": 4
     },
     "act7_ascension": {
       "chapter": "act7",
@@ -244,7 +245,8 @@
           "type": "start_quest",
           "quest": "act7_court"
         }
-      ]
+      ],
+      "requires_sequence": 4
     },
     "act7_court": {
       "chapter": "act7",
@@ -454,7 +456,8 @@
               "lock": true,
               "hide_hud": true,
               "mute_music": false,
-              "letterbox": true
+              "letterbox": true,
+              "until_dialogue": true
             },
             {
               "type": "camera",
@@ -630,7 +633,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -746,7 +750,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -1502,7 +1507,7 @@
                   "tag": "story_a7_hester",
                   "name": {
                     "text": "Lieutenant Hester",
-                    "color": "gold"
+                    "color": "#9B8AC4"
                   },
                   "npc": {
                     "form": "player",

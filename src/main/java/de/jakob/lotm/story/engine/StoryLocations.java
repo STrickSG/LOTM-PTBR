@@ -73,7 +73,18 @@ public final class StoryLocations {
     private StoryLocations() {}
 
     public static @Nullable GlobalPos get(StoryContext ctx, String id) {
-        return get(ctx.server(), ctx.story(), id);
+        return get(ctx.server(), ctx.story(), vars(ctx, id));
+    }
+
+    private static final java.util.regex.Pattern VAR = java.util.regex.Pattern.compile("\\{var:([A-Za-z0-9_.\\-]+)}");
+
+    public static String vars(StoryContext ctx, String id) {
+        if (id == null || !id.contains("{var:")) return id;
+        java.util.regex.Matcher m = VAR.matcher(id);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(ctx.progress().display(m.group(1))));
+        m.appendTail(sb);
+        return sb.toString();
     }
 
     public static @Nullable GlobalPos get(MinecraftServer server, StoryDefinition story, String id) {
@@ -186,17 +197,7 @@ public final class StoryLocations {
         Vec3i size = template.get().getSize();
         BlockPos chosen = base;
         boolean fixedY = spec.hasY && spec.mode != StoryLocationSpec.Mode.SPAWN;
-        if (spec.avoidWater && !fixedY) {
-            int step = (int) (Math.max(size.getX(), size.getZ()) * 1.5) + 8;
-            int[][] offsets = {{0, 0}, {1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
-            for (int[] o : offsets) {
-                BlockPos c = base.offset(o[0] * step, 0, o[1] * step);
-                if (isDryByNoise(level, c, size)) {
-                    chosen = c;
-                    break;
-                }
-            }
-        }
+        if (spec.avoidWater && !fixedY) chosen = driestByNoise(level, base, size);
         BlockPos spot = avoidOverlaps(level, story, spec.id, spec, size, chosen);
         BlockPos ground = estimateGround(level, spot);
         boolean quarter = spec.rotation == null || spec.rotation == Rotation.CLOCKWISE_90 || spec.rotation == Rotation.COUNTERCLOCKWISE_90;
@@ -212,27 +213,97 @@ public final class StoryLocations {
         LOTMCraft.LOGGER.info("[Story] Planned '{}' at {}", spec.id, spot.toShortString());
     }
 
-    private static boolean isDryByNoise(ServerLevel level, BlockPos c, Vec3i size) {
+    private static BlockPos driestByNoise(ServerLevel level, BlockPos base, Vec3i size) {
+        int span = Math.max(size.getX(), size.getZ());
+        int step = span / 2 + 8;
+        int rings = span > 96 ? 8 : 4;
+        // Every sample is a full terrain-noise column, and this runs on the server thread: rank the candidates with a
+        // cheap 5x5 sea-level check first, only give promising ones the detailed check, and never take longer than
+        // SEARCH_BUDGET (a full detailed scan of a city-sized footprint stalled world creation for minutes).
+        long deadline = System.nanoTime() + SEARCH_BUDGET_NANOS;
+        BlockPos best = base;
+        double bestScore = Double.MAX_VALUE;
+        List<BlockPos> shortlist = new ArrayList<>();
+        List<Double> shortScores = new ArrayList<>();
+        search:
+        for (int ring = 0; ring <= rings; ring++) {
+            int count = ring == 0 ? 1 : ring * 8;
+            for (int i = 0; i < count; i++) {
+                if (System.nanoTime() > deadline) break search;
+                double a = ring == 0 ? 0 : Math.PI * 2 * i / count;
+                BlockPos c = base.offset((int) Math.round(Math.cos(a) * ring * step), 0, (int) Math.round(Math.sin(a) * ring * step));
+                double rough = roughWetScore(level, c, size) + ring * 0.002;
+                if (rough <= 0.02 + ring * 0.002) {
+                    double score = wetScore(level, c, size);
+                    if (score <= 0.02) return c;
+                    rough = Math.max(rough, score + ring * 0.002);
+                }
+                if (rough < bestScore) { bestScore = rough; best = c; }
+                shortlist.add(c);
+                shortScores.add(rough);
+            }
+        }
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < shortlist.size(); i++) order.add(i);
+        order.sort(Comparator.comparingDouble(shortScores::get));
+        double detailed = Double.MAX_VALUE;
+        for (int k = 0; k < Math.min(3, order.size()); k++) {
+            BlockPos c = shortlist.get(order.get(k));
+            double score = wetScore(level, c, size);
+            if (score < detailed) { detailed = score; best = c; }
+        }
+        LOTMCraft.LOGGER.warn("[Story] No fully dry spot for a {}x{} build near {}; using the driest ({} wet)", size.getX(), size.getZ(),
+                base.toShortString(), String.format("%.2f", detailed == Double.MAX_VALUE ? bestScore : detailed));
+        return best;
+    }
+
+    private static final long SEARCH_BUDGET_NANOS = 1_500_000_000L;
+
+    private static double roughWetScore(ServerLevel level, BlockPos c, Vec3i size) {
         var gen = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
+        int sea = level.getSeaLevel();
         int hx = size.getX() / 2, hz = size.getZ() / 2;
-        int[][] samples = {{0, 0}, {-hx, -hz}, {hx, -hz}, {-hx, hz}, {hx, hz}};
-        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
-        for (int[] s : samples) {
-            int x = c.getX() + s[0], z = c.getZ() + s[1];
-            int top, floor;
-            if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null) {
-                top = surface(level, x, z);
-                floor = level.getBlockState(new BlockPos(x, top - 1, z)).getFluidState().isEmpty() ? top : top - 1;
-            } else {
-                top = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
-                floor = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+        int wet = 0, total = 0;
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 5; j++) {
+                int x = c.getX() - hx + i * size.getX() / 4, z = c.getZ() - hz + j * size.getZ() / 4;
+                int floor = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+                total++;
+                if (floor <= sea) wet++;
             }
-            if (top > floor) return false;
-            min = Math.min(min, top);
-            max = Math.max(max, top);
         }
-        return max - min <= 12;
+        return (double) wet / total;
+    }
+
+    private static double wetScore(ServerLevel level, BlockPos c, Vec3i size) {
+        var gen = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        int sea = level.getSeaLevel();
+        int hx = size.getX() / 2, hz = size.getZ() / 2;
+        int spacing = Math.max(4, Math.max(Math.min(20, Math.max(size.getX(), size.getZ()) / 6), (Math.max(size.getX(), size.getZ()) + 8) / 9));
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE, wet = 0, total = 0;
+        for (int sx = -hx - 4; sx <= hx + 4; sx += spacing) {
+            for (int sz = -hz - 4; sz <= hz + 4; sz += spacing) {
+                int x = c.getX() + sx, z = c.getZ() + sz;
+                int top, floor;
+                if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null) {
+                    top = surface(level, x, z);
+                    floor = level.getBlockState(new BlockPos(x, top - 1, z)).getFluidState().isEmpty() ? top : top - 1;
+                } else {
+                    top = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                    floor = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+                }
+                total++;
+                if (top > floor || top <= sea) wet++;
+                min = Math.min(min, floor);
+                max = Math.max(max, floor);
+            }
+        }
+        double score = (double) wet / Math.max(1, total);
+        int allowed = Math.max(12, Math.max(size.getX(), size.getZ()) / 8);
+        if (max - min > allowed) score += 0.05 + (max - min - allowed) * 0.01;
+        return score;
     }
 
     public static boolean isBuilt(MinecraftServer server, StoryDefinition story, String id) {
@@ -332,7 +403,6 @@ public final class StoryLocations {
         return job != null && job.id.equals(id);
     }
 
-    /** 0..1 for the location being built right now (0 for anything else). */
     public static double progressOf(String id) {
         if (job == null || !job.id.equals(id)) return 0;
         if (job.placement == null) {
@@ -426,7 +496,6 @@ public final class StoryLocations {
         return level;
     }
 
-    /** @param withY false: only x/z matter (the y is computed later, once the chunks exist). */
     private static @Nullable BlockPos basePosition(MinecraftServer server, StoryDefinition story, ServerLevel level, StoryLocationSpec spec, boolean withY) {
         return switch (spec.mode) {
             case SPAWN -> {
@@ -443,7 +512,6 @@ public final class StoryLocations {
                 if (rel == null) yield null;
                 double bx = rel.pos().getX(), bz = rel.pos().getZ();
                 if (spec.toward != null) {
-                    // "side" pushes the spot sideways: positive = to the right when looking towards the target
                     GlobalPos target = get(server, story, spec.toward);
                     if (target == null) yield null;
                     double tx = target.pos().getX() - bx, tz = target.pos().getZ() - bz;
@@ -504,9 +572,6 @@ public final class StoryLocations {
         BlockPos origin = locateOrigin(server, story, level, spec);
         HolderSet<Structure> set = locateSet(server, spec);
         if (set == null) return null;
-        // The search runs on the server thread and checks every candidate spot in a ring of placement regions, so
-        // never search further than max_distance can reach: a radius of 16 regions is ~10,000 blocks for a city and
-        // can stall the server for minutes on a seed without one nearby.
         int radius = searchRadius(level, set, spec);
         long started = System.nanoTime();
         Pair<BlockPos, Holder<Structure>> found = level.getChunkSource().getGenerator()
@@ -625,7 +690,6 @@ public final class StoryLocations {
             int z0 = Math.max(c.getMinBlockZ(), box.minZ() - pad), z1 = Math.min(c.getMaxBlockZ(), box.maxZ() + pad);
             StoryTerrainBlend.Column[][] natural = null;
             if (blend) {
-                // Sample every column first (shaping one must not change what its neighbour sees), then shape.
                 natural = new StoryTerrainBlend.Column[x1 - x0 + 1][z1 - z0 + 1];
                 for (int x = x0; x <= x1; x++) {
                     for (int z = z0; z <= z1; z++) natural[x - x0][z - z0] = StoryTerrainBlend.sample(level, x, z);
@@ -672,7 +736,6 @@ public final class StoryLocations {
                 if (nbt == null || !"DATA".equals(nbt.getString("mode"))) continue;
                 String name = nbt.getString("metadata").trim();
                 if (!name.isEmpty()) out.put(spec.id + "." + name, info.pos());
-                // Markers aren't placed, so their cell would keep whatever was there - inside underground rooms, stone.
                 if (!level.getBlockState(info.pos()).isAir()) level.setBlock(info.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
@@ -754,10 +817,7 @@ public final class StoryLocations {
             if (planned != null) {
                 chooseSpot(planned.pos());
             } else if (spec.avoidWater && !fixedY) {
-                int step = (int) (Math.max(size.getX(), size.getZ()) * 1.5) + 8;
-                int[][] offsets = {{0, 0}, {1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
-                for (int[] o : offsets) candidates.add(base.offset(o[0] * step, 0, o[1] * step));
-                requestSamples();
+                chooseSpot(driestByNoise(level, base, size));
             } else {
                 chooseSpot(base);
             }
@@ -847,7 +907,6 @@ public final class StoryLocations {
                 }
                 return false;
             }
-            // Players are looking at the loading screen while "prepare" items build: use most of the tick.
             boolean built = placement.build(StoryPreparation.isActive() ? 35_000_000L : BUILD_BUDGET_NANOS);
             if (!built) return false;
             complete(data);
@@ -962,13 +1021,7 @@ public final class StoryLocations {
     }
 
     private static BlockPos findDryGround(ServerLevel level, BlockPos base, Vec3i size) {
-        int step = (int) (Math.max(size.getX(), size.getZ()) * 1.5) + 8;
-        int[][] offsets = {{0, 0}, {1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
-        for (int[] o : offsets) {
-            BlockPos c = base.offset(o[0] * step, 0, o[1] * step);
-            if (isDry(level, c, size)) return c;
-        }
-        return base;
+        return driestByNoise(level, base, size);
     }
 
     private static boolean isDry(ServerLevel level, BlockPos c, Vec3i size) {
@@ -1002,7 +1055,6 @@ public final class StoryLocations {
         return ys[ys.length / 2];
     }
 
-    /** First free block above the ground. Generates the chunk if needed (Level#getHeight would return the world bottom). */
     private static int surface(Level level, int x, int z) {
         ChunkAccess chunk = level.getChunk(x >> 4, z >> 4);
         return chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
@@ -1013,13 +1065,37 @@ public final class StoryLocations {
             BlockPos anchor = points.getOrDefault(spec.id + "." + e.at(), points.get(spec.id));
             if (anchor == null) continue;
             spawn(level, e.entity(), e.nbt(), anchor.getX() + 0.5 + e.dx(), anchor.getY() + e.dy(), anchor.getZ() + 0.5 + e.dz(), e.yaw(),
-                    e.tag(), e.name().isEmpty() ? null : e.name().resolve(), e.invulnerable(), e.noAi(), true);
+                    e.tag(), e.name().isEmpty() ? null : e.name().resolve(), e.invulnerable(), e.noAi(), true, e.snap());
+        }
+    }
+
+    public static void syncName(Entity entity) {
+        Component current = entity.getCustomName();
+        if (current == null || entity.getTags().isEmpty() || entity.level().getServer() == null) return;
+        StoryDefinition story = StoryManager.activeStory(entity.level().getServer());
+        if (story == null) return;
+        String text = current.getString();
+        for (StoryLocationSpec spec : story.locations().values()) {
+            for (StoryLocationSpec.EntitySpec e : spec.entities) {
+                if (e.tag() == null || e.name().isEmpty() || !entity.getTags().contains(e.tag())) continue;
+                Component wanted = e.name().resolve();
+                if (!wanted.getString().equals(text)) continue;
+                if (!wanted.equals(current)) entity.setCustomName(wanted);
+                return;
+            }
         }
     }
 
     public static @Nullable Entity spawn(ServerLevel level, ResourceLocation id, String snbt, double x, double y, double z, float yaw,
                                          @Nullable String tag, @Nullable Component name,
                                          boolean invulnerable, boolean noAi, boolean persistent) {
+        return spawn(level, id, snbt, x, y, z, yaw, tag, name, invulnerable, noAi, persistent, null);
+    }
+
+    public static @Nullable Entity spawn(ServerLevel level, ResourceLocation id, String snbt, double x, double y, double z, float yaw,
+                                         @Nullable String tag, @Nullable Component name,
+                                         boolean invulnerable, boolean noAi, boolean persistent,
+                                         @Nullable de.jakob.lotm.story.data.StorySnap snap) {
         CompoundTag nbt;
         try {
             nbt = TagParser.parseTag(snbt == null || snbt.isBlank() ? "{}" : snbt);
@@ -1031,7 +1107,16 @@ public final class StoryLocations {
         nbt.putLong("BornAt", level.getGameTime()); // story NPCs: standing vanish orders don't reach new arrivals
         if (noAi) nbt.putBoolean("NoAI", true);
         Entity entity = EntityType.loadEntityRecursive(nbt, level, en -> {
-            en.moveTo(x, y, z, yaw, 0);
+            double sx = x, sy = y, sz = z;
+            de.jakob.lotm.story.data.StorySnap mode = snap != null ? snap : de.jakob.lotm.story.data.StorySnap.defaultFor(en);
+            net.minecraft.world.phys.Vec3 fixed = mode.settle(level, en.getDimensions(en.getPose()), x, y, z);
+            if (fixed != null) {
+                LOTMCraft.LOGGER.debug("[Story] Snapped {} from ({}, {}, {}) to ({}, {}, {})", id, x, y, z, fixed.x, fixed.y, fixed.z);
+                sx = fixed.x;
+                sy = fixed.y;
+                sz = fixed.z;
+            }
+            en.moveTo(sx, sy, sz, yaw, 0);
             return en;
         });
         if (entity == null) return null;
@@ -1050,10 +1135,6 @@ public final class StoryLocations {
     private static final java.util.Set<String> REPAIRED = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final java.util.Set<String> BUILTIN_POINTS = java.util.Set.of("center", "base", "front", "origin", "min", "max");
 
-    /**
-     * Worlds built before markers were cleared on placement can have natural stone or soil where a marker was (inside
-     * underground rooms). Clears such cells near the player, once per marker and server run.
-     */
     public static void repairMarkersNear(net.minecraft.server.level.ServerPlayer player, StoryDefinition story, double range) {
         StorySavedData data = StorySavedData.get(player.server);
         ServerLevel level = player.serverLevel();

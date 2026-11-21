@@ -51,11 +51,6 @@
           "id": "solo_intro",
           "description": "Talk to Wren",
           "waypoint": "rented_room.desk"
-        },
-        {
-          "type": "trigger",
-          "id": "solo_spirit_back",
-          "description": "Try Wren's trick with the mirror"
         }
       ],
       "on_complete": [
@@ -1859,7 +1854,8 @@
             }
           ]
         }
-      ]
+      ],
+      "requires_sequence": 8
     },
     "solo_locket_mill": {
       "hidden": true,
@@ -1928,7 +1924,7 @@
           "title": "Letter, Grey Wax",
           "author": "H.",
           "pages": [
-            "We noticed.\n\nYou'll want to know where she is. We know. The land the gods abandoned is a long walk.\n\nWe could walk it with you. Think about it.\n\n- H."
+            "We noticed.\n\nYou'll want to know where she is. We know - which is more than anyone else in this city can say.\n\nThink about it.\n\n- H."
           ]
         },
         {
@@ -2023,77 +2019,12 @@
             "First week's paid. After that it's on you, so you'll want work. I've got a slate of it - jobs nobody with a badge will take.",
             "Do two, and I'll get you your next formula. Crane owes me. Do four, and you'll have earned a proper go at something bigger.",
             "Jobs that suit your potion make it settle. Acting, the old hands call it. And every job takes a bite out of your nerve - watch that. People who don't, end up on my other slate.",
-            "Oh - and one more thing. A trick a dead friend taught me. Look in that mirror and don't blink."
+            "That's the slate. Go on - it won't do itself."
           ]
         },
         {
           "type": "trigger",
           "id": "solo_intro"
-        },
-        {
-          "type": "dialogue",
-          "target": "self",
-          "speaker": "Wren",
-          "lines": [
-            "Don't blink. Don't blink. There - feel that? Let it pull."
-          ]
-        },
-        {
-          "type": "effect",
-          "effect": "minecraft:darkness",
-          "duration": 60
-        },
-        {
-          "type": "delay",
-          "ticks": 30,
-          "actions": [
-            {
-              "type": "spirit_world",
-              "enter": true
-            },
-            {
-              "type": "dialogue",
-              "target": "self",
-              "speaker": "Wren",
-              "lines": [
-                {
-                  "text": "The room peels away like wet paper. Behind it: colour without light, and things moving in it like fish in a dark pond.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                "The Spirit World. Everyone's shadow is in here somewhere. Mine's that ugly one. Don't laugh.",
-                "Huh. Yours is hard to see. Like it's standing behind something. ...We should go back."
-              ]
-            },
-            {
-              "type": "delay",
-              "ticks": 300,
-              "actions": [
-                {
-                  "type": "effect",
-                  "effect": "minecraft:blindness",
-                  "duration": 40
-                },
-                {
-                  "type": "spirit_world",
-                  "enter": false
-                },
-                {
-                  "type": "dialogue",
-                  "target": "self",
-                  "speaker": "Wren",
-                  "lines": [
-                    "And we're out. Breathe. Sit down if you need to; everyone does the first time.",
-                    "That's what's under everything. Now. The slate."
-                  ]
-                },
-                {
-                  "type": "trigger",
-                  "id": "solo_spirit_back"
-                }
-              ]
-            }
-          ]
         }
       ]
     },
@@ -2687,7 +2618,7 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "Grey wax. You know who that is. 'The land the gods abandoned.' ...That's not on any map I've seen, and I've seen them all.",
+            "Grey wax. You know who that is. 'We know where she is.' ...Course they do. Doesn't mean they'll ever tell you.",
             "Your mother's not in this city. She's somewhere very far, and the grey-coats know where.",
             "Whatever you do next, you won't be doing it alone. I've decided. Don't argue."
           ]
@@ -2713,7 +2644,8 @@
           },
           {
             "type": "sequence",
-            "min": 9
+            "min": 9,
+            "max": 9
           },
           {
             "type": "not",
@@ -2755,7 +2687,8 @@
           },
           {
             "type": "sequence",
-            "min": 9
+            "min": 9,
+            "max": 9
           },
           {
             "type": "not",

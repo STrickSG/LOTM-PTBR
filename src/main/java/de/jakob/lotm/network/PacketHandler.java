@@ -120,6 +120,12 @@ public class PacketHandler {
                 RecognitionSyncPacket::handle
         );
 
+        registrar.playToClient(
+                EyeOfOrderGlowPacket.TYPE,
+                EyeOfOrderGlowPacket.STREAM_CODEC,
+                EyeOfOrderGlowPacket::handle
+        );
+
 
         registrar.playToClient(
                 CancelPhotonEntityEffectPacket.TYPE,

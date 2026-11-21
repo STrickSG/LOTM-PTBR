@@ -106,7 +106,8 @@ public final class StoryNetwork {
 
     public record Cutscene(int flags, double x, double y, double z, float speed) implements CustomPacketPayload {
         public static final int LOCK = 1, HIDE_HUD = 2, MUTE = 4, THIRD_PERSON = 8, WALK = 16, STOP = 32, LETTERBOX = 64,
-                FADE_OUT = 128, FADE_IN = 256, LOOK = 512, LOOK_CLEAR = 1024;
+                FADE_OUT = 128, FADE_IN = 256, LOOK = 512, LOOK_CLEAR = 1024,
+                UNTIL_DIALOGUE = 2048;
         public static final Type<Cutscene> TYPE = new Type<>(id("story_cutscene"));
         public static final StreamCodec<ByteBuf, Cutscene> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Cutscene::flags,

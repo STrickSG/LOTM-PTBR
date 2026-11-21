@@ -70,6 +70,7 @@ import de.jakob.lotm.item.models.HolyArmour;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSharedAbilitiesDataPacket;
+import de.jakob.lotm.rendering.models.abyss.AbyssMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.black_emperor.BlackEmperorMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.darkness.DarknessMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.death.DeathMythicalCreatureModel;
@@ -209,6 +210,7 @@ public class ModEvents {
         event.registerLayerDefinition(JusticiarMythicalCreatureModel.LAYER_LOCATION, JusticiarMythicalCreatureModel::createBodyLayer);;
         event.registerLayerDefinition(VisionaryMythicalCreatureModel.LAYER_LOCATION, VisionaryMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(DemonessMythicalCreatureModel.LAYER_LOCATION, DemonessMythicalCreatureModel::createBodyLayer);
+        event.registerLayerDefinition(AbyssMythicalCreatureModel.LAYER_LOCATION, AbyssMythicalCreatureModel::createBodyLayer);
 
         event.registerLayerDefinition(HolyArmour.LAYER_LOCATION, HolyArmour::createBodyLayer);
     }

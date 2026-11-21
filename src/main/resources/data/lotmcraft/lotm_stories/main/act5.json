@@ -74,15 +74,22 @@
       "blend_margin": 14
     },
     "crossing_ship": {
-      "_comment": "Only reached by the crossing: floats high above the land, inside the Wall of Fog.",
-      "relative_to": "lost_harbor",
-      "dx": 0,
-      "dz": 1700,
+      "_comment": "The crossing ship, on the Berserk Sea straight out from the gap in the Forsaken Isle's fog wall (anchor berserk_sea; without an isle, a stand-in spot south of Grey Haven). Keel two blocks under the water line.",
+      "at": "berserk_sea",
+      "near": "lost_harbor",
+      "y": 0,
       "lazy": true,
-      "structure": "lotmcraft:story/crossing_ship",
+      "structure": "lotmcraft:story/berserk_ship",
       "ground_level": 0,
-      "y_offset": 90,
-      "flatten": false
+      "y_offset": -2,
+      "flatten": false,
+      "avoid_water": false,
+      "rotation": "none"
+    },
+    "isle_gap": {
+      "_comment": "The mouth of the gap in the fog wall, at the outer end of the Giant King's Court.",
+      "at": "isle_gap",
+      "near": "lost_harbor"
     }
   },
   "paths": {
@@ -357,7 +364,8 @@
           "type": "start_quest",
           "quest": "act5_recovery"
         }
-      ]
+      ],
+      "requires_sequence": 6
     },
     "act5_recovery": {
       "chapter": "act5",
@@ -2344,14 +2352,22 @@
           "type": "start_quest",
           "quest": "act5_passage"
         }
-      ]
+      ],
+      "requires_sequence": 6
     },
     "act5_passage": {
       "chapter": "act5",
       "title": "Choosing a Passage",
-      "description": "You need a way into the Forsaken Land. Three factions can give you one. Each wants something for it.",
+      "description": "You need a ship that can live through the Berserk Sea. Three factions can give you one. Each wants something for it.",
       "mode": "sequential",
       "on_start": [
+        {
+          "type": "resolve_location",
+          "locations": [
+            "crossing_ship",
+            "isle_gap"
+          ]
+        },
         {
           "type": "set_var",
           "name": "act5_trials_open",
@@ -2421,7 +2437,7 @@
           "tag": "story_a5_hester",
           "name": {
             "text": "Lieutenant Hester",
-            "color": "gold"
+            "color": "#9B8AC4"
           },
           "npc": {
             "form": "player",
@@ -2511,7 +2527,7 @@
           "tag": "story_a5_admiral",
           "name": {
             "text": "Admiral-Chaplain Edda Strand",
-            "color": "gold"
+            "color": "#4A8FE7"
           },
           "npc": {
             "form": "player",
@@ -2730,7 +2746,7 @@
     "act5_crossing": {
       "chapter": "act5",
       "title": "The Crossing",
-      "description": "Into the fog. Past the edge of every map. Toward the Forsaken Land of the Gods.",
+      "description": "Out onto the Berserk Sea, where the charts stop. Wherever they took her, it lies past the storm.",
       "mode": "sequential",
       "on_start": [
         {
@@ -2845,7 +2861,7 @@
               "tag": "story_a5_captain",
               "name": {
                 "text": "Admiral-Chaplain Edda Strand",
-                "color": "gold"
+                "color": "#4A8FE7"
               },
               "npc": {
                 "form": "player",
@@ -2867,7 +2883,7 @@
               "italic": true
             },
             {
-              "text": "Ahead: the sea, and then not the sea.",
+              "text": "Days of grey water. Then the sky turns the colour of a bruise, and the sea starts to fight back.",
               "color": "gray",
               "italic": true
             }
@@ -2918,7 +2934,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The wall. Fog standing up out of the water like a cliff. We go in.",
+                  "text": "The Berserk Sea. Waves like moving hills, lightning out of the water as often as out of the sky - and far ahead, a wall of fog standing on the sea like a cliff.",
                   "color": "gray",
                   "italic": true
                 },
@@ -2962,7 +2978,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Then the fog parts. Around me. Only around me - a clear circle on the deck, as if it is afraid to touch.",
+                  "text": "Then the storm parts. Around me. Only around me - a clear circle on the deck, as if it is afraid to touch.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2987,7 +3003,7 @@
         {
           "type": "trigger",
           "id": "a5_fog_wall",
-          "description": "Cross the Wall of Fog",
+          "description": "Ride out the Berserk Sea",
           "on_complete": [
             {
               "type": "delay",
@@ -3023,7 +3039,8 @@
                   "lock": true,
                   "hide_hud": true,
                   "mute_music": false,
-                  "letterbox": true
+                  "letterbox": true,
+                  "until_dialogue": true
                 },
                 {
                   "type": "camera",
@@ -3196,78 +3213,147 @@
               "ticks": 100,
               "actions": [
                 {
-                  "type": "sound",
-                  "sound": "minecraft:block.wood.break",
-                  "volume": 1.0,
-                  "pitch": 0.5
-                },
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "You",
-                  "lines": [
+                  "type": "if",
+                  "condition": {
+                    "type": "forsaken_isle"
+                  },
+                  "then": [
                     {
-                      "text": "The keel grinds on stone. Not sand: ash, and under it, worked stone - steps, too big for any human foot.",
-                      "color": "gray",
-                      "italic": true
+                      "type": "sound",
+                      "sound": "minecraft:block.wood.break",
+                      "volume": 1.0,
+                      "pitch": 0.5
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "You",
+                      "lines": [
+                        {
+                          "text": "The mainmast goes over the side with a sound like the world tearing. Water comes up through the deck.",
+                          "color": "gray",
+                          "italic": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Pilot Orla Teague",
+                      "lines": [
+                        "She's done! The jolly boat - get in it and row for the gap in the fog. There, where the lightning won't fall!",
+                        "Don't look back for me. I'll follow if the sea lets me."
+                      ]
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_captain"
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_orla"
+                    },
+                    {
+                      "type": "give_item",
+                      "item": "minecraft:oak_boat",
+                      "name": {
+                        "text": "The Jolly Boat",
+                        "color": "gold"
+                      },
+                      "lore": [
+                        "Place it on the water and row.",
+                        "Make for the gap in the fog."
+                      ]
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "isle_gap",
+                      "name": {
+                        "text": "The gap in the fog",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "start_quest",
+                      "quest": "a5_row"
                     }
-                  ]
-                },
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "Pilot Orla Teague",
-                  "lines": [
-                    "This is as far as any ship goes. The rest is walking."
-                  ]
-                },
-                {
-                  "type": "remove_entities",
-                  "tag": "story_a5_captain"
-                },
-                {
-                  "type": "remove_entities",
-                  "tag": "story_a5_orla"
-                },
-                {
-                  "type": "fade",
-                  "out": true,
-                  "seconds": 1.5
-                },
-                {
-                  "type": "delay",
-                  "ticks": 35,
-                  "actions": [
+                  ],
+                  "else": [
                     {
-                      "type": "forsaken_landfall"
+                      "type": "sound",
+                      "sound": "minecraft:block.wood.break",
+                      "volume": 1.0,
+                      "pitch": 0.5
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "You",
+                      "lines": [
+                        {
+                          "text": "The keel grinds on stone. Not sand: ash, and under it, worked stone - steps, too big for any human foot.",
+                          "color": "gray",
+                          "italic": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Pilot Orla Teague",
+                      "lines": [
+                        "This is as far as any ship goes. The rest is walking."
+                      ]
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_captain"
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_orla"
                     },
                     {
                       "type": "fade",
-                      "out": false,
-                      "seconds": 3
-                    }
-                  ]
-                },
-                {
-                  "type": "delay",
-                  "ticks": 40,
-                  "actions": [
+                      "out": true,
+                      "seconds": 1.5
+                    },
                     {
-                      "type": "spawnpoint"
+                      "type": "delay",
+                      "ticks": 35,
+                      "actions": [
+                        {
+                          "type": "forsaken_landfall"
+                        },
+                        {
+                          "type": "fade",
+                          "out": false,
+                          "seconds": 3
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay",
+                      "ticks": 40,
+                      "actions": [
+                        {
+                          "type": "spawnpoint"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Walk inland, past the court of the giants, onto the island.",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "trigger",
+                      "id": "a5_landfall"
                     }
                   ]
-                },
-                {
-                  "type": "actionbar",
-                  "target": "all",
-                  "text": {
-                    "text": "Walk inland, past the court of the giants, onto the island.",
-                    "color": "gold"
-                  }
-                },
-                {
-                  "type": "trigger",
-                  "id": "a5_landfall"
                 }
               ]
             }
@@ -3281,7 +3367,7 @@
         {
           "type": "dimension",
           "dimension": "lotmcraft:forsaken_land",
-          "description": "Step onto the Forsaken Land"
+          "description": "Walk inland, past the court, onto the island"
         }
       ],
       "on_complete": [
@@ -4641,7 +4727,7 @@
           "title": "Writ of Limits",
           "author": "Admiral-Chaplain Edda Strand",
           "pages": [
-            "1. The bearer acts under the Church's authority and its alone.\n2. No bargains with heretical orders, Twilight or Aurora.\n3. The vessel (the woman) is to be PREVENTED from reaching her destination - by any means the Church approves.",
+            "1. The bearer acts under the Church's authority and its alone.\n2. No bargains with heretical orders, grey-coat or Aurora.\n3. The vessel (the woman) is to be PREVENTED from reaching her destination - by any means the Church approves.",
             "4. The bearer reports every finding.\n5. The bearer does not go where the expedition does not go.\n\nSigned: ____________"
           ]
         },

@@ -30,6 +30,7 @@ public class StoryNpcEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> SKIN = SynchedEntityData.defineId(StoryNpcEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> SLIM = SynchedEntityData.defineId(StoryNpcEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> STORY_POSE = SynchedEntityData.defineId(StoryNpcEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> NAME_THROUGH_WALLS = SynchedEntityData.defineId(StoryNpcEntity.class, EntityDataSerializers.BOOLEAN);
 
     private boolean lookAtPlayers = true;
 
@@ -79,6 +80,7 @@ public class StoryNpcEntity extends PathfinderMob {
         builder.define(SKIN, "");
         builder.define(SLIM, false);
         builder.define(STORY_POSE, "stand");
+        builder.define(NAME_THROUGH_WALLS, true);
     }
 
     @Override
@@ -111,6 +113,8 @@ public class StoryNpcEntity extends PathfinderMob {
     public void setSlim(boolean slim) { entityData.set(SLIM, slim); }
     public String getStoryPose() { return entityData.get(STORY_POSE); }
     public void setStoryPose(String pose) { entityData.set(STORY_POSE, pose == null ? "stand" : pose); }
+    public boolean nameThroughWalls() { return entityData.get(NAME_THROUGH_WALLS); }
+    public void setNameThroughWalls(boolean through) { entityData.set(NAME_THROUGH_WALLS, through); }
     public boolean isSitting() { return "sit".equals(getStoryPose()); }
     public boolean isPlayerForm() { return "player".equals(getForm()); }
     public void setLookAtPlayers(boolean look) { this.lookAtPlayers = look; }
@@ -428,6 +432,7 @@ public class StoryNpcEntity extends PathfinderMob {
         tag.putBoolean("Slim", isSlim());
         tag.putString("Pose", getStoryPose());
         tag.putBoolean("LookAtPlayers", lookAtPlayers);
+        if (!nameThroughWalls()) tag.putBoolean("NameThroughWalls", false);
         if (keepDistance > 0) tag.putFloat("KeepDistance", keepDistance);
         tag.putLong("BornAt", bornAt);
         if (vanish != null) tag.put("Vanish", vanish);
@@ -467,6 +472,7 @@ public class StoryNpcEntity extends PathfinderMob {
         if (tag.contains("Slim")) setSlim(tag.getBoolean("Slim"));
         if (tag.contains("Pose")) setStoryPose(tag.getString("Pose"));
         if (tag.contains("LookAtPlayers")) lookAtPlayers = tag.getBoolean("LookAtPlayers");
+        if (tag.contains("NameThroughWalls")) setNameThroughWalls(tag.getBoolean("NameThroughWalls"));
         keepDistance = tag.getFloat("KeepDistance");
         // No BornAt = an NPC from before vanish orders existed: old enough for any order.
         bornAt = tag.contains("BornAt") ? tag.getLong("BornAt") : 0;
@@ -509,6 +515,7 @@ public class StoryNpcEntity extends PathfinderMob {
         if (npc.has("pose")) tag.putString("Pose", StoryJson.getString(npc, "pose", "stand"));
         if (npc.has("look_at_players")) tag.putBoolean("LookAtPlayers", StoryJson.getBool(npc, "look_at_players", true));
         if (npc.has("keep_distance")) tag.putFloat("KeepDistance", StoryJson.getFloat(npc, "keep_distance", 0));
+        if (npc.has("name_through_walls")) tag.putBoolean("NameThroughWalls", StoryJson.getBool(npc, "name_through_walls", true));
         return tag.toString();
     }
 }

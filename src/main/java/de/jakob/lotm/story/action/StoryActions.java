@@ -201,15 +201,11 @@ public final class StoryActions {
         register("delay", json -> {
             int ticks = Math.max(1, StoryJson.getInt(json, "ticks", 20));
             List<StoryAction> actions = parseList(json.get("actions"));
-            return ctx -> {
-                int epoch = ctx.progress().epoch();
-                ServerScheduler.scheduleDelayed(ticks, () -> {
-                if (StoryManager.isStillCurrent(ctx) && ctx.progress().epoch() == epoch) {
-                    StoryAction.runAll(actions, ctx);
-                    StoryManager.markDirty(ctx.progress());
-                }
-                });
-            };
+            // the same JSON always gets the same key, so a delay saved before a restart finds its actions again
+            String body = json.toString();
+            String key = Integer.toHexString(body.hashCode()) + ":" + body.length();
+            de.jakob.lotm.story.engine.StoryDelays.register(key, actions);
+            return ctx -> de.jakob.lotm.story.engine.StoryDelays.schedule(ctx, key, ticks);
         });
 
         register("give", json -> {
@@ -344,6 +340,7 @@ public final class StoryActions {
             boolean bossBar = StoryJson.getBool(json, "boss_bar", false);
             double health = StoryJson.getDouble(json, "health", 0);
             float yaw = StoryJson.getFloat(json, "yaw", 0);
+            de.jakob.lotm.story.data.StorySnap snap = de.jakob.lotm.story.data.StorySnap.parse(json.get("snap"));
             net.minecraft.nbt.CompoundTag replace = !json.has("replace") || (json.get("replace").isJsonPrimitive()
                     && json.getAsJsonPrimitive("replace").isBoolean() && !json.get("replace").getAsBoolean()) ? null
                     : de.jakob.lotm.story.npc.StoryNpcVanish.parse(json.get("replace").isJsonPrimitive()
@@ -370,7 +367,7 @@ public final class StoryActions {
                 }
                 if (level == null) return;
                 net.minecraft.world.entity.Entity spawned = StoryLocations.spawn(level, id, snbt, pos.x, pos.y, pos.z, yaw, tag,
-                        name.isEmpty() ? null : name.resolve(ctx, ctx.player()), invulnerable, noAi, persistent);
+                        name.isEmpty() ? null : name.resolve(ctx, ctx.player()), invulnerable, noAi, persistent, snap);
                 if (spawned instanceof net.minecraft.world.entity.LivingEntity living) {
                     if (unkillable) living.addTag(de.jakob.lotm.story.engine.StoryCombat.UNKILLABLE_TAG);
                     if (health > 0) de.jakob.lotm.story.engine.StoryCombat.setMaxHealth(living, health);
@@ -415,7 +412,7 @@ public final class StoryActions {
                 if (announce && isNew) {
                     for (ServerPlayer p : ctx.members()) {
                         p.displayClientMessage(net.minecraft.network.chat.Component.translatable("story.lotmcraft.map.marked",
-                                shown.resolve(ctx, p), net.minecraft.network.chat.Component.keybind("key.lotmcraft.story_map"))
+                                        shown.resolve(ctx, p), net.minecraft.network.chat.Component.keybind("key.lotmcraft.story_map"))
                                 .withStyle(net.minecraft.ChatFormatting.GOLD), true);
                     }
                 }
@@ -479,6 +476,7 @@ public final class StoryActions {
             String pose = StoryJson.getString(json, "pose", null);
             Boolean slim = json.has("slim") ? StoryJson.getBool(json, "slim", false) : null;
             Boolean look = json.has("look_at_players") ? StoryJson.getBool(json, "look_at_players", true) : null;
+            Boolean throughWalls = json.has("name_through_walls") ? StoryJson.getBool(json, "name_through_walls", true) : null;
             StoryText name = StoryText.parse(json.get("name"));
             String walkTo = StoryJson.getString(json, "walk_to", null);
             if (walkTo != null) StoryParseContext.refLocation(walkTo);
@@ -527,6 +525,7 @@ public final class StoryActions {
                         else if (pose != null) npc.setStoryPose(pose);
                         if (slim != null) npc.setSlim(slim);
                         if (look != null) npc.setLookAtPlayers(look);
+                        if (throughWalls != null) npc.setNameThroughWalls(throughWalls);
                         if (keepDistance != null) npc.setKeepDistance(keepDistance);
                         if (!name.isEmpty()) npc.setCustomName(name.resolve(ctx, ctx.player()));
                     }

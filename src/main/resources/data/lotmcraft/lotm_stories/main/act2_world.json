@@ -201,7 +201,7 @@
           "tag": "story_order_hester",
           "name": {
             "text": "Lieutenant Hester",
-            "color": "gold"
+            "color": "#9B8AC4"
           },
           "yaw": 180,
           "npc": {

@@ -73,6 +73,7 @@ public class SunHaloAbility extends ToggleAbility {
 
     @Override
     public void stop(Level level, LivingEntity entity) {
+        if(!(level instanceof ServerLevel)) return;
         UUID effectUUID = activeEffects.remove(entity.getUUID());
         PacketHandler.sendToAllPlayersInSameLevel(
                 new CancelPhotonEntityEffectPacket(effectUUID),

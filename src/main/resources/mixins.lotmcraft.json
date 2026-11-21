@@ -30,7 +30,8 @@
     "IsleStormWeatherMixin",
     "IsleDuskSkyMixin",
     "SpectatorFocusPauseMixin",
-    "CreateWorldGameTabMixin"
+    "CreateWorldGameTabMixin",
+    "EyeOfOrderGlowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -17,6 +17,38 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 public class DemonessMythicalCreatureModel<T extends Entity> extends HierarchicalModel<T> {
+	// <tweaks:fields>
+	private final ModelPart tw_Long_Snake_Back1;
+	private final ModelPart tw_Long_Snake_Front2;
+	private final ModelPart tw_Long_Snake_front1;
+	private final ModelPart tw_Long_Snek_Back2;
+	private final ModelPart tw_Snake_Hair1;
+	private final ModelPart tw_Snake_Hair2;
+	private final ModelPart tw_Snake_Hair3;
+	private final ModelPart tw_ex_ear_l;
+	private final ModelPart tw_ex_ear_r;
+	private final ModelPart tw_ex_pendant;
+	private final ModelPart tw_ex_skirt_0;
+	private final ModelPart tw_ex_skirt_1;
+	private final ModelPart tw_ex_skirt_2;
+	private final ModelPart tw_ex_skirt_3;
+	private final ModelPart tw_ex_skirt_4;
+	private final ModelPart tw_ex_skirt_5;
+	private final ModelPart tw_ex_skirt_6;
+	private final ModelPart tw_ex_skirt_7;
+	private final ModelPart tw_ex_skirt_8;
+	private final ModelPart tw_ex_skirt_9;
+	private final ModelPart tw_ex_skirtlo_0;
+	private final ModelPart tw_ex_skirtlo_1;
+	private final ModelPart tw_ex_skirtlo_2;
+	private final ModelPart tw_ex_skirtlo_3;
+	private final ModelPart tw_ex_skirtlo_4;
+	private final ModelPart tw_ex_skirtlo_5;
+	private final ModelPart tw_ex_skirtlo_6;
+	private final ModelPart tw_ex_skirtlo_7;
+	private final ModelPart tw_ex_skirtlo_8;
+	private final ModelPart tw_ex_skirtlo_9;
+	// </tweaks:fields>
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "demoness_mythical_creature"), "main");
 	private final ModelPart root;
@@ -97,6 +129,38 @@ public class DemonessMythicalCreatureModel<T extends Entity> extends Hierarchica
 		this.bone4 = this.Big_snake1.getChild("bone4");
 		this.Big_snake2 = this.Clouds.getChild("Big_snake2");
 		this.Big_Snake3 = this.Clouds.getChild("Big_Snake3");
+		// <tweaks:init>
+		this.tw_Long_Snake_Back1 = root.getChild("Whole").getChild("Body").getChild("Head").getChild("Snake").getChild("Long_Snake_Back1");
+		this.tw_Long_Snake_Front2 = root.getChild("Whole").getChild("Body").getChild("Head").getChild("Snake").getChild("Long_Snake_Front2");
+		this.tw_Long_Snake_front1 = root.getChild("Whole").getChild("Body").getChild("Head").getChild("Snake").getChild("Long_Snake_front1");
+		this.tw_Long_Snek_Back2 = root.getChild("Whole").getChild("Body").getChild("Head").getChild("Snake").getChild("Long_Snek_Back2");
+		this.tw_Snake_Hair1 = root.getChild("Whole").getChild("Body").getChild("Head").getChild("Snake").getChild("Snake_Hair1");
+		this.tw_Snake_Hair2 = root.getChild("Whole").getChild("Body").getChild("Head").getChild("Snake").getChild("Snake_Hair2");
+		this.tw_Snake_Hair3 = root.getChild("Whole").getChild("Body").getChild("Head").getChild("Snake").getChild("Snake_Hair3");
+		this.tw_ex_ear_l = root.getChild("Whole").getChild("Body").getChild("Head").getChild("ex_ear_l");
+		this.tw_ex_ear_r = root.getChild("Whole").getChild("Body").getChild("Head").getChild("ex_ear_r");
+		this.tw_ex_pendant = root.getChild("Whole").getChild("Body").getChild("ex_pendant");
+		this.tw_ex_skirt_0 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_0");
+		this.tw_ex_skirt_1 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_1");
+		this.tw_ex_skirt_2 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_2");
+		this.tw_ex_skirt_3 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_3");
+		this.tw_ex_skirt_4 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_4");
+		this.tw_ex_skirt_5 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_5");
+		this.tw_ex_skirt_6 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_6");
+		this.tw_ex_skirt_7 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_7");
+		this.tw_ex_skirt_8 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_8");
+		this.tw_ex_skirt_9 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_9");
+		this.tw_ex_skirtlo_0 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_0").getChild("ex_skirtlo_0");
+		this.tw_ex_skirtlo_1 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_1").getChild("ex_skirtlo_1");
+		this.tw_ex_skirtlo_2 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_2").getChild("ex_skirtlo_2");
+		this.tw_ex_skirtlo_3 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_3").getChild("ex_skirtlo_3");
+		this.tw_ex_skirtlo_4 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_4").getChild("ex_skirtlo_4");
+		this.tw_ex_skirtlo_5 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_5").getChild("ex_skirtlo_5");
+		this.tw_ex_skirtlo_6 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_6").getChild("ex_skirtlo_6");
+		this.tw_ex_skirtlo_7 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_7").getChild("ex_skirtlo_7");
+		this.tw_ex_skirtlo_8 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_8").getChild("ex_skirtlo_8");
+		this.tw_ex_skirtlo_9 = root.getChild("Whole").getChild("Body").getChild("ex_skirt_9").getChild("ex_skirtlo_9");
+		// </tweaks:init>
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -525,7 +589,41 @@ public class DemonessMythicalCreatureModel<T extends Entity> extends Hierarchica
 
 		PartDefinition cube_r171 = Big_Snake3.addOrReplaceChild("cube_r171", CubeListBuilder.create().texOffs(48, 39).addBox(-2.3409F, 1.0808F, -2.2425F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.5588F, -2.3178F, -0.5187F, -2.4609F, 2.1817F, -2.81F));
 
-		return LayerDefinition.create(meshdefinition, 128, 128);
+		// <tweaks:parts>
+		PartDefinition ex_bust = Body.addOrReplaceChild("ex_bust", CubeListBuilder.create().texOffs(80, 144).addBox(-3.4F, 0F, -1.05F, 6.8F, 2.4F, 1.05F).texOffs(0, 150).addBox(-3F, 2.4F, -0.7F, 6F, 0.6F, 0.7F), PartPose.offset(-1F, 1.5667F, -11.55F));
+		PartDefinition ex_belt = Body.addOrReplaceChild("ex_belt", CubeListBuilder.create().texOffs(0, 137).addBox(-4.45F, 0F, -2.45F, 8.9F, 1.2F, 4.9F).texOffs(106, 144).addBox(-0.6F, -0.1F, -2.75F, 1.2F, 1.4F, 0.3F), PartPose.offset(-1F, 6.5667F, -9.35F));
+		PartDefinition ex_neck_r = Body.addOrReplaceChild("ex_neck_r", CubeListBuilder.create().texOffs(98, 144).addBox(-0.15F, 0F, -0.15F, 0.3F, 3.1F, 0.3F), PartPose.offsetAndRotation(-3.3F, -1.4333F, -11.67F, 0F, 0F, 0.81F));
+		PartDefinition ex_neck_l = Body.addOrReplaceChild("ex_neck_l", CubeListBuilder.create().texOffs(102, 144).addBox(-0.15F, 0F, -0.15F, 0.3F, 3.1F, 0.3F), PartPose.offsetAndRotation(1.3F, -1.4333F, -11.67F, 0F, 0F, -0.81F));
+		PartDefinition ex_pendant = Body.addOrReplaceChild("ex_pendant", CubeListBuilder.create().texOffs(112, 144).addBox(-0.5F, 0F, -0.25F, 1F, 1.3F, 0.5F), PartPose.offset(-1F, 0.6667F, -11.8F));
+		PartDefinition ex_skirt_0 = Body.addOrReplaceChild("ex_skirt_0", CubeListBuilder.create().texOffs(28, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(3.55F, 8.5667F, -9.35F, 0.07F, 1.5708F, 0F));
+		PartDefinition ex_skirtlo_0 = ex_skirt_0.addOrReplaceChild("ex_skirtlo_0", CubeListBuilder.create().texOffs(0, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_skirt_1 = Body.addOrReplaceChild("ex_skirt_1", CubeListBuilder.create().texOffs(38, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(2.681F, 8.5667F, -6.6756F, 0.07F, 0.9425F, 0F));
+		PartDefinition ex_skirtlo_1 = ex_skirt_1.addOrReplaceChild("ex_skirtlo_1", CubeListBuilder.create().texOffs(12, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_skirt_2 = Body.addOrReplaceChild("ex_skirt_2", CubeListBuilder.create().texOffs(48, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(0.406F, 8.5667F, -5.0227F, 0.07F, 0.3142F, 0F));
+		PartDefinition ex_skirtlo_2 = ex_skirt_2.addOrReplaceChild("ex_skirtlo_2", CubeListBuilder.create().texOffs(24, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_skirt_3 = Body.addOrReplaceChild("ex_skirt_3", CubeListBuilder.create().texOffs(58, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(-2.406F, 8.5667F, -5.0227F, 0.07F, -0.3142F, 0F));
+		PartDefinition ex_skirtlo_3 = ex_skirt_3.addOrReplaceChild("ex_skirtlo_3", CubeListBuilder.create().texOffs(36, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_skirt_4 = Body.addOrReplaceChild("ex_skirt_4", CubeListBuilder.create().texOffs(68, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(-4.681F, 8.5667F, -6.6756F, 0.07F, -0.9425F, 0F));
+		PartDefinition ex_skirtlo_4 = ex_skirt_4.addOrReplaceChild("ex_skirtlo_4", CubeListBuilder.create().texOffs(48, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_skirt_5 = Body.addOrReplaceChild("ex_skirt_5", CubeListBuilder.create().texOffs(78, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(-5.55F, 8.5667F, -9.35F, 0.07F, -1.5708F, 0F));
+		PartDefinition ex_skirtlo_5 = ex_skirt_5.addOrReplaceChild("ex_skirtlo_5", CubeListBuilder.create().texOffs(60, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_skirt_6 = Body.addOrReplaceChild("ex_skirt_6", CubeListBuilder.create().texOffs(88, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(-4.681F, 8.5667F, -12.0244F, 0.07F, -2.1991F, 0F));
+		PartDefinition ex_skirtlo_6 = ex_skirt_6.addOrReplaceChild("ex_skirtlo_6", CubeListBuilder.create().texOffs(72, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_skirt_7 = Body.addOrReplaceChild("ex_skirt_7", CubeListBuilder.create().texOffs(98, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(-2.406F, 8.5667F, -13.6773F, 0.07F, -2.8274F, 0F));
+		PartDefinition ex_skirtlo_7 = ex_skirt_7.addOrReplaceChild("ex_skirtlo_7", CubeListBuilder.create().texOffs(84, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_skirt_8 = Body.addOrReplaceChild("ex_skirt_8", CubeListBuilder.create().texOffs(108, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(0.406F, 8.5667F, -13.6773F, 0.07F, -3.4558F, 0F));
+		PartDefinition ex_skirtlo_8 = ex_skirt_8.addOrReplaceChild("ex_skirtlo_8", CubeListBuilder.create().texOffs(96, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_skirt_9 = Body.addOrReplaceChild("ex_skirt_9", CubeListBuilder.create().texOffs(118, 137).addBox(-1.6F, 0F, -0.2F, 3.2F, 6F, 0.4F), PartPose.offsetAndRotation(2.681F, 8.5667F, -12.0244F, 0.07F, -4.0841F, 0F));
+		PartDefinition ex_skirtlo_9 = ex_skirt_9.addOrReplaceChild("ex_skirtlo_9", CubeListBuilder.create().texOffs(108, 128).addBox(-2.5F, 0F, -0.2F, 5F, 8F, 0.4F), PartPose.offsetAndRotation(0F, 5.8F, 0F, 0.24F, 0F, 0F));
+		PartDefinition ex_cuff_right_sleeve = right_sleeve.addOrReplaceChild("ex_cuff_right_sleeve", CubeListBuilder.create().texOffs(0, 144).addBox(-2.3F, 0F, -2.3F, 4.6F, 0.9F, 4.6F).texOffs(14, 150).addBox(-0.4F, 0.05F, -2.55F, 0.8F, 0.8F, 0.3F), PartPose.offset(-0.3F, 8.5F, 0F));
+		PartDefinition ex_armlet_right_sleeve = right_sleeve.addOrReplaceChild("ex_armlet_right_sleeve", CubeListBuilder.create().texOffs(20, 144).addBox(-2.2F, 0F, -2.2F, 4.4F, 0.6F, 4.4F), PartPose.offset(-0.3F, 2.1F, 0F));
+		PartDefinition ex_cuff_left_sleeve = left_sleeve.addOrReplaceChild("ex_cuff_left_sleeve", CubeListBuilder.create().texOffs(40, 144).addBox(-2.3F, 0F, -2.3F, 4.6F, 0.9F, 4.6F).texOffs(18, 150).addBox(-0.4F, 0.05F, -2.55F, 0.8F, 0.8F, 0.3F), PartPose.offset(0F, 7.4F, 0F));
+		PartDefinition ex_armlet_left_sleeve = left_sleeve.addOrReplaceChild("ex_armlet_left_sleeve", CubeListBuilder.create().texOffs(60, 144).addBox(-2.2F, 0F, -2.2F, 4.4F, 0.6F, 4.4F), PartPose.offset(0F, 1F, 0F));
+		PartDefinition ex_diadem = Head.addOrReplaceChild("ex_diadem", CubeListBuilder.create().texOffs(22, 150).addBox(-3.8F, -0.7F, -0.2F, 7.6F, 0.7F, 0.3F).texOffs(116, 144).addBox(-0.5F, -1.9F, -0.35F, 1F, 1.4F, 0.4F), PartPose.offset(-1F, -8.6333F, -13.9F));
+		PartDefinition ex_ear_r = Head.addOrReplaceChild("ex_ear_r", CubeListBuilder.create().texOffs(120, 144).addBox(-0.15F, 0F, -0.15F, 0.3F, 1.3F, 0.3F).texOffs(40, 150).addBox(-0.35F, 1.3F, -0.35F, 0.7F, 1F, 0.7F), PartPose.offset(-5.6F, -4.6333F, -9.75F));
+		PartDefinition ex_ear_l = Head.addOrReplaceChild("ex_ear_l", CubeListBuilder.create().texOffs(124, 144).addBox(-0.15F, 0F, -0.15F, 0.3F, 1.3F, 0.3F).texOffs(44, 150).addBox(-0.35F, 1.3F, -0.35F, 0.7F, 1F, 0.7F), PartPose.offset(3.6F, -4.6333F, -9.75F));
+		// </tweaks:parts>
+		return LayerDefinition.create(meshdefinition, 128, 152);
 	}
 
 	private float walkBlend = 0.0F;
@@ -588,6 +686,7 @@ public class DemonessMythicalCreatureModel<T extends Entity> extends Hierarchica
 			// Write the lerped result
 			applyBlendedPose(this.idlePose, this.walkPose, this.walkBlend);
 		}
+		tweakAnim(ageInTicks / 20F, Mth.clamp(limbSwingAmount * 1.6F, 0F, 1F), limbSwing * 0.6662F); // tweaks:call
 	}
 
 
@@ -600,4 +699,48 @@ public class DemonessMythicalCreatureModel<T extends Entity> extends Hierarchica
 	public ModelPart root() {
 		return root;
 	}
+	// <tweaks:anim>
+	/** Procedural layer from tools/fx/mythic_tweaks.py, added on top of the keyframe pose. */
+	private void tweakAnim(float t, float w, float c) {
+		tw_ex_skirt_0.xRot += Mth.sin(t * 1.2F + 0.00F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_0.xRot += Mth.sin(t * 1.6F + 0.00F) * 0.06F + Mth.sin(c * 2F + 0.00F) * 0.1F * w;
+		tw_ex_skirt_1.xRot += Mth.sin(t * 1.2F + 0.63F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_1.xRot += Mth.sin(t * 1.6F + 0.90F) * 0.06F + Mth.sin(c * 2F + 0.63F) * 0.1F * w;
+		tw_ex_skirt_2.xRot += Mth.sin(t * 1.2F + 1.26F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_2.xRot += Mth.sin(t * 1.6F + 1.80F) * 0.06F + Mth.sin(c * 2F + 1.26F) * 0.1F * w;
+		tw_ex_skirt_3.xRot += Mth.sin(t * 1.2F + 1.89F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_3.xRot += Mth.sin(t * 1.6F + 2.70F) * 0.06F + Mth.sin(c * 2F + 1.88F) * 0.1F * w;
+		tw_ex_skirt_4.xRot += Mth.sin(t * 1.2F + 2.52F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_4.xRot += Mth.sin(t * 1.6F + 3.60F) * 0.06F + Mth.sin(c * 2F + 2.51F) * 0.1F * w;
+		tw_ex_skirt_5.xRot += Mth.sin(t * 1.2F + 3.15F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_5.xRot += Mth.sin(t * 1.6F + 4.50F) * 0.06F + Mth.sin(c * 2F + 3.14F) * 0.1F * w;
+		tw_ex_skirt_6.xRot += Mth.sin(t * 1.2F + 3.78F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_6.xRot += Mth.sin(t * 1.6F + 5.40F) * 0.06F + Mth.sin(c * 2F + 3.77F) * 0.1F * w;
+		tw_ex_skirt_7.xRot += Mth.sin(t * 1.2F + 4.41F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_7.xRot += Mth.sin(t * 1.6F + 6.30F) * 0.06F + Mth.sin(c * 2F + 4.40F) * 0.1F * w;
+		tw_ex_skirt_8.xRot += Mth.sin(t * 1.2F + 5.04F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_8.xRot += Mth.sin(t * 1.6F + 7.20F) * 0.06F + Mth.sin(c * 2F + 5.03F) * 0.1F * w;
+		tw_ex_skirt_9.xRot += Mth.sin(t * 1.2F + 5.67F) * 0.03F + (Mth.sin(c) * 0.5F + 0.5F) * 0.12F * w;
+		tw_ex_skirtlo_9.xRot += Mth.sin(t * 1.6F + 8.10F) * 0.06F + Mth.sin(c * 2F + 5.65F) * 0.1F * w;
+		tw_ex_ear_l.zRot += Mth.sin(t * 2.1F + 0F) * 0.2F;
+		tw_ex_ear_l.xRot += Mth.sin(t * 1.7F + 0F) * 0.12F + w * 0.2F;
+		tw_ex_ear_r.zRot += Mth.sin(t * 2.1F + 1.7F) * 0.2F;
+		tw_ex_ear_r.xRot += Mth.sin(t * 1.7F + 1.7F) * 0.12F + w * 0.2F;
+		tw_ex_pendant.xRot += Mth.sin(t * 1.5F) * 0.08F + w * 0.15F;
+		tw_Snake_Hair1.xRot += Mth.sin(t * 1.1F + 0.0F) * 0.05F;
+		tw_Snake_Hair1.zRot += Mth.sin(t * 0.9F + 0.0F) * 0.05F;
+		tw_Snake_Hair2.xRot += Mth.sin(t * 1.1F + 2.1F) * 0.05F;
+		tw_Snake_Hair2.zRot += Mth.sin(t * 0.9F + 1.3F) * 0.05F;
+		tw_Snake_Hair3.xRot += Mth.sin(t * 1.1F + 4.2F) * 0.05F;
+		tw_Snake_Hair3.zRot += Mth.sin(t * 0.9F + 2.6F) * 0.05F;
+		tw_Long_Snake_front1.yRot += Mth.sin(t * 1.4F + 0.0F) * 0.12F;
+		tw_Long_Snake_Front2.yRot += Mth.sin(t * 1.4F + 1.6F) * 0.12F;
+		tw_Long_Snake_Back1.yRot += Mth.sin(t * 1.4F + 3.2F) * 0.12F;
+		tw_Long_Snek_Back2.yRot += Mth.sin(t * 1.4F + 4.8F) * 0.12F;
+	}
+
+	private static float gate(float v, float threshold) {
+		return v > threshold ? 1F : 0F;
+	}
+	// </tweaks:anim>
 }

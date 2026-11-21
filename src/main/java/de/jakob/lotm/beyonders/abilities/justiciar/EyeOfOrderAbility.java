@@ -5,10 +5,9 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toClient.EyeOfOrderGlowPacket;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonEntityEffectPacket;
 import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
@@ -140,33 +139,9 @@ public class EyeOfOrderAbility extends ToggleAbility {
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, entity.position(), entity, this, interactionFlags, 0, 0));
     }
 
-    private static void addToTeam(ServerLevel level, LivingEntity entity, String teamName) {
-        var scoreboard = level.getScoreboard();
-        var team = scoreboard.getPlayerTeam(teamName);
-
-        if (team == null) {
-            team = scoreboard.addPlayerTeam(teamName);
-            switch (teamName) {
-                case "eye_red" -> team.setColor(ChatFormatting.RED);
-                case "eye_gold" -> team.setColor(ChatFormatting.GOLD);
-                case "eye_black" -> team.setColor(ChatFormatting.DARK_GRAY);
-            }
-        }
-
-        scoreboard.addPlayerToTeam(entity.getStringUUID(), team);
-    }
-
-    private static void removeFromTeams(ServerLevel level, LivingEntity entity) {
-        var scoreboard = level.getScoreboard();
-        var currentTeam = scoreboard.getPlayersTeam(entity.getStringUUID());
-
-        if (currentTeam != null) {
-            String teamName = currentTeam.getName();
-            if (teamName.equals("eye_red") || teamName.equals("eye_gold") || teamName.equals("eye_black")) {
-                scoreboard.removePlayerFromTeam(entity.getStringUUID(), currentTeam);
-            }
-        }
-    }
+    private static final int RED = 0xFF3B2E;
+    private static final int GOLD = 0xFFC94A;
+    private static final int BLACK = 0x4A4A4A;
 
     private static void applyGlow(EyeZone zone) {
         LivingEntity owner = zone.owner;
@@ -175,88 +150,56 @@ public class EyeOfOrderAbility extends ToggleAbility {
         List<LivingEntity> nearby = owner.level().getEntitiesOfClass(
                 LivingEntity.class,
                 owner.getBoundingBox().inflate(zone.radius),
-                e -> {
-                    if (e == owner) return false;
-
-                    return !VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(owner), e);
-                }
+                e -> e != owner && !VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(owner), e)
         );
 
-        Set<UUID> nearbyUuids = new HashSet<>();
-        for (LivingEntity e : nearby) {
-            nearbyUuids.add(e.getUUID());
-        }
-
-        for (UUID trackedId : zone.all()) {
-            if (!nearbyUuids.contains(trackedId)) {
-                LivingEntity e = (LivingEntity) zone.level.getEntity(trackedId);
-                if (e != null) {
-                    e.setGlowingTag(false);
-                    removeFromTeams(zone.level, e);
-                }
-                zone.redGlow.remove(trackedId);
-                zone.blackGlow.remove(trackedId);
-                zone.goldGlow.remove(trackedId);
-            }
-        }
+        zone.redGlow.clear();
+        zone.blackGlow.clear();
+        zone.goldGlow.clear();
+        List<Integer> ids = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
 
         for (LivingEntity target : nearby) {
-            target.setInvisible(false);
             UUID targetId = target.getUUID();
-
-            zone.redGlow.remove(targetId);
-            zone.blackGlow.remove(targetId);
-            zone.goldGlow.remove(targetId);
-
-            if (target instanceof Mob mob) {
-                if (mob.getType().getCategory() == MobCategory.MONSTER || mob.getTarget() != null) {
-                    target.setGlowingTag(true);
-                    addToTeam(zone.level, target, "eye_red");
-                    zone.redGlow.add(targetId);
-                    continue;
-                }
-            }
-
-            if (isEvilDisorderMadness(target)) {
-                target.setGlowingTag(true);
-                addToTeam(zone.level, target, "eye_black");
+            int color;
+            if (target instanceof Mob mob && (mob.getType().getCategory() == MobCategory.MONSTER || mob.getTarget() != null)) {
+                zone.redGlow.add(targetId);
+                color = RED;
+            } else if (isEvilDisorderMadness(target)) {
                 zone.blackGlow.add(targetId);
-                continue;
+                color = BLACK;
+            } else {
+                zone.goldGlow.add(targetId);
+                color = GOLD;
             }
+            ids.add(target.getId());
+            colors.add(color);
+        }
 
-            target.setGlowingTag(true);
-            addToTeam(zone.level, target, "eye_gold");
-            zone.goldGlow.add(targetId);
+        if (owner instanceof ServerPlayer player) {
+            PacketHandler.sendToPlayer(player, new EyeOfOrderGlowPacket(ids, colors));
         }
     }
 
     private static void cleanupGlow(EyeZone zone) {
-        ServerLevel level = zone.level;
-        for (UUID id : zone.all()) {
-            LivingEntity e = (LivingEntity) level.getEntity(id);
-            if (e != null) {
-                e.setGlowingTag(false);
-                removeFromTeams(level, e);
-            }
+        if (zone.owner instanceof ServerPlayer player) {
+            PacketHandler.sendToPlayer(player, EyeOfOrderGlowPacket.off());
         }
     }
 
     private static void spawnParticles(EyeZone zone) {
+        if (!(zone.owner instanceof ServerPlayer player)) return;
         ServerLevel level = zone.level;
+        dust(level, player, zone.redGlow, RED_DUST);
+        dust(level, player, zone.blackGlow, BLACK_DUST);
+        dust(level, player, zone.goldGlow, GOLD_DUST);
+    }
 
-        for (UUID id : zone.redGlow) {
-            LivingEntity e = (LivingEntity) level.getEntity(id);
-            if (e != null) ParticleUtil.spawnParticles(level, RED_DUST, e.position(), 3, 0.2, 0.1);
-        }
-
-        for (UUID id : zone.blackGlow) {
-            LivingEntity e = (LivingEntity) level.getEntity(id);
-            if (e != null) ParticleUtil.spawnParticles(level, BLACK_DUST, e.position(), 3, 0.2, 0.1);
-        }
-
-        for (UUID id : zone.goldGlow) {
-            LivingEntity e = (LivingEntity) level.getEntity(id);
-            if (e != null) ParticleUtil.spawnParticles(level, GOLD_DUST, e.position(), 3, 0.2, 0.1);
+    private static void dust(ServerLevel level, ServerPlayer player, Set<UUID> ids, DustParticleOptions dust) {
+        for (UUID id : ids) {
+            if (level.getEntity(id) instanceof LivingEntity e) {
+                level.sendParticles(player, dust, true, e.getX(), e.getY() + 0.1, e.getZ(), 3, 0.2, 0.1, 0.2, 0);
+            }
         }
     }
 

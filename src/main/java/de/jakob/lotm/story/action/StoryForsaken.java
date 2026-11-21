@@ -59,7 +59,8 @@ public final class StoryForsaken {
                     | (StoryJson.getBool(json, "hide_hud", true) ? StoryNetwork.Cutscene.HIDE_HUD : 0)
                     | (StoryJson.getBool(json, "mute_music", true) ? StoryNetwork.Cutscene.MUTE : 0)
                     | (StoryJson.getBool(json, "third_person", false) ? StoryNetwork.Cutscene.THIRD_PERSON : 0)
-                    | (StoryJson.getBool(json, "letterbox", true) ? StoryNetwork.Cutscene.LETTERBOX : 0);
+                    | (StoryJson.getBool(json, "letterbox", true) ? StoryNetwork.Cutscene.LETTERBOX : 0)
+                    | (StoryJson.getBool(json, "until_dialogue", false) ? StoryNetwork.Cutscene.UNTIL_DIALOGUE : 0);
             Target t = StoryActions.target(json);
             return ctx -> {
                 for (ServerPlayer p : ctx.targets(t)) p.connection.send(new StoryNetwork.Cutscene(flags, 0, 0, 0, 0));

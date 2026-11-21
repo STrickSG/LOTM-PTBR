@@ -185,7 +185,8 @@
           "description": "Brew and drink the Sequence 7 potion"
         }
       ],
-      "mode": "sequential"
+      "mode": "sequential",
+      "requires_sequence": 8
     },
     "act3_order_start": {
       "chapter": "act3",
@@ -313,7 +314,8 @@
             }
           ]
         }
-      ]
+      ],
+      "requires_sequence": 8
     },
     "act3_church_start": {
       "chapter": "act3",
@@ -483,7 +485,8 @@
         {
           "type": "trigger",
           "id": "a3_assigned",
-          "description": "Speak with {var:mentor_name}"
+          "description": "Speak with {var:mentor_name}",
+          "waypoint": "city.div_{var:church}_mentor"
         }
       ],
       "on_complete": [
@@ -515,7 +518,8 @@
             }
           ]
         }
-      ]
+      ],
+      "requires_sequence": 8
     },
     "act3_solo_start": {
       "chapter": "act3",
@@ -649,7 +653,7 @@
               "tag": "story_order_contact",
               "name": {
                 "text": "Hester",
-                "color": "gray"
+                "color": "#9B8AC4"
               },
               "npc": {
                 "form": "player",
@@ -719,7 +723,8 @@
             }
           ]
         }
-      ]
+      ],
+      "requires_sequence": 8
     },
     "act3_market": {
       "chapter": "act3",
@@ -840,7 +845,8 @@
           "type": "start_quest",
           "quest": "act3_advance6"
         }
-      ]
+      ],
+      "requires_sequence": 7
     },
     "act3_recipe_hunt": {
       "chapter": "act3",
@@ -853,7 +859,8 @@
           "description": "Get the formula from Lysander Crane",
           "waypoint": "black_market.broker"
         }
-      ]
+      ],
+      "requires_sequence": 7
     },
     "a3_merchant": {
       "chapter": "act3",
@@ -2257,7 +2264,8 @@
           "type": "start_quest",
           "quest": "act3_plan"
         }
-      ]
+      ],
+      "requires_sequence": 7
     },
     "act3_plan": {
       "chapter": "act3",
@@ -3462,12 +3470,11 @@
                   "italic": true,
                   "color": "gray"
                 },
-                "Your mother is being moved. Tonight, in fact. Somewhere distant - forbidden, some would say. For her safety.",
-                "She's safe. And soon you will see her. We keep our promises.",
+                "Hermes sends his regards. The circle has a chair with your name on it now. Figuratively. Mostly.",
                 {
-                  "text": "It's the first time Hester has answered a question without asking one.",
-                  "italic": true,
-                  "color": "gray"
+                  "text": "You ask about your mother. Hester pours tea, asks whether you take sugar, and talks about the weather until you leave.",
+                  "color": "gray",
+                  "italic": true
                 }
               ]
             },
@@ -3613,6 +3620,19 @@
               ]
             },
             {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "In the confusion afterwards, nobody watches the Chancellor's satchel. I take the folder with my valley's name on it.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ],
+              "_rev": "file_taken"
+            },
+            {
               "type": "give_book",
               "target": "all",
               "title": "The Sealed Village File",
@@ -3711,7 +3731,7 @@
               "author": "You",
               "pages": [
                 "The Order wanted him dead for his files. The Church wanted him alive for his files.\n\nSame man. Same reason.",
-                "From the Chancellor's coat, in the confusion: a transfer slip. 'Patient, one. Route north-east. Escort: grey. Destination: [the land beyond the coast].'"
+                "From the Chancellor's coat, in the confusion: a transfer slip. 'Patient, one. Route north-east. Escort: grey. Destination: [the coast - and a word scratched out].'"
               ]
             },
             {
@@ -3732,52 +3752,37 @@
           }
         },
         {
-          "type": "delay",
-          "ticks": 120,
-          "actions": [
+          "type": "if",
+          "_rev": "act3_next",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "order"
+          },
+          "then": [
             {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "You",
-              "lines": [
+              "type": "start_quest",
+              "quest": "act3_order_archive"
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act3_side",
+                "value": "church"
+              },
+              "then": [
                 {
-                  "text": "Everyone who knows anything says the same thing, in different words, by the end of the week.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                {
-                  "text": "She's on the move. North, then east, then off the edge of every map you've seen - toward the Forsaken Land of the Gods.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                {
-                  "text": "Time is short.",
-                  "italic": true,
-                  "color": "gray"
+                  "type": "start_quest",
+                  "quest": "act3_church_leave"
                 }
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "act3_complete",
-              "value": 1
-            },
-            {
-              "type": "trigger",
-              "id": "act3_over"
-            },
-            {
-              "type": "delay",
-              "ticks": 80,
-              "actions": [
+              ],
+              "else": [
                 {
-                  "type": "title",
-                  "title": {
-                    "text": "End of Act 3",
-                    "color": "gold"
-                  },
-                  "subtitle": "The Assassination",
-                  "stay": 100
+                  "type": "start_quest",
+                  "quest": "act3_close"
                 }
               ]
             }
@@ -3881,7 +3886,8 @@
           "seconds": 1,
           "hidden": true
         }
-      ]
+      ],
+      "requires_sequence": 8
     },
     "act3_bridge_church": {
       "_comment": "Starts Act 3 for worlds that finished Act 2 before Act 3 existed (or if the delayed start was lost).",
@@ -3924,7 +3930,8 @@
           "seconds": 1,
           "hidden": true
         }
-      ]
+      ],
+      "requires_sequence": 8
     },
     "act3_bridge_solo": {
       "_comment": "Starts Act 3 for worlds that finished Act 2 before Act 3 existed (or if the delayed start was lost).",
@@ -3967,7 +3974,8 @@
           "seconds": 1,
           "hidden": true
         }
-      ]
+      ],
+      "requires_sequence": 8
     }
   },
   "interactions": [

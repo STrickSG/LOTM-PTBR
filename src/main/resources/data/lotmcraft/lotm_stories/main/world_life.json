@@ -1284,7 +1284,8 @@
               "lock": true,
               "hide_hud": true,
               "mute_music": false,
-              "letterbox": true
+              "letterbox": true,
+              "until_dialogue": true
             },
             {
               "type": "camera",
@@ -1917,7 +1918,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -2247,7 +2249,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -2303,7 +2306,7 @@
         {
           "type": "give_book",
           "title": "Patrol Orders",
-          "author": "The Twilight Hermit Order",
+          "author": "(unsigned - grey wax, an eye)",
           "pages": [
             "To all patrols: the vessel is in the palace. The ritual waits on the sleeper's turning.\n\nA light has been seen walking alone. Do not engage. Report.",
             "(Below, in another hand:) We engaged."
@@ -2727,7 +2730,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -2769,18 +2773,12 @@
           ]
         },
         {
-          "type": "delay",
-          "ticks": 60,
-          "actions": [
-            {
-              "type": "show_choice",
-              "choice": "w_tamas"
-            }
-          ]
-        },
-        {
           "type": "trigger",
           "id": "w_candle_lit"
+        },
+        {
+          "type": "show_choice",
+          "choice": "w_tamas"
         }
       ]
     },
@@ -2913,7 +2911,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",

@@ -330,7 +330,7 @@
           "tag": "story_org_corin",
           "name": {
             "text": "Corin Vale",
-            "color": "gold"
+            "color": "#9B8AC4"
           },
           "npc": {
             "form": "player",
@@ -348,7 +348,7 @@
           "tag": "story_org_odile",
           "name": {
             "text": "Odile Marsh",
-            "color": "gold"
+            "color": "#9B8AC4"
           },
           "npc": {
             "form": "player",
@@ -383,7 +383,8 @@
               "lock": true,
               "hide_hud": true,
               "mute_music": false,
-              "letterbox": true
+              "letterbox": true,
+              "until_dialogue": true
             },
             {
               "type": "camera",
@@ -414,83 +415,59 @@
             },
             {
               "type": "delay",
-              "ticks": 40,
-              "actions": [
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "Lieutenant Hester",
-                  "lines": [
-                    "Lieutenant Hester. I run the house and I count the spoons. If you need something, you ask me. If you take something, I'll know."
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "delay",
-              "ticks": 100,
-              "actions": [
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "Ansel",
-                  "lines": [
-                    "Ansel. I keep the books - the real ones, not the ones we show people. If it was written down anywhere, I can find it."
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "delay",
-              "ticks": 160,
-              "actions": [
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "Corin Vale",
-                  "lines": [
-                    {
-                      "text": "He doesn't get up.",
-                      "color": "gray",
-                      "italic": true
-                    },
-                    "Corin. I watch things. Mostly people. You walk like someone who's been followed. Good. Keep doing that."
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "delay",
-              "ticks": 220,
-              "actions": [
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "Odile Marsh",
-                  "lines": [
-                    "Odile. I brew. Which means I'm the one who decides whether you get a potion or a funeral.",
-                    "Nobody here gets a potion for showing up. You get it for proving you won't waste it."
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "delay",
               "ticks": 300,
               "actions": [
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "Lieutenant Hester",
-                  "lines": [
-                    "So. Your first task. There's a ruined chapel north-east of here. Something sits on its altar that we want.",
-                    "Bring it back. Come back the same person who left. Then we'll talk about potions."
-                  ]
-                },
                 {
                   "type": "trigger",
                   "id": "org_meeting_done"
                 }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "Lieutenant Hester. I run the house and I count the spoons. If you need something, you ask me. If you take something, I'll know."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Ansel",
+              "lines": [
+                "Ansel. I keep the books - the real ones, not the ones we show people. If it was written down anywhere, I can find it."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Corin Vale",
+              "lines": [
+                {
+                  "text": "He doesn't get up.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "Corin. I watch things. Mostly people. You walk like someone who's been followed. Good. Keep doing that."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Odile Marsh",
+              "lines": [
+                "Odile. I brew. Which means I'm the one who decides whether you get a potion or a funeral.",
+                "Nobody here gets a potion for showing up. You get it for proving you won't waste it."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "So. Your first task. There's a ruined chapel north-east of here. Something sits on its altar that we want.",
+                "Bring it back. Come back the same person who left. Then we'll talk about potions."
               ]
             }
           ]
@@ -734,39 +711,23 @@
       "actions": [
         {
           "type": "dialogue",
+          "target": "all",
           "speaker": "The Figure",
           "lines": [
-            {
-              "text": "The Figure unfolds a map across the table. A circle is drawn on it in charcoal.",
-              "italic": true,
-              "color": "gray"
-            },
-            "Two weeks after your village, someone matching her description was seen here.",
-            "We'll help you find her. After your first mission.",
-            "That isn't a price. It's an order of things.",
+            "Your mother. You'll want to ask. Everyone at this table has lost someone.",
+            "We hear a great many things down here. Work with us, and in time you'll hear them too.",
+            "That isn't a promise. It's an order of things.",
             {
               "text": "He looks up at you as he says it - and past you, a little to the left, as if you were standing somewhere else.",
-              "italic": true,
-              "color": "gray"
+              "color": "gray",
+              "italic": true
             }
-          ]
-        },
-        {
-          "type": "give_item",
-          "item": "minecraft:map",
-          "name": {
-            "text": "Marked Map",
-            "color": "gold"
-          },
-          "lore": [
-            "A charcoal circle, and a date two weeks after the fire.",
-            "\"Last seen.\""
           ]
         },
         {
           "type": "set_var",
           "name": "first_clue_id",
-          "value": "marked_map"
+          "value": "order_promise"
         }
       ]
     },

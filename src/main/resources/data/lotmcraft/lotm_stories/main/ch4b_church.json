@@ -1,6 +1,6 @@
 {
   "story": "lotmcraft:main",
-  "_comment": "Chapter 4B: The Church. Travel to the city and tell your story at the churches (Evernight - Nighthawks, Lord of Storms - Mandated Punishers, Eternal Blazing Sun - Inquisition, Earth Mother - Fertility Order, God of Combat - Twilight Vanguard). Only because you walked out of a Beyonder incident do they offer you their division, and they promise to open a file on your village. Your mentor sends you to the Brennan farm (a farmhand drank a potion bought from a man in a grey coat); you investigate, put down what's in the barn, report, and receive the formula plus its ingredients - never a potion. You brew it yourself, drink it, and the file gives you the first lead. Mentor lines are matched with story_mentor_{var:church}. Sets: church, mentor_name, division, potion_name, first_clue_id.",
+  "_comment": "Chapter 4B: The Church. Travel to the city and tell your story at the churches. Because you walked out of a Beyonder incident they offer you their division - but none of them will look for your mother. The priest who accepts you gives you an address: the division works from a townhouse in the city, in the basement under an ordinary door (city.div_<church>_*). There the mentor and the squad meet you, send you to the Brennan farm, and give you the formula and its ingredients. Sets: church, mentor_name, division, potion_name, div_address, own_search.",
   "quests": {
     "church_travel": {
       "chapter": "path_church",
@@ -137,7 +137,8 @@
         {
           "type": "trigger",
           "id": "mentor_briefed",
-          "description": "Meet {var:mentor_name}"
+          "description": "Meet {var:mentor_name}",
+          "waypoint": "city.div_{var:church}_mentor"
         }
       ],
       "next": "church_task"
@@ -250,7 +251,8 @@
         {
           "type": "trigger",
           "id": "task_reported",
-          "description": "Report to {var:mentor_name}"
+          "description": "Report to {var:mentor_name}",
+          "waypoint": "city.div_{var:church}_mentor"
         }
       ],
       "next": "church_brew"
@@ -324,13 +326,14 @@
     },
     "church_lead": {
       "chapter": "path_church",
-      "title": "The File",
-      "description": "{var:mentor_name} promised to open a file on your village. Go and hear what's in it.",
+      "title": "One of Us",
+      "description": "You're a Beyonder now. Go back to {var:mentor_name} at the house.",
       "objectives": [
         {
           "type": "trigger",
           "id": "church_lead",
-          "description": "Speak with {var:mentor_name}"
+          "description": "Report to {var:mentor_name}",
+          "waypoint": "city.div_{var:church}_mentor"
         }
       ],
       "on_complete": [
@@ -368,18 +371,10 @@
     },
     "church_meeting": {
       "chapter": "path_church",
-      "title": "Your Squad",
-      "description": "Your mentor takes you inside to meet the people you'll serve with.",
+      "title": "The Address",
+      "description": "The church gave you an address in the city: {var:div_address}. Behind an ordinary door, the {var:division} are waiting.",
       "mode": "any",
       "on_start": [
-        {
-          "type": "dialogue",
-          "target": "all",
-          "speaker": "{var:mentor_name}",
-          "lines": [
-            "Not on the steps. Come inside - there are people you need to meet."
-          ]
-        },
         {
           "type": "if",
           "condition": {
@@ -389,61 +384,12 @@
           },
           "then": [
             {
-              "type": "npc",
-              "tag": "story_mentor_evernight",
-              "walk_to": "church_evernight.base",
-              "dz": 2,
-              "speed": 0.55
-            },
-            {
-              "type": "npc",
-              "tag": "story_priest_evernight",
-              "walk_to": "church_evernight.base",
-              "dx": -3,
-              "dz": 4,
-              "speed": 0.5
-            },
-            {
-              "type": "spawn",
-              "location": "church_evernight.base",
-              "tag": "story_squad_a",
-              "name": {
-                "text": "Nighthawk Rosamund Kell",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_11.png",
-                "slim": true
-              },
-              "yaw": 180,
-              "dx": -2,
-              "unique": true
-            },
-            {
-              "type": "spawn",
-              "location": "church_evernight.base",
-              "tag": "story_squad_b",
-              "name": {
-                "text": "Nighthawk Pike",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_5.png"
-              },
-              "yaw": 180,
-              "dx": 2,
-              "unique": true
-            },
-            {
               "type": "waypoint",
-              "location": "church_evernight.base",
+              "location": "city.div_evernight_door",
               "name": {
-                "text": "Inside the church",
+                "text": "Blackthorn Security Company, 36 Zouteland Street",
                 "color": "gold"
-              },
-              "announce": false
+              }
             }
           ]
         },
@@ -456,61 +402,12 @@
           },
           "then": [
             {
-              "type": "npc",
-              "tag": "story_mentor_storms",
-              "walk_to": "church_storms.base",
-              "dz": 2,
-              "speed": 0.55
-            },
-            {
-              "type": "npc",
-              "tag": "story_priest_storms",
-              "walk_to": "church_storms.base",
-              "dx": -3,
-              "dz": 4,
-              "speed": 0.5
-            },
-            {
-              "type": "spawn",
-              "location": "church_storms.base",
-              "tag": "story_squad_a",
-              "name": {
-                "text": "Punisher Hal Grummet",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_2.png"
-              },
-              "yaw": 180,
-              "dx": -2,
-              "unique": true
-            },
-            {
-              "type": "spawn",
-              "location": "church_storms.base",
-              "tag": "story_squad_b",
-              "name": {
-                "text": "Punisher Sloane",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_15.png",
-                "slim": true
-              },
-              "yaw": 180,
-              "dx": 2,
-              "unique": true
-            },
-            {
               "type": "waypoint",
-              "location": "church_storms.base",
+              "location": "city.div_storms_door",
               "name": {
-                "text": "Inside the church",
+                "text": "Harbour Salvage & Assurance, 9 Tidewater Row",
                 "color": "gold"
-              },
-              "announce": false
+              }
             }
           ]
         },
@@ -523,61 +420,12 @@
           },
           "then": [
             {
-              "type": "npc",
-              "tag": "story_mentor_sun",
-              "walk_to": "church_sun.base",
-              "dz": 2,
-              "speed": 0.55
-            },
-            {
-              "type": "npc",
-              "tag": "story_priest_sun",
-              "walk_to": "church_sun.base",
-              "dx": -3,
-              "dz": 4,
-              "speed": 0.5
-            },
-            {
-              "type": "spawn",
-              "location": "church_sun.base",
-              "tag": "story_squad_a",
-              "name": {
-                "text": "Inquisitor Aldric Fenn",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/mage.png"
-              },
-              "yaw": 180,
-              "dx": -2,
-              "unique": true
-            },
-            {
-              "type": "spawn",
-              "location": "church_sun.base",
-              "tag": "story_squad_b",
-              "name": {
-                "text": "Sister Juniper",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_13.png",
-                "slim": true
-              },
-              "yaw": 180,
-              "dx": 2,
-              "unique": true
-            },
-            {
               "type": "waypoint",
-              "location": "church_sun.base",
+              "location": "city.div_sun_door",
               "name": {
-                "text": "Inside the church",
+                "text": "St. Lucan's Lamp Society, 14 Candle Street",
                 "color": "gold"
-              },
-              "announce": false
+              }
             }
           ]
         },
@@ -590,61 +438,12 @@
           },
           "then": [
             {
-              "type": "npc",
-              "tag": "story_mentor_earth",
-              "walk_to": "church_earth.base",
-              "dz": 2,
-              "speed": 0.55
-            },
-            {
-              "type": "npc",
-              "tag": "story_priest_earth",
-              "walk_to": "church_earth.base",
-              "dx": -3,
-              "dz": 4,
-              "speed": 0.5
-            },
-            {
-              "type": "spawn",
-              "location": "church_earth.base",
-              "tag": "story_squad_a",
-              "name": {
-                "text": "Brother Tobias Reed",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/medieval_guy.png"
-              },
-              "yaw": 180,
-              "dx": -2,
-              "unique": true
-            },
-            {
-              "type": "spawn",
-              "location": "church_earth.base",
-              "tag": "story_squad_b",
-              "name": {
-                "text": "Sister Wila",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_14.png",
-                "slim": true
-              },
-              "yaw": 180,
-              "dx": 2,
-              "unique": true
-            },
-            {
               "type": "waypoint",
-              "location": "church_earth.base",
+              "location": "city.div_earth_door",
               "name": {
-                "text": "Inside the church",
+                "text": "Greenhand Infirmary, 5 Orchard Close",
                 "color": "gold"
-              },
-              "announce": false
+              }
             }
           ]
         },
@@ -657,60 +456,12 @@
           },
           "then": [
             {
-              "type": "npc",
-              "tag": "story_mentor_combat",
-              "walk_to": "church_combat.base",
-              "dz": 2,
-              "speed": 0.55
-            },
-            {
-              "type": "npc",
-              "tag": "story_priest_combat",
-              "walk_to": "church_combat.base",
-              "dx": -3,
-              "dz": 4,
-              "speed": 0.5
-            },
-            {
-              "type": "spawn",
-              "location": "church_combat.base",
-              "tag": "story_squad_a",
-              "name": {
-                "text": "Vanguard Kerrigan",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/knight.png"
-              },
-              "yaw": 180,
-              "dx": -2,
-              "unique": true
-            },
-            {
-              "type": "spawn",
-              "location": "church_combat.base",
-              "tag": "story_squad_b",
-              "name": {
-                "text": "Vanguard Ivo",
-                "color": "gold"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/steampunk_2.png"
-              },
-              "yaw": 180,
-              "dx": 2,
-              "unique": true
-            },
-            {
               "type": "waypoint",
-              "location": "church_combat.base",
+              "location": "city.div_combat_door",
               "name": {
-                "text": "Inside the church",
+                "text": "The Iron Hall Boxing Club, 22 Anvil Lane",
                 "color": "gold"
-              },
-              "announce": false
+              }
             }
           ]
         }
@@ -719,7 +470,8 @@
         {
           "type": "trigger",
           "id": "church_meeting_done",
-          "description": "Follow your mentor inside and meet your squad"
+          "description": "Go to {var:div_address} and find your division",
+          "waypoint": "city.div_{var:church}_door"
         }
       ],
       "every": {
@@ -737,12 +489,12 @@
                 },
                 {
                   "type": "near",
-                  "location": "church_evernight.base",
-                  "radius": 5
+                  "location": "city.div_evernight_entry",
+                  "radius": 3
                 },
                 {
                   "type": "var",
-                  "name": "w_church_met",
+                  "name": "w_div_hint",
                   "invert": true
                 }
               ]
@@ -750,84 +502,26 @@
             "then": [
               {
                 "type": "set_var",
-                "name": "w_church_met",
+                "name": "w_div_hint",
                 "value": 1
               },
               {
-                "type": "cutscene",
-                "lock": true,
-                "hide_hud": true,
-                "mute_music": false,
-                "letterbox": true
-              },
-              {
-                "type": "camera",
-                "look_at": "church_evernight.base"
-              },
-              {
-                "type": "delay",
-                "ticks": 420,
-                "actions": [
-                  {
-                    "type": "cutscene",
-                    "lock": false
-                  }
-                ]
-              },
-              {
-                "type": "dialogue",
+                "type": "actionbar",
                 "target": "all",
-                "speaker": "{var:mentor_name}",
-                "lines": [
-                  "This is your squad - the part of the Nighthawks you'll actually see. You'll eat with them, bleed with them, and file reports about both."
-                ]
+                "text": {
+                  "text": "A clerk looks up from a ledger, looks at your card, and nods at a trapdoor at the back: 'Downstairs. Mind the ladder.'",
+                  "color": "gray",
+                  "italic": true
+                }
               },
               {
-                "type": "delay",
-                "ticks": 60,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Nighthawk Rosamund Kell",
-                    "lines": [
-                      "We work nights, we sleep days, and we don't talk about either."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 120,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Nighthawk Pike",
-                    "lines": [
-                      "Pike. I carry the lantern. You'll learn why."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 190,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "{var:mentor_name}",
-                    "lines": [
-                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                      "So: a task first. Come here when you're ready for it."
-                    ]
-                  },
-                  {
-                    "type": "trigger",
-                    "id": "church_meeting_done"
-                  }
-                ]
+                "type": "waypoint",
+                "location": "city.div_evernight_hatch",
+                "name": {
+                  "text": "The trapdoor",
+                  "color": "gold"
+                },
+                "announce": false
               }
             ]
           },
@@ -843,12 +537,12 @@
                 },
                 {
                   "type": "near",
-                  "location": "church_storms.base",
-                  "radius": 5
+                  "location": "city.div_storms_entry",
+                  "radius": 3
                 },
                 {
                   "type": "var",
-                  "name": "w_church_met",
+                  "name": "w_div_hint",
                   "invert": true
                 }
               ]
@@ -856,84 +550,26 @@
             "then": [
               {
                 "type": "set_var",
-                "name": "w_church_met",
+                "name": "w_div_hint",
                 "value": 1
               },
               {
-                "type": "cutscene",
-                "lock": true,
-                "hide_hud": true,
-                "mute_music": false,
-                "letterbox": true
-              },
-              {
-                "type": "camera",
-                "look_at": "church_storms.base"
-              },
-              {
-                "type": "delay",
-                "ticks": 420,
-                "actions": [
-                  {
-                    "type": "cutscene",
-                    "lock": false
-                  }
-                ]
-              },
-              {
-                "type": "dialogue",
+                "type": "actionbar",
                 "target": "all",
-                "speaker": "{var:mentor_name}",
-                "lines": [
-                  "This is your squad - the part of the Mandated Punishers you'll actually see. You'll eat with them, bleed with them, and file reports about both."
-                ]
+                "text": {
+                  "text": "A clerk looks up from a ledger, looks at your card, and nods at a trapdoor at the back: 'Downstairs. Mind the ladder.'",
+                  "color": "gray",
+                  "italic": true
+                }
               },
               {
-                "type": "delay",
-                "ticks": 60,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Punisher Hal Grummet",
-                    "lines": [
-                      "If it breaks the law of the sea or the law of the Lord, we break it back."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 120,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Punisher Sloane",
-                    "lines": [
-                      "Sloane. I swim better than I fight. You'll be glad of it."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 190,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "{var:mentor_name}",
-                    "lines": [
-                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                      "So: a task first. Come here when you're ready for it."
-                    ]
-                  },
-                  {
-                    "type": "trigger",
-                    "id": "church_meeting_done"
-                  }
-                ]
+                "type": "waypoint",
+                "location": "city.div_storms_hatch",
+                "name": {
+                  "text": "The trapdoor",
+                  "color": "gold"
+                },
+                "announce": false
               }
             ]
           },
@@ -949,12 +585,12 @@
                 },
                 {
                   "type": "near",
-                  "location": "church_sun.base",
-                  "radius": 5
+                  "location": "city.div_sun_entry",
+                  "radius": 3
                 },
                 {
                   "type": "var",
-                  "name": "w_church_met",
+                  "name": "w_div_hint",
                   "invert": true
                 }
               ]
@@ -962,84 +598,26 @@
             "then": [
               {
                 "type": "set_var",
-                "name": "w_church_met",
+                "name": "w_div_hint",
                 "value": 1
               },
               {
-                "type": "cutscene",
-                "lock": true,
-                "hide_hud": true,
-                "mute_music": false,
-                "letterbox": true
-              },
-              {
-                "type": "camera",
-                "look_at": "church_sun.base"
-              },
-              {
-                "type": "delay",
-                "ticks": 420,
-                "actions": [
-                  {
-                    "type": "cutscene",
-                    "lock": false
-                  }
-                ]
-              },
-              {
-                "type": "dialogue",
+                "type": "actionbar",
                 "target": "all",
-                "speaker": "{var:mentor_name}",
-                "lines": [
-                  "This is your squad - the part of the Inquisition you'll actually see. You'll eat with them, bleed with them, and file reports about both."
-                ]
+                "text": {
+                  "text": "A clerk looks up from a ledger, looks at your card, and nods at a trapdoor at the back: 'Downstairs. Mind the ladder.'",
+                  "color": "gray",
+                  "italic": true
+                }
               },
               {
-                "type": "delay",
-                "ticks": 60,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Inquisitor Aldric Fenn",
-                    "lines": [
-                      "We purify what can be purified. The rest, we burn with a clear conscience."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 120,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Sister Juniper",
-                    "lines": [
-                      "Juniper. I keep the records of what we burned. They're long."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 190,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "{var:mentor_name}",
-                    "lines": [
-                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                      "So: a task first. Come here when you're ready for it."
-                    ]
-                  },
-                  {
-                    "type": "trigger",
-                    "id": "church_meeting_done"
-                  }
-                ]
+                "type": "waypoint",
+                "location": "city.div_sun_hatch",
+                "name": {
+                  "text": "The trapdoor",
+                  "color": "gold"
+                },
+                "announce": false
               }
             ]
           },
@@ -1055,12 +633,12 @@
                 },
                 {
                   "type": "near",
-                  "location": "church_earth.base",
-                  "radius": 5
+                  "location": "city.div_earth_entry",
+                  "radius": 3
                 },
                 {
                   "type": "var",
-                  "name": "w_church_met",
+                  "name": "w_div_hint",
                   "invert": true
                 }
               ]
@@ -1068,84 +646,26 @@
             "then": [
               {
                 "type": "set_var",
-                "name": "w_church_met",
+                "name": "w_div_hint",
                 "value": 1
               },
               {
-                "type": "cutscene",
-                "lock": true,
-                "hide_hud": true,
-                "mute_music": false,
-                "letterbox": true
-              },
-              {
-                "type": "camera",
-                "look_at": "church_earth.base"
-              },
-              {
-                "type": "delay",
-                "ticks": 420,
-                "actions": [
-                  {
-                    "type": "cutscene",
-                    "lock": false
-                  }
-                ]
-              },
-              {
-                "type": "dialogue",
+                "type": "actionbar",
                 "target": "all",
-                "speaker": "{var:mentor_name}",
-                "lines": [
-                  "This is your squad - the part of the Fertility Order you'll actually see. You'll eat with them, bleed with them, and file reports about both."
-                ]
+                "text": {
+                  "text": "A clerk looks up from a ledger, looks at your card, and nods at a trapdoor at the back: 'Downstairs. Mind the ladder.'",
+                  "color": "gray",
+                  "italic": true
+                }
               },
               {
-                "type": "delay",
-                "ticks": 60,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Brother Tobias Reed",
-                    "lines": [
-                      "We mend. Fields, bones, people. Sometimes we have to cut first."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 120,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Sister Wila",
-                    "lines": [
-                      "Wila. If you bleed, come to me. Don't be brave about it."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 190,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "{var:mentor_name}",
-                    "lines": [
-                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                      "So: a task first. Come here when you're ready for it."
-                    ]
-                  },
-                  {
-                    "type": "trigger",
-                    "id": "church_meeting_done"
-                  }
-                ]
+                "type": "waypoint",
+                "location": "city.div_earth_hatch",
+                "name": {
+                  "text": "The trapdoor",
+                  "color": "gold"
+                },
+                "announce": false
               }
             ]
           },
@@ -1161,8 +681,68 @@
                 },
                 {
                   "type": "near",
-                  "location": "church_combat.base",
-                  "radius": 5
+                  "location": "city.div_combat_entry",
+                  "radius": 3
+                },
+                {
+                  "type": "var",
+                  "name": "w_div_hint",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_div_hint",
+                "value": 1
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "A clerk looks up from a ledger, looks at your card, and nods at a trapdoor at the back: 'Downstairs. Mind the ladder.'",
+                  "color": "gray",
+                  "italic": true
+                }
+              },
+              {
+                "type": "waypoint",
+                "location": "city.div_combat_hatch",
+                "name": {
+                  "text": "The trapdoor",
+                  "color": "gold"
+                },
+                "announce": false
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "evernight"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "near",
+                      "location": "city.div_evernight_cellar",
+                      "radius": 8,
+                      "height": 2.5
+                    },
+                    {
+                      "type": "near",
+                      "location": "city.div_evernight_mentor",
+                      "radius": 6,
+                      "height": 2.5
+                    }
+                  ]
                 },
                 {
                   "type": "var",
@@ -1182,15 +762,34 @@
                 "lock": true,
                 "hide_hud": true,
                 "mute_music": false,
-                "letterbox": true
+                "letterbox": true,
+                "until_dialogue": true
               },
               {
                 "type": "camera",
-                "look_at": "church_combat.base"
+                "look_at": "city.div_evernight_table"
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Nighthawks' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                ]
               },
               {
                 "type": "delay",
-                "ticks": 420,
+                "ticks": 200,
+                "actions": [
+                  {
+                    "type": "trigger",
+                    "id": "church_meeting_done"
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 440,
                 "actions": [
                   {
                     "type": "cutscene",
@@ -1201,56 +800,454 @@
               {
                 "type": "dialogue",
                 "target": "all",
+                "speaker": "Nighthawk Rosamund Kell",
+                "lines": [
+                  "We work nights, we sleep days, and we don't talk about either."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Nighthawk Pike",
+                "lines": [
+                  "Pike. I carry the lantern. You'll learn why."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "This is your squad - the part of the Twilight Vanguard you'll actually see. You'll eat with them, bleed with them, and file reports about both."
+                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                  "So: a task first. Talk to me when you're ready for it."
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "storms"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "near",
+                      "location": "city.div_storms_cellar",
+                      "radius": 8,
+                      "height": 2.5
+                    },
+                    {
+                      "type": "near",
+                      "location": "city.div_storms_mentor",
+                      "radius": 6,
+                      "height": 2.5
+                    }
+                  ]
+                },
+                {
+                  "type": "var",
+                  "name": "w_church_met",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_church_met",
+                "value": 1
+              },
+              {
+                "type": "cutscene",
+                "lock": true,
+                "hide_hud": true,
+                "mute_music": false,
+                "letterbox": true,
+                "until_dialogue": true
+              },
+              {
+                "type": "camera",
+                "look_at": "city.div_storms_table"
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Mandated Punishers' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
                 ]
               },
               {
                 "type": "delay",
-                "ticks": 60,
+                "ticks": 200,
                 "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Vanguard Kerrigan",
-                    "lines": [
-                      "We stand at the front so nobody else has to. Don't make that pointless."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 120,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "Vanguard Ivo",
-                    "lines": [
-                      "Ivo. I'll spar with you every morning. You'll hate me by Thursday."
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "delay",
-                "ticks": 190,
-                "actions": [
-                  {
-                    "type": "dialogue",
-                    "target": "all",
-                    "speaker": "{var:mentor_name}",
-                    "lines": [
-                      "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                      "So: a task first. Come here when you're ready for it."
-                    ]
-                  },
                   {
                     "type": "trigger",
                     "id": "church_meeting_done"
                   }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 440,
+                "actions": [
+                  {
+                    "type": "cutscene",
+                    "lock": false
+                  }
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Punisher Hal Grummet",
+                "lines": [
+                  "If it breaks the law of the sea or the law of the Lord, we break it back."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Punisher Sloane",
+                "lines": [
+                  "Sloane. I swim better than I fight. You'll be glad of it."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                  "So: a task first. Talk to me when you're ready for it."
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "sun"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "near",
+                      "location": "city.div_sun_cellar",
+                      "radius": 8,
+                      "height": 2.5
+                    },
+                    {
+                      "type": "near",
+                      "location": "city.div_sun_mentor",
+                      "radius": 6,
+                      "height": 2.5
+                    }
+                  ]
+                },
+                {
+                  "type": "var",
+                  "name": "w_church_met",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_church_met",
+                "value": 1
+              },
+              {
+                "type": "cutscene",
+                "lock": true,
+                "hide_hud": true,
+                "mute_music": false,
+                "letterbox": true,
+                "until_dialogue": true
+              },
+              {
+                "type": "camera",
+                "look_at": "city.div_sun_table"
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Inquisition' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 200,
+                "actions": [
+                  {
+                    "type": "trigger",
+                    "id": "church_meeting_done"
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 440,
+                "actions": [
+                  {
+                    "type": "cutscene",
+                    "lock": false
+                  }
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Inquisitor Aldric Fenn",
+                "lines": [
+                  "We purify what can be purified. The rest, we burn with a clear conscience."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Sister Juniper",
+                "lines": [
+                  "Juniper. I keep the records of what we burned. They're long."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                  "So: a task first. Talk to me when you're ready for it."
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "earth"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "near",
+                      "location": "city.div_earth_cellar",
+                      "radius": 8,
+                      "height": 2.5
+                    },
+                    {
+                      "type": "near",
+                      "location": "city.div_earth_mentor",
+                      "radius": 6,
+                      "height": 2.5
+                    }
+                  ]
+                },
+                {
+                  "type": "var",
+                  "name": "w_church_met",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_church_met",
+                "value": 1
+              },
+              {
+                "type": "cutscene",
+                "lock": true,
+                "hide_hud": true,
+                "mute_music": false,
+                "letterbox": true,
+                "until_dialogue": true
+              },
+              {
+                "type": "camera",
+                "look_at": "city.div_earth_table"
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Fertility Order' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 200,
+                "actions": [
+                  {
+                    "type": "trigger",
+                    "id": "church_meeting_done"
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 440,
+                "actions": [
+                  {
+                    "type": "cutscene",
+                    "lock": false
+                  }
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Brother Tobias Reed",
+                "lines": [
+                  "We mend. Fields, bones, people. Sometimes we have to cut first."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Sister Wila",
+                "lines": [
+                  "Wila. If you bleed, come to me. Don't be brave about it."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                  "So: a task first. Talk to me when you're ready for it."
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "church",
+                  "value": "combat"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "near",
+                      "location": "city.div_combat_cellar",
+                      "radius": 8,
+                      "height": 2.5
+                    },
+                    {
+                      "type": "near",
+                      "location": "city.div_combat_mentor",
+                      "radius": 6,
+                      "height": 2.5
+                    }
+                  ]
+                },
+                {
+                  "type": "var",
+                  "name": "w_church_met",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "w_church_met",
+                "value": 1
+              },
+              {
+                "type": "cutscene",
+                "lock": true,
+                "hide_hud": true,
+                "mute_music": false,
+                "letterbox": true,
+                "until_dialogue": true
+              },
+              {
+                "type": "camera",
+                "look_at": "city.div_combat_table"
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Twilight Vanguard' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 200,
+                "actions": [
+                  {
+                    "type": "trigger",
+                    "id": "church_meeting_done"
+                  }
+                ]
+              },
+              {
+                "type": "delay",
+                "ticks": 440,
+                "actions": [
+                  {
+                    "type": "cutscene",
+                    "lock": false
+                  }
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Vanguard Kerrigan",
+                "lines": [
+                  "We stand at the front so nobody else has to. Don't make that pointless."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Vanguard Ivo",
+                "lines": [
+                  "Ivo. I'll spar with you every morning. You'll hate me by Thursday."
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "{var:mentor_name}",
+                "lines": [
+                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                  "So: a task first. Talk to me when you're ready for it."
                 ]
               }
             ]
@@ -1326,6 +1323,33 @@
                 "The Goddess keeps watch while others sleep. We have a division for people who've seen what you've seen and kept their minds: the Nighthawks.",
                 "They don't take everyone. They'd take you - if you'll take their work first."
               ]
+            },
+            {
+              "type": "delay",
+              "ticks": 2,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "My mother wasn't among the dead. Will the Church look for her?",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Evernight Deacon",
+                  "lines": [
+                    "The Goddess keeps the night for those still in it. The missing, we pray for. We do not chase them."
+                  ]
+                }
+              ],
+              "_rev": "ask_mother"
             }
           ],
           "else": [
@@ -1410,6 +1434,33 @@
                 "Most folk who live through a Beyonder mess are mad by the end of the week. You're not. That makes you useful.",
                 "We keep a company of the useful: the Mandated Punishers. We're the ones who go in when it's already gone wrong."
               ]
+            },
+            {
+              "type": "delay",
+              "ticks": 2,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "My mother wasn't among the dead. Will the Church look for her?",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Storm Chaplain",
+                  "lines": [
+                    "The sea takes people every week, and the Church doesn't fish them back out. If you want her found, you'll do the finding."
+                  ]
+                }
+              ],
+              "_rev": "ask_mother"
             }
           ],
           "else": [
@@ -1493,6 +1544,33 @@
                 "Those who walk out of a Beyonder event are sometimes... changed. Something follows them out. Nothing followed you. Not that I can see.",
                 "That is rare enough that the Inquisition will want you. We are the ones who find what hides from the light - and you have already looked at it once and lived."
               ]
+            },
+            {
+              "type": "delay",
+              "ticks": 2,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "My mother wasn't among the dead. Will the Church look for her?",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Sun Acolyte",
+                  "lines": [
+                    "The light searches out what hides from it - corruption, heresy. Not lost women. I am sorry."
+                  ]
+                }
+              ],
+              "_rev": "ask_mother"
             }
           ],
           "else": [
@@ -1577,6 +1655,33 @@
                 "And you walked out of it whole. That doesn't happen. The Fertility Order looks after what survives things it shouldn't - fields, animals, people.",
                 "They'd want you. Gently, mind. But they'd want you."
               ]
+            },
+            {
+              "type": "delay",
+              "ticks": 2,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "My mother wasn't among the dead. Will the Church look for her?",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Harvest Sister",
+                  "lines": [
+                    "Oh, love. We'll light a candle for her. But we mend what's in front of us; we haven't the hands to look for what isn't."
+                  ]
+                }
+              ],
+              "_rev": "ask_mother"
             }
           ],
           "else": [
@@ -1661,6 +1766,33 @@
                 "The God of Combat keeps a fighting order for people who have already stood on the worst day of their lives and stayed standing: the Twilight Vanguard.",
                 "You'll earn the formula like everyone earns everything here."
               ]
+            },
+            {
+              "type": "delay",
+              "ticks": 2,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "My mother wasn't among the dead. Will the Church look for her?",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Iron Chaplain",
+                  "lines": [
+                    "We fight what threatens the city. A missing woman is grief, not a threat. Grieve on your own time - we all do."
+                  ]
+                }
+              ],
+              "_rev": "ask_mother"
             }
           ],
           "else": [
@@ -2247,7 +2379,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "A man in a grey coat asking about dreams... I'll put that in the file. Brew your potion. Then drink it - and then come and find me."
+            "A man in a grey coat selling potions at the market... that's the Church's business now. I'll pass it on. Brew your potion. Then drink it - and then come and find me."
           ]
         },
         {
@@ -2331,24 +2463,10 @@
               "target": "self",
               "speaker": "Night-Watch Officer Selwyn",
               "lines": [
-                "We opened the file on your village, as promised. Since then one of our watchers keeps dreaming the same dream.",
-                "A woman at a table set for three, waiting. In the Spirit World, that kind of dream is a signpost. Someone is still holding a light for you.",
-                "Write down your dreams, too. All of them."
+                "Sleepless. It suits you - you already had the eyes for it.",
+                "Your mother? ...The Nighthawks keep watch over the city's sleep. We don't hunt the missing; there are too many of them, and the night is long.",
+                "Do the work. Keep your eyes open. That's all I can promise you."
               ]
-            },
-            {
-              "type": "give_book",
-              "target": "self",
-              "title": "Dream Journal",
-              "author": "Night Watch",
-              "pages": [
-                "The watcher's dream, copied out:\n\nA table set for three. Two places burned. One woman, waiting, with her back to the door.\n\nShe says a name. It is yours."
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "first_clue_id",
-              "value": "evernight_dream"
             }
           ]
         },
@@ -2365,24 +2483,9 @@
               "target": "self",
               "speaker": "Captain Brann Hale",
               "lines": [
-                "The file's open, like we promised. And I found something in the harbour logs.",
-                "A ship - the Grey Gull - took on one passenger the week your village burned. Paid in old coin. Asked about your village by name before she sailed.",
-                "Could be nothing. I don't think it's nothing."
+                "There's the salt in you. Good.",
+                "Your mother? We're not a search party, recruit. The Church sends us where the storm's breaking, not after every ship that didn't come home."
               ]
-            },
-            {
-              "type": "give_book",
-              "target": "self",
-              "title": "Ship's Record",
-              "author": "Harbour Office",
-              "pages": [
-                "GREY GULL - passenger manifest\n\n1 passenger, female, boarded at night.\nFare: old coin.\nNote in margin: \"asked twice about the village by the mill.\""
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "first_clue_id",
-              "value": "storms_ship_record"
             }
           ]
         },
@@ -2399,15 +2502,9 @@
               "target": "self",
               "speaker": "Brother Aurelian",
               "lines": [
-                "I will be honest with you, because you will hear it anyway. We opened the file on your village. It was not empty.",
-                "The Church already had a file on your mother. Older than your village's end. It calls her tainted.",
-                "If we find her, we will not free her first and ask questions after. Know that before you go looking."
+                "You sing in tune with the light now. Do not let it go to your head.",
+                "The Inquisition does not search for the lost. It searches for the guilty. Pray you never give me a reason to search for her."
               ]
-            },
-            {
-              "type": "set_var",
-              "name": "first_clue_id",
-              "value": "sun_tainted"
             }
           ]
         },
@@ -2424,15 +2521,9 @@
               "target": "self",
               "speaker": "Sister Maren",
               "lines": [
-                "We opened the file on your village. And the farmers around it are saying strange things.",
-                "That the fields there grew back overnight - in a circle. And that the circle points somewhere. Toward the hills, they say.",
-                "The land remembers who walked on it. Maybe it remembers her."
+                "There. You'll feel the ground differently now - like a pulse under your feet.",
+                "I'm sorry, love. Truly. But we can't spare hands for one woman when whole fields are dying. Keep her in your prayers, and keep your duties."
               ]
-            },
-            {
-              "type": "set_var",
-              "name": "first_clue_id",
-              "value": "earth_rumor"
             }
           ]
         },
@@ -2449,26 +2540,38 @@
               "target": "self",
               "speaker": "Warden Dagny Roth",
               "lines": [
-                "The file's open. Our scouts went over your valley the morning after, before the Sun's people trampled everything.",
-                "One cart left the valley that dawn. Four riders, no banners, grey coats. They took the hill road and didn't stop to water the horses.",
-                "Nobody rides like that unless they're carrying something they can't afford to lose."
+                "You held it down. Good. Now you'll learn to hold everything else.",
+                "I won't lie to you: nobody here is going to look for her. The Vanguard fights what's in front of it."
               ]
-            },
-            {
-              "type": "give_book",
-              "target": "self",
-              "title": "Scout's Report",
-              "author": "Twilight Vanguard",
-              "pages": [
-                "Morning after the fire.\n\nCart tracks, heavy, leaving the valley by the hill road. Four horses. No stops.\n\nRiders seen at the ford: grey coats, hoods up. One looked back at the smoke. The others did not."
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "first_clue_id",
-              "value": "combat_cart"
             }
           ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Then I'll look for her myself. Between their errands. In their archives, their crypts, the roads they send me down.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Nobody needs to know.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "own_search",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "first_clue_id",
+          "value": "none"
         },
         {
           "type": "trigger",
@@ -2610,7 +2713,7 @@
           "target": "all",
           "speaker": "Your squad",
           "lines": [
-            "Back already? The mentor's waiting on you."
+            "Back already? {var:mentor_name}'s in the office, down the end."
           ]
         }
       ]
@@ -2653,8 +2756,8 @@
               "target": "self",
               "speaker": "Evernight Deacon",
               "lines": [
-                "Then the Nighthawks have a new recruit, and your village has a file. Both opened tonight, by lantern light.",
-                "Officer Selwyn will take you from here. Try not to startle him."
+                "Then the Nighthawks have a new recruit. Not here, though - the cathedral is for prayer, not for the work.",
+                "The Nighthawks keep a house in the city: Blackthorn Security Company, 36 Zouteland Street. Knock, and ask for Officer Selwyn. Try not to startle him."
               ]
             },
             {
@@ -2666,6 +2769,45 @@
                 "color": "gold"
               },
               "announce": false
+            },
+            {
+              "type": "if",
+              "_rev": "address",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "evernight"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "div_address",
+                  "value": "Blackthorn Security Company, 36 Zouteland Street"
+                },
+                {
+                  "type": "give_item",
+                  "target": "self",
+                  "item": "minecraft:paper",
+                  "name": {
+                    "text": "Calling Card",
+                    "color": "gold"
+                  },
+                  "lore": [
+                    "Blackthorn Security Company",
+                    "36 Zouteland Street",
+                    "Ask for Officer Selwyn."
+                  ]
+                },
+                {
+                  "type": "waypoint",
+                  "id": "my_division",
+                  "location": "city.div_evernight_door",
+                  "name": {
+                    "text": "Blackthorn Security Company, 36 Zouteland Street",
+                    "color": "gold"
+                  }
+                }
+              ]
             },
             {
               "type": "trigger",
@@ -2716,8 +2858,8 @@
               "target": "self",
               "speaker": "Storm Chaplain",
               "lines": [
-                "Ha! Good. And we'll open a file on your village - the harbour clerks will be furious, which is half the fun.",
-                "Captain Hale will take you in hand. Mind his temper."
+                "Ha! Good. The Punishers don't drip on the cathedral floor - they work out of a salvage office, closer to the water.",
+                "Harbour Salvage & Assurance, 9 Tidewater Row. Ask for Captain Hale. Mind his temper."
               ]
             },
             {
@@ -2729,6 +2871,45 @@
                 "color": "gold"
               },
               "announce": false
+            },
+            {
+              "type": "if",
+              "_rev": "address",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "storms"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "div_address",
+                  "value": "Harbour Salvage & Assurance, 9 Tidewater Row"
+                },
+                {
+                  "type": "give_item",
+                  "target": "self",
+                  "item": "minecraft:paper",
+                  "name": {
+                    "text": "Calling Card",
+                    "color": "gold"
+                  },
+                  "lore": [
+                    "Harbour Salvage & Assurance",
+                    "9 Tidewater Row",
+                    "Ask for Captain Hale."
+                  ]
+                },
+                {
+                  "type": "waypoint",
+                  "id": "my_division",
+                  "location": "city.div_storms_door",
+                  "name": {
+                    "text": "Harbour Salvage & Assurance, 9 Tidewater Row",
+                    "color": "gold"
+                  }
+                }
+              ]
             },
             {
               "type": "trigger",
@@ -2779,8 +2960,8 @@
               "target": "self",
               "speaker": "Sun Acolyte",
               "lines": [
-                "The light accepts you. For now. Your village will be entered into the Inquisition's files - a fire like that is our concern too.",
-                "Brother Aurelian will instruct you."
+                "The light accepts you. For now. The Inquisition does its work away from the altar.",
+                "St. Lucan's Lamp Society, 14 Candle Street. Brother Aurelian will instruct you there."
               ]
             },
             {
@@ -2792,6 +2973,45 @@
                 "color": "gold"
               },
               "announce": false
+            },
+            {
+              "type": "if",
+              "_rev": "address",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "sun"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "div_address",
+                  "value": "St. Lucan's Lamp Society, 14 Candle Street"
+                },
+                {
+                  "type": "give_item",
+                  "target": "self",
+                  "item": "minecraft:paper",
+                  "name": {
+                    "text": "Calling Card",
+                    "color": "gold"
+                  },
+                  "lore": [
+                    "St. Lucan's Lamp Society",
+                    "14 Candle Street",
+                    "Ask for Brother Aurelian."
+                  ]
+                },
+                {
+                  "type": "waypoint",
+                  "id": "my_division",
+                  "location": "city.div_sun_door",
+                  "name": {
+                    "text": "St. Lucan's Lamp Society, 14 Candle Street",
+                    "color": "gold"
+                  }
+                }
+              ]
             },
             {
               "type": "trigger",
@@ -2842,8 +3062,8 @@
               "target": "self",
               "speaker": "Harvest Sister",
               "lines": [
-                "Welcome home. And we'll open a file on your village - the land deserves to be known, and so do its people.",
-                "Sister Maren will look after you - she's from near your valley."
+                "Welcome home, love. The Order's hands are mostly busy in the city - we keep an infirmary there.",
+                "Greenhand Infirmary, 5 Orchard Close. Sister Maren will look after you; she's from near your valley."
               ]
             },
             {
@@ -2855,6 +3075,45 @@
                 "color": "gold"
               },
               "announce": false
+            },
+            {
+              "type": "if",
+              "_rev": "address",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "earth"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "div_address",
+                  "value": "Greenhand Infirmary, 5 Orchard Close"
+                },
+                {
+                  "type": "give_item",
+                  "target": "self",
+                  "item": "minecraft:paper",
+                  "name": {
+                    "text": "Calling Card",
+                    "color": "gold"
+                  },
+                  "lore": [
+                    "Greenhand Infirmary",
+                    "5 Orchard Close",
+                    "Ask for Sister Maren."
+                  ]
+                },
+                {
+                  "type": "waypoint",
+                  "id": "my_division",
+                  "location": "city.div_earth_door",
+                  "name": {
+                    "text": "Greenhand Infirmary, 5 Orchard Close",
+                    "color": "gold"
+                  }
+                }
+              ]
             },
             {
               "type": "trigger",
@@ -2905,8 +3164,8 @@
               "target": "self",
               "speaker": "Iron Chaplain",
               "lines": [
-                "Good. The Vanguard will open a file on your village. When we find who did it, you'll be there.",
-                "Warden Roth is at the dummies. She's expecting you; she's always expecting someone."
+                "Good. The Vanguard doesn't train in a church. It trains where nobody asks about the bruises.",
+                "The Iron Hall Boxing Club, 22 Anvil Lane. Warden Roth is expecting you - she's always expecting someone."
               ]
             },
             {
@@ -2918,6 +3177,45 @@
                 "color": "gold"
               },
               "announce": false
+            },
+            {
+              "type": "if",
+              "_rev": "address",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "combat"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "div_address",
+                  "value": "The Iron Hall Boxing Club, 22 Anvil Lane"
+                },
+                {
+                  "type": "give_item",
+                  "target": "self",
+                  "item": "minecraft:paper",
+                  "name": {
+                    "text": "Calling Card",
+                    "color": "gold"
+                  },
+                  "lore": [
+                    "The Iron Hall Boxing Club",
+                    "22 Anvil Lane",
+                    "Ask for Warden Roth."
+                  ]
+                },
+                {
+                  "type": "waypoint",
+                  "id": "my_division",
+                  "location": "city.div_combat_door",
+                  "name": {
+                    "text": "The Iron Hall Boxing Club, 22 Anvil Lane",
+                    "color": "gold"
+                  }
+                }
+              ]
             },
             {
               "type": "trigger",

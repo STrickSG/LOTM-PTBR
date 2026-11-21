@@ -114,6 +114,13 @@ public final class StoryManager {
         }
         if (p.isActive(id)) return;
         if ((p.isCompleted(id) || p.isFailed(id)) && !quest.repeatable()) return;
+        if (quest.requiresSequence() >= 0 && !meetsSequence(ctx, quest.requiresSequence())) {
+            if (p.vars().put(SEQUENCE_WAIT + id, quest.requiresSequence()) == null) markDirty(p);
+            String gate = StoryQuest.gateQuest(quest.requiresSequence());
+            if (ctx.story().quest(gate) != null && !gate.equals(id)) startQuest(ctx, gate);
+            return;
+        }
+        if (p.vars().remove(SEQUENCE_WAIT + id) != null) markDirty(p);
         if (!enter("start " + id)) return;
         try {
             p.completed().remove(id);
@@ -129,6 +136,28 @@ public final class StoryManager {
             if (state != null && isDone(quest, state)) completeQuest(qctx, id);
         } finally {
             depth--;
+        }
+    }
+
+    public static final String SEQUENCE_WAIT = "sequence_wait.";
+
+    private static boolean meetsSequence(StoryContext ctx, int sequence) {
+        return ctx.testPlayers(pl -> de.jakob.lotm.util.BeyonderData.isBeyonder(pl)
+                && de.jakob.lotm.util.BeyonderData.getSequence(pl) <= sequence);
+    }
+
+    private static void releaseSequenceWaits(StoryContext ctx) {
+        StoryProgress p = ctx.progress();
+        for (String key : new ArrayList<>(p.vars().keySet())) {
+            if (!key.startsWith(SEQUENCE_WAIT)) continue;
+            String id = key.substring(SEQUENCE_WAIT.length());
+            StoryQuest quest = ctx.story().quest(id);
+            if (quest == null || p.isActive(id) || quest.requiresSequence() < 0) {
+                p.vars().remove(key);
+                markDirty(p);
+            } else if (meetsSequence(ctx, quest.requiresSequence())) {
+                startQuest(ctx, id);
+            }
         }
     }
 
@@ -540,6 +569,7 @@ public final class StoryManager {
             StoryProgress p = data.find(story.id().toString(), entry.getKey());
             if (p == null) continue;
             StoryContext ctx = new StoryContext(server, story, p, null, null);
+            StoryDelays.restore(server, ctx);
             deliverPendingRewards(ctx, entry.getValue());
             pollGroup(ctx, entry.getValue());
         }
@@ -558,6 +588,11 @@ public final class StoryManager {
                 continue;
             }
             state.ensureSize(quest.objectives().size());
+            if (quest.requiresSequence() >= 0 && !meetsSequence(ctx, quest.requiresSequence())) {
+                String gate = StoryQuest.gateQuest(quest.requiresSequence());
+                if (!gate.equals(questId) && ctx.story().quest(gate) != null && !p.isActive(gate)) startQuest(ctx, gate);
+                continue;
+            }
             StoryContext qctx = ctx.withQuest(questId);
             if (quest.everySeconds() > 0) {
                 long second = (now - state.startTick()) / 20L;
@@ -616,6 +651,7 @@ public final class StoryManager {
             if (p.isActive(id) || p.isCompleted(id) || p.isFailed(id)) continue;
             if (quest.startWhen().test(ctx)) startQuest(ctx, id);
         }
+        releaseSequenceWaits(ctx);
     }
 
     private static void deliverPendingRewards(StoryContext ctx, List<ServerPlayer> members) {
@@ -783,6 +819,7 @@ public final class StoryManager {
 
     private static @Nullable net.minecraft.core.GlobalPos waypointPos(StoryContext ctx, String location, boolean resolve) {
         StoryDefinition story = ctx.story();
+        location = StoryLocations.vars(ctx, location);
         net.minecraft.core.GlobalPos g = location.indexOf('.') < 0 ? StoryLocations.peek(ctx.server(), story, location + ".center") : null;
         if (g == null) g = StoryLocations.peek(ctx.server(), story, location);
         if (g == null && resolve) {
@@ -843,6 +880,7 @@ public final class StoryManager {
     }
 
     public static void onServerStarted(MinecraftServer server) {
+        StoryDelays.clear();
         StoryDefinition story = activeStory(server);
         if (story == null) return;
         boolean firstTime = !StorySavedData.get(server).isWorldSetupDone(story.id().toString());

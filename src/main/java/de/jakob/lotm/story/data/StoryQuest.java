@@ -35,6 +35,7 @@ public final class StoryQuest {
     private final boolean hidden;
     private final boolean silent;
     private final boolean repeatable;
+    private final int requiresSequence;
     private final Mode mode;
     private final List<StoryObjective> objectives;
     private final List<StoryAction> onStart;
@@ -65,6 +66,8 @@ public final class StoryQuest {
         this.hidden = StoryJson.getBool(json, "hidden", false);
         this.silent = StoryJson.getBool(json, "silent", hidden);
         this.repeatable = StoryJson.getBool(json, "repeatable", false);
+        this.requiresSequence = StoryJson.getInt(json, "requires_sequence", -1);
+        if (requiresSequence >= 0) StoryParseContext.refQuest(gateQuest(requiresSequence));
         this.mode = Mode.valueOf(StoryJson.getString(json, "mode", "all").toUpperCase());
         this.objectives = new ArrayList<>();
         for (JsonObject o : StoryJson.objectList(json.get("objectives"))) objectives.add(StoryObjectives.parse(o));
@@ -128,6 +131,8 @@ public final class StoryQuest {
     public boolean hidden() { return hidden; }
     public boolean silent() { return silent; }
     public boolean repeatable() { return repeatable; }
+    public int requiresSequence() { return requiresSequence; }
+    public static String gateQuest(int sequence) { return "seq_gate_" + sequence; }
     public Mode mode() { return mode; }
     public List<StoryObjective> objectives() { return objectives; }
     public List<StoryAction> onStart() { return onStart; }

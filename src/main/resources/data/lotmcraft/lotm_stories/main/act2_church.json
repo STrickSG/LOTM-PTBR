@@ -1,6 +1,6 @@
 {
   "story": "lotmcraft:main",
-  "_comment": "Act 2 - The Churches. One shared board (seven duties) plus two signature duties per church, all handed out by the priest; any four. Sequence 8 formula after two. Convergence: the Hidden Ledger in the Diocesan Archive's vault - an Order operative visited the valley before the fire; details and the mother clue differ per church. Optional Trial of the Potion. Closing: the Figure watches from the edge and leaves through a door.",
+  "_comment": "Act 2 - The Churches. The duties come from the board in your division's house (city.div_<church>_board) or from your mentor; any five. Sequence 8 formula after three. The Church never looks for your mother: church_own_search tracks the traces you find yourself on the duties (mother_traces). Convergence: the seized grey-coat ledger in the Diocesan Archive's vault - names for the Church, and one page for you. Optional Trial of the Potion. Closing: the Figure watches from the edge and leaves through a door.",
   "quests": {
     "act2_church_arrival": {
       "chapter": "act2_church",
@@ -22,9 +22,9 @@
           "then": [
             {
               "type": "waypoint",
-              "location": "church_evernight",
+              "location": "city.div_evernight_door",
               "name": {
-                "text": "Your church",
+                "text": "Your division's house",
                 "color": "gold"
               },
               "announce": false
@@ -41,9 +41,9 @@
           "then": [
             {
               "type": "waypoint",
-              "location": "church_storms",
+              "location": "city.div_storms_door",
               "name": {
-                "text": "Your church",
+                "text": "Your division's house",
                 "color": "gold"
               },
               "announce": false
@@ -60,9 +60,9 @@
           "then": [
             {
               "type": "waypoint",
-              "location": "church_sun",
+              "location": "city.div_sun_door",
               "name": {
-                "text": "Your church",
+                "text": "Your division's house",
                 "color": "gold"
               },
               "announce": false
@@ -79,9 +79,9 @@
           "then": [
             {
               "type": "waypoint",
-              "location": "church_earth",
+              "location": "city.div_earth_door",
               "name": {
-                "text": "Your church",
+                "text": "Your division's house",
                 "color": "gold"
               },
               "announce": false
@@ -98,9 +98,9 @@
           "then": [
             {
               "type": "waypoint",
-              "location": "church_combat",
+              "location": "city.div_combat_door",
               "name": {
-                "text": "Your church",
+                "text": "Your division's house",
                 "color": "gold"
               },
               "announce": false
@@ -112,7 +112,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Come back to the church when you're ready. You're one of us now - on paper. Let's make it true."
+            "Come down to the house when you're ready. You're one of us now - on paper. Let's make it true."
           ]
         }
       ],
@@ -121,32 +121,33 @@
         {
           "type": "trigger",
           "id": "church_intro",
-          "description": "Speak with {var:mentor_name}"
-        },
-        {
-          "type": "trigger",
-          "id": "church_spirit_back",
-          "description": "Look through the veil with {var:mentor_name}"
+          "description": "Speak with {var:mentor_name} at the house",
+          "waypoint": "city.div_{var:church}_mentor"
         }
       ],
       "on_complete": [
         {
           "type": "start_quest",
           "quest": "church_board"
+        },
+        {
+          "type": "start_quest",
+          "quest": "church_own_search"
         }
       ]
     },
     "church_board": {
       "chapter": "act2_church",
       "title": "Duties of the Initiate",
-      "description": "The priest keeps the board of duties. Any four, and you've earned your place - and something more.",
+      "description": "The duty board hangs in your division's house. Any five, and you've earned your place - and something more.",
       "waypoints": [],
       "objectives": [
         {
           "type": "trigger",
           "id": "board_done",
           "count": 5,
-          "description": "Take duties from the priest at your church (marked on your map)"
+          "description": "Take duties from the board in your division's house (marked on your map)",
+          "waypoint": "city.div_{var:church}_board"
         }
       ],
       "on_complete": [
@@ -4717,19 +4718,21 @@
           "description": "Brew and drink the Sequence 7 potion"
         }
       ],
-      "mode": "sequential"
+      "mode": "sequential",
+      "requires_sequence": 8
     },
     "church_ledger": {
       "chapter": "act2_church",
       "title": "The Hidden Ledger",
-      "description": "Four duties done: your church has opened the archive's restricted vault to you. Find the record they've been keeping about your valley.",
+      "description": "Five duties done. The Church seized a grey-coat ledger - who bought their potions, who sold them - and locked it in the archive's restricted vault unread. {var:mentor_name} wants the names.",
       "on_start": [
         {
           "type": "dialogue",
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "You've earned it. The archive's vault - the restricted one - is open to you tonight. There's a record you should read."
+            "Remember Tom Brennan's bottle? The grey coats have sold a hundred like it. The Church seized their ledger last spring and locked it in the archive vault, and nobody has read it since.",
+            "I want names. Every buyer is a Tom Brennan waiting to happen. The vault is open to you tonight."
           ]
         },
         {
@@ -4780,7 +4783,8 @@
         {
           "type": "trigger",
           "id": "ledger_told",
-          "description": "Tell {var:mentor_name}"
+          "description": "Bring {var:mentor_name} the names",
+          "waypoint": "city.div_{var:church}_mentor"
         }
       ],
       "on_complete": [
@@ -5079,10 +5083,18 @@
         {
           "type": "dialogue",
           "target": "all",
-          "speaker": "{var:mentor_name}",
+          "speaker": "You",
           "lines": [
-            "'Toward the land the gods abandoned.' Not in this city, then. Not anywhere close.",
-            "If you go after her, you'll be going a long way. We'll talk about who goes with you."
+            {
+              "text": "The Church has its names. I have a page that says 'east, to the coast', and nobody who will read it with me.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Not yet, anyway. I'll ask, when they owe me enough to say yes.",
+              "color": "gray",
+              "italic": true
+            }
           ]
         },
         {
@@ -5112,6 +5124,42 @@
             {
               "type": "start_quest",
               "quest": "act3_church_start"
+            }
+          ]
+        }
+      ]
+    },
+    "church_own_search": {
+      "chapter": "act2_church",
+      "title": "On Your Own Time",
+      "description": "The Church won't look for your mother. So you will - in the archives they send you to, the crypts, the roads, the people you meet on their errands. Nobody needs to know.",
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "mother_traces",
+            "op": ">=",
+            "value": 3
+          },
+          "description": "Find traces of her while you do the Church's work"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Three traces. A list with her name ticked off. Grey coats. East, toward the sea.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "It isn't much. It's more than the Church ever gave me.",
+              "color": "gray",
+              "italic": true
             }
           ]
         }
@@ -5146,7 +5194,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Duties come through the priest - a board of them, posted every week. Do any four and you've earned your place properly. Do two and you'll have your next formula.",
+            "Duties come through the board - the lectern by the shelves, there. Pick from it, or ask me. Do any five and you've earned your place properly. Do three and you'll have your next formula.",
             "Some duties fit what your potion wants you to be. Acting it out, we call that. The potion settles faster when you do.",
             "And every duty costs a little of your mind. Notice when it's costing too much. Rest. Pray. Come and talk to me."
           ]
@@ -5154,71 +5202,6 @@
         {
           "type": "trigger",
           "id": "church_intro"
-        },
-        {
-          "type": "dialogue",
-          "target": "self",
-          "speaker": "{var:mentor_name}",
-          "lines": [
-            "Before any of that - you should see what we protect people from. Hold still. This will feel like falling."
-          ]
-        },
-        {
-          "type": "effect",
-          "effect": "minecraft:darkness",
-          "duration": 60
-        },
-        {
-          "type": "delay",
-          "ticks": 30,
-          "actions": [
-            {
-              "type": "spirit_world",
-              "enter": true
-            },
-            {
-              "type": "dialogue",
-              "target": "self",
-              "speaker": "{var:mentor_name}",
-              "lines": [
-                {
-                  "text": "Colour with no light behind it. The church is here too - a pillar of quiet, very bright. Things drift around it like moths.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                "The Spirit World. Every place has its shadow here. Every person, too. Don't follow anything that waves.",
-                "Your shadow is... faint. Huh. Breathe. We're going back."
-              ]
-            },
-            {
-              "type": "delay",
-              "ticks": 300,
-              "actions": [
-                {
-                  "type": "effect",
-                  "effect": "minecraft:blindness",
-                  "duration": 40
-                },
-                {
-                  "type": "spirit_world",
-                  "enter": false
-                },
-                {
-                  "type": "dialogue",
-                  "target": "self",
-                  "speaker": "{var:mentor_name}",
-                  "lines": [
-                    "Back. That's the first lesson: there is always more than you see. The second is: don't go looking for it alone.",
-                    "Now. The duties."
-                  ]
-                },
-                {
-                  "type": "trigger",
-                  "id": "church_spirit_back"
-                }
-              ]
-            }
-          ]
         }
       ]
     },
@@ -5450,6 +5433,79 @@
               "color": "gray"
             }
           ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "own_search"
+              },
+              {
+                "type": "var",
+                "name": "trace.archive",
+                "invert": true
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "trace.archive",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_traces",
+              "amount": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "sound",
+                  "sound": "minecraft:block.amethyst_block.chime",
+                  "volume": 0.6,
+                  "pitch": 0.7
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Between two parish rolls, a page that doesn't belong: births, the valley by the mill.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "Her name - and beside it, in grey ink, a tick. Someone checked her off a list.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "I fold the page into my coat.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A trace of your mother (your own search).",
+                    "color": "aqua",
+                    "italic": true
+                  }
+                }
+              ]
+            }
+          ],
+          "_rev": "trace"
         }
       ]
     },
@@ -5475,6 +5531,74 @@
         {
           "type": "show_choice",
           "choice": "elsie_choice"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "own_search"
+              },
+              {
+                "type": "var",
+                "name": "trace.parish",
+                "invert": true
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "trace.parish",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_traces",
+              "amount": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "sound",
+                  "sound": "minecraft:block.amethyst_block.chime",
+                  "volume": 0.6,
+                  "pitch": 0.7
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Elsie's grandmother, half asleep by the fire, hums a tune - then stops.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "'A woman used to sing that at the market. The little ember one. Such a sad voice.' Your mother's lullaby.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A trace of your mother (your own search).",
+                    "color": "aqua",
+                    "italic": true
+                  }
+                }
+              ]
+            }
+          ],
+          "_rev": "trace"
         }
       ]
     },
@@ -5537,6 +5661,74 @@
               ]
             }
           ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "own_search"
+              },
+              {
+                "type": "var",
+                "name": "trace.crypt",
+                "invert": true
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "trace.crypt",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_traces",
+              "amount": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "sound",
+                  "sound": "minecraft:block.amethyst_block.chime",
+                  "volume": 0.6,
+                  "pitch": 0.7
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Scratched into the crypt wall, under the dust: the same shape that was cut into the ground outside our house.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "Fresh. Months old, not centuries.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A trace of your mother (your own search).",
+                    "color": "aqua",
+                    "italic": true
+                  }
+                }
+              ]
+            }
+          ],
+          "_rev": "trace"
         }
       ]
     },
@@ -5610,6 +5802,74 @@
         {
           "type": "show_choice",
           "choice": "heretic_fate"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "own_search"
+              },
+              {
+                "type": "var",
+                "name": "trace.heretic",
+                "invert": true
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "trace.heretic",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_traces",
+              "amount": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "sound",
+                  "sound": "minecraft:block.amethyst_block.chime",
+                  "volume": 0.6,
+                  "pitch": 0.7
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "As you turn away, the heretic whispers: 'You've her eyes. The singing woman.'",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "'The grey coats paid well for her. East, they said. To the sea.'",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A trace of your mother (your own search).",
+                    "color": "aqua",
+                    "italic": true
+                  }
+                }
+              ]
+            }
+          ],
+          "_rev": "trace"
         }
       ]
     },
@@ -5670,6 +5930,74 @@
               ]
             }
           ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "own_search"
+              },
+              {
+                "type": "var",
+                "name": "trace.wilds",
+                "invert": true
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "trace.wilds",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_traces",
+              "amount": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "sound",
+                  "sound": "minecraft:block.amethyst_block.chime",
+                  "volume": 0.6,
+                  "pitch": 0.7
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Tobin, unasked: 'Funny thing - the night your valley burned I saw a closed carriage on the east road.'",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "'Grey riders, horses lathered. Never stopped, never looked back.'",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A trace of your mother (your own search).",
+                    "color": "aqua",
+                    "italic": true
+                  }
+                }
+              ]
+            }
+          ],
+          "_rev": "trace"
         }
       ]
     },
@@ -6346,8 +6674,12 @@
       },
       "actions": [
         {
-          "type": "show_choice",
-          "choice": "church_board_menu"
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Priest",
+          "lines": [
+            "Your duties come from {var:mentor_name} now, at the house. The cathedral only keeps the candles lit."
+          ]
         }
       ]
     },
@@ -6366,8 +6698,12 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The duties are with the priest. Pick what suits you - and what suits your potion."
+            "The board's right there. Pick what suits you - and what suits your potion."
           ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "church_board_menu"
         }
       ]
     },
@@ -6426,6 +6762,15 @@
       "once": true,
       "actions": [
         {
+          "type": "give_book",
+          "title": "Seized Ledger",
+          "author": "(grey wax)",
+          "pages": [
+            "Buyers, spring:\n\nT. Brennan, farmhand - 'strength'.\nM. Ostler, baker's boy - 'to not be afraid'.\nA widow at Ferrow - 'to dream of him again'.\n\n(Two dozen more names.)",
+            "Sellers' notes: ask about dreams. Ask about the family. Pay in old coin.\n\nSome of the buyers are marked with a small eye."
+          ]
+        },
+        {
           "type": "if",
           "condition": {
             "type": "var",
@@ -6435,11 +6780,14 @@
           "then": [
             {
               "type": "give_book",
-              "title": "Partly Burned Record",
+              "title": "A Loose Page",
               "author": "Diocesan Archive",
+              "lore": [
+                "Tucked into the back of the ledger. You keep it."
+              ],
               "pages": [
                 "Visitor, valley parish, three nights before the fire: grey coat, an eye signet. Name: [burned]. Purpose: 'to hear her sing.'\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Delivered beyond the coast. Toward the land the gods abandoned.'"
+                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
               ]
             }
           ]
@@ -6454,11 +6802,14 @@
           "then": [
             {
               "type": "give_book",
-              "title": "Partly Burned Record",
+              "title": "A Loose Page",
               "author": "Diocesan Archive",
+              "lore": [
+                "Tucked into the back of the ledger. You keep it."
+              ],
               "pages": [
                 "Passage booked, valley landing, two days before the fire: six, grey cloaks, one 'patient'. Paid in grey tokens. Destination: [burned] coast.\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Delivered beyond the coast. Toward the land the gods abandoned.'"
+                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
               ]
             }
           ]
@@ -6473,11 +6824,14 @@
           "then": [
             {
               "type": "give_book",
-              "title": "Partly Burned Record",
+              "title": "A Loose Page",
               "author": "Diocesan Archive",
+              "lore": [
+                "Tucked into the back of the ledger. You keep it."
+              ],
               "pages": [
-                "Inquisition note, sealed: Order operative observed in valley parish. Recommendation: do not intervene. Signed [burned].\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Delivered beyond the coast. Toward the land the gods abandoned.'"
+                "Inquisition note, sealed: grey-coat operative observed in valley parish. Recommendation: do not intervene. Signed [burned].\n\n(The rest is char.)",
+                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
               ]
             }
           ]
@@ -6492,11 +6846,14 @@
           "then": [
             {
               "type": "give_book",
-              "title": "Partly Burned Record",
+              "title": "A Loose Page",
               "author": "Diocesan Archive",
+              "lore": [
+                "Tucked into the back of the ledger. You keep it."
+              ],
               "pages": [
                 "Harvest tithe report, valley: one visitor, grey coat, asked to walk the fields at night. 'Kept stopping to listen to the ground.'\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Delivered beyond the coast. Toward the land the gods abandoned.'"
+                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
               ]
             }
           ]
@@ -6511,11 +6868,14 @@
           "then": [
             {
               "type": "give_book",
-              "title": "Partly Burned Record",
+              "title": "A Loose Page",
               "author": "Diocesan Archive",
+              "lore": [
+                "Tucked into the back of the ledger. You keep it."
+              ],
               "pages": [
                 "Vanguard picket, hill road, night before the fire: one rider north, grey coat. Let through on orders from [burned].\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Delivered beyond the coast. Toward the land the gods abandoned.'"
+                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
               ]
             }
           ]
@@ -6526,14 +6886,39 @@
           "value": 1
         },
         {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "trace.ledger",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "trace.ledger",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_traces",
+              "amount": 1
+            }
+          ]
+        },
+        {
           "type": "dialogue",
           "target": "self",
           "speaker": "You",
           "lines": [
             {
-              "text": "An operative of the Order, in your valley, before the fire. Your church knew. The record says so, and then the record burns.",
-              "italic": true,
-              "color": "gray"
+              "text": "Names for the Church. And at the back, a page about my valley - a grey coat there before the fire, and the Church knew.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "I fold it into my coat. The names are theirs. This page is mine.",
+              "color": "gray",
+              "italic": true
             }
           ]
         }
@@ -6564,146 +6949,27 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "You read it. ...Yes. We knew someone was there. We didn't know why. That's the truth, as much as I have it."
+            "Names. Good - the watch will be busy for a month. Tom Brennan would have liked to know someone bothered."
           ]
         },
         {
-          "type": "if",
-          "condition": {
-            "type": "var",
-            "name": "church",
-            "value": "evernight"
-          },
-          "then": [
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
             {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "{var:mentor_name}",
-              "lines": [
-                {
-                  "text": "Selwyn has you lie down in the dim chapel. 'Dream of the ledger,' he says. You do.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                {
-                  "text": "For one heartbeat you see her - your mother - asleep, very far away, at the edge of something so large it has no edges.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                "'At the edge of the gods.' That's what I heard. You saw her face? ...Then she is alive enough to dream."
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "clue.evernight_dream_face",
-              "value": 1
+              "text": "There was something else in the vault. About my valley.",
+              "color": "gray",
+              "italic": true
             }
           ]
         },
         {
-          "type": "if",
-          "condition": {
-            "type": "var",
-            "name": "church",
-            "value": "storms"
-          },
-          "then": [
-            {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "{var:mentor_name}",
-              "lines": [
-                "The Grey Heron's log, the Ledger, the landing. Cloaked travellers, a 'sleeping woman', a far coast.",
-                "The sea took her somewhere. The sea can bring her back - if someone sails after."
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "clue.storms_far_coast",
-              "value": 1
-            }
-          ]
-        },
-        {
-          "type": "if",
-          "condition": {
-            "type": "var",
-            "name": "church",
-            "value": "sun"
-          },
-          "then": [
-            {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "{var:mentor_name}",
-              "lines": [
-                {
-                  "text": "Aurelian looks at your locket for the first time. He goes very pale.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                "Where did you get that? ...No. Don't tell me. Keep it under your collar.",
-                "The Church will be watching you now. I'm sorry. I wasn't asked."
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "clue.sun_locket",
-              "value": 1
-            },
-            {
-              "type": "set_var",
-              "name": "church_watching",
-              "value": 1
-            }
-          ]
-        },
-        {
-          "type": "if",
-          "condition": {
-            "type": "var",
-            "name": "church",
-            "value": "earth"
-          },
-          "then": [
-            {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "{var:mentor_name}",
-              "lines": [
-                "Your soil, from the valley - Maren had it tested. Same corruption as Hob's field.",
-                "The priestesses say the land remembers 'a seed older than the village itself.' Planted, not grown."
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "clue.earth_old_seed",
-              "value": 1
-            }
-          ]
-        },
-        {
-          "type": "if",
-          "condition": {
-            "type": "var",
-            "name": "church",
-            "value": "combat"
-          },
-          "then": [
-            {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "{var:mentor_name}",
-              "lines": [
-                "I showed a veteran the reports from the valley - the wounds on the dead. He went white.",
-                "He says he's seen them once before, in a book about a battlefield 'from before the gods fell'. Whoever did this is old, or works for something old."
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "clue.combat_old_battle",
-              "value": 1
-            }
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "...Then forget you read it. That vault is sealed for reasons above both of us. You have duties; see to them."
           ]
         },
         {
@@ -6727,7 +6993,8 @@
           },
           {
             "type": "sequence",
-            "min": 9
+            "min": 9,
+            "max": 9
           },
           {
             "type": "not",
@@ -6769,7 +7036,8 @@
           },
           {
             "type": "sequence",
-            "min": 9
+            "min": 9,
+            "max": 9
           },
           {
             "type": "not",
@@ -6811,7 +7079,8 @@
           },
           {
             "type": "sequence",
-            "min": 9
+            "min": 9,
+            "max": 9
           },
           {
             "type": "not",
@@ -6853,7 +7122,8 @@
           },
           {
             "type": "sequence",
-            "min": 9
+            "min": 9,
+            "max": 9
           },
           {
             "type": "not",
@@ -6895,7 +7165,8 @@
           },
           {
             "type": "sequence",
-            "min": 9
+            "min": 9,
+            "max": 9
           },
           {
             "type": "not",
@@ -6937,7 +7208,8 @@
           },
           {
             "type": "sequence",
-            "min": 8
+            "min": 8,
+            "max": 8
           },
           {
             "type": "not",
@@ -6979,7 +7251,8 @@
           },
           {
             "type": "sequence",
-            "min": 8
+            "min": 8,
+            "max": 8
           },
           {
             "type": "not",
@@ -7021,7 +7294,8 @@
           },
           {
             "type": "sequence",
-            "min": 8
+            "min": 8,
+            "max": 8
           },
           {
             "type": "not",
@@ -7063,7 +7337,8 @@
           },
           {
             "type": "sequence",
-            "min": 8
+            "min": 8,
+            "max": 8
           },
           {
             "type": "not",
@@ -7105,7 +7380,8 @@
           },
           {
             "type": "sequence",
-            "min": 8
+            "min": 8,
+            "max": 8
           },
           {
             "type": "not",
@@ -7129,6 +7405,126 @@
         {
           "type": "show_choice",
           "choice": "offer_church_advance7"
+        }
+      ]
+    },
+    {
+      "id": "div_board_evernight",
+      "block": {
+        "location": "city.div_evernight_board",
+        "radius": 2.2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "church_board"
+        },
+        {
+          "type": "var",
+          "name": "church",
+          "value": "evernight"
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "church_board_menu"
+        }
+      ]
+    },
+    {
+      "id": "div_board_storms",
+      "block": {
+        "location": "city.div_storms_board",
+        "radius": 2.2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "church_board"
+        },
+        {
+          "type": "var",
+          "name": "church",
+          "value": "storms"
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "church_board_menu"
+        }
+      ]
+    },
+    {
+      "id": "div_board_sun",
+      "block": {
+        "location": "city.div_sun_board",
+        "radius": 2.2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "church_board"
+        },
+        {
+          "type": "var",
+          "name": "church",
+          "value": "sun"
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "church_board_menu"
+        }
+      ]
+    },
+    {
+      "id": "div_board_earth",
+      "block": {
+        "location": "city.div_earth_board",
+        "radius": 2.2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "church_board"
+        },
+        {
+          "type": "var",
+          "name": "church",
+          "value": "earth"
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "church_board_menu"
+        }
+      ]
+    },
+    {
+      "id": "div_board_combat",
+      "block": {
+        "location": "city.div_combat_board",
+        "radius": 2.2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "church_board"
+        },
+        {
+          "type": "var",
+          "name": "church",
+          "value": "combat"
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "church_board_menu"
         }
       ]
     }
