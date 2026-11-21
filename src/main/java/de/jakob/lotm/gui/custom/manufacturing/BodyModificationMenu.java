@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -37,6 +38,7 @@ public class BodyModificationMenu extends ManufacturingMenu {
 
     private final List<String> pending = new ArrayList<>();
     private final LivingEntity target;
+    private int targetId;
     private boolean initialized = false;
 
     public BodyModificationMenu(int containerId, Inventory inventory) {
@@ -46,10 +48,29 @@ public class BodyModificationMenu extends ManufacturingMenu {
     public BodyModificationMenu(int containerId, Inventory inventory, LivingEntity target) {
         super(ModMenuTypes.BODY_MODIFICATION_MENU.get(), containerId, inventory, false);
         this.target = target;
+        this.targetId = target.getId();
+    }
+
+    public BodyModificationMenu(int containerId, Inventory inventory, int targetId) {
+        this(containerId, inventory, inventory.player);
+        this.targetId = targetId;
+    }
+
+    public LivingEntity displayedEntity() {
+        if (targetId >= 0 && player.level().getEntity(targetId) instanceof LivingEntity living) return living;
+        return player;
     }
 
     private boolean onGolem() {
-        return target != player;
+        return target != player && !(target instanceof Player);
+    }
+
+    private boolean onOther() {
+        return target != player && target instanceof Player;
+    }
+
+    private static boolean allowedOnOthers(String id) {
+        return !id.equals("installed_artifact") && !id.equals("propulsion");
     }
 
     private int sequence() {
@@ -78,11 +99,12 @@ public class BodyModificationMenu extends ManufacturingMenu {
         int sequence = sequence();
         Set<String> installed = BodyModifications.installed(target);
         if (onGolem()) options.add("I:golem_modifications:" + installed.size() + ":" + golemLimit());
-        else options.add("I:modification_load:" + BodyModifications.weight(player) + ":" + Math.round(BodyModifications.capReduction(player) * 1000f) / 10f);
+        else if (target instanceof Player modified) options.add("I:modification_load:" + BodyModifications.weight(modified) + ":" + Math.round(BodyModifications.capReduction(modified) * 1000f) / 10f);
         pending.add("");
         costs.add(0f);
         for (BodyModifications.Modification modification : BodyModifications.all()) {
             if (onGolem() ? !modification.forGolems() : !modification.forPlayers()) continue;
+            if (onOther() && !allowedOnOthers(modification.id())) continue;
             int count = BodyModifications.count(installed, modification.id());
             boolean has = count > 0;
             if (!has && sequence > modification.maxSequence() && !player.isCreative()) continue;
@@ -129,7 +151,7 @@ public class BodyModificationMenu extends ManufacturingMenu {
 
     @Override
     protected ItemStack craftSecondary(ServerPlayer player, int option) {
-        if (option >= pending.size() || !pending.get(option).startsWith("artifact:")) return ItemStack.EMPTY;
+        if (onOther() || option >= pending.size() || !pending.get(option).startsWith("artifact:")) return ItemStack.EMPTY;
         BodyModifications.Modification modification = BodyModifications.get("installed_artifact");
         if (modification == null) return ItemStack.EMPTY;
         if (!BodyModifications.canUndo(player, modification)) {
@@ -151,7 +173,7 @@ public class BodyModificationMenu extends ManufacturingMenu {
     @Override
     protected ItemStack craft(ServerPlayer player, int option) {
         if (option >= pending.size() || pending.get(option).isEmpty()) return ItemStack.EMPTY;
-        if (onGolem() && (!target.isAlive() || !target.getBoundingBox().inflate(GOLEM_RANGE).contains(player.position()))) return ItemStack.EMPTY;
+        if (target != player && (!target.isAlive() || !target.getBoundingBox().inflate(GOLEM_RANGE).contains(player.position()))) return ItemStack.EMPTY;
         String action = pending.get(option);
         if (action.startsWith("artifact:")) return ItemStack.EMPTY;
         boolean forceAdd = action.startsWith("add:");
@@ -159,7 +181,7 @@ public class BodyModificationMenu extends ManufacturingMenu {
         if (forceAdd) action = action.substring(4);
         if (forceRemove) action = action.substring(7);
         BodyModifications.Modification modification = BodyModifications.get(action);
-        if (modification == null) return ItemStack.EMPTY;
+        if (modification == null || (onOther() && !allowedOnOthers(modification.id()))) return ItemStack.EMPTY;
         Set<String> installed = new HashSet<>(BodyModifications.installed(target));
         boolean installedAlready = BodyModifications.count(installed, modification.id()) > 0;
         if (forceRemove || (!forceAdd && installedAlready)) {

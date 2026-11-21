@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationConsent;
+import de.jakob.lotm.util.helper.AbilityUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -45,8 +47,14 @@ public class BodyModificationAbility extends SelectableAbility {
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         if (level.isClientSide() || !(entity instanceof ServerPlayer player)) return;
         switch (abilityIndex) {
-            case 0 -> player.openMenu(new SimpleMenuProvider((containerId, inventory, opener) -> new BodyModificationMenu(containerId, inventory),
-                    Component.translatable("ability.lotmcraft.body_modification.modify")));
+            case 0 -> {
+                if (AbilityUtil.getTargetEntity(player, 3, 1.5f, true, true) instanceof ServerPlayer target && target != player) {
+                    BodyModificationConsent.request(player, target);
+                    return;
+                }
+                player.openMenu(new SimpleMenuProvider((containerId, inventory, opener) -> new BodyModificationMenu(containerId, inventory),
+                        Component.translatable("ability.lotmcraft.body_modification.modify")));
+            }
             case 1 -> BodyModificationHandler.togglePropulsion(player);
         }
     }

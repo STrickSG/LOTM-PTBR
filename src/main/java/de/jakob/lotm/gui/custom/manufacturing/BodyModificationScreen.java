@@ -181,7 +181,7 @@ public class BodyModificationScreen extends AbstractContainerScreen<BodyModifica
         int modelLeft = px + 8 + COLUMN_WIDTH + 6;
         int modelRight = px + PANEL_WIDTH - 8 - COLUMN_WIDTH - 6;
         if (minecraft != null && minecraft.player != null) {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, modelLeft, py + 16, modelRight, py + BODY_HEIGHT - 12, 52, 0.0625f, mouseX, mouseY, minecraft.player);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, modelLeft, py + 16, modelRight, py + BODY_HEIGHT - 12, 52, 0.0625f, mouseX, mouseY, menu.displayedEntity());
         }
 
         for (Slot slot : menu.slots) {

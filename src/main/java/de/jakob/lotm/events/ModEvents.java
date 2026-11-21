@@ -111,6 +111,7 @@ import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import de.jakob.lotm.beyonders.abilities.tyrant.LightningStormAbility;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationConsent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -450,6 +451,7 @@ public class ModEvents {
         OpenPathwaySelectionCommand.register(event.getDispatcher());
         CopiedAbilitiesCommand.register(event.getDispatcher());
         ArtifactCommand.register(event.getDispatcher(), event.getBuildContext());
+        BodyModificationConsent.register(event.getDispatcher());
         ProxyAbility.registerCommands(event.getDispatcher());
         ServantsAbility.registerCommands(event.getDispatcher());
         ResetPlayerShapeCommand.register(event.getDispatcher());

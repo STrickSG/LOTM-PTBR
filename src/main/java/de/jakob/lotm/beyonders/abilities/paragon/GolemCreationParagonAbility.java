@@ -67,7 +67,7 @@ public class GolemCreationParagonAbility extends SelectableAbility {
         }
         if (abilityIndex == 1) {
             player.openMenu(new SimpleMenuProvider((containerId, inventory, opener) -> new BodyModificationMenu(containerId, inventory, golem),
-                    Component.translatable("ability.lotmcraft.golem_creation.modify")));
+                    Component.translatable("ability.lotmcraft.golem_creation.modify")), buf -> buf.writeVarInt(golem.getId()));
             return;
         }
         if (!BodyModifications.installed(golem).contains("size_manipulation")) {
