@@ -57,8 +57,6 @@ public record StoredData(String pathway, Integer sequence, HonorificName honorif
                 + "\n--- Honorific Name: " + honorificName.getAllInfo()
                 + "\n--- Logout Position: " + (int) lastPosition.x + " " + (int) lastPosition.y + " " + (int) lastPosition.z
                 + "\n--- Char stack: " + java.util.Arrays.toString(charStack)
-                + "\n--- Non-adj pathway: " + nonAdjPathway
-                + "\n--- Non-adj char stack: " + Arrays.toString(nonAdjStacks)
                 + "\n--- Pathway history: " + getPathwayHistoryInfo()
                 + "\n--- Amount of prophecies: " + prophecies.size()
                 + "\n--- Sefirot: " + (claimedSefirot.isEmpty() ? "none" : claimedSefirot)

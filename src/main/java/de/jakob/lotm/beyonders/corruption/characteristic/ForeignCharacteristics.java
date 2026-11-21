@@ -88,7 +88,11 @@ public final class ForeignCharacteristics {
     //Beyonder Map text
 
     private static String stack(int[] row) {
-        return Arrays.toString(Arrays.copyOfRange(row, 0, 10));
+        int[] shown = new int[10];
+        for (int i = 0; i < 10 && i < row.length; i++) {
+            shown[i] = Math.max(0, row[i] - 1);
+        }
+        return Arrays.toString(shown);
     }
     private static String heldAt(String[] history, String pathway) {
         List<Integer> held = new ArrayList<>();
@@ -109,6 +113,7 @@ public final class ForeignCharacteristics {
         String[] history = BeyonderData.getPathwayHistory(player);
         String original = PathwayConflicts.originalPathway(history);
         String current = BeyonderData.getPathway(player, true);
+        String nonAdj = component.hasNonAdj() ? component.getNonAdjPathway() : "";
         Map<String, int[]> rows = new LinkedHashMap<>();
         for (Map.Entry<String, Integer> entry : component.adjChars().entrySet()) {
             int split = entry.getKey().lastIndexOf(':');
@@ -121,9 +126,12 @@ public final class ForeignCharacteristics {
         }
         List<String> order = new ArrayList<>();                                   // journey order, original excluded
         for (int i = history.length - 1; i >= 0; i--) {
-            if (history[i] != null && !history[i].isEmpty() && !history[i].equals(original) && !order.contains(history[i])) order.add(history[i]);
+            if (history[i] != null && !history[i].isEmpty() && !history[i].equals(original)
+                    && !history[i].equals(nonAdj) && !order.contains(history[i])) order.add(history[i]);
         }
-        for (String pathway : rows.keySet()) if (!pathway.equals(original) && !order.contains(pathway)) order.add(pathway);
+        for (String pathway : rows.keySet()) {
+            if (!pathway.equals(original) && !pathway.equals(nonAdj) && !order.contains(pathway)) order.add(pathway);
+        }
         if (order.isEmpty()) sb.append("--- Adj pathway: none\n");
         for (String pathway : order) {
             sb.append("--- Adj pathway: ").append(pathway).append(" (").append(heldAt(history, pathway)).append(")\n");

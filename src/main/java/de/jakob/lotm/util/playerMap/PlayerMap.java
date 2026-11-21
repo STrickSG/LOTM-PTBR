@@ -337,7 +337,11 @@ public class PlayerMap extends SavedData {
                 if (data.sequence() == seq) res++;
                 res += data.charStack()[seq];
             }
-            if (data.nonAdjPathway().equals(path)) res += data.nonAdjStacks()[seq];
+            if (data.nonAdjPathway().equals(path)) {
+                int stacked = data.nonAdjStacks()[seq];
+                if (data.pathway().equals(path) && data.sequence() == seq && stacked > 0) stacked--;
+                res += stacked;
+            }
         }
         return res;
     }

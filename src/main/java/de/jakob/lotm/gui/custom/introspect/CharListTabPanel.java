@@ -80,7 +80,10 @@ public class CharListTabPanel {
             for (int i = 0; kept != null && i < row.length && i < kept.length; i++) row[i] += kept[i];
             rows.put(pathway, row);
         }
-        rows.putAll(nonAdjacent);
+        for (Map.Entry<String, int[]> e : nonAdjacent.entrySet()) {
+            int[] row = rows.computeIfAbsent(e.getKey(), k -> new int[11]);
+            for (int i = 0; i < 11; i++) row[i] += e.getValue()[i];
+        }
         return rows;
     }
     private static int slotState(String pathway, int seq, int ownSeq, String[] history, boolean hasHistory) {
@@ -104,9 +107,9 @@ public class CharListTabPanel {
         g.fill(x, y, x + w, y + 1, 0xFFFF6B6B);
         g.fill(x, y + h - 1, x + w, y + h, 0xFF7A1010);
     }
-    private static String role(String pathway, String original, String current, Map<String, int[]> rows) {
+    private static String role(String pathway, String original, String current) {
         String text = pathway.equals(original) ? "Original" : "adj";
-        if (!rows.isEmpty() && isNonAdjacent(pathway)) text = "non-adj";
+        if (isNonAdjacent(pathway)) text = "non-adj";
         return pathway.equals(current) ? text + ", Current" : text;
     }
     private static boolean isNonAdjacent(String pathway) {
@@ -135,6 +138,12 @@ public class CharListTabPanel {
         boolean hasHistory = false;
         for (String h : history) if (h != null && !h.isEmpty()) hasHistory = true;
 
+        String original = "";
+        for (int k = history.length - 1; k >= 0; k--) {
+            if (history[k] != null && !history[k].isEmpty()) { original = history[k]; break; }
+        }
+        String nowPathway = localPlayer == null ? "" : BeyonderData.getPathway(localPlayer, true);
+
         int cell = (WIDTH - 10) / COLS;
         int x0 = px + 5 + ((WIDTH - 10) - cell * COLS) / 2;
         int y = py + LIST_Y;
@@ -142,9 +151,7 @@ public class CharListTabPanel {
             Map.Entry<String, int[]> row = rows.get(i);
             boolean own = i == 0;
             g.blitSprite(SPR_COUNTER, px + 4, y, WIDTH - 8, BLOCK_H - 4);
-            String original = rows.getFirst().getKey();
-            String nowPathway = Minecraft.getInstance().player == null ? "" : BeyonderData.getPathway(Minecraft.getInstance().player, true);
-            String title = CorruptionMeterRenderer.pathwayName(row.getKey()) + "  (" + role(row.getKey(), original, nowPathway, rows.stream().collect(java.util.stream.Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue))) + ")";
+            String title = CorruptionMeterRenderer.pathwayName(row.getKey()) + "  (" + role(row.getKey(), original, nowPathway) + ")";
             g.drawString(font, font.plainSubstrByWidth(title, WIDTH - 16), px + 8, y + 3, own ? TEXT_HEADING : TEXT_BODY, true);
             for (int c = 0; c < COLS; c++) {
                 int seq = FIRST_SEQ - c;
@@ -156,7 +163,7 @@ public class CharListTabPanel {
                 String header = String.valueOf(seq);
                 g.drawString(font, header, cx + (cell - font.width(header)) / 2, y + 13, state == 1 ? 0xFFFFF3C4 : state == 2 ? 0xFFFFC4C4 : TEXT_DIM, false);
                 int count = row.getValue()[seq];
-                String text = count > 0 ? String.valueOf(count) : "-";
+                String text = count > 0 ? String.valueOf(count - 1) : "-";
                 int color = count > 0 ? (state == 2 ? 0xFFFFD0D0 : GREEN) : (state == 1 ? 0xFFE6D08A : state == 2 ? 0xFFE89A9A : TEXT_DIM);
                 g.drawString(font, text, cx + (cell - font.width(text)) / 2, y + 23, color, false);
             }
