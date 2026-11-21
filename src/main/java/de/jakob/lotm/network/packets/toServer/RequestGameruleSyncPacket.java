@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import de.jakob.lotm.network.packets.toClient.SyncWoundsGamerulePacket;
 
 public record RequestGameruleSyncPacket() implements CustomPacketPayload {
     public static final Type<RequestGameruleSyncPacket> TYPE =
@@ -27,6 +28,7 @@ public record RequestGameruleSyncPacket() implements CustomPacketPayload {
             ServerPlayer player = (ServerPlayer) context.player();
             PacketHandler.sendToPlayer(player, new SyncGriefingGamerulePacket(player.level().getGameRules().getBoolean(ModGameRules.ALLOW_GRIEFING)));
             PacketHandler.sendToPlayer(player, new SyncPreLoadGamerulePacket(player.level().getGameRules().getBoolean(ModGameRules.PRE_LOAD_EFFECTS)));
+            PacketHandler.sendToPlayer(player, new SyncWoundsGamerulePacket(player.level().getGameRules().getBoolean(ModGameRules.PERMANENT_WOUNDS)));
         });
     }
 }

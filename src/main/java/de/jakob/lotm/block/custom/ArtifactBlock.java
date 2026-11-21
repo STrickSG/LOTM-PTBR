@@ -24,6 +24,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
+import de.jakob.lotm.data.ModDataComponents;
+import net.minecraft.world.phys.Vec3;
+import java.util.Objects;
 
 public class ArtifactBlock extends BaseEntityBlock {
     public static final MapCodec<ArtifactBlock> CODEC = simpleCodec(ArtifactBlock::new);
@@ -60,7 +64,10 @@ public class ArtifactBlock extends BaseEntityBlock {
             AbilityUtil.sendActionBar(player, Component.translatable("block.lotmcraft.artifact_block.suppressed").withStyle(ChatFormatting.AQUA));
             return InteractionResult.CONSUME;
         }
-        SealedArtifactItem.activate(serverLevel, player, artifact.artifact());
+        SealedArtifactData data = artifact.artifact().get(ModDataComponents.SEALED_ARTIFACT_DATA);
+        Vec3 center = Vec3.atCenterOf(pos);
+        SealedArtifactItem.activate(serverLevel, player, artifact.artifact(), user -> user.level() == serverLevel && user.distanceToSqr(center) <= 64
+                && serverLevel.getBlockEntity(pos) instanceof ArtifactBlockEntity current && Objects.equals(current.artifact().get(ModDataComponents.SEALED_ARTIFACT_DATA), data));
         artifact.setChanged();
         return InteractionResult.CONSUME;
     }

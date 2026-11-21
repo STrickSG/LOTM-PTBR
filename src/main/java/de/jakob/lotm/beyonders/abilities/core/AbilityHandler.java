@@ -55,6 +55,8 @@ import de.jakob.lotm.beyonders.abilities.tyrant.*;
 import de.jakob.lotm.beyonders.abilities.visionary.*;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.*;
 import net.minecraft.world.entity.LivingEntity;
+import de.jakob.lotm.beyonders.abilities.common.MedicalTreatmentAbility;
+import de.jakob.lotm.beyonders.abilities.common.MedicalInspectionAbility;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -95,6 +97,8 @@ public class AbilityHandler {
         abilities.add(new AlchemyAbility("alchemy_ability"));
         abilities.add(new LifeExtractionAbility("life_extraction_ability"));
         abilities.add(new BodyModificationAbility("body_modification_ability"));
+        abilities.add(new MedicalTreatmentAbility("medical_treatment_ability"));
+        abilities.add(new MedicalInspectionAbility("medical_inspection_ability"));
         abilities.add(new GolemCreationParagonAbility("golem_creation_paragon_ability"));
         abilities.add(new KnowledgeSpiritAbility("knowledge_spirit_ability"));
         abilities.add(new EnvironmentControllerAbility("environment_controller_ability"));

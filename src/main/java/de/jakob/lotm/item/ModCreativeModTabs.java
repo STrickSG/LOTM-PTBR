@@ -56,6 +56,11 @@ public class ModCreativeModTabs {
                         output.accept(ModBlocks.ARTIFACT_GATE_SUN);
                         output.accept(ModBlocks.ARTIFACT_GATE_CLOCKWORK);
                         output.accept(ModItems.BLOOD_LANCET);
+                        output.accept(ModItems.BANDAGE);
+                        output.accept(ModItems.SPLINT);
+                        output.accept(ModItems.BURN_SALVE);
+                        output.accept(ModItems.COLD_COMPRESS);
+                        output.accept(ModItems.SURGICAL_KIT);
                         output.accept(ModItems.BLANK_CHARM);
                         output.accept(ModItems.SPIRITUALITY_GEM);
                     })

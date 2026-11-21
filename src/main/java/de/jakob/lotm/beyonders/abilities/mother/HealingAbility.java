@@ -18,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import de.jakob.lotm.beyonders.permanentWounds.Wounds;
 
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -86,6 +87,7 @@ public class HealingAbility extends SelectableAbility {
 
         for(LivingEntity e : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.position(), 6, false, true)) {
             e.setHealth(Math.min(e.getMaxHealth(), e.getHealth() + restoredHealth));
+            Wounds.treat(e, restoredHealth / 100f, 0f);
             if (BeyonderData.getSequence(entity) <= 0) TwilightAging.setYears(e, TwilightAging.years(e) - 500f);
             Vec3 pos = e.getEyePosition().subtract(0, .5, 0);
             BlockPos blockPos = BlockPos.containing(pos);
@@ -111,6 +113,7 @@ public class HealingAbility extends SelectableAbility {
         float restoredHealth = getAmount(entitySeq);
 
         entity.setHealth(Math.min(entity.getMaxHealth(), entity.getHealth() + restoredHealth));
+        Wounds.treat(entity, restoredHealth / 100f, 0f);
         if (BeyonderData.getSequence(entity) <= 0) TwilightAging.setYears(entity, TwilightAging.years(entity) - 500f);
         Vec3 pos = entity.getEyePosition().subtract(0, .5, 0);
         BlockPos blockPos = BlockPos.containing(pos);

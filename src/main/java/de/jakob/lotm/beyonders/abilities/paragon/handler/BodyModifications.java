@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
+import de.jakob.lotm.beyonders.permanentWounds.WoundData;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -104,6 +105,16 @@ public final class BodyModifications {
         MODIFICATIONS.put(id, new Modification(id, weight, maxSequence, group, scope, List.of(requirements)));
     }
 
+    public static WoundData.BodyPart prostheticPart(String modificationId) {
+        return switch (modificationId) {
+            case "prosthetic_left_arm" -> WoundData.BodyPart.LEFT_ARM;
+            case "prosthetic_right_arm" -> WoundData.BodyPart.RIGHT_ARM;
+            case "prosthetic_left_leg" -> WoundData.BodyPart.LEFT_LEG;
+            case "prosthetic_right_leg" -> WoundData.BodyPart.RIGHT_LEG;
+            default -> null;
+        };
+    }
+
     public static String disguiseModel(String modificationId) {
         if (!modificationId.startsWith(DISGUISE_PREFIX)) return null;
         String key = modificationId.substring(DISGUISE_PREFIX.length());
@@ -133,6 +144,10 @@ public final class BodyModifications {
         add("hormone_receptors", 1, 4, "", Requirement.item(Items.NETHERITE_INGOT, 2), Requirement.item(Items.DRAGON_BREATH, 1));
         add("liver_kidneys", 1, 4, "", Requirement.item(Items.GOLD_INGOT, 5), Requirement.item(Items.REDSTONE, 5));
         add("ocular_enhancement", 1, 4, "", Requirement.item(Items.DIAMOND, 2), Requirement.item(Items.QUARTZ, 8));
+        add("prosthetic_left_arm", 1, 4, "", SCOPE_PLAYER, Requirement.item(Items.IRON_INGOT, 8), Requirement.item(Items.REDSTONE, 4));
+        add("prosthetic_right_arm", 1, 4, "", SCOPE_PLAYER, Requirement.item(Items.IRON_INGOT, 8), Requirement.item(Items.REDSTONE, 4));
+        add("prosthetic_left_leg", 1, 4, "", SCOPE_PLAYER, Requirement.item(Items.IRON_INGOT, 10), Requirement.item(Items.PISTON, 1));
+        add("prosthetic_right_leg", 1, 4, "", SCOPE_PLAYER, Requirement.item(Items.IRON_INGOT, 10), Requirement.item(Items.PISTON, 1));
         add("bone_density", 1, 4, "", Requirement.item(Items.COPPER_INGOT, 2), Requirement.item(Items.FEATHER, 5));
         add("propulsion", 1, 4, "", SCOPE_PLAYER, Requirement.item(Items.IRON_INGOT, 4), Requirement.item(Items.ELYTRA, 1));
         add("installed_artifact", 1, 3, "", SCOPE_PLAYER, Requirement.artifact(), Requirement.shulker());

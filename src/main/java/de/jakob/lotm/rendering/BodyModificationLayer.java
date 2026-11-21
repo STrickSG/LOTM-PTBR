@@ -42,6 +42,7 @@ public class BodyModificationLayer extends RenderLayer<AbstractClientPlayer, Pla
     private static final ResourceLocation CRYING_OBSIDIAN = block("crying_obsidian");
     private static final ResourceLocation IRON_BARS = block("iron_bars");
     private static final ResourceLocation OBSERVER = block("observer_front");
+    private static final ResourceLocation IRON = block("iron_block");
 
     private static final List<Piece> PIECES = List.of(
             new Piece("cognition_speed", Part.HEAD, GOLD, -4.1f, -7f, -4.3f, 4.1f, -6.3f, -4f),
@@ -62,6 +63,10 @@ public class BodyModificationLayer extends RenderLayer<AbstractClientPlayer, Pla
             new Piece("propulsion", Part.LEFT_LEG, COPPER, -1.5f, 6f, 2f, 1.5f, 11f, 3.5f),
             new Piece("propulsion", Part.RIGHT_LEG, BLAST_FURNACE, -1f, 11f, 2.2f, 1f, 12.5f, 3.3f),
             new Piece("propulsion", Part.LEFT_LEG, BLAST_FURNACE, -1f, 11f, 2.2f, 1f, 12.5f, 3.3f),
+            new Piece("prosthetic_left_arm", Part.LEFT_ARM, IRON, -1.1f, -2.1f, -2.1f, 3.1f, 10.1f, 2.1f),
+            new Piece("prosthetic_right_arm", Part.RIGHT_ARM, IRON, -3.1f, -2.1f, -2.1f, 1.1f, 10.1f, 2.1f),
+            new Piece("prosthetic_left_leg", Part.LEFT_LEG, IRON, -2.1f, -0.1f, -2.1f, 2.1f, 12.1f, 2.1f),
+            new Piece("prosthetic_right_leg", Part.RIGHT_LEG, IRON, -2.1f, -0.1f, -2.1f, 2.1f, 12.1f, 2.1f),
             new Piece("bone_density", Part.RIGHT_LEG, BONE, -2.2f, 4f, -2.2f, 2.2f, 5.5f, 2.2f),
             new Piece("bone_density", Part.LEFT_LEG, BONE, -2.2f, 4f, -2.2f, 2.2f, 5.5f, 2.2f)
     );

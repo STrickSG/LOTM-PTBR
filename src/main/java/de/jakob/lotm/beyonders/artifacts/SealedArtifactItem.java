@@ -60,6 +60,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.common.ItemAbility;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import java.util.function.Predicate;
 
 import java.util.List;
 import java.util.Objects;
@@ -122,6 +124,12 @@ public class SealedArtifactItem extends Item {
 
     public static boolean activate(ServerLevel level, Player player, ItemStack stack) {
         SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+        if (data == null) return false;
+        return activate(level, player, stack, ArtifactToggleTracker.carried(data));
+    }
+
+    public static boolean activate(ServerLevel level, Player player, ItemStack stack, Predicate<ServerPlayer> present) {
+        SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
         if (data == null || data.abilities().isEmpty()) return false;
         int grade = SealedArtifactHandler.getGrade(data.sequence());
         if (ArtifactInfluenceHandler.refuses(player, data)) {
@@ -144,6 +152,7 @@ public class SealedArtifactItem extends Item {
 
         // Use the ability
         ability.useAbility(level, player, beyonder && !LivingArtifacts.freeCast(stack), false, true, false);
+        if (ability instanceof ToggleAbility toggle && player instanceof ServerPlayer serverPlayer) ArtifactToggleTracker.onActivated(serverPlayer, toggle, present);
         LivingArtifacts.onUsed(player, stack);
         if (!beyonder) player.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(SANITY_COST[grade], player);
         ArtifactInfluenceHandler.onArtifactUsed((ServerPlayer) player, stack, data);

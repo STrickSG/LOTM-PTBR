@@ -79,6 +79,9 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.joml.Random;
+import de.jakob.lotm.beyonders.permanentWounds.WoundData;
+import de.jakob.lotm.gui.custom.wounds.WoundScreen;
+import net.minecraft.nbt.CompoundTag;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -139,6 +142,12 @@ public class ClientHandler {
             if (confirmed) PacketHandler.sendToServer(new RemoveSpatialCagePacket(cage));
             Minecraft.getInstance().setScreen(null);
         }, Component.translatable("ability.lotmcraft.spatial_cage.remove_title"), message));
+    }
+
+    public static void openWoundInspection(int entityId, CompoundTag data) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null || !(minecraft.level.getEntity(entityId) instanceof LivingEntity target)) return;
+        minecraft.setScreen(new WoundScreen(target, target == minecraft.player, WoundData.load(data)));
     }
 
     public static void openConcealSecretScreen(List<String> words) {

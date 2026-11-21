@@ -5,6 +5,7 @@ import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationHandler
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.AbyssMentalResistanceAbility;
+import de.jakob.lotm.beyonders.permanentWounds.MentalHealth;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSanityPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -41,6 +42,10 @@ public class SanityComponent {
     }
 
     public void increaseSanityAndSync(float amount, LivingEntity entity) {
+        increaseSanityAndSync(amount, entity, true);
+    }
+
+    public void increaseSanityAndSync(float amount, LivingEntity entity, boolean restoresMind) {
         if (amount < 0) {
 
             var virtualPersonas = entity.getData(ModAttachments.VIRTUAL_PERSONAS.get());
@@ -58,12 +63,14 @@ public class SanityComponent {
             amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
         }
 
+        float before = this.sanity;
         this.sanity += amount;
 
         float maxSanity = entity instanceof net.minecraft.world.entity.player.Player p
                 ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
         if (this.sanity > maxSanity) this.sanity = maxSanity;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
+        MentalHealth.onSanityChange(entity, before, amount, restoresMind);
 
         if (entity instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new SyncSanityPacket(sanity, entity.getId()));
@@ -71,12 +78,14 @@ public class SanityComponent {
     }
 
     public void increaseSanityAndSyncIgnoreSequence(float amount, LivingEntity entity) {
+        float before = this.sanity;
         this.sanity += amount;
 
         float maxSanity = entity instanceof net.minecraft.world.entity.player.Player p
                 ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
         if (this.sanity > maxSanity) this.sanity = maxSanity;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
+        MentalHealth.onSanityChange(entity, before, amount, true);
 
         if (entity instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new SyncSanityPacket(sanity, entity.getId()));
@@ -110,12 +119,14 @@ public class SanityComponent {
             amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
         }
 
+        float before = this.sanity;
         this.sanity += amount;
 
         float maxSanitySeq = entity instanceof net.minecraft.world.entity.player.Player p
                 ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
         if (this.sanity > maxSanitySeq) this.sanity = maxSanitySeq;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
+        MentalHealth.onSanityChange(entity, before, amount, true);
 
         if (entity instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new SyncSanityPacket(sanity, entity.getId()));

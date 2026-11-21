@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import de.jakob.lotm.beyonders.permanentWounds.MentalHealth;
 
 import java.util.List;
 
@@ -43,7 +44,7 @@ public class ActingCapHelper {
         if (BeyonderData.getSequence(player) == 0) return 1f;
         if (player.isCreative()) return 1f;
         if (player.level() instanceof ServerLevel serverLevel && isCapSuppressed(serverLevel)) return 1f;
-        return Math.max(0f, 1f - getCapReduction(player) - BodyModifications.capReduction(player));
+        return Math.max(0f, 1f - getCapReduction(player) - BodyModifications.capReduction(player) - MentalHealth.capReduction(player));
     }
 
     public static float getEffectiveCap(LivingEntity entity) {

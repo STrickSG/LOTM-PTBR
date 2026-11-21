@@ -16,6 +16,7 @@ import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import de.jakob.lotm.beyonders.permanentWounds.WoundData;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -44,6 +45,12 @@ public class ModAttachments {
             () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
                     .serialize(ItemStack.CODEC.listOf())
                     .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<WoundData>> WOUNDS = ATTACHMENT_TYPES.register("wounds",
+            () -> AttachmentType.builder(WoundData::new)
+                    .serialize(WoundData.CODEC)
+                    .sync(WoundData.STREAM_CODEC)
                     .build());
 
     public static final Supplier<AttachmentType<Set<String>>> BODY_MODIFICATIONS = ATTACHMENT_TYPES.register("body_modifications",

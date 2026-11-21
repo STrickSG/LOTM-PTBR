@@ -19,6 +19,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import de.jakob.lotm.network.packets.toClient.SyncWoundsGamerulePacket;
+import de.jakob.lotm.network.packets.toClient.OpenWoundInspectionPacket;
 
 public class PacketHandler {
 
@@ -484,6 +486,18 @@ public class PacketHandler {
                 ChangePlayerPerspectivePacket.TYPE,
                 ChangePlayerPerspectivePacket.STREAM_CODEC,
                 ChangePlayerPerspectivePacket::handle
+        );
+
+        registrar.playToClient(
+                OpenWoundInspectionPacket.TYPE,
+                OpenWoundInspectionPacket.STREAM_CODEC,
+                OpenWoundInspectionPacket::handle
+        );
+
+        registrar.playToClient(
+                SyncWoundsGamerulePacket.TYPE,
+                SyncWoundsGamerulePacket.STREAM_CODEC,
+                SyncWoundsGamerulePacket::handle
         );
 
         registrar.playToClient(

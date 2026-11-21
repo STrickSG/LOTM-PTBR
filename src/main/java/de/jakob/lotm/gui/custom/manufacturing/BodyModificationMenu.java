@@ -17,6 +17,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
+import de.jakob.lotm.beyonders.permanentWounds.InjuryType;
+import de.jakob.lotm.beyonders.permanentWounds.WoundData;
+import de.jakob.lotm.beyonders.permanentWounds.Wounds;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -105,6 +108,8 @@ public class BodyModificationMenu extends ManufacturingMenu {
         for (BodyModifications.Modification modification : BodyModifications.all()) {
             if (onGolem() ? !modification.forGolems() : !modification.forPlayers()) continue;
             if (onOther() && !allowedOnOthers(modification.id())) continue;
+            WoundData.BodyPart prosthetic = BodyModifications.prostheticPart(modification.id());
+            if (prosthetic != null && !BodyModifications.has(target, modification.id()) && !Wounds.get(target).severed(prosthetic)) continue;
             int count = BodyModifications.count(installed, modification.id());
             boolean has = count > 0;
             if (!has && sequence > modification.maxSequence() && !player.isCreative()) continue;
@@ -197,6 +202,8 @@ public class BodyModificationMenu extends ManufacturingMenu {
                 InstalledArtifacts.returnForRemoval(player, BodyModifications.count(installed, "installed_artifact"));
             }
             if (BodyModifications.disguiseModel(modification.id()) != null) target.setData(ModAttachments.GOLEM_DISGUISE, "");
+            WoundData.BodyPart removedProsthetic = BodyModifications.prostheticPart(modification.id());
+            if (removedProsthetic != null) Wounds.inflict(target, WoundData.Injury.create(InjuryType.SEVERED.id(), removedProsthetic, null, WoundData.Severity.CRITICAL));
             BodyModificationHandler.onChanged(target);
             player.level().playSound(null, target.blockPosition(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1f, 0.8f);
             return returned;
@@ -231,6 +238,8 @@ public class BodyModificationMenu extends ManufacturingMenu {
         BodyModifications.addInstance(installed, modification.id());
         BodyModifications.setInstalled(target, installed);
         if (modification.id().equals("installed_artifact")) InstalledArtifacts.add(player, artifact);
+        WoundData.BodyPart attached = BodyModifications.prostheticPart(modification.id());
+        if (attached != null) Wounds.update(target, wounds -> wounds.injuries().removeIf(injury -> injury.part() == attached && InjuryType.SEVERED.id().equals(injury.type())));
         BodyModificationHandler.onChanged(target);
         player.level().playSound(null, target.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.8f, 1.4f);
         return ItemStack.EMPTY;

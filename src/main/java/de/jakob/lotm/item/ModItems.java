@@ -17,6 +17,10 @@ import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import de.jakob.lotm.item.custom.MedicineItem;
+import de.jakob.lotm.item.custom.WoundTreatmentItem;
+import de.jakob.lotm.beyonders.permanentWounds.InjuryType;
+import java.util.Set;
 
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +46,12 @@ public class ModItems {
     public static final DeferredItem<Item> BLOOD_LANCET = ITEMS.registerItem("blood_lancet", BloodLancetItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> CHARM = ITEMS.registerItem("charm", CharmItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> SPIRITUALITY_GEM = ITEMS.registerItem("spirituality_gem", SpiritualityGemItem::new, new Item.Properties().stacksTo(64));
+    public static final DeferredItem<Item> MEDICINE = ITEMS.registerItem("medicine", MedicineItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> BANDAGE = ITEMS.registerItem("bandage", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.CUT, InjuryType.LACERATION, InjuryType.PUNCTURE), 0.5f, 40, false), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> SPLINT = ITEMS.registerItem("splint", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.FRACTURE, InjuryType.SPRAIN), 3f, 100, false), new Item.Properties().stacksTo(8));
+    public static final DeferredItem<Item> BURN_SALVE = ITEMS.registerItem("burn_salve", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.BURN, InjuryType.FROSTBITE), 0.5f, 60, false), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> COLD_COMPRESS = ITEMS.registerItem("cold_compress", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.BRUISE, InjuryType.CONCUSSION), 0.5f, 40, false), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> SURGICAL_KIT = ITEMS.registerItem("surgical_kit", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.INTERNAL_BLEEDING, InjuryType.ORGAN_PUNCTURE, InjuryType.ORGAN_RUPTURE), 0.35f, 200, true), new Item.Properties().stacksTo(4));
     public static final DeferredItem<Item> BLANK_CHARM = ITEMS.registerItem("blank_charm", Item::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> STORY_OF_CIVILIZATION = ITEMS.registerItem("story_of_civilization", StoryOfCivilizationItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> GOLEM_FIGURINE = ITEMS.registerItem("golem_figurine", GolemFigurineItem::new, new Item.Properties().stacksTo(1));

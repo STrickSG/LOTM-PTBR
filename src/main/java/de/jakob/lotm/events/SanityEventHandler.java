@@ -50,7 +50,7 @@ public class SanityEventHandler {
         if (isHighSequence || sanityComp.getSanity() < .2f) sanityIncrease -= 0.00025f;
         if (hasUndigestedStack) sanityIncrease -= 0.00025f;
         if (hasSwitched) sanityIncrease -= 0.00025f;
-        sanityComp.increaseSanityAndSync(sanityIncrease, entity);
+        sanityComp.increaseSanityAndSync(sanityIncrease, entity, false);
 
         applySpiritualityExhaustionDrain(entity, sanityComp);
         applyInjuryDrain(entity, sanityComp);

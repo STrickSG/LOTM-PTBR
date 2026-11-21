@@ -8,5 +8,6 @@ public class ClientGameruleCache {
 
     public static boolean isGlobalGriefingEnabled = true;
     public static boolean isPreLoadEffectsEnabled = true;
+    public static boolean isPermanentWoundsEnabled = false;
 
 }

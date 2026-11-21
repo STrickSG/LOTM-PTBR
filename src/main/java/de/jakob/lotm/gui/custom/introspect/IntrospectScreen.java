@@ -42,6 +42,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
+import de.jakob.lotm.gamerule.ClientGameruleCache;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,6 +106,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private static final ResourceLocation ICON_APOTHEOSIS = sprite("icon_apotheosis");
     private static final ResourceLocation ICON_CORRUPTION = ICON_MISSED;
     private static final ResourceLocation ICON_CHARLIST = ICON_MISSED;
+    private static final ResourceLocation ICON_WOUNDS = ICON_ACTING;
 
 
     // =====================================================================================
@@ -177,11 +179,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     private boolean showCorruption = false;
     private boolean showCharList = false;
+    private boolean showWounds = false;
+    private final WoundsTabPanel woundsPanel = new WoundsTabPanel();
     private final CorruptionTabPanel corruptionPanel = new CorruptionTabPanel();
     private final CharListTabPanel charListPanel = new CharListTabPanel();
     private float displayCorruption = 0f;
 
-    private enum SidePanel {ABILITIES, QUESTS, ACTING, MISSED, ALLIES, CORRUPTION,CHARLIST}
+    private enum SidePanel {ABILITIES, QUESTS, ACTING, MISSED, ALLIES, CORRUPTION,CHARLIST, WOUNDS}
 
     private enum Tab {
         ABILITY_WHEEL,
@@ -700,6 +704,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             case ALLIES -> showAllies;
             case CORRUPTION -> showCorruption;
             case CHARLIST -> showCharList;
+            case WOUNDS -> showWounds;
         };
 
         showAbilities = false;
@@ -709,6 +714,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         showAllies = false;
         showCorruption = false;
         showCharList = false;
+        showWounds = false;
         allyNameInput.setFocused(false);
 
         if (!wasOpen) {
@@ -720,6 +726,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 case ALLIES -> showAllies = true;
                 case CORRUPTION -> showCorruption = true;
                 case CHARLIST -> showCharList = true;
+                case WOUNDS -> showWounds = true;
             }
         }
         updateButtonPositions();
@@ -764,7 +771,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             }
             final boolean finalCanApotheosize = canApotheosize;
 
-            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 185, TAB_W, TAB_H,
+            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 235, TAB_W, TAB_H,
                     Component.literal("Apotheosis").withStyle(finalCanApotheosize ? ChatFormatting.GOLD : ChatFormatting.GRAY),
                     ICON_APOTHEOSIS,
                     button -> {
@@ -776,7 +783,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (isCreativeOp()) {
-            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 233, showAllAbilities,
+            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 260, showAllAbilities,
                     button -> {
                         showAllAbilities = !showAllAbilities;
                         initializeAbilities();
@@ -785,6 +792,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             this.addRenderableWidget(lever);
         }
 
+        if (ClientGameruleCache.isPermanentWoundsEnabled) {
+            addSideTab("Wounds", ICON_WOUNDS, 185, showWounds, b -> togglePanel(SidePanel.WOUNDS));
+        }
         addSideTab("Allies", ICON_ALLIES, 210, showAllies, b -> togglePanel(SidePanel.ALLIES));
 
         if (showAbilities) {
@@ -1041,6 +1051,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
         if (showCharList) {
             charListPanel.render(guiGraphics, this.font, this.leftPos + this.imageWidth + 5, this.topPos, mouseX, mouseY);
+        }
+        if (showWounds && ClientGameruleCache.isPermanentWoundsEnabled) {
+            woundsPanel.render(guiGraphics, this.font, this.leftPos + this.imageWidth + 5, this.topPos, mouseX, mouseY);
         }
 
         renderPassiveTooltip(guiGraphics, mouseX, mouseY);

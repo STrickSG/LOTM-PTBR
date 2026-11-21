@@ -9,6 +9,7 @@ import de.jakob.lotm.story.engine.StoryManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.GameRules;
+import de.jakob.lotm.network.packets.toClient.SyncWoundsGamerulePacket;
 
 public class ModGameRules {
     public static GameRules.Key<GameRules.BooleanValue> ALLOW_GRIEFING;
@@ -29,6 +30,7 @@ public class ModGameRules {
     public static GameRules.Key<GameRules.BooleanValue> LOTM_REVIVE_NO_ITEM_DROPS;
     public static GameRules.Key<GameRules.BooleanValue> DO_CORRUPT_CHAR;
     public static GameRules.Key<GameRules.BooleanValue> STORY_MODE;
+    public static GameRules.Key<GameRules.BooleanValue> PERMANENT_WOUNDS;
 
     public static GameRules.Key<GameRules.IntegerValue> MAX_ALLY_COUNT;
 
@@ -48,6 +50,12 @@ public class ModGameRules {
     public static GameRules.Key<GameRules.IntegerValue> PASSIVE_TWILIGHT_AGING_MINUTES;
 
     public static void register() {
+        PERMANENT_WOUNDS = GameRules.register(
+                "permanentWounds",
+                GameRules.Category.PLAYER,
+                GameRules.BooleanValue.create(false, (server, value) -> PacketHandler.sendToAllPlayers(new SyncWoundsGamerulePacket(value.get())))
+        );
+
         STORY_MODE = GameRules.register(
                 "lotmStoryMode",
                 GameRules.Category.MISC,
