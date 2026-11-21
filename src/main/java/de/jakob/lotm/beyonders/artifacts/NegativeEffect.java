@@ -658,8 +658,7 @@ public class NegativeEffect {
 
     private static List<NegativeEffectType> getPathwayEffects(String pathway, int sequence) {
         List<NegativeEffectType> raw = getRawPathwayEffects(pathway, sequence);
-        List<NegativeEffectType> allowed = raw.stream().filter(type -> KnowledgeModifications.negativeAllowed(sequence, type.name())).toList();
-        return allowed.isEmpty() ? raw : allowed;
+        return raw.stream().filter(type -> KnowledgeModifications.negativeAllowed(sequence, type.name())).toList();
     }
 
     private static List<NegativeEffectType> getRawPathwayEffects(String pathway, int sequence) {
@@ -929,6 +928,7 @@ public class NegativeEffect {
     }
 
     public void apply(Player player, boolean inMainHand, List<String> pathway, boolean sealed, int amplification) {
+        if (!KnowledgeModifications.negativeAllowed(sequence, type.name())) return;
         pulse = true;
         potencyMultiplier = 1;
         if(!player.level().isClientSide) {
