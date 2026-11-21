@@ -5,6 +5,7 @@ import de.jakob.lotm.addons.rituals.RitualEffectHandlerEvent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.corruption.CorruptionAdvancementPenalty;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -18,6 +19,7 @@ import de.jakob.lotm.beyonders.potions.PotionItemHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -107,6 +109,29 @@ public class AdvancementUtil {
         // Checked before registering the advancement: a stale entry would hand the potion back on logout
         if (isWeakerPotionOfOwnPathway(entity, pathway, sequence)) return;
 
+        // Corruption rules for potions, also before registering: a potion needs FULL digestion, and a NON-adjacent potion never
+        // switches you, it is taken in like a char of that Sequence (PathwayConflicts.onPotion).
+        PathwayConflicts.Outcome potionOutcome = PathwayConflicts.Outcome.SAME_PATHWAY;
+
+        if (entity instanceof ServerPlayer serverPlayer && isBeyonder(entity)) {
+            potionOutcome = PathwayConflicts.onPotion(serverPlayer, pathway, sequence);
+
+            switch (potionOutcome) {
+                case DIGESTION_REQUIRED -> {
+                    refundPotion(serverPlayer, pathway, sequence);
+                    AbilityUtil.sendActionBar(serverPlayer,
+                            Component.literal("You must be fully digested.").withColor(0xa3a3ff));
+                    return;
+                }
+
+                case FATAL -> {
+                    return;
+                }
+                default -> {
+                }
+            }
+        }
+
         if (entity instanceof Player player) {
             activeAdvancements.put(player.getUUID(), PotionItemHandler.selectPotionOfPathwayAndSequence(null, pathway, sequence));
         }
@@ -122,7 +147,7 @@ public class AdvancementUtil {
         int prevSequence = getSequence(entity);
 
         if (!prevPathway.equals(pathway)) {
-            advancePathwaySwitch(entity, pathway, sequence, prevPathway, prevSequence);
+            advancePathwaySwitch(entity, pathway, sequence, prevPathway, prevSequence, potionOutcome);
             return;
         }
 
@@ -139,6 +164,21 @@ public class AdvancementUtil {
         executeAdvancement(entity, pathway, sequence, failureChance, null);
     }
 
+    /** Hands the potion back (and takes the empty bottle) when it was refused, as onPlayerLeave does. */
+    private static void refundPotion(Player player, String pathway, int sequence) {
+        BeyonderPotion potion = PotionItemHandler.selectPotionOfPathwayAndSequence(null, pathway, sequence);
+        if (potion == null) return;
+        if (!player.getInventory().add(potion.getDefaultInstance())) player.drop(potion.getDefaultInstance(), false);
+        int index = player.getInventory().findSlotMatchingItem(PotionItemHandler.EMPTY_BOTTLE.get().getDefaultInstance());
+        if (index != -1) player.getInventory().removeItem(index, 1);
+    }
+
+    /** Corruption makes advancing harder: +5% failure per permanent tier level, added across all pathways. */
+    private static double withCorruptionPenalty(LivingEntity entity, double failureChance) {
+        if (failureChance >= 1.0) return failureChance;
+        return 0.0; //Math.min(1.0, failureChance + CorruptionAdvancementPenalty.getTotalPenalty(entity));
+    }
+
     /** Drinking such a potion does nothing (creative players can still use it to set their sequence directly) */
     public static boolean isWeakerPotionOfOwnPathway(LivingEntity entity, String pathway, int sequence) {
         if (entity instanceof Player player && player.isCreative()) return false;
@@ -150,20 +190,78 @@ public class AdvancementUtil {
         executeAdvancement(entity, pathway, sequence, failureChance, null);
     }
 
-    private static void advancePathwaySwitch(LivingEntity entity, String pathway, int sequence, String prevPathway, int prevSequence) {
-        PathwayConflicts.Outcome outcome = entity instanceof ServerPlayer sp ? PathwayConflicts.onPotion(sp, pathway, sequence) : PathwayConflicts.Outcome.SAME_PATHWAY;
-        boolean conflictAllowed = outcome == PathwayConflicts.Outcome.FIRST_NON_ADJACENT;
-        boolean isSameDomainSwitch = prevSequence <= 5 && sequence == (prevSequence - 1) && sameDomain(prevPathway, pathway);
-        double failureChance = ((isSameDomainSwitch && !hasSwitchedPathway(entity)) || conflictAllowed) ? 0.0 : 1.0;
+    /**
+     * A potion of another pathway that got past passesCorruptionRules, so it is of an ADJACENT pathway (or an NPC's potion).
+     * One Sequence up from Sequence 5 or lower it switches you with no failure chance, and it may be repeated (Fool, Error, Door,
+     * Fool ...): the old one-switch limit is gone, as your journey rules need several switches. Anything else is a failed switch.
+     */
+    private static void advancePathwaySwitch(
+            LivingEntity entity,
+            String pathway,
+            int sequence,
+            String prevPathway,
+            int prevSequence,
+            PathwayConflicts.Outcome potionOutcome
+    ) {
+        boolean nonAdjacentPotion =
+                potionOutcome == PathwayConflicts.Outcome.FIRST_NON_ADJACENT
+                        || potionOutcome == PathwayConflicts.Outcome.MORE_NON_ADJACENT;
 
-        Runnable onSuccess = isSameDomainSwitch
+        boolean secondNonAdjacent =
+                potionOutcome == PathwayConflicts.Outcome.MORE_NON_ADJACENT;
+
+        boolean adjacentSwitch = prevSequence <= 5
+                && sequence == prevSequence - 1
+                && (PathwayConflicts.adjacent(prevPathway, pathway)
+                || sameDomain(prevPathway, pathway));
+
+        double failureChance;
+
+        if (nonAdjacentPotion) {
+            // First non-adjacent potion at Seq 2 or above:
+            // use the normal advancement failure calculation.
+            //
+            // Second non-adjacent potion or below Seq 2:
+            // guaranteed failure.
+            if (secondNonAdjacent || prevSequence > 2) {
+                failureChance = 1.0;
+            } else {
+                float digestion = entity instanceof Player p
+                        ? BeyonderData.getDigestionProgress(p) : 0f;
+
+                float sanity = entity.getData(
+                        ModAttachments.SANITY_COMPONENT
+                ).getSanity();
+
+                failureChance = calculateFailureChance(
+                        Math.abs(prevSequence - sequence),
+                        digestion,
+                        sanity
+                );
+            }
+        } else {
+            failureChance = adjacentSwitch ? 0.0 : 1.0;
+        }
+
+        Runnable onSuccess = adjacentSwitch
                 ? () -> playerMap.recordPathwaySwitch(entity, prevSequence, prevPathway)
                 : null;
 
-        executeAdvancement(entity, pathway, sequence, failureChance, onSuccess);
+        Runnable postSet = nonAdjacentPotion && entity instanceof ServerPlayer sp
+                ? () -> {
+            PathwayConflicts.applyOutcome(sp, potionOutcome, pathway, sequence);
+            AbilityUtil.sendActionBar(sp, Component.literal(
+                            potionOutcome == PathwayConflicts.Outcome.FIRST_NON_ADJACENT
+                                    ? "A foreign pathway takes root in you." : "The foreign pathway deepens.")
+                    .withColor(0xa3a3ff));
+        }
+                : null;
+
+        executeAdvancement(entity, pathway, sequence, failureChance, onSuccess, postSet);
     }
 
     private static void advanceSameSequence(LivingEntity entity, String pathway, int sequence, double failureChance) {
+        failureChance = withCorruptionPenalty(entity, failureChance);
         int duration = calculateAdvancementDuration(sequence);
         StartAdvanceSequencePathwayEvent event = postAdvancementEvent(entity, sequence, pathway, failureChance, duration);
 
@@ -192,9 +290,7 @@ public class AdvancementUtil {
     // Fires the event, schedules effects, then schedules failure-death or success-setBeyonder.
     // onSuccessPreSet runs before setBeyonder if non-null.
     private static void executeAdvancement(LivingEntity entity, String pathway, int sequence,
-                                           double failureChance, Runnable onSuccessPreSet) {
-
-
+                                           double failureChance, Runnable onSuccessPreSet, Runnable onSuccessPostSet) {
         if(entity instanceof ServerPlayer player) {
             if (hasRitual(sequence)) {
                 var component = player.getData(ModAttachments.RITUALS.get());
@@ -209,6 +305,8 @@ public class AdvancementUtil {
                 RitualEffectHandlerEvent.removeRitual(player);
             }
         }
+
+        failureChance = withCorruptionPenalty(entity, failureChance);
 
         int duration = calculateAdvancementDuration(sequence);
         StartAdvanceSequencePathwayEvent event = postAdvancementEvent(entity, sequence, pathway, failureChance, duration);
@@ -230,7 +328,18 @@ public class AdvancementUtil {
             BeyonderPotion potion = activeAdvancements.remove(entity.getUUID());
             if (entity.isDeadOrDying()) return; // died mid-advancement; don't apply the sequence-up
             if (onSuccessPreSet != null) onSuccessPreSet.run();
+
+            if (entity instanceof ServerPlayer serverPlayer) {
+                var corruption = CorruptionManager.get(serverPlayer);
+            }
+
             setBeyonder(entity, finalPathway, finalSequence);
+
+            if (entity instanceof ServerPlayer serverPlayer) {
+                var corruption = CorruptionManager.get(serverPlayer);
+                if (onSuccessPostSet != null) onSuccessPostSet.run();
+                PathwayConflicts.updateNonAdjacentOrigin(serverPlayer);
+            }
             if (entity instanceof ServerPlayer serverPlayer && potion != null) CorruptedCharacteristics.absorb(serverPlayer, potion.getDefaultInstance());
             sendAscension(entity, finalPathway, finalSequence, finalDuration, AscensionVisualPacket.SUCCESS);
             sendThirdPersonPacket(entity);
@@ -238,6 +347,10 @@ public class AdvancementUtil {
             entity.resetFallDistance();
             entity.fallDistance = 0;
         });
+    }
+    private static void executeAdvancement(LivingEntity entity, String pathway, int sequence,
+                                           double failureChance, Runnable onSuccessPreSet) {
+        executeAdvancement(entity, pathway, sequence, failureChance, onSuccessPreSet, null);
     }
 
     private static StartAdvanceSequencePathwayEvent postAdvancementEvent(LivingEntity entity, int sequence,

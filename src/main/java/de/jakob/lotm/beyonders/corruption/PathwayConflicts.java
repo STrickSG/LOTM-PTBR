@@ -10,10 +10,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class PathwayConflicts {
@@ -26,7 +24,10 @@ public final class PathwayConflicts {
     private PathwayConflicts() {}
     public static boolean adjacent(String a, String b) {
         PathwayInfos info = BeyonderData.pathwayInfos.get(a);
-        return info != null && info.neighboringPathways() != null && java.util.Arrays.asList(info.neighboringPathways()).contains(b);
+
+        return info != null
+                && info.neighboringPathways() != null
+                && Arrays.asList(info.neighboringPathways()).contains(b);
     }
     //the journey
     public static String originalPathway(String[] history) {
@@ -65,15 +66,18 @@ public final class PathwayConflicts {
     }
     //deciding
     public static Outcome onCharacteristic(ServerPlayer player, String charPathway, int charSequence) {
+        if (!BeyonderData.isBeyonder(player)) return Outcome.SAME_PATHWAY;
         String own = BeyonderData.getPathway(player, true);
-        if (!BeyonderData.isBeyonder(player) || charPathway.equals(own)) return Outcome.SAME_PATHWAY;
-
         CorruptionComponent component = CorruptionManager.get(player);
         String nonAdjacent = component.getNonAdjPathway();
+
+        // a char of the non-adj pathway is always "more non-adj", even when it is also your own pathway
+        if (!nonAdjacent.isEmpty() && charPathway.equals(nonAdjacent)) {
+            return BeyonderData.getDigestionProgress(player) < 1.0f ? Outcome.DIGESTION_REQUIRED : Outcome.MORE_NON_ADJACENT;
+        }
+        if (charPathway.equals(own)) return Outcome.SAME_PATHWAY;
+
         if (!nonAdjacent.isEmpty()) {
-            if (charPathway.equals(nonAdjacent)) {
-                return BeyonderData.getDigestionProgress(player) < 1.0f ? Outcome.DIGESTION_REQUIRED : Outcome.MORE_NON_ADJACENT;
-            }
             if (!adjacent(own, charPathway) || adjacent(nonAdjacent, charPathway)) {
                 fatal(player, charPathway);
                 return Outcome.FATAL;
@@ -97,12 +101,43 @@ public final class PathwayConflicts {
         return true;
     }
     public static Outcome onPotion(ServerPlayer player, String potionPathway, int potionSequence) {
-        if (!BeyonderData.isBeyonder(player)) return Outcome.SAME_PATHWAY;
-        if (BeyonderData.getDigestionProgress(player) < 1.0f) return Outcome.DIGESTION_REQUIRED;     // ALWAYS: a potion needs full digestion
         String own = BeyonderData.getPathway(player, true);
-        if (potionPathway.equals(own) || adjacent(own, potionPathway)) return Outcome.SAME_PATHWAY;
-        if (potionSequence != BeyonderData.getSequence(player, false, true) - 1) return Outcome.SAME_PATHWAY;
-        return onCharacteristic(player, potionPathway, potionSequence);
+        int ownSequence = BeyonderData.getSequence(player, false, true);
+        float digestion = BeyonderData.getDigestionProgress(player);
+        if (!BeyonderData.isBeyonder(player)) {
+            return Outcome.SAME_PATHWAY;
+        }
+        if (digestion < 1.0f) {
+            return Outcome.DIGESTION_REQUIRED;
+        }
+        if (potionPathway.equals(own)) {
+            return Outcome.SAME_PATHWAY;
+        }
+
+        boolean isAdjacent = adjacent(own, potionPathway);
+        if (isAdjacent) {
+            return Outcome.SAME_PATHWAY;
+        }
+        if (potionSequence != ownSequence - 1) {
+            return Outcome.SAME_PATHWAY;
+        }
+
+        CorruptionComponent component = CorruptionManager.get(player);
+        String nonAdjacent = component.getNonAdjPathway();
+
+        Outcome result;
+
+        if (!nonAdjacent.isEmpty()) {
+            if (potionPathway.equals(nonAdjacent)) {
+                result = Outcome.MORE_NON_ADJACENT;
+            } else {
+                fatal(player, potionPathway);
+                result = Outcome.FATAL;
+            }
+        } else {
+            result = Outcome.FIRST_NON_ADJACENT;
+        }
+        return result;
     }
     //applying
     public static void applyOutcome(ServerPlayer player, Outcome outcome, String pathway, int charSequence) {
@@ -113,7 +148,7 @@ public final class PathwayConflicts {
             case MORE_NON_ADJACENT -> addNonAdjacent(player, charSequence);
             case ADJACENT -> {
                 Gain gain = gain(player, pathway, charSequence);
-                int kind = inHistory(BeyonderData.getPathwayHistory(player), pathway) || component.hasSwitchedRow(pathway) ? 0 : 1;
+                int kind = adjacent(BeyonderData.getPathway(player, true), pathway) || component.hasSwitchedRow(pathway) ? 0 : 1;
                 component.addEaten(pathway, charSequence, ownSequence, kind, gain.pct(), gain.lock());
                 CorruptionManager.sync(player);
                 applyLock(player, pathway, gain.lock());
@@ -128,7 +163,12 @@ public final class PathwayConflicts {
             CorruptionManager.setPermanentTier(player, pathway, tier);
         }
     }
+    public static void updateNonAdjacentOrigin(ServerPlayer player) {
+        CorruptionComponent component = CorruptionManager.get(player);
 
+        if (!component.hasNonAdj()) return;
+        CorruptionManager.sync(player);
+    }
     private static void fatal(ServerPlayer player, String charPathway) {
         CorruptionManager.setPermanentTier(player, charPathway, CorruptionTier.COMPLETE);
         if (player.isAlive()) CorruptionDeathHandler.killByCorruption(player, charPathway);
@@ -149,10 +189,12 @@ public final class PathwayConflicts {
             if (!component.getTier(major).isAbove(CorruptionTier.NORMAL)) component.setTier(major, CorruptionTier.MAJOR);
         }
         CorruptionManager.sync(player);
+        BeyonderData.playerMap.syncNonAdjCharacteristics(player);
     }
     private static void addNonAdjacent(ServerPlayer player, int charSequence) {
         CorruptionManager.get(player).addNonAdj(charSequence);
         CorruptionManager.sync(player);
+        BeyonderData.playerMap.syncNonAdjCharacteristics(player);
     }
     public static void wipeNonAdjacent(ServerPlayer player) {
         CorruptionComponent component = CorruptionManager.get(player);
@@ -163,6 +205,7 @@ public final class PathwayConflicts {
         }
         component.clearNonAdj();
         CorruptionManager.sync(player);
+        BeyonderData.playerMap.syncNonAdjCharacteristics(player);
     }
     //per second
     @SubscribeEvent
@@ -175,13 +218,27 @@ public final class PathwayConflicts {
         component.setLastSequence(sequence);
         if (sequence == 0 && component.releaseMajorLocks()) CorruptionManager.sync(player);          // Sequence 0: removable now
         if (!component.hasNonAdj()) return;
+        String now = BeyonderData.getPathway(player, true);
         boolean regressedPast = sequence > component.getAbsorbedAtSequence();
-        boolean pathwayChanged = !BeyonderData.getPathway(player, true).equals(component.getOriginPathway());
-        if (regressedPast || pathwayChanged) wipeNonAdjacent(player);
+        boolean validPathway = now.equals(component.getOriginPathway()) || now.equals(component.getNonAdjPathway());
+        if (regressedPast || !validPathway) wipeNonAdjacent(player);
     }
     private static void loseCharsAbove(ServerPlayer player, CorruptionComponent component, int newSequence) {
         List<CorruptionComponent.CharRecord> removed = component.purgeEatenBefore(newSequence);
         if (removed.isEmpty()) return;
         CorruptionManager.sync(player);
+    }
+    private static final Set<UUID> NON_ADJ_ADVANCEMENTS = ConcurrentHashMap.newKeySet();
+
+    public static void markNonAdjAdvancement(ServerPlayer player) {
+        NON_ADJ_ADVANCEMENTS.add(player.getUUID());
+    }
+
+    public static boolean isNonAdjAdvancement(ServerPlayer player) {
+        return NON_ADJ_ADVANCEMENTS.contains(player.getUUID());
+    }
+
+    public static void clearNonAdjAdvancement(ServerPlayer player) {
+        NON_ADJ_ADVANCEMENTS.remove(player.getUUID());
     }
 }
