@@ -151,7 +151,7 @@ public class ModMenuTypes {
             MENU_TYPES.register("mythical_manufacturing_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new MythicalManufacturingMenu(id, inventory)));
 
     public static final DeferredHolder<MenuType<?>, MenuType<BodyModificationMenu>> BODY_MODIFICATION_MENU =
-            MENU_TYPES.register("body_modification_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new BodyModificationMenu(id, inventory)));
+            MENU_TYPES.register("body_modification_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new BodyModificationMenu(id, inventory, buf.readableBytes() > 0 ? buf.readVarInt() : -1)));
 
     public static final DeferredHolder<MenuType<?>, MenuType<GolemCreationMenu>> GOLEM_CREATION_MENU =
             MENU_TYPES.register("golem_creation_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new GolemCreationMenu(id, inventory)));

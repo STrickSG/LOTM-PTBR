@@ -90,6 +90,7 @@ public final class BodyModifications {
     public static final String SCOPE_PLAYER = "player";
     public static final String SCOPE_GOLEM = "golem";
     public static final String DISGUISE_PREFIX = "disguise_";
+    private static final float OUTSIDER_PENALTY = 0.02f;
     public static final List<String> DISGUISES = List.of("minecraft:villager", "minecraft:wandering_trader", "minecraft:witch", "minecraft:pillager",
             "minecraft:vindicator", "minecraft:evoker", "lotmcraft:beyonder_npc");
 
@@ -222,9 +223,10 @@ public final class BodyModifications {
 
     public static float capReductionPerWeight(LivingEntity entity) {
         int sequence = BeyonderData.isBeyonder(entity) ? BeyonderData.getSequence(entity, false, true) : 9;
-        if (sequence <= 0) return 0.01f;
-        if (sequence <= 2) return 0.025f;
-        return 0.05f;
+        float extra = "paragon".equals(BeyonderData.getPathway(entity)) ? 0f : OUTSIDER_PENALTY;
+        if (sequence <= 0) return 0.01f + extra;
+        if (sequence <= 2) return 0.025f + extra;
+        return 0.05f + extra;
     }
 
     public static float capReduction(Player player) {
