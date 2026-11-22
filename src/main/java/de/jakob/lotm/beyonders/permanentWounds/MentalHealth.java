@@ -16,7 +16,6 @@ public final class MentalHealth {
     private static final float DETERIORATION_THRESHOLD = 0.2f;
     private static final float BASE_DETERIORATION = 0.0005f;
     private static final float LOW_SANITY_DETERIORATION = 0.005f;
-    private static final float OVERFLOW_FACTOR = 0.5f;
     private static final float RECOVERY_FACTOR = 0.1f;
     private static final float CRITICAL = 0.25f;
     private static final float INJURY_DRAIN = 0.0001f;
@@ -41,7 +40,7 @@ public final class MentalHealth {
         if (!(entity instanceof ServerPlayer player) || !Wounds.enabled(player.level()) || player.isCreative() || player.isSpectator()) return;
         if (amount < 0f) {
             float overflow = -(before + amount);
-            if (overflow > 0f) damage(player, overflow * OVERFLOW_FACTOR);
+            if (overflow > 0f) damage(player, overflow);
         }
         else if (amount > 0f && restoresMind) {
             Wounds.update(player, data -> data.setMentalHealth(data.mentalHealth() + amount * RECOVERY_FACTOR));

@@ -99,6 +99,6 @@ public final class Wounds {
     }
 
     public static boolean canSeeMental(String pathway, int sequence, boolean self) {
-        return !self && "visionary".equals(pathway) && sequence <= 7;
+        return "visionary".equals(pathway) && sequence <= 7;
     }
 }
