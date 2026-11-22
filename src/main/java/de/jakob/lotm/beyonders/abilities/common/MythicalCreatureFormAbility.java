@@ -37,6 +37,40 @@ import java.util.UUID;
 public class MythicalCreatureFormAbility extends ToggleAbility {
 
     private static final HashMap<UUID, Double> previousScale = new HashMap<>();
+    private static final Map<String, Float> FORM_HEIGHTS = Map.of(
+            "darkness", 4.52f,
+            "death", 3.42f,
+            "demoness", 3.45f,
+            "error", 4.83f,
+            "fool", 2.62f,
+            "sun", 6.59f,
+            "visionary", 20.41f,
+            "wheel_of_fortune", 0.37f);
+    private static final ResourceLocation FORM_MOBILITY = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mythical_creature_form_mobility");
+
+    private static void addMobility(LivingEntity entity, String form) {
+        Float height = FORM_HEIGHTS.get(form);
+        if (height == null) return;
+        float step = Math.max(0.6f, height * 0.25f);
+        float jump = 0.42f * (float) Math.sqrt(Math.max(1.25f, height * 0.3f) / 1.25f);
+        AttributeInstance stepAttribute = entity.getAttribute(Attributes.STEP_HEIGHT);
+        if (stepAttribute != null) {
+            stepAttribute.removeModifier(FORM_MOBILITY);
+            stepAttribute.addTransientModifier(new AttributeModifier(FORM_MOBILITY, step - 0.6f, AttributeModifier.Operation.ADD_VALUE));
+        }
+        AttributeInstance jumpAttribute = entity.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jumpAttribute != null) {
+            jumpAttribute.removeModifier(FORM_MOBILITY);
+            jumpAttribute.addTransientModifier(new AttributeModifier(FORM_MOBILITY, jump - 0.42f, AttributeModifier.Operation.ADD_VALUE));
+        }
+    }
+
+    private static void removeMobility(LivingEntity entity) {
+        AttributeInstance stepAttribute = entity.getAttribute(Attributes.STEP_HEIGHT);
+        if (stepAttribute != null) stepAttribute.removeModifier(FORM_MOBILITY);
+        AttributeInstance jumpAttribute = entity.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jumpAttribute != null) jumpAttribute.removeModifier(FORM_MOBILITY);
+    }
 
     public MythicalCreatureFormAbility(String id) {
         super(id);
@@ -115,6 +149,7 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
             additionalData = "door_high";
         }
         transformationComponent.setAdditionalDataAndSync(additionalData, entity);
+        addMobility(entity, additionalData);
 
         String pathway = BeyonderData.getPathway(entity);
         String fx = BeyonderData.pathways.contains(pathway) ? "mythical_form_" + pathway : "mythical_form_fool";
@@ -146,6 +181,7 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
         }
 
         BeyonderData.removeModifier(entity, "mythical_creature_form");
+        removeMobility(entity);
         SoothsayerMythic.onFormStop(entity);
 
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
