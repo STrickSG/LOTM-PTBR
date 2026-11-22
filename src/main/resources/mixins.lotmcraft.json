@@ -20,7 +20,8 @@
     "StructureTemplateAccessor",
     "ChernobylCarverMixin",
     "ArtifactSchematicMixin",
-    "HallucinationVisibilityMixin"
+    "HallucinationVisibilityMixin",
+    "ForgottenItemClickMixin"
   ],
   "client": [
     "EntityGlowMixin",
@@ -37,7 +38,9 @@
     "IsleDuskSkyMixin",
     "SpectatorFocusPauseMixin",
     "ArtifactArmorLayerMixin",
-    "CreateWorldGameTabMixin"
+    "CreateWorldGameTabMixin",
+    "ForgottenItemScreenMixin",
+    "ForgottenItemHotbarMixin"
   ],
   "injectors": {
     "defaultRequire": 1

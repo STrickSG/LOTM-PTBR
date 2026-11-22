@@ -7,7 +7,8 @@ public enum MentalInjuryType {
     HALLUCINATIONS,
     DEPRESSION,
     INSOMNIA,
-    MANIA;
+    MANIA,
+    DEMENTIA;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

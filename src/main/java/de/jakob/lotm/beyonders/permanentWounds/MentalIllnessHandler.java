@@ -34,6 +34,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraft.world.entity.player.Inventory;
 import java.util.Set;
 
 import java.util.ArrayList;
@@ -84,10 +85,13 @@ public final class MentalIllnessHandler {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
         if (!Wounds.enabled(player.level()) || player.isCreative() || player.isSpectator()) return;
         WoundData data = Wounds.get(player);
+        WoundData.MentalInjury dementia = illness(data, MentalInjuryType.DEMENTIA);
+        if (dementia == null && player.tickCount % 100 == 0) remember(player);
         if (data.mentalInjuries().isEmpty()) {
             DESIRES.remove(player.getUUID());
             return;
         }
+        if (dementia != null && player.tickCount % 1200 == 0) forget(player, dementia);
         WoundData.MentalInjury paranoia = illness(data, MentalInjuryType.PARANOIA);
         if (paranoia != null) paranoia(player, paranoia);
         WoundData.MentalInjury hallucinations = illness(data, MentalInjuryType.HALLUCINATIONS);
@@ -146,6 +150,33 @@ public final class MentalIllnessHandler {
             mob.setTarget(player);
             return;
         }
+    }
+
+    private static void forget(ServerPlayer player, WoundData.MentalInjury injury) {
+        RandomSource random = player.getRandom();
+        if (random.nextFloat() >= 0.2f + injury.severity().ordinal() * 0.15f) return;
+        Inventory inventory = player.getInventory();
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < inventory.items.size(); i++) {
+            ItemStack stack = inventory.items.get(i);
+            if (!stack.isEmpty() && !ForgottenItems.isForgotten(stack)) slots.add(i);
+        }
+        if (slots.isEmpty()) return;
+        ForgottenItems.forget(inventory.items.get(slots.get(random.nextInt(slots.size()))));
+        inventory.setChanged();
+    }
+
+    private static void remember(ServerPlayer player) {
+        Inventory inventory = player.getInventory();
+        boolean changed = false;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (ForgottenItems.isForgotten(stack)) {
+                ForgottenItems.uncover(stack);
+                changed = true;
+            }
+        }
+        if (changed) inventory.setChanged();
     }
 
     private static void insomnia(ServerPlayer player, WoundData.MentalInjury injury) {

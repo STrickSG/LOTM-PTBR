@@ -118,6 +118,13 @@ public class ModDataComponents {
                             .networkSynchronized(ByteBufCodecs.STRING_UTF8)
                             .build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FORGOTTEN_ITEM =
+            DATA_COMPONENT_TYPES.register("forgotten_item",
+                    () -> DataComponentType.<Boolean>builder()
+                            .persistent(Codec.BOOL)
+                            .networkSynchronized(ByteBufCodecs.BOOL)
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SEALED_ARTIFACT_APPRAISED =
             DATA_COMPONENT_TYPES.register("sealed_artifact_appraised",
                     () -> DataComponentType.<Boolean>builder()
