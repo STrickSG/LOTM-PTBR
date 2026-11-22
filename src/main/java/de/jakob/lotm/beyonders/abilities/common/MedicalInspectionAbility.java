@@ -37,8 +37,10 @@ public class MedicalInspectionAbility extends Ability {
             AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.wounds.disabled"));
             return;
         }
-        LivingEntity looked = AbilityUtil.getTargetEntity(player, 10, 1.5f);
-        LivingEntity target = looked instanceof Player ? looked : player;
+        if (!(AbilityUtil.getTargetEntity(player, 10, 1.5f) instanceof Player target) || target == player) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.medical_inspection.no_target"));
+            return;
+        }
         PacketHandler.sendToPlayer(player, new OpenWoundInspectionPacket(target.getId(), Wounds.get(target).save()));
     }
 }

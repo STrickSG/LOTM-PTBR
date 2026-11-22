@@ -48,6 +48,12 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
             "wheel_of_fortune", 0.37f);
     private static final ResourceLocation FORM_MOBILITY = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mythical_creature_form_mobility");
 
+    private static double formScale(String form) {
+        Float height = FORM_HEIGHTS.get(form);
+        if (height == null) return 1.9;
+        return Math.min(2.9, Math.max(1.0, height / 1.8)) - 1.0;
+    }
+
     private static void addMobility(LivingEntity entity, String form) {
         Float height = FORM_HEIGHTS.get(form);
         if (height == null) return;
@@ -136,7 +142,7 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
 
         AttributeInstance scaleAttribute = entity.getAttribute(Attributes.SCALE);
         if(scaleAttribute != null) {
-            scaleAttribute.addTransientModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mythical_creature_form"), 1.9, AttributeModifier.Operation.ADD_VALUE));
+            scaleAttribute.addTransientModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mythical_creature_form"), formScale(BeyonderData.getPathway(entity)), AttributeModifier.Operation.ADD_VALUE));
         }
 
         BeyonderData.addModifier(entity, "mythical_creature_form", getAmplifier(BeyonderData.getSequence(entity)));
