@@ -46,7 +46,7 @@
           "tag": "story_figure",
           "walk_to": "village.figure",
           "dz": 1,
-          "dy": 0.5,
+          "dy": 0,
           "speed": 0.5,
           "pose": "sit",
           "yaw": 180
@@ -181,7 +181,8 @@
           "lore": [
             "It still ticks.",
             "She never took it off."
-          ]
+          ],
+          "custom_model_data": 731014
         },
         {
           "type": "set_var",
@@ -275,18 +276,9 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "target": "self",
-          "title": "Charred Diary",
-          "author": "A neighbour",
-          "lore": [
-            "The edges crumble at a touch."
-          ],
-          "pages": [
-            "Day 3.\n\nThe well water tastes of iron. Old Tamsin swears she heard singing under it, but Tamsin swears a lot of things.",
-            "Day 5.\n\nA traveller in a grey coat asked about the family by the mill. Nobody told him anything.\n\nNobody needed to. He already knew.",
-            "Day 6.\n\nShe came by tonight and set the table for three. She never sets it for three."
-          ]
+          "type": "document",
+          "id": "charred_diary",
+          "target": "self"
         },
         {
           "type": "actionbar",
@@ -308,13 +300,9 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "target": "self",
-          "title": "Village Notice",
-          "author": "The Parish",
-          "pages": [
-            "By order of the parish:\n\nNo one is to go near the old shrine after dark.\n\nLanterns out by the ninth bell.\n\nDo not answer if you are called by name."
-          ]
+          "type": "document",
+          "id": "village_notice",
+          "target": "self"
         },
         {
           "type": "actionbar",
@@ -327,5 +315,33 @@
         }
       ]
     }
-  ]
+  ],
+  "documents": {
+    "charred_diary": {
+      "title": "Charred Diary",
+      "author": "A neighbour",
+      "style": "book",
+      "pages": [
+        "Day 3.\n\nThe well water tastes of iron. Old Tamsin swears she heard singing under it, but Tamsin swears a lot of things.",
+        "Day 5.\n\nA traveller in a grey coat asked about the family by the mill. Nobody told him anything.\n\nNobody needed to. He already knew.",
+        "Day 6.\n\nShe came by tonight and set the table for three. She never sets it for three."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    },
+    "village_notice": {
+      "title": "Village Notice",
+      "author": "The Parish",
+      "style": "official",
+      "pages": [
+        "By order of the parish:\n\nNo one is to go near the old shrine after dark.\n\nLanterns out by the ninth bell.\n\nDo not answer if you are called by name."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    }
+  }
 }

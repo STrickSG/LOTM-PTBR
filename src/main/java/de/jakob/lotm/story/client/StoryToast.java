@@ -37,6 +37,16 @@ public final class StoryToast implements Toast {
                 headerColor = StoryUi.FAILED;
                 icon = StoryUi.ICON_FAILED;
             }
+            case StoryNetwork.Toast.DOCUMENT -> {
+                header = Component.translatable("story.lotmcraft.toast.document");
+                headerColor = StoryUi.GOLD;
+                icon = StoryUi.ICON_CHAPTER;
+            }
+            case StoryNetwork.Toast.KNOWLEDGE -> {
+                header = Component.translatable("story.lotmcraft.toast.knowledge");
+                headerColor = StoryUi.DECISION;
+                icon = StoryUi.ICON_DECISION;
+            }
             case StoryNetwork.Toast.STORY_END -> {
                 header = Component.translatable("story.lotmcraft.toast.story_end");
                 headerColor = StoryUi.DECISION;

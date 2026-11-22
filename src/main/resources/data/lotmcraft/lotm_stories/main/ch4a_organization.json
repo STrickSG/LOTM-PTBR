@@ -669,7 +669,8 @@
           "lore": [
             "Cold. Heavier than it should be.",
             "Something inside it shifts when you don't look."
-          ]
+          ],
+          "custom_model_data": 731010
         },
         {
           "type": "effect",

@@ -33,6 +33,42 @@ final class StoryBeyonderActions {
         StoryActions.register("beyonder", StoryBeyonderActions::beyonder);
         StoryActions.register("companion", StoryBeyonderActions::companion);
         StoryActions.register("dismiss_companions", StoryBeyonderActions::dismiss);
+        StoryActions.register("slay_allies", StoryBeyonderActions::slayAllies);
+    }
+
+    private static StoryAction slayAllies(JsonObject json) {
+        String by = StoryJson.requireString(json, "by");
+        double radius = StoryJson.getDouble(json, "radius", 40);
+        List<String> spare = new ArrayList<>();
+        if (json.has("spare")) json.getAsJsonArray("spare").forEach(e -> spare.add(e.getAsString()));
+        return ctx -> {
+            for (ServerPlayer player : ctx.members()) {
+                ServerLevel level = player.serverLevel();
+                LivingEntity killer = null;
+                for (Entity e : level.getAllEntities()) {
+                    if (e instanceof LivingEntity l && e.getTags().contains(by) && e.distanceToSqr(player) < 128 * 128) {
+                        killer = l;
+                        break;
+                    }
+                }
+                Vec3 center = killer != null ? killer.position() : player.position();
+                List<LivingEntity> victims = level.getEntitiesOfClass(LivingEntity.class,
+                        new net.minecraft.world.phys.AABB(center, center).inflate(radius), e -> {
+                            if (e instanceof net.minecraft.world.entity.player.Player || !e.isAlive()) return false;
+                            if (spare.stream().anyMatch(t -> e.getTags().contains(t))) return false;
+                            return SubordinateUtils.isSubordinateOf(e, player.getUUID()) || AllyUtil.isAlly(player, e.getUUID());
+                        });
+                for (LivingEntity victim : victims) {
+                    SubordinateUtils.release(victim);
+                    if (AllyUtil.isAlly(player, victim.getUUID())) AllyUtil.removeAllies(player, victim, false);
+                    victim.removeTag(StoryCombat.UNKILLABLE_TAG);
+                    level.sendParticles(ParticleTypes.FLAME, victim.getX(), victim.getY() + 1, victim.getZ(), 30, 0.3, 0.7, 0.3, 0.05);
+                    level.sendParticles(ParticleTypes.LARGE_SMOKE, victim.getX(), victim.getY() + 1, victim.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+                    victim.hurt(killer != null ? level.damageSources().mobAttack(killer) : level.damageSources().magic(), Float.MAX_VALUE);
+                    if (victim.isAlive()) victim.kill();
+                }
+            }
+        };
     }
 
     private record Spec(String pathway, int sequence, String skin, StoryText name, @Nullable String tag, int count,

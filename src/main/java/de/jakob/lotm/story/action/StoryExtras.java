@@ -78,6 +78,13 @@ public final class StoryExtras {
         return n >= need.getCount();
     }
 
+    public static boolean holdsMain(ServerPlayer p, PotionRecipe r) {
+        if (holds(p, r.mainIngredient())) return true;
+        var characteristic = de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler
+                .selectCharacteristicOfPathwayAndSequence(r.potion().getPathway(), r.potion().getSequence());
+        return characteristic != null && holds(p, new ItemStack(characteristic));
+    }
+
     public static void register() {
         StoryActions.register("brewing_kit", json -> {
             int sequence = StoryJson.getInt(json, "sequence", -1);
@@ -108,10 +115,8 @@ public final class StoryExtras {
                         }
                         if (which.equals("all") || (which.equals("mod") && !vanilla) || (which.equals("vanilla") && vanilla)) give.add(need.copy());
                     }
-                    for (ItemStack s : give) {
-                        StoryItems.mark(s);
-                        if (!p.getInventory().add(s)) p.drop(s, false);
-                    }
+                    int until = r.potion().getSequence();
+                    for (ItemStack s : give) StoryItems.give(p, s, until);
                 }
             };
         });
@@ -259,14 +264,15 @@ public final class StoryExtras {
             String pathway = StoryJson.getString(json, "pathway", "player");
             boolean needRecipe = StoryJson.getBool(json, "recipe", true);
             return ctx -> ctx.testPlayers(p -> {
+                if (sequence > 0 && BeyonderData.isBeyonder(p) && BeyonderData.getSequence(p) <= sequence) return true;
                 PotionRecipe r = recipe(pathwayFor(p, pathway), sequenceFor(p, sequence));
                 if (r == null) return false;
                 if (needRecipe) {
                     ItemStack item = recipeItem(r);
                     if (item == null || !holds(p, item)) return false;
                 }
-                for (ItemStack need : ingredients(r)) if (!holds(p, need)) return false;
-                return true;
+                for (ItemStack need : r.supplementaryIngredients()) if (!holds(p, need)) return false;
+                return holdsMain(p, r);
             });
         });
         StoryConditions.register("sanity", json -> {

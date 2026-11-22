@@ -67,6 +67,8 @@ public final class StoryProgress {
     private final Set<UUID> members = new LinkedHashSet<>();
     private final Map<UUID, List<String>> pendingRewards = new HashMap<>();
     private final List<LogEntry> log = new ArrayList<>();
+    private final LinkedHashSet<String> documents = new LinkedHashSet<>();
+    private final Set<String> seenKnowledge = new HashSet<>();
 
     public record PendingDelay(long id, String key, long due, @Nullable UUID player, @Nullable String quest, boolean personal) {}
 
@@ -136,6 +138,8 @@ public final class StoryProgress {
 
     public Set<String> usedInteractions() { return usedInteractions; }
     public java.util.LinkedHashMap<String, String[]> waypoints() { return waypoints; }
+    public LinkedHashSet<String> documents() { return documents; }
+    public Set<String> seenKnowledge() { return seenKnowledge; }
     public Set<UUID> members() { return members; }
     public Map<UUID, List<String>> pendingRewards() { return pendingRewards; }
 
@@ -171,6 +175,8 @@ public final class StoryProgress {
         pendingRewards.clear();
         log.clear();
         delays.clear();
+        documents.clear();
+        seenKnowledge.clear();
     }
 
     public CompoundTag save() {
@@ -232,6 +238,8 @@ public final class StoryProgress {
         ListTag logTag = new ListTag();
         for (LogEntry e : log) logTag.add(e.save());
         tag.put("Log", logTag);
+        tag.put("Documents", stringList(documents));
+        tag.put("SeenKnowledge", stringList(seenKnowledge));
 
         ListTag delaysTag = new ListTag();
         for (PendingDelay d : delays.values()) {
@@ -294,6 +302,8 @@ public final class StoryProgress {
             }
         }
         for (Tag t : tag.getList("Log", Tag.TAG_COMPOUND)) p.log.add(LogEntry.load((CompoundTag) t));
+        readStrings(tag.getList("Documents", Tag.TAG_STRING), p.documents);
+        readStrings(tag.getList("SeenKnowledge", Tag.TAG_STRING), p.seenKnowledge);
         for (Tag t : tag.getList("Delays", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             PendingDelay d = new PendingDelay(c.getLong("Id"), c.getString("Key"), c.getLong("Due"),

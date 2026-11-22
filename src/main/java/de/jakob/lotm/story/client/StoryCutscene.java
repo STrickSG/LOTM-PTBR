@@ -114,6 +114,7 @@ public final class StoryCutscene {
                 idleTicks = 0;
             } else if ((sawDialogue || unlockAsked) && ++idleTicks >= IDLE_END) {
                 apply(false, false, false, false, false);
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(de.jakob.lotm.story.network.StoryNetwork.CutsceneEnded.INSTANCE);
             }
         }
         LocalPlayer player = Minecraft.getInstance().player;
@@ -157,19 +158,24 @@ public final class StoryCutscene {
             walkTarget = null;
             return;
         }
-        float want = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
-        float yaw = Mth.approachDegrees(player.getYRot(), want, 6f);
-        player.setYRot(yaw);
-        player.setYHeadRot(yaw);
-        player.setXRot(Mth.approach(player.getXRot(), 8f, 2f));
-        input.up = true;
-        input.forwardImpulse = walkSpeed;
+        double len = Math.sqrt(dx * dx + dz * dz);
+        double ux = dx / len, uz = dz / len;
+        float yawRad = player.getYRot() * Mth.DEG_TO_RAD;
+        float forward = (float) (-ux * Mth.sin(yawRad) + uz * Mth.cos(yawRad));
+        float left = (float) (ux * Mth.cos(yawRad) + uz * Mth.sin(yawRad));
+        input.forwardImpulse = forward * walkSpeed;
+        input.leftImpulse = left * walkSpeed;
+        input.up = forward > 0.3f;
+        input.down = forward < -0.3f;
+        input.left = left > 0.3f;
+        input.right = left < -0.3f;
+        player.setSprinting(false);
         input.jumping = player.horizontalCollision && player.onGround();
     }
 
     @SubscribeEvent
     public static void onTurn(CalculatePlayerTurnEvent event) {
-        if (locked && (walkTarget != null || lookTarget != null)) event.setMouseSensitivity(-1d / 3d);
+        if (locked && lookTarget != null && walkTarget == null) event.setMouseSensitivity(-1d / 3d);
     }
 
     @SubscribeEvent

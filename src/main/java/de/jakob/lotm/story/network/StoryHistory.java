@@ -10,9 +10,16 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-public record StoryHistory(List<Entry> log, List<Chapter> chapters, boolean finished) {
+public record StoryHistory(List<Entry> log, List<Chapter> chapters, boolean finished, List<Document> documents,
+                           List<Topic> topics) {
 
-    public static final StoryHistory EMPTY = new StoryHistory(List.of(), List.of(), false);
+    public static final StoryHistory EMPTY = new StoryHistory(List.of(), List.of(), false, List.of(), List.of());
+
+    public record Document(String id, Component title, Component author, String style, List<Component> pages) {}
+
+    public record Knowledge(Component title, Component text) {}
+
+    public record Topic(Component title, List<Knowledge> entries) {}
 
     public record Entry(int kind, Component speaker, List<Component> lines, Component extra, String who) {}
 
@@ -25,6 +32,21 @@ public record StoryHistory(List<Entry> log, List<Chapter> chapters, boolean fini
     private static final StreamCodec<RegistryFriendlyByteBuf, Component> TEXT = ComponentSerialization.TRUSTED_STREAM_CODEC;
 
     public static final StreamCodec<RegistryFriendlyByteBuf, StoryHistory> STREAM_CODEC = StreamCodec.of(StoryHistory::write, StoryHistory::read);
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, Document> DOCUMENT_CODEC = StreamCodec.of(StoryHistory::writeDocument,
+            StoryHistory::readDocument);
+
+    private static void writeDocument(RegistryFriendlyByteBuf b, Document d) {
+        b.writeUtf(d.id());
+        TEXT.encode(b, d.title());
+        TEXT.encode(b, d.author());
+        b.writeUtf(d.style());
+        writeList(b, d.pages(), TEXT::encode);
+    }
+
+    private static Document readDocument(RegistryFriendlyByteBuf b) {
+        return new Document(b.readUtf(), TEXT.decode(b), TEXT.decode(b), b.readUtf(), readList(b, TEXT::decode));
+    }
 
     private static void write(RegistryFriendlyByteBuf buf, StoryHistory h) {
         writeList(buf, h.log, (b, e) -> {
@@ -45,13 +67,25 @@ public record StoryHistory(List<Entry> log, List<Chapter> chapters, boolean fini
             });
         });
         buf.writeBoolean(h.finished);
+        writeList(buf, h.documents, StoryHistory::writeDocument);
+        writeList(buf, h.topics, (b, t) -> {
+            TEXT.encode(b, t.title());
+            writeList(b, t.entries(), (b2, k) -> {
+                TEXT.encode(b2, k.title());
+                TEXT.encode(b2, k.text());
+            });
+        });
     }
 
     private static StoryHistory read(RegistryFriendlyByteBuf buf) {
         List<Entry> log = readList(buf, b -> new Entry(b.readVarInt(), TEXT.decode(b), readList(b, TEXT::decode), TEXT.decode(b), b.readUtf()));
         List<Chapter> chapters = readList(buf, b -> new Chapter(TEXT.decode(b), TEXT.decode(b), b.readBoolean(),
                 readList(b, b2 -> new Item(b2.readVarInt(), TEXT.decode(b2), TEXT.decode(b2)))));
-        return new StoryHistory(log, chapters, buf.readBoolean());
+        boolean finished = buf.readBoolean();
+        List<Document> documents = readList(buf, StoryHistory::readDocument);
+        List<Topic> topics = readList(buf, b -> new Topic(TEXT.decode(b),
+                readList(b, b2 -> new Knowledge(TEXT.decode(b2), TEXT.decode(b2)))));
+        return new StoryHistory(log, chapters, finished, documents, topics);
     }
 
     private static <T> void writeList(RegistryFriendlyByteBuf buf, List<T> list, BiConsumer<RegistryFriendlyByteBuf, T> writer) {

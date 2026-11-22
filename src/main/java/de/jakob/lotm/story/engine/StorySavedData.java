@@ -108,6 +108,12 @@ public final class StorySavedData extends SavedData {
         setDirty();
     }
 
+    private final Map<java.util.UUID, net.minecraft.nbt.ListTag> itemLedger = new LinkedHashMap<>();
+
+    public net.minecraft.nbt.ListTag itemLedger(java.util.UUID player) {
+        return itemLedger.computeIfAbsent(player, k -> new net.minecraft.nbt.ListTag());
+    }
+
     private final Map<String, int[]> pathLines = new LinkedHashMap<>();
 
     public void setPathLine(String storyId, String pathId, int[] xz) {
@@ -174,6 +180,9 @@ public final class StorySavedData extends SavedData {
         CompoundTag kept = new CompoundTag();
         keptItems.forEach((uuid, items) -> kept.put(uuid.toString(), items));
         tag.put("KeptItems", kept);
+        CompoundTag ledger = new CompoundTag();
+        itemLedger.forEach((uuid, items) -> { if (!items.isEmpty()) ledger.put(uuid.toString(), items); });
+        tag.put("ItemLedger", ledger);
         return tag;
     }
 
@@ -193,6 +202,10 @@ public final class StorySavedData extends SavedData {
         CompoundTag kept = tag.getCompound("KeptItems");
         for (String k : kept.getAllKeys()) {
             try { data.keptItems.put(java.util.UUID.fromString(k), kept.getList(k, Tag.TAG_COMPOUND)); } catch (IllegalArgumentException ignored) {}
+        }
+        CompoundTag ledger = tag.getCompound("ItemLedger");
+        for (String k : ledger.getAllKeys()) {
+            try { data.itemLedger.put(java.util.UUID.fromString(k), ledger.getList(k, Tag.TAG_COMPOUND)); } catch (IllegalArgumentException ignored) {}
         }
         CompoundTag orders = tag.getCompound("NpcOrders");
         for (String k : orders.getAllKeys()) data.npcOrders.put(k, orders.getCompound(k));

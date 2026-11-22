@@ -21,9 +21,13 @@ import java.util.List;
 public final class StoryJournalScreen extends Screen {
 
     private static final int ROW = 13;
-    public static final int TAB_QUESTS = 0, TAB_STORY = 1, TAB_LOG = 2;
+    public static final int TAB_QUESTS = 0, TAB_STORY = 1, TAB_KNOWLEDGE = 2, TAB_DOCUMENTS = 3, TAB_LOG = 4;
     private static final String[] TAB_KEYS = {"story.lotmcraft.journal.tab.quests", "story.lotmcraft.journal.tab.story",
-            "story.lotmcraft.journal.tab.log"};
+            "story.lotmcraft.journal.tab.knowledge", "story.lotmcraft.journal.tab.documents", "story.lotmcraft.journal.tab.log"};
+    private static final int TAB_COUNT = TAB_KEYS.length, TAB_W = 50;
+
+    private record DocRow(int y0, int y1, StoryHistory.Document doc) {}
+    private final List<DocRow> docRows = new ArrayList<>();
     private static int lastTab = TAB_QUESTS;
 
     private record Line(int x, @Nullable ResourceLocation icon, @Nullable FormattedCharSequence text, int color, int h,
@@ -74,19 +78,23 @@ public final class StoryJournalScreen extends Screen {
     @Override
     protected void init() {
         rebuildEntries();
-        int tw = 54;
-        for (int i = 0; i < 3; i++) {
+        int tw = TAB_W;
+        for (int i = 0; i < TAB_COUNT; i++) {
             int t = i;
-            addRenderableWidget(new StoryButton(panelX() + panelW() - 12 - (3 - i) * (tw + 3) + 3, panelY() + 8, tw, 15,
+            addRenderableWidget(new StoryButton(panelX() + panelW() - 12 - (TAB_COUNT - i) * (tw + 3) + 3, panelY() + 8, tw, 15,
                     Component.translatable(TAB_KEYS[i]), null, () -> setTab(t)));
         }
         if (tab != TAB_QUESTS) StoryClient.requestHistory();
         laidOutVersion = -1;
         int by = panelY() + panelH() - 27;
         int bx = panelX() + 12;
-        addRenderableWidget(new StoryButton(bx, by, 112, 17, trackerLabel(), null, this::toggleTracker));
-        decideButton = addRenderableWidget(new StoryButton(bx + 118, by, 96, 17,
+        addRenderableWidget(new StoryButton(bx, by, 96, 17, trackerLabel(), null, this::toggleTracker));
+        decideButton = addRenderableWidget(new StoryButton(bx + 100, by, 80, 17,
                 Component.translatable("story.lotmcraft.journal.decide"), null, this::openDecision));
+        StoryButton lost = addRenderableWidget(new StoryButton(bx + 184, by, 86, 17,
+                Component.translatable("story.lotmcraft.journal.recover"), null,
+                () -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(de.jakob.lotm.story.network.StoryNetwork.RecoverItems.INSTANCE)));
+        lost.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("story.lotmcraft.journal.recover.tip")));
         addRenderableWidget(new StoryButton(panelX() + panelW() - 12 - 84, by, 84, 17, CommonComponents.GUI_DONE, null, this::onClose));
         addRenderableWidget(new StoryButton(panelX() + panelW() - 12 - 84 - 6 - 72, by, 72, 17,
                 Component.translatable("story.lotmcraft.journal.map"), null, () -> minecraft.setScreen(new StoryMapScreen())));
@@ -168,6 +176,17 @@ public final class StoryJournalScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
+        if (tab == TAB_DOCUMENTS) {
+            if (mx < contentX() || mx > contentX() + contentW() || my < listY() || my > listY() + contentH()) return false;
+            int y = (int) my - listY() + scrollPx;
+            for (DocRow r : docRows) {
+                if (y >= r.y0() && y < r.y1()) {
+                    minecraft.setScreen(new StoryDocumentScreen(r.doc(), this));
+                    return true;
+                }
+            }
+            return false;
+        }
         if (tab != TAB_QUESTS) return false;
         if (mx >= listX() && mx < listX() + listW() && my >= listY() && my < listY() + listH()) {
             int i = (int) ((my - listY()) / ROW) + scroll;
@@ -199,7 +218,7 @@ public final class StoryJournalScreen extends Screen {
             return true;
         }
         if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) {
-            setTab((tab + (hasShiftDown() ? 2 : 1)) % 3);
+            setTab((tab + (hasShiftDown() ? TAB_COUNT - 1 : 1)) % TAB_COUNT);
             return true;
         }
         if (tab != TAB_QUESTS) {
@@ -257,7 +276,7 @@ public final class StoryJournalScreen extends Screen {
         }
         StoryUi.text(g, font, Component.literal(font.substrByWidth(chapter, w - 30 - (v.finished() ? 90 : 0)).getString()),
                 x + 15, y + 25, StoryUi.MUTED);
-        int tw = 54, tx = x + w - 12 - (3 - tab) * (tw + 3) + 3;
+        int tw = TAB_W, tx = x + w - 12 - (TAB_COUNT - tab) * (tw + 3) + 3;
         g.fill(tx + 4, y + 23, tx + tw - 4, y + 24, StoryUi.GOLD);
         StoryUi.divider(g, x + 10, y + headerH() - 3, w - 20);
 
@@ -265,7 +284,7 @@ public final class StoryJournalScreen extends Screen {
             renderList(g, mx, my);
             renderDetails(g);
         } else {
-            renderLines(g);
+            renderLines(g, mx, my);
         }
     }
 
@@ -277,8 +296,11 @@ public final class StoryJournalScreen extends Screen {
     private void layout() {
         laidOutVersion = StoryClient.historyVersion();
         lines.clear();
+        docRows.clear();
         StoryHistory h = StoryClient.history();
         if (tab == TAB_STORY) layoutStory(h);
+        else if (tab == TAB_KNOWLEDGE) layoutKnowledge(h);
+        else if (tab == TAB_DOCUMENTS) layoutDocuments(h);
         else layoutLog(h);
         linesHeight = 0;
         for (Line l : lines) linesHeight += l.h();
@@ -358,6 +380,73 @@ public final class StoryJournalScreen extends Screen {
         }
     }
 
+    private int heightSoFar() {
+        int y = 0;
+        for (Line l : lines) y += l.h();
+        return y;
+    }
+
+    private void layoutKnowledge(StoryHistory h) {
+        int cx = contentX();
+        int tx = cx + 16, ix = cx + 28;
+        if (h.topics().isEmpty()) {
+            wrap(Component.translatable(laidOutVersion <= 0 ? "story.lotmcraft.journal.loading" : "story.lotmcraft.journal.knowledge_empty"),
+                    cx + 4, StoryUi.MUTED, 11, false);
+            return;
+        }
+        wrap(Component.translatable("story.lotmcraft.journal.knowledge_intro"), cx + 4, StoryUi.GOLD_DIM, 11, false);
+        lines.add(Line.gap(6, false));
+        for (int ti = 0; ti < h.topics().size(); ti++) {
+            StoryHistory.Topic t = h.topics().get(ti);
+            List<FormattedCharSequence> tl = font.split(t.title(), contentX() + contentW() - tx);
+            for (int k = 0; k < tl.size(); k++) {
+                lines.add(new Line(tx, null, tl.get(k), StoryUi.GOLD, 11, ti > 0 || k > 0, k == 0 ? StoryUi.ICON_CHAPTER : null, false, false));
+            }
+            lines.add(Line.gap(3, true));
+            for (StoryHistory.Knowledge e : t.entries()) {
+                boolean titled = !e.title().getString().isEmpty();
+                if (titled) {
+                    List<FormattedCharSequence> el = font.split(e.title(), contentX() + contentW() - ix - 2);
+                    for (int k = 0; k < el.size(); k++) lines.add(new Line(ix, k == 0 ? StoryUi.ICON_DECISION : null, el.get(k),
+                            StoryUi.PARCHMENT, 11, true, null, false, false));
+                    wrap(e.text(), ix + 4, StoryUi.TEXT, 10, true);
+                } else {
+                    List<FormattedCharSequence> el = font.split(e.text(), contentX() + contentW() - ix - 2);
+                    for (int k = 0; k < el.size(); k++) lines.add(new Line(ix, k == 0 ? StoryUi.ICON_DECISION : null, el.get(k),
+                            StoryUi.TEXT, 10, true, null, false, false));
+                }
+                lines.add(Line.gap(4, true));
+            }
+            lines.add(Line.gap(6, true));
+        }
+    }
+
+    private void layoutDocuments(StoryHistory h) {
+        int cx = contentX() + 4;
+        if (h.documents().isEmpty()) {
+            wrap(Component.translatable(laidOutVersion <= 0 ? "story.lotmcraft.journal.loading" : "story.lotmcraft.journal.documents_empty"),
+                    cx, StoryUi.MUTED, 11, false);
+            return;
+        }
+        wrap(Component.translatable("story.lotmcraft.journal.documents_intro"), cx, StoryUi.GOLD_DIM, 11, false);
+        lines.add(Line.gap(6, false));
+        List<StoryHistory.Document> docs = new ArrayList<>(h.documents());
+        java.util.Collections.reverse(docs);
+        for (StoryHistory.Document d : docs) {
+            int y0 = heightSoFar();
+            lines.add(Line.gap(3, false));
+            lines.add(new Line(cx + 14, StoryUi.ICON_CHAPTER, Component.literal(font.substrByWidth(d.title(), contentW() - 30).getString())
+                    .getVisualOrderText(), StoryUi.PARCHMENT, 11, false, null, false, false));
+            Component kind = Component.translatable("story.lotmcraft.document.style." + d.style());
+            Component sub = d.author().getString().isEmpty() ? kind
+                    : Component.literal("\u2014 ").append(d.author()).append(Component.literal("  \u00B7  ")).append(kind);
+            lines.add(new Line(cx + 14, null, Component.literal(font.substrByWidth(sub, contentW() - 30).getString()).getVisualOrderText(),
+                    StoryUi.MUTED, 11, false, null, false, false));
+            lines.add(Line.gap(3, false));
+            docRows.add(new DocRow(y0, heightSoFar(), d));
+        }
+    }
+
     private void layoutLog(StoryHistory h) {
         int cx = contentX() + 4;
         if (h.log().isEmpty()) {
@@ -413,10 +502,15 @@ public final class StoryJournalScreen extends Screen {
         }
     }
 
-    private void renderLines(GuiGraphics g) {
+    private void renderLines(GuiGraphics g, int mx, int my) {
         int x0 = contentX(), y0 = listY(), w = contentW(), h = contentH();
         int railX = x0 + 7;
         g.enableScissor(x0 - 2, y0 - 2, x0 + w + 4, y0 + h + 1);
+        for (DocRow r : docRows) {
+            int ry0 = y0 - scrollPx + r.y0(), ry1 = y0 - scrollPx + r.y1();
+            boolean hover = mx >= x0 && mx <= x0 + w && my >= Math.max(ry0, y0) && my < Math.min(ry1, y0 + h);
+            g.fill(x0 + 2, ry0 + 1, x0 + w - 2, ry1 - 1, hover ? 0x30E3C58B : 0x12E3C58B);
+        }
         int y = y0 - scrollPx;
         for (Line l : lines) {
             if (y + l.h() >= y0 - 12 && y <= y0 + h) {

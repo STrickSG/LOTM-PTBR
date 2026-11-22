@@ -117,6 +117,11 @@ public final class StoryConditions {
             StoryParseContext.refQuest(quest);
             return ctx -> ctx.progress().isCompleted(quest);
         });
+        register("has_document", json -> {
+            String id = StoryJson.requireString(json, "id");
+            de.jakob.lotm.story.data.StoryParseContext.refDocument(id);
+            return ctx -> ctx.progress().documents().contains(id);
+        });
         register("quest_active", json -> {
             String quest = StoryJson.requireString(json, "quest");
             StoryParseContext.refQuest(quest);

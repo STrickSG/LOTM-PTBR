@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.tyrant.passives;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
+import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.WindBladeEntity;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -42,7 +43,7 @@ public class LightningArrowAbility extends PassiveAbility {
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if(!(event.getLevel() instanceof ServerLevel serverLevel)) return;
 
-        if (!(event.getEntity() instanceof AbstractArrow arrow))
+        if (!(event.getEntity() instanceof AbstractArrow arrow) || arrow instanceof WindBladeEntity)
             return;
 
         if (!(arrow.getOwner() instanceof Player player))

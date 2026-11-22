@@ -43,6 +43,8 @@ public final class StoryClient {
     private static long syncedAt = 0;
     public static boolean hudVisible = true;
     private static final Deque<Runnable> queued = new ArrayDeque<>();
+    private static int dialoguesReceived;
+    private static int dialoguesReported;
 
     private StoryClient() {}
 
@@ -100,14 +102,25 @@ public final class StoryClient {
     }
 
     public static boolean dialogueActive() {
-        return Minecraft.getInstance().screen instanceof StoryDialogueScreen || !queued.isEmpty();
+        var screen = Minecraft.getInstance().screen;
+        return screen instanceof StoryDialogueScreen || screen instanceof StoryDocumentScreen || !queued.isEmpty();
     }
 
     public static void onDialogue(Component speaker, List<Component> lines) {
+        dialoguesReceived++;
         show(screen -> screen.addPages(speaker, lines));
     }
 
+    public static void onShowDocument(StoryHistory.Document doc) {
+        dialoguesReceived++;
+        historyRequestedAt = 0;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) mc.setScreen(new StoryDocumentScreen(doc, null));
+        else queued.add(() -> Minecraft.getInstance().setScreen(new StoryDocumentScreen(doc, null)));
+    }
+
     public static void onOpenChoice(int token) {
+        dialoguesReceived++;
         show(screen -> screen.addChoice(token));
     }
 
@@ -179,6 +192,10 @@ public final class StoryClient {
         if (mc.screen == null && !queued.isEmpty() && mc.getOverlay() == null) {
             queued.poll().run();
         }
+        if (dialoguesReported != dialoguesReceived && !dialogueActive() && mc.getConnection() != null) {
+            dialoguesReported = dialoguesReceived;
+            mc.getConnection().send(new StoryNetwork.DialogueRead(dialoguesReceived));
+        }
     }
 
     @SubscribeEvent
@@ -188,5 +205,7 @@ public final class StoryClient {
         prepare = null;
         historyVersion++;
         queued.clear();
+        dialoguesReceived = 0;
+        dialoguesReported = 0;
     }
 }

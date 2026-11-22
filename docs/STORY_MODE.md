@@ -73,6 +73,25 @@ death drops and given back on respawn (`give` with `"keep": false` opts out). If
 (the player loses control and dies), story mode hands the potion back on respawn. The main story's world settings
 turn `regressSequenceOnDeath` off.
 
+**Lost items** (journal button): every story item handed out (`give`, `give_item`, `brewing_kit`, the Ember
+Charm...) is written into a per-player ledger (`ItemLedger` in the story saved data). The button gives back whatever
+the player was given and no longer has anywhere (inventory, ender chest, the items held for them after a death). Not
+given back: what the story took back (`take`, `collect` with `consume`), food (eaten is not lost), and the formula
+and ingredients of a potion the player has already drunk (`brewing_kit` items, and potion ingredients from `give`,
+only while the player is weaker than that sequence).
+
+**Already strong enough.** In a quest that ends in a `sequence` objective ("Brew the potion and drink it"), a member
+who already is that sequence or stronger skips the preparation steps before it - every `condition` objective
+(digesting, holding the formula and ingredients, brewing); talks and triggers still have to happen. The Chapter 4
+"Brew the potion" quests also count a Beyonder of Sequence 9 or stronger. Brewing (the cauldron and the
+Twilight Giant's knowledge recipes) accepts the characteristic as the main ingredient at any stack size.
+
+**Story item textures.** `tools/story/paint_story_items.py` paints a 16x16 sprite for every named story item
+(`assets/lotmcraft/textures/item/story/`), adds a `custom_model_data` override (from 731000 up) to the vanilla
+item's model (`assets/minecraft/models/item/`, keeping vanilla overrides such as the clock's), and stamps the
+number onto the story's `give` / `give_item` actions by item and name. New named items need a row in its `ITEMS`
+table (and a sprite); run it after the story generators.
+
 The log belongs to the story group (the whole team shares it), is saved with the world, and keeps the last 600
 entries. Text is stored as it was shown, so placeholders like `{var:mentor_name}` stay as they were at the time. The same
 line said twice in a row (a barrier's warning, for example) is kept once. `/story reset` clears it.
@@ -256,13 +275,15 @@ who triggered it). Every action also accepts an `"if": [conditions]` guard.
 | `effect` | `effect`, `duration` (ticks), `amplifier` |
 | `teleport` | `location` (+ `dx/dy/dz`) **or** `x`, `y`, `z`, `dimension`; `yaw`, `pitch`, `surface` (land on the ground at the target) |
 | `spawn` | `entity` (or an `npc` block, see **Story NPCs**), `location` (+ `dx/dy/dz`) **or** `x/y/z` **or** `dx/dy/dz` relative to the player; `dimension`, `nbt` (SNBT), `tag`, `name`, `invulnerable`, `no_ai`, `yaw`, `persistent` (default true), `unique` (skip if an entity with that tag is loaded) |
-| `give_item` | `item`, `count`, `name`, `lore` (list): an item with a display name, e.g. a keepsake |
-| `give_book` | `title`, `author`, `pages` (list of text), `lore`: a readable written book (lore items, letters) |
+| `give_item` | `item`, `count`, `name`, `lore` (list), `custom_model_data` (its own texture, see **Story item textures**): an item with a display name, e.g. a keepsake |
+| `give_book` | `title`, `author`, `pages` (list of text), `lore`: a readable written book item. The main story uses `document` instead |
+| `document` | `id` (from the `documents` block), `show` (default true), `target`: the group gets the paper; it opens as a paper overlay for the targets and is kept in the journal's Papers tab until its `until` holds. With `show: false` only a toast appears |
+| `learn` | `id` (or a list): sets `know.<id>`, which shows a knowledge entry that has no `when` of its own |
 | `waypoint` | `location`, `id` (default: the location), `name`, `announce` (default true: "Marked on your map: ..." in the action bar): marks a place on the group's story map for good ("places you know") |
 | `remove_waypoint` | `id` (or `"all"`) |
 | `give_compass` | `location`, `name`, `lore`: a compass item that points at a story location. The main story uses map waypoints instead |
 | `show_choice` | `choice`: shows a choice again, e.g. to loop back to a question hub |
-| `npc` | `tag` + any of `form`, `form_nbt`, `skin`, `slim`, `pose`, `look_at_players`, `keep_distance`, `name`, `walk_to` (+ `dx/dy/dz`, `speed`, `yaw`): changes or moves story NPCs that are already in the world |
+| `npc` | `tag` + any of `form`, `form_nbt`, `skin`, `slim`, `pose`, `look_at_players`, `keep_distance`, `name`, `walk_to` (+ `dx/dy/dz`, `speed`, `yaw`), `follow` (`true`: walk along with the nearest player at `dx`/`dz` from them, at their pace; `false` stops; `walk_to` also ends it): changes or moves story NPCs that are already in the world. Standing player-shaped NPCs settle onto the ground when spawned and when they arrive |
 | `resolve_location` | `location` / `locations`: finds/builds them now instead of on first use |
 | `command` | `command` (no `/`, supports `{player}`), `as`: `player` (default, once per target) or `server` (once) |
 | `set_beyonder` | `pathway`, `sequence` |
@@ -270,6 +291,7 @@ who triggered it). Every action also accepts an `"if": [conditions]` guard.
 | `companion` | A friendly Beyonder that **follows the player and fights with them** (the mod's subordinate system) and is added as their **ally** (no friendly fire). Same fields as `beyonder`, plus `target` (`all` = one per online member, `self`) |
 | | `spawn`, `beyonder` and `companion` also take `unkillable` (takes every hit and plays every hurt animation, but never drops below 1 health: an enemy the player can't beat, a companion that must survive), `boss_bar` (a boss health bar for players within 48 blocks) and `health` (max health). A `skin` with a folder (`story_npc/wren`) is looked up under `textures/entity/` |
 | `dismiss_companions` | `tag`: companions with that tag leave (released, un-allied, removed) |
+| `slay_allies` | `by` (tag of the killer), `radius` (default 40), `spare` (tags to leave alive): every ally or subordinate of the group near the killer is cut down |
 | `time` | `set` (number or `sunrise`, `day`, `noon`, `sunset`, `night`, `midnight`), `keep_day` (default true: jump forward instead of rewinding the day counter), **or** `add` (ticks) |
 | `weather` | `weather` (`clear`, `rain`, `thunder`), `duration` (seconds, default 600) |
 | `gamerule` | `rule` (any vanilla or LotM game rule, e.g. `doDaylightCycle`, `allowBeyonderSpawning`), `value` |
@@ -322,7 +344,7 @@ A list of conditions means **all** of them. Every condition accepts `"invert": t
 | `advancement` | `advancement` |
 | `members_online` | `min`, `max` |
 | `random` | `chance` (0–1) |
-| `has_brewing_kit` | `sequence`, `pathway` (default: the player's), `recipe` (default true): holds the formula and every ingredient |
+| `has_brewing_kit` | `sequence`, `pathway` (default: the player's), `recipe` (default true): holds the formula and every ingredient. The characteristic of that pathway and sequence always counts as the main ingredient, and a player who already is that sequence (or stronger) passes |
 | `sanity` / `digestion` | `min`, `max` (0-1) / `min` |
 | `near_entity` | `tag`, `radius`: an entity with that tag is close (escorts) |
 | `seen_by` | `tag`, `radius` (default 10), `sneak_radius` (default 4): a watcher with that tag can see the player - facing them with a clear line of sight (stealth; use it in `fail_when`) |
@@ -331,9 +353,53 @@ A list of conditions means **all** of them. Every condition accepts `"invert": t
 | `days_since` | `name`, `min` (default 1): whole in-game days since `store_day` |
 | `built` | `location`: the structure has been placed (e.g. before teleporting someone into it) |
 | `forsaken_isle` | - : this world has a Forsaken Isle (the Berserk Sea and its fog wall). Flat and non-noise worlds don't |
+| `has_document` | `id`: the group has been given that document |
 
 Player-related conditions check the player who triggered the action. When there's none (timers, automatic
 checks), they check whether **any** online member qualifies.
+
+---
+
+## Papers and what you know
+
+Letters, notes and records are not items. A story file declares them in a `documents` block and hands them out with the
+`document` action:
+
+```json
+"documents": {
+  "torn_letter": {
+    "title": "Torn Letter", "author": "Mother", "style": "note",
+    "pages": ["...if this reaches you, then I was right, and I am sorry."],
+    "until": {"type": "var", "name": "act7_complete"}
+  }
+}
+```
+
+- `style` picks the paper the overlay draws: `letter`, `note`, `book`, `file`, `ledger`, `map`, `official` (sprites
+  `textures/gui/sprites/story/paper_<style>.png`, painted by `tools/story/paint_papers.py`). Text wraps and pages itself.
+- `until` (optional condition): once it holds, the paper leaves the journal's **Papers** tab. Without it, it stays.
+- Every paper the group was given is listed in the Papers tab (newest first); clicking one opens it again.
+
+The **Known** tab ("What You Know") is a `knowledge` block: topics, and entries that show while `when` holds and
+`until` doesn't. Entries only read story flags, so they also fill in for saves made before an entry existed. When a new
+entry appears, members get a "You Learned Something" toast naming its topic.
+
+```json
+"knowledge": {
+  "topics": {"mother": {"title": "Your Mother", "order": 1}},
+  "entries": {
+    "m_seen": {"topic": "mother", "title": "", "order": 12,
+               "text": "You saw her in the carriage at the yard...",
+               "when": {"type": "var", "name": "act4_mother_seen"},
+               "until": {"type": "var", "name": "act7_complete"}}
+  }
+}
+```
+
+An entry without `when` shows once the `learn` action has been run for its id. In the main story, every paper and every
+entry is written by `tools/story/gen_documents.py` (styles and `until` per paper in its `DOCS` table, the knowledge text
+in `tools/story/knowledge_data.py` → `main/knowledge.json`). Run it after any generator or `gen_revisions.py`; it turns
+any `give_book` it finds into a `document`.
 
 ---
 
@@ -891,14 +957,21 @@ Each Act 2 closing starts its Act 3 opening a few seconds after "End of Act 2". 
 
 Lord Chancellor Aldric Harrow - who signed the valley's cordon and sealed its file, and has started reading it again -
 speaks at the **Founders' Memorial** in three days. `act3_clock` shows the countdown (`store_day` / `days_since`) but
-never fails: when it runs out the Memorial is "postponed" until the player is ready. Players still owed Sequence 7
+never fails (on the church and lone paths it only starts once the plot is known - see the rumours below): when it runs out the Memorial is "postponed" until the player is ready. Players still owed Sequence 7
 get its formula and makings first (`act3_owed7`). The city tightens: constables patrol the east market.
 
 | Path | Opening |
 |---|---|
 | Order | Hester names the target ("an obstacle"), gives the Sequence 6 formula and the doorman's word: gather the ingredients yourself |
-| Church | A dead courier and a torn letter; your mentor orders you to stop it, gives the formula and treats the market jobs as official missions (each church frames the defence its own way) |
-| Alone | Envoy Mireille Cask (Evernight) at your door, then Hester at your desk that night. Take the Order's offer (`alone-order`: the Figure watches at the Memorial), the Church's (`alone-church`, as an outsider), or neither (`alone-neutral`: +2 intel, buy or steal the formula from Crane) |
+| Church | A dead courier and one scrap of letter ("...when he takes the stage..."); your mentor sends you to listen to the city. Four of five **rumours** (below), report to the mentor, wait for the Church's answer (next morning, or 3 minutes), then the formula and the market as official missions (each church frames the defence its own way) |
+| Alone | The city whispers about a dead courier. Four of six **rumours**; at the east market you can overhear Envoy Mireille Cask (Evernight) with a constable and offer your help, or - with two rumours - offer what you know at any church's door (`a3_church_door`). Either way: `alone-church`, the formula, an outsider. That night Hester waits at your desk: with the Church already chosen she only says goodbye; otherwise take the Order's offer (`alone-order`: the Figure watches at the Memorial), refuse her and go to the Church (`alone-church`), or neither (`alone-neutral`: +2 intel, buy or steal the formula from Crane) |
+
+**Rumours** (`main/pacing.json`, written by `tools/story/gen_pacing.py`; `a3_rumours`, `a3_heard.<id>`, trigger
+`a3_rumour`): Bargeman Tuck at the docks (the courier ran from the Memorial square; a grey coat on the bridge), the
+bill on the east market's board (the Chancellor's face scratched out), Fitch in the backstreets (rooftop keys over the
+square), Foreman Dunmore at the Memorial square (a steward from the Chancellor's house measuring the stage), Records
+Clerk Abernathy at the city gate (the Chancellor reopened the sealed file of the player's valley) and, alone only, the
+overheard envoy. At two and four the player thinks it through; the market favours then fill in the details.
 
 **The black market** (`act3_market`): five favours, one per vendor, any three complete the Sequence 6 set (each
 payout is a slot of the player's own recipe - main ingredient, then two pairs of supplementary ones). Every favour raises
@@ -950,7 +1023,7 @@ Abilities can't grief the world from Act 4 on (`allowAbilityGriefing` false; the
 | `act4_withering` | **Hollowmere**, a town under quarantine, eaten by warped growth: three growth clues, Granny Wilmot ("the family tree goes back further than anyone remembers") and Dr. Quist, the Ashdown house (the locket reacts to the baby - a dormant carrier), the degenerates, then save / end / abandon Elias (`act4_withering_choice`). The Order's courier letter gives the convoy schedule |
 | `act4_aurora_contact` | **Sister Lumen** of the Aurora Order at Hollowmere's chapel: accept a small favour, refuse, or walk on to the waystation without speaking (`act4_aurora_contact` accepted / refused / ignored) |
 | `act4_fortress` | **The Order's waystation**, three layers - the gate, the yard, the keep - each by social, stealth or combat (path-flavoured options: the inner-circle ring and a doubt to hide, the Church's forged writ and Veil Incense, Crane's skeleton keys). Clean layers raise `a4_intel` (3 = one fewer escort at the yard). Records of the patient and the sealed chamber built to her measure. `act4_fortress_method` = the approach used most |
-| `act4_harbor` | **Grey Haven**, the harbour of lost ships: the fog wears at sanity (the Last Bell's fire steadies it), Harbourmaster Moss, **Pilot Orla Teague**, a Spirit World episode at the end of the middle pier, the drowned. `act4_rival`: Dace Morrow, the rival brewer from Act 2's Midnight Duel, chasing the same ship (ally / fight / ignore) |
+| `act4_harbor` | **Grey Haven**, the harbour of lost ships: the fog wears at sanity (the Last Bell's fire steadies it), Harbourmaster Moss, **Pilot Orla Teague**, at the end of the middle pier the drowned crawl out of the water (no Spirit World trip). `act4_rival`: Dace Morrow, the rival brewer from Act 2's Midnight Duel, chasing the same ship (ally / fight / ignore) |
 | `act4_ambush` | **The convoy** at the rail yard: break three spirit wards (not on the Order path, where the player is officially part of the escort), a boarding clock (`act4_clock`, more escorts if it runs out), the sealed carriage, the mother's one line: *"You found me... Don't let them see you."* On the Order path: stay at your post or cut her loose. Then **Marek Sallow**, Enforcer of the Order (Red Priest 5): `unkillable`, no health bar - he takes every hit and never falls. A death guard on the player turns the killing blow into the anomaly ("the wound does not open"); after 45 seconds without one, the anomaly happens anyway. The Figure sees it and is shaken, and calls Sallow off. Escape: with the Aurora Order (if accepted), by Rook's sacrifice (Church), or through the Spirit World. Nell reveals she reported everything if you attacked; Wren runs |
 | `act4_aftermath` | Waking at **Maud Teague's cottage** (the refuge): weakened for 30 minutes (fades over Act 5), Orla saw the black ship sail into the fog, the Sequence 5 formula (Hester, the Church, or Crane via Wren), the Sequence 6 potion fully digested |
 
@@ -1189,3 +1262,50 @@ The secret places are built by `tools/story/build_secrets.py` (`catacomb`, `holl
   city's rough corners - the docks (`city_docks`), the south terraces' back streets (`city_backstreets`), around the
   pawnshop (`black_market.entrance`) - has a 40 % chance of meeting one or two hostile Beyonders of their own sequence
   (at most one group per corner at a time). By day they are gone once nobody is near.
+
+### Pacing pass (2026-11-22)
+
+`tools/story/gen_pacing.py <lotm_stories dir>` (run after `gen_revisions.py`, before `gen_documents.py`; running it
+twice changes nothing) gives Act 2 and the Act 3 openings more room:
+
+- **Waits after taking a job.** Some jobs start with a free stretch: nightfall or a few minutes, whichever comes first
+  (`wait_<quest>`) - The Hidden Heretic, Hunt the Marauders, The Witness, Night Shipment, Forgery and Fire - or a few
+  minutes (A Debt Collected, Scavenger's Round). Storm Run has a time limit and keeps none.
+- **Quiet days.** After the second job the board is empty for 4 minutes, after the fourth for 2.5 (`board_rest`; the
+  board and the contact say so). The mentor's / Hester's / Wren's personal story is no longer pushed after the second
+  job: talk to them while it's quiet (`<path>_quiet_talk`, `mentor_story_ready` / `mentor_story_heard`). The Sequence 8
+  hand-out comes a minute after the third job.
+- **Longer jobs.** The Hidden Heretic: wait for dark, tail Silas from the market to the backstreets, read his chalk
+  mark, tail him on to the morgue - he spots you within 6 blocks (2 sneaking) and the job goes back on the board.
+  Night Shipment: no forced night - wait for it, meet the wagon, a sheared axle pin near the safehouse and a fight while
+  it's mended (`story_axle_raider`), then on to the chapel. Forgery and Fire: Hale dines out after dark; the text goes
+  home to Wren, is copied overnight (next day or 3 minutes) and must be slipped back into the safe past the servants.
+- **Act 3 rumours** (church and lone paths), see Act 3.
+
+### Forsaken Land pass (2026-11-22)
+
+`tools/story/gen_forsaken.py <lotm_stories dir>` (after `gen_pacing.py`, before `gen_documents.py`; idempotent) patches
+Acts 5-6 and writes `main/orders.json`.
+
+- **Cutscenes protect the player** (engine `StoryCutsceneGuard`): while a cutscene locks the controls nothing hurts the
+  player and no mob targets them. During a scripted walk (`player_walk`) the view stays free - the body walks itself
+  and the mouse looks around (in third person the camera swings round the body).
+- **The crossing ship**: barrier `a5_ship_rail` (radius 21, floor 3 below the deck) keeps everyone aboard until the
+  shipwreck; the storm scene is a short dialogue cutscene.
+- **The survivors**: Jory, the veteran, the priest (and Orla without a companion) row through the gap after the player
+  and walk with them (`npc` `follow`); in the Forsaken Land they come up the steps of the court's twin behind the
+  player. **The Culling** starts at the sea end of the Forsaken Land's own Giant King's Court (`fl_court_steps`) and
+  walks its length (`fl_walk_1..4`); the party walks at the player's pace.
+- **The Vigil**: the campers (Mara, Oswin, Tamsin) and Ilka are survivors of the Church's lost ship. After you've
+  helped them and come back, they've turned (`a6_camp_turned`, `a6_ilka_turned`).
+- **The City of Silver** is the world's own city: story points are offsets from `silver_city` (south gate, central
+  square and its lamp column, the terrace of the domed hall, the east gate). The city is wary (an inspection at the
+  gate, a night in the gatehouse) and has never met either Order - one patrol watched the grey column from a ridge.
+  The traitor task is **The Patrol's Report** (three scouts, three accounts). The story-built `silver_ward` is unused.
+- **Chernobyl**: nobody stands at the door; "Go in" completes near the entrance or anywhere inside.
+- **The Orders, earlier** (`main/orders.json`): *The Eye in the Wax* (Acts 2-3, the backstreets at night: a grey coat
+  sinks forty years of western-valley baptism records - stop him or watch), *Dawn Pamphlets* (Acts 2-3, the Aurora
+  Order preaches in the open and tries to 'light the Dawn' through a vagrant in the cemetery), *Two Lights on the Road*
+  (Act 4, Brookhollow: a wounded grey coat and a wounded Aurora acolyte, each explaining what they want). The grey coats
+  are never named there; rumours (`o_hook_*`) point at each.
+
