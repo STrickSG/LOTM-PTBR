@@ -432,14 +432,14 @@ public class BeyonderEventHandler {
     public static void onSunHitDigestion(LivingDamageEvent.Post event) {
         if (event.getEntity().level().isClientSide()) return;
 
-        // Attacker must be a Sun Pathway Beyonder at seq 3 or stronger
+        // Attacker must be a Sun Pathway Beyonder at seq 4 or stronger
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         if (!BeyonderData.isBeyonder(attacker)) return;
 
         int attackerSeq;
         if (BeyonderData.getPathway(attacker).equals("sun")) {
             attackerSeq = BeyonderData.getSequence(attacker);
-            if (attackerSeq > 3) return;
+            if (attackerSeq > 4) return;
         } else {
             // Allow shared Sun abilities: attacker must have a Sun team member (seq <= 3) who contributed an ability.
             if (!(attacker instanceof ServerPlayer attackerPlayer)) return;

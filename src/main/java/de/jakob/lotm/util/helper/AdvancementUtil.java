@@ -176,7 +176,7 @@ public class AdvancementUtil {
     /** Corruption makes advancing harder: +5% failure per permanent tier level, added across all pathways. */
     private static double withCorruptionPenalty(LivingEntity entity, double failureChance) {
         if (failureChance >= 1.0) return failureChance;
-        return 0.0; //Math.min(1.0, failureChance + CorruptionAdvancementPenalty.getTotalPenalty(entity));
+        return Math.min(1.0, failureChance + CorruptionAdvancementPenalty.getTotalPenalty(entity));
     }
 
     /** Drinking such a potion does nothing (creative players can still use it to set their sequence directly) */
