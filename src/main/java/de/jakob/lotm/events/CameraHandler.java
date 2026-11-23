@@ -8,6 +8,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import de.jakob.lotm.rendering.TransformationRenderer;
 import de.jakob.lotm.rendering.bbmodel.BBFormRenderer;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
@@ -19,8 +20,10 @@ public class CameraHandler {
         if (!(event.getCamera().getEntity() instanceof LivingEntity entity)) return;
         TransformationComponent component = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
         if (!component.isTransformed() || component.getTransformationIndex() != 101) return;
+        float scale = TransformationRenderer.mythicalFormScale(entity);
         float distance = BBFormRenderer.cameraDistance(component.getAdditionalData());
-        if (distance > 0f) event.setDistance(distance / Math.max(0.01f, event.getEntityScalingFactor()));
+        if (distance > 0f) event.setDistance(distance * scale / Math.max(0.01f, event.getEntityScalingFactor()));
+        else event.setDistance(event.getDistance() * scale);
     }
 
     @SubscribeEvent

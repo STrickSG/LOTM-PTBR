@@ -16,6 +16,7 @@ import de.jakob.lotm.rendering.models.justiciar.JusticiarMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.mother.MotherMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.red_priest.RedPriestMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.tyrant.TyrantMythicalCreatureModel;
+import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -248,6 +249,26 @@ public class TransformationRenderer {
                                                   PoseStack poseStack, MultiBufferSource multiBufferSource,
                                                   int packedLight, LivingEntity entity, float partialTick)
     {
+        poseStack.pushPose();
+        float scale = mythicalFormScale(entity);
+        poseStack.scale(scale, scale, scale);
+        boolean rendered = renderMythicalForm(path, poseStack, multiBufferSource, packedLight, entity, partialTick);
+        poseStack.popPose();
+        if (!rendered) return false;
+
+        MythicalAura.surroundings(poseStack, multiBufferSource, entity, partialTick);
+        return true;
+    }
+
+    public static float mythicalFormScale(LivingEntity entity) {
+        int sequence = Mth.clamp(ClientBeyonderCache.getSequence(entity.getUUID()), 0, 4);
+        return Mth.lerp(sequence / 4f, 1f, 0.6f);
+    }
+
+    private static boolean renderMythicalForm(String path,
+                                              PoseStack poseStack, MultiBufferSource multiBufferSource,
+                                              int packedLight, LivingEntity entity, float partialTick)
+    {
         switch (path){
             case "tyrant" -> renderTyrantMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
@@ -272,8 +293,6 @@ public class TransformationRenderer {
                 BBFormRenderer.render(path, poseStack, multiBufferSource, packedLight, entity, partialTick);
             }
         }
-
-        MythicalAura.surroundings(poseStack, multiBufferSource, entity, partialTick);
         return true;
     }
 
