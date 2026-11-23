@@ -4,18 +4,15 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.sound.ModSounds;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -94,28 +91,21 @@ public class SirenSongAbility extends SelectableAbility {
     }
 
     private void dazingSong(ServerLevel level, LivingEntity entity) {
-        Location supplier = new Location(entity.getEyePosition().add(0, .1, 0), level);
-        ParticleUtil.createExpandingParticleSpirals((ParticleOptions) ParticleTypes.NOTE, supplier, 1.0, 10.0, 2.0, .5, 5.0, (int) (20 * 20* multiplier(entity)), 20, 5);
+        int dazeDuration = (int) (20 * 20 * multiplier(entity));
+        UUID dazeFx = playSong(level, entity, "siren_dazing_song", dazeDuration);
 
         level.playSound(null, BlockPos.containing(entity.position()), ModSounds.DAZING_SONG.get(), SoundSource.BLOCKS, 1, 1);
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
 
-        final UUID[] posTrackerHolder = new UUID[1];
-        posTrackerHolder[0] = ServerScheduler.scheduleForDuration(0,  2, (int) (20 * 20* multiplier(entity)), () -> {
-            if(entity.level().isClientSide)
-                return;
-            supplier.setPosition(entity.position());
-            supplier.setLevel(entity.level());
-        }, level);
         final UUID[] effectHolder = new UUID[1];
-        effectHolder[0] = ServerScheduler.scheduleForDuration(0,  18, (int) (20 * 20* multiplier(entity)), () -> {
+        effectHolder[0] = ServerScheduler.scheduleForDuration(0,  18, dazeDuration, () -> {
             if(entity.level().isClientSide)
                 return;
 
             if(InteractionHandler.isInteractionPossible(new Location(entity.position(), entity.level()), "explosion", entitySeq)) {
-                if(posTrackerHolder[0] != null) ServerScheduler.cancel(posTrackerHolder[0]);
                 if(effectHolder[0] != null) ServerScheduler.cancel(effectHolder[0]);
+                FxHandler.cancelOnEntity(level, dazeFx);
                 return;
             }
 
@@ -124,8 +114,7 @@ public class SirenSongAbility extends SelectableAbility {
     }
 
     private void buffSong(ServerLevel level, LivingEntity entity) {
-        Location loc = new Location(entity.getEyePosition().add(0, .1, 0), level);
-        ParticleUtil.createParticleSpirals((ParticleOptions) ModParticles.GOLDEN_NOTE.get(), loc, 3.0, 3.0, 4, .35, 5, (int) (20 * 20* multiplier(entity)), 15, 8);
+        playSong(level, entity, "siren_courage", 20 * 20);
 
         BeyonderData.addModifier(entity, "buff_song", 1.5);
 
@@ -140,12 +129,7 @@ public class SirenSongAbility extends SelectableAbility {
         entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 20, strengthLevel, false, false, false));
         entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 20, speedLevel, false, false, false));
 
-        ServerScheduler.scheduleForDuration(0,  2, 20 * 20, () -> {
-            if(entity.level().isClientSide)
-                return;
-            loc.setPosition(entity.position());
-            loc.setLevel(entity.level());
-
+        /*
 //            if(entity instanceof ServerPlayer playerEntity) {
 //                var nearby = AbilityUtil.getNearbyEntities(playerEntity, (ServerLevel) playerEntity.level(), playerEntity.position(), 20);
 //
@@ -158,8 +142,7 @@ public class SirenSongAbility extends SelectableAbility {
 //                    }
 //                }
 //            }
-
-        }, level);
+        */
         ServerScheduler.scheduleDelayed(20 * 20, () -> {
             BeyonderData.removeModifier(entity, "buff_song");
 
@@ -170,29 +153,22 @@ public class SirenSongAbility extends SelectableAbility {
     }
 
     private void deathMelody(ServerLevel level, LivingEntity entity) {
-        Location supplier = new Location(entity.position(), level);
-        ParticleUtil.createExpandingParticleSpirals((ParticleOptions) ModParticles.BLACK_NOTE.get(), supplier, 1, 11, 4, .35, 5, (int) (20 * 20* multiplier(entity)), 40, 10);
+        int deathDuration = (int) (20 * 8 * multiplier(entity));
+        UUID deathFx = playSong(level, entity, "siren_death_melody", deathDuration);
 
         level.playSound(null, BlockPos.containing(entity.position()), ModSounds.DEATH_MELODY.get(), SoundSource.BLOCKS, 1, 1);
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
         float damage = baseDamage;
 
-        final UUID[] posTrackerHolder = new UUID[1];
-        posTrackerHolder[0] = ServerScheduler.scheduleForDuration(0,  2, (int) (20 * 8* multiplier(entity)), () -> {
-            if(entity.level().isClientSide)
-                return;
-            supplier.setPosition(entity.position());
-            supplier.setLevel(entity.level());
-        }, level);
         final UUID[] effectHolder = new UUID[1];
-        effectHolder[0] = ServerScheduler.scheduleForDuration(0,  18, (int) (20 * 8* multiplier(entity)), () -> {
+        effectHolder[0] = ServerScheduler.scheduleForDuration(0,  18, deathDuration, () -> {
             if(entity.level().isClientSide)
                 return;
 
             if(InteractionHandler.isInteractionPossible(new Location(entity.position(), entity.level()), "explosion", entitySeq)) {
-                if(posTrackerHolder[0] != null) ServerScheduler.cancel(posTrackerHolder[0]);
                 if(effectHolder[0] != null) ServerScheduler.cancel(effectHolder[0]);
+                FxHandler.cancelOnEntity(level, deathFx);
                 return;
             }
 
@@ -205,6 +181,13 @@ public class SirenSongAbility extends SelectableAbility {
 
             }
             }, level);
+    }
+
+    /** Starts a looping song effect on the singer and stops it when the song ends. */
+    private static UUID playSong(ServerLevel level, LivingEntity entity, String fx, int duration) {
+        UUID id = FxHandler.playAtFeet(level, fx, entity);
+        ServerScheduler.scheduleDelayed(duration, () -> FxHandler.cancelOnEntity(level, id), level);
+        return id;
     }
 
     @Override

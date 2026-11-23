@@ -5,15 +5,12 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import net.minecraft.core.particles.DustParticleOptions;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -44,16 +41,6 @@ public class MutationCreationAbility extends Ability {
         return 800;
     }
 
-    private final DustParticleOptions dustGreen = new DustParticleOptions(
-            new Vector3f(68 / 255f, 110 / 255f, 76 / 255f),
-            2
-    );
-
-    private final DustParticleOptions dustWhite = new DustParticleOptions(
-            new Vector3f(138 / 255f, 189 / 255f, 147 / 255f),
-            2
-    );
-
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
         if(!(level instanceof ServerLevel serverLevel)) return;
@@ -61,10 +48,7 @@ public class MutationCreationAbility extends Ability {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
         if(target == null) return;
 
-        float targetHeight = target.getBbHeight();
-        Vec3 targetPos = target.position().add(0, targetHeight / 2, 0);
-        ParticleUtil.spawnParticles(serverLevel, dustGreen, targetPos, 200, .5, targetHeight / 2, .5, 0);
-        ParticleUtil.spawnParticles(serverLevel, dustWhite, targetPos, 200, .5, targetHeight / 2, .5, 0);
+        FxHandler.playOnBody(serverLevel, "mutation_creation", target);
 
         if(!target.hasEffect(ModEffects.MUTATED)) {
             int duration = 20 * getDuration(entity, target);
