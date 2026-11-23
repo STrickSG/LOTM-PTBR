@@ -1,0 +1,18 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:swamp",
+    "minecraft:lush_caves"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:puppet_insect",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 2,
+      "category": "monster"
+    }
+  ]
+}

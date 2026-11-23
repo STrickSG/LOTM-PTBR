@@ -1,0 +1,18 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:jungle"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:black_mosquito",
+      "weight": 10,
+      "minCount": 2,
+      "maxCount": 4,
+      "category": "monster"
+    }
+  ]
+}

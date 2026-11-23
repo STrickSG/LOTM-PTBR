@@ -1,0 +1,17 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:dark_forest",
+    "minecraft:deep_dark"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:spirit_eater",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1,
+      "category": "monster"
+    }
+  ]
+}
