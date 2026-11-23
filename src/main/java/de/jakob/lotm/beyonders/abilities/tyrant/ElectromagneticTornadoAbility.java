@@ -31,7 +31,7 @@ public class ElectromagneticTornadoAbility extends Ability {
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("tyrant", 1));
+        return new HashMap<>(Map.of("tyrant", 0));
     }
 
     @Override

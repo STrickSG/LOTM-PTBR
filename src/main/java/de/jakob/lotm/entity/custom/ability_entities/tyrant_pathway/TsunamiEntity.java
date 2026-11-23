@@ -33,6 +33,7 @@ public class TsunamiEntity extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_GRIEFING = SynchedEntityData.defineId(TsunamiEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_DIRECTION_X = SynchedEntityData.defineId(TsunamiEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_DIRECTION_Z = SynchedEntityData.defineId(TsunamiEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(TsunamiEntity.class, EntityDataSerializers.FLOAT);
 
     private LivingEntity shooter;
 
@@ -79,7 +80,7 @@ public class TsunamiEntity extends Entity {
 
     @Override
     protected @NotNull AABB makeBoundingBox() {
-        float scale = TsunamiRenderer.scale;
+        float scale = TsunamiRenderer.scale * getSize();
         float width = 8.0F * scale;
         float height = 6.0F * scale;
         float length = 2.0F * scale;
@@ -122,6 +123,7 @@ public class TsunamiEntity extends Entity {
         builder.define(DATA_DIRECTION_X, 0.0F);
         builder.define(DATA_DIRECTION_Z, -1.0F);
         builder.define(DATA_GRIEFING, false);
+        builder.define(DATA_SIZE, 1.0F);
     }
 
     @Override
@@ -192,9 +194,11 @@ public class TsunamiEntity extends Entity {
             return;
 
         Vec3 direction = getDirectionFacing().normalize();
+        int width = Math.round(16 * getSize());
+        int height = Math.max(2, Math.round(2 * getSize()));
         for(int forward = 0; forward < 2; forward++) {
-            for(int up = 0; up < 2; up++) {
-                for(int side = -16; side < 17; side+=2) {
+            for(int up = 0; up < height; up++) {
+                for(int side = -width; side <= width; side+=2) {
                     Vec3 pos = VectorUtil.getRelativePosition(position(), direction, forward, side, up);
                     ParticleUtil.spawnParticles((ServerLevel) level(), ParticleTypes.CLOUD, pos, 4, .4, .4, .4, 0);
                 }
@@ -206,11 +210,16 @@ public class TsunamiEntity extends Entity {
         if(level().isClientSide)
             return;
         Vec3 direction = getDirectionFacing().normalize();
+        int width = Math.round(16 * getSize());
+        int height = Math.round(13 * getSize());
         for(int forward = -2; forward < 0; forward++) {
-            for(int up = 0; up < 13; up++) {
-                for(int side = -16; side < 17; side++) {
+            for(int up = 0; up < height; up++) {
+                for(int side = -width; side <= width; side++) {
                     Vec3 pos = VectorUtil.getRelativePosition(position(), direction, forward, side, up);
                     BlockPos blockPos = BlockPos.containing(pos);
+                    BlockState current = level().getBlockState(blockPos);
+                    if(current.isAir() || current.is(Blocks.WATER))
+                        continue;
                     level().setBlockAndUpdate(blockPos, random.nextInt(10) == 0 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
                 }
             }
@@ -245,22 +254,24 @@ public class TsunamiEntity extends Entity {
             return;
 
         Vec3 direction = getDirectionFacing().normalize();
-        for(int forward = -2; forward < 5; forward++) {
-            for(int up = 0; up < 15; up++) {
-                for(int side = -8; side < 9; side++) {
-                    Vec3 pos = VectorUtil.getRelativePosition(position(), direction, forward, side, up);
-                    for (LivingEntity entity : AbilityUtil.getNearbyEntities(this.shooter, (ServerLevel) level(), pos, 3)) {
-                        if (entity instanceof LivingEntity livingEntity) {
-                            // Create damage source
-                            DamageSource damageSource = ModDamageTypes.source(this.level(), ModDamageTypes.WATER, shooter);
-                            livingEntity.hurt(damageSource, this.getDamage());
+        Vec3 flat = new Vec3(direction.x, 0, direction.z).normalize();
+        Vec3 sideAxis = new Vec3(-flat.z, 0, flat.x);
+        double halfWidth = 11 * getSize();
+        double height = 18 * getSize();
+        Vec3 center = position().add(flat.scale(1.5)).add(0, height / 2, 0);
+        double radius = Math.sqrt(halfWidth * halfWidth + height * height / 4 + 49);
+        for (LivingEntity entity : AbilityUtil.getNearbyEntities(this.shooter, (ServerLevel) level(), center, radius)) {
+            if (entity instanceof LivingEntity livingEntity) {
+                Vec3 relative = livingEntity.position().subtract(position());
+                double forward = relative.dot(flat);
+                if (relative.y < -3 || relative.y > height || forward < -5 || forward > 8 || Math.abs(relative.dot(sideAxis)) > halfWidth) continue;
+                // Create damage source
+                DamageSource damageSource = ModDamageTypes.source(this.level(), ModDamageTypes.WATER, shooter);
+                livingEntity.hurt(damageSource, this.getDamage());
 
-                            // Add knockback effect in the direction the tsunami is moving
-                            //Vec3 knockbackDirection = getDirectionFacing().normalize().scale(2.0D);
-                            //entity.setDeltaMovement(entity.getDeltaMovement().add(knockbackDirection.x, 0.5D, knockbackDirection.z));
-                        }
-                    }
-                }
+                // Add knockback effect in the direction the tsunami is moving
+                //Vec3 knockbackDirection = getDirectionFacing().normalize().scale(2.0D);
+                //entity.setDeltaMovement(entity.getDeltaMovement().add(knockbackDirection.x, 0.5D, knockbackDirection.z));
             }
         }
 
@@ -268,6 +279,15 @@ public class TsunamiEntity extends Entity {
     }
 
     // Getters and setters for synched data
+    public float getSize() {
+        return this.entityData.get(DATA_SIZE);
+    }
+
+    public void setSize(float size) {
+        this.entityData.set(DATA_SIZE, size);
+        this.setBoundingBox(this.makeBoundingBox());
+    }
+
     public float getDamage() {
         return this.entityData.get(DATA_DAMAGE);
     }
@@ -306,6 +326,7 @@ public class TsunamiEntity extends Entity {
         this.entityData.set(DATA_GRIEFING, compound.getBoolean("Griefing"));
         this.ticksExisted = compound.getInt("TicksExisted");
         this.hasAdjustedPosition = compound.getBoolean("HasAdjustedPosition");
+        if (compound.contains("Size")) this.entityData.set(DATA_SIZE, compound.getFloat("Size"));
     }
 
     @Override
@@ -316,6 +337,7 @@ public class TsunamiEntity extends Entity {
         compound.putBoolean("Griefing", this.entityData.get(DATA_GRIEFING));
         compound.putInt("TicksExisted", this.ticksExisted);
         compound.putBoolean("HasAdjustedPosition", this.hasAdjustedPosition);
+        compound.putFloat("Size", this.getSize());
     }
 
     @Override

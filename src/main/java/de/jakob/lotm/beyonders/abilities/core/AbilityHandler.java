@@ -143,14 +143,21 @@ public class AbilityHandler {
         abilities.add(new WaterMasteryAbility("water_mastery_ability"));
         abilities.add(new TorrentialDownpourAbility("torrential_downpour_ability"));
         abilities.add(new LightningStormAbility("lightning_storm_ability"));
+        abilities.add(new WhirlpoolAbility("whirlpool_ability"));
         abilities.add(new WrathOfTheOceanAbility("wrath_of_the_ocean_ability"));
         abilities.add(new ThunderclapAbility("thunderclap_ability"));
         abilities.add(new LightningBranchAbility("lightning_branch_ability"));
+        abilities.add(new MagneticPolePullAbility("magnetic_pole_pull_ability"));
         abilities.add(new CalamityCreationAbility("calamity_creation_ability"));
         abilities.add(new EnergyTransformationAbility("energy_transformation_ability"));
         abilities.add(new HeavenlyPunishmentAbility("heavenly_punishment_ability"));
         abilities.add(new ElectromagneticTornadoAbility("electromagnetic_tornado_ability"));
         abilities.add(new RoarOfTheThunderGodAbility("roar_of_the_thunder_god_ability"));
+        abilities.add(new StormHellAbility("storm_hell_ability"));
+        abilities.add(new OceanOfLightningAbility("ocean_of_lightning_ability"));
+        abilities.add(new MatterAuthorityAbility("matter_authority_ability"));
+        abilities.add(new ThunderAuthorityAbility("thunder_authority_ability"));
+        abilities.add(new WaterAuthorityAbility("water_authority_ability"));
 
         // ABYSS PATHWAY
         abilities.add(new ToxicSmokeAbility("toxic_smoke_ability"));

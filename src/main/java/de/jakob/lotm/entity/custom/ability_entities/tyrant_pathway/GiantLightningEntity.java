@@ -66,6 +66,9 @@ public class GiantLightningEntity extends Entity {
 
     private final List<GiantLightningEntity> branches = new ArrayList<>();
 
+    public static final java.util.Set<java.util.UUID> PIERCING_TARGETS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private boolean piercing;
+
     public GiantLightningEntity(EntityType<?> type, Level level) {
         super(type, level);
         this.noCulling = true;
@@ -497,8 +500,17 @@ public class GiantLightningEntity extends Entity {
         hurtAs(target, ModDamageTypes.PURIFICATION, amount - part * 2f); // remainder, so rounding never loses damage
     }
 
+    public void setPiercing(boolean piercing) {
+        this.piercing = piercing;
+    }
+
     private void hurtAs(Entity target, ResourceKey<DamageType> type, float amount) {
-        target.hurt(ModDamageTypes.source(level(), type, source), amount);
+        if (piercing) PIERCING_TARGETS.add(target.getUUID());
+        try {
+            target.hurt(ModDamageTypes.source(level(), type, source), amount);
+        } finally {
+            PIERCING_TARGETS.remove(target.getUUID());
+        }
         // Vanilla i-frames would swallow the next hit, so clear them between the three
         if (target instanceof LivingEntity living) living.invulnerableTime = 0;
     }

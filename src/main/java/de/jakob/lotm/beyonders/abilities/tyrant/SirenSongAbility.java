@@ -8,6 +8,8 @@ import de.jakob.lotm.sound.ModSounds;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import de.jakob.lotm.network.PacketHandler;
@@ -51,7 +53,8 @@ public class SirenSongAbility extends SelectableAbility {
     public String[] getAllAbilityNames() {
         return new String[]{"ability.lotmcraft.siren_song.death_melody",
                 "ability.lotmcraft.siren_song.strengthening_melody",
-                "ability.lotmcraft.siren_song.dazing_song"};
+                "ability.lotmcraft.siren_song.dazing_song",
+                "ability.lotmcraft.siren_song.sound_of_horror"};
     }
     @Override
     public void nextAbility(LivingEntity entity) {
@@ -71,23 +74,77 @@ public class SirenSongAbility extends SelectableAbility {
     }
     public boolean isSubAbilityUnlocked(LivingEntity entity, int index) {
         int seq = AbilityUtil.getSeqWithArt(entity, this);
+        if (index == 3) return seq <= 2;
         if (seq <= 4) return true;
-        if (seq == 5) return index == getSeq5SubAbility(entity);
+        if (seq == 5) return index != 0 && index == getSeq5SubAbility(entity);
         return false;
     }
     private static int getSeq5SubAbility(LivingEntity entity) {
-        return Math.floorMod(entity.getUUID().hashCode(), TOTAL_SUB_ABILITIES);
+        return 1 + Math.floorMod(entity.getUUID().hashCode(), TOTAL_SUB_ABILITIES - 1);
     }
     @Override
     public void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         if(level.isClientSide)
+            return;
+        if(!isSubAbilityUnlocked(entity, abilityIndex))
             return;
 
         switch (abilityIndex) {
             case 0 -> deathMelody((ServerLevel) level, entity);
             case 1 -> buffSong((ServerLevel) level, entity);
             case 2 -> dazingSong((ServerLevel) level, entity);
+            case 3 -> soundOfHorror((ServerLevel) level, entity);
         }
+    }
+
+    private void soundOfHorror(ServerLevel level, LivingEntity entity) {
+        int duration = (int) (20 * 15 * multiplier(entity));
+        Location supplier = new Location(entity.getEyePosition().add(0, .1, 0), level);
+        ParticleUtil.createExpandingParticleSpirals((ParticleOptions) ModParticles.BLACK_NOTE.get(), supplier, 1.0, 14.0, 3.0, .4, 5.0, duration, 30, 6);
+
+        level.playSound(null, BlockPos.containing(entity.position()), ModSounds.DEATH_MELODY.get(), SoundSource.BLOCKS, 1.5f, 0.55f);
+
+        int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
+        Map<UUID, Integer> heard = new HashMap<>();
+
+        final UUID[] posTrackerHolder = new UUID[1];
+        posTrackerHolder[0] = ServerScheduler.scheduleForDuration(0,  2, duration, () -> {
+            supplier.setPosition(entity.getEyePosition().add(0, .1, 0));
+            supplier.setLevel(entity.level());
+        }, level);
+        final UUID[] effectHolder = new UUID[1];
+        effectHolder[0] = ServerScheduler.scheduleForDuration(0,  20, duration, () -> {
+            if(InteractionHandler.isInteractionPossible(new Location(entity.position(), entity.level()), "explosion", entitySeq)) {
+                if(posTrackerHolder[0] != null) ServerScheduler.cancel(posTrackerHolder[0]);
+                if(effectHolder[0] != null) ServerScheduler.cancel(effectHolder[0]);
+                return;
+            }
+
+            ServerLevel current = (ServerLevel) entity.level();
+            for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, current, entity.position(), 30)) {
+                if (AllyUtil.areAllies(entity, target)) continue;
+                int stacks = heard.merge(target.getUUID(), 1, Integer::sum);
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, Math.min(stacks / 2, 3), false, true, true));
+                target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, Math.min(stacks / 2, 3), false, true, true));
+                if (stacks >= 3) {
+                    target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60, 0, false, true, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 30, 1, false, true, true));
+                }
+                if (stacks >= 5) {
+                    target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0, false, true, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0, false, true, true));
+                }
+                if (stacks >= 7) {
+                    AbilityUtil.sealAllTargetAbilities(entity, target, "sound_of_horror", 30);
+                }
+                if (stacks >= 9) {
+                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 9, false, true, true));
+                    target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+                    target.hurtMarked = true;
+                }
+                current.sendParticles(ModParticles.BLACK_NOTE.get(), target.getX(), target.getEyeY() + 0.4, target.getZ(), Math.min(stacks, 8), 0.4, 0.3, 0.4, 0);
+            }
+        }, level);
     }
 
     private void dazingSong(ServerLevel level, LivingEntity entity) {
@@ -194,6 +251,7 @@ public class SirenSongAbility extends SelectableAbility {
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.within(entity, 25)) return -1;
         boolean death = isSubAbilityUnlocked(entity, 0), buff = isSubAbilityUnlocked(entity, 1), daze = isSubAbilityUnlocked(entity, 2);
+        if (isSubAbilityUnlocked(entity, 3) && NPCAI.chance(entity, 0.35f)) return 3;
         if (buff && !entity.hasEffect(MobEffects.DAMAGE_BOOST) && NPCAI.chance(entity, 0.4f)) return 1;
         if (death && daze) return NPCAI.chance(entity, 0.5f) ? 0 : 2;
         if (death) return 0;
