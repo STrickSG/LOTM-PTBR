@@ -14,7 +14,7 @@
   "dazing_song": {
     "subtitle": "sounds.lotmcraft.dazing_song",
     "sounds": [
-      "lotmcraft:dazing_sounds"
+      "lotmcraft:dazing_song"
     ]
   },
   "song_of_courage": {
@@ -23,7 +23,7 @@
       "lotmcraft:song_of_courage"
     ]
   },
-  "bad_sound": {
+  "loud_sound_1": {
     "subtitle": "sounds.lotmcraft.loud_sound_1",
     "sounds": [
       "lotmcraft:loud_sound_1"

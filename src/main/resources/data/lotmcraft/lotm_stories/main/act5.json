@@ -1,0 +1,5825 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 5 - The Ascent. Recovery at Maud Teague's cottage (the refuge): rest, the Figure (in person on the Order path, a letter otherwise; he may admit he was never told the plan - figure_status ally / uncertain / enemy), the seed in the mother's line, the Aurora Order's version (a vessel for something that must not be completed), and the locket's message. Five trials, any three for the Sequence 5 set (like the Act 3 market: one recipe slot per trial for the player's own pathway); all five give the Fogbreaker Charm. The fifth potion. Choosing a passage: the Order (the oath), the Aurora (light the dead lighthouse), the Church (the Writ of Limits) - each costs standing with the others, none locks Act 7. The Crossing: the Wall of Fog parts around the player, Marek Sallow returns for ONE fight (boss bar; weakened by what you learned at the yard, slowed by the charm, fought beside your companion). Win or lose (a death guard: losing costs the companion or a resource), the ship runs aground at the Giant King's Court and the player walks into the Forsaken Land. Flags: act5_trials_done, done5.*, act5_passage, act5_enforcer_defeated, figure_status, act5_seed_known, act5_locket_opened, act5_all_trials, act5_prince_favor_owed, act5_complete.",
+  "chapters": [
+    {
+      "id": "act5",
+      "title": "Act V - The Ascent",
+      "description": "Becoming strong enough",
+      "world": {
+        "gamerules": {
+          "allowAbilityGriefing": false
+        }
+      }
+    }
+  ],
+  "locations": {
+    "_comment": "Act 5: the refuge (Maud Teague's cottage in a hollow south of Grey Haven), the five trial sites around it, and the crossing ship, placed high above the land inside the fog. Built by tools/story/build_act5.py.",
+    "refuge": {
+      "relative_to": "lost_harbor",
+      "dx": -150,
+      "dz": 230,
+      "lazy": true,
+      "structure": "lotmcraft:story/refuge",
+      "ground_level": 1,
+      "blend": true
+    },
+    "drowned_library": {
+      "relative_to": "refuge",
+      "dx": 190,
+      "dz": 100,
+      "lazy": true,
+      "structure": "lotmcraft:story/drowned_library",
+      "ground_level": 13,
+      "blend": true,
+      "foundation": "minecraft:stone"
+    },
+    "salt_flats": {
+      "relative_to": "refuge",
+      "dx": -200,
+      "dz": 140,
+      "lazy": true,
+      "structure": "lotmcraft:story/salt_flats",
+      "ground_level": 1,
+      "blend": true,
+      "blend_margin": 16
+    },
+    "merchant_villa": {
+      "relative_to": "refuge",
+      "dx": 60,
+      "dz": 230,
+      "lazy": true,
+      "structure": "lotmcraft:story/merchant_villa",
+      "ground_level": 1,
+      "blend": true
+    },
+    "ruined_cathedral": {
+      "relative_to": "refuge",
+      "dx": -110,
+      "dz": -200,
+      "lazy": true,
+      "structure": "lotmcraft:story/ruined_cathedral",
+      "ground_level": 6,
+      "blend": true,
+      "foundation": "minecraft:stone"
+    },
+    "storm_eye": {
+      "relative_to": "refuge",
+      "dx": 260,
+      "dz": -60,
+      "lazy": true,
+      "structure": "lotmcraft:story/storm_eye",
+      "ground_level": 1,
+      "blend": true,
+      "blend_margin": 14
+    },
+    "crossing_ship": {
+      "_comment": "The crossing ship, on the Berserk Sea straight out from the gap in the Forsaken Isle's fog wall (anchor berserk_sea; without an isle, a stand-in spot south of Grey Haven). Keel two blocks under the water line.",
+      "at": "berserk_sea",
+      "near": "lost_harbor",
+      "y": 0,
+      "lazy": true,
+      "structure": "lotmcraft:story/berserk_ship",
+      "ground_level": 0,
+      "y_offset": -2,
+      "flatten": false,
+      "avoid_water": false,
+      "rotation": "none"
+    },
+    "isle_gap": {
+      "_comment": "The mouth of the gap in the fog wall, at the outer end of the Giant King's Court.",
+      "at": "isle_gap",
+      "near": "lost_harbor"
+    }
+  },
+  "paths": {
+    "_comment": "Trails from Grey Haven to Maud's cottage and out to the five trial sites.",
+    "greyhaven_to_refuge": {
+      "from": "lost_harbor",
+      "to": "refuge",
+      "style": "lived_road"
+    },
+    "refuge_to_library": {
+      "from": "refuge",
+      "to": "drowned_library",
+      "style": "overgrown_trail"
+    },
+    "refuge_to_flats": {
+      "from": "refuge",
+      "to": "salt_flats",
+      "style": "dirt_trail"
+    },
+    "refuge_to_villa": {
+      "from": "refuge",
+      "to": "merchant_villa",
+      "style": "country_road"
+    },
+    "refuge_to_cathedral": {
+      "from": "refuge",
+      "to": "ruined_cathedral",
+      "style": "overgrown_trail"
+    },
+    "refuge_to_storm": {
+      "from": "refuge",
+      "to": "storm_eye",
+      "style": "gravel_lane"
+    }
+  },
+  "areas": {
+    "refuge_hollow": {
+      "location": "refuge",
+      "radius": 26,
+      "no_mob_spawns": true,
+      "darkness": 0.02,
+      "vignette": 0.3,
+      "tint": {
+        "color": "#3a2a18",
+        "strength": 0.06
+      },
+      "fog": {
+        "start": 30,
+        "end": 140,
+        "color": "#7a7060",
+        "color_strength": 0.3
+      },
+      "particles": [
+        {
+          "type": "minecraft:cherry_leaves",
+          "density": 1,
+          "spread": 10,
+          "fall": 0.01
+        }
+      ]
+    },
+    "drowned_library": {
+      "location": "drowned_library",
+      "radius": 26,
+      "no_mob_spawns": true,
+      "darkness": 0.4,
+      "vignette": 0.85,
+      "tint": {
+        "color": "#0e2236",
+        "strength": 0.18
+      },
+      "fog": {
+        "start": 2,
+        "end": 30,
+        "color": "#1b2c3c"
+      },
+      "particles": [
+        {
+          "type": "minecraft:dripping_water",
+          "density": 3,
+          "spread": 12,
+          "fall": 0.02
+        }
+      ],
+      "sound": {
+        "sound": "minecraft:ambient.underwater.loop.additions.rare",
+        "interval": 160,
+        "volume": 0.6,
+        "pitch": 0.7
+      }
+    },
+    "salt_glare": {
+      "location": "salt_flats",
+      "radius": 40,
+      "tint": {
+        "color": "#e8e4d8",
+        "strength": 0.08
+      },
+      "fog": {
+        "start": 20,
+        "end": 120,
+        "color": "#d8d2c0",
+        "color_strength": 0.6
+      },
+      "particles": [
+        {
+          "type": "minecraft:white_ash",
+          "density": 3,
+          "spread": 18,
+          "fall": -0.004
+        }
+      ],
+      "sound": {
+        "sound": "minecraft:ambient.basalt_deltas.mood",
+        "interval": 300,
+        "volume": 0.3,
+        "pitch": 1.4
+      }
+    },
+    "cathedral_dark": {
+      "location": "ruined_cathedral",
+      "radius": 30,
+      "no_mob_spawns": true,
+      "darkness": 0.42,
+      "vignette": 0.9,
+      "tint": {
+        "color": "#140f1c",
+        "strength": 0.16
+      },
+      "fog": {
+        "start": 2,
+        "end": 32,
+        "color": "#18141e"
+      },
+      "particles": [
+        {
+          "type": "minecraft:soul",
+          "density": 1,
+          "spread": 12,
+          "fall": -0.01
+        }
+      ],
+      "sound": {
+        "sound": "minecraft:ambient.soul_sand_valley.mood",
+        "interval": 200,
+        "volume": 0.7,
+        "pitch": 0.6
+      }
+    },
+    "the_storm": {
+      "location": "storm_eye",
+      "radius": 34,
+      "no_mob_spawns": true,
+      "darkness": 0.45,
+      "vignette": 0.85,
+      "tint": {
+        "color": "#1a2030",
+        "strength": 0.16
+      },
+      "fog": {
+        "start": 2,
+        "end": 30,
+        "color": "#2a3040"
+      },
+      "particles": [
+        {
+          "type": "minecraft:rain",
+          "density": 14,
+          "spread": 16,
+          "fall": 0.4
+        },
+        {
+          "type": "minecraft:splash",
+          "density": 6,
+          "spread": 14,
+          "fall": 0.1
+        }
+      ],
+      "sound": {
+        "sound": "minecraft:entity.lightning_bolt.thunder",
+        "interval": 120,
+        "volume": 0.6,
+        "pitch": 0.8
+      }
+    },
+    "wall_of_fog": {
+      "location": "crossing_ship",
+      "radius": 70,
+      "active_when": {
+        "type": "var",
+        "name": "a5_fog_parted",
+        "invert": true
+      },
+      "darkness": 0.3,
+      "vignette": 0.8,
+      "tint": {
+        "color": "#c8ccd0",
+        "strength": 0.12
+      },
+      "fog": {
+        "start": 0,
+        "end": 14,
+        "color": "#c0c4c8",
+        "color_strength": 1.0
+      },
+      "particles": [
+        {
+          "type": "minecraft:white_ash",
+          "density": 6,
+          "spread": 18,
+          "fall": 0.0
+        }
+      ],
+      "sound": {
+        "sound": "minecraft:ambient.soul_sand_valley.additions",
+        "interval": 140,
+        "volume": 0.7,
+        "pitch": 0.6
+      }
+    },
+    "fog_parted": {
+      "location": "crossing_ship",
+      "radius": 70,
+      "active_when": {
+        "type": "var",
+        "name": "a5_fog_parted"
+      },
+      "darkness": 0.2,
+      "vignette": 0.6,
+      "tint": {
+        "color": "#9aa0a8",
+        "strength": 0.08
+      },
+      "fog": {
+        "start": 12,
+        "end": 70,
+        "color": "#a8aeb4",
+        "color_strength": 0.8
+      },
+      "sound": {
+        "sound": "minecraft:ambient.underwater.loop.additions",
+        "interval": 160,
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    }
+  },
+  "quests": {
+    "act5_bridge": {
+      "_comment": "Starts Act 5 a few seconds after the end of Act 4.",
+      "hidden": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act4_complete"
+        },
+        {
+          "type": "var",
+          "name": "act5",
+          "invert": true
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 12,
+          "hidden": true
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act5_recovery"
+        }
+      ],
+      "requires_sequence": 6
+    },
+    "act5_recovery": {
+      "chapter": "act5",
+      "title": "Recovery and Revelations",
+      "description": "Maud Teague's cottage, in a hollow nobody bothers with. For the first time in a long time, nothing is chasing you - for a little while.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "act5",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "act5_trials_done",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "act5_parts",
+          "value": 0
+        },
+        {
+          "type": "spawn",
+          "location": "refuge.hearth",
+          "tag": "story_maud",
+          "name": {
+            "text": "Maud Teague",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_13.png",
+            "slim": true
+          },
+          "yaw": 0,
+          "unique": true
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_companion_status",
+            "value": "returned"
+          },
+          "then": [
+            {
+              "type": "npc",
+              "tag": "story_wren_refuge",
+              "vanish": {
+                "when": "now",
+                "effect": "none"
+              }
+            },
+            {
+              "type": "companion",
+              "tag": "story_a4_companion",
+              "pathway": "error",
+              "sequence": 7,
+              "skin": "story_npc/wren",
+              "unkillable": true,
+              "target": "all",
+              "name": {
+                "text": "Wren",
+                "color": "aqua"
+              }
+            },
+            {
+              "type": "set_var",
+              "name": "act4_companion_status",
+              "value": "with_player"
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Bread. Wood smoke. A window with flowers in it.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "I'd forgotten that rooms could be this quiet.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a4_path",
+            "value": "order"
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 240,
+              "actions": [
+                {
+                  "type": "spawn",
+                  "location": "refuge.figure",
+                  "tag": "story_figure_a5",
+                  "name": {
+                    "text": "The Figure",
+                    "color": "dark_gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:hooded_figure",
+                    "look_at_players": false,
+                    "keep_distance": 2.6
+                  },
+                  "yaw": 180,
+                  "unique": true
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "He doesn't knock. He's simply in the yard when I look up, by the woodpile, hood down for once.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "Not a messenger. Not a letter. The man himself.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "waypoint",
+                  "location": "refuge.figure",
+                  "name": {
+                    "text": "The Figure",
+                    "color": "dark_gray"
+                  },
+                  "announce": false
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "delay",
+              "ticks": 240,
+              "actions": [
+                {
+                  "type": "document",
+                  "id": "a_letter_that_will_not_hold_still"
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "A letter on the table that nobody brought. The handwriting keeps shifting when I'm not looking straight at it.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "show_choice",
+                  "choice": "a5_figure_letter"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 400,
+          "actions": [
+            {
+              "type": "spawn",
+              "location": "refuge.aurora",
+              "tag": "story_lumen_a5",
+              "name": {
+                "text": "Sister Lumen",
+                "color": "white"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+                "slim": true
+              },
+              "yaw": 90,
+              "unique": true
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Someone in a white shawl waits by the garden wall.",
+                "color": "white",
+                "italic": true
+              }
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_rested",
+          "description": "Tend your wounds (rest in the bed)",
+          "waypoint": "refuge.bed"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_figure_done",
+          "description": "Face the Figure"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_seed_learned",
+          "description": "Read what you carried away (the table)",
+          "waypoint": "refuge.table"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_aurora_heard",
+          "description": "Hear the Aurora Order's version",
+          "waypoint": "refuge.aurora"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_locket_opened",
+          "description": "The locket",
+          "waypoint": "refuge.locket"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A seed, generations old. A vessel. A door-keeper who wasn't told. A lamp in a window.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "And a wall of fog that the black ship sailed straight into.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "To follow her, I have to be more than I am.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "start_quest",
+          "quest": "act5_trials"
+        }
+      ]
+    },
+    "act5_trials": {
+      "chapter": "act5",
+      "title": "Gathering for Sequence 5",
+      "description": "Five trials, five places - any four will give you the rare parts of the Sequence 5 recipe for your own pathway (the common ingredients you gather yourself). All five, and you'll carry something more across the edge.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "act5_trials_open",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Maud Teague",
+          "lines": [
+            "Orla's been asking the boats. Your friend in the white shawl's been asking the wind. Here's what they found between them.",
+            "Five places. Something you need in each. Pick the ones you can stand."
+          ]
+        },
+        {
+          "type": "document",
+          "id": "five_roads"
+        },
+        {
+          "type": "waypoint",
+          "location": "drowned_library",
+          "name": {
+            "text": "The Drowned Library",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "waypoint",
+          "location": "salt_flats",
+          "name": {
+            "text": "The Salt Flats",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "waypoint",
+          "location": "merchant_villa",
+          "name": {
+            "text": "The Merchant Prince",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "waypoint",
+          "location": "ruined_cathedral",
+          "name": {
+            "text": "The Ruined Cathedral",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "waypoint",
+          "location": "storm_eye",
+          "name": {
+            "text": "The Storm Eye",
+            "color": "gold"
+          }
+        }
+      ],
+      "waypoints": [
+        "drowned_library",
+        "salt_flats",
+        "merchant_villa",
+        "ruined_cathedral",
+        "storm_eye"
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_trial_done",
+          "description": "Complete trials (any four of five)",
+          "count": 4
+        }
+      ],
+      "next_mode": "first",
+      "next": [
+        {
+          "quest": "act5_passage",
+          "if": {
+            "type": "sequence",
+            "max": 5
+          }
+        },
+        "act5_advance5"
+      ]
+    },
+    "a5_library": {
+      "chapter": "act5",
+      "title": "The Drowned Library",
+      "description": "[Puzzle / Spirit World] An archive that sank halfway into the Spirit World. Open its seals and take the sealed text.",
+      "mode": "sequential",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act5_trials_open"
+        },
+        {
+          "type": "near",
+          "location": "drowned_library",
+          "radius": 30
+        },
+        {
+          "type": "var",
+          "name": "done5.a5_library",
+          "invert": true
+        }
+      ],
+      "waypoints": [
+        "drowned_library"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "drowned_library.stairs",
+          "radius": 4,
+          "description": "Descend into the drowned archive",
+          "name": "the stairs"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_keeper",
+          "description": "Speak with whatever keeps the archive",
+          "waypoint": "drowned_library.keeper"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_seals_done",
+          "description": "Wake the three seals, in the right order"
+        },
+        {
+          "type": "reach",
+          "location": "drowned_library.deep",
+          "radius": 3,
+          "description": "Step through, at the deep end",
+          "name": "the deep end",
+          "on_complete": [
+            {
+              "type": "spirit_world"
+            },
+            {
+              "type": "delay",
+              "ticks": 40,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "On the other side the library isn't drowned. It's whole, and lit, and full of people reading who look up as one.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "The iron door to the reading room stands open here.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 90,
+              "actions": [
+                {
+                  "type": "add_var",
+                  "name": "anomaly_events_seen",
+                  "amount": 1
+                },
+                {
+                  "type": "sound",
+                  "sound": "minecraft:block.respawn_anchor.deplete",
+                  "volume": 0.6,
+                  "pitch": 1.4
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Something vast moves under the floor of the Spirit World. It passes under me, slowly, and does not notice me.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 180,
+              "actions": [
+                {
+                  "type": "spirit_world",
+                  "enter": false
+                },
+                {
+                  "type": "open_door",
+                  "location": "drowned_library.sealed_text",
+                  "radius": 4
+                },
+                {
+                  "type": "trigger",
+                  "id": "a5_door_open"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_door_open",
+          "description": "Return"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_text_taken",
+          "description": "Take the sealed text",
+          "waypoint": "drowned_library.sealed_text"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done5.a5_library",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act5_trials_done",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                4
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                2,
+                3
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the last of the set. You have everything for Sequence 5.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 8
+            },
+            {
+              "type": "digest",
+              "amount": 0.15
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act5_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_trials_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act5_all_trials",
+              "value": 1
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:heart_of_the_sea",
+              "count": 1,
+              "name": {
+                "text": "Fogbreaker Charm",
+                "color": "light_purple"
+              },
+              "lore": [
+                "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
+                "The fog remembers who carries it."
+              ],
+              "custom_model_data": 731023
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five trials: the Fogbreaker Charm. It will matter at the edge - and beyond it.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_trial_done"
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "a5_seal_step",
+          "value": 0
+        },
+        {
+          "type": "spawn",
+          "location": "drowned_library.keeper",
+          "tag": "story_a5_keeper",
+          "name": {
+            "text": "The Drowned Librarian",
+            "color": "aqua"
+          },
+          "npc": {
+            "form": "lotmcraft:spirit_ghost"
+          },
+          "yaw": 180,
+          "unique": true
+        }
+      ]
+    },
+    "a5_beast": {
+      "chapter": "act5",
+      "title": "The Beast of the Salt Flats",
+      "description": "[Boss] Something has hunted the salt flats for longer than anyone has hunted it. Isolde Kade means to change that.",
+      "mode": "sequential",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act5_trials_open"
+        },
+        {
+          "type": "near",
+          "location": "salt_flats",
+          "radius": 40
+        },
+        {
+          "type": "var",
+          "name": "done5.a5_beast",
+          "invert": true
+        }
+      ],
+      "waypoints": [
+        "salt_flats"
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_hunter_met",
+          "description": "Find the hunter at the camp",
+          "waypoint": "salt_flats.hunter"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_trap",
+          "description": "Arm the traps",
+          "count": 3,
+          "waypoint": "salt_flats.trap_1"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_bait_set",
+          "description": "Set the bait",
+          "waypoint": "salt_flats.bait"
+        },
+        {
+          "type": "kill",
+          "tag": "story_a5_beast",
+          "count": 1,
+          "description": "Bring down the beast",
+          "waypoint": "salt_flats.lair"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dismiss_companions",
+          "tag": "story_a5_hunter"
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Hunter Isolde Kade",
+          "lines": [
+            "Twelve years I've walked these flats. Thought I'd feel better. I feel tired.",
+            "Take your share. It's earned. Gods, it's earned."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "done5.a5_beast",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act5_trials_done",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                4
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                2,
+                3
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the last of the set. You have everything for Sequence 5.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 8
+            },
+            {
+              "type": "digest",
+              "amount": 0.15
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act5_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_trials_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act5_all_trials",
+              "value": 1
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:heart_of_the_sea",
+              "count": 1,
+              "name": {
+                "text": "Fogbreaker Charm",
+                "color": "light_purple"
+              },
+              "lore": [
+                "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
+                "The fog remembers who carries it."
+              ],
+              "custom_model_data": 731023
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five trials: the Fogbreaker Charm. It will matter at the edge - and beyond it.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_trial_done"
+        }
+      ],
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "salt_flats.hunter",
+          "tag": "story_a5_isolde",
+          "name": {
+            "text": "Hunter Isolde Kade",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_2.png"
+          },
+          "yaw": 180,
+          "unique": true
+        }
+      ]
+    },
+    "a5_bargain": {
+      "chapter": "act5",
+      "title": "The Merchant Prince's Bargain",
+      "description": "[Social] Casimir Vell holds an ingredient nobody else will sell. He likes to be entertained. Bluff, pay, or owe him.",
+      "mode": "sequential",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act5_trials_open"
+        },
+        {
+          "type": "near",
+          "location": "merchant_villa",
+          "radius": 34
+        },
+        {
+          "type": "var",
+          "name": "done5.a5_bargain",
+          "invert": true
+        }
+      ],
+      "waypoints": [
+        "merchant_villa"
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_steward",
+          "description": "Ask for an audience",
+          "waypoint": "merchant_villa.steward"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_bargain_struck",
+          "description": "Strike a bargain with the Merchant Prince",
+          "waypoint": "merchant_villa.prince"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done5.a5_bargain",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act5_trials_done",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                4
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                2,
+                3
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the last of the set. You have everything for Sequence 5.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 8
+            },
+            {
+              "type": "digest",
+              "amount": 0.15
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act5_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_trials_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act5_all_trials",
+              "value": 1
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:heart_of_the_sea",
+              "count": 1,
+              "name": {
+                "text": "Fogbreaker Charm",
+                "color": "light_purple"
+              },
+              "lore": [
+                "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
+                "The fog remembers who carries it."
+              ],
+              "custom_model_data": 731023
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five trials: the Fogbreaker Charm. It will matter at the edge - and beyond it.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_trial_done"
+        }
+      ],
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "merchant_villa.steward",
+          "tag": "story_a5_steward",
+          "name": {
+            "text": "Anselm, Steward",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/gentleman.png"
+          },
+          "yaw": 0,
+          "unique": true
+        },
+        {
+          "type": "spawn",
+          "location": "merchant_villa.prince",
+          "tag": "story_a5_prince",
+          "name": {
+            "text": "Casimir Vell, the Merchant Prince",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/sorcerer.png",
+            "pose": "sit"
+          },
+          "yaw": 270,
+          "unique": true
+        }
+      ]
+    },
+    "a5_cathedral": {
+      "chapter": "act5",
+      "title": "The Ruined Cathedral",
+      "description": "[Dungeon] A sanctuary of an old god, roofless and full of what it used to keep. The relic on its altar is what you need - and something still lives in the crypt.",
+      "mode": "sequential",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act5_trials_open"
+        },
+        {
+          "type": "near",
+          "location": "ruined_cathedral",
+          "radius": 36
+        },
+        {
+          "type": "var",
+          "name": "done5.a5_cathedral",
+          "invert": true
+        }
+      ],
+      "waypoints": [
+        "ruined_cathedral"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "ruined_cathedral.nave",
+          "radius": 8,
+          "description": "Enter the nave",
+          "name": "the nave",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "entity": "lotmcraft:ancient_wraith",
+              "location": "ruined_cathedral.nave",
+              "dz": 6,
+              "dx": -3,
+              "tag": "story_a5_shade"
+            },
+            {
+              "type": "spawn",
+              "entity": "lotmcraft:ancient_wraith",
+              "location": "ruined_cathedral.nave",
+              "dz": 10,
+              "dx": 3,
+              "tag": "story_a5_shade"
+            },
+            {
+              "type": "spawn",
+              "entity": "lotmcraft:ancient_wraith",
+              "location": "ruined_cathedral.nave",
+              "dz": 14,
+              "dx": 0,
+              "tag": "story_a5_shade"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The shadows between the pillars stand up.",
+                "color": "red",
+                "italic": true
+              }
+            },
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "add_var",
+                  "name": "anomaly_events_seen",
+                  "amount": 1
+                },
+                {
+                  "type": "sound",
+                  "sound": "minecraft:block.respawn_anchor.deplete",
+                  "volume": 0.6,
+                  "pitch": 1.4
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "A pillar comes down where I stood a heartbeat ago. When the dust settles there is a clean circle around my feet.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_a5_shade",
+          "count": 3,
+          "description": "Lay the shades to rest"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_relic",
+          "description": "Take the relic from the altar",
+          "waypoint": "ruined_cathedral.altar"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_cathedral_done",
+          "description": "Decide about the crypt",
+          "waypoint": "ruined_cathedral.crypt"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done5.a5_cathedral",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act5_trials_done",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                4
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                2,
+                3
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the last of the set. You have everything for Sequence 5.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 8
+            },
+            {
+              "type": "digest",
+              "amount": 0.15
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act5_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_trials_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act5_all_trials",
+              "value": 1
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:heart_of_the_sea",
+              "count": 1,
+              "name": {
+                "text": "Fogbreaker Charm",
+                "color": "light_purple"
+              },
+              "lore": [
+                "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
+                "The fog remembers who carries it."
+              ],
+              "custom_model_data": 731023
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five trials: the Fogbreaker Charm. It will matter at the edge - and beyond it.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_trial_done"
+        }
+      ]
+    },
+    "a5_storm": {
+      "chapter": "act5",
+      "title": "The Storm Eye",
+      "description": "[Survival] A storm that never ends, and at its heart a cache of storm-glass. Rest in the shelters; the lightning will not wait for you.",
+      "mode": "sequential",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act5_trials_open"
+        },
+        {
+          "type": "near",
+          "location": "storm_eye",
+          "radius": 52
+        },
+        {
+          "type": "var",
+          "name": "done5.a5_storm",
+          "invert": true
+        }
+      ],
+      "waypoints": [
+        "storm_eye"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "storm_eye.mid",
+          "radius": 8,
+          "description": "Walk into the storm",
+          "name": "the storm",
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Rest in the stone shelters. Out in the open, the lightning finds you - and so does the noise in your head.",
+                "color": "gray",
+                "italic": true
+              }
+            },
+            {
+              "type": "death_guard",
+              "trigger": "a5_storm_saved",
+              "once": true,
+              "heal": 0.3
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "storm_eye.eye",
+          "radius": 4,
+          "description": "Reach the eye",
+          "name": "the eye"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_storm_done",
+          "description": "Open the cache",
+          "waypoint": "storm_eye.cache"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "death_guard",
+          "remove": true
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a5_remnant"
+        },
+        {
+          "type": "set_var",
+          "name": "done5.a5_storm",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act5_trials_done",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                4
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the rare part of your Sequence 5 main ingredient (common herbs and the like you gather yourself).",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                0,
+                1
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 5,
+              "recipe": false,
+              "ingredients": "mod",
+              "slots": [
+                2,
+                3
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Reward: the last of the set. You have everything for Sequence 5.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 8
+            },
+            {
+              "type": "digest",
+              "amount": 0.15
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act5_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_trials_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act5_all_trials",
+              "value": 1
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:heart_of_the_sea",
+              "count": 1,
+              "name": {
+                "text": "Fogbreaker Charm",
+                "color": "light_purple"
+              },
+              "lore": [
+                "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
+                "The fog remembers who carries it."
+              ],
+              "custom_model_data": 731023
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five trials: the Fogbreaker Charm. It will matter at the edge - and beyond it.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_trial_done"
+        }
+      ],
+      "every": {
+        "seconds": 5,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "near",
+                  "location": "storm_eye",
+                  "radius": 26
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "any",
+                    "conditions": [
+                      {
+                        "type": "near",
+                        "location": "storm_eye.ring_1",
+                        "radius": 3
+                      },
+                      {
+                        "type": "near",
+                        "location": "storm_eye.ring_2",
+                        "radius": 3
+                      },
+                      {
+                        "type": "near",
+                        "location": "storm_eye.ring_3",
+                        "radius": 3
+                      },
+                      {
+                        "type": "near",
+                        "location": "storm_eye.eye",
+                        "radius": 5
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "if",
+                "condition": {
+                  "type": "sanity",
+                  "min": 0.3
+                },
+                "then": [
+                  {
+                    "type": "sanity",
+                    "amount": -0.012
+                  }
+                ]
+              },
+              {
+                "type": "random",
+                "options": [
+                  {
+                    "weight": 3,
+                    "actions": [
+                      {
+                        "type": "command",
+                        "command": "summon minecraft:lightning_bolt ~4 ~ ~3",
+                        "as": "player"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 3,
+                    "actions": [
+                      {
+                        "type": "command",
+                        "command": "summon minecraft:lightning_bolt ~-3 ~ ~5",
+                        "as": "player"
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 4,
+                    "actions": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "near",
+                  "location": "storm_eye.ring_1",
+                  "radius": 3
+                },
+                {
+                  "type": "near",
+                  "location": "storm_eye.ring_2",
+                  "radius": 3
+                },
+                {
+                  "type": "near",
+                  "location": "storm_eye.ring_3",
+                  "radius": 3
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "sanity",
+                "amount": 0.01
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "a5_storm_guard": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "quest_active",
+          "quest": "a5_storm"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_storm_saved",
+          "description": ""
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "add_var",
+          "name": "anomaly_events_seen",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.respawn_anchor.deplete",
+          "volume": 0.6,
+          "pitch": 1.4
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The bolt hits me. I see my own bones through my skin, white as chalk. Then I'm standing, and the ground around me is glass.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    "a5_thing_fight": {
+      "hidden": true,
+      "silent": true,
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_a5_thing",
+          "count": 1,
+          "description": "Defeat the Hollow Saint"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act5_cathedral",
+          "value": "confronted"
+        },
+        {
+          "type": "add_var",
+          "name": "mother_clue_count",
+          "amount": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "When it falls, there's a face under the veil. My mother's age. My mother's eyes. Not her.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Someone else's family, a long time ago. The same seed.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_cathedral_done"
+        }
+      ]
+    },
+    "act5_advance5": {
+      "chapter": "act5",
+      "title": "The Fifth Potion",
+      "description": "You hold the formula and the full set. Brew Sequence 5 and drink it. Then you can follow.",
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles"
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "has_brewing_kit",
+            "sequence": 5
+          },
+          "description": "Hold the formula and every ingredient"
+        },
+        {
+          "type": "sequence",
+          "max": 5,
+          "description": "Brew the potion and drink it"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act5_sequence5_brewed",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Sequence 5. The world tilts and rights itself, and I'm standing a little higher in it.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "The wounds from the yard close at last.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "command",
+          "command": "effect clear @s minecraft:weakness",
+          "as": "player"
+        },
+        {
+          "type": "start_quest",
+          "quest": "act5_passage"
+        }
+      ],
+      "requires_sequence": 6
+    },
+    "act5_passage": {
+      "chapter": "act5",
+      "title": "Choosing a Passage",
+      "description": "You need a ship that can live through the Berserk Sea. Three factions can give you one. Each wants something for it.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "resolve_location",
+          "locations": [
+            "crossing_ship",
+            "isle_gap"
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "act5_trials_open",
+          "value": 0
+        },
+        {
+          "type": "resolve_location",
+          "location": "crossing_ship"
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Pilot Orla Teague",
+          "lines": [
+            "Whoever's deck you stand on, I'll be at the wheel. I know where the wall is thinnest.",
+            "But I can't conjure a ship. You'll have to get one from somebody who wants something."
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 80,
+          "actions": [
+            {
+              "type": "show_choice",
+              "choice": "a5_passage"
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_passage_ready",
+          "description": "Secure your passage"
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "built",
+            "location": "crossing_ship"
+          },
+          "description": "Wait while the ship is made ready"
+        },
+        {
+          "type": "reach",
+          "location": "lost_harbor.berth",
+          "radius": 4,
+          "description": "Board at Grey Haven's east pier",
+          "name": "the east pier"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act5_crossing"
+        }
+      ]
+    },
+    "a5_pass_order": {
+      "chapter": "act5",
+      "title": "The Pretense",
+      "description": "Hester is at Grey Haven with the Order's ship. Swear what she wants you to swear.",
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "lost_harbor.quay",
+          "tag": "story_a5_hester",
+          "name": {
+            "text": "Lieutenant Hester",
+            "color": "#9B8AC4"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_13.png",
+            "slim": true
+          },
+          "yaw": 180,
+          "dx": -4,
+          "unique": true
+        },
+        {
+          "type": "waypoint",
+          "location": "lost_harbor.quay",
+          "name": {
+            "text": "Lieutenant Hester",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_passage_ready",
+          "description": "Speak with Hester at Grey Haven",
+          "waypoint": "lost_harbor.quay"
+        }
+      ]
+    },
+    "a5_pass_aurora": {
+      "chapter": "act5",
+      "title": "A Small Task",
+      "description": "Sister Lumen asks one thing: light the dead lighthouse at Grey Haven with the lamp she gives you.",
+      "on_start": [
+        {
+          "type": "give_item",
+          "item": "minecraft:lantern",
+          "count": 1,
+          "name": {
+            "text": "Dawn Lamp",
+            "color": "yellow"
+          },
+          "lore": [
+            "From Sister Lumen. 'Light it where the fog can see.'"
+          ],
+          "custom_model_data": 731024
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Sister Lumen",
+          "lines": [
+            "One small thing. The lighthouse at Grey Haven has been dark for eleven years. Light it with this.",
+            "Why? So that something on the other side knows we are coming. Do not ask me who."
+          ]
+        },
+        {
+          "type": "waypoint",
+          "location": "lost_harbor.lighthouse",
+          "name": {
+            "text": "The dark lighthouse",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_lamp_lit",
+          "description": "Light the lighthouse at Grey Haven",
+          "waypoint": "lost_harbor.lighthouse"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "trigger",
+          "id": "a5_passage_ready"
+        }
+      ]
+    },
+    "a5_pass_church": {
+      "chapter": "act5",
+      "title": "The Writ",
+      "description": "The Church's expedition waits at Grey Haven. Its admiral has orders for you.",
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "lost_harbor.quay",
+          "tag": "story_a5_admiral",
+          "name": {
+            "text": "Admiral-Chaplain Edda Strand",
+            "color": "#4A8FE7"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/knight.png"
+          },
+          "yaw": 180,
+          "dx": 4,
+          "unique": true
+        },
+        {
+          "type": "waypoint",
+          "location": "lost_harbor.quay",
+          "name": {
+            "text": "Admiral-Chaplain Strand",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_passage_ready",
+          "description": "Report to Admiral-Chaplain Strand at Grey Haven",
+          "waypoint": "lost_harbor.quay"
+        }
+      ]
+    },
+    "a5_enforcer_watch": {
+      "hidden": true,
+      "silent": true,
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_a5_enforcer",
+          "count": 1,
+          "description": ""
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act5_enforcer_defeated",
+          "value": 1
+        },
+        {
+          "type": "fail_quest",
+          "quest": "a5_lost_watch"
+        },
+        {
+          "type": "death_guard",
+          "remove": true
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "He staggers to the rail. For a second he looks at me - not angry. Curious.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Then the fog takes him, and the sea doesn't make a sound.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_fight_over"
+        }
+      ]
+    },
+    "a5_lost_watch": {
+      "hidden": true,
+      "silent": true,
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_lost",
+          "description": ""
+        }
+      ],
+      "on_fail": [],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act5_enforcer_defeated",
+          "value": 0
+        },
+        {
+          "type": "fail_quest",
+          "quest": "a5_enforcer_watch"
+        },
+        {
+          "type": "add_var",
+          "name": "anomaly_events_seen",
+          "amount": 1
+        },
+        {
+          "type": "command",
+          "command": "execute as @e[tag=story_a5_enforcer] at @s run particle minecraft:large_smoke ~ ~1 ~ 0.5 1 0.5 0.02 60",
+          "as": "server"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a5_enforcer"
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "He has me on the deck. The killing blow comes down - and stops a hair above my throat, as if it hit glass.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "He looks at it. At me. And steps back over the rail into the fog, without a word.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "with_player"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "wounded"
+              },
+              {
+                "type": "var",
+                "name": "act4_companion_status",
+                "value": "returned"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act5_companion_status",
+              "value": "lost_at_sea"
+            },
+            {
+              "type": "set_var",
+              "name": "act4_companion_status",
+              "value": "lost"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:companion_name}",
+              "lines": [
+                "I've got him - I've got - !"
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The fog closes over the rail where {var:companion_name} went after him. Nobody comes back up.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dismiss_companions",
+              "tag": "story_a4_companion"
+            }
+          ],
+          "else": [
+            {
+              "type": "sanity",
+              "amount": -0.25
+            },
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 16
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Losing costs. My purse went over the rail in the struggle, and something in my head will not stop ringing.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_fight_over"
+        }
+      ]
+    },
+    "act5_crossing": {
+      "chapter": "act5",
+      "title": "The Crossing",
+      "description": "Out onto the Berserk Sea, where the charts stop. Wherever they took her, it lies past the storm.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "a5_aboard",
+          "value": 1
+        },
+        {
+          "type": "effect",
+          "effect": "minecraft:slow_falling",
+          "duration": 200,
+          "amplifier": 0
+        },
+        {
+          "type": "fade",
+          "out": true,
+          "seconds": 1
+        },
+        {
+          "type": "teleport",
+          "location": "crossing_ship.deck",
+          "yaw": 90
+        },
+        {
+          "type": "delay",
+          "ticks": 30,
+          "actions": [
+            {
+              "type": "fade",
+              "out": false,
+              "seconds": 3
+            }
+          ]
+        },
+        {
+          "type": "spawnpoint",
+          "location": "crossing_ship.deck"
+        },
+        {
+          "type": "spawn",
+          "location": "crossing_ship.helm",
+          "tag": "story_a5_orla",
+          "name": {
+            "text": "Pilot Orla Teague",
+            "color": "aqua"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_14.png",
+            "slim": true
+          },
+          "yaw": 90,
+          "unique": true
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_passage",
+            "value": "order"
+          },
+          "then": [
+            {
+              "type": "spawn",
+              "location": "crossing_ship.captain",
+              "tag": "story_a5_captain",
+              "name": {
+                "text": "Captain Thorne of the Order",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_6.png"
+              },
+              "yaw": 90,
+              "unique": true
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_passage",
+            "value": "aurora"
+          },
+          "then": [
+            {
+              "type": "spawn",
+              "location": "crossing_ship.captain",
+              "tag": "story_a5_captain",
+              "name": {
+                "text": "Sister Lumen",
+                "color": "white"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+                "slim": true
+              },
+              "yaw": 90,
+              "unique": true
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_passage",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "spawn",
+              "location": "crossing_ship.captain",
+              "tag": "story_a5_captain",
+              "name": {
+                "text": "Admiral-Chaplain Edda Strand",
+                "color": "#4A8FE7"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/knight.png"
+              },
+              "yaw": 90,
+              "unique": true
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "We cast off before dawn. Grey Haven's new light - or no light at all - falls behind us.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Days of grey water. Then the sky turns the colour of a bruise, and the sea starts to fight back.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 200,
+          "actions": [
+            {
+              "type": "cutscene",
+              "lock": true,
+              "hide_hud": true,
+              "mute_music": true,
+              "until_dialogue": true,
+              "letterbox": true
+            },
+            {
+              "type": "camera",
+              "look_at": "crossing_ship.bow",
+              "dy": 3
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Pilot Orla Teague",
+              "lines": [
+                "Here it comes. Hold on to something that isn't yourself."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The Berserk Sea. Waves like moving hills, lightning out of the water as often as out of the sky - and far ahead, a wall of fog standing on the sea like a cliff.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "The clocks below deck stop. The bell rings by itself, once, then twice, then not at all.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "The crew hear voices - their mothers, their children, their names. I hear my mother say mine.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 260,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a5_fog_parted",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "anomaly_events_seen",
+              "amount": 1
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.respawn_anchor.deplete",
+              "volume": 0.6,
+              "pitch": 1.4
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Then the storm parts. Around me. Only around me - a clear circle on the deck, as if it is afraid to touch.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Pilot Orla Teague",
+              "lines": [
+                "...I've never seen it do that. Whatever you are, stay at the bow. We'll steer by you."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a5_fog_wall"
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a5_fog_wall",
+          "description": "Ride out the Berserk Sea",
+          "on_complete": [
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "a5_enforcer_here",
+                  "value": 1
+                },
+                {
+                  "type": "beyonder",
+                  "location": "crossing_ship.enforcer",
+                  "tag": "story_a5_enforcer",
+                  "pathway": "red_priest",
+                  "sequence": 5,
+                  "hostile": true,
+                  "boss_bar": true,
+                  "skin": "steampunk_1",
+                  "name": {
+                    "text": "Marek Sallow, Enforcer of the Order",
+                    "color": "dark_red"
+                  }
+                },
+                {
+                  "type": "sound",
+                  "sound": "minecraft:entity.wither.spawn",
+                  "volume": 0.7,
+                  "pitch": 0.6
+                },
+                {
+                  "type": "cutscene",
+                  "lock": true,
+                  "hide_hud": true,
+                  "mute_music": false,
+                  "letterbox": true,
+                  "until_dialogue": true
+                },
+                {
+                  "type": "camera",
+                  "look_at_entity": "story_a5_enforcer"
+                },
+                {
+                  "type": "delay",
+                  "ticks": 50,
+                  "actions": [
+                    {
+                      "type": "cutscene",
+                      "lock": false
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Marek Sallow",
+                  "lines": [
+                    {
+                      "text": "He comes over the bow out of the fog, as if he walked across it.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    "You. The one who isn't there.",
+                    "Let's see if you're there now."
+                  ]
+                },
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act4_enforcer_weakness"
+                  },
+                  "then": [
+                    {
+                      "type": "command",
+                      "command": "effect give @e[tag=story_a5_enforcer] minecraft:weakness 900 0",
+                      "as": "server"
+                    },
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "You remember the yard: since that night he favours his left side. You'll come at him from the right.",
+                        "color": "aqua",
+                        "italic": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act5_all_trials"
+                  },
+                  "then": [
+                    {
+                      "type": "command",
+                      "command": "effect give @e[tag=story_a5_enforcer] minecraft:slowness 900 0",
+                      "as": "server"
+                    },
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "The Fogbreaker Charm hums. The fog clings to him like wet wool.",
+                        "color": "light_purple",
+                        "italic": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act5_passage",
+                    "value": "aurora"
+                  },
+                  "then": [
+                    {
+                      "type": "command",
+                      "command": "effect give @e[tag=story_a5_enforcer] minecraft:glowing 900 0",
+                      "as": "server"
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Sister Lumen",
+                      "lines": [
+                        "Creator, light him for us!"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "any",
+                    "conditions": [
+                      {
+                        "type": "var",
+                        "name": "act4_companion_status",
+                        "value": "with_player"
+                      },
+                      {
+                        "type": "var",
+                        "name": "act4_companion_status",
+                        "value": "wounded"
+                      },
+                      {
+                        "type": "var",
+                        "name": "act4_companion_status",
+                        "value": "returned"
+                      }
+                    ]
+                  },
+                  "then": [
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "{var:companion_name}",
+                      "lines": [
+                        "Together, then. On three. ...Three!"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "This time you're Sequence 5. This time you can fight him.",
+                    "color": "gold"
+                  }
+                },
+                {
+                  "type": "death_guard",
+                  "trigger": "a5_lost",
+                  "once": true,
+                  "heal": 0.4
+                },
+                {
+                  "type": "start_quest",
+                  "quest": "a5_enforcer_watch"
+                },
+                {
+                  "type": "start_quest",
+                  "quest": "a5_lost_watch"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_fight_over",
+          "description": "The Enforcer returns",
+          "on_complete": [
+            {
+              "type": "set_var",
+              "name": "a5_landing",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 100,
+              "actions": [
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "forsaken_isle"
+                  },
+                  "then": [
+                    {
+                      "type": "sound",
+                      "sound": "minecraft:block.wood.break",
+                      "volume": 1.0,
+                      "pitch": 0.5
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "You",
+                      "lines": [
+                        {
+                          "text": "The mainmast goes over the side with a sound like the world tearing. Water comes up through the deck.",
+                          "color": "gray",
+                          "italic": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Pilot Orla Teague",
+                      "lines": [
+                        "She's done! The jolly boat - get in it and row for the gap in the fog. There, where the lightning won't fall!",
+                        "Don't look back for me. I'll follow if the sea lets me."
+                      ]
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_captain"
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_orla"
+                    },
+                    {
+                      "type": "give_item",
+                      "item": "minecraft:oak_boat",
+                      "name": {
+                        "text": "The Jolly Boat",
+                        "color": "gold"
+                      },
+                      "lore": [
+                        "Place it on the water and row.",
+                        "Make for the gap in the fog."
+                      ],
+                      "custom_model_data": 731025
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "isle_gap",
+                      "name": {
+                        "text": "The gap in the fog",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "start_quest",
+                      "quest": "a5_row"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "sound",
+                      "sound": "minecraft:block.wood.break",
+                      "volume": 1.0,
+                      "pitch": 0.5
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "You",
+                      "lines": [
+                        {
+                          "text": "The keel grinds on stone. Not sand: ash, and under it, worked stone - steps, too big for any human foot.",
+                          "color": "gray",
+                          "italic": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Pilot Orla Teague",
+                      "lines": [
+                        "This is as far as any ship goes. The rest is walking."
+                      ]
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_captain"
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_orla"
+                    },
+                    {
+                      "type": "fade",
+                      "out": true,
+                      "seconds": 1.5
+                    },
+                    {
+                      "type": "delay",
+                      "ticks": 35,
+                      "actions": [
+                        {
+                          "type": "forsaken_landfall"
+                        },
+                        {
+                          "type": "fade",
+                          "out": false,
+                          "seconds": 3
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay",
+                      "ticks": 40,
+                      "actions": [
+                        {
+                          "type": "spawnpoint"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Walk inland, past the court of the giants, onto the island.",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "trigger",
+                      "id": "a5_landfall"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_landfall",
+          "description": "Landfall"
+        },
+        {
+          "type": "dimension",
+          "dimension": "lotmcraft:forsaken_land",
+          "description": "Walk inland, past the court, onto the island"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act5_complete",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Ash under my boots. Pillars older than gods. A sky the colour of a bruise.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Somewhere deeper inside, she's waiting - or being kept waiting.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "I'm here.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 80,
+          "actions": [
+            {
+              "type": "title",
+              "title": {
+                "text": "End of Act 5",
+                "color": "gold"
+              },
+              "stay": 100,
+              "subtitle": "The Ascent"
+            }
+          ]
+        }
+      ],
+      "_forsaken": true
+    }
+  },
+  "interactions": [
+    {
+      "id": "a5_maud",
+      "entity": {
+        "tag": "story_maud"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Maud Teague",
+          "lines": [
+            "Eat something. You look like a candle somebody forgot to blow out."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_bed",
+      "block": {
+        "location": "refuge.bed",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act5_recovery"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "I sleep through a whole afternoon. When I wake, Maud has changed the bandages and pretended she didn't.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "heal"
+        },
+        {
+          "type": "command",
+          "command": "effect clear @s minecraft:slowness",
+          "as": "player"
+        },
+        {
+          "type": "sanity",
+          "amount": 0.2
+        },
+        {
+          "type": "trigger",
+          "id": "a5_rested"
+        }
+      ]
+    },
+    {
+      "id": "a5_figure_talk",
+      "entity": {
+        "tag": "story_figure_a5"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act5_recovery"
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "a5_figure"
+        }
+      ]
+    },
+    {
+      "id": "a5_table",
+      "block": {
+        "location": "refuge.table",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act5_recovery"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_withering_choice",
+            "value": "saved"
+          },
+          "then": [
+            {
+              "type": "document",
+              "id": "the_ashdown_line"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Nine generations up, a daughter of the Ashdown line married into my mother's valley.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "document",
+              "id": "copied_from_the_waystation"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The records and Hollowmere say the same thing in two voices.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A seed of degeneration, passed down my mother's line for generations. Sleeping. Woken on purpose.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Planted. Somebody planted it. I don't know why. I don't know who.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "act5_seed_known",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "mother_clue_count",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a5_seed_learned"
+        }
+      ]
+    },
+    {
+      "id": "a5_lumen",
+      "entity": {
+        "tag": "story_lumen_a5"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act5_recovery"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_aurora_contact",
+            "value": "accepted"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Sister Lumen",
+              "lines": [
+                "You called, at the yard. I came. I am glad I came."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act4_aurora_contact",
+                "value": "refused"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Sister Lumen",
+                  "lines": [
+                    "You turned me away once. The Creator does not keep accounts. I do, a little. But I am here."
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Sister Lumen",
+                  "lines": [
+                    "We have not been introduced. I waited by a chapel for you once. You walked past. Hello."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Sister Lumen",
+          "lines": [
+            "This is what the Aurora believes, and what I may tell you.",
+            "Your mother is being used as a vessel. For something that must not be completed.",
+            {
+              "text": "You ask what. She smiles, very kindly, and does not answer.",
+              "color": "gray",
+              "italic": true
+            },
+            "When you are standing where she is, you will understand why I could not say it here."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "act5_aurora_version",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "mother_clue_count",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a5_aurora_heard"
+        }
+      ]
+    },
+    {
+      "id": "a5_lumen_idle",
+      "entity": {
+        "tag": "story_lumen_a5"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Sister Lumen",
+          "lines": [
+            "The Creator sees you. Even folded away."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_locket",
+      "block": {
+        "location": "refuge.locket",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act5_recovery"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.8,
+          "pitch": 0.8
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The locket has never opened. Tonight, by the window, it opens by itself.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "A strip of paper, folded very small. My mother's hand, from before the fire.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "document",
+          "id": "inside_the_locket"
+        },
+        {
+          "type": "set_var",
+          "name": "act5_locket_opened",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "mother_clue_count",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a5_locket_opened"
+        }
+      ]
+    },
+    {
+      "id": "a5_keeper",
+      "entity": {
+        "tag": "story_a5_keeper"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a5_library"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "The Drowned Librarian",
+          "lines": [
+            "A reader. How long it has been since a reader.",
+            "The seals answer to the order of the drowned. First what sinks. Then what floats. Last of all, what remembers.",
+            "Wake them out of order and the water will remind you that you are not one of us."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "a5_keeper_met",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a5_keeper"
+        }
+      ]
+    },
+    {
+      "id": "a5_seal_2",
+      "block": {
+        "location": "drowned_library.seal_2",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_library"
+          },
+          {
+            "type": "var",
+            "name": "a5_keeper_met"
+          },
+          {
+            "type": "var",
+            "name": "a5_seal_step",
+            "op": "<",
+            "value": 3
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a5_seal_step",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "a5_seal_step",
+              "amount": 1
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.amethyst_block.chime",
+              "volume": 1.0,
+              "pitch": 0.7
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The seal answers: 'sinks'. ({var:a5_seal_step}/3)",
+                "color": "aqua",
+                "italic": true
+              }
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a5_seal_step",
+                "value": 3
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "All three seals hum. Somewhere a door unlocks - on the other side.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "trigger",
+                  "id": "a5_seals_done"
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "set_var",
+              "name": "a5_seal_step",
+              "value": 0
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:entity.player.splash.high_speed",
+              "volume": 1.0,
+              "pitch": 0.6
+            },
+            {
+              "type": "sanity",
+              "amount": -0.03
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The seal murmurs 'sinks' - wrong. The water rises to your knees and whispers your name. The seals go quiet.",
+                "color": "red",
+                "italic": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_seal_3",
+      "block": {
+        "location": "drowned_library.seal_3",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_library"
+          },
+          {
+            "type": "var",
+            "name": "a5_keeper_met"
+          },
+          {
+            "type": "var",
+            "name": "a5_seal_step",
+            "op": "<",
+            "value": 3
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a5_seal_step",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "a5_seal_step",
+              "amount": 1
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.amethyst_block.chime",
+              "volume": 1.0,
+              "pitch": 0.8999999999999999
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The seal answers: 'floats'. ({var:a5_seal_step}/3)",
+                "color": "aqua",
+                "italic": true
+              }
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a5_seal_step",
+                "value": 3
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "All three seals hum. Somewhere a door unlocks - on the other side.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "trigger",
+                  "id": "a5_seals_done"
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "set_var",
+              "name": "a5_seal_step",
+              "value": 0
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:entity.player.splash.high_speed",
+              "volume": 1.0,
+              "pitch": 0.6
+            },
+            {
+              "type": "sanity",
+              "amount": -0.03
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The seal murmurs 'floats' - wrong. The water rises to your knees and whispers your name. The seals go quiet.",
+                "color": "red",
+                "italic": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_seal_1",
+      "block": {
+        "location": "drowned_library.seal_1",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_library"
+          },
+          {
+            "type": "var",
+            "name": "a5_keeper_met"
+          },
+          {
+            "type": "var",
+            "name": "a5_seal_step",
+            "op": "<",
+            "value": 3
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a5_seal_step",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "a5_seal_step",
+              "amount": 1
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.amethyst_block.chime",
+              "volume": 1.0,
+              "pitch": 1.1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The seal answers: 'remembers'. ({var:a5_seal_step}/3)",
+                "color": "aqua",
+                "italic": true
+              }
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a5_seal_step",
+                "value": 3
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "All three seals hum. Somewhere a door unlocks - on the other side.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                },
+                {
+                  "type": "trigger",
+                  "id": "a5_seals_done"
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "set_var",
+              "name": "a5_seal_step",
+              "value": 0
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:entity.player.splash.high_speed",
+              "volume": 1.0,
+              "pitch": 0.6
+            },
+            {
+              "type": "sanity",
+              "amount": -0.03
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The seal murmurs 'remembers' - wrong. The water rises to your knees and whispers your name. The seals go quiet.",
+                "color": "red",
+                "italic": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_sealed_text",
+      "block": {
+        "location": "drowned_library.sealed_text",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_library"
+          },
+          {
+            "type": "var",
+            "name": "a5_seal_step",
+            "value": 3
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "document",
+          "id": "the_sealed_text"
+        },
+        {
+          "type": "add_var",
+          "name": "mother_clue_count",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a5_text_taken"
+        }
+      ]
+    },
+    {
+      "id": "a5_isolde",
+      "entity": {
+        "tag": "story_a5_isolde"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a5_beast"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Hunter Isolde Kade",
+          "lines": [
+            "You want the beast? Get in line. I've been in it twelve years.",
+            "Three traps - pit, net, snare. Arm them. Then the bait at the bone pile. When it comes, we take it together, or not at all."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_hunter_met"
+        }
+      ]
+    },
+    {
+      "id": "a5_trap_1",
+      "block": {
+        "location": "salt_flats.trap_1",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a5_beast"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:block.tripwire.attach",
+          "volume": 1.0,
+          "pitch": 0.8
+        },
+        {
+          "type": "add_var",
+          "name": "a5_traps",
+          "amount": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Trap armed ({var:a5_traps}/3).",
+            "color": "aqua",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "a5_trap"
+        }
+      ]
+    },
+    {
+      "id": "a5_trap_2",
+      "block": {
+        "location": "salt_flats.trap_2",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a5_beast"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:block.tripwire.attach",
+          "volume": 1.0,
+          "pitch": 0.8
+        },
+        {
+          "type": "add_var",
+          "name": "a5_traps",
+          "amount": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Trap armed ({var:a5_traps}/3).",
+            "color": "aqua",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "a5_trap"
+        }
+      ]
+    },
+    {
+      "id": "a5_trap_3",
+      "block": {
+        "location": "salt_flats.trap_3",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a5_beast"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:block.tripwire.attach",
+          "volume": 1.0,
+          "pitch": 0.8
+        },
+        {
+          "type": "add_var",
+          "name": "a5_traps",
+          "amount": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Trap armed ({var:a5_traps}/3).",
+            "color": "aqua",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "a5_trap"
+        }
+      ]
+    },
+    {
+      "id": "a5_bait",
+      "block": {
+        "location": "salt_flats.bait",
+        "radius": 3
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_beast"
+          },
+          {
+            "type": "var",
+            "name": "a5_traps",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:entity.ravager.roar",
+          "volume": 1.0,
+          "pitch": 0.5
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The ground shivers. Something comes out of the split rock to the south.",
+            "color": "red",
+            "italic": true
+          }
+        },
+        {
+          "type": "spawn",
+          "entity": "lotmcraft:black_hunting_giant_lizard",
+          "location": "salt_flats.lair",
+          "tag": "story_a5_beast",
+          "name": {
+            "text": "The Beast of the Salt Flats",
+            "color": "dark_red"
+          },
+          "health": 300,
+          "boss_bar": true
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a5_traps",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "command",
+              "command": "effect give @e[tag=story_a5_beast] minecraft:slowness 1200 1",
+              "as": "server"
+            },
+            {
+              "type": "command",
+              "command": "effect give @e[tag=story_a5_beast] minecraft:weakness 1200 0",
+              "as": "server"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "It hits the pit, tears through the net, drags the snare. The traps slow it down.",
+                "color": "aqua",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "npc",
+          "tag": "story_a5_isolde",
+          "vanish": {
+            "when": "now",
+            "effect": "none"
+          }
+        },
+        {
+          "type": "companion",
+          "tag": "story_a5_hunter",
+          "pathway": "",
+          "sequence": 6,
+          "skin": "victorian_2",
+          "unkillable": true,
+          "target": "self",
+          "name": {
+            "text": "Hunter Isolde Kade",
+            "color": "aqua"
+          }
+        },
+        {
+          "type": "delay",
+          "ticks": 200,
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "anomaly_events_seen",
+              "amount": 1
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.respawn_anchor.deplete",
+              "volume": 0.6,
+              "pitch": 1.4
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Its jaws close on the place I'm standing. On nothing. It shakes its head like a dog that bit a shadow.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a5_bait_set"
+        }
+      ]
+    },
+    {
+      "id": "a5_steward",
+      "entity": {
+        "tag": "story_a5_steward"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a5_bargain"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Anselm, Steward",
+          "lines": [
+            "The Prince receives on the terrace. He will offer you a drink. Accept it. Everyone accepts it."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "a5_steward_ok",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a5_steward"
+        }
+      ]
+    },
+    {
+      "id": "a5_prince",
+      "entity": {
+        "tag": "story_a5_prince"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_bargain"
+          },
+          {
+            "type": "var",
+            "name": "a5_prince_met",
+            "invert": true
+          },
+          {
+            "type": "var",
+            "name": "a5_steward_ok"
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a5_prince_met",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Casimir Vell",
+          "lines": [
+            "A Beyonder who walks in through my front gate. How refreshing. Sit. Drink.",
+            {
+              "text": "The wine is very good. Under it, something bitter.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "anomaly_events_seen",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.respawn_anchor.deplete",
+          "volume": 0.6,
+          "pitch": 1.4
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The bitterness reaches my throat and simply stops, like a guest who knocked at the wrong door.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Casimir Vell",
+          "lines": [
+            "...Most people die of that. You'll forgive me - it saves time with the dull ones.",
+            "Now. You want what I have. Entertain me."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "a5_prince"
+        }
+      ]
+    },
+    {
+      "id": "a5_prince_again",
+      "entity": {
+        "tag": "story_a5_prince"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_bargain"
+          },
+          {
+            "type": "var",
+            "name": "a5_prince_met"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "a5_prince"
+        }
+      ]
+    },
+    {
+      "id": "a5_altar",
+      "block": {
+        "location": "ruined_cathedral.altar",
+        "radius": 3
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_cathedral"
+          },
+          {
+            "type": "quest_completed",
+            "quest": "a5_cathedral",
+            "invert": true
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A relic on the altar: a finger bone in a cage of gold. Under the statue's blank face, letters: HE WHO WAS HERE HAS GONE.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "give_item",
+          "item": "minecraft:bone",
+          "count": 1,
+          "name": {
+            "text": "Relic of an Absent God",
+            "color": "gold"
+          },
+          "lore": [
+            "Still warm."
+          ],
+          "custom_model_data": 731026
+        },
+        {
+          "type": "trigger",
+          "id": "a5_relic"
+        },
+        {
+          "type": "delay",
+          "ticks": 60,
+          "actions": [
+            {
+              "type": "show_choice",
+              "choice": "a5_crypt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_cache",
+      "block": {
+        "location": "storm_eye.cache",
+        "radius": 3
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_storm"
+          },
+          {
+            "type": "var",
+            "name": "a5_storm_decided",
+            "invert": true
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "a5_storm_choice"
+        }
+      ]
+    },
+    {
+      "id": "a5_hester",
+      "entity": {
+        "tag": "story_a5_hester"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a5_pass_order"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_order_suspects"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "We'll take you. We'll be watching you every mile. Swear, and mean it - or swear, and be good at it."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "The fleet sails at the turn of the tide. The inner circle will be aboard. So will you."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "a5_oath"
+        }
+      ]
+    },
+    {
+      "id": "a5_admiral",
+      "entity": {
+        "tag": "story_a5_admiral"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a5_pass_church"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Admiral-Chaplain Edda Strand",
+          "lines": [
+            "You'll sail with the expedition under these orders. Read them. Sign them. Obey them."
+          ]
+        },
+        {
+          "type": "document",
+          "id": "writ_of_limits"
+        },
+        {
+          "type": "set_var",
+          "name": "act5_church_writ",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Admiral-Chaplain Edda Strand",
+          "lines": [
+            "Signed. Good. Board at the east pier."
+          ]
+        },
+        {
+          "type": "npc",
+          "tag": "story_a5_admiral",
+          "vanish": "unseen"
+        },
+        {
+          "type": "trigger",
+          "id": "a5_passage_ready"
+        }
+      ]
+    },
+    {
+      "id": "a5_lighthouse",
+      "block": {
+        "location": "lost_harbor.lighthouse",
+        "radius": 4
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "a5_pass_aurora"
+          },
+          {
+            "type": "has_item",
+            "item": "minecraft:lantern",
+            "count": 1
+          }
+        ]
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "take",
+          "item": "minecraft:lantern",
+          "count": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 1.0,
+          "pitch": 0.6
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "I set the Dawn Lamp in the lantern room. It catches without fire. A beam goes out over the fog - and far out, something answers with a light of its own.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "act5_lighthouse_lit",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a5_lamp_lit"
+        }
+      ]
+    },
+    {
+      "id": "a5_orla_ship",
+      "entity": {
+        "tag": "story_a5_orla"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Pilot Orla Teague",
+          "lines": [
+            "Steady. The wall's thinnest where it's quietest. Listen for the quiet."
+          ]
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "a5_figure",
+      "speaker": "The Figure",
+      "lines": [
+        {
+          "text": "He looks at you the way he did at the yard: like a man checking whether a floor will hold.",
+          "color": "gray",
+          "italic": true
+        },
+        "You lived."
+      ],
+      "options": [
+        {
+          "id": "who",
+          "text": "\"Who are you, really?\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a5_fig_who",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_clue_count",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                "A door-keeper of the Order. A demigod, if you want the word. It is less impressive from the inside.",
+                "I was sent to the valley after the fire. To find what was left. I found you."
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a5_figure"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "a5_fig_who",
+            "invert": true
+          }
+        },
+        {
+          "id": "surprise",
+          "text": "\"Why does it surprise you that I'm alive?\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a5_fig_surprise",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                "Because Sallow does not miss. Because I watched him not miss.",
+                "Because when I look at you, my eyes slide off - like oil on water. Somebody did that to you. Somebody far above me."
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a5_figure"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "a5_fig_surprise",
+            "invert": true
+          }
+        },
+        {
+          "id": "plan",
+          "text": "\"Were you told what she's for?\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "figure_admitted",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "figure_doubt",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "A long silence. He looks at the hawthorn, not at you.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "No.",
+                "I was told she must be kept safe, and kept asleep, and brought across. I was not told why.",
+                "I have been a very long time in this Order. That is the first time the not-knowing has frightened me."
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a5_figure_side"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "figure_admitted",
+            "invert": true
+          }
+        },
+        {
+          "id": "leave",
+          "text": "\"Go.\"",
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "figure_admitted",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "figure_status",
+                  "value": "uncertain"
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                "As you like."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_figure_a5",
+              "vanish": {
+                "when": "now",
+                "effect": "door"
+              }
+            },
+            {
+              "type": "trigger",
+              "id": "a5_figure_done"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_figure_side",
+      "speaker": "The Figure",
+      "lines": [
+        {
+          "text": "He waits, as if your answer matters to him. It's possible it does.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "ally",
+          "text": "\"Then find out. And when you do - come and find me.\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "figure_status",
+              "value": "ally"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                "...Perhaps I will. Do not mistake that for a promise. I am not free to make promises."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_figure_a5",
+              "vanish": {
+                "when": "now",
+                "effect": "door"
+              }
+            },
+            {
+              "type": "trigger",
+              "id": "a5_figure_done"
+            }
+          ]
+        },
+        {
+          "id": "enemy",
+          "text": "\"Then you're as useless to me as you are to them.\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "figure_status",
+              "value": "enemy"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                "Then we understand each other. Do not be on the other side of a door from me."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_figure_a5",
+              "vanish": {
+                "when": "now",
+                "effect": "door"
+              }
+            },
+            {
+              "type": "trigger",
+              "id": "a5_figure_done"
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "text": "Say nothing",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "figure_status",
+              "value": "uncertain"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "He nods, as though you'd said a great deal.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "Look after the locket."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_figure_a5",
+              "vanish": {
+                "when": "now",
+                "effect": "door"
+              }
+            },
+            {
+              "type": "trigger",
+              "id": "a5_figure_done"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_figure_letter",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "A reply under the hawthorn. Or the hearth.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "reply",
+          "text": "Leave a reply under the hawthorn",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Three words, folded small, under the stone by the shrine: COME. I'M LISTENING.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 200,
+              "actions": [
+                {
+                  "type": "spawn",
+                  "location": "refuge.shrine",
+                  "tag": "story_figure_a5",
+                  "name": {
+                    "text": "The Figure",
+                    "color": "dark_gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:hooded_figure",
+                    "look_at_players": false,
+                    "keep_distance": 2.6
+                  },
+                  "yaw": 0,
+                  "unique": true
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Someone is standing under the hawthorn.",
+                    "color": "dark_gray",
+                    "italic": true
+                  }
+                },
+                {
+                  "type": "waypoint",
+                  "location": "refuge.shrine",
+                  "name": {
+                    "text": "The Figure",
+                    "color": "dark_gray"
+                  },
+                  "announce": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "burn",
+          "text": "Burn it",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "figure_status",
+              "value": "uncertain"
+            },
+            {
+              "type": "set_var",
+              "name": "a5_figure_ignored",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The paper curls. For a second the letters stand still - then they're ash.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a5_figure_done"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_passage",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "Three ways across. None of them free.",
+          "color": "gray",
+          "italic": true
+        },
+        {
+          "text": "The Order's fleet sails straight through - if you're still one of theirs. The Aurora knows a secret road and a guide who has walked it. The Church will send an expedition, with orders attached.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "order",
+          "text": "The Order: their fleet, their inner circle (keep up the pretense of loyalty)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act5_passage",
+              "value": "order"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a4_path",
+                "value": "church"
+              },
+              "then": [
+                {
+                  "type": "add_var",
+                  "name": "church_standing",
+                  "amount": -3
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "The Church will hear you sailed with the Order. Your standing suffers.",
+                    "color": "red",
+                    "italic": true
+                  }
+                }
+              ]
+            },
+            {
+              "type": "start_quest",
+              "quest": "a5_pass_order"
+            }
+          ]
+        },
+        {
+          "id": "aurora",
+          "text": "The Aurora Order: a secret route and a guide (carry out a small task for them)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act5_passage",
+              "value": "aurora"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a4_path",
+                "value": "order"
+              },
+              "then": [
+                {
+                  "type": "add_var",
+                  "name": "order_trust",
+                  "amount": -2
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "The Order will not like where you've gone for help.",
+                    "color": "red",
+                    "italic": true
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a4_path",
+                "value": "church"
+              },
+              "then": [
+                {
+                  "type": "add_var",
+                  "name": "church_standing",
+                  "amount": -1
+                }
+              ]
+            },
+            {
+              "type": "start_quest",
+              "quest": "a5_pass_aurora"
+            }
+          ]
+        },
+        {
+          "id": "church",
+          "text": "The Church's expedition: official backing (orders and limits on what you may do)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act5_passage",
+              "value": "church"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a4_path",
+                "value": "order"
+              },
+              "then": [
+                {
+                  "type": "add_var",
+                  "name": "order_trust",
+                  "amount": -3
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Sailing under the Church's flag. The Order will call it what it is.",
+                    "color": "red",
+                    "italic": true
+                  }
+                }
+              ]
+            },
+            {
+              "type": "start_quest",
+              "quest": "a5_pass_church"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_prince",
+      "speaker": "Casimir Vell",
+      "lines": [
+        "So. How will you pay?"
+      ],
+      "options": [
+        {
+          "id": "bluff",
+          "text": "Bluff: \"The Church has a writ to seize it. I'm the polite version.\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a5_bluff_tried",
+              "value": 1
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "church_standing",
+                    "op": ">=",
+                    "value": 3
+                  },
+                  {
+                    "type": "var",
+                    "name": "order_trust",
+                    "op": ">=",
+                    "value": 3
+                  },
+                  {
+                    "type": "random",
+                    "chance": 0.5
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Casimir Vell",
+                  "lines": [
+                    "...You're lying. Beautifully. I so rarely meet a good liar.",
+                    "Take it. Consider it a gift to art."
+                  ]
+                },
+                {
+                  "type": "set_var",
+                  "name": "act5_prince_deal",
+                  "value": "bluff"
+                },
+                {
+                  "type": "trigger",
+                  "id": "a5_bargain_struck"
+                }
+              ],
+              "else": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Casimir Vell",
+                  "lines": [
+                    "Oh, dear. No. You blinked. The price has gone up."
+                  ]
+                },
+                {
+                  "type": "show_choice",
+                  "choice": "a5_prince"
+                }
+              ]
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "a5_bluff_tried",
+            "invert": true
+          }
+        },
+        {
+          "id": "bribe",
+          "text": "Pay him: 24 emeralds",
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 24
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Casimir Vell",
+              "lines": [
+                "Coin. Dull, but honest. Done."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "act5_prince_deal",
+              "value": "bribe"
+            },
+            {
+              "type": "trigger",
+              "id": "a5_bargain_struck"
+            }
+          ],
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 24
+          }
+        },
+        {
+          "id": "favor",
+          "text": "Owe him a favour, to be named later",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act5_prince_favor_owed",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "act5_prince_deal",
+              "value": "favor"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Casimir Vell",
+              "lines": [
+                "A favour. My favourite currency. I'll come and collect, one day, when you least want me to.",
+                "Somewhere far away, I suspect. I have friends everywhere. Even there."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a5_bargain_struck"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5_crypt",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "Breathing, from the crypt stairs. Slow, enormous, patient. It hasn't noticed you. Yet.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "confront",
+          "text": "Go down and face it",
+          "actions": [
+            {
+              "type": "spawn",
+              "entity": "lotmcraft:headless_bride",
+              "location": "ruined_cathedral.thing",
+              "tag": "story_a5_thing",
+              "name": {
+                "text": "The Hollow Saint",
+                "color": "dark_red"
+              },
+              "health": 260,
+              "boss_bar": true
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The breathing stops. Something in a veil stands up.",
+                "color": "red",
+                "italic": true
+              }
+            },
+            {
+              "type": "start_quest",
+              "quest": "a5_thing_fight"
+            }
+          ]
+        },
+        {
+          "id": "avoid",
+          "text": "Leave it sleeping and go",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act5_cathedral",
+              "value": "avoided"
+            },
+            {
+              "type": "sanity",
+              "amount": -0.12
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I back away up the nave with the relic in my fist. The breathing follows me out of the door and into my sleep for a week.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a5_cathedral_done"
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    },
+    {
+      "id": "a5_storm_choice",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "The cache: a chest of storm-glass vials, the ingredient you came for on top. Below, the storm's heart beats in the dais - you could wait for the big strike and take its glass too.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "go",
+          "text": "Take what you came for and go",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a5_storm_decided",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "act5_storm",
+              "value": "careful"
+            },
+            {
+              "type": "trigger",
+              "id": "a5_storm_done"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "text": "Stay for the heart of the storm (risky)",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a5_storm_decided",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "act5_storm",
+              "value": "greedy"
+            },
+            {
+              "type": "command",
+              "command": "summon minecraft:lightning_bolt ~ ~ ~",
+              "as": "player"
+            },
+            {
+              "type": "spawn",
+              "entity": "lotmcraft:storm_remnant",
+              "location": "storm_eye.eye",
+              "dx": 6,
+              "tag": "story_a5_remnant"
+            },
+            {
+              "type": "spawn",
+              "entity": "lotmcraft:storm_remnant",
+              "location": "storm_eye.eye",
+              "dx": -6,
+              "tag": "story_a5_remnant"
+            },
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 12
+            },
+            {
+              "type": "give",
+              "item": "minecraft:amethyst_shard",
+              "count": 6
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The heart strikes. You get the glass - and the storm sends what lives in it after you.",
+                "color": "gold",
+                "italic": true
+              }
+            },
+            {
+              "type": "trigger",
+              "id": "a5_storm_done"
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    },
+    {
+      "id": "a5_oath",
+      "speaker": "Lieutenant Hester",
+      "lines": [
+        "Swear it: the Order before yourself. Before her."
+      ],
+      "options": [
+        {
+          "id": "swear",
+          "text": "Swear the oath",
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "order_trust",
+              "amount": 2
+            },
+            {
+              "type": "set_var",
+              "name": "act5_order_pretense",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I say the words. They taste like ash.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "Good. ...Do you ever wonder why we keep asking you questions? Never mind. Board at the east pier."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_a5_hester",
+              "vanish": "unseen"
+            },
+            {
+              "type": "trigger",
+              "id": "a5_passage_ready"
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    }
+  ],
+  "documents": {
+    "a_letter_that_will_not_hold_still": {
+      "title": "A Letter That Will Not Hold Still",
+      "author": "-",
+      "style": "letter",
+      "pages": [
+        "I am a door-keeper for the Order. You knew that, or you should have.\n\nI found you in the ashes because I was sent to find what was left.",
+        "At the yard, his blade went through you and you were not there.\n\nI have opened doors into places that do not exist. I have never seen that.",
+        "If you want answers, leave a reply under the hawthorn by the shrine. I will come.\n\nIf you burn this, I will understand."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "five_roads": {
+      "title": "Five Roads",
+      "author": "Maud Teague",
+      "style": "note",
+      "pages": [
+        "THE DROWNED LIBRARY - east, under the hill. An archive that sank halfway into the other world. Something sealed is kept there.",
+        "THE SALT FLATS - west. A beast nobody has killed. Hunter Isolde Kade is camped at the edge.\n\nTHE MERCHANT PRINCE - south. Casimir Vell holds what nobody else will sell.",
+        "THE RUINED CATHEDRAL - north. A god used to live there. Something still does.\n\nTHE STORM EYE - north-east. A storm that never ends. Something waits at its heart."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "act5_trials"
+      }
+    },
+    "the_ashdown_line": {
+      "title": "The Ashdown Line",
+      "author": "Ada Ashdown",
+      "style": "book",
+      "pages": [
+        "You saved Elias. He is weak but he is himself.\n\nYou asked about the family. Granny Wilmot helped me draw it. It goes back further than the chapel.",
+        "Every few generations: one who goes strange. Then the ground.\n\nAnd look - here, nine generations up. A daughter married out, to a valley in the west. A valley you'll know."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act6_complete"
+      }
+    },
+    "copied_from_the_waystation": {
+      "title": "Copied from the Waystation",
+      "author": "You",
+      "style": "note",
+      "pages": [
+        "From the records: 'the line', 'the seed', 'woken on schedule'.\n\nFrom Hollowmere: a family that goes strange every few generations.",
+        "The same seed. The same family, branched. My mother's line is older than her name."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act6_complete"
+      }
+    },
+    "inside_the_locket": {
+      "title": "Inside the Locket",
+      "author": "Mother",
+      "style": "note",
+      "pages": [
+        "For when I can't say it:\n\nyou were the best thing that ever happened in that valley.\n\nWhatever I become, remember the lamp in the window.\n\n- M."
+      ]
+    },
+    "the_sealed_text": {
+      "title": "The Sealed Text",
+      "author": "Unknown",
+      "style": "book",
+      "pages": [
+        "Of the vessels: that a seed may sleep in a line of blood for a hundred years, and be woken by one who knows its name.",
+        "That the woken vessel must be brought to the place where the gods were abandoned, for there the seed may become what it was planted to become.",
+        "(The rest has been scraped away. Recently.)"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "writ_of_limits": {
+      "title": "Writ of Limits",
+      "author": "Admiral-Chaplain Edda Strand",
+      "style": "official",
+      "pages": [
+        "1. The bearer acts under the Church's authority and its alone.\n2. No bargains with heretical orders, grey-coat or Aurora.\n3. The vessel (the woman) is to be PREVENTED from reaching her destination - by any means the Church approves.",
+        "4. The bearer reports every finding.\n5. The bearer does not go where the expedition does not go.\n\nSigned: ____________"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    }
+  },
+  "barriers": {
+    "a5_ship_rail": {
+      "_comment": "Keeps everyone aboard the crossing ship until it breaks up: pulled back from the rail, caught if they fall in (floor) and put back on the deck.",
+      "location": "crossing_ship.deck",
+      "radius": 21,
+      "floor_dy": -3,
+      "exit": "crossing_ship.deck",
+      "cooldown": 60,
+      "active_when": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "act5_crossing"
+          },
+          {
+            "type": "var",
+            "name": "a5_aboard"
+          },
+          {
+            "type": "var",
+            "name": "a5_rowing",
+            "invert": true
+          },
+          {
+            "type": "var",
+            "name": "a5_landing",
+            "invert": true
+          },
+          {
+            "type": "dimension",
+            "dimension": "minecraft:overworld"
+          }
+        ]
+      },
+      "on_hit": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Pilot Orla Teague",
+          "lines": [
+            "Away from the rail! The sea out here takes what it touches."
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -38,7 +38,7 @@ public class SeqTrigger extends TriggerBase {
         int seq = BeyonderData.getSequence(entity);
 
         if(numbers.checkOperation(value, seq)){
-            action.perform(level, entity, casterId);
+            action.action(level, entity, casterId);
             return 1;
         }
 

@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.door;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.BlockExpiryData;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.DistortionFieldEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -102,6 +103,7 @@ public class DistortionFieldAbility extends Ability {
 
             // Randomly teleport entities around and disable ability use
             AbilityUtil.getNearbyEntities(entity, serverLevel, startPos, 40).forEach(e -> {
+                if (FateKeeperPassiveAbility.resists(e, "distortion")) return;
                 if(random.nextInt(15) == 0 && AbilityUtil.getSeqWithArt(entity, this) <= BeyonderData.getSequence(e)) {
                     AbilityUtil.sealAllTargetAbilities(entity, e, "distortion_field", 20 * 2);
                 }

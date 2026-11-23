@@ -1,0 +1,18 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:forest",
+    "minecraft:meadow"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:dream_mouse",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 3,
+      "category": "monster"
+    }
+  ]
+}

@@ -55,7 +55,8 @@ public final class ErrorWorldRenderer {
 
         renderSanityBars(mc, poseStack, camera, partial);
         renderTheftMark(mc, poseStack, camera, partial, now);
-        if (ErrorClientFlags.observationFocusActive) renderHighlights(mc, poseStack, camera, now);
+        boolean oreSense = LuckySenseOreScanner.active(mc);
+        if (ErrorClientFlags.observationFocusActive || oreSense) renderHighlights(mc, poseStack, camera, now, ErrorClientFlags.observationFocusActive, oreSense);
         if (now - ErrorClientState.linksReceived < 40) renderLinks(mc, poseStack, camera, partial, now);
     }
 
@@ -159,36 +160,48 @@ public final class ErrorWorldRenderer {
         builder.addVertex(matrix, x2 + nx, y2 + ny, 0).setColor(r, g, b, a);
     }
 
-    private static void renderHighlights(Minecraft mc, PoseStack poseStack, Camera camera, long now) {
+    private static void renderHighlights(Minecraft mc, PoseStack poseStack, Camera camera, long now, boolean focus, boolean oreSense) {
         Vec3 cam = camera.getPosition();
         int luckyRadius = LuckySenseAbility.highlightRadius(mc.player);
         int radius = luckyRadius > 0 ? luckyRadius : 32;
+        if (oreSense) radius = Math.max(radius, LuckySenseOreScanner.radius(mc));
 
         record Highlight(AABB box, float r, float g, float b, float distance) {}
         java.util.List<Highlight> highlights = new java.util.ArrayList<>();
 
-        int chunkX = mc.player.blockPosition().getX() >> 4;
-        int chunkZ = mc.player.blockPosition().getZ() >> 4;
-        int chunkRadius = (radius + 15) >> 4;
-        for (int cx = chunkX - chunkRadius; cx <= chunkX + chunkRadius; cx++) {
-            for (int cz = chunkZ - chunkRadius; cz <= chunkZ + chunkRadius; cz++) {
-                LevelChunk chunk = mc.level.getChunkSource().getChunk(cx, cz, false);
-                if (chunk == null) continue;
-                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
-                    if (!(blockEntity instanceof Container)) continue;
-                    double distance = Math.sqrt(blockEntity.getBlockPos().distSqr(mc.player.blockPosition()));
-                    if (distance > radius) continue;
-                    highlights.add(new Highlight(new AABB(blockEntity.getBlockPos()).deflate(0.02), 1f, 0.78f, 0.28f, (float) distance));
-                }
+        if (oreSense) {
+            for (LuckySenseOreScanner.Ore ore : LuckySenseOreScanner.ores(mc, now)) {
+                int color = ore.color();
+                highlights.add(new Highlight(new AABB(ore.pos()).deflate(0.02),
+                        ((color >> 16) & 0xFF) / 255f, ((color >> 8) & 0xFF) / 255f, (color & 0xFF) / 255f,
+                        (float) Math.sqrt(ore.pos().distSqr(mc.player.blockPosition()))));
             }
         }
 
-        for (ItemEntity item : mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(radius))) {
-            Integer rarity = item.getItem().getRarity().color().getColor();
-            int color = rarity == null || item.getItem().getRarity() == net.minecraft.world.item.Rarity.COMMON ? 0xC8D2E6 : rarity;
-            float bob = (float) Math.sin((now + item.getId() * 7) * 0.1) * 0.05f;
-            highlights.add(new Highlight(item.getBoundingBox().inflate(0.12).move(0, bob, 0),
-                    ((color >> 16) & 0xFF) / 255f, ((color >> 8) & 0xFF) / 255f, (color & 0xFF) / 255f, item.distanceTo(mc.player)));
+        if (focus) {
+            int chunkX = mc.player.blockPosition().getX() >> 4;
+            int chunkZ = mc.player.blockPosition().getZ() >> 4;
+            int chunkRadius = (radius + 15) >> 4;
+            for (int cx = chunkX - chunkRadius; cx <= chunkX + chunkRadius; cx++) {
+                for (int cz = chunkZ - chunkRadius; cz <= chunkZ + chunkRadius; cz++) {
+                    LevelChunk chunk = mc.level.getChunkSource().getChunk(cx, cz, false);
+                    if (chunk == null) continue;
+                    for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+                        if (!(blockEntity instanceof Container)) continue;
+                        double distance = Math.sqrt(blockEntity.getBlockPos().distSqr(mc.player.blockPosition()));
+                        if (distance > radius) continue;
+                        highlights.add(new Highlight(new AABB(blockEntity.getBlockPos()).deflate(0.02), 1f, 0.78f, 0.28f, (float) distance));
+                    }
+                }
+            }
+
+            for (ItemEntity item : mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(radius))) {
+                Integer rarity = item.getItem().getRarity().color().getColor();
+                int color = rarity == null || item.getItem().getRarity() == net.minecraft.world.item.Rarity.COMMON ? 0xC8D2E6 : rarity;
+                float bob = (float) Math.sin((now + item.getId() * 7) * 0.1) * 0.05f;
+                highlights.add(new Highlight(item.getBoundingBox().inflate(0.12).move(0, bob, 0),
+                        ((color >> 16) & 0xFF) / 255f, ((color >> 8) & 0xFF) / 255f, (color & 0xFF) / 255f, item.distanceTo(mc.player)));
+            }
         }
 
         if (highlights.isEmpty()) return;

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -11,9 +12,6 @@ import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.beyonders.abilities.sun.HolyOathAbility;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.FearAuraDelayPacket;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
-import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -90,14 +88,13 @@ public class FearAuraAbility extends ToggleAbility {
     @Override
     public void start(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        effects.put(entity.getUUID(), EffectManager.playMovableEffect(EffectIds.FEAR_AURA, serverLevel, entity, EffectParams.asInfinite()));
+        effects.put(entity.getUUID(), FxHandler.playAtFeet(serverLevel, "fear_aura", entity, 1));
     }
 
     @Override
     public void stop(Level level, LivingEntity entity) {
         if (level instanceof ServerLevel serverLevel) {
-            UUID effect = effects.remove(entity.getUUID());
-            if (effect != null) EffectManager.cancelEffect(effect, serverLevel);
+            FxHandler.cancelOnEntity(serverLevel, effects.remove(entity.getUUID()));
             Set<UUID> synced = movementSynced.remove(entity.getUUID());
             if (synced != null) releaseMovementDelay(synced, serverLevel, Set.of());
         }
@@ -111,9 +108,6 @@ public class FearAuraAbility extends ToggleAbility {
             cancel(serverLevel, entity);
             return;
         }
-
-        UUID effect = effects.get(entity.getUUID());
-        if (effect != null) EffectManager.updateEffectPosition(effect, entity.getX(), entity.getY(), entity.getZ(), serverLevel);
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, entity.position(), entity, this, interactionFlags, interactionRadius, interactionCacheTicks));
 

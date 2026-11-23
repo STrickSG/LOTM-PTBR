@@ -2,6 +2,7 @@ package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.door.DimensionSightAbility;
 import de.jakob.lotm.beyonders.abilities.door.PositionAuthority.PositionFlickerAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.CombatAuthorityAbility;
@@ -125,6 +126,11 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
 
         if (targetPlayer != null && CombatAuthorityAbility.blocksDivination(player, targetPlayer)) {
             player.sendSystemMessage(Component.translatable("ability.lotmcraft.combat_authority.divination_blocked"));
+            return;
+        }
+
+        if (targetPlayer != null && FateAbility.fateHidden(targetPlayer) && !FateAbility.commandsFate(player)) {
+            player.sendSystemMessage(Component.literal("§cDivination failed"));
             return;
         }
 

@@ -7,9 +7,8 @@ import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,7 +16,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -34,6 +32,7 @@ public class HandOfDeathAbility extends ToggleAbility {
     private static final List<Float> SOUL_DAMAGE = List.of(66f, 48f, 40f, 30f);
 
     private static final Set<UUID> activeCasters = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, UUID> auraEffects = new ConcurrentHashMap<>();
 
     public HandOfDeathAbility(String id) {
         super(id);
@@ -56,9 +55,9 @@ public class HandOfDeathAbility extends ToggleAbility {
 
         activeCasters.add(entity.getUUID());
 
-        Vec3 center = entity.position().add(0, 1, 0);
-        ParticleUtil.spawnSphereParticles(serverLevel, ParticleTypes.SOUL, center, 1.2, 50, 0.35);
-        ParticleUtil.spawnCircleParticles(serverLevel, ParticleTypes.SOUL, entity.position(), 1.5, 28);
+        FxHandler.playAtFeet(serverLevel, "hand_of_death_on", entity);
+        UUID previous = auraEffects.put(entity.getUUID(), FxHandler.playAtFeet(serverLevel, "hand_of_death_aura", entity));
+        FxHandler.cancelOnEntity(serverLevel, previous);
         serverLevel.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.8f, 0.45f);
     }
 
@@ -70,13 +69,13 @@ public class HandOfDeathAbility extends ToggleAbility {
             cancel(serverLevel, entity);
             return;
         }
-
-        ParticleUtil.spawnParticles(serverLevel, ParticleTypes.SOUL, entity.position().add(0, 1, 0), 3, 0.4, 0.01);
     }
 
     @Override
     public void stop(Level level, LivingEntity entity) {
         activeCasters.remove(entity.getUUID());
+        UUID aura = auraEffects.remove(entity.getUUID());
+        if (level instanceof ServerLevel serverLevel) FxHandler.cancelOnEntity(serverLevel, aura);
     }
 
     @SubscribeEvent
@@ -101,9 +100,7 @@ public class HandOfDeathAbility extends ToggleAbility {
             target.invulnerableTime = 0;
             target.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.SOUL_BASED, caster), damage);
 
-            Vec3 center = target.position().add(0, 1, 0);
-            ParticleUtil.spawnSphereParticles(serverLevel, ParticleTypes.SOUL, center, 0.8, 30, 0.3);
-            ParticleUtil.spawnParticles(serverLevel, ParticleTypes.LARGE_SMOKE, center, 8, 0.5, 0.02);
+            FxHandler.playOnBody(serverLevel, "hand_of_death_hit", target);
             serverLevel.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SOUL_SAND_BREAK, SoundSource.PLAYERS, 1.0f, 0.55f);
         }, serverLevel);
     }

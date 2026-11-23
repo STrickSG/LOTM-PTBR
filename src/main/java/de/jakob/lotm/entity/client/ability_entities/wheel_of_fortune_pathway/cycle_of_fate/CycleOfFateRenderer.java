@@ -25,6 +25,7 @@ public class CycleOfFateRenderer extends EntityRenderer<CycleOfFateEntity> {
     @Override
     public void render(CycleOfFateEntity entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        if (entity.marked()) return;
         poseStack.pushPose();
 
         // Scale first

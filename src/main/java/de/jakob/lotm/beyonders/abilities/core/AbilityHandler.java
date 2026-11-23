@@ -418,8 +418,17 @@ public class AbilityHandler {
         abilities.add(new DisorderFateAbility("disorder_fate_ability"));
         abilities.add(new FateKeeperAbility("fate_keeper_ability"));
         abilities.add(new WordsOfMisfortuneAbility("words_of_misfortune_ability"));
-        abilities.add(new ProphecyAbility("prophecy_ability"));
+        abilities.add(new ConnectionOfFateAbility("connection_of_fate_ability"));
+        abilities.add(new FateAbility("fate_ability"));
+        abilities.add(new RevelationOfFateAbility("revelation_of_fate_ability"));
+        //abilities.add(new ProphecyAbility("prophecy_ability"));
         abilities.add(new CycleOfFateAbility("cycle_of_fate_ability"));
+        abilities.add(new RebootAbility("reboot_ability"));
+        abilities.add(new TunnelEffectAbility("tunnel_effect_ability"));
+        abilities.add(new GlobalLuckAbility("global_luck_ability"));
+        abilities.add(new ProbabilityAbility("probability_ability"));
+        abilities.add(new LightConeWorldAbility("light_cone_world_ability"));
+        abilities.add(new MercuryRebootAbility("mercury_reboot_ability"));
         abilities.add(new LuckySenseAbility("lucky_sense_ability"));
         abilities.add(new PassiveLuckMenuAbility("passive_luck_menu_ability"));
 

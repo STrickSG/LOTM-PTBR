@@ -1,6 +1,7 @@
 package de.jakob.lotm.util.mixin;
 
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.util.data.ClientEyeOfOrderCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -15,6 +16,11 @@ public abstract class EntityGlowMixin {
     @Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
     private void setAllyGlowColor(CallbackInfoReturnable<Integer> cir) {
         Entity entity = (Entity) (Object) this;
+        Integer eyeColor = ClientEyeOfOrderCache.colorFor(entity);
+        if (eyeColor != null) {
+            cir.setReturnValue(eyeColor);
+            return;
+        }
         Player localPlayer = Minecraft.getInstance().player;
 
         if (localPlayer != null) {

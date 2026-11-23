@@ -38,6 +38,8 @@ public class TriggerHelper {
             case "light" -> TriggerEnum.LIGHT;
             case "asleep" -> TriggerEnum.ASLEEP;
             case "chain" -> TriggerEnum.CHAIN;
+            case "attack" -> TriggerEnum.ATTACK;
+            case "murder" -> TriggerEnum.MURDER;
             default -> null;
         };
     }
@@ -59,6 +61,7 @@ public class TriggerHelper {
             case LIGHT -> TriggerContextEnum.NUMBER;
             case ASLEEP -> TriggerContextEnum.EMPTY;
             case CHAIN -> TriggerContextEnum.CHAIN;
+            case ATTACK, MURDER -> TriggerContextEnum.PLAYER;
         };
     }
 
@@ -122,12 +125,16 @@ public class TriggerHelper {
         if(id == null) return null;
 
         var data = BeyonderData.playerMap.get(id).get();
-        if(casterSeq > data.sequence() && data.pathway().equals("visionary")){
-            var target = caster.level().getPlayerByUUID(id);
-            if(data.sequence() <= 1 && target != null){
-                MetaAwarenessAbility.onDivined(caster, (ServerPlayer) target);
-            }
-
+        int targetSeq = data.sequence() == null ? 9 : data.sequence();
+        String targetPath = data.pathway();
+        ServerPlayer online = caster.getServer() == null ? null : caster.getServer().getPlayerList().getPlayer(id);
+        if (online != null && !"visionary".equals(BeyonderData.getPathway(online))) {
+            targetSeq = BeyonderData.getSequence(online);
+            targetPath = BeyonderData.getPathway(online);
+        }
+        if (casterSeq > targetSeq && "visionary".equals(targetPath)) {
+            ServerPlayer noticed = online != null ? online : (ServerPlayer) caster.level().getPlayerByUUID(id);
+            if (targetSeq <= 1 && noticed != null) MetaAwarenessAbility.onDivined(caster, noticed);
             return null;
         }
 

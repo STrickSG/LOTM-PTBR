@@ -8,7 +8,6 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -25,7 +24,6 @@ import org.joml.Quaternionf;
 @OnlyIn(Dist.CLIENT)
 public final class MythicalAura {
 
-    private static final ResourceLocation SWIRL = tex("mythical/aura_swirl");
     private static final ResourceLocation HALO = tex("relic/halo");
     private static final ResourceLocation SPARK = tex("relic/spark");
 
@@ -64,17 +62,6 @@ public final class MythicalAura {
     }
 
     // Call right after the model itself was rendered, with the same pose stack
-    public static void shell(EntityModel<?> model, PoseStack poseStack, MultiBufferSource buffers, LivingEntity entity, float partialTick) {
-        float time = entity.tickCount + partialTick;
-        int rgb = colour(entity);
-        float pulse = 0.45F + 0.15F * Mth.sin(time * 0.08F);
-        VertexConsumer swirl = buffers.getBuffer(RenderType.energySwirl(SWIRL, (time * 0.006F) % 1F, (time * 0.004F) % 1F));
-        poseStack.pushPose();
-        poseStack.scale(1.035F, 1.02F, 1.035F);
-        model.renderToBuffer(poseStack, swirl, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, scaled(rgb, pulse));
-        poseStack.popPose();
-    }
-
     // Expects the pose stack at the entity's feet, unscaled
     public static void surroundings(PoseStack poseStack, MultiBufferSource buffers, LivingEntity entity, float partialTick) {
         float time = entity.tickCount + partialTick;

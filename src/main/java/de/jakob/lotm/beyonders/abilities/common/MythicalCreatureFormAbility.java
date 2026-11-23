@@ -8,6 +8,7 @@ import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.SoothsayerMythic;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
@@ -36,6 +37,46 @@ import java.util.UUID;
 public class MythicalCreatureFormAbility extends ToggleAbility {
 
     private static final HashMap<UUID, Double> previousScale = new HashMap<>();
+    private static final Map<String, Float> FORM_HEIGHTS = Map.of(
+            "darkness", 4.52f,
+            "death", 3.42f,
+            "demoness", 3.45f,
+            "error", 4.83f,
+            "fool", 2.62f,
+            "sun", 6.59f,
+            "visionary", 20.41f,
+            "wheel_of_fortune", 0.37f);
+    private static final ResourceLocation FORM_MOBILITY = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mythical_creature_form_mobility");
+
+    private static double formScale(String form) {
+        Float height = FORM_HEIGHTS.get(form);
+        if (height == null) return 1.9;
+        return Math.min(2.9, Math.max(1.0, height / 1.8)) - 1.0;
+    }
+
+    private static void addMobility(LivingEntity entity, String form) {
+        Float height = FORM_HEIGHTS.get(form);
+        if (height == null) return;
+        float step = Math.max(0.6f, height * 0.25f);
+        float jump = 0.42f * (float) Math.sqrt(Math.max(1.25f, height * 0.3f) / 1.25f);
+        AttributeInstance stepAttribute = entity.getAttribute(Attributes.STEP_HEIGHT);
+        if (stepAttribute != null) {
+            stepAttribute.removeModifier(FORM_MOBILITY);
+            stepAttribute.addTransientModifier(new AttributeModifier(FORM_MOBILITY, step - 0.6f, AttributeModifier.Operation.ADD_VALUE));
+        }
+        AttributeInstance jumpAttribute = entity.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jumpAttribute != null) {
+            jumpAttribute.removeModifier(FORM_MOBILITY);
+            jumpAttribute.addTransientModifier(new AttributeModifier(FORM_MOBILITY, jump - 0.42f, AttributeModifier.Operation.ADD_VALUE));
+        }
+    }
+
+    private static void removeMobility(LivingEntity entity) {
+        AttributeInstance stepAttribute = entity.getAttribute(Attributes.STEP_HEIGHT);
+        if (stepAttribute != null) stepAttribute.removeModifier(FORM_MOBILITY);
+        AttributeInstance jumpAttribute = entity.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jumpAttribute != null) jumpAttribute.removeModifier(FORM_MOBILITY);
+    }
 
     public MythicalCreatureFormAbility(String id) {
         super(id);
@@ -101,7 +142,7 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
 
         AttributeInstance scaleAttribute = entity.getAttribute(Attributes.SCALE);
         if(scaleAttribute != null) {
-            scaleAttribute.addTransientModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mythical_creature_form"), 1.9, AttributeModifier.Operation.ADD_VALUE));
+            scaleAttribute.addTransientModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mythical_creature_form"), formScale(BeyonderData.getPathway(entity)), AttributeModifier.Operation.ADD_VALUE));
         }
 
         BeyonderData.addModifier(entity, "mythical_creature_form", getAmplifier(BeyonderData.getSequence(entity)));
@@ -114,6 +155,7 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
             additionalData = "door_high";
         }
         transformationComponent.setAdditionalDataAndSync(additionalData, entity);
+        addMobility(entity, additionalData);
 
         String pathway = BeyonderData.getPathway(entity);
         String fx = BeyonderData.pathways.contains(pathway) ? "mythical_form_" + pathway : "mythical_form_fool";
@@ -121,7 +163,9 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, entity.getSoundSource(), 1.2f, 0.8f);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), entity.getSoundSource(), 1.0f, 0.6f);
 
-        if(additionalData.equals("visionary") || additionalData.equals("sun") || additionalData.equals("death")) {
+        SoothsayerMythic.onFormStart(serverLevel, entity);
+
+        if(additionalData.equals("visionary") || additionalData.equals("sun") || additionalData.equals("death") || additionalData.equals("wheel_of_fortune")) {
             if(entity instanceof Player player) {
                 player.getAbilities().mayfly = true;
                 player.getAbilities().flying = true;
@@ -143,6 +187,8 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
         }
 
         BeyonderData.removeModifier(entity, "mythical_creature_form");
+        removeMobility(entity);
+        SoothsayerMythic.onFormStop(entity);
 
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
         if(transformationComponent.isTransformed() && transformationComponent.getTransformationIndex() == TransformationComponent.TransformationType.MYTHICAL_CREATURE.getIndex()) {

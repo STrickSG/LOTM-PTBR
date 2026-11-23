@@ -1,0 +1,2132 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Chapter 4C: On Your Own. Scavenge the ruins (water, basil, wine, Ida's emeralds, the smith's brewing cauldron and bones), go to the city, ask the east market's traders about the market that doesn't open in daylight (three of six rumours), meet Wren - a finder who offers to help and keeps turning up - and get the password. Under Crane's pawnshop is the black market (black_market location): Kestrel at the door, Lysander Crane sells formulas (Hunter / Assassin / Corpse Collector), Mother Grisel the rest of the ingredients, Old Mott spares, Pip buys. Brew it yourself, drink it; Wren brings your mother's torn letter. The black market's traders stay open after Act 1 (var bm_found). Sets: pathway, wren_helper, bm_found, first_clue_id.",
+  "quests": {
+    "solo_parting": {
+      "chapter": "path_alone",
+      "title": "What the Fire Left",
+      "description": "Nobody is coming. Before you leave, pick through the ruins for anything worth carrying: herbs, coin, a pot to brew in.",
+      "on_start": [
+        {
+          "type": "resolve_location",
+          "locations": [
+            "city",
+            "black_market"
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "The Figure",
+          "lines": [
+            "Then listen once, because I won't say it twice.",
+            "Look at what the fire didn't take before you go. Your neighbours won't need it now - I'm sorry, but they won't.",
+            "Then the city. Every city has a market that doesn't open in daylight. Ask the people who sell things in daylight; they always know.",
+            "Stay off the roads at night. Eat before you're hungry. Never answer if something calls you by name."
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 120,
+          "actions": [
+            {
+              "type": "npc",
+              "tag": "story_figure",
+              "vanish": {
+                "when": "now",
+                "effect": "door"
+              }
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 260,
+          "actions": [
+            {
+              "type": "actionbar",
+              "text": {
+                "text": "Where the Figure stood there is only the bench, and a door-shaped gap in the smoke that slowly closes.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "inspect",
+          "location": "village.scav_herbs",
+          "radius": 2,
+          "description": "Search the herbalist's corner"
+        },
+        {
+          "type": "inspect",
+          "location": "village.scav_savings",
+          "radius": 2,
+          "description": "Search old Ida's house"
+        },
+        {
+          "type": "inspect",
+          "location": "village.scav_cauldron",
+          "radius": 2.5,
+          "description": "Search the yard behind the smithy"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "It isn't much. It's more than I had when I woke.",
+              "italic": true
+            },
+            {
+              "text": "The city, then.",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "next": "solo_city"
+    },
+    "solo_city": {
+      "chapter": "path_alone",
+      "title": "A City of Strangers",
+      "description": "Head for the city. Somewhere in its east market, someone knows where the markets that don't open in daylight are.",
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "city",
+          "radius": 75,
+          "name": "the city",
+          "on_complete": [
+            {
+              "type": "spawnpoint",
+              "target": "all",
+              "location": "city.front"
+            },
+            {
+              "type": "resolve_location",
+              "location": "city_market"
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "city_market",
+          "radius": 20,
+          "name": "the east market"
+        }
+      ],
+      "next": "solo_asking"
+    },
+    "solo_asking": {
+      "chapter": "path_alone",
+      "title": "Grey Lanterns",
+      "description": "Ask around the east market. People who sell things in daylight know where the others sell at night.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Nobody's going to point at a black market if I ask for one by name.",
+              "italic": true
+            },
+            {
+              "text": "Small questions, then. The kind that sound like nothing.",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "bm_rumor",
+          "count": 3,
+          "description": "Ask the market's traders"
+        }
+      ],
+      "next": "solo_wren",
+      "waypoints": [
+        "city_market"
+      ]
+    },
+    "solo_wren": {
+      "chapter": "path_alone",
+      "title": "Someone Asking About You",
+      "description": "A woman in a brown coat has been asking about the burned village. Tilly says she's waiting right by her stall at the east market.",
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "city_market.tilly",
+          "dx": 2,
+          "dz": 1,
+          "tag": "story_wren",
+          "unique": true,
+          "name": {
+            "text": "Wren",
+            "color": "aqua"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:wren",
+            "slim": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "wren_met",
+          "description": "Find the woman in the brown coat (by Tilly's stall)",
+          "waypoint": "city_market.tilly"
+        }
+      ],
+      "next": "solo_market",
+      "every": {
+        "seconds": 5,
+        "actions": [
+          {
+            "type": "npc",
+            "tag": "story_wren",
+            "skin": "lotmcraft:wren",
+            "slim": true
+          }
+        ]
+      }
+    },
+    "solo_market": {
+      "chapter": "path_alone",
+      "title": "Under the Pawnshop",
+      "description": "West of the city, under Crane's pawnshop, the market that doesn't open in daylight. The doorman will want the right words.",
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "black_market",
+          "radius": 16,
+          "name": "Crane's pawnshop"
+        },
+        {
+          "type": "trigger",
+          "id": "bm_entered",
+          "description": "Get past the doorman",
+          "waypoint": "black_market"
+        }
+      ],
+      "next": "solo_formula"
+    },
+    "solo_formula": {
+      "chapter": "path_alone",
+      "title": "Formulas and Folk",
+      "description": "Lysander Crane sells formulas. Mother Grisel sells what they call for. Old Mott has spare parts, and Pip buys what you'd rather not explain.",
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "formula_bought",
+          "description": "Buy a formula from Lysander Crane (8 emeralds)",
+          "waypoint": "black_market"
+        },
+        {
+          "type": "trigger",
+          "id": "ingredients_bought",
+          "description": "Buy the rest of the ingredients from Mother Grisel (8 emeralds)",
+          "waypoint": "black_market"
+        }
+      ],
+      "next": "solo_brew"
+    },
+    "solo_brew": {
+      "chapter": "path_alone",
+      "title": "Brewed in the Dark",
+      "description": "Place the brewing cauldron, put the formula in its slot and add every ingredient. Nobody will do it for you - that's the point.",
+      "objectives": [
+        {
+          "type": "condition",
+          "description": "Brew the potion",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "lotmcraft:hunter_potion"
+              },
+              {
+                "type": "has_item",
+                "item": "lotmcraft:assassin_potion"
+              },
+              {
+                "type": "has_item",
+                "item": "lotmcraft:corpse_collector_potion"
+              },
+              {
+                "type": "sequence",
+                "max": 9
+              }
+            ]
+          }
+        }
+      ],
+      "next": "solo_drink",
+      "waypoints": [
+        "black_market"
+      ]
+    },
+    "solo_drink": {
+      "chapter": "path_alone",
+      "title": "Alone",
+      "description": "Drink it. Let it make you into something - but only as far as the name on the formula. Not one step further.",
+      "objectives": [
+        {
+          "type": "sequence",
+          "max": 9,
+          "description": "Drink the potion and become a Beyonder"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Nobody watched. Nobody wrote anything down.",
+              "italic": true
+            },
+            {
+              "text": "It's still me. Something else, too.",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "next": "solo_lead"
+    },
+    "solo_lead": {
+      "chapter": "path_alone",
+      "title": "Found by Chance",
+      "description": "Wren left word with Kestrel: she has something for you. Under the pawnshop, where else.",
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "black_market.wren",
+          "tag": "story_wren",
+          "name": {
+            "text": "Wren",
+            "color": "aqua"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:wren",
+            "slim": true
+          },
+          "replace": "away"
+        },
+        {
+          "type": "actionbar",
+          "text": {
+            "text": "A note in your pocket you don't remember getting: \"Pawnshop. Bring nothing. - W.\"",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "wren_letter",
+          "description": "Meet Wren under the pawnshop",
+          "waypoint": "black_market"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act1_complete",
+          "value": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 120,
+          "actions": [
+            {
+              "type": "title",
+              "title": {
+                "text": "End of Act 1",
+                "color": "gold"
+              },
+              "subtitle": "The Survivor",
+              "stay": 100
+            },
+            {
+              "type": "delay",
+              "ticks": 160,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "act2_solo_arrival"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "scav_herbs",
+      "block": {
+        "location": "village.scav_herbs",
+        "radius": 2
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_parting"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The herbalist's shelf fell in, but the barrel under it held.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "A stoppered jug of clean water. A bundle of basil, barely singed. A bottle of red wine nobody got to open.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "give",
+          "target": "self",
+          "item": "lotmcraft:purified_water",
+          "count": 1
+        },
+        {
+          "type": "give",
+          "target": "self",
+          "item": "lotmcraft:basil",
+          "count": 1
+        },
+        {
+          "type": "give",
+          "target": "self",
+          "item": "lotmcraft:red_wine",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "scav_savings",
+      "block": {
+        "location": "village.scav_savings",
+        "radius": 2
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_parting"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Old Ida's strongbox, under the floorboard she thought nobody knew about.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Twenty emeralds. She was saving them for her granddaughter's wedding.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "She won't mind. I tell myself she won't mind.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "give",
+          "target": "self",
+          "item": "minecraft:emerald",
+          "count": 20
+        }
+      ]
+    },
+    {
+      "id": "scav_cauldron",
+      "block": {
+        "location": "village.scav_cauldron",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_parting"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Behind the smithy, the smith's brewing pot - the one he swore was for dye. Heavy, but it'll carry.",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Next to it, a sack of bones he used for glue.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "give",
+          "target": "self",
+          "item": "lotmcraft:brewing_cauldron",
+          "count": 1
+        },
+        {
+          "type": "give",
+          "target": "self",
+          "item": "minecraft:bone",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "bm_rumor_bertram",
+      "entity": {
+        "tag": "story_bertram"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_asking"
+        },
+        {
+          "type": "var",
+          "name": "bm_rumor_bertram",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "bm_rumor_bertram",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Bertram Hollis",
+          "lines": [
+            "Grey lanterns? Haven't the faintest. I sell books, young sir - or madam - not lanterns.",
+            {
+              "text": "He lowers his voice anyway.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Though a customer once paid me in coins I'd never seen, and asked where he could sell the rest. I said 'west'. I don't know why I said west."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "bm_rumor"
+        }
+      ]
+    },
+    {
+      "id": "bm_rumor_ysolde",
+      "entity": {
+        "tag": "story_ysolde"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_asking"
+        },
+        {
+          "type": "var",
+          "name": "bm_rumor_ysolde",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "bm_rumor_ysolde",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Madame Ysolde",
+          "lines": [
+            {
+              "text": "She turns a single card without looking at it.",
+              "italic": true,
+              "color": "gray"
+            },
+            "The cards say you're asking the wrong people, dear. Ask the ones who are already asking about you."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "bm_rumor"
+        }
+      ]
+    },
+    {
+      "id": "bm_rumor_holt",
+      "entity": {
+        "tag": "story_holt"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_asking"
+        },
+        {
+          "type": "var",
+          "name": "bm_rumor_holt",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "bm_rumor_holt",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Sergeant Holt",
+          "lines": [
+            "A black market? There's no such thing in this city. Officially.",
+            "Unofficially, if I ever see anyone going down the stairs under Crane's pawnshop, out past the west road, I'll have to not see it. I'm very good at not seeing things."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "bm_rumor"
+        }
+      ]
+    },
+    {
+      "id": "bm_rumor_vane",
+      "entity": {
+        "tag": "story_vane"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_asking"
+        },
+        {
+          "type": "var",
+          "name": "bm_rumor_vane",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "bm_rumor_vane",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Dr. Aldous Vane",
+          "lines": [
+            "Ingredients I don't stock? Then you want Mother Grisel. Nobody finds Grisel.",
+            "She finds you. Usually after you've found the right door, and said the right thing to the man standing in it."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "bm_rumor"
+        }
+      ]
+    },
+    {
+      "id": "bm_rumor_corwin",
+      "entity": {
+        "tag": "story_corwin"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_asking"
+        },
+        {
+          "type": "var",
+          "name": "bm_rumor_corwin",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "bm_rumor_corwin",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Corwin",
+          "lines": [
+            "Grey lanterns. I make one a month, for a man who never gives his name. Grey glass, so it doesn't light the street - only the stairs under it.",
+            "He says the password's on the lantern. I've looked. It isn't."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "bm_rumor"
+        }
+      ]
+    },
+    {
+      "id": "bm_rumor_tilly",
+      "entity": {
+        "tag": "story_tilly"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_asking"
+        },
+        {
+          "type": "var",
+          "name": "bm_rumor_tilly",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "bm_rumor_tilly",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Tilly",
+          "lines": [
+            "You're from the burned village! I knew it - you've got ash in your hair still.",
+            "There's a lady been asking about anyone who came from there. Brown coat, quick eyes. She gave me a copper to tell her if someone did.",
+            "...I'll tell her. She's nice. Look - she's right there, two steps from my stall. The brown coat."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "bm_rumor"
+        }
+      ]
+    },
+    {
+      "id": "wren_meet",
+      "entity": {
+        "tag": "story_wren"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_wren"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            {
+              "text": "A woman in a brown coat, sitting on a crate as if she owns it. She looks at you exactly as long as she means to.",
+              "italic": true,
+              "color": "gray"
+            },
+            "There you are. From the valley, aren't you? The one with the fire that didn't behave like a fire.",
+            "Wren. I find things for people. Things, places, people who don't want finding. I was on that road the morning after - somebody pays well for news like that.",
+            "You walked out of it. Nobody's paying for that news yet. Which means I'd rather have you as a friend than a story."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "wren_offer"
+        }
+      ]
+    },
+    {
+      "id": "wren_market_idle",
+      "entity": {
+        "tag": "story_wren"
+      },
+      "if": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "solo_market"
+          },
+          {
+            "type": "quest_active",
+            "quest": "solo_formula"
+          },
+          {
+            "type": "quest_active",
+            "quest": "solo_brew"
+          },
+          {
+            "type": "quest_active",
+            "quest": "solo_drink"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "random",
+          "options": [
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Wren",
+                  "lines": [
+                    "\"A grey lantern, unlit.\" Say it like you're bored. Kestrel hates eager."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Wren",
+                  "lines": [
+                    "Crane will try to sell you two formulas. You only need one. Nobody needs two."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Wren",
+                  "lines": [
+                    "I've got errands. I'll turn up. I always turn up."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "priority": -5
+    },
+    {
+      "id": "wren_idle",
+      "entity": {
+        "tag": "story_wren"
+      },
+      "if": {
+        "type": "var",
+        "name": "wren_met"
+      },
+      "actions": [
+        {
+          "type": "random",
+          "options": [
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Wren",
+                  "lines": [
+                    "Still alive? Good. It's bad for business when my friends aren't."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Wren",
+                  "lines": [
+                    "If you hear anything about grey coats, I want to hear it second. You can hear it first."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "priority": -5
+    },
+    {
+      "id": "wren_lead",
+      "entity": {
+        "tag": "story_wren"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_lead"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "Told you I'd turn up.",
+            {
+              "text": "She drops a crumpled envelope on the crate between you, then sits back and watches your face instead of the letter.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Pip bought a box of odds and ends off a carter last week. The carter came down from your valley the morning after the fire, behind four riders in grey coats.",
+            "They paid him to keep his distance. He kept the box someone threw off their cart instead.",
+            "This was in it. I didn't read it. ...I read it. I'm sorry."
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "I know this handwriting. I'd know it anywhere.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "document",
+          "id": "torn_letter",
+          "target": "self"
+        },
+        {
+          "type": "set_var",
+          "name": "first_clue_id",
+          "value": "torn_letter"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "wren_helper"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                "Rivers that forget their names. That's a riddle, and I hate riddles. Let's go and ask the city."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                "You said you work alone. Fine. I'm just going the same way you are."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "wren_met",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "wren_letter"
+        }
+      ]
+    },
+    {
+      "id": "kestrel_door",
+      "entity": {
+        "tag": "story_bm_doorman"
+      },
+      "if": {
+        "type": "var",
+        "name": "bm_found",
+        "invert": true
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Kestrel",
+          "lines": [
+            {
+              "text": "A thin man on a stool, cleaning his nails with a knife that's too good for it.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Pawnshop's closed. Stairs are for staff. What do you carry?"
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "kestrel_password"
+        }
+      ]
+    },
+    {
+      "id": "kestrel_idle",
+      "entity": {
+        "tag": "story_bm_doorman"
+      },
+      "if": {
+        "type": "var",
+        "name": "bm_found"
+      },
+      "actions": [
+        {
+          "type": "random",
+          "options": [
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Kestrel",
+                  "lines": [
+                    "Mind the third stair. Everybody minds the third stair."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Kestrel",
+                  "lines": [
+                    "No fighting, no names, no church business. Them's the rules. There are more rules, but those are the ones that kill you."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Kestrel",
+                  "lines": [
+                    "Your friend in the brown coat says hello. She says that a lot."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "priority": -5
+    },
+    {
+      "id": "crane_sell",
+      "entity": {
+        "tag": "story_bm_broker"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_formula"
+        },
+        {
+          "type": "var",
+          "name": "pathway",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lysander Crane",
+          "lines": [
+            {
+              "text": "Spectacles, ink-black gloves, a ledger he closes before you can read it.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Ah. The survivor. Word gets down the stairs faster than people do.",
+            "Three formulas I can sell to someone who's never brewed before - and stay in business. Eight emeralds each. The ingredients are Grisel's affair, not mine."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "solo_formula"
+        }
+      ]
+    },
+    {
+      "id": "crane_idle",
+      "entity": {
+        "tag": "story_bm_broker"
+      },
+      "if": {
+        "type": "var",
+        "name": "bm_found"
+      },
+      "actions": [
+        {
+          "type": "random",
+          "options": [
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Lysander Crane",
+                  "lines": [
+                    "Next sequence? When you're ready, you'll know - and I'll be more expensive."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Lysander Crane",
+                  "lines": [
+                    "Nothing I sell is stolen. Most of it was simply... no longer needed by its owner."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "priority": -5
+    },
+    {
+      "id": "grisel_sell",
+      "entity": {
+        "tag": "story_bm_grisel"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_formula"
+        },
+        {
+          "type": "var",
+          "name": "pathway"
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Mother Grisel",
+          "lines": [
+            {
+              "text": "An old woman behind a wall of jars. Some of the jars look back.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Crane sold you a formula and left the hard part to me. As usual."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "grisel_kit"
+        }
+      ]
+    },
+    {
+      "id": "grisel_early",
+      "entity": {
+        "tag": "story_bm_grisel"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_formula"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Mother Grisel",
+          "lines": [
+            "Formula first, pet. I don't sell soup to people who don't know what they're cooking."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grisel_idle",
+      "entity": {
+        "tag": "story_bm_grisel"
+      },
+      "if": {
+        "type": "var",
+        "name": "bm_found"
+      },
+      "actions": [
+        {
+          "type": "random",
+          "options": [
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Mother Grisel",
+                  "lines": [
+                    "Don't touch that jar. Don't touch that one either. You can touch that one. No - not like that."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Mother Grisel",
+                  "lines": [
+                    "Came out of the ash and into the cellar. You'll do well down here, pet."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "priority": -5
+    },
+    {
+      "id": "mott_shop",
+      "entity": {
+        "tag": "story_bm_mott"
+      },
+      "if": {
+        "type": "var",
+        "name": "bm_found"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Old Mott",
+          "lines": [
+            "Spares! Pots, jugs, odds, ends. All of it honest, most of it clean."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "mott_shop"
+        }
+      ],
+      "priority": -5
+    },
+    {
+      "id": "pip_shop",
+      "entity": {
+        "tag": "story_bm_fence"
+      },
+      "if": {
+        "type": "var",
+        "name": "bm_found"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Pip the Fence",
+          "lines": [
+            "I buy. I don't sell. Got anything that fell off a cart?"
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "pip_shop"
+        }
+      ],
+      "priority": -5
+    },
+    {
+      "id": "trader_idle",
+      "entity": {
+        "tag": "story_trader"
+      },
+      "actions": [
+        {
+          "type": "random",
+          "options": [
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "The Trader",
+                  "lines": [
+                    "Nothing for sale today. Nothing you could afford, anyway."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "The Trader",
+                  "lines": [
+                    "Strange things? Not out here. The strange things went to the city, where they can charge more. Look under it."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "wren_offer",
+      "speaker": "Wren",
+      "lines": [
+        "You're after the market under the city, I'd bet. I can save you a week of asking. And after that - well. I'm useful to have around."
+      ],
+      "options": [
+        {
+          "id": "accept",
+          "text": "I could use the help.",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wren_helper",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                "Good. West road, past the last lamp, Crane's pawnshop. The man on the stool will ask what you carry.",
+                "You say: \"A grey lantern, unlit.\" Not lit. Unlit. People get that wrong and they don't get a second go.",
+                "I'll find you. Don't look for me; I'm easier to find when you don't."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "bm_password",
+              "value": 1
+            },
+            {
+              "type": "waypoint",
+              "location": "black_market",
+              "name": {
+                "text": "Crane's pawnshop",
+                "color": "gold"
+              }
+            },
+            {
+              "type": "npc",
+              "tag": "story_wren",
+              "vanish": "away"
+            },
+            {
+              "type": "trigger",
+              "id": "wren_met"
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "text": "I work alone.",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wren_helper",
+              "value": 0
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                {
+                  "text": "She shrugs, as if she expected it and liked you a little more for it.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Suit yourself. First one's free anyway: west road, Crane's pawnshop, and when the man on the stool asks what you carry -",
+                "\"A grey lantern, unlit.\" Unlit. Don't be clever about it."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "bm_password",
+              "value": 1
+            },
+            {
+              "type": "waypoint",
+              "location": "black_market",
+              "name": {
+                "text": "Crane's pawnshop",
+                "color": "gold"
+              }
+            },
+            {
+              "type": "npc",
+              "tag": "story_wren",
+              "vanish": "away"
+            },
+            {
+              "type": "trigger",
+              "id": "wren_met"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kestrel_password",
+      "speaker": "Kestrel",
+      "lines": [
+        "Well?"
+      ],
+      "options": [
+        {
+          "id": "password",
+          "text": "\"A grey lantern, unlit.\"",
+          "if": {
+            "type": "var",
+            "name": "bm_password"
+          },
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "bm_found",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Kestrel",
+              "lines": [
+                {
+                  "text": "He moves his knee aside, which is apparently what letting you in looks like.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Down you go. Mind the third stair."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "bm_entered"
+            }
+          ]
+        },
+        {
+          "id": "lit",
+          "text": "\"A lantern. Grey.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Kestrel",
+              "lines": [
+                "Lovely. Pawnshop's closed."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "toll",
+          "text": "Pay to be let in anyway (5 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 5
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 5
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Kestrel",
+              "lines": [
+                "Expensive way to not know a password. But it's a way."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "bm_found",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Kestrel",
+              "lines": [
+                {
+                  "text": "He moves his knee aside, which is apparently what letting you in looks like.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Down you go. Mind the third stair."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "bm_entered"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": "Nothing. I'll come back.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "solo_formula",
+      "speaker": "Lysander Crane",
+      "lines": [
+        "Which way would you like to get yourself killed?"
+      ],
+      "options": [
+        {
+          "id": "hunter",
+          "text": "The Hunter formula (8 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 8
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 8
+            },
+            {
+              "type": "set_var",
+              "name": "pathway",
+              "value": "red_priest"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lysander Crane",
+              "lines": [
+                "Hunter. Everybody wants to be the one with the bow, until they're the one being hunted.",
+                "Formula's in the envelope. Read it twice. Grisel has the rest."
+              ]
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "lotmcraft:hunter",
+              "count": 1
+            },
+            {
+              "type": "trigger",
+              "id": "formula_bought"
+            }
+          ]
+        },
+        {
+          "id": "assassin",
+          "text": "The Assassin formula (8 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 8
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 8
+            },
+            {
+              "type": "set_var",
+              "name": "pathway",
+              "value": "demoness"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lysander Crane",
+              "lines": [
+                "Assassin. Quiet, quick, and lonely. You'll fit right in down here.",
+                "Formula's in the envelope. Read it twice. Grisel has the rest."
+              ]
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "lotmcraft:assassin",
+              "count": 1
+            },
+            {
+              "type": "trigger",
+              "id": "formula_bought"
+            }
+          ]
+        },
+        {
+          "id": "corpse_collector",
+          "text": "The Corpse Collector formula (8 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 8
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 8
+            },
+            {
+              "type": "set_var",
+              "name": "pathway",
+              "value": "death"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lysander Crane",
+              "lines": [
+                "Corpse Collector. Fitting, for someone who walked out of a graveyard.",
+                "Formula's in the envelope. Read it twice. Grisel has the rest."
+              ]
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "lotmcraft:corpse_collector",
+              "count": 1
+            },
+            {
+              "type": "trigger",
+              "id": "formula_bought"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not yet.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "grisel_kit",
+      "speaker": "Mother Grisel",
+      "lines": [
+        "Eight emeralds for the rest of your makings. I don't haggle; I outlive people who haggle."
+      ],
+      "options": [
+        {
+          "id": "buy",
+          "text": "Buy the ingredients (8 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 8
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 8
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "pathway",
+                "value": "red_priest"
+              },
+              "then": [
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:red_chestnut_flower",
+                  "count": 1
+                },
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:poplar_tree_leaf_powder",
+                  "count": 1
+                },
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:redcrown_balsam_powder",
+                  "count": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Mother Grisel",
+                  "lines": [
+                    "There. The rest of the Hunter's makings. The red wine and basil I don't stock - bring your own, or ask Mott."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "pathway",
+                "value": "demoness"
+              },
+              "then": [
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:tornapple_jimsonweed_juice",
+                  "count": 1
+                },
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:black_jimsonweed_juice",
+                  "count": 1
+                },
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:daffodil_juice",
+                  "count": 1
+                },
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:black_feather_of_monster_bird",
+                  "count": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Mother Grisel",
+                  "lines": [
+                    "There. The rest of the Assassin's makings. The purified water I don't stock - bring your own, or ask Mott."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "pathway",
+                "value": "death"
+              },
+              "then": [
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:deep_grained_walnut",
+                  "count": 1
+                },
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:fragrance_hornet_grass",
+                  "count": 1
+                },
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:soaking_poplar_bark_extracted",
+                  "count": 1
+                },
+                {
+                  "type": "give",
+                  "target": "self",
+                  "item": "lotmcraft:cloth_wrapped_persons_crystal",
+                  "count": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Mother Grisel",
+                  "lines": [
+                    "There. The rest of the Corpse Collector's makings. The bone I don't stock - bring your own, or ask Mott."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "has_item",
+                "item": "lotmcraft:brewing_cauldron",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Mother Grisel",
+                  "lines": [
+                    "No pot? Mott sells cauldrons. Tell him I sent you; he'll charge you double."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "ingredients_bought"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not yet.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "mott_shop",
+      "speaker": "Old Mott",
+      "lines": [
+        "What'll it be?"
+      ],
+      "options": [
+        {
+          "id": "brewing_cauldron",
+          "text": "A brewing cauldron (6 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 6
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 6
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "lotmcraft:brewing_cauldron",
+              "count": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Old Mott",
+              "lines": [
+                "Pleasure. Come again. Bring friends. Not church friends."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "purified_water",
+          "text": "Purified water (1 emerald)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 1
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "lotmcraft:purified_water",
+              "count": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Old Mott",
+              "lines": [
+                "Pleasure. Come again. Bring friends. Not church friends."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "basil",
+          "text": "Basil (1 emerald)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 1
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "lotmcraft:basil",
+              "count": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Old Mott",
+              "lines": [
+                "Pleasure. Come again. Bring friends. Not church friends."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "red_wine",
+          "text": "Red wine (1 emerald)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 1
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "lotmcraft:red_wine",
+              "count": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Old Mott",
+              "lines": [
+                "Pleasure. Come again. Bring friends. Not church friends."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bone",
+          "text": "Three bones (1 emerald)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 1
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "minecraft:bone",
+              "count": 3
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Old Mott",
+              "lines": [
+                "Pleasure. Come again. Bring friends. Not church friends."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": "Just looking.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "pip_shop",
+      "speaker": "Pip the Fence",
+      "lines": [
+        "Show me."
+      ],
+      "options": [
+        {
+          "id": "iron_ingot",
+          "text": "Sell four iron ingots for 1 emerald",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:iron_ingot",
+            "count": 4
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:iron_ingot",
+              "count": 4
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Pip the Fence",
+              "lines": [
+                "Never saw it. Never saw you."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gold_ingot",
+          "text": "Sell two gold ingots for 1 emerald",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:gold_ingot",
+            "count": 2
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:gold_ingot",
+              "count": 2
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Pip the Fence",
+              "lines": [
+                "Never saw it. Never saw you."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "diamond",
+          "text": "Sell a diamond for 4 emeralds",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:diamond",
+            "count": 1
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:diamond",
+              "count": 1
+            },
+            {
+              "type": "give",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 4
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Pip the Fence",
+              "lines": [
+                "Never saw it. Never saw you."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": "Nothing today.",
+          "actions": []
+        }
+      ]
+    }
+  ],
+  "documents": {
+    "torn_letter": {
+      "title": "Torn Letter",
+      "author": "Mother",
+      "style": "note",
+      "pages": [
+        "...if this reaches you, then I was right, and I am sorry.\n\nDo not look for me in the village. Look where the river forgets its name.\n\nKeep the locket close. It keeps more than time."
+      ]
+    }
+  }
+}

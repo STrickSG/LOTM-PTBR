@@ -52,7 +52,7 @@ public class ChainTrigger extends TriggerBase {
 
         int result = trigger.checkTrigger(level, target, casterId);
         if(result == 1) {
-            action.perform(level, entity, casterId);
+            action.action(level, entity, casterId);
         }
 
         return result;

@@ -2,7 +2,7 @@ package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Calamity;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Earthquake;
@@ -13,27 +13,37 @@ import de.jakob.lotm.network.packets.toClient.HideCoordinatesPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class DisorderAuthorityAbility extends Ability {
+public class DisorderAuthorityAbility extends SelectableAbility {
     private static final String CARRIER = "lotm_disorder_carrier";
     private static final String OWNER = "lotm_disorder_owner";
     private static final String COORDINATES = "lotm_disorder_f3";
@@ -47,7 +57,7 @@ public class DisorderAuthorityAbility extends Ability {
         optimalDistance = 12.0f;
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(6000f, 4000f, 2800f, 2000f));
+        dynamicSpirituality = new LinkedList<>(List.of(40000f, 30000f, 20000f, 10000f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10, 12, 14));
     }
@@ -74,8 +84,48 @@ public class DisorderAuthorityAbility extends Ability {
     }
 
     @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
+    protected String[] getAllAbilityNames() {
+        return new String[]{
+                "ability.lotmcraft.disorder_authority.distort",
+                "ability.lotmcraft.disorder_authority.realm",
+                "ability.lotmcraft.disorder_authority.luck",
+                "ability.lotmcraft.disorder_authority.position",
+                "ability.lotmcraft.disorder_authority.chaos"
+        };
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        if (sequence > 0) return new String[]{"ability.lotmcraft.disorder_authority.distort"};
+        return getAllAbilityNames();
+    }
+
+    @Override
+    protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
         if (!(level instanceof ServerLevel server)) return;
+        if (selectedAbility <= 0 || BeyonderData.getSequence(entity) > 0) {
+            distort(server, entity);
+            return;
+        }
+        if (!(entity instanceof ServerPlayer caster)) return;
+        List<LivingEntity> targets = targets(caster);
+        switch (selectedAbility) {
+            case 1 -> realm(caster, targets);
+            case 2 -> luck(caster, targets);
+            case 3 -> positions(caster, targets);
+            default -> {
+                luck(caster, targets);
+                positions(caster, targets);
+                realm(caster, targets);
+            }
+        }
+        List<ServerPlayer> players = new ArrayList<>();
+        for (LivingEntity living : targets) if (living instanceof ServerPlayer player) players.add(player);
+        FateAbility.scramble(players);
+        AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.disorder_authority.chaos_done", targets.size()).withColor(0xFFc0f6fc));
+    }
+
+    private void distort(ServerLevel server, LivingEntity entity) {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, 24, 2, true);
         if (target == null) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.disorder_authority.no_target").withColor(0xFFc0f6fc));
@@ -96,7 +146,7 @@ public class DisorderAuthorityAbility extends Ability {
     @SubscribeEvent
     public static void onUse(AbilityUseEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity == null || !disordered(entity)) return;
+        if (entity == null || !disordered(entity) || FateKeeperAbility.hits(entity)) return;
         if (entity.level().getRandom().nextFloat() >= 0.2f) return;
         event.setCanceled(true);
         lookAside(entity);
@@ -186,6 +236,76 @@ public class DisorderAuthorityAbility extends Ability {
         }
         boolean grief = caster instanceof Player player && BeyonderData.isGriefingEnabled(player);
         calamity.spawnCalamity(level, victim.position(), 14f, grief, caster);
+    }
+
+    private static List<LivingEntity> targets(ServerPlayer caster) {
+        List<LivingEntity> found = new ArrayList<>();
+        AABB box = caster.getBoundingBox().inflate(100);
+        for (LivingEntity living : caster.serverLevel().getEntitiesOfClass(LivingEntity.class, box)) {
+            if (living == caster || !living.isAlive() || living instanceof ArmorStand) continue;
+            if (living instanceof Player player && player.isSpectator()) continue;
+            if (living.distanceToSqr(caster) > 100d * 100d) continue;
+            found.add(living);
+        }
+        return found;
+    }
+
+    private static void realm(ServerPlayer caster, List<LivingEntity> targets) {
+        List<ServerLevel> worlds = new ArrayList<>();
+        for (ServerLevel world : caster.server.getAllLevels()) worlds.add(world);
+        if (worlds.isEmpty()) return;
+        for (LivingEntity living : targets) {
+            ServerLevel dest = worlds.get(caster.getRandom().nextInt(worlds.size()));
+            BlockPos spot = landing(dest, caster);
+            living.teleportTo(dest, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), living.getYRot(), living.getXRot());
+            living.resetFallDistance();
+        }
+    }
+
+    private static BlockPos landing(ServerLevel dest, ServerPlayer caster) {
+        BlockPos spawn = dest.getSharedSpawnPos();
+        for (int attempt = 0; attempt < 8; attempt++) {
+            int x = spawn.getX() + caster.getRandom().nextInt(65) - 32;
+            int z = spawn.getZ() + caster.getRandom().nextInt(65) - 32;
+            int y = surface(dest, x, z);
+            if (y > dest.getMinBuildHeight()) return new BlockPos(x, y, z);
+        }
+        int y = surface(dest, spawn.getX(), spawn.getZ());
+        if (y <= dest.getMinBuildHeight()) y = Math.max(spawn.getY(), dest.getMinBuildHeight() + 1);
+        return new BlockPos(spawn.getX(), y, spawn.getZ());
+    }
+
+    private static int surface(ServerLevel dest, int x, int z) {
+        dest.getChunk(x >> 4, z >> 4);
+        int y = dest.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (y >= dest.getMaxBuildHeight()) return dest.getMinBuildHeight();
+        return y;
+    }
+
+    private static void luck(ServerPlayer caster, List<LivingEntity> targets) {
+        for (LivingEntity living : targets) {
+            if ("wheel_of_fortune".equals(BeyonderData.getPathway(living))) continue;
+            int roll = caster.getRandom().nextInt(2001) - 1000;
+            AbilityUtil.setTargetLuck(caster, living, roll);
+        }
+    }
+
+    private static void positions(ServerPlayer caster, List<LivingEntity> targets) {
+        if (targets.size() < 2) return;
+        List<Vec3> places = new ArrayList<>();
+        for (LivingEntity living : targets) places.add(living.position());
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < targets.size(); i++) order.add(i);
+        Collections.shuffle(order);
+        boolean same = true;
+        for (int i = 0; i < order.size(); i++) if (order.get(i) != i) same = false;
+        if (same) Collections.rotate(order, 1);
+        for (int i = 0; i < targets.size(); i++) {
+            Vec3 at = places.get(order.get(i));
+            LivingEntity living = targets.get(i);
+            living.teleportTo(at.x, at.y, at.z);
+            living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20 * 10, 0, false, false, true));
+        }
     }
 
     @Override

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.ability_entities.MeteorEntity;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -27,7 +28,7 @@ public class DisorderFateAbility extends Ability {
         optimalDistance = 12.0f;
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(5500f, 3600f, 2600f, 1800f));
+        dynamicSpirituality = new LinkedList<>(List.of(15000f, 8000f, 5600f, 1800f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10, 12, 14));
     }
@@ -72,6 +73,10 @@ public class DisorderFateAbility extends Ability {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, 24, 2, true);
         if (target == null) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.disorder_fate.no_target").withColor(0xFFc0f6fc));
+            return;
+        }
+        if (FateKeeperPassiveAbility.resists(target, "disorder")) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate_keeper.held").withColor(0xFFc0f6fc));
             return;
         }
         target.getPersistentData().putLong(UNTIL, server.getGameTime() + TEN_MINUTES);

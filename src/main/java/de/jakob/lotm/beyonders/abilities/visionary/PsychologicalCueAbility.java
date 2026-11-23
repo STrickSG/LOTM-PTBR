@@ -8,6 +8,7 @@ import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryLoosingCont
 import de.jakob.lotm.beyonders.abilities.visionary.passives.MetaAwarenessAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.triggers.TriggerHelper;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.util.BeyonderData;
@@ -156,9 +157,15 @@ public class PsychologicalCueAbility extends ToggleAbility {
             MetaAwarenessAbility.sendWithMessage(player, playerTarget, "Tried to use cue");
 
         int targetSeq = BeyonderData.getSequence(target);
-        if(AbilityUtil.isTargetSignificantlyStronger(map.get(player.getUUID()), targetSeq)){
+        int window = DisorderAuthorityPassiveAbility.cueWindow(player.getUUID(), target);
+        if (window < 0 && AbilityUtil.isTargetSignificantlyStronger(map.get(player.getUUID()), targetSeq)) {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.story_writing.failed"));
             player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 25, VisionaryLoosingControlHandler.getBasePerSeq(targetSeq), false, false, false));
+            return;
+        }
+
+        if (window < -1) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.story_writing.failed"));
             return;
         }
 

@@ -1,10 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
-import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -53,8 +51,7 @@ public class LifeAuraAbility extends ToggleAbility {
         if(!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        Location loc = new Location(entity.position(), serverLevel);
-        UUID effectID = EffectManager.playMovableEffect(EffectIds.LIFE_AURA, serverLevel, entity, EffectParams.infiniteWithLoop(80));
+        UUID effectID = FxHandler.playAtFeet(serverLevel, "life_aura", entity, 1);
         entityEffectMap.put(entity.getUUID(), effectID);
     }
 
@@ -70,7 +67,6 @@ public class LifeAuraAbility extends ToggleAbility {
         }
 
         Location loc = new Location(entity.position(), serverLevel);
-        EffectManager.updateEffectPosition(entityEffectMap.get(entity.getUUID()), loc.getX(), loc.getY(), loc.getZ(), serverLevel);
 
         int seq = AbilityUtil.getSeqWithArt(entity, this);
         if(InteractionHandler.isInteractionPossible(loc, "corruption", seq)) {
@@ -144,8 +140,6 @@ public class LifeAuraAbility extends ToggleAbility {
         }
 
         UUID effectID = entityEffectMap.remove(entity.getUUID());
-        if(effectID != null) {
-            EffectManager.cancelEffect(effectID, serverLevel);
-        }
+        FxHandler.cancelOnEntity(serverLevel, effectID);
     }
 }

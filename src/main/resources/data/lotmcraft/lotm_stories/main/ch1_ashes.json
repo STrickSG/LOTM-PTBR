@@ -1,0 +1,347 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Chapter 1: Ashes - waking in the ruined village, the clue table, the first pull of the barrier.",
+  "quests": {
+    "ashes": {
+      "chapter": "ashes",
+      "title": "Ashes",
+      "description": "The village is gone. Search what is left of it for anything familiar - and for anything of hers.",
+      "_comment": "When the search is done, the Figure walks in from the east edge and sits down on the bench at the center. It never lets anyone closer than a couple of steps (keep_distance): the True Creator's concealment around the player unsettles it.",
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "clue",
+          "description": "Search the ruins for anything familiar",
+          "count": 2
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "found_keepsake"
+          },
+          "description": "Find something of your mother's - she never took her locket off"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "spawn",
+          "location": "village.figure_entry",
+          "tag": "story_figure",
+          "unique": true,
+          "yaw": 90,
+          "name": {
+            "text": "The Figure",
+            "color": "dark_gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:hooded_figure",
+            "look_at_players": false,
+            "keep_distance": 2.6
+          }
+        },
+        {
+          "type": "npc",
+          "tag": "story_figure",
+          "walk_to": "village.figure",
+          "dz": 1,
+          "dy": 0,
+          "speed": 0.5,
+          "pose": "sit",
+          "yaw": 180
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.gravel.step",
+          "volume": 0.6,
+          "pitch": 0.6
+        },
+        {
+          "type": "actionbar",
+          "text": {
+            "text": "Footsteps in the ash. Someone is walking into the village - slowly, as if they had all the time in the world.",
+            "italic": true,
+            "color": "gray"
+          }
+        },
+        {
+          "type": "delay",
+          "ticks": 100,
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "the_figure"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "clue_door",
+      "block": {
+        "location": "village.door",
+        "radius": 1.6
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "One door. Not a scorch mark on it.",
+              "italic": true
+            },
+            {
+              "text": "The wood is still warm, as if someone had only just closed it behind them.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "found_door",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "clue"
+        }
+      ]
+    },
+    {
+      "id": "clue_symbol",
+      "block": {
+        "location": "village.symbol",
+        "radius": 3
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Lines cut into the ground near the house. Deep, deliberate - not from the fire.",
+              "italic": true
+            },
+            {
+              "text": "I've seen this shape before. I can't remember where.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "found_symbol",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "clue"
+        }
+      ]
+    },
+    {
+      "id": "clue_keepsake",
+      "block": {
+        "location": "village.keepsake",
+        "radius": 1.6
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The chest is black with soot. Inside, wrapped in a cloth that didn't burn: her locket.",
+              "italic": true
+            },
+            {
+              "text": "She never took it off. Not once.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "give_item",
+          "target": "self",
+          "item": "minecraft:clock",
+          "name": {
+            "text": "Mother's Locket",
+            "color": "gold"
+          },
+          "lore": [
+            "It still ticks.",
+            "She never took it off."
+          ],
+          "custom_model_data": 731014
+        },
+        {
+          "type": "set_var",
+          "name": "found_keepsake",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "clue"
+        }
+      ]
+    },
+    {
+      "id": "clue_table",
+      "block": {
+        "location": "village.table",
+        "radius": 2.2
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The family table. Three places set.",
+              "italic": true
+            },
+            {
+              "text": "Two of them are black with soot. The third is clean - as if nobody ever sat there.",
+              "italic": true
+            },
+            {
+              "text": "Or as if somebody knew they wouldn't.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "found_table",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "clue"
+        }
+      ]
+    },
+    {
+      "id": "clue_ash_circle",
+      "block": {
+        "location": "village.wake",
+        "radius": 2.5
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The ash falls everywhere. On the roofs that aren't there anymore, on the well, on me.",
+              "italic": true
+            },
+            {
+              "text": "Everywhere except here. Except where I was lying.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "found_ash_circle",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "clue"
+        }
+      ]
+    },
+    {
+      "id": "lore_diary",
+      "block": {
+        "location": "village.diary",
+        "radius": 1.6
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "document",
+          "id": "charred_diary",
+          "target": "self"
+        },
+        {
+          "type": "actionbar",
+          "target": "self",
+          "text": {
+            "text": "A diary, half burned. Some pages are still readable.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_notice",
+      "block": {
+        "location": "village.notice",
+        "radius": 1.6
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "document",
+          "id": "village_notice",
+          "target": "self"
+        },
+        {
+          "type": "actionbar",
+          "target": "self",
+          "text": {
+            "text": "A notice, nailed to the lectern. The nails are the only thing that didn't melt.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
+    }
+  ],
+  "documents": {
+    "charred_diary": {
+      "title": "Charred Diary",
+      "author": "A neighbour",
+      "style": "book",
+      "pages": [
+        "Day 3.\n\nThe well water tastes of iron. Old Tamsin swears she heard singing under it, but Tamsin swears a lot of things.",
+        "Day 5.\n\nA traveller in a grey coat asked about the family by the mill. Nobody told him anything.\n\nNobody needed to. He already knew.",
+        "Day 6.\n\nShe came by tonight and set the table for three. She never sets it for three."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    },
+    "village_notice": {
+      "title": "Village Notice",
+      "author": "The Parish",
+      "style": "official",
+      "pages": [
+        "By order of the parish:\n\nNo one is to go near the old shrine after dark.\n\nLanterns out by the ninth bell.\n\nDo not answer if you are called by name."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    }
+  }
+}

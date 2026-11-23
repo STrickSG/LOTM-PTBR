@@ -1,0 +1,1108 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 2 side quests at the east market, open on every path once Act 2 has begun (var act2): Bertram's book, Ysolde's cards, Holt's bounty, Tilly's cat, Vane's ingredients.",
+  "quests": {
+    "side_book": {
+      "title": "A Missing Book",
+      "description": "Bertram's rarest book was stolen - the one about the old brook and the chapel it swallowed. He thinks the thieves fenced it at the dockside warehouse.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "waypoint",
+          "location": "warehouse",
+          "name": {
+            "text": "Warehouse 4, at the docks",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "book_found",
+          "description": "Find the book in the dockside warehouse"
+        },
+        {
+          "type": "trigger",
+          "id": "book_returned",
+          "description": "Bring it back to Bertram"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 40
+        }
+      ]
+    },
+    "side_cards": {
+      "title": "Cards from the Grave",
+      "description": "Madame Ysolde's teacher was buried with her deck. Ysolde wants the cards back - and says the dead won't mind. Probably.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "waypoint",
+          "location": "cemetery",
+          "name": {
+            "text": "The old cemetery",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "cards_found",
+          "description": "Take the cards from the grave in the old cemetery",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "entity": "minecraft:zombie",
+              "location": "cemetery.grave",
+              "dx": 3,
+              "tag": "story_restless",
+              "name": "Restless Dead"
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:zombie",
+              "location": "cemetery.grave",
+              "dx": -3,
+              "tag": "story_restless",
+              "name": "Restless Dead"
+            },
+            {
+              "type": "actionbar",
+              "text": {
+                "text": "The earth around the grave shifts. You are not alone.",
+                "italic": true,
+                "color": "dark_red"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "cards_returned",
+          "description": "Return the deck to Madame Ysolde"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give_item",
+          "item": "minecraft:rabbit_foot",
+          "name": {
+            "text": "Ysolde's Charm",
+            "color": "light_purple"
+          },
+          "lore": [
+            "It smells of candle smoke.",
+            "\"For luck. You'll need it.\""
+          ],
+          "custom_model_data": 731008
+        },
+        {
+          "type": "xp",
+          "amount": 50
+        }
+      ]
+    },
+    "side_bounty": {
+      "title": "Bounty: The Lamplighter",
+      "description": "Someone has been killing the lamplighters east of the market, one lamp at a time. Sergeant Holt thinks it isn't someone ordinary. He's right.",
+      "on_start": [
+        {
+          "type": "waypoint",
+          "location": "lamplighter",
+          "name": {
+            "text": "The Lamplighter's beat",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "beyonder",
+          "location": "lamplighter",
+          "tag": "story_lamplighter",
+          "unique": true,
+          "hostile": true,
+          "pathway": "sun",
+          "sequence": 8,
+          "skin": "victorian_6",
+          "name": {
+            "text": "The Lamplighter",
+            "color": "dark_red"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_lamplighter",
+          "description": "Stop the Lamplighter",
+          "on_complete": [
+            {
+              "type": "set_var",
+              "name": "lamplighter_dead",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "bounty_returned",
+          "description": "Report to Sergeant Holt"
+        }
+      ],
+      "mode": "sequential",
+      "on_complete": [
+        {
+          "type": "dismiss_companions",
+          "tag": "story_companion_bram"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 60
+        }
+      ]
+    },
+    "side_whiskers": {
+      "title": "Whiskers",
+      "description": "Tilly's cat ran off - last seen near the quiet house on the west side, which Tilly won't go near.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "silent_house.front",
+          "dx": 2,
+          "tag": "story_whiskers",
+          "unique": true,
+          "name": "Whiskers",
+          "npc": {
+            "form": "minecraft:cat",
+            "look_at_players": true
+          }
+        },
+        {
+          "type": "waypoint",
+          "location": "silent_house",
+          "name": {
+            "text": "The Silent House",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "tag": "story_whiskers",
+          "description": "Find Whiskers"
+        },
+        {
+          "type": "trigger",
+          "id": "whiskers_home",
+          "description": "Bring Whiskers back to Tilly"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give_item",
+          "item": "minecraft:paper",
+          "name": {
+            "text": "Tilly's Drawing",
+            "color": "gold"
+          },
+          "lore": [
+            "A stick figure in a hood, sitting on a bench.",
+            "Underneath: \"the man who watches the brook\"."
+          ],
+          "custom_model_data": 731001
+        },
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 25
+        }
+      ]
+    },
+    "side_ingredients": {
+      "title": "Strange Ingredients",
+      "description": "Dr. Vane needs a few things for a tincture he won't explain. He pays well, and asks no questions in return.",
+      "objectives": [
+        {
+          "type": "collect",
+          "item": "minecraft:spider_eye",
+          "count": 3,
+          "consume": true,
+          "description": "Spider eyes"
+        },
+        {
+          "type": "collect",
+          "item": "minecraft:glow_ink_sac",
+          "count": 2,
+          "consume": true,
+          "description": "Glow ink sacs"
+        },
+        {
+          "type": "trigger",
+          "id": "ingredients_delivered",
+          "description": "Bring them to Dr. Vane"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "give",
+          "item": "lotmcraft:purified_water",
+          "count": 2
+        },
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 5
+        },
+        {
+          "type": "xp",
+          "amount": 30
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "bertram_return",
+      "entity": {
+        "tag": "story_bertram"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "side_book"
+        },
+        {
+          "type": "var",
+          "name": "book_found"
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Bertram Hollis",
+          "lines": [
+            "My chronicle! Not even a dog-ear. You have my thanks - and my payment.",
+            "Read the last chapter before you give it back. No? Then keep it. I have the copy in my head."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "book_returned"
+        }
+      ]
+    },
+    {
+      "id": "bertram_wait",
+      "entity": {
+        "tag": "story_bertram"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_book"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Bertram Hollis",
+          "lines": [
+            "The warehouse by the docks. Mind the crates; mind the people sitting on them more."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bertram_offer",
+      "entity": {
+        "tag": "story_bertram"
+      },
+      "if": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "quest_active",
+          "quest": "side_book",
+          "invert": true
+        },
+        {
+          "type": "quest_completed",
+          "quest": "side_book",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Bertram Hollis",
+          "lines": [
+            "Books, maps, histories - rarer things for rarer customers. Though my rarest has gone missing."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_book"
+        }
+      ]
+    },
+    {
+      "id": "bertram_idle",
+      "entity": {
+        "tag": "story_bertram"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Bertram Hollis",
+          "lines": [
+            "Browse all you like. Just don't read standing up; it creases the spines."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ysolde_return",
+      "entity": {
+        "tag": "story_ysolde"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "side_cards"
+        },
+        {
+          "type": "var",
+          "name": "cards_found"
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Madame Ysolde",
+          "lines": [
+            "Her deck. You brought the dead with you, too - I can smell them. Never mind. Thank you."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "cards_returned"
+        }
+      ]
+    },
+    {
+      "id": "ysolde_wait",
+      "entity": {
+        "tag": "story_ysolde"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_cards"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Madame Ysolde",
+          "lines": [
+            "Third row, the skull on the stone. Go by daylight if you're sensible. You don't look sensible."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ysolde_offer",
+      "entity": {
+        "tag": "story_ysolde"
+      },
+      "if": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "quest_active",
+          "quest": "side_cards",
+          "invert": true
+        },
+        {
+          "type": "quest_completed",
+          "quest": "side_cards",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Madame Ysolde",
+          "lines": [
+            "Your fortune? Not with these cards. They lie. The true deck is in my teacher's grave."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_cards"
+        }
+      ]
+    },
+    {
+      "id": "ysolde_idle",
+      "entity": {
+        "tag": "story_ysolde"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Madame Ysolde",
+          "lines": [
+            "The cards say you'll come back. The cards are usually right about that sort of thing."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holt_return",
+      "entity": {
+        "tag": "story_holt"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "side_bounty"
+        },
+        {
+          "type": "var",
+          "name": "lamplighter_dead"
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Sergeant Holt",
+          "lines": [
+            "The lamps stay lit tonight. Here's your bounty - I'll write it down as 'an accident with the oil'."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "bounty_returned"
+        }
+      ]
+    },
+    {
+      "id": "holt_wait",
+      "entity": {
+        "tag": "story_holt"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_bounty"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Sergeant Holt",
+          "lines": [
+            "East of the market, where the lamps keep going out. Bring a light of your own."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holt_offer",
+      "entity": {
+        "tag": "story_holt"
+      },
+      "if": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "quest_active",
+          "quest": "side_bounty",
+          "invert": true
+        },
+        {
+          "type": "quest_completed",
+          "quest": "side_bounty",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Sergeant Holt",
+          "lines": [
+            "You look like someone who can handle themselves. There's a bounty on the Lamplighter, if you've the stomach for it."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_bounty"
+        }
+      ]
+    },
+    {
+      "id": "holt_idle",
+      "entity": {
+        "tag": "story_holt"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Sergeant Holt",
+          "lines": [
+            "Move along. Or don't - just stay out of trouble while you're standing there."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tilly_return",
+      "entity": {
+        "tag": "story_tilly"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "side_whiskers"
+        },
+        {
+          "type": "var",
+          "name": "whiskers_found"
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "location": "city_market.tilly",
+          "dx": 1.2,
+          "tag": "story_whiskers_home",
+          "unique": true,
+          "name": "Whiskers",
+          "npc": {
+            "form": "minecraft:cat",
+            "look_at_players": true
+          }
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:entity.cat.purr",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        {
+          "type": "dialogue",
+          "speaker": "Tilly",
+          "lines": [
+            "WHISKERS! You found him! He smells like candles and fear. That means he's been brave.",
+            "I drew you something. It's the scary man. He sits on benches sometimes and watches the brook."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "whiskers_home"
+        }
+      ]
+    },
+    {
+      "id": "tilly_wait",
+      "entity": {
+        "tag": "story_tilly"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_whiskers"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Tilly",
+          "lines": [
+            "He's grey and stripy and he bites. You'll know him."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tilly_offer",
+      "entity": {
+        "tag": "story_tilly"
+      },
+      "if": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "quest_active",
+          "quest": "side_whiskers",
+          "invert": true
+        },
+        {
+          "type": "quest_completed",
+          "quest": "side_whiskers",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Tilly",
+          "lines": [
+            "Mister, miss, whoever you are - have you seen a cat? Grey, stripy, bitey?"
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_whiskers"
+        }
+      ]
+    },
+    {
+      "id": "tilly_idle",
+      "entity": {
+        "tag": "story_tilly"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Tilly",
+          "lines": [
+            "Whiskers says hello. He doesn't, really. He bites."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vane_turnin",
+      "entity": {
+        "tag": "story_vane"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "side_ingredients"
+        },
+        {
+          "type": "has_item",
+          "item": "minecraft:spider_eye",
+          "count": 3
+        },
+        {
+          "type": "has_item",
+          "item": "minecraft:glow_ink_sac",
+          "count": 2
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Dr. Aldous Vane",
+          "lines": [
+            "Perfect. Fresh, even. You'd make a fine apothecary - if you could stop asking yourself what these are for."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "ingredients_delivered"
+        }
+      ]
+    },
+    {
+      "id": "vane_wait",
+      "entity": {
+        "tag": "story_vane"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_ingredients"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Dr. Aldous Vane",
+          "lines": [
+            "Three spider eyes, two glowing ink sacs. The ink must glow. The spiders need not."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vane_offer",
+      "entity": {
+        "tag": "story_vane"
+      },
+      "if": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "quest_active",
+          "quest": "side_ingredients",
+          "invert": true
+        },
+        {
+          "type": "quest_completed",
+          "quest": "side_ingredients",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Dr. Aldous Vane",
+          "lines": [
+            {
+              "text": "His mask has a beak. His voice is very calm.",
+              "italic": true,
+              "color": "gray"
+            },
+            "I could use a few ingredients that respectable shops refuse to stock. Interested?"
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_ingredients"
+        }
+      ]
+    },
+    {
+      "id": "vane_idle",
+      "entity": {
+        "tag": "story_vane"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Dr. Aldous Vane",
+          "lines": [
+            "Remedies for most things. Not for curiosity."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corwin_idle",
+      "entity": {
+        "tag": "story_corwin"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Corwin",
+          "lines": [
+            "Lanterns, wicks, oil. Light for honest folk and the other kind."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whiskers_found",
+      "entity": {
+        "tag": "story_whiskers"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "side_whiskers"
+      },
+      "actions": [
+        {
+          "type": "sound",
+          "target": "self",
+          "sound": "minecraft:entity.cat.ambient",
+          "volume": 1.0,
+          "pitch": 1.0
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_whiskers"
+        },
+        {
+          "type": "set_var",
+          "name": "whiskers_found",
+          "value": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "self",
+          "text": {
+            "text": "Whiskers climbs into your coat and refuses to leave.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
+    },
+    {
+      "id": "warehouse_book",
+      "block": {
+        "location": "warehouse.book",
+        "radius": 2.2
+      },
+      "once": true,
+      "if": {
+        "type": "quest_active",
+        "quest": "side_book"
+      },
+      "actions": [
+        {
+          "type": "document",
+          "id": "the_lethe_chronicle",
+          "target": "self"
+        },
+        {
+          "type": "set_var",
+          "name": "book_found",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "book_found"
+        }
+      ]
+    },
+    {
+      "id": "cemetery_grave",
+      "block": {
+        "location": "cemetery.grave",
+        "radius": 2.5
+      },
+      "once": true,
+      "if": {
+        "type": "quest_active",
+        "quest": "side_cards"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Under a loose stone at the foot of the grave: a deck of cards, wrapped in black silk. Cold as river water.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "cards_found",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "cards_found"
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "offer_book",
+      "speaker": "Bertram Hollis",
+      "lines": [
+        "Find my chronicle and I'll make it worth your while."
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll find your book.",
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "side_book"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Not now.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "offer_cards",
+      "speaker": "Madame Ysolde",
+      "lines": [
+        "Will you fetch my teacher's deck? The dead keep what they're given, unless someone asks politely."
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll fetch the deck.",
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "side_cards"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Not now.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "offer_bounty",
+      "speaker": "Sergeant Holt",
+      "lines": [
+        "Twelve emeralds for the Lamplighter. If you want company, there's a sellsword at the tavern who works for five."
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll take the bounty.",
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "side_bounty"
+            }
+          ]
+        },
+        {
+          "id": "hire",
+          "text": "Take the bounty and hire the sellsword (5 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 5
+          },
+          "actions": [
+            {
+              "type": "take",
+              "target": "self",
+              "item": "minecraft:emerald",
+              "count": 5
+            },
+            {
+              "type": "companion",
+              "target": "self",
+              "name": "Bram the Sellsword",
+              "tag": "story_companion_bram",
+              "pathway": "twilight_giant",
+              "sequence": 8,
+              "skin": "medieval_guy"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "Bram the Sellsword",
+              "lines": [
+                "Five emeralds buys you my sword until the job's done. Lead the way."
+              ]
+            },
+            {
+              "type": "start_quest",
+              "quest": "side_bounty"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Not now.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "offer_whiskers",
+      "speaker": "Tilly",
+      "lines": [
+        "Will you find him? Please?"
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll find Whiskers.",
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "side_whiskers"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Sorry, not now.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "offer_ingredients",
+      "speaker": "Dr. Aldous Vane",
+      "lines": [
+        "Three spider eyes and two glowing ink sacs. I pay in coin and in something better."
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll bring them.",
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "side_ingredients"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Not now.",
+          "actions": []
+        }
+      ]
+    }
+  ],
+  "documents": {
+    "the_lethe_chronicle": {
+      "title": "The Lethe Chronicle",
+      "author": "B. Hollis (ed.)",
+      "style": "book",
+      "pages": [
+        "Of the Lethe Run and its chapel.\n\nThe chapel was built over a spring the old people called the Forgetting Well. Those who drank there forgot their names, and were happier for it.",
+        "In the year of the long rain the brook rose and took the chapel. The singers who kept it went into the water singing, and some say they never stopped.",
+        "They called themselves the Ashen Choir. Their sign was a circle, crossed and cut, which they drew in ash."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_book"
+      }
+    }
+  }
+}

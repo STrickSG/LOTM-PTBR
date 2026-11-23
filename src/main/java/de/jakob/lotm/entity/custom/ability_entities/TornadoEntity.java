@@ -49,6 +49,7 @@ public class TornadoEntity extends Entity {
     private int directionChangeCooldown = 0;
 
     protected boolean isEnvisioned = false;
+    private boolean calamity = false;
 
     private static final int CURSOR_RANGE = 64;
     private static final float LOSE_CONTROL_CHANCE = 0.1f;
@@ -277,7 +278,8 @@ public class TornadoEntity extends Entity {
 
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity living && entity != caster) {
-                if (DisorderAuthorityPassiveAbility.skipsAoe(living)) continue;
+                LivingEntity casterLiving = caster instanceof LivingEntity livingCaster ? livingCaster : null;
+                if (DisorderAuthorityPassiveAbility.skipsAoe(calamity ? null : casterLiving, living)) continue;
                 if (casterUUID != null && entity.getUUID().equals(casterUUID)) {
                     continue;
                 }
@@ -341,6 +343,7 @@ public class TornadoEntity extends Entity {
         if (tag.hasUUID("TargetUUID")) {
             this.setTargetUUID(tag.getUUID("TargetUUID"));
         }
+        this.calamity = tag.getBoolean("Calamity");
     }
     
     @Override
@@ -359,6 +362,11 @@ public class TornadoEntity extends Entity {
         if (targetUUID != null) {
             tag.putUUID("TargetUUID", targetUUID);
         }
+        tag.putBoolean("Calamity", this.calamity);
+    }
+
+    public void asCalamity() {
+        this.calamity = true;
     }
     
     @Override

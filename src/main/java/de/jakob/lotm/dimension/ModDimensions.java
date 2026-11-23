@@ -44,6 +44,9 @@ public class ModDimensions {
     public static final Supplier<MapCodec<ConcealmentWorldChunkGenerator>> CONCEALMENT_WORLD_CHUNK_GENERATOR =
             CHUNK_GENERATORS.register("concealment_world", () -> ConcealmentWorldChunkGenerator.CODEC);
 
+    public static final Supplier<MapCodec<RiverOfFateChunkGenerator>> RIVER_OF_FATE_CHUNK_GENERATOR =
+            CHUNK_GENERATORS.register("river_of_fate", () -> RiverOfFateChunkGenerator.CODEC);
+
     public static final Supplier<MapCodec<HistoricalVoidChunkGenerator>> HISTORICAL_VOID_CHUNK_GENERATOR =
             CHUNK_GENERATORS.register("historical_void", () -> HistoricalVoidChunkGenerator.CODEC);
 
@@ -308,6 +311,26 @@ public class ModDimensions {
     public static final ResourceKey<Biome> CONCEALMENT_WORLD_BIOME_KEY =
             ResourceKey.create(Registries.BIOME,
                     ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "concealment_world_biome"));
+
+    // =========================================================================
+    // RIVER OF FATE dimension
+    // =========================================================================
+
+    public static final ResourceKey<LevelStem> RIVER_OF_FATE_LEVEL_KEY =
+            ResourceKey.create(Registries.LEVEL_STEM,
+                    ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "river_of_fate"));
+
+    public static final ResourceKey<Level> RIVER_OF_FATE_DIMENSION_KEY =
+            ResourceKey.create(Registries.DIMENSION,
+                    ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "river_of_fate"));
+
+    public static final ResourceKey<DimensionType> RIVER_OF_FATE_TYPE_KEY =
+            ResourceKey.create(Registries.DIMENSION_TYPE,
+                    ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "river_of_fate"));
+
+    public static final ResourceKey<Biome> RIVER_OF_FATE_BIOME_KEY =
+            ResourceKey.create(Registries.BIOME,
+                    ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "river_of_fate_biome"));
 
     // =========================================================================
     // HISTORICAL VOID dimension

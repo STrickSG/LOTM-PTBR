@@ -24,22 +24,38 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
-import java.util.function.Consumer;
 
 public class PairedStructure extends Structure {
+
+    private record Above(Holder<StructureTemplatePool> startPool,
+                         Optional<ResourceLocation> startJigsawName,
+                         int size,
+                         HeightProvider startHeight,
+                         Optional<Heightmap.Types> projectStartToHeightmap,
+                         int maxDistanceFromCenter,
+                         TerrainAdjustment terrainAdaptation,
+                         Optional<Integer> groundLevel,
+                         Optional<Integer> maxTerrainHeightDifference) {
+
+        static final MapCodec<Above> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                StructureTemplatePool.CODEC.fieldOf("above_start_pool").forGetter(Above::startPool),
+                ResourceLocation.CODEC.optionalFieldOf("above_start_jigsaw_name").forGetter(Above::startJigsawName),
+                Codec.intRange(0, 30).fieldOf("above_size").forGetter(Above::size),
+                HeightProvider.CODEC.fieldOf("above_start_height").forGetter(Above::startHeight),
+                Heightmap.Types.CODEC.optionalFieldOf("above_project_start_to_heightmap").forGetter(Above::projectStartToHeightmap),
+                Codec.intRange(1, 128).fieldOf("above_max_distance_from_center").forGetter(Above::maxDistanceFromCenter),
+                TerrainAdjustment.CODEC.optionalFieldOf("above_terrain_adaptation", TerrainAdjustment.NONE).forGetter(Above::terrainAdaptation),
+                Codec.intRange(0, 64).optionalFieldOf("above_ground_level").forGetter(Above::groundLevel),
+                Codec.intRange(0, 384).optionalFieldOf("above_max_terrain_height_difference").forGetter(Above::maxTerrainHeightDifference)
+        ).apply(instance, Above::new));
+    }
 
     public static final MapCodec<PairedStructure> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     StructureSettings.CODEC.forGetter(s -> s.modifiableStructureInfo().getOriginalStructureInfo().structureSettings()),
 
                     // Above-ground pool config
-                    StructureTemplatePool.CODEC.fieldOf("above_start_pool").forGetter(s -> s.aboveStartPool),
-                    ResourceLocation.CODEC.optionalFieldOf("above_start_jigsaw_name").forGetter(s -> s.aboveStartJigsawName),
-                    Codec.intRange(0, 30).fieldOf("above_size").forGetter(s -> s.aboveSize),
-                    HeightProvider.CODEC.fieldOf("above_start_height").forGetter(s -> s.aboveStartHeight),
-                    Heightmap.Types.CODEC.optionalFieldOf("above_project_start_to_heightmap").forGetter(s -> s.aboveProjectStartToHeightmap),
-                    Codec.intRange(1, 128).fieldOf("above_max_distance_from_center").forGetter(s -> s.aboveMaxDistanceFromCenter),
-                    TerrainAdjustment.CODEC.optionalFieldOf("above_terrain_adaptation", TerrainAdjustment.NONE).forGetter(s -> s.aboveTerrainAdaptation),
+                    Above.CODEC.forGetter(s -> s.above),
 
                     // Below-ground pool config
                     StructureTemplatePool.CODEC.fieldOf("below_start_pool").forGetter(s -> s.belowStartPool),
@@ -56,13 +72,7 @@ public class PairedStructure extends Structure {
             ).apply(instance, PairedStructure::new));
 
     // Above ground
-    private final Holder<StructureTemplatePool> aboveStartPool;
-    private final Optional<ResourceLocation> aboveStartJigsawName;
-    private final int aboveSize;
-    private final HeightProvider aboveStartHeight;
-    private final Optional<Heightmap.Types> aboveProjectStartToHeightmap;
-    private final int aboveMaxDistanceFromCenter;
-    private final TerrainAdjustment aboveTerrainAdaptation;
+    private final Above above;
 
     // Below ground
     private final Holder<StructureTemplatePool> belowStartPool;
@@ -76,15 +86,9 @@ public class PairedStructure extends Structure {
     private final DimensionPadding dimensionPadding;
     private final LiquidSettings liquidSettings;
 
-    public PairedStructure(
+    private PairedStructure(
             StructureSettings config,
-            Holder<StructureTemplatePool> aboveStartPool,
-            Optional<ResourceLocation> aboveStartJigsawName,
-            int aboveSize,
-            HeightProvider aboveStartHeight,
-            Optional<Heightmap.Types> aboveProjectStartToHeightmap,
-            int aboveMaxDistanceFromCenter,
-            TerrainAdjustment aboveTerrainAdaptation,
+            Above above,
             Holder<StructureTemplatePool> belowStartPool,
             Optional<ResourceLocation> belowStartJigsawName,
             int belowSize,
@@ -95,13 +99,7 @@ public class PairedStructure extends Structure {
             LiquidSettings liquidSettings)
     {
         super(config);
-        this.aboveStartPool = aboveStartPool;
-        this.aboveStartJigsawName = aboveStartJigsawName;
-        this.aboveSize = aboveSize;
-        this.aboveStartHeight = aboveStartHeight;
-        this.aboveProjectStartToHeightmap = aboveProjectStartToHeightmap;
-        this.aboveMaxDistanceFromCenter = aboveMaxDistanceFromCenter;
-        this.aboveTerrainAdaptation = aboveTerrainAdaptation;
+        this.above = above;
         this.belowStartPool = belowStartPool;
         this.belowStartJigsawName = belowStartJigsawName;
         this.belowSize = belowSize;
@@ -116,7 +114,7 @@ public class PairedStructure extends Structure {
     public @NotNull TerrainAdjustment terrainAdaptation() {
         // The above-ground structure drives terrain adaptation for the pair.
         // The below-ground one typically wants NONE to avoid carving underground.
-        return this.aboveTerrainAdaptation;
+        return this.above.terrainAdaptation();
     }
 
     @Override
@@ -126,32 +124,41 @@ public class PairedStructure extends Structure {
                 context.chunkGenerator(), context.heightAccessor());
 
         // --- Above-ground placement ---
-        int aboveY = this.aboveStartHeight.sample(context.random(), wgContext);
-        BlockPos abovePos = new BlockPos(chunkPos.getMinBlockX(), aboveY, chunkPos.getMinBlockZ());
-
-        Optional<GenerationStub> aboveStub = JigsawPlacement.addPieces(
-                context,
-                this.aboveStartPool,
-                this.aboveStartJigsawName,
-                this.aboveSize,
-                abovePos,
-                false,
-                this.aboveProjectStartToHeightmap,
-                this.aboveMaxDistanceFromCenter,
-                PoolAliasLookup.EMPTY,
-                this.dimensionPadding,
-                this.liquidSettings);
+        int aboveY = this.above.startHeight().sample(context.random(), wgContext);
+        Optional<StructurePiecesBuilder> aboveBuilder;
+        if (this.above.groundLevel().isPresent()) {
+            TerrainFitting.Fit fit = new TerrainFitting.Fit(this.above.groundLevel().get(), aboveY,
+                    this.above.projectStartToHeightmap().orElse(Heightmap.Types.WORLD_SURFACE_WG),
+                    false, this.above.maxTerrainHeightDifference(), Optional.empty());
+            aboveBuilder = TerrainFitting.layOut(context, this.above.startPool(), this.above.startJigsawName(),
+                    this.above.size(), this.above.maxDistanceFromCenter(), this.dimensionPadding,
+                    this.liquidSettings, fit);
+        } else {
+            BlockPos abovePos = new BlockPos(chunkPos.getMinBlockX(), aboveY, chunkPos.getMinBlockZ());
+            aboveBuilder = JigsawPlacement.addPieces(
+                    context,
+                    this.above.startPool(),
+                    this.above.startJigsawName(),
+                    this.above.size(),
+                    abovePos,
+                    false,
+                    this.above.projectStartToHeightmap(),
+                    this.above.maxDistanceFromCenter(),
+                    PoolAliasLookup.EMPTY,
+                    this.dimensionPadding,
+                    this.liquidSettings).map(GenerationStub::getPiecesBuilder);
+        }
 
         // Bail out entirely if the above-ground structure couldn't place.
         // This means neither structure spawns, keeping them always in sync.
-        if (aboveStub.isEmpty()) {
+        if (aboveBuilder.isEmpty() || aboveBuilder.get().isEmpty()) {
             return Optional.empty();
         }
+        StructurePiecesBuilder pieces = aboveBuilder.get();
+        BlockPos position = TerrainFitting.startPosition(pieces);
 
         // --- Below-ground placement ---
-        // Uses the same X/Z as above, but samples its own Y from below_start_height.
-        // Set project_start_to_heightmap to empty in JSON for the below pool so it
-        // doesn't get pushed up to surface level.
+        // Same X/Z as above, own Y from below_start_height, never projected to the surface
         int belowY = this.belowStartHeight.sample(context.random(), wgContext);
         BlockPos belowPos = new BlockPos(chunkPos.getMinBlockX(), belowY, chunkPos.getMinBlockZ());
 
@@ -168,19 +175,10 @@ public class PairedStructure extends Structure {
                 this.dimensionPadding,
                 this.liquidSettings);
 
-        // Merge the two piece lists into the above stub.
         // If below fails for some reason we still return above so it isn't wasted.
-        if (belowStub.isPresent()) {
-            GenerationStub above = aboveStub.get();
-            GenerationStub below = belowStub.get();
+        belowStub.ifPresent(below -> below.getPiecesBuilder().build().pieces().forEach(pieces::addPiece));
 
-            return Optional.of(new GenerationStub(above.position(), pieces -> {
-                above.generator().left().ifPresent(gen -> gen.accept(pieces));
-                below.generator().left().ifPresent(gen -> gen.accept(pieces));
-            }));
-        }
-
-        return aboveStub;
+        return Optional.of(new GenerationStub(position, Either.right(pieces)));
     }
 
     @Override

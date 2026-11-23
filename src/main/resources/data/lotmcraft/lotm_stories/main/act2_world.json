@@ -1,0 +1,422 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 2 - The Initiate: places and chapters shared by the three quest boards (act2_organization, act2_church, act2_solo). Each path: arrival at a hub, a board of jobs (any four), the Sequence 8 formula after two, a convergence mission, a closing scene. Tracking: act2_quests_completed, done.<job>, order_trust / church_standing / notoriety, anomaly_events_seen, locket_reactions, sequence8_unlocked, sequence7_unlocked, seq7_owed, trial_passed, convergence_mission_result, clue.* flags.",
+  "chapters": [
+    {
+      "id": "act2_order",
+      "title": "Act II - The Initiate: Quiet Work",
+      "description": "Real power, real answers. None of it free."
+    },
+    {
+      "id": "act2_church",
+      "title": "Act II - The Initiate: Duties",
+      "description": "The Church has work for you"
+    },
+    {
+      "id": "act2_solo",
+      "title": "Act II - The Initiate: A Room in a Rough Street",
+      "description": "Every coin counts. Every door could bite."
+    }
+  ],
+  "locations": {
+    "city_market": {
+      "relative_to": "city",
+      "dx": 200,
+      "dz": 10,
+      "lazy": true,
+      "structure": "lotmcraft:story/city_market",
+      "ground_level": 1,
+      "blend": true,
+      "foundation": "minecraft:stone",
+      "entities": [
+        {
+          "at": "bertram",
+          "yaw": -90,
+          "tag": "story_bertram",
+          "name": {
+            "text": "Bertram Hollis, Bookseller",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/gentleman.png"
+          }
+        },
+        {
+          "at": "ysolde",
+          "yaw": 90,
+          "tag": "story_ysolde",
+          "name": {
+            "text": "Madame Ysolde, Fortune Teller",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_12.png"
+          }
+        },
+        {
+          "at": "holt",
+          "yaw": -90,
+          "tag": "story_holt",
+          "name": {
+            "text": "Sergeant Holt",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_2.png"
+          }
+        },
+        {
+          "at": "vane",
+          "yaw": 90,
+          "tag": "story_vane",
+          "name": {
+            "text": "Dr. Aldous Vane, Apothecary",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_15.png"
+          }
+        },
+        {
+          "at": "corwin",
+          "yaw": -90,
+          "tag": "story_corwin",
+          "name": {
+            "text": "Corwin, Lantern-maker",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/steampunk_1.png"
+          }
+        },
+        {
+          "at": "tilly",
+          "yaw": 90,
+          "tag": "story_tilly",
+          "name": {
+            "text": "Tilly",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_5.png",
+            "slim": true
+          }
+        }
+      ]
+    },
+    "silent_house": {
+      "relative_to": "city",
+      "dx": -205,
+      "dz": 10,
+      "lazy": true,
+      "structure": "lotmcraft:story/silent_house",
+      "ground_level": 1,
+      "blend": true
+    },
+    "warehouse": {
+      "relative_to": "city",
+      "dx": 90,
+      "dz": 200,
+      "lazy": true,
+      "structure": "lotmcraft:story/warehouse",
+      "ground_level": 1,
+      "blend": true
+    },
+    "cemetery": {
+      "relative_to": "city",
+      "dx": -185,
+      "dz": 200,
+      "lazy": true,
+      "structure": "lotmcraft:story/cemetery",
+      "ground_level": 1,
+      "blend": true
+    },
+    "morgue": {
+      "relative_to": "city",
+      "dx": 190,
+      "dz": -110,
+      "lazy": true,
+      "structure": "lotmcraft:story/morgue",
+      "ground_level": 1,
+      "blend": true
+    },
+    "pell_flat": {
+      "relative_to": "city",
+      "dx": -150,
+      "dz": -160,
+      "lazy": true,
+      "structure": "lotmcraft:story/pell_flat",
+      "ground_level": 1,
+      "blend": true,
+      "entities": [
+        {
+          "at": "pell",
+          "yaw": 180,
+          "tag": "story_pell",
+          "name": {
+            "text": "Edgar Pell",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_7.png"
+          }
+        }
+      ]
+    },
+    "sunken_chapel": {
+      "relative_to": "city",
+      "dx": -255,
+      "dz": 190,
+      "lazy": true,
+      "structure": "lotmcraft:story/sunken_chapel",
+      "ground_level": 1,
+      "blend": true
+    },
+    "lamplighter": {
+      "relative_to": "city_market",
+      "dx": 70,
+      "dz": 45,
+      "lazy": true
+    },
+    "order_undercroft": {
+      "_comment": "The bookbinder's shop on the east road - and the Order's undercroft under it (vault, sealed ward).",
+      "relative_to": "safehouse",
+      "dx": 70,
+      "dz": 10,
+      "lazy": true,
+      "structure": "lotmcraft:story/order_undercroft",
+      "ground_level": 10,
+      "blend": true,
+      "foundation": "minecraft:stone",
+      "entities": [
+        {
+          "at": "lieutenant",
+          "tag": "story_order_hester",
+          "name": {
+            "text": "Lieutenant Hester",
+            "color": "#9B8AC4"
+          },
+          "yaw": 180,
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_13.png",
+            "slim": true
+          }
+        }
+      ]
+    },
+    "noble_manor": {
+      "relative_to": "city",
+      "dx": 10,
+      "dz": -210,
+      "lazy": true,
+      "structure": "lotmcraft:story/noble_manor",
+      "ground_level": 1,
+      "blend": true,
+      "entities": [
+        {
+          "at": "noble",
+          "tag": "story_noble",
+          "name": {
+            "text": "Lord Aubrey Vance",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/gentleman.png"
+          }
+        }
+      ]
+    },
+    "nightmare_room": {
+      "_comment": "Only reached in a dream (The Dreamless Child): floats high above the land, far from anything.",
+      "relative_to": "city",
+      "dx": 1500,
+      "dz": 1500,
+      "lazy": true,
+      "structure": "lotmcraft:story/nightmare_room",
+      "ground_level": 3,
+      "y_offset": 70
+    },
+    "combat_arena": {
+      "relative_to": "church_combat",
+      "dx": 0,
+      "dz": 80,
+      "lazy": true,
+      "structure": "lotmcraft:story/combat_arena",
+      "ground_level": 1,
+      "blend": true,
+      "entities": [
+        {
+          "at": "warden",
+          "tag": "story_arena_master",
+          "name": {
+            "text": "Arena Master Kell",
+            "color": "gold"
+          },
+          "yaw": 180,
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/knight.png"
+          }
+        }
+      ]
+    },
+    "marauder_camp": {
+      "relative_to": "village",
+      "dx": 195,
+      "dz": 160,
+      "lazy": true,
+      "structure": "lotmcraft:story/marauder_camp",
+      "ground_level": 1,
+      "blend": true
+    },
+    "storm_harbor": {
+      "relative_to": "church_storms",
+      "dx": 0,
+      "dz": -110,
+      "lazy": true,
+      "structure": "lotmcraft:story/storm_harbor",
+      "ground_level": 6,
+      "blend": true,
+      "foundation": "minecraft:stone",
+      "entities": [
+        {
+          "at": "harbourmaster",
+          "tag": "story_harbourmaster",
+          "name": {
+            "text": "Harbourmaster Quill",
+            "color": "gold"
+          },
+          "yaw": 0,
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_2.png"
+          }
+        }
+      ]
+    },
+    "withering_field": {
+      "relative_to": "church_earth",
+      "dx": -80,
+      "dz": 0,
+      "lazy": true,
+      "structure": "lotmcraft:story/withering_field",
+      "ground_level": 1,
+      "blend": true,
+      "entities": [
+        {
+          "at": "farmer",
+          "tag": "story_farmer_hob",
+          "name": {
+            "text": "Hob Wainwright",
+            "color": "gold"
+          },
+          "npc": {
+            "form": "minecraft:villager",
+            "form_nbt": "{VillagerData:{profession:\"minecraft:farmer\",level:2,type:\"minecraft:plains\"}}"
+          }
+        }
+      ]
+    },
+    "church_archive": {
+      "_comment": "The Diocesan Archive all five churches share; the restricted vault is below it.",
+      "relative_to": "city",
+      "dx": 170,
+      "dz": -250,
+      "lazy": true,
+      "structure": "lotmcraft:story/church_archive",
+      "ground_level": 7,
+      "blend": true,
+      "foundation": "minecraft:stone",
+      "entities": [
+        {
+          "at": "archivist",
+          "tag": "story_archivist",
+          "name": {
+            "text": "Archivist Penhallow",
+            "color": "gold"
+          },
+          "yaw": 0,
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/mage.png"
+          }
+        }
+      ]
+    },
+    "rented_room": {
+      "relative_to": "black_market",
+      "dx": 0,
+      "dz": -50,
+      "lazy": true,
+      "structure": "lotmcraft:story/rented_room",
+      "ground_level": 1,
+      "blend": true
+    },
+    "ghost_marsh": {
+      "relative_to": "city",
+      "dx": -330,
+      "dz": -90,
+      "lazy": true,
+      "structure": "lotmcraft:story/ghost_marsh",
+      "ground_level": 1,
+      "blend": true
+    },
+    "collector_house": {
+      "relative_to": "city",
+      "dx": -240,
+      "dz": 45,
+      "lazy": true,
+      "structure": "lotmcraft:story/collector_house",
+      "ground_level": 1,
+      "blend": true
+    },
+    "old_mill": {
+      "relative_to": "city",
+      "dx": -285,
+      "dz": -250,
+      "lazy": true,
+      "structure": "lotmcraft:story/old_mill",
+      "ground_level": 7,
+      "blend": true,
+      "foundation": "minecraft:stone"
+    },
+    "old_quarry": {
+      "relative_to": "city",
+      "dx": 240,
+      "dz": -250,
+      "lazy": true,
+      "structure": "lotmcraft:story/old_quarry",
+      "ground_level": 13,
+      "blend": true
+    },
+    "lost_camp": {
+      "_comment": "Where Father Tobin was last seen (Scouring the Wilds).",
+      "relative_to": "city",
+      "dx": 405,
+      "dz": 240,
+      "lazy": true,
+      "structure": "lotmcraft:story/travelers_camp",
+      "ground_level": 1,
+      "blend": true
+    },
+    "trial_ground": {
+      "_comment": "The Examiner's clearing: a ring of old stones a short walk east of the city (Trial of the Potion). Built by tools/story/build_trials.py.",
+      "relative_to": "city",
+      "dx": 170,
+      "dz": -45,
+      "lazy": true,
+      "structure": "lotmcraft:story/trial_ground",
+      "ground_level": 1,
+      "blend": true
+    }
+  }
+}

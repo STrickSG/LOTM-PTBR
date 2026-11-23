@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import java.util.UUID;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.world.effect.MobEffects;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
@@ -129,9 +131,8 @@ public class WindManipulationAbility extends SelectableAbility {
 
         isFlying.add(player.getUUID());
 
-        Location supplier = new Location(entity.position(), entity.level());
-
-        List<AtomicBoolean> canceled = ParticleUtil.createParticleSpirals(ParticleTypes.EFFECT, supplier, .25, 1.35, entity.getEyeHeight(), .75, 8, 20 * 60 * 12, 18, 2);
+        UUID aura = FxHandler.playAtFeet((ServerLevel) level, "wind_flight", entity);
+        FxHandler.play((ServerLevel) level, "wind_boost", entity.position(), 0.6);
         AtomicBoolean shouldStop = new AtomicBoolean(false);
         ServerScheduler.scheduleForDuration(0, 1, 20 * 60 * 12, () -> {
             if(shouldStop.get()) {
@@ -139,7 +140,7 @@ public class WindManipulationAbility extends SelectableAbility {
             }
 
             if(!isFlying.contains(player.getUUID())) {
-                canceled.forEach(b -> b.set(true));
+                FxHandler.cancelOnEntity((ServerLevel) level, aura);
                 shouldStop.set(true);
                 return;
             }
@@ -157,13 +158,7 @@ public class WindManipulationAbility extends SelectableAbility {
                 player.setDeltaMovement(player.getLookAngle().normalize().scale(flightSpeed));
             player.resetFallDistance();
             player.hurtMarked = true;
-
-            if(!player.level().isClientSide) {
-                supplier.setPosition(player.position());
-                supplier.setLevel(player.level());
-            }
-
-        }, (ServerLevel) level);
+        }, () -> FxHandler.cancelOnEntity((ServerLevel) level, aura), (ServerLevel) level);
     }
 
     private void binding(Level level, LivingEntity entity) {
@@ -171,7 +166,7 @@ public class WindManipulationAbility extends SelectableAbility {
             return;
 
         Vec3 targetPos = AbilityUtil.getTargetLocation(entity, 25, 1.5f, true);
-        ParticleUtil.createParticleSpirals((ServerLevel) level, ParticleTypes.EFFECT, targetPos, 2, 2, 2.5, .5, 8, 20 * 13, 15, 10);
+        FxHandler.play((ServerLevel) level, "wind_bind", targetPos.subtract(0, 1.0, 0), 1);
 
         Location loc = new Location(targetPos, level);
 
@@ -202,7 +197,7 @@ public class WindManipulationAbility extends SelectableAbility {
 
         level.playSound(null, entity.position().x, entity.position().y, entity.position().z, SoundEvents.BREEZE_WIND_CHARGE_BURST, entity.getSoundSource(), 1.0f, .1f);
 
-        ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CLOUD, entity.position(), 45, .5, .25);
+        FxHandler.play((ServerLevel) level, "wind_boost", entity.position(), 1);
 
         Vec3 dir = entity.getLookAngle().normalize();
         dir = dir.multiply(2* multiplier(entity), 3* multiplier(entity), 2* multiplier(entity));

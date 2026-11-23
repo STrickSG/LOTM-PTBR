@@ -82,7 +82,6 @@ public class WindBladeEntity extends AbstractArrow {
 
         if(lastPos != null) {
             ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CLOUD, lastPos, 1, .15, 1, .15, 0.02);
-            ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.EFFECT, lastPos, 4, .15, 1, .15, 0.02);
         }
 
         lastPos = position();

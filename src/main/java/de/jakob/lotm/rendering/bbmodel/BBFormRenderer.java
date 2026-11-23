@@ -1,0 +1,76 @@
+package de.jakob.lotm.rendering.bbmodel;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public final class BBFormRenderer {
+    private record Form(String model, float yaw, String idle, String move, String fly, String attack) {
+    }
+
+    private static final Map<String, Form> FORMS = Map.of(
+            "darkness", new Form("darkness", 180f, "idle", "walk", null, "attack"),
+            "death", new Form("death", 0f, "idle", "walk", "fly", "attack"),
+            "demoness", new Form("demoness", 0f, "invitation_idle", "catwalk", null, "serpent_surge"),
+            "error", new Form("error", 0f, "idle", "walk", null, "attack"),
+            "fool", new Form("fool", 0f, "idle", "walk", null, "attack"),
+            "sun", new Form("sun", 0f, "hover", "fly", null, "dive_strike"),
+            "visionary", new Form("visionary", 0f, "idle", "walk", "fly", "bite"),
+            "wheel_of_fortune", new Form("wheel_of_fortune", 0f, "idle", "walk", null, "attack"));
+    private static final Map<Integer, float[]> STATES = new HashMap<>();
+    private static final float BLEND_SPEED = 0.1f;
+
+    private BBFormRenderer() {
+    }
+
+    public static boolean has(String id) {
+        return FORMS.containsKey(id);
+    }
+
+    public static float cameraDistance(String id) {
+        Form form = FORMS.get(id);
+        if (form == null) return -1f;
+        return Mth.clamp(BBModel.get(form.model()).size() * 0.9f, 4f, 30f);
+    }
+
+    public static void render(String id, PoseStack poseStack, MultiBufferSource buffers, int light, LivingEntity entity, float partialTick) {
+        Form form = FORMS.get(id);
+        if (form == null) return;
+        BBModel model = BBModel.get(form.model());
+        float age = entity.tickCount + partialTick;
+        if (STATES.size() > 256) STATES.clear();
+        float[] state = STATES.computeIfAbsent(entity.getId(), key -> new float[]{0f, 0f, -10000f});
+
+        boolean moving = entity.walkAnimation.speed(partialTick) > 0.01f || entity.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4;
+        boolean flying = form.fly() != null && !entity.onGround();
+        state[0] = Mth.lerp(BLEND_SPEED, state[0], moving ? 1f : 0f);
+        state[1] = Mth.lerp(BLEND_SPEED, state[1], flying ? 1f : 0f);
+
+        float attackLength = model.length(form.attack()) * 20f;
+        if (entity.swinging && age - state[2] > attackLength) state[2] = age;
+        float attackProgress = age - state[2];
+        float attack = attackProgress < 0f || attackProgress > attackLength ? 0f
+                : Mth.clamp(Math.min(attackProgress / 4f, (attackLength - attackProgress) / 4f), 0f, 1f);
+
+        float seconds = age / 20f;
+        float fly = state[1];
+        float move = state[0];
+        model.resetPose();
+        model.apply(form.idle(), seconds, (1f - move) * (1f - fly) * (1f - attack));
+        model.apply(form.move(), seconds, move * (1f - fly) * (1f - attack));
+        if (form.fly() != null) model.apply(form.fly(), seconds, fly * (1f - attack));
+        if (attack > 0f) model.apply(form.attack(), attackProgress / 20f, attack);
+
+        poseStack.pushPose();
+        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180f - yaw + form.yaw()));
+        model.render(poseStack, buffers, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        poseStack.popPose();
+    }
+}

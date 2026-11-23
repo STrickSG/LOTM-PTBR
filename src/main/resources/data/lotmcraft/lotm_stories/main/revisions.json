@@ -1,0 +1,3279 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Written by tools/story/gen_revisions.py: Hermes and the Order's dream, the Order's records, the Church path's own search and leave, the Berserk Sea row. Edit the script, not this file.",
+  "locations": {
+    "hermit_realm": {
+      "_comment": "The Order's dream: a floating hall in a small dimension of its own. Reached through the door of No. 7 Lantern Court (city.hermit_door).",
+      "x": 0,
+      "y": 100,
+      "z": 0,
+      "dimension": "lotmcraft:hermit_realm",
+      "lazy": true,
+      "structure": "lotmcraft:story/hermit_realm",
+      "ground_level": 9,
+      "flatten": false,
+      "avoid_water": false,
+      "rotation": "none"
+    },
+    "city_docks": {
+      "_comment": "The docks in the city's south-east corner (a point, nothing is built).",
+      "relative_to": "city",
+      "dx": 88,
+      "dz": 82
+    },
+    "city_backstreets": {
+      "_comment": "The alleys between the south terraces (a point).",
+      "relative_to": "city",
+      "dx": -25,
+      "dz": 92
+    }
+  },
+  "areas": {
+    "hermit_dream": {
+      "location": "hermit_realm",
+      "radius": 60,
+      "particles": [
+        {
+          "type": "minecraft:white_ash",
+          "density": 5,
+          "spread": 18,
+          "fall": 0.006
+        },
+        {
+          "type": "minecraft:end_rod",
+          "density": 1,
+          "spread": 20,
+          "fall": -0.004
+        }
+      ],
+      "fog": {
+        "start": 8,
+        "end": 48,
+        "color": "#8e86b8",
+        "color_strength": 0.85
+      },
+      "darkness": 0.05,
+      "vignette": 0.6,
+      "tint": {
+        "color": "#b8a8e8",
+        "strength": 0.16
+      },
+      "sound": {
+        "sound": "minecraft:ambient.basalt_deltas.mood",
+        "interval": 260,
+        "volume": 0.25
+      }
+    },
+    "city_quiet": {
+      "_comment": "No natural mob spawns anywhere in the city.",
+      "location": "city",
+      "radius": 135,
+      "no_mob_spawns": true
+    }
+  },
+  "barriers": {
+    "hermit_realm_edge": {
+      "location": "hermit_realm",
+      "radius": 23,
+      "cooldown": 60,
+      "sound": "minecraft:block.amethyst_block.resonate",
+      "exit": "hermit_realm.arrive",
+      "floor_dy": -18,
+      "active_when": {
+        "type": "dimension",
+        "dimension": "lotmcraft:hermit_realm"
+      },
+      "on_hit": [
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The dream folds back on itself. There is no further; there is only the hall.",
+            "color": "light_purple",
+            "italic": true
+          }
+        }
+      ]
+    },
+    "div_keep_out_evernight": {
+      "_comment": "Only the Nighthawks may go into this house.",
+      "location": "city.div_evernight_cellar",
+      "radius": 4.5,
+      "keep_out": true,
+      "exit": "city.div_evernight_door",
+      "cooldown": 100,
+      "sound": "minecraft:entity.villager.no",
+      "active_when": {
+        "type": "var",
+        "name": "church",
+        "value": "evernight",
+        "invert": true
+      },
+      "on_hit": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Nighthawk Rosamund Kell",
+          "lines": [
+            "Blackthorn Security doesn't take walk-ins. Good night."
+          ]
+        }
+      ]
+    },
+    "div_keep_out_storms": {
+      "_comment": "Only the Mandated Punishers may go into this house.",
+      "location": "city.div_storms_cellar",
+      "radius": 4.5,
+      "keep_out": true,
+      "exit": "city.div_storms_door",
+      "cooldown": 100,
+      "sound": "minecraft:entity.villager.no",
+      "active_when": {
+        "type": "var",
+        "name": "church",
+        "value": "storms",
+        "invert": true
+      },
+      "on_hit": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Punisher Hal Grummet",
+          "lines": [
+            "Office is closed, friend. Salvage claims go through the harbourmaster."
+          ]
+        }
+      ]
+    },
+    "div_keep_out_sun": {
+      "_comment": "Only the Inquisition may go into this house.",
+      "location": "city.div_sun_cellar",
+      "radius": 4.5,
+      "keep_out": true,
+      "exit": "city.div_sun_door",
+      "cooldown": 100,
+      "sound": "minecraft:entity.villager.no",
+      "active_when": {
+        "type": "var",
+        "name": "church",
+        "value": "sun",
+        "invert": true
+      },
+      "on_hit": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Inquisitor Aldric Fenn",
+          "lines": [
+            "The Lamp Society meets by invitation. You were not invited."
+          ]
+        }
+      ]
+    },
+    "div_keep_out_earth": {
+      "_comment": "Only the Fertility Order may go into this house.",
+      "location": "city.div_earth_cellar",
+      "radius": 4.5,
+      "keep_out": true,
+      "exit": "city.div_earth_door",
+      "cooldown": 100,
+      "sound": "minecraft:entity.villager.no",
+      "active_when": {
+        "type": "var",
+        "name": "church",
+        "value": "earth",
+        "invert": true
+      },
+      "on_hit": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Brother Tobias Reed",
+          "lines": [
+            "We're full, I'm afraid. Try the almshouse on the other side of town."
+          ]
+        }
+      ]
+    },
+    "div_keep_out_combat": {
+      "_comment": "Only the Twilight Vanguard may go into this house.",
+      "location": "city.div_combat_cellar",
+      "radius": 4.5,
+      "keep_out": true,
+      "exit": "city.div_combat_door",
+      "cooldown": 100,
+      "sound": "minecraft:entity.villager.no",
+      "active_when": {
+        "type": "var",
+        "name": "church",
+        "value": "combat",
+        "invert": true
+      },
+      "on_hit": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Vanguard Kerrigan",
+          "lines": [
+            "Members only. Come back when you've got a membership. You won't get one."
+          ]
+        }
+      ]
+    }
+  },
+  "quests": {
+    "order_hermes": {
+      "chapter": "act2_order",
+      "title": "An Invitation",
+      "description": "A grey card under your door: an address, 'after dark', and a single letter - H. Hester says it isn't from her.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "path",
+          "value": "organization"
+        },
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "var",
+          "name": "act2_quests_completed",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "type": "var",
+          "name": "act3",
+          "invert": true
+        }
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "resolve_location",
+          "locations": [
+            "hermit_realm"
+          ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Someone has slipped a card under your door. Grey, heavy, no crest.",
+            "color": "gray",
+            "italic": true
+          }
+        },
+        {
+          "type": "give_item",
+          "item": "minecraft:paper",
+          "name": {
+            "text": "A Grey Card",
+            "color": "gray"
+          },
+          "lore": [
+            "No. 7, Lantern Court.",
+            "After dark. Come alone.",
+            "- H."
+          ],
+          "custom_model_data": 731004
+        },
+        {
+          "type": "waypoint",
+          "location": "city.hermit_door",
+          "name": {
+            "text": "No. 7, Lantern Court",
+            "color": "gray"
+          }
+        },
+        {
+          "type": "delay",
+          "ticks": 80,
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "You've been asked for. Not by me - by him. Did you think I'd tell you who he is?",
+                "Don't be early. Don't be late. And don't knock twice; he hears the first time."
+              ]
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "near",
+                "location": "city.hermit_door",
+                "radius": 2.5
+              },
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "built",
+                "location": "hermit_realm"
+              }
+            ]
+          },
+          "description": "Knock at No. 7, Lantern Court, after dark",
+          "waypoint": "city.hermit_door",
+          "on_complete": [
+            {
+              "type": "sound",
+              "sound": "minecraft:block.wooden_door.open",
+              "volume": 0.8,
+              "pitch": 0.6
+            },
+            {
+              "type": "fade",
+              "out": true,
+              "seconds": 1.2
+            },
+            {
+              "type": "delay",
+              "ticks": 26,
+              "actions": [
+                {
+                  "type": "teleport",
+                  "location": "hermit_realm.arrive",
+                  "yaw": 0
+                },
+                {
+                  "type": "fade",
+                  "out": false,
+                  "seconds": 2.5
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "The door opens onto a hallway - and the hallway opens onto somewhere that is not the city.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "Grey light without a sun. An island of stone and moss, hanging in nothing. A hall without a roof.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_1",
+              "tag": "story_hc_hester",
+              "name": {
+                "text": "Lieutenant Hester",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_13.png",
+                "slim": true,
+                "pose": "sit"
+              },
+              "yaw": -90,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_2",
+              "tag": "story_hc_figure",
+              "name": {
+                "text": "The Figure",
+                "color": "dark_gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:hooded_figure",
+                "pose": "sit",
+                "look_at_players": false
+              },
+              "yaw": 90,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_3",
+              "tag": "story_hc_ansel",
+              "name": {
+                "text": "Ansel",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:librarian\",level:5,type:\"minecraft:swamp\"}}"
+              },
+              "yaw": 0,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_5",
+              "tag": "story_hc_corin",
+              "name": {
+                "text": "Corin Vale",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_7.png",
+                "pose": "sit"
+              },
+              "yaw": 0,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_6",
+              "tag": "story_hc_odile",
+              "name": {
+                "text": "Odile Marsh",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_12.png",
+                "slim": true,
+                "pose": "sit"
+              },
+              "yaw": 180,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_7",
+              "tag": "story_hc_veil",
+              "name": {
+                "text": "A Woman in a Mourning Veil",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+                "slim": true,
+                "pose": "sit"
+              },
+              "yaw": 180,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_8",
+              "tag": "story_hc_brass",
+              "name": {
+                "text": "A Man with a Brass Hand",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/steampunk_1.png",
+                "pose": "sit"
+              },
+              "yaw": -90,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_9",
+              "tag": "story_hc_twin_a",
+              "name": {
+                "text": "The Quiet Twin",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_9.png",
+                "pose": "sit"
+              },
+              "yaw": 90,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_10",
+              "tag": "story_hc_twin_b",
+              "name": {
+                "text": "The Other Twin",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_9.png",
+                "pose": "sit"
+              },
+              "yaw": -90,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.seat_11",
+              "tag": "story_hc_priest",
+              "name": {
+                "text": "A Priest Without a Church",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/gentleman.png",
+                "pose": "sit"
+              },
+              "yaw": 90,
+              "dy": 0.5,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "hermit_realm.hermes",
+              "tag": "story_hermes",
+              "name": {
+                "text": "Hermes",
+                "color": "white"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/sorcerer.png",
+                "pose": "sit"
+              },
+              "yaw": 180,
+              "dy": 0.5,
+              "unique": true
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "hermit_realm.entry",
+          "radius": 3,
+          "description": "Walk into the hall",
+          "on_complete": [
+            {
+              "type": "cutscene",
+              "lock": true,
+              "hide_hud": true,
+              "mute_music": false,
+              "letterbox": true,
+              "until_dialogue": true
+            },
+            {
+              "type": "camera",
+              "look_at": "hermit_realm.hermes"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Hermes",
+              "lines": [
+                {
+                  "text": "A man in grey on the high seat, a plain silver half-mask over his eyes. When he speaks, the candles lean toward him.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "Don't sit. Not this first time. Let them look at you."
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 900,
+              "actions": [
+                {
+                  "type": "cutscene",
+                  "lock": false
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Hermes",
+              "lines": [
+                "Lieutenant Hester says you do the work and ask the right number of questions. Our friend in grey says you are... interesting.",
+                "Everyone at this table came in the same way. An errand, then another, then a door that opened onto this room."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Hermes",
+              "lines": [
+                "I am Hermes. It is not my name. It will do.",
+                "And we are the Twilight Hermit Order.",
+                {
+                  "text": "Every head at the table turns to you at once, as if the name had been a bell.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Hermes",
+              "lines": [
+                "You will never speak that name. Not aloud. Not on paper. Not in your sleep, not to a priest, not to a lover, not to a grave.",
+                "Names are doors, and we keep our doors shut. Outside this place we are 'the Order', 'the house', 'friends'. Nothing more."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A Man with a Brass Hand",
+              "lines": [
+                "He means it. You'll have noticed we have an empty chair."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A Woman in a Mourning Veil",
+              "lines": [
+                "Hush. Let the child answer."
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "hermes_oath"
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "hermes_sworn",
+          "description": "Swear to keep the name"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "order_name_known",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "order_trust",
+          "amount": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 60,
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Hermes",
+              "lines": [
+                "Go back to Lieutenant Hester's board. When there is need, the door at No. 7 will know you."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 220,
+          "actions": [
+            {
+              "type": "fade",
+              "out": true,
+              "seconds": 1.2
+            },
+            {
+              "type": "delay",
+              "ticks": 26,
+              "actions": [
+                {
+                  "type": "teleport",
+                  "location": "city.hermit_entry",
+                  "yaw": 180
+                },
+                {
+                  "type": "fade",
+                  "out": false,
+                  "seconds": 2
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Behind you, No. 7's door is just a door again. Through the letterbox: an empty hallway, and a smell of candle smoke.",
+                    "color": "gray",
+                    "italic": true
+                  }
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_hester",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_figure",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_ansel",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_corin",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_odile",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_veil",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_brass",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_twin_a",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_twin_b",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hc_priest",
+                  "vanish": "away"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_hermes",
+                  "vanish": "away"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "act3_close": {
+      "hidden": true,
+      "silent": true,
+      "_comment": "The end of Act 3 for every path (after the Order's records / the Church's leave). Written by gen_revisions.py.",
+      "on_start": [
+        {
+          "type": "delay",
+          "ticks": 60,
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "order_archive_read"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "The file said it plainly: the east road, Grey Haven, a black ship - and then the Berserk Sea.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "Sailors call it the sea that eats ships. Nobody sails it. Nobody comes back to say what lies past it.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "And they're taking her there. Time is short.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Everyone who knows anything says the same thing, in different words, by the end of the week.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "She's being moved. A sealed carriage, grey coats, the east road - toward the coast.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "Time is short.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "act3_complete",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "act3_over"
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "title",
+                  "title": {
+                    "text": "End of Act 3",
+                    "color": "gold"
+                  },
+                  "stay": 100,
+                  "subtitle": "The Assassination"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 10,
+          "hidden": true
+        }
+      ]
+    },
+    "act3_order_archive": {
+      "chapter": "act3",
+      "title": "The Records Behind the Chair",
+      "description": "Hester answered every question but one. The Order writes everything down, and its records are kept in its dream, behind Hermes' chair. Go back through No. 7 - uninvited.",
+      "mode": "sequential",
+      "repeatable": true,
+      "on_start": [
+        {
+          "type": "resolve_location",
+          "locations": [
+            "hermit_realm"
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Tea and weather. Every time I ask.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Fine. The Order keeps records of everything - and I know where it keeps them.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "waypoint",
+          "location": "city.hermit_door",
+          "name": {
+            "text": "No. 7, Lantern Court",
+            "color": "gray"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "near",
+                "location": "city.hermit_door",
+                "radius": 2.5
+              },
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "built",
+                "location": "hermit_realm"
+              },
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "a3_archive_try",
+                    "invert": true
+                  },
+                  {
+                    "type": "days_since",
+                    "name": "a3_archive_try",
+                    "min": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "description": "Go back through No. 7 after dark",
+          "waypoint": "city.hermit_door",
+          "on_complete": [
+            {
+              "type": "fade",
+              "out": true,
+              "seconds": 1.2
+            },
+            {
+              "type": "delay",
+              "ticks": 26,
+              "actions": [
+                {
+                  "type": "teleport",
+                  "location": "hermit_realm.arrive",
+                  "yaw": 0
+                },
+                {
+                  "type": "fade",
+                  "out": false,
+                  "seconds": 2.5
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "The hall is empty. The candles burn anyway.",
+                    "color": "light_purple",
+                    "italic": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "hermit_realm.archive_door",
+          "radius": 2.5,
+          "description": "Slip behind the dais to the records room",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "hermit_realm.patrol_1",
+              "tag": "story_a3_archivist",
+              "name": {
+                "text": "Ansel",
+                "color": "#9B8AC4"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:librarian\",level:5,type:\"minecraft:swamp\"}}"
+              },
+              "yaw": 0,
+              "unique": true
+            },
+            {
+              "type": "npc",
+              "tag": "story_a3_archivist",
+              "loop": true,
+              "speed": 0.35,
+              "route": [
+                "hermit_realm.patrol_1",
+                "hermit_realm.patrol_2",
+                "hermit_realm.patrol_3",
+                "hermit_realm.patrol_4"
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "A lamp moves between the stacks: Ansel, on his rounds. Keep the shelves between you - crouch, and stay out of his sight.",
+                "color": "gray",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "inspect",
+          "location": "hermit_realm.file",
+          "radius": 2.5,
+          "description": "Find her file without Ansel seeing you",
+          "on_complete": [
+            {
+              "type": "document",
+              "id": "file_ember"
+            },
+            {
+              "type": "set_var",
+              "name": "order_archive_read",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "clue.order_file",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The Berserk Sea.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Not a place on any map I've seen - a sea the sailors' stories say eats ships. They're taking her onto it.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Now get out.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "near",
+                "location": "hermit_realm.arrive",
+                "radius": 3
+              },
+              {
+                "type": "var",
+                "name": "a3_caught_leaving"
+              }
+            ]
+          },
+          "description": "Get back to the door unseen",
+          "on_complete": [
+            {
+              "type": "remove_entities",
+              "tag": "story_a3_archivist"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a3_caught_leaving",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "fade",
+                  "out": true,
+                  "seconds": 1.2
+                },
+                {
+                  "type": "delay",
+                  "ticks": 26,
+                  "actions": [
+                    {
+                      "type": "teleport",
+                      "location": "city.hermit_entry",
+                      "yaw": 180
+                    },
+                    {
+                      "type": "fade",
+                      "out": false,
+                      "seconds": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "fail_when": [
+        {
+          "type": "seen_by",
+          "tag": "story_a3_archivist",
+          "radius": 9,
+          "sneak_radius": 3.5
+        },
+        {
+          "type": "var",
+          "name": "order_archive_read",
+          "invert": true
+        }
+      ],
+      "every": {
+        "seconds": 1,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "order_archive_read"
+                },
+                {
+                  "type": "var",
+                  "name": "a3_caught_leaving",
+                  "invert": true
+                },
+                {
+                  "type": "seen_by",
+                  "tag": "story_a3_archivist",
+                  "radius": 9,
+                  "sneak_radius": 3.5
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_caught_leaving",
+                "value": 1
+              },
+              {
+                "type": "add_var",
+                "name": "order_trust",
+                "amount": -1
+              },
+              {
+                "type": "dialogue",
+                "target": "all",
+                "speaker": "Ansel",
+                "lines": [
+                  {
+                    "text": "The lamp swings round. Ansel looks at you, then at the open drawer, for a long moment.",
+                    "color": "gray",
+                    "italic": true
+                  },
+                  "...You found what you were looking for, then. I hope it was worth it.",
+                  "Go. I'll have to tell Hester something. I'll try to make it something small."
+                ]
+              },
+              {
+                "type": "remove_entities",
+                "tag": "story_a3_archivist"
+              },
+              {
+                "type": "fade",
+                "out": true,
+                "seconds": 1.2
+              },
+              {
+                "type": "delay",
+                "ticks": 26,
+                "actions": [
+                  {
+                    "type": "teleport",
+                    "location": "city.hermit_entry",
+                    "yaw": 180
+                  },
+                  {
+                    "type": "fade",
+                    "out": false,
+                    "seconds": 2
+                  },
+                  {
+                    "type": "actionbar",
+                    "target": "all",
+                    "text": {
+                      "text": "You have the file's words in your head. The Order will have your name in its book.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "on_fail": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Ansel",
+          "lines": [
+            "...Who's - oh. It's you. This room isn't for you. Not yet.",
+            "Go home. I won't mention it to Hester. This once."
+          ]
+        },
+        {
+          "type": "store_day",
+          "name": "a3_archive_try"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_archivist"
+        },
+        {
+          "type": "fade",
+          "out": true,
+          "seconds": 1.2
+        },
+        {
+          "type": "delay",
+          "ticks": 26,
+          "actions": [
+            {
+              "type": "teleport",
+              "location": "city.hermit_entry",
+              "yaw": 180
+            },
+            {
+              "type": "fade",
+              "out": false,
+              "seconds": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Try again another night.",
+                "color": "gray",
+                "italic": true
+              }
+            }
+          ]
+        }
+      ],
+      "next_on_fail": "act3_order_archive",
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act3_close"
+        }
+      ]
+    },
+    "act3_church_leave": {
+      "chapter": "act3",
+      "title": "Leave to Look",
+      "description": "You've done the Church's work. Now ask {var:mentor_name} for leave to do your own.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "They have their reasons. I have mine. Time to ask.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "evernight"
+          },
+          "then": [
+            {
+              "type": "waypoint",
+              "location": "city.div_evernight_door",
+              "name": {
+                "text": "{var:mentor_name}",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "storms"
+          },
+          "then": [
+            {
+              "type": "waypoint",
+              "location": "city.div_storms_door",
+              "name": {
+                "text": "{var:mentor_name}",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "sun"
+          },
+          "then": [
+            {
+              "type": "waypoint",
+              "location": "city.div_sun_door",
+              "name": {
+                "text": "{var:mentor_name}",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "earth"
+          },
+          "then": [
+            {
+              "type": "waypoint",
+              "location": "city.div_earth_door",
+              "name": {
+                "text": "{var:mentor_name}",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "combat"
+          },
+          "then": [
+            {
+              "type": "waypoint",
+              "location": "city.div_combat_door",
+              "name": {
+                "text": "{var:mentor_name}",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "church_leave_granted",
+          "description": "Ask {var:mentor_name} for leave to search for your mother",
+          "waypoint": "city.div_{var:church}_mentor"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act3_close"
+        }
+      ]
+    },
+    "a5_row": {
+      "chapter": "act5",
+      "title": "The Berserk Sea",
+      "description": "The ship is going down. Row the jolly boat through the storm to the gap in the wall of fog.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "a5_rowing",
+          "value": 1
+        },
+        {
+          "type": "weather",
+          "weather": "thunder",
+          "duration": 900
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "isle_gap",
+          "radius": 40,
+          "description": "Row through the Berserk Sea to the gap in the fog"
+        }
+      ],
+      "every": {
+        "seconds": 4,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "riding",
+                  "entity": "minecraft:boat",
+                  "invert": true
+                },
+                {
+                  "type": "has_item",
+                  "item": "minecraft:oak_boat",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "give_item",
+                "item": "minecraft:oak_boat",
+                "name": {
+                  "text": "A Ship's Boat",
+                  "color": "gold"
+                },
+                "lore": [
+                  "Washed off the wreck.",
+                  "Make for the gap in the fog."
+                ],
+                "custom_model_data": 731025
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "A boat from the wreck tumbles past on a wave. You haul it in.",
+                  "color": "gold",
+                  "italic": true
+                }
+              }
+            ]
+          },
+          {
+            "type": "random",
+            "options": [
+              {
+                "weight": 1,
+                "actions": [
+                  {
+                    "type": "command",
+                    "command": "execute at @s run summon minecraft:lightning_bolt ~9 ~ ~-7",
+                    "as": "player"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "actions": [
+                  {
+                    "type": "command",
+                    "command": "execute at @s run summon minecraft:lightning_bolt ~-11 ~ ~6",
+                    "as": "player"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "actions": [
+                  {
+                    "type": "command",
+                    "command": "execute at @s run summon minecraft:lightning_bolt ~5 ~ ~13",
+                    "as": "player"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "actions": [
+                  {
+                    "type": "command",
+                    "command": "execute at @s run summon minecraft:lightning_bolt ~-8 ~ ~-12",
+                    "as": "player"
+                  }
+                ]
+              },
+              {
+                "weight": 1,
+                "actions": [
+                  {
+                    "type": "command",
+                    "command": "execute at @s run summon minecraft:lightning_bolt ~14 ~ ~3",
+                    "as": "player"
+                  }
+                ]
+              },
+              {
+                "weight": 2,
+                "actions": [
+                  {
+                    "type": "sanity",
+                    "amount": -0.01
+                  }
+                ]
+              },
+              {
+                "weight": 4,
+                "actions": []
+              }
+            ]
+          }
+        ]
+      },
+      "on_complete": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_passage",
+            "value": "order"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act6_cast",
+              "value": "order"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_leader",
+              "value": "Captain Thorne"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_veteran",
+              "value": "Captain Thorne"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_priest",
+              "value": "Archivist Sabine"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_passage",
+            "value": "aurora"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act6_cast",
+              "value": "aurora"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_leader",
+              "value": "Sister Lumen"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_veteran",
+              "value": "Brother Cassian"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_priest",
+              "value": "Sister Lumen"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "not",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act5_passage",
+                  "value": "order"
+                },
+                {
+                  "type": "var",
+                  "name": "act5_passage",
+                  "value": "aurora"
+                }
+              ]
+            }
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act6_cast",
+              "value": "church"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_leader",
+              "value": "Admiral-Chaplain Edda Strand"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_veteran",
+              "value": "Admiral-Chaplain Edda Strand"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_priest",
+              "value": "Chaplain Wynn"
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The fog stands up on either side like the walls of a canyon - and the gap is real.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Still water, and at its end, stone steps too big for any human foot.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "gather_companions"
+        },
+        {
+          "type": "spawnpoint"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Walk inland, past the court of the giants, onto the island.",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "a5_landfall"
+        },
+        {
+          "type": "delay",
+          "ticks": 70,
+          "actions": [
+            {
+              "type": "sound",
+              "sound": "minecraft:block.wood.break",
+              "volume": 0.8,
+              "pitch": 0.7
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Behind me, a second boat grinds onto the steps: Jory, {var:act6_veteran} and {var:act6_priest}, bailing with their hands.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "They got off the wreck after all. Nobody says anything. Nobody has to.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "not",
+                "condition": {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "with_player"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "wounded"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "returned"
+                    }
+                  ]
+                }
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Pilot Orla Teague",
+                  "lines": [
+                    "Told you I'd follow if the sea let me. It very nearly didn't."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "spawn",
+              "dx": 2,
+              "dz": -2,
+              "tag": "story_c5_sailor",
+              "name": {
+                "text": "Jory, deckhand",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_5.png"
+              },
+              "unique": true
+            },
+            {
+              "type": "npc",
+              "tag": "story_c5_sailor",
+              "follow": true,
+              "dx": 2,
+              "dz": -2,
+              "speed": 0.6
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_cast",
+                "value": "order"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": -2,
+                  "tag": "story_c5_veteran",
+                  "name": {
+                    "text": "Captain Thorne",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_6.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_veteran",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": -2,
+                  "speed": 0.6
+                },
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": 2,
+                  "tag": "story_c5_priest",
+                  "name": {
+                    "text": "Archivist Sabine",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_15.png",
+                    "slim": true
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_priest",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_cast",
+                "value": "aurora"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": -2,
+                  "tag": "story_c5_veteran",
+                  "name": {
+                    "text": "Brother Cassian",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_3.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_veteran",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": -2,
+                  "speed": 0.6
+                },
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": 2,
+                  "tag": "story_c5_priest",
+                  "name": {
+                    "text": "Sister Lumen",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+                    "slim": true
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_priest",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_cast",
+                "value": "church"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": -2,
+                  "tag": "story_c5_veteran",
+                  "name": {
+                    "text": "Admiral-Chaplain Edda Strand",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/knight.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_veteran",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": -2,
+                  "speed": 0.6
+                },
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": 2,
+                  "tag": "story_c5_priest",
+                  "name": {
+                    "text": "Chaplain Wynn",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/mage.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_priest",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "not",
+                "condition": {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "with_player"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "wounded"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "returned"
+                    }
+                  ]
+                }
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": 2,
+                  "dz": 2,
+                  "tag": "story_c5_orla",
+                  "name": {
+                    "text": "Pilot Orla Teague",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_14.png",
+                    "slim": true
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_orla",
+                  "follow": true,
+                  "dx": 2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "_forsaken": true
+    },
+    "city_night_rogues": {
+      "_comment": "Never finishes: every 15 s at night, a player in one of the city's rough corners may meet rogue Beyonders of about their own strength.",
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act1_complete"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "city_night_rogues_off"
+          },
+          "description": "never (keeps the watch running)",
+          "hidden": true
+        }
+      ],
+      "every": {
+        "seconds": 15,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "is_night"
+                },
+                {
+                  "type": "near",
+                  "location": "city_docks",
+                  "radius": 34
+                },
+                {
+                  "type": "near_entity",
+                  "tag": "story_rogue_docks",
+                  "radius": 64,
+                  "invert": true
+                },
+                {
+                  "type": "random",
+                  "chance": 0.4
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "random",
+                "options": [
+                  {
+                    "weight": 3,
+                    "actions": [
+                      {
+                        "type": "beyonder",
+                        "location": "city_docks",
+                        "pathway": "",
+                        "sequence": 0,
+                        "hostile": true,
+                        "skin": "victorian_3",
+                        "name": {
+                          "text": "A Dockside Cutthroat",
+                          "color": "dark_red"
+                        },
+                        "tag": "story_rogue_docks",
+                        "count": 1,
+                        "spread": 7
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "actions": [
+                      {
+                        "type": "beyonder",
+                        "location": "city_docks",
+                        "pathway": "",
+                        "sequence": 0,
+                        "hostile": true,
+                        "skin": "victorian_8",
+                        "name": {
+                          "text": "A Smuggler with Wrong Eyes",
+                          "color": "dark_red"
+                        },
+                        "tag": "story_rogue_docks",
+                        "count": 2,
+                        "spread": 7
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "Somewhere between the crates, someone is humming. The humming stops when you do.",
+                  "color": "red",
+                  "italic": true
+                }
+              },
+              {
+                "type": "sound",
+                "sound": "minecraft:ambient.cave",
+                "volume": 0.6,
+                "pitch": 0.8
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "is_night",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "city_docks",
+                  "radius": 48,
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "remove_entities",
+                "tag": "story_rogue_docks"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "is_night"
+                },
+                {
+                  "type": "near",
+                  "location": "city_backstreets",
+                  "radius": 30
+                },
+                {
+                  "type": "near_entity",
+                  "tag": "story_rogue_alley",
+                  "radius": 64,
+                  "invert": true
+                },
+                {
+                  "type": "random",
+                  "chance": 0.4
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "random",
+                "options": [
+                  {
+                    "weight": 3,
+                    "actions": [
+                      {
+                        "type": "beyonder",
+                        "location": "city_backstreets",
+                        "pathway": "",
+                        "sequence": 0,
+                        "hostile": true,
+                        "skin": "victorian_10",
+                        "name": {
+                          "text": "A Beyonder Gone Bad",
+                          "color": "dark_red"
+                        },
+                        "tag": "story_rogue_alley",
+                        "count": 1,
+                        "spread": 7
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "actions": [
+                      {
+                        "type": "beyonder",
+                        "location": "city_backstreets",
+                        "pathway": "",
+                        "sequence": 0,
+                        "hostile": true,
+                        "skin": "steampunk_1",
+                        "name": {
+                          "text": "A Rogue in a Torn Coat",
+                          "color": "dark_red"
+                        },
+                        "tag": "story_rogue_alley",
+                        "count": 2,
+                        "spread": 7
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "A shape on a rooftop drops into the alley ahead of you. Its shadow doesn't match it.",
+                  "color": "red",
+                  "italic": true
+                }
+              },
+              {
+                "type": "sound",
+                "sound": "minecraft:ambient.cave",
+                "volume": 0.6,
+                "pitch": 0.8
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "is_night",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "city_backstreets",
+                  "radius": 48,
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "remove_entities",
+                "tag": "story_rogue_alley"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "is_night"
+                },
+                {
+                  "type": "near",
+                  "location": "black_market.entrance",
+                  "radius": 26
+                },
+                {
+                  "type": "near_entity",
+                  "tag": "story_rogue_market",
+                  "radius": 64,
+                  "invert": true
+                },
+                {
+                  "type": "random",
+                  "chance": 0.4
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "random",
+                "options": [
+                  {
+                    "weight": 3,
+                    "actions": [
+                      {
+                        "type": "beyonder",
+                        "location": "black_market.entrance",
+                        "pathway": "",
+                        "sequence": 0,
+                        "hostile": true,
+                        "skin": "victorian_16",
+                        "name": {
+                          "text": "A Debt Collector",
+                          "color": "dark_red"
+                        },
+                        "tag": "story_rogue_market",
+                        "count": 1,
+                        "spread": 7
+                      }
+                    ]
+                  },
+                  {
+                    "weight": 1,
+                    "actions": [
+                      {
+                        "type": "beyonder",
+                        "location": "black_market.entrance",
+                        "pathway": "",
+                        "sequence": 0,
+                        "hostile": true,
+                        "skin": "gentleman",
+                        "name": {
+                          "text": "Crane's Unpaid Customer",
+                          "color": "dark_red"
+                        },
+                        "tag": "story_rogue_market",
+                        "count": 2,
+                        "spread": 7
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "Footsteps behind you, matching yours. Somebody near the pawnshop has noticed what you are.",
+                  "color": "red",
+                  "italic": true
+                }
+              },
+              {
+                "type": "sound",
+                "sound": "minecraft:ambient.cave",
+                "volume": 0.6,
+                "pitch": 0.8
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "is_night",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "black_market.entrance",
+                  "radius": 48,
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "remove_entities",
+                "tag": "story_rogue_market"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "seq_gate_4": {
+      "_comment": "Shown while a quest waits for the player to reach Sequence 4 (requires_sequence).",
+      "title": "Not Yet",
+      "description": "You aren't ready for what comes next. Your story goes on once you are Sequence 4: let your potion settle, get the formula and its ingredients - your other quests show where - and drink it.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "type": "sequence",
+          "max": 4,
+          "description": "Become Sequence 4"
+        }
+      ]
+    },
+    "seq_gate_5": {
+      "_comment": "Shown while a quest waits for the player to reach Sequence 5 (requires_sequence).",
+      "title": "Not Yet",
+      "description": "You aren't ready for what comes next. Your story goes on once you are Sequence 5: let your potion settle, get the formula and its ingredients - your other quests show where - and drink it.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "type": "sequence",
+          "max": 5,
+          "description": "Become Sequence 5"
+        }
+      ]
+    },
+    "seq_gate_6": {
+      "_comment": "Shown while a quest waits for the player to reach Sequence 6 (requires_sequence).",
+      "title": "Not Yet",
+      "description": "You aren't ready for what comes next. Your story goes on once you are Sequence 6: let your potion settle, get the formula and its ingredients - your other quests show where - and drink it.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "type": "sequence",
+          "max": 6,
+          "description": "Become Sequence 6"
+        }
+      ]
+    },
+    "seq_gate_7": {
+      "_comment": "Shown while a quest waits for the player to reach Sequence 7 (requires_sequence).",
+      "title": "Not Yet",
+      "description": "You aren't ready for what comes next. Your story goes on once you are Sequence 7: let your potion settle, get the formula and its ingredients - your other quests show where - and drink it.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "type": "sequence",
+          "max": 7,
+          "description": "Become Sequence 7"
+        }
+      ]
+    },
+    "seq_gate_8": {
+      "_comment": "Shown while a quest waits for the player to reach Sequence 8 (requires_sequence).",
+      "title": "Not Yet",
+      "description": "You aren't ready for what comes next. Your story goes on once you are Sequence 8: let your potion settle, get the formula and its ingredients - your other quests show where - and drink it.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "type": "sequence",
+          "max": 8,
+          "description": "Become Sequence 8"
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "mentor_meeting",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "church_meeting"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "w_church_met",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "evernight"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "w_church_met",
+                  "value": 1
+                },
+                {
+                  "type": "cutscene",
+                  "lock": true,
+                  "hide_hud": true,
+                  "mute_music": false,
+                  "letterbox": true,
+                  "until_dialogue": true
+                },
+                {
+                  "type": "camera",
+                  "look_at": "city.div_evernight_table"
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Nighthawks' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "trigger",
+                      "id": "church_meeting_done"
+                    }
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 440,
+                  "actions": [
+                    {
+                      "type": "cutscene",
+                      "lock": false
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Nighthawk Rosamund Kell",
+                  "lines": [
+                    "We work nights, we sleep days, and we don't talk about either."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Nighthawk Pike",
+                  "lines": [
+                    "Pike. I carry the lantern. You'll learn why."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                    "So: a task first. Talk to me when you're ready for it."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "storms"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "w_church_met",
+                  "value": 1
+                },
+                {
+                  "type": "cutscene",
+                  "lock": true,
+                  "hide_hud": true,
+                  "mute_music": false,
+                  "letterbox": true,
+                  "until_dialogue": true
+                },
+                {
+                  "type": "camera",
+                  "look_at": "city.div_storms_table"
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Mandated Punishers' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "trigger",
+                      "id": "church_meeting_done"
+                    }
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 440,
+                  "actions": [
+                    {
+                      "type": "cutscene",
+                      "lock": false
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Punisher Hal Grummet",
+                  "lines": [
+                    "If it breaks the law of the sea or the law of the Lord, we break it back."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Punisher Sloane",
+                  "lines": [
+                    "Sloane. I swim better than I fight. You'll be glad of it."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                    "So: a task first. Talk to me when you're ready for it."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "sun"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "w_church_met",
+                  "value": 1
+                },
+                {
+                  "type": "cutscene",
+                  "lock": true,
+                  "hide_hud": true,
+                  "mute_music": false,
+                  "letterbox": true,
+                  "until_dialogue": true
+                },
+                {
+                  "type": "camera",
+                  "look_at": "city.div_sun_table"
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Inquisition' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "trigger",
+                      "id": "church_meeting_done"
+                    }
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 440,
+                  "actions": [
+                    {
+                      "type": "cutscene",
+                      "lock": false
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Inquisitor Aldric Fenn",
+                  "lines": [
+                    "We purify what can be purified. The rest, we burn with a clear conscience."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Sister Juniper",
+                  "lines": [
+                    "Juniper. I keep the records of what we burned. They're long."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                    "So: a task first. Talk to me when you're ready for it."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "earth"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "w_church_met",
+                  "value": 1
+                },
+                {
+                  "type": "cutscene",
+                  "lock": true,
+                  "hide_hud": true,
+                  "mute_music": false,
+                  "letterbox": true,
+                  "until_dialogue": true
+                },
+                {
+                  "type": "camera",
+                  "look_at": "city.div_earth_table"
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Fertility Order' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "trigger",
+                      "id": "church_meeting_done"
+                    }
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 440,
+                  "actions": [
+                    {
+                      "type": "cutscene",
+                      "lock": false
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Brother Tobias Reed",
+                  "lines": [
+                    "We mend. Fields, bones, people. Sometimes we have to cut first."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Sister Wila",
+                  "lines": [
+                    "Wila. If you bleed, come to me. Don't be brave about it."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                    "So: a task first. Talk to me when you're ready for it."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "combat"
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "w_church_met",
+                  "value": 1
+                },
+                {
+                  "type": "cutscene",
+                  "lock": true,
+                  "hide_hud": true,
+                  "mute_music": false,
+                  "letterbox": true,
+                  "until_dialogue": true
+                },
+                {
+                  "type": "camera",
+                  "look_at": "city.div_combat_table"
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Twilight Vanguard' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "trigger",
+                      "id": "church_meeting_done"
+                    }
+                  ]
+                },
+                {
+                  "type": "delay",
+                  "ticks": 440,
+                  "actions": [
+                    {
+                      "type": "cutscene",
+                      "lock": false
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Vanguard Kerrigan",
+                  "lines": [
+                    "We stand at the front so nobody else has to. Don't make that pointless."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Vanguard Ivo",
+                  "lines": [
+                    "Ivo. I'll spar with you every morning. You'll hate me by Thursday."
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
+                    "So: a task first. Talk to me when you're ready for it."
+                  ]
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "trigger",
+              "id": "church_meeting_done"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hermit_realm_way_out",
+      "block": {
+        "location": "hermit_realm.arrive",
+        "radius": 2.5
+      },
+      "if": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "quest_active",
+            "quest": "order_hermes"
+          }
+        },
+        {
+          "type": "not",
+          "condition": {
+            "type": "quest_active",
+            "quest": "act3_order_archive"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The door I came through stands in the air at the island's edge, a hallway behind it.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "fade",
+          "out": true,
+          "seconds": 1.2
+        },
+        {
+          "type": "delay",
+          "ticks": 26,
+          "actions": [
+            {
+              "type": "teleport",
+              "location": "city.hermit_entry",
+              "yaw": 180
+            },
+            {
+              "type": "fade",
+              "out": false,
+              "seconds": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mentor_leave",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act3_church_leave"
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "church_leave"
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "type": "choice",
+      "id": "hermes_oath",
+      "speaker": "Hermes",
+      "lines": [
+        "Do you understand?"
+      ],
+      "options": [
+        {
+          "id": "why",
+          "text": "\"Why tell me at all, if it's so dangerous?\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "hermes_why",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Hermes",
+              "lines": [
+                "Because a secret you hold is a chain you wear. Now you are ours, a little - and we are yours.",
+                "That is what an Order is."
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "hermes_oath"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "hermes_why",
+            "invert": true
+          }
+        },
+        {
+          "id": "swear",
+          "text": "\"I will never speak it.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Hermes",
+              "lines": [
+                "Then welcome to the twilight."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A Woman in a Mourning Veil",
+              "lines": [
+                "Welcome, little one. Mind the dark; it's friendlier than the light, and it lies more."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "hermes_sworn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "id": "church_leave",
+      "speaker": "{var:mentor_name}",
+      "lines": [
+        "You've got the look of someone about to ask for something. Ask."
+      ],
+      "options": [
+        {
+          "id": "tell",
+          "text": "Show them the traces you found on your own",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "church_leave",
+              "value": "told"
+            },
+            {
+              "type": "add_var",
+              "name": "church_standing",
+              "amount": -1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "You did all this between duties? In our archive, in our crypts?",
+                "...I should report you. I won't. Take your leave - and know the Church will deny it ever gave it."
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "evernight"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Officially, you're following the grey-coat potion trade along the east road. Unofficially... the night is long. Find her before it ends."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "storms"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Officially you're chasing grey-coat smugglers. If the sea happens to have your mother in it, that's the sea's business. Go."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "sun"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "The Inquisition will record that you are pursuing heretics on the east road. See that it is not a lie."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "earth"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Go, love. I'll tell them you're tending a sick field somewhere. It isn't really a lie, is it?"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "combat"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Leave's granted. Officially, a hunt. Fight like it is one."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "church_leave_granted"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "mother_traces",
+            "op": ">=",
+            "value": 2
+          }
+        },
+        {
+          "id": "ask",
+          "text": "Ask for leave to search for your mother",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "church_leave",
+              "value": "asked"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "A long silence.",
+                "You saved a man the whole city needed alive. I suppose that buys you a little rope."
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "evernight"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Officially, you're following the grey-coat potion trade along the east road. Unofficially... the night is long. Find her before it ends."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "storms"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Officially you're chasing grey-coat smugglers. If the sea happens to have your mother in it, that's the sea's business. Go."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "sun"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "The Inquisition will record that you are pursuing heretics on the east road. See that it is not a lie."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "earth"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Go, love. I'll tell them you're tending a sick field somewhere. It isn't really a lie, is it?"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "church",
+                "value": "combat"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Leave's granted. Officially, a hunt. Fight like it is one."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "church_leave_granted"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "documents": {
+    "file_ember": {
+      "title": "File: 'Ember'",
+      "author": "-",
+      "style": "file",
+      "pages": [
+        "SUBJECT: the singer from the valley by the mill. Designation: EMBER.\n\nCondition: asleep. Stable. Sings when the lamps are lit.\n\nThe child: [struck out].",
+        "TRANSFER: by the east road, under seal. Enforcer M. Sallow commanding.\n\nThe waystation; then Grey Haven, the harbour of lost ships; then by the black ship, out onto the Berserk Sea.",
+        "Beyond the Berserk Sea: [the rest of the line has been cut out of the page with a razor].\n\nAuthorised: H."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act4_complete"
+      }
+    }
+  }
+}

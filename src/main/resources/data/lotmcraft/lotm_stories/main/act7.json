@@ -1,0 +1,2859 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 7 - The Choice. Ascension at the palace gate: the Sequence 3 formula and four ingredients, the main one from the locket and the charm in the lamp niche; brew and drink. Inside the Giant King's Court: Order sentries, the three braziers, allies by earlier choices (Silver scouts if allied, a knight on the church expedition, Aurora operatives for their own reasons), the sleeping Sasrir. The mother: the Act 4 line, what she knew (the locket was a warning), the full truth, the Ashdown baby (dormant carrier), what she wants; mother_trust. The confrontation: the Figure by figure_status (ally turns on the Order at great cost / uncertain wavers, the player decides / enemy fights to the end), the vanguard in a shrinking arena, Marek Sallow (Sequence 4 if beaten in Act 5, else 3), the Figure as a boss if an enemy; a death guard and the well's favour come due. The choice: kill (peace or fear by mother_trust), allow, or sever (only with 10+ clues, the companion alive, the City of Silver allied and 6+ anomalies). Epilogues per ending, the companion's last word, end_story kill / allow / sever. Flags: act7_sequence3_brewed, mother_trust, act7_figure_outcome, act7_choice, act7_exposed, aurora_standing, order_standing, act7_complete.",
+  "chapters": [
+    {
+      "id": "act7",
+      "title": "Act VII - The Choice",
+      "description": "Love, duty, and the cost of saving someone",
+      "world": {
+        "gamerules": {
+          "allowAbilityGriefing": false
+        }
+      }
+    }
+  ],
+  "barriers": {
+    "a7_arena": {
+      "location": "sasrir_palace.arena",
+      "radius": 16,
+      "active_when": [
+        {
+          "type": "quest_active",
+          "quest": "act7_confrontation"
+        },
+        {
+          "type": "var",
+          "name": "a7_shrink"
+        }
+      ],
+      "sound": "minecraft:block.basalt.break",
+      "cooldown": 40,
+      "on_hit": [
+        {
+          "type": "actionbar",
+          "target": "self",
+          "text": {
+            "text": "The edge of the floor crumbles into black. Back - back into the circle.",
+            "color": "red",
+            "italic": true
+          }
+        }
+      ]
+    }
+  },
+  "quests": {
+    "act7_bridge": {
+      "_comment": "Starts Act 7 a few seconds after the end of Act 6.",
+      "hidden": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act6_complete"
+        },
+        {
+          "type": "var",
+          "name": "act7",
+          "invert": true
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 8,
+          "hidden": true
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act7_ascension"
+        }
+      ],
+      "requires_sequence": 4
+    },
+    "act7_ascension": {
+      "chapter": "act7",
+      "title": "Ascension",
+      "description": "At the gate, before the storm: one last ingredient, and the Sequence 3 potion.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "act7",
+          "value": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_aurora_contact",
+            "value": "accepted"
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "aurora_standing",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_passage",
+            "value": "aurora"
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "aurora_standing",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_aurora_version"
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "aurora_standing",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Everything I've carried across this land - the city's gift, the warden's ash, the dead goddess's fruit - it's almost a potion.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Almost. The last thing it needs isn't in any pack.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "waypoint",
+          "location": "sasrir_palace.niche",
+          "name": {
+            "text": "A lamp niche by the gate",
+            "color": "gold"
+          },
+          "announce": false
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "brewing_kit",
+              "sequence": 3,
+              "slots": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your Sequence 4 potion has settled. Everything you carried across the land is almost a potion now.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a7_niche",
+          "description": "Set your light in the lamp niche beside the gate",
+          "waypoint": "sasrir_palace.niche"
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "has_brewing_kit",
+                "sequence": 3
+              },
+              {
+                "type": "sequence",
+                "max": 3
+              }
+            ]
+          },
+          "description": "Hold the formula and every ingredient"
+        },
+        {
+          "type": "sequence",
+          "max": 3,
+          "description": "Brew the potion and drink it"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act7_sequence3_brewed",
+          "value": 1
+        },
+        {
+          "type": "ember",
+          "flicker": false,
+          "dim": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Sequence 3. The charm's light settles into something steady and quiet, like a lamp in a window.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "The gate in front of me opens a hand's width. Enough for one.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "start_quest",
+          "quest": "act7_court"
+        }
+      ],
+      "requires_sequence": 4
+    },
+    "act7_court": {
+      "chapter": "act7",
+      "title": "Inside the Giant King's Court",
+      "description": "A vast, ruined palace. The Order is here. So is something asleep.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "fade",
+          "out": true,
+          "seconds": 1
+        },
+        {
+          "type": "teleport",
+          "location": "sasrir_palace.inside",
+          "yaw": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 25,
+          "actions": [
+            {
+              "type": "fade",
+              "out": false,
+              "seconds": 3
+            }
+          ]
+        },
+        {
+          "type": "spawnpoint",
+          "location": "sasrir_palace.inside"
+        },
+        {
+          "type": "gather_companions"
+        },
+        {
+          "type": "beyonder",
+          "location": "sasrir_palace.sentry_1",
+          "tag": "story_a7_sentry",
+          "pathway": "",
+          "sequence": 4,
+          "hostile": true,
+          "name": {
+            "text": "Order Sentry",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "beyonder",
+          "location": "sasrir_palace.sentry_2",
+          "tag": "story_a7_sentry",
+          "pathway": "",
+          "sequence": 4,
+          "hostile": true,
+          "name": {
+            "text": "Order Sentry",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act6_silver_relation",
+            "value": "allied"
+          },
+          "then": [
+            {
+              "type": "companion",
+              "tag": "story_a7_scouts",
+              "pathway": "",
+              "sequence": 4,
+              "count": 2,
+              "target": "self",
+              "unkillable": true,
+              "name": {
+                "text": "Silver Scout",
+                "color": "white"
+              }
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Two of the city's scouts slip in behind you. Aurenne kept her word.",
+                "color": "white",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_passage",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "companion",
+              "tag": "story_a7_allies",
+              "pathway": "",
+              "sequence": 4,
+              "target": "self",
+              "unkillable": true,
+              "name": {
+                "text": "Knight of the Expedition",
+                "color": "aqua"
+              }
+            }
+          ]
+        },
+        {
+          "type": "spawn",
+          "location": "sasrir_palace.aurora",
+          "tag": "story_a7_aurora",
+          "name": {
+            "text": "Aurora operative",
+            "color": "white"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+            "slim": true
+          },
+          "yaw": 90,
+          "unique": true
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Columns as wide as houses. Braziers, cold. Grey coats at the far end of the hall - and they've seen my light.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_a7_sentry",
+          "count": 2,
+          "description": "Get past the Order's sentries"
+        },
+        {
+          "type": "trigger",
+          "id": "a7_brazier",
+          "description": "Light the three braziers (the far door answers to light)",
+          "count": 3,
+          "waypoint": "sasrir_palace.brazier_1",
+          "on_complete": [
+            {
+              "type": "beyonder",
+              "location": "sasrir_palace.sentry_3",
+              "tag": "story_a7_sentry2",
+              "pathway": "",
+              "sequence": 4,
+              "hostile": true,
+              "name": {
+                "text": "Order Sentry",
+                "color": "dark_red"
+              }
+            },
+            {
+              "type": "beyonder",
+              "location": "sasrir_palace.sentry_4",
+              "tag": "story_a7_sentry2",
+              "pathway": "",
+              "sequence": 4,
+              "hostile": true,
+              "name": {
+                "text": "Order Sentry",
+                "color": "dark_red"
+              }
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The braziers blaze. Somewhere ahead, stone moves - and more grey coats come running.",
+                "color": "gold",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_a7_sentry2",
+          "count": 2,
+          "description": "Deal with the second watch"
+        },
+        {
+          "type": "reach",
+          "location": "sasrir_palace.sleeper_view",
+          "radius": 4,
+          "description": "Go past the sleeper's chamber",
+          "name": "the sleeper's chamber",
+          "on_complete": [
+            {
+              "type": "cutscene",
+              "lock": true,
+              "hide_hud": true,
+              "mute_music": false,
+              "letterbox": true,
+              "until_dialogue": true
+            },
+            {
+              "type": "camera",
+              "look_at": "sasrir_palace.sleeper"
+            },
+            {
+              "type": "delay",
+              "ticks": 180,
+              "actions": [
+                {
+                  "type": "cutscene",
+                  "lock": false
+                }
+              ]
+            },
+            {
+              "type": "effect",
+              "effect": "minecraft:slowness",
+              "duration": 100,
+              "amplifier": 1
+            },
+            {
+              "type": "effect",
+              "effect": "minecraft:darkness",
+              "duration": 100,
+              "amplifier": 0
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:entity.warden.heartbeat",
+              "volume": 1.0,
+              "pitch": 0.4
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Through the colonnade: a figure lying in the dark, bigger than the hall should hold. A giant, or the shape a giant leaves.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Sasrir. Sleeping. It doesn't wake. But the air around it is so heavy I can hardly breathe - like the moment before a bell is struck.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "sasrir_palace.ritual",
+          "radius": 8,
+          "description": "Go on, to the circle",
+          "name": "the ritual hall"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act7_mother"
+        }
+      ]
+    },
+    "act7_mother": {
+      "chapter": "act7",
+      "title": "The Mother",
+      "description": "In the middle of the circle.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "mother_trust",
+          "value": 0
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_mother_seen"
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "mother_trust",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_locket_opened"
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "mother_trust",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "mother_clue_count",
+            "op": ">=",
+            "value": 8
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "mother_trust",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act4_withering_choice",
+            "value": "saved"
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "mother_trust",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "mother_notes",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "mother_trust",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "type": "spawn",
+          "location": "sasrir_palace.mother",
+          "tag": "story_a7_mother",
+          "name": {
+            "text": "Mother",
+            "color": "white"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+            "slim": true,
+            "pose": "sit",
+            "look_at_players": true
+          },
+          "yaw": 0,
+          "unique": true
+        },
+        {
+          "type": "cutscene",
+          "lock": true,
+          "hide_hud": true,
+          "mute_music": false,
+          "letterbox": true,
+          "until_dialogue": true
+        },
+        {
+          "type": "camera",
+          "look_at": "sasrir_palace.mother"
+        },
+        {
+          "type": "fade",
+          "out": true,
+          "seconds": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 25,
+          "actions": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "A memory: the valley before the fire. A window, a lamp in it, and her voice, singing to nobody.",
+                "color": "white",
+                "italic": true
+              }
+            },
+            {
+              "type": "fade",
+              "out": false,
+              "seconds": 2
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 240,
+          "actions": [
+            {
+              "type": "cutscene",
+              "lock": false
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "She's in the circle. Bound. The grey has spread over half of her now - her neck, her arm, part of her face.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "But it's her. It is still recognisably, unmistakably her.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a7_mother_done",
+          "description": "Talk to her",
+          "waypoint": "sasrir_palace.mother"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act7_confrontation"
+        }
+      ]
+    },
+    "act7_confrontation": {
+      "chapter": "act7",
+      "title": "The Confrontation",
+      "description": "The Order comes to finish the ritual, and the Figure leads them.",
+      "leash": [
+        "story_a7_vanguard",
+        "story_a7_figure_boss"
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "a7_shrink",
+          "value": 1
+        },
+        {
+          "type": "death_guard",
+          "trigger": "a7_concealed",
+          "once": false,
+          "heal": 0.5
+        },
+        {
+          "type": "spawn",
+          "location": "sasrir_palace.figure",
+          "tag": "story_a7_figure_npc",
+          "name": {
+            "text": "The Figure",
+            "color": "dark_gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:hooded_figure",
+            "look_at_players": false
+          },
+          "yaw": 180,
+          "unique": true
+        },
+        {
+          "type": "cutscene",
+          "lock": true,
+          "hide_hud": true,
+          "mute_music": false,
+          "letterbox": true,
+          "until_dialogue": true
+        },
+        {
+          "type": "camera",
+          "look_at": "sasrir_palace.figure"
+        },
+        {
+          "type": "delay",
+          "ticks": 80,
+          "actions": [
+            {
+              "type": "cutscene",
+              "lock": false
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "The Figure",
+          "lines": [
+            "Step away from her.",
+            {
+              "text": "Grey coats file in behind him - the vanguard, high-sequence, every one of them.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "figure_status",
+            "value": "ally"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "He looks at you. At her. At the grey coats behind him.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "I told you I'd come and find you when I found out. I found out.",
+                "...Brothers. I'm sorry."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_a7_figure_npc",
+              "vanish": {
+                "when": "now",
+                "effect": "none"
+              }
+            },
+            {
+              "type": "companion",
+              "tag": "story_a7_figure",
+              "pathway": "door",
+              "sequence": 3,
+              "skin": "story_npc/hooded_figure",
+              "target": "self",
+              "name": {
+                "text": "The Figure",
+                "color": "dark_gray"
+              }
+            },
+            {
+              "type": "set_var",
+              "name": "act7_figure_outcome",
+              "value": "turned"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "figure_status",
+            "value": "uncertain"
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 40,
+              "actions": [
+                {
+                  "type": "show_choice",
+                  "choice": "a7_figure_wavers"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "figure_status",
+            "value": "enemy"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                "You think I didn't doubt? I doubted. And then I chose. This is the only way the world comes out the other side."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "act7_figure_outcome",
+              "value": "fought"
+            }
+          ]
+        },
+        {
+          "type": "beyonder",
+          "location": "sasrir_palace.vanguard_1",
+          "tag": "story_a7_vanguard",
+          "pathway": "",
+          "sequence": 4,
+          "hostile": true,
+          "name": {
+            "text": "Order Vanguard",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "beyonder",
+          "location": "sasrir_palace.vanguard_2",
+          "tag": "story_a7_vanguard",
+          "pathway": "",
+          "sequence": 4,
+          "hostile": true,
+          "name": {
+            "text": "Order Vanguard",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "beyonder",
+          "location": "sasrir_palace.vanguard_3",
+          "tag": "story_a7_vanguard",
+          "pathway": "",
+          "sequence": 3,
+          "hostile": true,
+          "name": {
+            "text": "Order Vanguard",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "beyonder",
+          "location": "sasrir_palace.vanguard_4",
+          "tag": "story_a7_vanguard",
+          "pathway": "",
+          "sequence": 3,
+          "hostile": true,
+          "name": {
+            "text": "Order Vanguard",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The floor's edges start to crumble into the dark. The arena is shrinking.",
+            "color": "red",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "near_entity",
+            "tag": "story_a7_vanguard",
+            "radius": 48,
+            "invert": true
+          },
+          "description": "Break the Order's vanguard",
+          "on_complete": [
+            {
+              "type": "set_var",
+              "name": "a7_shrink",
+              "value": 0
+            },
+            {
+              "type": "beyonder",
+              "location": "sasrir_palace.enforcer",
+              "tag": "story_a7_enforcer",
+              "pathway": "red_priest",
+              "sequence": 4,
+              "hostile": true,
+              "boss_bar": true,
+              "skin": "steampunk_1",
+              "name": {
+                "text": "Marek Sallow, Enforcer of the Order",
+                "color": "dark_red"
+              },
+              "if": {
+                "type": "var",
+                "name": "act5_enforcer_defeated"
+              }
+            },
+            {
+              "type": "beyonder",
+              "location": "sasrir_palace.enforcer",
+              "tag": "story_a7_enforcer",
+              "pathway": "red_priest",
+              "sequence": 3,
+              "hostile": true,
+              "boss_bar": true,
+              "skin": "steampunk_1",
+              "name": {
+                "text": "Marek Sallow, Enforcer of the Order",
+                "color": "dark_red"
+              },
+              "if": {
+                "type": "var",
+                "name": "act5_enforcer_defeated",
+                "invert": true
+              }
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act5_enforcer_defeated"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Marek Sallow",
+                  "lines": [
+                    {
+                      "text": "Scarred, soaked, a sequence lower than he was - and alive.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    "The sea gave me back. It wanted to see this."
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Marek Sallow",
+                  "lines": [
+                    {
+                      "text": "He's stronger than on the ship. Much stronger.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    "One last time, ghost."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_dark_favor"
+              },
+              "then": [
+                {
+                  "type": "ember",
+                  "flicker": true
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "A voice in the well",
+                  "lines": [
+                    "My favour, little light. I'll have it now."
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Your light gutters. The voice from the well is taking its due.",
+                    "color": "dark_red",
+                    "italic": true
+                  }
+                },
+                {
+                  "type": "delay",
+                  "ticks": 600,
+                  "actions": [
+                    {
+                      "type": "ember",
+                      "flicker": false
+                    },
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "The light steadies. The debt is paid.",
+                        "color": "gold",
+                        "italic": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_a7_enforcer",
+          "count": 1,
+          "description": "Defeat the enforcer",
+          "on_complete": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "figure_status",
+                "value": "enemy"
+              },
+              "then": [
+                {
+                  "type": "npc",
+                  "tag": "story_a7_figure_npc",
+                  "vanish": {
+                    "when": "now",
+                    "effect": "none"
+                  }
+                },
+                {
+                  "type": "beyonder",
+                  "location": "sasrir_palace.figure",
+                  "tag": "story_a7_figure_boss",
+                  "pathway": "door",
+                  "sequence": 3,
+                  "hostile": true,
+                  "boss_bar": true,
+                  "skin": "story_npc/hooded_figure",
+                  "name": {
+                    "text": "The Figure",
+                    "color": "dark_red"
+                  }
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "The Figure",
+                  "lines": [
+                    "Then it's you and me."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "var",
+                  "name": "figure_status",
+                  "value": "enemy"
+                }
+              },
+              {
+                "type": "near_entity",
+                "tag": "story_a7_figure_boss",
+                "radius": 48,
+                "invert": true
+              }
+            ]
+          },
+          "description": "The Figure"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "figure_status",
+            "value": "enemy"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act7_figure_outcome",
+              "value": "fell"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "He's on one knee. He laughs - it sounds like relief.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "Should have... let you be the one to decide. From the start."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act7_figure_outcome",
+            "value": "turned"
+          },
+          "then": [
+            {
+              "type": "dismiss_companions",
+              "tag": "story_a7_figure"
+            },
+            {
+              "type": "set_var",
+              "name": "act7_figure_outcome",
+              "value": "sacrificed"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "He's held a door shut with his whole body for the length of the fight. It's cost him everything he had.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "Go on. Decide. I've done enough deciding for one lifetime."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "death_guard",
+          "remove": true
+        },
+        {
+          "type": "start_quest",
+          "quest": "act7_choice"
+        }
+      ]
+    },
+    "act7_choice": {
+      "chapter": "act7",
+      "title": "The Choice",
+      "description": "The circle is breaking. The ritual is about to complete. You have one moment.",
+      "on_start": [
+        {
+          "type": "remove_entities",
+          "tag": "story_a7_vanguard"
+        },
+        {
+          "type": "cutscene",
+          "lock": true,
+          "hide_hud": true,
+          "mute_music": true
+        },
+        {
+          "type": "camera",
+          "look_at": "sasrir_palace.mother"
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.beacon.deactivate",
+          "volume": 1.0,
+          "pitch": 0.5
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Everything stops. The dust hangs in the air. The fire in the braziers stands still.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "She turns her head and looks at me.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 80,
+          "actions": [
+            {
+              "type": "cutscene",
+              "lock": false
+            },
+            {
+              "type": "show_choice",
+              "choice": "a7_choice"
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a7_chosen",
+          "description": "Choose"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act7_epilogue"
+        }
+      ]
+    },
+    "act7_epilogue": {
+      "chapter": "act7",
+      "title": "The Consequences",
+      "description": "Afterwards.",
+      "on_start": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act7_choice",
+            "value": "kill"
+          },
+          "then": [
+            {
+              "type": "ember",
+              "level": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I sit in the ruins of the circle for a long time. The charm's light has gone small and dim, like it's grieving too.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 160,
+              "actions": [
+                {
+                  "type": "spawn",
+                  "location": "sasrir_palace.mother",
+                  "tag": "story_a7_envoy",
+                  "name": {
+                    "text": "Envoy of the Aurora",
+                    "color": "white"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_11.png",
+                    "slim": true
+                  },
+                  "yaw": 180,
+                  "unique": true
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Envoy of the Aurora",
+                  "lines": [
+                    "We felt it, out on the shore. The merge that didn't happen. The Creator, still free.",
+                    "There is a place for you with us, if you want one. The Order will hunt you to the end of the world for this. We'd rather they had to hunt us too."
+                  ]
+                },
+                {
+                  "type": "show_choice",
+                  "choice": "a7_aurora_offer"
+                }
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "order_trust",
+              "amount": -10
+            },
+            {
+              "type": "set_var",
+              "name": "order_standing",
+              "value": "enemy"
+            },
+            {
+              "type": "set_var",
+              "name": "act7_adam_enemy",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act7_choice",
+            "value": "allow"
+          },
+          "then": [
+            {
+              "type": "weather",
+              "weather": "thunder",
+              "duration": 300
+            },
+            {
+              "type": "command",
+              "command": "execute as @a at @s run summon minecraft:lightning_bolt ~ ~30 ~",
+              "as": "server"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The sky changes. Not the weather - the sky. The dark lifts a hand's width, and behind it is a light that is very, very old.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "spawn",
+              "location": "sasrir_palace.vanguard_1",
+              "tag": "story_a7_kneel",
+              "name": {
+                "text": "Grey coat",
+                "color": "dark_gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_5.png",
+                "pose": "sit",
+                "look_at_players": false
+              },
+              "yaw": 0
+            },
+            {
+              "type": "spawn",
+              "location": "sasrir_palace.vanguard_2",
+              "tag": "story_a7_kneel",
+              "name": {
+                "text": "Grey coat",
+                "color": "dark_gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_7.png",
+                "pose": "sit",
+                "look_at_players": false
+              },
+              "yaw": 0
+            },
+            {
+              "type": "spawn",
+              "location": "sasrir_palace.vanguard_3",
+              "tag": "story_a7_kneel",
+              "name": {
+                "text": "Grey coat",
+                "color": "dark_gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_9.png",
+                "pose": "sit",
+                "look_at_players": false
+              },
+              "yaw": 0
+            },
+            {
+              "type": "spawn",
+              "location": "sasrir_palace.vanguard_4",
+              "tag": "story_a7_kneel",
+              "name": {
+                "text": "Grey coat",
+                "color": "dark_gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_6.png",
+                "pose": "sit",
+                "look_at_players": false
+              },
+              "yaw": 0
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The Order's people kneel - to her, or to what she's become.",
+                "color": "gold",
+                "italic": true
+              }
+            },
+            {
+              "type": "delay",
+              "ticks": 200,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Mother",
+                  "lines": [
+                    {
+                      "text": "...love... the lamp...",
+                      "color": "gray"
+                    }
+                  ]
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Mother",
+                  "lines": [
+                    {
+                      "text": "...",
+                      "color": "dark_gray"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 320,
+              "actions": [
+                {
+                  "type": "spawn",
+                  "location": "sasrir_palace.figure",
+                  "tag": "story_a7_hester",
+                  "name": {
+                    "text": "Lieutenant Hester",
+                    "color": "#9B8AC4"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_13.png",
+                    "slim": true
+                  },
+                  "yaw": 180,
+                  "unique": true
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Lieutenant Hester",
+                  "lines": [
+                    "Come. You're one of us now - truly. There's a great deal of work to do, and a god to serve.",
+                    "Do you ever wonder why we keep asking you questions? You'll find out. Soon."
+                  ]
+                },
+                {
+                  "type": "teleport",
+                  "location": "sasrir_palace.outside"
+                }
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "order_trust",
+              "amount": 10
+            },
+            {
+              "type": "set_var",
+              "name": "order_standing",
+              "value": "trusted"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act7_choice",
+            "value": "sever"
+          },
+          "then": [
+            {
+              "type": "ember",
+              "remove": true
+            },
+            {
+              "type": "npc",
+              "tag": "story_a7_mother",
+              "pose": "stand",
+              "look_at_players": true
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "She stands up. Weak, grey at the edges - but standing, and hers, all of her.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "The charm is gone. Not dark: gone. And so is the fold I've lived in since the village.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "effect",
+              "effect": "minecraft:glowing",
+              "duration": 600,
+              "amplifier": 0
+            },
+            {
+              "type": "delay",
+              "ticks": 120,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "For the first time in my life, the world can see me.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    {
+                      "text": "Very far away, something enormous turns its head toward this place - and, for the first time, looks straight at me.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "act7_exposed",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "order_standing",
+              "value": "enemy"
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 420,
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_companion_alive"
+              },
+              "then": [
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act4_companion_id",
+                    "value": "nell"
+                  },
+                  "then": [
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Nell Ashby",
+                      "lines": [
+                        "I don't know what to write in the report. I think I'll just write that you were there."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act4_companion_id",
+                    "value": "gideon"
+                  },
+                  "then": [
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Gideon Rook",
+                      "lines": [
+                        "Twenty-three years, now. I'll take it. Let's go home - whatever that is."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act4_companion_id",
+                    "value": "wren"
+                  },
+                  "then": [
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Wren",
+                      "lines": [
+                        "So. That happened. I'm still not your friend.",
+                        "...Come on. I know a fire."
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 480,
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_silver_relation",
+                "value": "allied"
+              },
+              "then": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "On the horizon, the City of Silver's lamps burn as steady as ever. Somewhere behind you, a great gate stands open.",
+                    "color": "white",
+                    "italic": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 30,
+          "description": "Afterwards",
+          "on_complete": [
+            {
+              "type": "fade",
+              "out": true,
+              "seconds": 3
+            },
+            {
+              "type": "delay",
+              "ticks": 120,
+              "actions": [
+                {
+                  "type": "fade",
+                  "out": false,
+                  "seconds": 4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act7_choice",
+            "value": "kill"
+          },
+          "then": [
+            {
+              "type": "end_story",
+              "ending": "kill"
+            },
+            {
+              "type": "title",
+              "title": {
+                "text": "The End",
+                "color": "gold"
+              },
+              "stay": 160,
+              "subtitle": "The vessel is broken. The god is free. The Order will never forgive you."
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act7_choice",
+            "value": "allow"
+          },
+          "then": [
+            {
+              "type": "end_story",
+              "ending": "allow"
+            },
+            {
+              "type": "title",
+              "title": {
+                "text": "The End",
+                "color": "gold"
+              },
+              "stay": 160,
+              "subtitle": "A god returns. You helped it home."
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act7_choice",
+            "value": "sever"
+          },
+          "then": [
+            {
+              "type": "end_story",
+              "ending": "sever"
+            },
+            {
+              "type": "title",
+              "title": {
+                "text": "The End",
+                "color": "gold"
+              },
+              "stay": 160,
+              "subtitle": "She lives. You are seen."
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "act7_complete",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "a7_niche",
+      "block": {
+        "location": "sasrir_palace.niche",
+        "radius": 3
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act7_ascension"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A niche in the wall beside the gate, just the shape of a lamp. Somebody left a space for a light, here, a very long time ago.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "I set the locket in it, open, with the charm beside it.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_locket_opened"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "'Whatever I become, remember the lamp in the window.'",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 1.0,
+          "pitch": 0.7
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The light runs into the locket like water into a cup, and out of it comes something solid, warm, alive.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "brewing_kit",
+          "sequence": 3,
+          "recipe": false,
+          "slots": [
+            4
+          ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The main ingredient of your Sequence 3 potion.",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "a7_niche"
+        }
+      ]
+    },
+    {
+      "id": "a7_brazier_1",
+      "block": {
+        "location": "sasrir_palace.brazier_1",
+        "radius": 3
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act7_court"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.firecharge.use",
+          "volume": 1.0,
+          "pitch": 0.8
+        },
+        {
+          "type": "command",
+          "command": "execute as @s at @s run particle minecraft:flame ~ ~1 ~ 0.3 0.6 0.3 0.02 30",
+          "as": "player"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Your light catches in the brazier and stays there.",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "a7_brazier"
+        }
+      ]
+    },
+    {
+      "id": "a7_brazier_2",
+      "block": {
+        "location": "sasrir_palace.brazier_2",
+        "radius": 3
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act7_court"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.firecharge.use",
+          "volume": 1.0,
+          "pitch": 0.8
+        },
+        {
+          "type": "command",
+          "command": "execute as @s at @s run particle minecraft:flame ~ ~1 ~ 0.3 0.6 0.3 0.02 30",
+          "as": "player"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Your light catches in the brazier and stays there.",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "a7_brazier"
+        }
+      ]
+    },
+    {
+      "id": "a7_brazier_3",
+      "block": {
+        "location": "sasrir_palace.brazier_3",
+        "radius": 3
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act7_court"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "sound",
+          "sound": "minecraft:item.firecharge.use",
+          "volume": 1.0,
+          "pitch": 0.8
+        },
+        {
+          "type": "command",
+          "command": "execute as @s at @s run particle minecraft:flame ~ ~1 ~ 0.3 0.6 0.3 0.02 30",
+          "as": "player"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Your light catches in the brazier and stays there.",
+            "color": "gold",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "a7_brazier"
+        }
+      ]
+    },
+    {
+      "id": "a7_aurora_talk",
+      "entity": {
+        "tag": "story_a7_aurora"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Aurora operative",
+          "lines": [
+            "We're not here for you. We're not here for them. We're here for Him.",
+            "If the merge begins, we'll do whatever stops it. You might not like what that is. Be faster than us."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a7_mother_talk",
+      "entity": {
+        "tag": "story_a7_mother"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act7_mother"
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "a7_mother"
+        }
+      ]
+    },
+    {
+      "id": "a7_mother_idle",
+      "entity": {
+        "tag": "story_a7_mother"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Mother",
+          "lines": [
+            {
+              "text": "I'm right here.",
+              "color": "white"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "a7_mother",
+      "speaker": "Mother",
+      "lines": [
+        {
+          "text": "You found me...",
+          "color": "white"
+        },
+        {
+          "text": "Don't let them see you.",
+          "color": "white"
+        },
+        {
+          "text": "She laughs, a little, with the half of her mouth that still can.",
+          "color": "gray",
+          "italic": true
+        },
+        {
+          "text": "I said that in the carriage, didn't I. I meant it then. I mean it more now.",
+          "color": "white"
+        }
+      ],
+      "options": [
+        {
+          "id": "knew",
+          "text": "\"Did you know? What it would do?\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a7_asked_knew",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "In pieces. A dream every few years. A grandmother who went strange. A feeling, when you were small, that something was waiting.",
+                  "color": "white"
+                },
+                {
+                  "text": "I wrote what I could in the locket. A warning, dressed up as a love letter. It was both.",
+                  "color": "white"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act5_locket_opened"
+              },
+              "then": [
+                {
+                  "type": "add_var",
+                  "name": "mother_trust",
+                  "amount": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Mother",
+                  "lines": [
+                    {
+                      "text": "You read it. The lamp in the window. Oh - you read it.",
+                      "color": "white"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a7_mother"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "a7_asked_knew",
+            "invert": true
+          }
+        },
+        {
+          "id": "truth",
+          "text": "\"What is it? What are they doing to you?\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a7_asked_truth",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_clue_count",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "A seed. The old sun god planted it in our line long ago, as a contingency - a door he could open later.",
+                  "color": "white"
+                },
+                {
+                  "text": "Adam knew. He guides the grey coats. He chose the day the village burned so that the seed would wake on time.",
+                  "color": "white"
+                },
+                {
+                  "text": "If they bring me before the sleeper and let it open, it becomes a bridge. Adam walks across it and merges with the True Creator - and traps Him, inside me, for a while.",
+                  "color": "white"
+                },
+                {
+                  "text": "And the old sun wakes a little, in the bargain.",
+                  "color": "white"
+                },
+                {
+                  "text": "As for you - the True Creator hid you. Not because you were good. Because you were a thing He couldn't read. That frightened Him. It frightens me a little too.",
+                  "color": "white"
+                }
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a7_mother"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "a7_asked_truth",
+            "invert": true
+          }
+        },
+        {
+          "id": "family",
+          "text": "\"In Hollowmere - the Ashdowns. A baby.\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a7_asked_family",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_trust",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "A baby with my grandmother's eyes. I know. I dreamed him.",
+                  "color": "white"
+                },
+                {
+                  "text": "Our line goes back further than anyone remembers. Whatever happens here - he's the next one. Someone has to remember that.",
+                  "color": "white"
+                }
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a7_mother"
+            }
+          ],
+          "visible_if": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "a4_dormant_carrier"
+              },
+              {
+                "type": "var",
+                "name": "a7_asked_family",
+                "invert": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "letters",
+          "text": "\"I found your letters. A collector kept them.\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a7_asked_letters",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "Wenzel. Of course Wenzel. He took them from the house the winter you were born, and I let him.",
+                  "color": "white"
+                },
+                {
+                  "text": "I thought: if anyone ever finds them, it will be someone who goes looking in the dark. I hoped it would be you. I was afraid it would be you.",
+                  "color": "white"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "mother_notes",
+                "op": ">=",
+                "value": 5
+              },
+              "then": [
+                {
+                  "type": "add_var",
+                  "name": "mother_trust",
+                  "amount": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Mother",
+                  "lines": [
+                    {
+                      "text": "All of them? Even the last one. Then you know I knew. And you came anyway.",
+                      "color": "white"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "quest_completed",
+                "quest": "side_hoard"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Mother",
+                  "lines": [
+                    {
+                      "text": "His ledger said 'line', didn't it. He sold the grey coats our family's name for the price of a winter's coal.",
+                      "color": "white"
+                    },
+                    {
+                      "text": "Don't hate him for it. He hid the letters from them, too. Collectors are like that. They can't let go of anything.",
+                      "color": "white"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a7_mother"
+            }
+          ],
+          "visible_if": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "mother_notes",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "type": "var",
+                "name": "a7_asked_letters",
+                "invert": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "want",
+          "text": "\"What do you want?\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a7_asked_want",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "I don't want to become the thing that traps a god. I don't want to hurt anyone. That's all. That's everything.",
+                  "color": "white"
+                },
+                {
+                  "text": "I won't ask you to kill me. I won't ask you not to. It's yours to decide. I'm sorry. I'm so sorry that it's yours.",
+                  "color": "white"
+                }
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a7_mother"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "a7_asked_want",
+            "invert": true
+          }
+        },
+        {
+          "id": "here",
+          "text": "\"I'm here.\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a7_said_here",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "mother_trust",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "I know. I can feel your light from here. It's warm.",
+                  "color": "white"
+                }
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a7_mother"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "a7_said_here",
+            "invert": true
+          }
+        },
+        {
+          "id": "go",
+          "text": "[Footsteps. They're coming.]",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "Go on, then. I'll be right here. Where else would I be.",
+                  "color": "white"
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a7_mother_done"
+            }
+          ],
+          "visible_if": {
+            "type": "var",
+            "name": "a7_asked_want"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a7_figure_wavers",
+      "speaker": "The Figure",
+      "lines": [
+        {
+          "text": "He hesitates. The grey coats wait for his word. He doesn't give it.",
+          "color": "gray",
+          "italic": true
+        },
+        "I don't know. For the first time in my life I don't know. You decide - what am I to do?"
+      ],
+      "options": [
+        {
+          "id": "aside",
+          "text": "\"Stand aside.\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act7_figure_outcome",
+              "value": "stood_aside"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                "...Yes. That I can do."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_a7_figure_npc",
+              "vanish": {
+                "when": "now",
+                "effect": "door"
+              }
+            }
+          ]
+        },
+        {
+          "id": "help",
+          "text": "\"Help me.\"",
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "mother_trust",
+                "op": ">=",
+                "value": 3
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "act7_figure_outcome",
+                  "value": "helped"
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_a7_figure_npc",
+                  "vanish": {
+                    "when": "now",
+                    "effect": "none"
+                  }
+                },
+                {
+                  "type": "companion",
+                  "tag": "story_a7_figure",
+                  "pathway": "door",
+                  "sequence": 3,
+                  "skin": "story_npc/hooded_figure",
+                  "target": "self",
+                  "name": {
+                    "text": "The Figure",
+                    "color": "dark_gray"
+                  }
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "The Figure",
+                  "lines": [
+                    {
+                      "text": "He looks at her. She looks back - and nods to him, very slightly.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    "...For her, then."
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_var",
+                  "name": "act7_figure_outcome",
+                  "value": "stood_aside"
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "The Figure",
+                  "lines": [
+                    "I can't. I'm sorry. I can't."
+                  ]
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_a7_figure_npc",
+                  "vanish": {
+                    "when": "now",
+                    "effect": "door"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    },
+    {
+      "id": "a7_choice",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "If the seed opens, the True Creator is caught inside her and Adam is made whole. If she dies, it never opens.",
+          "color": "gray",
+          "italic": true
+        },
+        {
+          "text": "She doesn't ask. She just looks at you.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "kill",
+          "text": "Kill her - destroy the vessel before the merge",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act7_choice",
+              "value": "kill"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I take her hand. The charm's light closes over both of us like a hand cupped over a candle.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "I make sure it doesn't hurt. That's the only thing I can make sure of.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "mother_trust",
+                "op": ">=",
+                "value": 3
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Mother",
+                  "lines": [
+                    {
+                      "text": "Thank you. Oh, my love - thank you.",
+                      "color": "white"
+                    },
+                    {
+                      "text": "Leave the lamp lit.",
+                      "color": "white"
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Mother",
+                  "lines": [
+                    {
+                      "text": "Wait - I'm not - I'm not ready, I -",
+                      "color": "white"
+                    },
+                    {
+                      "text": "She's afraid. Right to the end, she's afraid.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_a7_mother",
+              "vanish": {
+                "when": "now",
+                "effect": "sparkle"
+              }
+            },
+            {
+              "type": "trigger",
+              "id": "a7_chosen"
+            }
+          ]
+        },
+        {
+          "id": "allow",
+          "text": "Let it happen - step back and allow the merge",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act7_choice",
+              "value": "allow"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I step back. Out of the circle. Out of her reach.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "...All right.",
+                  "color": "white"
+                },
+                {
+                  "text": "The grey spreads over the rest of her in a breath. Her eyes open, and they are not her eyes.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:entity.wither.death",
+              "volume": 0.6,
+              "pitch": 0.4
+            },
+            {
+              "type": "trigger",
+              "id": "a7_chosen"
+            }
+          ]
+        },
+        {
+          "id": "sever",
+          "text": "Sever the seed - with the light, the locket and the concealment",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act7_choice",
+              "value": "sever"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I put the locket in her hand and the charm against her heart, and I let go of the thing that has hidden me since the village.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "It doesn't want to go. It goes. The fold opens - and all of that hiddenness pours into the light, and the light pours into her.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.end_portal.spawn",
+              "volume": 0.7,
+              "pitch": 1.2
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Mother",
+              "lines": [
+                {
+                  "text": "Something's - it's cut. It's gone. I can feel where it was. Like a missing tooth.",
+                  "color": "white"
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a7_chosen"
+            }
+          ],
+          "visible_if": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "mother_clue_count",
+                "op": ">=",
+                "value": 10
+              },
+              {
+                "type": "var",
+                "name": "act6_companion_alive"
+              },
+              {
+                "type": "var",
+                "name": "act6_silver_relation",
+                "value": "allied"
+              },
+              {
+                "type": "var",
+                "name": "anomaly_events_seen",
+                "op": ">=",
+                "value": 6
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a7_aurora_offer",
+      "speaker": "Envoy of the Aurora",
+      "lines": [
+        "Will you come?"
+      ],
+      "options": [
+        {
+          "id": "join",
+          "text": "\"I'll come.\"",
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "aurora_standing",
+              "amount": 3
+            },
+            {
+              "type": "set_var",
+              "name": "act7_aurora_alliance",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Envoy of the Aurora",
+              "lines": [
+                "Then the Creator has one more light in the dark. Come - the shore is a long walk."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alone",
+          "text": "\"Not now. Maybe not ever.\"",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act7_aurora_alliance",
+              "value": 0
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Envoy of the Aurora",
+              "lines": [
+                "The door stays open. Even folded doors open, eventually."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

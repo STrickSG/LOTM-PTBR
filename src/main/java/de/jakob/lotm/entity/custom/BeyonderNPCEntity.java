@@ -331,6 +331,12 @@ public class BeyonderNPCEntity extends PathfinderMob {
     }
 
     @Override
+    public void setHealth(float health) {
+        if (health < 1f && !level().isClientSide && de.jakob.lotm.story.engine.StoryCombat.isUnkillable(this)) health = 1f;
+        super.setHealth(health);
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         if(getTarget() == null && source.getEntity() == null) {
             Player nearestPlayer = this.level().getNearestPlayer(this, 24);
@@ -632,6 +638,9 @@ public class BeyonderNPCEntity extends PathfinderMob {
             }
         }
         String skinName = getSkinName();
+        if (skinName.contains("/")) {
+            return ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/" + skinName + ".png");
+        }
         return ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID,
                 "textures/entity/npc/" + skinName + ".png");
     }
