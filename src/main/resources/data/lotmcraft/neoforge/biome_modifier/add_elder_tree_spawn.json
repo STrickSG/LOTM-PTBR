@@ -1,0 +1,17 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:old_growth_birch_forest",
+    "minecraft:dark_forest"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:elder_tree",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 1,
+      "category": "monster"
+    }
+  ]
+}

@@ -72,18 +72,10 @@ import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSharedAbilitiesDataPacket;
 import de.jakob.lotm.rendering.models.abyss.AbyssMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.black_emperor.BlackEmperorMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.darkness.DarknessMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.death.DeathMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.demoness.DemonessMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.door.DoorHighMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.error.ErrorMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.fool.FoolMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.justiciar.JusticiarMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.mother.MotherMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.red_priest.RedPriestMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.sun.SunMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.visionary.VisionaryMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.wheel_of_fortune.WheelOfFortuneMythicalCreatureModel;
 import de.jakob.lotm.util.helper.CohortUtil;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.TeamUtils;
@@ -112,6 +104,7 @@ import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import de.jakob.lotm.beyonders.abilities.tyrant.LightningStormAbility;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import de.jakob.lotm.entity.custom.creatures.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -185,31 +178,20 @@ public class ModEvents {
         event.registerLayerDefinition(ShadowLurkerModel.LAYER_LOCATION, ShadowLurkerModel::createBodyLayer);
         event.registerLayerDefinition(DegenerateModel.LAYER_LOCATION, DegenerateModel::createBodyLayer);
         event.registerLayerDefinition(DegeneratedBeastModel.LAYER_LOCATION, DegeneratedBeastModel::createBodyLayer);
-        event.registerLayerDefinition(SixWingedGargoyleModel.LAYER_LOCATION, SixWingedGargoyleModel::createBodyLayer);
         event.registerLayerDefinition(StormRemnantModel.LAYER_LOCATION, StormRemnantModel::createBodyLayer);
-        event.registerLayerDefinition(AncientWraithModel.LAYER_LOCATION, AncientWraithModel::createBodyLayer);
         event.registerLayerDefinition(BlackHuntingGiantLizardModel.LAYER_LOCATION, BlackHuntingGiantLizardModel::createBodyLayer);
         event.registerLayerDefinition(SwampGiantModel.LAYER_LOCATION, SwampGiantModel::createBodyLayer);
         event.registerLayerDefinition(MonsterBirdModel.LAYER_LOCATION, MonsterBirdModel::createBodyLayer);
-        event.registerLayerDefinition(DeepSeaNagaModel.LAYER_LOCATION, DeepSeaNagaModel::createBodyLayer);
         event.registerLayerDefinition(HeadlessBrideModel.LAYER_LOCATION, HeadlessBrideModel::createBodyLayer);
 
         // Mythical Creature Forms
         event.registerLayerDefinition(TyrantMythicalCreatureModel.LAYER_LOCATION, TyrantMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(DoorMythicalCreatureModel.LAYER_LOCATION, DoorMythicalCreatureModel::createBodyLayer);
-        event.registerLayerDefinition(FoolMythicalCreatureModel.LAYER_LOCATION, FoolMythicalCreatureModel::createBodyLayer);
-        event.registerLayerDefinition(WheelOfFortuneMythicalCreatureModel.LAYER_LOCATION, WheelOfFortuneMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(RedPriestMythicalCreatureModel.LAYER_LOCATION, RedPriestMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(BlackEmperorMythicalCreatureModel.LAYER_LOCATION, BlackEmperorMythicalCreatureModel::createBodyLayer);
-        event.registerLayerDefinition(SunMythicalCreatureModel.LAYER_LOCATION, SunMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(DoorHighMythicalCreatureModel.LAYER_LOCATION, DoorHighMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(MotherMythicalCreatureModel.LAYER_LOCATION, MotherMythicalCreatureModel::createBodyLayer);
-        event.registerLayerDefinition(DarknessMythicalCreatureModel.LAYER_LOCATION, DarknessMythicalCreatureModel::createBodyLayer);
-        event.registerLayerDefinition(DeathMythicalCreatureModel.LAYER_LOCATION, DeathMythicalCreatureModel::createBodyLayer);
-        event.registerLayerDefinition(ErrorMythicalCreatureModel.LAYER_LOCATION, ErrorMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(JusticiarMythicalCreatureModel.LAYER_LOCATION, JusticiarMythicalCreatureModel::createBodyLayer);;
-        event.registerLayerDefinition(VisionaryMythicalCreatureModel.LAYER_LOCATION, VisionaryMythicalCreatureModel::createBodyLayer);
-        event.registerLayerDefinition(DemonessMythicalCreatureModel.LAYER_LOCATION, DemonessMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(AbyssMythicalCreatureModel.LAYER_LOCATION, AbyssMythicalCreatureModel::createBodyLayer);
 
         event.registerLayerDefinition(HolyArmour.LAYER_LOCATION, HolyArmour::createBodyLayer);
@@ -217,6 +199,29 @@ public class ModEvents {
 
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(ModEntities.LAVOS_SQUID.get(), LavosSquidEntity.createAttributes().build());
+        event.put(ModEntities.HORNACIS_GOAT.get(), HornacisGoatEntity.createAttributes().build());
+        event.put(ModEntities.MIST_TREANT.get(), MistTreantEntity.createAttributes().build());
+        event.put(ModEntities.FACELESS_HUNTER.get(), FacelessHunterEntity.createAttributes().build());
+        event.put(ModEntities.SPIRIT_WORLD_PLUNDERER.get(), SpiritWorldPlundererEntity.createAttributes().build());
+        event.put(ModEntities.MANHAL_FISH.get(), ManhalFishEntity.createAttributes().build());
+        event.put(ModEntities.RAINBOW_SALAMANDER.get(), RainbowSalamanderEntity.createAttributes().build());
+        event.put(ModEntities.ELDER_TREE.get(), ElderTreeEntity.createAttributes().build());
+        event.put(ModEntities.MIRROR_DRAGON.get(), MirrorDragonEntity.createAttributes().build());
+        event.put(ModEntities.DREAM_CATCHER.get(), DreamCatcherEntity.createAttributes().build());
+        event.put(ModEntities.TREE_MENTOR.get(), TreeMentorEntity.createAttributes().build());
+        event.put(ModEntities.BLACK_MOSQUITO.get(), BlackMosquitoEntity.createAttributes().build());
+        event.put(ModEntities.SPHINX.get(), SphinxEntity.createAttributes().build());
+        event.put(ModEntities.LIONMAN.get(), LionmanEntity.createAttributes().build());
+        event.put(ModEntities.BEWITCHING_SWARM.get(), BewitchingSwarmEntity.createAttributes().build());
+        event.put(ModEntities.CRYSTAL_THREADWORM.get(), CrystalThreadwormEntity.createAttributes().build());
+        event.put(ModEntities.DREAM_MOUSE.get(), DreamMouseEntity.createAttributes().build());
+        event.put(ModEntities.SOUL_SNATCHER.get(), SoulSnatcherEntity.createAttributes().build());
+        event.put(ModEntities.PUPPET_INSECT.get(), PuppetInsectEntity.createAttributes().build());
+        event.put(ModEntities.SPIRIT_EATER.get(), SpiritEaterEntity.createAttributes().build());
+        event.put(ModEntities.SHADOWLESS_DEMONIC_WOLF.get(), ShadowlessDemonicWolfEntity.createAttributes().build());
+        event.put(ModEntities.SISKUN_DEMON_WORM.get(), SiskunDemonWormEntity.createAttributes().build());
+        event.put(ModEntities.GOLDEN_PHOENIX.get(), GoldenPhoenixEntity.createAttributes().build());
         event.put(ModEntities.FIRE_RAVEN.get(), FireRavenEntity.createAttributes().build());
         event.put(ModEntities.SILVER_RAPIER.get(), SilverRapierEntity.createAttributes().build());
         event.put(ModEntities.BEYONDER_NPC.get(), BeyonderNPCEntity.createAttributes().build());
@@ -271,6 +276,167 @@ public class ModEvents {
 
     @SubscribeEvent
     public static void onRegisterSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(
+                ModEntities.LAVOS_SQUID.get(),
+                SpawnPlacementTypes.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkWaterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.HORNACIS_GOAT.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkNeutralSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.MIST_TREANT.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.FACELESS_HUNTER.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.SPIRIT_WORLD_PLUNDERER.get(),
+                SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.MANHAL_FISH.get(),
+                SpawnPlacementTypes.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkWaterSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.RAINBOW_SALAMANDER.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkNeutralSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.ELDER_TREE.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkNeutralSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.MIRROR_DRAGON.get(),
+                SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.DREAM_CATCHER.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.TREE_MENTOR.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkNeutralSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.BLACK_MOSQUITO.get(),
+                SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.SPHINX.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkNeutralSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.LIONMAN.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.BEWITCHING_SWARM.get(),
+                SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.CRYSTAL_THREADWORM.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.DREAM_MOUSE.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.SOUL_SNATCHER.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.PUPPET_INSECT.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.SPIRIT_EATER.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.SHADOWLESS_DEMONIC_WOLF.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.SISKUN_DEMON_WORM.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkHostileSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+                ModEntities.GOLDEN_PHOENIX.get(),
+                SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BeyonderCreatureEntity::checkNeutralSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
         event.register(
                 ModEntities.BEYONDER_NPC.get(),
                 SpawnPlacementTypes.ON_GROUND,
