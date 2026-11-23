@@ -510,7 +510,7 @@ public class TransformationRenderer {
         if (tyrantMythicalCreatureModel == null) {
             tyrantMythicalCreatureModel = new TyrantMythicalCreatureModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(TyrantMythicalCreatureModel.LAYER_LOCATION));
         }
-        MythicalFormRenderer.render(tyrantMythicalCreatureModel, "tyrant", true, 2.0F, 0F, poseStack, bufferSource, packedLight, entity, partialTick);
+        MythicalFormRenderer.render(tyrantMythicalCreatureModel, "tyrant", true, 1.6F, 0F, poseStack, bufferSource, packedLight, entity, partialTick);
     }
 
     private static void renderEnergyMass(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {

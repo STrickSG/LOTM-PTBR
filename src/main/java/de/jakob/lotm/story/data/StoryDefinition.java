@@ -42,6 +42,14 @@ public final class StoryDefinition {
 
     public record Particles(ResourceLocation type, int density, double spread, double fall) {}
 
+    public record Document(String id, StoryText title, StoryText author, String style, List<StoryText> pages,
+                           @Nullable StoryCondition until) {}
+
+    public record KnowledgeTopic(String id, StoryText title, int order) {}
+
+    public record KnowledgeEntry(String id, String topic, StoryText title, StoryText text, StoryCondition when,
+                                 @Nullable StoryCondition until, int order) {}
+
     public record Exclude(String location, double radius) {}
 
     private final ResourceLocation id;
@@ -63,6 +71,9 @@ public final class StoryDefinition {
     private final Map<String, Barrier> barriers = new LinkedHashMap<>();
     private final Map<String, Area> areas = new LinkedHashMap<>();
     private final List<Area> atmosphere = new ArrayList<>();
+    private final Map<String, Document> documents = new LinkedHashMap<>();
+    private final Map<String, KnowledgeTopic> knowledgeTopics = new LinkedHashMap<>();
+    private final Map<String, KnowledgeEntry> knowledge = new LinkedHashMap<>();
 
     /** One thing to build before the story starts, with the line the loading screen shows while it is built. */
     public record PrepareItem(String id, StoryText text) {}
@@ -217,6 +228,54 @@ public final class StoryDefinition {
                 }
             }
         }
+        if (json.has("documents")) {
+            for (var entry : json.getAsJsonObject("documents").entrySet()) {
+                if (entry.getKey().startsWith("_")) continue;
+                String did = entry.getKey();
+                parse.setLocation(file + " > document '" + did + "'");
+                try {
+                    JsonObject d = entry.getValue().getAsJsonObject();
+                    List<StoryText> pages = new ArrayList<>();
+                    var pagesEl = d.get("pages");
+                    if (pagesEl != null) {
+                        if (pagesEl.isJsonArray()) pagesEl.getAsJsonArray().forEach(e -> pages.add(StoryText.parse(e)));
+                        else pages.add(StoryText.parse(pagesEl));
+                    }
+                    documents.put(did, new Document(did, StoryText.parse(d.get("title")), StoryText.parse(d.get("author")),
+                            StoryJson.getString(d, "style", "letter"), pages, d.has("until") ? StoryConditions.parseField(d, "until") : null));
+                } catch (Exception e) {
+                    warnings.add("Skipped document '" + did + "' in " + file + ": " + e.getMessage());
+                }
+            }
+        }
+        if (json.has("knowledge")) {
+            JsonObject k = json.getAsJsonObject("knowledge");
+            if (k.has("topics")) {
+                for (var entry : k.getAsJsonObject("topics").entrySet()) {
+                    if (entry.getKey().startsWith("_")) continue;
+                    JsonObject t = entry.getValue().getAsJsonObject();
+                    knowledgeTopics.put(entry.getKey(), new KnowledgeTopic(entry.getKey(), StoryText.parse(t.get("title")),
+                            StoryJson.getInt(t, "order", knowledgeTopics.size())));
+                }
+            }
+            if (k.has("entries")) {
+                for (var entry : k.getAsJsonObject("entries").entrySet()) {
+                    if (entry.getKey().startsWith("_")) continue;
+                    String kid = entry.getKey();
+                    parse.setLocation(file + " > knowledge '" + kid + "'");
+                    try {
+                        JsonObject e = entry.getValue().getAsJsonObject();
+                        StoryCondition when = e.has("when") ? StoryConditions.parseField(e, "when")
+                                : StoryConditions.parse(flagCondition("know." + kid));
+                        knowledge.put(kid, new KnowledgeEntry(kid, StoryJson.requireString(e, "topic"), StoryText.parse(e.get("title")),
+                                StoryText.parse(e.get("text")), when, e.has("until") ? StoryConditions.parseField(e, "until") : null,
+                                StoryJson.getInt(e, "order", knowledge.size())));
+                    } catch (Exception ex) {
+                        warnings.add("Skipped knowledge entry '" + kid + "' in " + file + ": " + ex.getMessage());
+                    }
+                }
+            }
+        }
         if (json.has("quests")) {
             for (var entry : json.getAsJsonObject("quests").entrySet()) {
                 if (entry.getKey().startsWith("_")) continue;
@@ -344,6 +403,19 @@ public final class StoryDefinition {
             if (p.styleRef == null && p.inlineStyle == null) warnings.add("Path '" + p.id + "' has no style");
         }
         if (start.isEmpty()) warnings.add("Story has no 'start' quests - nothing will happen when it begins");
+        for (KnowledgeEntry e : knowledge.values()) {
+            if (!knowledgeTopics.containsKey(e.topic())) warnings.add("Knowledge entry '" + e.id() + "' uses unknown topic '" + e.topic() + "'");
+        }
+        for (String ref : parse.documentRefs) {
+            if (!documents.containsKey(ref)) warnings.add("Unknown document '" + ref + "'");
+        }
+    }
+
+    private static JsonObject flagCondition(String name) {
+        JsonObject o = new JsonObject();
+        o.addProperty("type", "flag");
+        o.addProperty("name", name);
+        return o;
     }
 
     public ResourceLocation id() { return id; }
@@ -368,6 +440,10 @@ public final class StoryDefinition {
     public Map<String, Area> areas() { return Collections.unmodifiableMap(areas); }
     public List<Area> atmosphere() { return Collections.unmodifiableList(atmosphere); }
     public Prepare prepare() { return prepare; }
+    public Map<String, Document> documents() { return Collections.unmodifiableMap(documents); }
+    public @Nullable Document document(String id) { return documents.get(id); }
+    public Map<String, KnowledgeTopic> knowledgeTopics() { return Collections.unmodifiableMap(knowledgeTopics); }
+    public Map<String, KnowledgeEntry> knowledge() { return Collections.unmodifiableMap(knowledge); }
 
     private static PrepareItem prepareItem(com.google.gson.JsonElement el) {
         if (el.isJsonObject()) {

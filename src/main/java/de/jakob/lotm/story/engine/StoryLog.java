@@ -165,7 +165,7 @@ public final class StoryLog {
             Visit v = visits.get(i);
             chapters.add(new StoryHistory.Chapter(v.title, v.description, i == visits.size() - 1 && !p.finished(), v.items));
         }
-        return new StoryHistory(log, chapters, p.finished());
+        return new StoryHistory(log, chapters, p.finished(), StoryJournal.documents(ctx, player), StoryJournal.topics(ctx, player));
     }
 
     private static Visit chapterVisit(StoryContext ctx, ServerPlayer player, String chapterId) {

@@ -110,4 +110,125 @@ public final class StoryItems {
             if (!player.getInventory().add(stack)) player.drop(stack, false);
         }
     }
+
+    public static void give(ServerPlayer p, ItemStack stack) {
+        give(p, stack, -1);
+    }
+
+    public static void give(ServerPlayer p, ItemStack stack, int untilSequence) {
+        if (stack.isEmpty()) return;
+        mark(stack);
+        record(p, stack, untilSequence);
+        if (!p.getInventory().add(stack)) p.drop(stack, false);
+    }
+
+    public static boolean sameStoryItem(ItemStack owned, ItemStack known) {
+        return !owned.isEmpty() && owned.is(known.getItem()) && isStoryItem(owned)
+                && java.util.Objects.equals(owned.get(DataComponents.CUSTOM_NAME), known.get(DataComponents.CUSTOM_NAME));
+    }
+
+    private static boolean recoverable(ItemStack stack, int until) {
+        if (until >= 0) return true;
+        if (stack.has(DataComponents.FOOD)) return false;
+        if (stack.has(DataComponents.CUSTOM_NAME)) return true;
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(LOTMCraft.MOD_ID)
+                || ingredientSequence(stack) >= 0;
+    }
+
+    private static int ingredientSequence(ItemStack stack) {
+        int seq = -1;
+        for (de.jakob.lotm.beyonders.potions.PotionRecipe r : de.jakob.lotm.beyonders.potions.PotionRecipes.RECIPES) {
+            for (ItemStack need : de.jakob.lotm.story.action.StoryExtras.ingredients(r)) {
+                if (need != null && stack.is(need.getItem())) seq = Math.max(seq, r.potion().getSequence());
+            }
+        }
+        return seq;
+    }
+
+    private static void record(ServerPlayer p, ItemStack stack, int until) {
+        if (!StoryManager.isEnabled(p.server)) return;
+        int seq = until >= 0 ? until : (stack.has(DataComponents.CUSTOM_NAME) ? -1 : ingredientSequence(stack));
+        if (!recoverable(stack, until)) return;
+        StorySavedData data = StorySavedData.get(p.server);
+        ListTag ledger = data.itemLedger(p.getUUID());
+        for (Tag t : ledger) {
+            CompoundTag e = (CompoundTag) t;
+            ItemStack known = ItemStack.parseOptional(p.registryAccess(), e.getCompound("Item"));
+            if (!known.isEmpty() && sameStoryItem(stack, known)) {
+                e.putInt("Count", e.getInt("Count") + stack.getCount());
+                e.putInt("Until", seq);
+                data.setDirty();
+                return;
+            }
+        }
+        CompoundTag e = new CompoundTag();
+        e.put("Item", stack.copyWithCount(1).save(p.registryAccess()));
+        e.putInt("Count", stack.getCount());
+        e.putInt("Until", seq);
+        ledger.add(e);
+        data.setDirty();
+    }
+
+    public static void forget(ServerPlayer p, java.util.function.Predicate<ItemStack> matcher, int count) {
+        if (count <= 0) return;
+        StorySavedData data = StorySavedData.get(p.server);
+        ListTag ledger = data.itemLedger(p.getUUID());
+        for (Iterator<Tag> it = ledger.iterator(); it.hasNext() && count > 0; ) {
+            CompoundTag e = (CompoundTag) it.next();
+            ItemStack known = ItemStack.parseOptional(p.registryAccess(), e.getCompound("Item"));
+            if (known.isEmpty() || !matcher.test(known)) continue;
+            int n = Math.min(count, e.getInt("Count"));
+            count -= n;
+            if (e.getInt("Count") - n <= 0) it.remove(); else e.putInt("Count", e.getInt("Count") - n);
+            data.setDirty();
+        }
+    }
+
+    public static void updateRecord(ServerPlayer p, ItemStack stack) {
+        StorySavedData data = StorySavedData.get(p.server);
+        for (Tag t : data.itemLedger(p.getUUID())) {
+            CompoundTag e = (CompoundTag) t;
+            ItemStack known = ItemStack.parseOptional(p.registryAccess(), e.getCompound("Item"));
+            if (!known.isEmpty() && sameStoryItem(stack, known)) {
+                e.put("Item", stack.copyWithCount(1).save(p.registryAccess()));
+                data.setDirty();
+                return;
+            }
+        }
+    }
+
+    public static int recover(ServerPlayer p) {
+        StorySavedData data = StorySavedData.get(p.server);
+        ListTag ledger = data.itemLedger(p.getUUID());
+        int sequence = de.jakob.lotm.util.BeyonderData.isBeyonder(p) ? de.jakob.lotm.util.BeyonderData.getSequence(p) : 10;
+        java.util.List<ItemStack> owned = new java.util.ArrayList<>();
+        var inv = p.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) owned.add(inv.getItem(i));
+        for (int i = 0; i < p.getEnderChestInventory().getContainerSize(); i++) owned.add(p.getEnderChestInventory().getItem(i));
+        owned.add(p.containerMenu.getCarried());
+        ListTag kept = data.keptItems(p.getUUID());
+        if (kept != null) for (Tag t : kept) owned.add(ItemStack.parseOptional(p.registryAccess(), (CompoundTag) t));
+        int given = 0;
+        for (Iterator<Tag> it = ledger.iterator(); it.hasNext(); ) {
+            CompoundTag e = (CompoundTag) it.next();
+            ItemStack known = ItemStack.parseOptional(p.registryAccess(), e.getCompound("Item"));
+            int until = e.getInt("Until");
+            if (known.isEmpty() || (until >= 0 && sequence <= until)) {
+                it.remove();
+                data.setDirty();
+                continue;
+            }
+            int have = 0;
+            for (ItemStack s : owned) if (sameStoryItem(s, known)) have += s.getCount();
+            int missing = e.getInt("Count") - have;
+            while (missing > 0) {
+                int n = Math.min(missing, known.getMaxStackSize());
+                ItemStack back = known.copyWithCount(n);
+                if (!inv.add(back)) p.drop(back, false);
+                missing -= n;
+                given += n;
+            }
+        }
+        return given;
+    }
 }

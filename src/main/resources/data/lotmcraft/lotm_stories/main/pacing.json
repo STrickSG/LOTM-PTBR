@@ -1,0 +1,1056 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Written by tools/story/gen_pacing.py: Act 3 rumours (church / alone).",
+  "quests": {},
+  "interactions": [
+    {
+      "id": "a3_rumour_docks",
+      "priority": 6,
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_church_start"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_solo_start"
+            }
+          ]
+        },
+        {
+          "type": "var",
+          "name": "a3_heard.docks",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_heard.docks",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "a3_rumours",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a3_rumour"
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Bargeman Tuck",
+          "lines": [
+            {
+              "text": "He's mending a net that doesn't need mending, so he has an excuse to stay near the water.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Pulled him out myself, this morning. Young fellow. Church collar under his coat - they came for him quick enough.",
+            "He wasn't drowned, mind. Drowned men don't have that look. He'd been running - from up by the Memorial square, the way the canal bends.",
+            "And there was a woman on the bridge the whole time. Grey coat. Didn't help, didn't shout. Just watched him go under, and then watched me pull him out."
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "A grey coat. The grey-coats are the Order's.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "The courier saw something near the Memorial square - and someone made sure he didn't get to tell it.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "You've pieced it together.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "entity": {
+        "tag": "story_a3_rumour_docks"
+      }
+    },
+    {
+      "id": "a3_rumour_bill",
+      "priority": 6,
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_church_start"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_solo_start"
+            }
+          ]
+        },
+        {
+          "type": "var",
+          "name": "a3_heard.bill",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_heard.bill",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "a3_rumours",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a3_rumour"
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A printed bill, fresh paste still wet at the corners:",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "'THE FOUNDERS' MEMORIAL. The Lord Chancellor, Aldric Harrow, will address the city from the Memorial steps.'",
+              "italic": true,
+              "color": "gray"
+            },
+            {
+              "text": "Someone has scratched the Chancellor's printed face out with a nail. Carefully. All the way through.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Most people would tear the bill down. This was patient.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "When he takes the stage - the courier's scrap of letter. The Chancellor takes the stage at the Memorial.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "You've pieced it together.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "block": {
+        "location": "city_market.board",
+        "radius": 2.5
+      }
+    },
+    {
+      "id": "a3_rumour_alley",
+      "priority": 6,
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_church_start"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_solo_start"
+            }
+          ]
+        },
+        {
+          "type": "var",
+          "name": "a3_heard.alley",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_heard.alley",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "a3_rumours",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a3_rumour"
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Fitch, rag-and-bone man",
+          "lines": [
+            "Funny week. Gents in good boots coming down here, paying silver for keys. Not doors - roofs.",
+            "Every roof that looks onto the Memorial square. Which one sees the steps best, they want to know. Which one's got a ladder on the back.",
+            "One of 'em was a woman. Grey coat. Paid double for me to forget her face. I've forgotten it already, see?"
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Roofs over the square. Someone wants a clear line to the steps.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "Grey coat again.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "You've pieced it together.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "entity": {
+        "tag": "story_a3_rumour_alley"
+      }
+    },
+    {
+      "id": "a3_rumour_foreman",
+      "priority": 6,
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_church_start"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_solo_start"
+            }
+          ]
+        },
+        {
+          "type": "var",
+          "name": "a3_heard.foreman",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_heard.foreman",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "a3_rumours",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a3_rumour"
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Foreman Dunmore",
+          "lines": [
+            {
+              "text": "Carpenters are hammering together a stage of fresh pine. The foreman shouts at them on reflex.",
+              "italic": true,
+              "color": "gray"
+            },
+            "One speaker, one stage, three days. And everyone wants to look at it.",
+            "Chancellor's people came twice. Not his guards - a steward, soft hands. Asked which door he'd come up by, how long he'd stand there, where the kitchen is. Paid for a copy of the plans.",
+            "I gave him one. He's from the Chancellor's own house, isn't he? Who'd say no?"
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Someone in the Chancellor's own household is measuring the stage he'll stand on.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "Whoever's doing this has help inside.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "You've pieced it together.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "entity": {
+        "tag": "story_a3_rumour_foreman"
+      }
+    },
+    {
+      "id": "a3_rumour_clerk",
+      "priority": 6,
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_church_start"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_solo_start"
+            }
+          ]
+        },
+        {
+          "type": "var",
+          "name": "a3_heard.clerk",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_heard.clerk",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "a3_rumours",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a3_rumour"
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Records Clerk Abernathy",
+          "lines": [
+            {
+              "text": "He eats his lunch on the gate steps, and talks like a man who's been waiting for someone to listen.",
+              "italic": true,
+              "color": "gray"
+            },
+            "You know what the Chancellor's been doing? Reading. Old files, from the sealed shelves.",
+            "Ten years ago he signed a cordon order for a valley out west. Fire, they said. Sealed the file himself.",
+            "Last month he had it brought up again. Asked questions about it in council. Nobody's asked about that valley in ten years."
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 10,
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "A valley out west, under cordon, ten years ago. That's my valley.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "He's reading about my home. And someone wants him dead before he finishes.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_rumours",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "italic": true,
+                      "color": "gray"
+                    },
+                    {
+                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "You've pieced it together.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "entity": {
+        "tag": "story_a3_rumour_clerk"
+      }
+    },
+    {
+      "id": "a3_market_envoy_offer",
+      "entity": {
+        "tag": "story_a3_market_envoy"
+      },
+      "priority": 6,
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_solo_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_overheard"
+        },
+        {
+          "type": "var",
+          "name": "act3_side",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "a3_envoy_offer"
+        }
+      ]
+    },
+    {
+      "id": "a3_market_envoy_idle",
+      "entity": {
+        "tag": "story_a3_market_envoy"
+      },
+      "priority": 5,
+      "if": {
+        "type": "quest_active",
+        "quest": "act3_solo_start"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "A woman in a plain coat",
+          "lines": [
+            {
+              "text": "She gives you the polite look that means 'move along'.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "a3_envoy_offer",
+      "speaker": "You",
+      "decided_by": "self",
+      "lines": [
+        {
+          "text": "The woman from the market. She's watching the crowd the way you've been listening to it.",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "offer",
+          "text": "\"I heard. I can help.\"",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Envoy Mireille Cask",
+              "lines": [
+                "Mireille Cask, Church of the Evernight Goddess. You listen well - badly enough that I noticed, well enough that nobody else did.",
+                "Lord Chancellor Harrow. The Founders' Memorial, three days. The Order wants him dead, and someone in his household is helping them.",
+                "You'd be an outsider. No badge, no protection. A formula and our thanks. Still interested?"
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Envoy Mireille Cask",
+              "lines": [
+                {
+                  "text": "She presses a folded paper into your hand: a formula, and the word for Crane's doorman.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Welcome, outsider."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "act3_side",
+              "value": "alone-church"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_church_id",
+              "value": "evernight"
+            },
+            {
+              "type": "add_var",
+              "name": "act3_intel",
+              "amount": 1
+            },
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "ingredients": "none"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_recipe",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "a3_rumour",
+              "amount": 4
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "You've offered your help to the Church.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "text": "Walk on (for now)",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Not yet. You don't even know what you'd be offering.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_church_door",
+      "speaker": "You",
+      "decided_by": "self",
+      "lines": [
+        {
+          "text": "A church. They'd want to know what you've heard - if they believe a stranger off the street.",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "offer",
+          "text": "Go in and offer what you know",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Priest",
+              "lines": [
+                "The Memorial? ...Wait here. Don't touch the candles."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "A long while later a woman in a plain coat comes out of the vestry and sits beside you, as if you'd arranged to meet.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Envoy Mireille Cask",
+              "lines": [
+                "The Churches have given the Memorial to the Evernight. I'm the one carrying it. You know more than you should, which makes you either useful or a problem.",
+                "Lord Chancellor Harrow, three days, the Memorial. The Order. Someone in his house. Help us stop it - as an outsider, no badge. A formula and our thanks.",
+                {
+                  "text": "She leaves a folded paper on the pew: the formula, and the word for Crane's doorman.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "act3_side",
+              "value": "alone-church"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_church_id",
+              "value": "evernight"
+            },
+            {
+              "type": "add_var",
+              "name": "act3_intel",
+              "amount": 1
+            },
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "ingredients": "none"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_recipe",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "a3_rumour",
+              "amount": 4
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "You've offered your help to the Church.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "id": "not_yet",
+          "text": "Not yet",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "You stand in the doorway a moment longer, then walk on.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

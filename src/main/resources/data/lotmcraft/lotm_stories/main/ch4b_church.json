@@ -2670,15 +2670,9 @@
           ]
         },
         {
-          "type": "give_book",
-          "target": "self",
-          "title": "Tom Brennan's Notebook",
-          "author": "Tom Brennan",
-          "pages": [
-            "Bought it off a man at the market. Grey coat, kind voice. Said it would make me strong enough that nobody would push me around again.\n\nHe asked if anyone in my family had strange dreams. Funny thing to ask.",
-            "Drank it. Burned like lamp oil. Felt like I could lift the barn.\n\nCan't sleep. Everything smells like meat.",
-            "There's singing at night. Nobody else hears it.\n\nI'm going to sleep in the barn so I don't hurt anyone."
-          ]
+          "type": "document",
+          "id": "tom_brennan_s_notebook",
+          "target": "self"
         }
       ]
     },
@@ -2796,7 +2790,8 @@
                     "Blackthorn Security Company",
                     "36 Zouteland Street",
                     "Ask for Officer Selwyn."
-                  ]
+                  ],
+                  "custom_model_data": 731003
                 },
                 {
                   "type": "waypoint",
@@ -2898,7 +2893,8 @@
                     "Harbour Salvage & Assurance",
                     "9 Tidewater Row",
                     "Ask for Captain Hale."
-                  ]
+                  ],
+                  "custom_model_data": 731003
                 },
                 {
                   "type": "waypoint",
@@ -3000,7 +2996,8 @@
                     "St. Lucan's Lamp Society",
                     "14 Candle Street",
                     "Ask for Brother Aurelian."
-                  ]
+                  ],
+                  "custom_model_data": 731003
                 },
                 {
                   "type": "waypoint",
@@ -3102,7 +3099,8 @@
                     "Greenhand Infirmary",
                     "5 Orchard Close",
                     "Ask for Sister Maren."
-                  ]
+                  ],
+                  "custom_model_data": 731003
                 },
                 {
                   "type": "waypoint",
@@ -3204,7 +3202,8 @@
                     "The Iron Hall Boxing Club",
                     "22 Anvil Lane",
                     "Ask for Warden Roth."
-                  ]
+                  ],
+                  "custom_model_data": 731003
                 },
                 {
                   "type": "waypoint",
@@ -3230,5 +3229,21 @@
         }
       ]
     }
-  ]
+  ],
+  "documents": {
+    "tom_brennan_s_notebook": {
+      "title": "Tom Brennan's Notebook",
+      "author": "Tom Brennan",
+      "style": "note",
+      "pages": [
+        "Bought it off a man at the market. Grey coat, kind voice. Said it would make me strong enough that nobody would push me around again.\n\nHe asked if anyone in my family had strange dreams. Funny thing to ask.",
+        "Drank it. Burned like lamp oil. Felt like I could lift the barn.\n\nCan't sleep. Everything smells like meat.",
+        "There's singing at night. Nobody else hears it.\n\nI'm going to sleep in the barn so I don't hurt anyone."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    }
+  }
 }

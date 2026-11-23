@@ -121,7 +121,8 @@
           "lore": [
             "Wax, twine, a seal shaped like an eye.",
             "It hums. It hums like your locket does."
-          ]
+          ],
+          "custom_model_data": 731009
         },
         {
           "type": "delay",
@@ -309,7 +310,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -328,27 +329,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Lieutenant Hester",
-                  "lines": [
-                    {
-                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother. He asked questions too. Good ones.",
-                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
-                    {
-                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
-                      "italic": true,
-                      "color": "gray"
-                    }
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -445,9 +516,62 @@
             "text": "Vance Manor",
             "color": "gold"
           }
+        },
+        {
+          "type": "set_var",
+          "name": "wait_order_debt",
+          "value": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 2400,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wait_order_debt",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "His secretary says he receives in the afternoon. A lord's afternoon starts when he decides it does."
+          ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You have some time before this starts. The city's yours until then.",
+            "italic": true,
+            "color": "gray"
+          }
         }
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "wait_order_debt"
+          },
+          "description": "Wait for Lord Vance to receive callers",
+          "_pacing": true,
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "A note from Vance Manor: His Lordship will receive you now.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
         {
           "type": "trigger",
           "id": "relic_collected",
@@ -514,7 +638,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -533,27 +657,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Lieutenant Hester",
-                  "lines": [
-                    {
-                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother. He asked questions too. Good ones.",
-                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
-                    {
-                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
-                      "italic": true,
-                      "color": "gray"
-                    }
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -730,7 +924,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -749,27 +943,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Lieutenant Hester",
-                  "lines": [
-                    {
-                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother. He asked questions too. Good ones.",
-                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
-                    {
-                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
-                      "italic": true,
-                      "color": "gray"
-                    }
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -804,12 +1068,8 @@
           ]
         },
         {
-          "type": "give_book",
-          "title": "The Mirror Rhyme",
-          "author": "Lieutenant Hester",
-          "pages": [
-            "First the glass that shows you young,\nthen the door that never shut;\nthen the room where no one stands,\nand last, the fire. Not before."
-          ]
+          "type": "document",
+          "id": "the_mirror_rhyme"
         }
       ],
       "objectives": [
@@ -882,7 +1142,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -901,27 +1161,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Lieutenant Hester",
-                  "lines": [
-                    {
-                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother. He asked questions too. Good ones.",
-                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
-                    {
-                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
-                      "italic": true,
-                      "color": "gray"
-                    }
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -933,7 +1263,7 @@
     "order_shipment": {
       "chapter": "act2_order",
       "title": "Night Shipment",
-      "description": "[Escort] Guard the Order's wagon from the bookbinder's to the ruined chapel, at night, through country where things hunt. Stay with it.",
+      "description": "[Escort] Guard the Order's wagon from the bookbinder's to the ruined chapel. It leaves at nightfall, through country where things hunt. Stay with it.",
       "mode": "sequential",
       "on_start": [
         {
@@ -942,47 +1272,34 @@
           "value": 1
         },
         {
+          "type": "set_var",
+          "name": "wagon_rolling",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "wait_order_shipment",
+          "value": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 3600,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wait_order_shipment",
+              "value": 1
+            }
+          ]
+        },
+        {
           "type": "dialogue",
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "A wagon leaves tonight. Crates of books, officially. Will anything stop it? Not if you're beside it."
+            "A wagon leaves tonight. Crates of books, officially.",
+            "Be behind the shop when it's dark. Will anything stop it? Not if you're beside it."
           ]
-        },
-        {
-          "type": "time",
-          "set": "night"
-        },
-        {
-          "type": "spawn",
-          "location": "order_undercroft.front",
-          "tag": "story_wagon",
-          "name": {
-            "text": "Order Wagon",
-            "color": "gray"
-          },
-          "npc": {
-            "form": "minecraft:mule",
-            "look_at_players": false
-          },
-          "yaw": 0,
-          "dz": -4,
-          "unique": true
-        },
-        {
-          "type": "npc",
-          "tag": "story_wagon",
-          "route": [
-            {
-              "location": "safehouse",
-              "dz": 6
-            },
-            {
-              "location": "haunted_ruin",
-              "dz": -12
-            }
-          ],
-          "speed": 0.45
         },
         {
           "type": "waypoint",
@@ -991,9 +1308,211 @@
             "text": "The ruined chapel",
             "color": "gold"
           }
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You have time before nightfall. The city's yours until then.",
+            "italic": true,
+            "color": "gray"
+          }
         }
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "var",
+                "name": "wait_order_shipment"
+              }
+            ]
+          },
+          "description": "Wait for nightfall - the wagon leaves after dark",
+          "_pacing": true,
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "order_undercroft.front",
+              "tag": "story_wagon",
+              "name": {
+                "text": "Order Wagon",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "minecraft:mule",
+                "look_at_players": false
+              },
+              "yaw": 0,
+              "dz": -4,
+              "unique": true
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Nightfall. The wagon is waiting behind the bookbinder's.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "order_undercroft.front",
+          "radius": 8,
+          "name": "the wagon",
+          "description": "Meet the wagon behind the bookbinder's",
+          "on_complete": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Driver",
+              "lines": [
+                "You're the one? Good. Don't talk to the mule, she bites."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_wagon",
+              "route": [
+                {
+                  "location": "safehouse",
+                  "dz": 6
+                }
+              ],
+              "speed": 0.45
+            },
+            {
+              "type": "set_var",
+              "name": "wagon_rolling",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "description": "Stay with the wagon to the safehouse road",
+          "condition": [
+            {
+              "type": "near",
+              "location": "safehouse",
+              "radius": 18
+            },
+            {
+              "type": "near_entity",
+              "tag": "story_wagon",
+              "radius": 16
+            }
+          ],
+          "on_complete": [
+            {
+              "type": "sound",
+              "sound": "minecraft:block.wood.break",
+              "volume": 1.0,
+              "pitch": 0.6
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Driver",
+              "lines": [
+                "Axle pin's sheared. Five minutes. Keep them off me."
+              ]
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:zombie",
+              "location": "safehouse",
+              "dx": 10,
+              "dz": 14,
+              "tag": "story_axle_raider",
+              "name": {
+                "text": "Night Thing",
+                "color": "dark_red"
+              }
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:zombie",
+              "location": "safehouse",
+              "dx": -10,
+              "dz": 12,
+              "tag": "story_axle_raider",
+              "name": {
+                "text": "Night Thing",
+                "color": "dark_red"
+              }
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:skeleton",
+              "location": "safehouse",
+              "dx": 12,
+              "dz": -2,
+              "tag": "story_axle_raider",
+              "name": {
+                "text": "Night Thing",
+                "color": "dark_red"
+              }
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:husk",
+              "location": "safehouse",
+              "dx": -12,
+              "dz": 0,
+              "tag": "story_axle_raider",
+              "name": {
+                "text": "Night Thing",
+                "color": "dark_red"
+              }
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "They come out of the dark from both sides of the road.",
+                "italic": true,
+                "color": "red"
+              }
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_axle_raider",
+          "count": 4,
+          "description": "Hold the road while the axle is mended",
+          "on_complete": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Driver",
+              "lines": [
+                "That'll hold. Probably. Up you get."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_wagon",
+              "route": [
+                {
+                  "location": "haunted_ruin",
+                  "dz": -12
+                }
+              ],
+              "speed": 0.45
+            }
+          ]
+        },
         {
           "type": "condition",
           "description": "Bring the wagon safely to the ruined chapel",
@@ -1012,6 +1531,15 @@
         }
       ],
       "on_complete": [
+        {
+          "type": "set_var",
+          "name": "wagon_rolling",
+          "value": 0
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_axle_raider"
+        },
         {
           "type": "npc",
           "tag": "story_wagon",
@@ -1068,7 +1596,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -1087,27 +1615,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Lieutenant Hester",
-                  "lines": [
-                    {
-                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother. He asked questions too. Good ones.",
-                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
-                    {
-                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
-                      "italic": true,
-                      "color": "gray"
-                    }
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1121,6 +1719,10 @@
           "quest": "order_shipment"
         },
         {
+          "type": "var",
+          "name": "wagon_rolling"
+        },
+        {
           "type": "near_entity",
           "tag": "story_wagon",
           "radius": 48,
@@ -1128,6 +1730,20 @@
         }
       ],
       "on_fail": [
+        {
+          "type": "set_var",
+          "name": "wagon_rolling",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "wait_order_shipment",
+          "value": 0
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_axle_raider"
+        },
         {
           "type": "set_var",
           "name": "board_busy",
@@ -1164,41 +1780,51 @@
         }
       ],
       "every": {
-        "seconds": 20,
+        "seconds": 25,
         "actions": [
           {
-            "type": "spawn",
-            "entity": "minecraft:zombie",
-            "dx": 10,
-            "dz": 6,
-            "tag": "story_night_raider",
-            "name": {
-              "text": "Night Thing",
-              "color": "dark_red"
-            }
-          },
-          {
-            "type": "spawn",
-            "entity": "minecraft:skeleton",
-            "dx": -9,
-            "dz": -7,
-            "tag": "story_night_raider",
-            "name": {
-              "text": "Night Thing",
-              "color": "dark_red"
-            }
-          },
-          {
-            "type": "actionbar",
-            "target": "all",
-            "text": {
-              "text": "Shapes on the road's edge. Keep them off the wagon.",
-              "italic": true,
-              "color": "gray"
-            }
+            "type": "if",
+            "condition": {
+              "type": "var",
+              "name": "wagon_rolling"
+            },
+            "then": [
+              {
+                "type": "spawn",
+                "entity": "minecraft:zombie",
+                "dx": 10,
+                "dz": 6,
+                "tag": "story_night_raider",
+                "name": {
+                  "text": "Night Thing",
+                  "color": "dark_red"
+                }
+              },
+              {
+                "type": "spawn",
+                "entity": "minecraft:skeleton",
+                "dx": -9,
+                "dz": -7,
+                "tag": "story_night_raider",
+                "name": {
+                  "text": "Night Thing",
+                  "color": "dark_red"
+                }
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "Shapes on the road's edge. Keep them off the wagon.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              }
+            ]
           }
         ]
-      }
+      },
+      "_pacing": true
     },
     "order_witness": {
       "chapter": "act2_order",
@@ -1221,30 +1847,91 @@
           ]
         },
         {
-          "type": "spawn",
-          "location": "inn.stable",
-          "tag": "story_witness",
-          "name": {
-            "text": "Odo Pratt",
-            "color": "gray"
-          },
-          "npc": {
-            "form": "minecraft:villager",
-            "form_nbt": "{VillagerData:{profession:\"minecraft:leatherworker\",level:2,type:\"minecraft:plains\"}}"
-          },
-          "yaw": 0,
-          "unique": true
-        },
-        {
           "type": "waypoint",
           "location": "inn",
           "name": {
             "text": "The Drowned Lantern",
             "color": "gold"
           }
+        },
+        {
+          "type": "set_var",
+          "name": "wait_order_witness",
+          "value": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 3600,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wait_order_witness",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "He only shows himself at the Drowned Lantern after dark. You have time; use it how you like."
+          ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You have some time before this starts. The city's yours until then.",
+            "italic": true,
+            "color": "gray"
+          }
         }
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "var",
+                "name": "wait_order_witness"
+              }
+            ]
+          },
+          "description": "Wait for evening - Pratt only drinks after dark",
+          "_pacing": true,
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "inn.stable",
+              "tag": "story_witness",
+              "name": {
+                "text": "Odo Pratt",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:leatherworker\",level:2,type:\"minecraft:plains\"}}"
+              },
+              "yaw": 0,
+              "unique": true
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Evening. Odo Pratt will be at the Drowned Lantern by now.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
         {
           "type": "trigger",
           "id": "witness_found",
@@ -1310,7 +1997,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -1329,27 +2016,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Lieutenant Hester",
-                  "lines": [
-                    {
-                      "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother. He asked questions too. Good ones.",
-                    "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
-                    {
-                      "text": "She sets the clock down, exactly square to the table, and the moment is over.",
-                      "italic": true,
-                      "color": "gray"
-                    }
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New work on the board below the bookbinder's.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1610,26 +2367,51 @@
     "order_trial": {
       "chapter": "act2_order",
       "title": "Trial of the Potion",
-      "description": "Something stronger than you, in the undercroft hall. Win, and earn the next formula tonight. Lose, and you just wait for it.",
+      "description": "Something stronger than you, waiting in a clearing outside the city. Win, and earn the next formula tonight. Lose, and you just wait for it.",
       "on_start": [
         {
-          "type": "beyonder",
-          "location": "order_undercroft.lieutenant",
-          "tag": "story_trial_foe",
-          "count": 1,
-          "pathway": "player",
-          "sequence": -1,
-          "hostile": true,
-          "name": {
-            "text": "The Examiner",
-            "color": "dark_red"
-          },
-          "spread": 3,
-          "dz": 4
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The Examiner won't fight you inside the walls. A clearing just east of the city - go there.",
+            "italic": true,
+            "color": "gray"
+          }
         }
       ],
-      "time_limit": 300,
+      "mode": "sequential",
+      "time_limit": 600,
       "objectives": [
+        {
+          "type": "reach",
+          "location": "trial_ground",
+          "radius": 9,
+          "name": "the Examiner's clearing",
+          "on_complete": [
+            {
+              "type": "beyonder",
+              "location": "trial_ground.examiner",
+              "tag": "story_trial_foe",
+              "count": 1,
+              "pathway": "player",
+              "sequence": -1,
+              "hostile": true,
+              "name": {
+                "text": "The Examiner",
+                "color": "dark_red"
+              },
+              "spread": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Examiner",
+              "lines": [
+                "Out here no one will ask what the noise was. Show me what the potion made of you."
+              ]
+            }
+          ]
+        },
         {
           "type": "kill",
           "tag": "story_trial_foe",
@@ -1895,6 +2677,62 @@
   },
   "interactions": [
     {
+      "id": "organization_quiet_talk",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "priority": 4,
+      "if": [
+        {
+          "type": "var",
+          "name": "mentor_story_ready"
+        },
+        {
+          "type": "var",
+          "name": "mentor_story_heard",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "mentor_story_heard",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            {
+              "text": "Hester has no work for you. She seems to have none for herself either.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            {
+              "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
+              "italic": true,
+              "color": "gray"
+            },
+            "I had a brother. He asked questions too. Good ones.",
+            "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
+            {
+              "text": "She sets the clock down, exactly square to the table, and the moment is over.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "hester_intro",
       "entity": {
         "tag": "story_order_hester"
@@ -1959,8 +2797,29 @@
       },
       "actions": [
         {
-          "type": "show_choice",
-          "choice": "order_board_menu"
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The lectern is bare. Nothing new tonight - come back later.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ],
+          "else": [
+            {
+              "type": "show_choice",
+              "choice": "order_board_menu"
+            }
+          ],
+          "_pacing": true
         }
       ]
     },
@@ -2127,7 +2986,8 @@
           },
           "lore": [
             "It rings when you hold it still."
-          ]
+          ],
+          "custom_model_data": 731007
         }
       ]
     },
@@ -2152,7 +3012,8 @@
           },
           "lore": [
             "It has never been lit and is warm anyway."
-          ]
+          ],
+          "custom_model_data": 731011
         }
       ]
     },
@@ -2177,7 +3038,8 @@
           },
           "lore": [
             "Do not taste it."
-          ]
+          ],
+          "custom_model_data": 731012
         },
         {
           "type": "effect",
@@ -2663,14 +3525,8 @@
           "value": 1
         },
         {
-          "type": "give_book",
-          "title": "Undercroft Ledger",
-          "author": "The Order",
-          "pages": [
-            "Shipments, received:\n\n- astrolabe (Vance), pending\n- grave-salt, three jars\n- 'the quiet one', 1",
-            "Notes:\n\nThe quiet one is stable. Feeds. Sleeps most hours. Sings when the lamps are lit.\n\nDo not light the lamps.",
-            "Survivor (valley): unreadable. Keep close."
-          ]
+          "type": "document",
+          "id": "undercroft_ledger"
         },
         {
           "type": "dialogue",
@@ -2838,16 +3694,37 @@
       },
       "actions": [
         {
-          "type": "dialogue",
-          "target": "self",
-          "speaker": "Lieutenant Hester",
-          "lines": [
-            "The board's behind me. Has anything on it caught your eye? Or are you waiting for it to catch you?"
-          ]
-        },
-        {
-          "type": "show_choice",
-          "choice": "order_board_menu"
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "Nothing for you today. Is that a disappointment? It shouldn't be.",
+                "Rest. Read something. Come back later; the board refills itself, like a well."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "The board's behind me. Has anything on it caught your eye? Or are you waiting for it to catch you?"
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "order_board_menu"
+            }
+          ],
+          "_pacing": true
         }
       ]
     },
@@ -2997,7 +3874,8 @@
               },
               "lore": [
                 "Its rings turn by themselves when no one is looking."
-              ]
+              ],
+              "custom_model_data": 731013
             },
             {
               "type": "set_var",
@@ -3046,7 +3924,8 @@
               },
               "lore": [
                 "Its rings turn by themselves when no one is looking."
-              ]
+              ],
+              "custom_model_data": 731013
             },
             {
               "type": "set_var",
@@ -3104,7 +3983,8 @@
               },
               "lore": [
                 "Its rings turn by themselves when no one is looking."
-              ]
+              ],
+              "custom_model_data": 731013
             },
             {
               "type": "set_var",
@@ -3760,5 +4640,33 @@
         }
       ]
     }
-  ]
+  ],
+  "documents": {
+    "the_mirror_rhyme": {
+      "title": "The Mirror Rhyme",
+      "author": "Lieutenant Hester",
+      "style": "note",
+      "pages": [
+        "First the glass that shows you young,\nthen the door that never shut;\nthen the room where no one stands,\nand last, the fire. Not before."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "order_mirror"
+      }
+    },
+    "undercroft_ledger": {
+      "title": "Undercroft Ledger",
+      "author": "The Order",
+      "style": "ledger",
+      "pages": [
+        "Shipments, received:\n\n- astrolabe (Vance), pending\n- grave-salt, three jars\n- 'the quiet one', 1",
+        "Notes:\n\nThe quiet one is stable. Feeds. Sleeps most hours. Sings when the lamps are lit.\n\nDo not light the lamps.",
+        "Survivor (valley): unreadable. Keep close."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    }
+  }
 }

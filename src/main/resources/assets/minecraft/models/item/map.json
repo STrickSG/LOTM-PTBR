@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/map"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 731019
+      },
+      "model": "lotmcraft:item/story/map_fragment"
+    }
+  ]
+}

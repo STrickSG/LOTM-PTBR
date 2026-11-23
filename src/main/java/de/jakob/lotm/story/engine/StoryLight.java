@@ -90,6 +90,8 @@ public final class StoryLight {
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Ember Charm").withStyle(s -> s.withItalic(false).withColor(0xFFC266)));
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         stack.set(DataComponents.MAX_STACK_SIZE, 1);
+        // its own texture (tools/story/paint_story_items.py: CMD_BASE + the ember_charm index)
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(731031));
         StoryItems.mark(stack);
         return stack;
     }

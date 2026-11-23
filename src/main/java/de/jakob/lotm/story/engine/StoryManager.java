@@ -471,7 +471,10 @@ public final class StoryManager {
         // Sync first so the client has the choice's text before the screen opens.
         flush(ctx.server());
         for (ServerPlayer m : ctx.members()) {
-            if (only == null || only.equals(m.getUUID())) m.connection.send(new StoryNetwork.OpenChoice(pending.token()));
+            if (only == null || only.equals(m.getUUID())) {
+                m.connection.send(new StoryNetwork.OpenChoice(pending.token()));
+                StoryDialogueGrace.dialogueSent(m);
+            }
         }
     }
 
@@ -517,6 +520,7 @@ public final class StoryManager {
             for (StoryText line : lines) resolved.add(line.resolve(ctx, p));
             Component who = speaker.resolve(ctx, p);
             p.connection.send(new StoryNetwork.Dialogue(who, resolved));
+            StoryDialogueGrace.dialogueSent(p);
             if (i == 0) StoryLog.dialogue(ctx, who, resolved); // the log keeps what the first listener saw
         }
     }
@@ -575,6 +579,29 @@ public final class StoryManager {
         }
     }
 
+    private static boolean skipPotionPrep(StoryContext qctx, StoryQuest quest, QuestState state, List<ServerPlayer> members) {
+        List<StoryObjective> objectives = quest.objectives();
+        for (int i = 0; i < objectives.size(); i++) {
+            StoryObjective goal = objectives.get(i);
+            if (!goal.isSequenceGoal()) continue;
+            ServerPlayer strong = null;
+            for (ServerPlayer m : members) {
+                if (goal.poll(m, qctx.withPlayer(m), state) > 0) { strong = m; break; }
+            }
+            if (strong == null) continue;
+            boolean changed = false;
+            for (int j = 0; j < i; j++) {
+                StoryObjective prep = objectives.get(j);
+                if (!prep.isPotionPrep() || state.get(j) >= prep.count()) continue;
+                state.set(j, prep.count());
+                objectiveDone(qctx.withPlayer(strong), quest, state, j);
+                changed = true;
+            }
+            return changed;
+        }
+        return false;
+    }
+
     private static void pollGroup(StoryContext ctx, List<ServerPlayer> members) {
         StoryProgress p = ctx.progress();
         long now = ctx.server().overworld().getGameTime();
@@ -604,7 +631,7 @@ public final class StoryManager {
                 }
             }
             ServerPlayer contributor = null;
-            boolean changed = false;
+            boolean changed = skipPotionPrep(qctx, quest, state, members);
             for (int i = 0; i < quest.objectives().size(); i++) {
                 StoryObjective objective = quest.objectives().get(i);
                 if (!objective.isPolled() || !isEligible(quest, state, i)) continue;
@@ -681,7 +708,9 @@ public final class StoryManager {
         if (story == null) return;
         for (StoryProgress p : changed) {
             if (!p.storyId().equals(story.id().toString())) continue;
-            for (ServerPlayer m : onlineMembers(server, story, p)) syncPlayer(m);
+            List<ServerPlayer> members = onlineMembers(server, story, p);
+            for (ServerPlayer m : members) syncPlayer(m);
+            StoryJournal.announceKnowledge(server, story, p, members);
         }
     }
 

@@ -1,0 +1,1462 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Written by tools/story/gen_forsaken.py: the grey coats (never named here) and the Aurora Order cross the player's path before the Forsaken Land.",
+  "quests": {
+    "o_hook_wax": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "var",
+          "name": "act2_quests_completed",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "var",
+          "name": "act4",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "o_hook_wax_seen",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "o_hook_wax_seen",
+          "value": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 400,
+          "actions": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Word in the backstreets: men in grey coats asking about old parish records. After dark.",
+                "color": "gold",
+                "italic": true
+              }
+            },
+            {
+              "type": "waypoint",
+              "location": "city_backstreets",
+              "name": {
+                "text": "Grey coats, after dark",
+                "color": "gray"
+              }
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "o_hook_dawn": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "var",
+          "name": "act2_quests_completed",
+          "op": ">=",
+          "value": 4
+        },
+        {
+          "type": "var",
+          "name": "act4",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "o_hook_dawn_seen",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "o_hook_dawn_seen",
+          "value": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 300,
+          "actions": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Someone is preaching at the east market - about a sunrise that's coming.",
+                "color": "gold",
+                "italic": true
+              }
+            },
+            {
+              "type": "waypoint",
+              "location": "city_market",
+              "name": {
+                "text": "A preacher at the market",
+                "color": "gray"
+              }
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "o_hook_road": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act4"
+        },
+        {
+          "type": "var",
+          "name": "act5",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "o_hook_road_seen",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "o_hook_road_seen",
+          "value": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 1200,
+          "actions": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "A carter on the road: there was fighting at Brookhollow last night - grey coats, and people in white.",
+                "color": "gold",
+                "italic": true
+              }
+            },
+            {
+              "type": "waypoint",
+              "location": "hamlet_brookhollow",
+              "name": {
+                "text": "Brookhollow: a fight",
+                "color": "gray"
+              }
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "o_eye_wax": {
+      "title": "The Eye in the Wax",
+      "description": "[Stealth] A man in a grey coat in the backstreets, after dark, with a parcel under his arm. Follow him - and don't be seen.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "var",
+          "name": "act4",
+          "invert": true
+        },
+        {
+          "type": "is_night"
+        },
+        {
+          "type": "near",
+          "location": "city_backstreets",
+          "radius": 22
+        },
+        {
+          "type": "var",
+          "name": "done.o_eye_wax",
+          "invert": true
+        }
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "o_tailing",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "location": "city_backstreets",
+          "tag": "story_o_courier",
+          "name": {
+            "text": "A man in a grey coat",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_7.png"
+          },
+          "yaw": 0,
+          "dz": 3,
+          "unique": true
+        },
+        {
+          "type": "npc",
+          "tag": "story_o_courier",
+          "route": [
+            "city_backstreets",
+            {
+              "location": "city_docks",
+              "dx": -2
+            }
+          ],
+          "speed": 0.45
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Grey coat, collar up, a parcel tied with string under one arm. On his finger, a ring turned palm-inward.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": [
+            {
+              "type": "near",
+              "location": "city_docks",
+              "radius": 14
+            },
+            {
+              "type": "near_entity",
+              "tag": "story_o_courier",
+              "radius": 16
+            }
+          ],
+          "description": "Follow the man in grey - keep back",
+          "on_complete": [
+            {
+              "type": "set_var",
+              "name": "o_tailing",
+              "value": 0
+            },
+            {
+              "type": "spawn",
+              "location": "city_docks",
+              "tag": "story_o_clerk",
+              "name": {
+                "text": "A records clerk",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_9.png"
+              },
+              "yaw": 0,
+              "dx": 1,
+              "unique": true
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A records clerk",
+              "lines": [
+                {
+                  "text": "Overheard, from behind a stack of crates.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "All of it. Every baptism from the western valleys, back to the flood year. Forty years of names."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A man in a grey coat",
+              "lines": [
+                "Good. Nothing written down, nothing to find."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A records clerk",
+              "lines": [
+                "Who'd even look?"
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A man in a grey coat",
+              "lines": [
+                "Someone always looks. That's why we come first."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The western valleys. Mine is one of them.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "path",
+                "value": "organization"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "The eye on his ring is the Order's. But Hester never said a word about parish records. Whoever he answers to, it isn't her.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 40,
+              "actions": [
+                {
+                  "type": "show_choice",
+                  "choice": "o_wax_choice"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "o_wax_done",
+          "description": "Decide what to do"
+        }
+      ],
+      "fail_when": [
+        {
+          "type": "quest_active",
+          "quest": "o_eye_wax"
+        },
+        {
+          "type": "var",
+          "name": "o_tailing"
+        },
+        {
+          "type": "seen_by",
+          "tag": "story_o_courier",
+          "radius": 6,
+          "sneak_radius": 2
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "set_var",
+          "name": "o_tailing",
+          "value": 0
+        },
+        {
+          "type": "npc",
+          "tag": "story_o_courier",
+          "vanish": {
+            "when": "now",
+            "effect": "shadow"
+          }
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "He turns his head - not quickly - and looks right at me. Then the street is empty. I didn't see him go.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done.o_eye_wax",
+          "value": 1
+        },
+        {
+          "type": "npc",
+          "tag": "story_o_clerk",
+          "vanish": "away"
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Grey coats. Grey wax with an eye. They don't burn villages for fun - they burn what's written about them.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    "o_dawn": {
+      "title": "Dawn Pamphlets",
+      "description": "[Social / Combat] A preacher of the Aurora Order is handing out pamphlets at the east market. Tonight they mean to 'light the Dawn' in the old cemetery.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "var",
+          "name": "act4",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "act2_quests_completed",
+          "op": ">=",
+          "value": 4
+        },
+        {
+          "type": "near",
+          "location": "city_market",
+          "radius": 26
+        },
+        {
+          "type": "var",
+          "name": "done.o_dawn",
+          "invert": true
+        }
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "city_market.board",
+          "tag": "story_o_verity",
+          "name": {
+            "text": "Sister Verity of the Aurora Order",
+            "color": "white"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+            "slim": true
+          },
+          "yaw": 0,
+          "dx": 3,
+          "unique": true
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.board",
+          "tag": "story_o_listener",
+          "name": {
+            "text": "A listener",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_5.png"
+          },
+          "yaw": 0,
+          "dx": 5,
+          "dz": 2
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "o_dawn_heard",
+          "description": "Hear the preacher out",
+          "waypoint": "city_market.board"
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "near",
+                "location": "cemetery.grave",
+                "radius": 12
+              }
+            ]
+          },
+          "description": "Go to the old cemetery after dark",
+          "waypoint": "cemetery.grave",
+          "on_complete": [
+            {
+              "type": "npc",
+              "tag": "story_o_verity",
+              "vanish": {
+                "when": "now",
+                "effect": "none"
+              }
+            },
+            {
+              "type": "spawn",
+              "location": "cemetery.grave",
+              "tag": "story_o_verity2",
+              "name": {
+                "text": "Sister Verity",
+                "color": "white"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+                "slim": true
+              },
+              "yaw": 0,
+              "dx": -2,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "cemetery.grave",
+              "tag": "story_o_sleeper",
+              "name": {
+                "text": "A vagrant",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_4.png",
+                "pose": "sit"
+              },
+              "yaw": 0,
+              "dz": 2,
+              "unique": true
+            },
+            {
+              "type": "spawn",
+              "location": "cemetery.grave",
+              "tag": "story_o_acolyte",
+              "name": {
+                "text": "An acolyte in white",
+                "color": "white"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_3.png"
+              },
+              "yaw": 0,
+              "dx": 2,
+              "dz": 1
+            },
+            {
+              "type": "spawn",
+              "location": "cemetery.grave",
+              "tag": "story_o_acolyte",
+              "name": {
+                "text": "An acolyte in white",
+                "color": "white"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_12.png"
+              },
+              "yaw": 0,
+              "dz": -2
+            },
+            {
+              "type": "spawn",
+              "location": "cemetery.grave",
+              "tag": "story_o_acolyte",
+              "name": {
+                "text": "An acolyte in white",
+                "color": "white"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_8.png"
+              },
+              "yaw": 0,
+              "dx": -1,
+              "dz": 3
+            },
+            {
+              "type": "command",
+              "command": "execute at @e[tag=story_o_sleeper,limit=1] run particle minecraft:end_rod ~ ~1 ~ 0.6 0.6 0.6 0.01 40",
+              "as": "server"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Sister Verity",
+              "lines": [
+                "You came! Good. Look - he volunteered. Didn't you, friend?",
+                "He'll be the first window. When the Dawn is lit, the Creator looks out through him, just for a moment, and sees how we've waited."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The vagrant's eyes are open and empty. Something behind them is trying to come forward.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "show_choice",
+                  "choice": "o_dawn_choice"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "o_dawn_done",
+          "description": "Decide what to do about the Dawn"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done.o_dawn",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The grey coats hide everything, even their name. These people hide nothing at all - not even what they're willing to burn.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    "o_dawn_fight": {
+      "hidden": true,
+      "silent": true,
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_o_zealot",
+          "count": 3,
+          "description": ""
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "A vagrant",
+          "lines": [
+            "...You came for me? Nobody ever came for me."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "o_dawn",
+          "value": "foiled"
+        },
+        {
+          "type": "digest",
+          "amount": 0.12
+        },
+        {
+          "type": "trigger",
+          "id": "o_dawn_done"
+        }
+      ]
+    },
+    "o_road": {
+      "title": "Two Lights on the Road",
+      "description": "[Social] Brookhollow, the morning after a fight. Two wounded strangers who were on opposite sides of it.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act4"
+        },
+        {
+          "type": "var",
+          "name": "act5",
+          "invert": true
+        },
+        {
+          "type": "near",
+          "location": "hamlet_brookhollow",
+          "radius": 30
+        },
+        {
+          "type": "var",
+          "name": "done.o_road",
+          "invert": true
+        }
+      ],
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "spawn",
+          "location": "hamlet_brookhollow.green",
+          "tag": "story_o_grey",
+          "name": {
+            "text": "A man in a grey coat, bleeding",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_7.png",
+            "pose": "sit"
+          },
+          "yaw": 0,
+          "unique": true
+        },
+        {
+          "type": "spawn",
+          "location": "hamlet_brookhollow.well",
+          "tag": "story_o_white",
+          "name": {
+            "text": "An acolyte in white, bandaged",
+            "color": "white"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_12.png",
+            "slim": true,
+            "pose": "sit"
+          },
+          "yaw": 0,
+          "unique": true
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Scorch marks on the green. Lamp-glass everywhere. The villagers have locked themselves in and aren't coming out.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "o_road_heard",
+          "description": "Hear both of them out",
+          "count": 2
+        },
+        {
+          "type": "trigger",
+          "id": "o_road_done",
+          "description": "Decide who to help"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done.o_road",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "One wants every door locked and every name kept by them. The other wants every door open, whatever comes through.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Both of them, somehow, have been to my village.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "o_verity_talk",
+      "entity": {
+        "tag": "story_o_verity"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "o_dawn"
+      },
+      "once": true,
+      "priority": 8,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Sister Verity of the Aurora Order",
+          "lines": [
+            "The Aurora Order. We don't hide our name - why would we? We have good news.",
+            "The Creator isn't dead. He sleeps, in a prison the false gods built. All this dark you're so afraid of is only his dreaming.",
+            "There are people who'd keep Him asleep forever. Grey people. Quiet people. They lock every door and call it safety.",
+            "Tonight we light the Dawn in the old cemetery. Come and see. Bring someone who's tired of being afraid."
+          ]
+        },
+        {
+          "type": "document",
+          "id": "o_dawn_pamphlet"
+        },
+        {
+          "type": "trigger",
+          "id": "o_dawn_heard"
+        }
+      ]
+    },
+    {
+      "id": "o_road_grey",
+      "entity": {
+        "tag": "story_o_grey"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "o_road"
+          },
+          {
+            "type": "var",
+            "name": "o_road_grey_heard",
+            "invert": true
+          }
+        ]
+      },
+      "priority": 8,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "A man in a grey coat",
+          "lines": [
+            "They came at us with lamps. Lamps. Tried to 'wake' what we were carrying.",
+            "We keep things asleep that ought to stay asleep. They want everything awake at once, and they don't care what wakes with it.",
+            "You'll forget my face by tonight. Everyone does."
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "path",
+            "value": "organization"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "He doesn't use a single word Hester would. But his ring has the eye on it, turned inward.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "o_road_grey_heard",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "o_road_heard"
+        }
+      ]
+    },
+    {
+      "id": "o_road_white",
+      "entity": {
+        "tag": "story_o_white"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "o_road"
+          },
+          {
+            "type": "var",
+            "name": "o_road_white_heard",
+            "invert": true
+          }
+        ]
+      },
+      "priority": 8,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "An acolyte in white",
+          "lines": [
+            "The grey ones had a sleeper with them. A woman, going east, toward the sea. We tried to free her - to let the Creator see her.",
+            "They want the world quiet and managed. Every door locked, every name written in their book. We want it to wake up.",
+            "The Aurora Order will remember who helped us. So will they, I suppose."
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "mother_clue_count",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "o_road_white_heard",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "o_road_heard"
+        }
+      ]
+    },
+    {
+      "id": "o_road_decide",
+      "entity": {
+        "tag": "story_o_white"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "o_road"
+          },
+          {
+            "type": "var",
+            "name": "o_road_grey_heard"
+          },
+          {
+            "type": "var",
+            "name": "o_road_white_heard"
+          }
+        ]
+      },
+      "priority": 9,
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "o_road_choice"
+        }
+      ]
+    },
+    {
+      "id": "o_road_decide_grey",
+      "entity": {
+        "tag": "story_o_grey"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "o_road"
+          },
+          {
+            "type": "var",
+            "name": "o_road_grey_heard"
+          },
+          {
+            "type": "var",
+            "name": "o_road_white_heard"
+          }
+        ]
+      },
+      "priority": 9,
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "o_road_choice"
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "o_wax_choice",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "The parcel is on the edge of the quay. The water below is black.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "stop",
+          "text": "Step out and take the parcel",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A man in a grey coat",
+              "lines": [
+                "...You. Of course it's you.",
+                {
+                  "text": "He looks at me the way you look at a word you can't quite read.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "Keep it, then. It won't tell you anything you're ready to hear."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_courier",
+              "vanish": {
+                "when": "now",
+                "effect": "shadow"
+              }
+            },
+            {
+              "type": "document",
+              "id": "o_register_page"
+            },
+            {
+              "type": "set_var",
+              "name": "o_wax",
+              "value": "foiled"
+            },
+            {
+              "type": "digest",
+              "amount": 0.1
+            },
+            {
+              "type": "trigger",
+              "id": "o_wax_done"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "text": "Let them sink it - and follow the clerk home",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The parcel goes into the harbour with barely a splash. The clerk walks home whistling. I know where he lives now.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_courier",
+              "vanish": "away"
+            },
+            {
+              "type": "set_var",
+              "name": "o_wax",
+              "value": "watched"
+            },
+            {
+              "type": "trigger",
+              "id": "o_wax_done"
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    },
+    {
+      "id": "o_dawn_choice",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "The acolytes start to sing. The air over the vagrant's head goes white at the edges.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "break",
+          "text": "Kick the fire apart and drag him out",
+          "actions": [
+            {
+              "type": "npc",
+              "tag": "story_o_verity2",
+              "vanish": {
+                "when": "now",
+                "effect": "smoke"
+              }
+            },
+            {
+              "type": "remove_entities",
+              "tag": "story_o_acolyte"
+            },
+            {
+              "type": "beyonder",
+              "location": "cemetery.grave",
+              "dx": -3,
+              "tag": "story_o_zealot",
+              "pathway": "",
+              "sequence": 8,
+              "hostile": true,
+              "name": {
+                "text": "Aurora Zealot",
+                "color": "white"
+              }
+            },
+            {
+              "type": "beyonder",
+              "location": "cemetery.grave",
+              "dx": 0,
+              "tag": "story_o_zealot",
+              "pathway": "",
+              "sequence": 8,
+              "hostile": true,
+              "name": {
+                "text": "Aurora Zealot",
+                "color": "white"
+              }
+            },
+            {
+              "type": "beyonder",
+              "location": "cemetery.grave",
+              "dx": 3,
+              "tag": "story_o_zealot",
+              "pathway": "",
+              "sequence": 8,
+              "hostile": true,
+              "name": {
+                "text": "Aurora Zealot",
+                "color": "white"
+              }
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "They come at you with knives and hymns.",
+                "color": "red",
+                "italic": true
+              }
+            },
+            {
+              "type": "start_quest",
+              "quest": "o_dawn_fight"
+            }
+          ]
+        },
+        {
+          "id": "talk",
+          "text": "Talk them out of it",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Sister Verity",
+              "lines": [
+                "...You'd leave him starving in the dark instead? Fine. The Creator is patient. Patience is the one thing we've learned."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_verity2",
+              "vanish": "away"
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_acolyte",
+              "vanish": "away"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A vagrant",
+              "lines": [
+                "Where... I was so warm. Why's it so cold?"
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "o_dawn",
+              "value": "talked"
+            },
+            {
+              "type": "trigger",
+              "id": "o_dawn_done"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": "Walk away",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Behind me the fire turns white. I don't look back. In the morning there's a new grave, and nobody's name on it.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "sanity",
+              "amount": -0.05
+            },
+            {
+              "type": "set_var",
+              "name": "o_dawn",
+              "value": "left"
+            },
+            {
+              "type": "trigger",
+              "id": "o_dawn_done"
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    },
+    {
+      "id": "o_road_choice",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "Two strangers, one bandage roll.",
+          "color": "gray",
+          "italic": true
+        }
+      ],
+      "options": [
+        {
+          "id": "grey",
+          "text": "Help the man in grey",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "A man in a grey coat",
+              "lines": [
+                "...Generous. Unwise, but generous. East, past Hollowmere, there's a waystation. Don't go there.",
+                {
+                  "text": "When you look up from the bandage, the acolyte is gone, and the man in grey is looking at you very carefully.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_white",
+              "vanish": "away"
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_grey",
+              "vanish": "away"
+            },
+            {
+              "type": "set_var",
+              "name": "o_road",
+              "value": "grey"
+            },
+            {
+              "type": "trigger",
+              "id": "o_road_done"
+            }
+          ]
+        },
+        {
+          "id": "white",
+          "text": "Help the acolyte",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "An acolyte in white",
+              "lines": [
+                "Bless you. When the Dawn comes, you'll be standing in it."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The man in grey is gone when I look round. There's no blood where he sat.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_white",
+              "vanish": "away"
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_grey",
+              "vanish": {
+                "when": "now",
+                "effect": "shadow"
+              }
+            },
+            {
+              "type": "sanity",
+              "amount": 0.08
+            },
+            {
+              "type": "set_var",
+              "name": "o_road",
+              "value": "aurora"
+            },
+            {
+              "type": "trigger",
+              "id": "o_road_done"
+            }
+          ]
+        },
+        {
+          "id": "neither",
+          "text": "Help neither - they did this to each other",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "I leave the bandages on the well and walk on. When I look back, they're both still sitting there, not looking at each other.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_white",
+              "vanish": "away"
+            },
+            {
+              "type": "npc",
+              "tag": "story_o_grey",
+              "vanish": "away"
+            },
+            {
+              "type": "set_var",
+              "name": "o_road",
+              "value": "none"
+            },
+            {
+              "type": "trigger",
+              "id": "o_road_done"
+            }
+          ]
+        }
+      ],
+      "decided_by": "self"
+    }
+  ],
+  "documents": {
+    "o_register_page": {
+      "title": "A Wet Register Page",
+      "author": "Parish of the western valleys",
+      "style": "ledger",
+      "pages": [
+        "Baptisms. The year after the flood.\n\nNine names in a neat hand. One line has been inked over so thoroughly the nib went through the paper.\n\nIn the margin, in a different hand: 'per instruction. grey seal.'"
+      ]
+    },
+    "o_dawn_pamphlet": {
+      "title": "A Pamphlet",
+      "author": "The Aurora Order",
+      "style": "note",
+      "pages": [
+        "THE DAWN IS COMING.\n\nThe dark is not your enemy. It is a sleeper's closed eye.\n\nThe Creator dreams in chains. Those who keep the chains wear grey and keep no names.\n\nCome to the light. Come as you are. Come tonight."
+      ]
+    }
+  }
+}

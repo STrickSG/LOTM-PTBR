@@ -228,8 +228,8 @@ public final class StoryActions {
                 if (template.isEmpty()) return;
                 for (ServerPlayer p : ctx.targets(t)) {
                     ItemStack stack = template.copy();
-                    if (keep) de.jakob.lotm.story.engine.StoryItems.mark(stack);
-                    if (!p.getInventory().add(stack)) p.drop(stack, false);
+                    if (keep) de.jakob.lotm.story.engine.StoryItems.give(p, stack);
+                    else if (!p.getInventory().add(stack)) p.drop(stack, false);
                 }
             };
         });
@@ -237,7 +237,10 @@ public final class StoryActions {
             StoryMatchers.ItemMatcher item = StoryMatchers.ItemMatcher.parse(json, "item");
             int count = StoryJson.getInt(json, "count", 1);
             Target t = target(json);
-            return ctx -> ctx.targets(t).forEach(p -> p.getInventory().clearOrCountMatchingItems(item, count, p.inventoryMenu.getCraftSlots()));
+            return ctx -> ctx.targets(t).forEach(p -> {
+                int taken = p.getInventory().clearOrCountMatchingItems(item, count, p.inventoryMenu.getCraftSlots());
+                de.jakob.lotm.story.engine.StoryItems.forget(p, item, taken);
+            });
         });
         register("xp", json -> {
             int amount = StoryJson.getInt(json, "amount", 10);
@@ -393,8 +396,7 @@ public final class StoryActions {
                     ItemStack stack = new ItemStack(Items.COMPASS);
                     stack.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(pos), false));
                     decorate(stack, name, lore, ctx, p);
-                    de.jakob.lotm.story.engine.StoryItems.mark(stack);
-                    if (!p.getInventory().add(stack)) p.drop(stack, false);
+                    de.jakob.lotm.story.engine.StoryItems.give(p, stack);
                 }
             };
         });
@@ -446,8 +448,7 @@ public final class StoryActions {
                     stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
                             Filterable.passThrough(titleText), author, 0, content, true));
                     decorate(stack, StoryText.EMPTY, lore, ctx, p);
-                    de.jakob.lotm.story.engine.StoryItems.mark(stack);
-                    if (!p.getInventory().add(stack)) p.drop(stack, false);
+                    de.jakob.lotm.story.engine.StoryItems.give(p, stack);
                 }
             };
         });
@@ -456,6 +457,8 @@ public final class StoryActions {
             int count = StoryJson.getInt(json, "count", 1);
             StoryText name = StoryText.parse(json.get("name"));
             List<StoryText> lore = loreLines(json);
+            // the story's own textures: overrides on the vanilla item's model (assets/minecraft/models/item)
+            int model = StoryJson.getInt(json, "custom_model_data", 0);
             Target t = target(json);
             return ctx -> {
                 var item = BuiltInRegistries.ITEM.getOptional(id);
@@ -463,8 +466,8 @@ public final class StoryActions {
                 for (ServerPlayer p : ctx.targets(t)) {
                     ItemStack stack = new ItemStack(item.get(), count);
                     decorate(stack, name, lore, ctx, p);
-                    de.jakob.lotm.story.engine.StoryItems.mark(stack);
-                    if (!p.getInventory().add(stack)) p.drop(stack, false);
+                    if (model != 0) stack.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(model));
+                    de.jakob.lotm.story.engine.StoryItems.give(p, stack);
                 }
             };
         });
@@ -496,6 +499,7 @@ public final class StoryActions {
                 }
             }
             boolean loop = StoryJson.getBool(json, "loop", false);
+            Boolean follow = json.has("follow") ? StoryJson.getBool(json, "follow", true) : null;
             return ctx -> {
                 if (vanish != null) {
                     de.jakob.lotm.story.npc.StoryNpcVanish.issue(ctx.server(), tag, vanish);
@@ -517,6 +521,7 @@ public final class StoryActions {
                 for (ServerLevel level : ctx.server().getAllLevels()) {
                     for (var e : level.getAllEntities()) {
                         if (!(e instanceof de.jakob.lotm.story.npc.StoryNpcEntity npc) || !e.getTags().contains(tag)) continue;
+                        if (follow != null) npc.follow(follow ? new Vec3(wdx, 0, wdz) : null, speed);
                         if (!points.isEmpty()) npc.walkRoute(points, speed, loop);
                         if (form != null) npc.setForm(form);
                         if (formNbt != null) npc.setFormNbt(formNbt);
@@ -552,6 +557,22 @@ public final class StoryActions {
         StoryBeyonderActions.register();
         StoryExtras.register();
         StoryForsaken.register();
+        register("document", json -> {
+            String id = StoryJson.requireString(json, "id");
+            de.jakob.lotm.story.data.StoryParseContext.refDocument(id);
+            boolean show = StoryJson.getBool(json, "show", true);
+            Target t = target(json);
+            return ctx -> de.jakob.lotm.story.engine.StoryJournal.give(ctx, ctx.targets(t), id, show);
+        });
+        register("learn", json -> {
+            List<String> ids = new ArrayList<>();
+            if (json.get("id").isJsonArray()) json.getAsJsonArray("id").forEach(e -> ids.add(e.getAsString()));
+            else ids.add(json.get("id").getAsString());
+            return ctx -> {
+                for (String id : ids) ctx.progress().setVar("know." + id, 1);
+                StoryManager.markDirty(ctx.progress());
+            };
+        });
     }
 
     public static List<StoryAction> parseWorldBlock(JsonObject world) {

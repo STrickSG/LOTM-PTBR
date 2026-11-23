@@ -120,9 +120,62 @@
             "text": "The old quarry",
             "color": "gold"
           }
+        },
+        {
+          "type": "set_var",
+          "name": "wait_solo_scavenge",
+          "value": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 2400,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wait_solo_scavenge",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "Not now, they're out hunting. Give it a bit - go when the quarry's gone quiet."
+          ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You have some time before this starts. The city's yours until then.",
+            "italic": true,
+            "color": "gray"
+          }
         }
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "wait_solo_scavenge"
+          },
+          "description": "Wait a while - the spiders are out hunting the quarry",
+          "_pacing": true,
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The quarry should have gone quiet by now.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
         {
           "type": "reach",
           "location": "old_quarry",
@@ -249,7 +302,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -268,22 +321,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Wren",
-                  "lines": [
-                    {
-                      "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
-                    "He did fine. For a while. ...I check on you more than I need to. That's why."
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -425,7 +553,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -444,22 +572,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Wren",
-                  "lines": [
-                    {
-                      "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
-                    "He did fine. For a while. ...I check on you more than I need to. That's why."
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -725,7 +928,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -744,22 +947,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Wren",
-                  "lines": [
-                    {
-                      "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
-                    "He did fine. For a while. ...I check on you more than I need to. That's why."
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -837,9 +1115,14 @@
     "solo_forgery": {
       "chapter": "act2_solo",
       "title": "Forgery and Fire",
-      "description": "[Stealth/Puzzle, acting] Ambrose Hale collects other people's secrets. One of them is a ritual text you need. Get in, find the three numbers of his safe, get out - and don't let the servants see you.",
+      "description": "[Stealth/Puzzle, acting] Ambrose Hale collects other people's secrets. One of them is a ritual text you need. Wait for him to dine out, find the three numbers of his safe, borrow the text - and put it back before he misses it. Don't let the servants see you.",
       "mode": "sequential",
       "on_start": [
+        {
+          "type": "set_var",
+          "name": "forgery_returning",
+          "value": 0
+        },
         {
           "type": "set_var",
           "name": "board_busy",
@@ -851,15 +1134,75 @@
           "value": 0
         },
         {
+          "type": "set_var",
+          "name": "forgery_copied",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "wait_solo_forgery",
+          "value": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 3600,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wait_solo_forgery",
+              "value": 1
+            }
+          ]
+        },
+        {
           "type": "dialogue",
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "Hale's house, south of the cemetery. He writes his safe combination in three places because he's old and forgets. Find them. Servants walk the halls - don't let them see you. Crouch; it helps."
+            "Hale's house, south of the cemetery. He dines out every evening - go then, not before.",
+            "He writes his safe combination in three places because he's old and forgets. Find them.",
+            "And we only borrow the text. It goes back in the safe once I've copied it, or he'll know."
           ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You have some time before evening. The city's yours until then.",
+            "italic": true,
+            "color": "gray"
+          }
         }
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "var",
+                "name": "wait_solo_forgery"
+              }
+            ]
+          },
+          "description": "Wait for evening - Hale dines out after dark",
+          "_pacing": true,
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Hale's carriage has gone. The house is his servants' now.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
         {
           "type": "reach",
           "location": "collector_house",
@@ -922,6 +1265,144 @@
           "id": "safe_open",
           "description": "Open the safe",
           "waypoint": "collector_house.safe"
+        },
+        {
+          "type": "reach",
+          "location": "rented_room.desk",
+          "radius": 5,
+          "description": "Bring the text home to Wren",
+          "on_complete": [
+            {
+              "type": "set_var",
+              "name": "forgery_returning",
+              "value": 1
+            },
+            {
+              "type": "remove_entities",
+              "tag": "story_servant"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "Cipher. Of course it's cipher. Give me till morning.",
+                "Get some sleep. Then it goes back where you found it."
+              ]
+            },
+            {
+              "type": "store_day",
+              "name": "forgery_day"
+            },
+            {
+              "type": "delay",
+              "ticks": 3600,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "forgery_copied",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "description": "Wait while Wren copies the text (until morning)",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "days_since",
+                "name": "forgery_day",
+                "min": 1
+              },
+              {
+                "type": "var",
+                "name": "forgery_copied"
+              }
+            ]
+          },
+          "on_complete": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "Done. My hand's cramped into a claw. Now put it back - quietly."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "collector_house",
+          "radius": 14,
+          "name": "Hale's house",
+          "description": "Go back to Hale's house",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "collector_house.servant_a",
+              "tag": "story_servant",
+              "name": {
+                "text": "Servant",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:none\",level:2,type:\"minecraft:taiga\"}}"
+              },
+              "yaw": 0
+            },
+            {
+              "type": "spawn",
+              "location": "collector_house.servant_c",
+              "tag": "story_servant",
+              "name": {
+                "text": "Servant",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:none\",level:2,type:\"minecraft:taiga\"}}"
+              },
+              "yaw": 0
+            },
+            {
+              "type": "npc",
+              "tag": "story_servant",
+              "route": [
+                "collector_house.servant_a",
+                "collector_house.servant_b",
+                "collector_house.servant_d",
+                "collector_house.servant_c"
+              ],
+              "loop": true,
+              "speed": 0.4
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "collector_house.safe",
+          "radius": 2,
+          "description": "Slip the text back into the safe",
+          "on_complete": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The text goes back exactly as it lay. Hale will never know it was gone.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
         }
       ],
       "on_complete": [
@@ -976,7 +1457,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -995,22 +1476,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Wren",
-                  "lines": [
-                    {
-                      "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
-                    "He did fine. For a while. ...I check on you more than I need to. That's why."
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1031,6 +1587,21 @@
         }
       ],
       "on_fail": [
+        {
+          "type": "set_var",
+          "name": "wait_solo_forgery",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "forgery_copied",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "forgery_returning",
+          "value": 0
+        },
         {
           "type": "set_var",
           "name": "board_busy",
@@ -1068,7 +1639,8 @@
             "color": "gray"
           }
         }
-      ]
+      ],
+      "_pacing": true
     },
     "solo_failed": {
       "chapter": "act2_solo",
@@ -1205,7 +1777,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -1224,22 +1796,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Wren",
-                  "lines": [
-                    {
-                      "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
-                    "He did fine. For a while. ...I check on you more than I need to. That's why."
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1380,7 +2027,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -1399,22 +2046,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Wren",
-                  "lines": [
-                    {
-                      "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
-                    "He did fine. For a while. ...I check on you more than I need to. That's why."
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1539,7 +2261,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -1558,22 +2280,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "dialogue",
+                  "type": "actionbar",
                   "target": "all",
-                  "speaker": "Wren",
-                  "lines": [
-                    {
-                      "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
-                      "italic": true,
-                      "color": "gray"
-                    },
-                    "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
-                    "He did fine. For a while. ...I check on you more than I need to. That's why."
-                  ]
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1919,31 +2716,16 @@
           ]
         },
         {
-          "type": "give_book",
-          "target": "all",
-          "title": "Letter, Grey Wax",
-          "author": "H.",
-          "pages": [
-            "We noticed.\n\nYou'll want to know where she is. We know - which is more than anyone else in this city can say.\n\nThink about it.\n\n- H."
-          ]
+          "type": "document",
+          "id": "letter_grey_wax"
         },
         {
-          "type": "give_book",
-          "target": "all",
-          "title": "Letter, Church Seal",
-          "author": "A Deacon",
-          "pages": [
-            "To the independent practitioner at the rented room:\n\nThe Church is aware of you. This is an invitation, not a warning. It can become a warning."
-          ]
+          "type": "document",
+          "id": "letter_church_seal"
         },
         {
-          "type": "give_book",
-          "target": "all",
-          "title": "Letter, No Seal",
-          "author": "Crane's people",
-          "pages": [
-            "Kid -\n\nThe ring wants you. Good money. Better protection than you think you need.\n\nThe grey-coats are asking about you. That's not a compliment."
-          ]
+          "type": "document",
+          "id": "letter_no_seal"
         }
       ],
       "objectives": [
@@ -1989,6 +2771,57 @@
     }
   },
   "interactions": [
+    {
+      "id": "solo_quiet_talk",
+      "entity": {
+        "tag": "story_wren_room"
+      },
+      "priority": 4,
+      "if": [
+        {
+          "type": "var",
+          "name": "mentor_story_ready"
+        },
+        {
+          "type": "var",
+          "name": "mentor_story_heard",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "mentor_story_heard",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            {
+              "text": "No jobs today. Wren stays anyway, sitting on your windowsill like it's a perfectly normal place to sit.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            {
+              "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
+              "italic": true,
+              "color": "gray"
+            },
+            "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
+            "He did fine. For a while. ...I check on you more than I need to. That's why."
+          ]
+        }
+      ]
+    },
     {
       "id": "wren_intro2",
       "entity": {
@@ -2167,7 +3000,8 @@
           },
           "lore": [
             "Heavier on one side than the other."
-          ]
+          ],
+          "custom_model_data": 731015
         },
         {
           "type": "waypoint",
@@ -2328,6 +3162,11 @@
           "type": "var",
           "name": "hale_digits",
           "value": 3
+        },
+        {
+          "type": "var",
+          "name": "forgery_returning",
+          "invert": true
         }
       ],
       "actions": [
@@ -2402,14 +3241,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Teodor's Notes",
-          "author": "Teodor",
-          "pages": [
-            "Sequence 8 today. Didn't wait for the first to settle - who has time? Crane wanted 15 for the main ingredient. Got a substitute for 3.",
-            "Day 4. Hands not mine in the mornings.\nDay 6. Act the part, they say. WHICH part. There are two of me and we don't agree.",
-            "If you're reading this: let it settle. Act it out until it's quiet. Pay the 15."
-          ]
+          "type": "document",
+          "id": "teodor_s_notes"
         }
       ]
     },
@@ -2461,16 +3294,37 @@
       },
       "actions": [
         {
-          "type": "dialogue",
-          "target": "self",
-          "speaker": "Wren",
-          "lines": [
-            "What'll it be?"
-          ]
-        },
-        {
-          "type": "show_choice",
-          "choice": "solo_board_menu"
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                "Slate's empty. Nobody's paying for anything today.",
+                "Go get some air. Eat something that isn't bread. I'll find us more by tonight."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                "What'll it be?"
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "solo_board_menu"
+            }
+          ],
+          "_pacing": true
         }
       ]
     },
@@ -2745,13 +3599,8 @@
               ]
             },
             {
-              "type": "give_book",
-              "title": "On the Unsealing of Doors",
-              "author": "Unknown",
-              "pages": [
-                "A door is a promise that the other side exists.\n\nTo open one that is not there, you must first believe in the room behind it - more than you believe in the wall.",
-                "Margin note, in Hale's hand: 'Bought from a grey-coat. Says the Order no longer needs it. Why sell what you don't need? Why sell it to ME?'"
-              ]
+              "type": "document",
+              "id": "on_the_unsealing_of_doors"
             },
             {
               "type": "set_var",
@@ -3618,5 +4467,70 @@
         }
       ]
     }
-  ]
+  ],
+  "documents": {
+    "letter_grey_wax": {
+      "title": "Letter, Grey Wax",
+      "author": "H.",
+      "style": "letter",
+      "pages": [
+        "We noticed.\n\nYou'll want to know where she is. We know - which is more than anyone else in this city can say.\n\nThink about it.\n\n- H."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "letter_church_seal": {
+      "title": "Letter, Church Seal",
+      "author": "A Deacon",
+      "style": "official",
+      "pages": [
+        "To the independent practitioner at the rented room:\n\nThe Church is aware of you. This is an invitation, not a warning. It can become a warning."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "letter_no_seal": {
+      "title": "Letter, No Seal",
+      "author": "Crane's people",
+      "style": "note",
+      "pages": [
+        "Kid -\n\nThe ring wants you. Good money. Better protection than you think you need.\n\nThe grey-coats are asking about you. That's not a compliment."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "on_the_unsealing_of_doors": {
+      "title": "On the Unsealing of Doors",
+      "author": "Unknown",
+      "style": "book",
+      "pages": [
+        "A door is a promise that the other side exists.\n\nTo open one that is not there, you must first believe in the room behind it - more than you believe in the wall.",
+        "Margin note, in Hale's hand: 'Bought from a grey-coat. Says the Order no longer needs it. Why sell what you don't need? Why sell it to ME?'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    },
+    "teodor_s_notes": {
+      "title": "Teodor's Notes",
+      "author": "Teodor",
+      "style": "note",
+      "pages": [
+        "Sequence 8 today. Didn't wait for the first to settle - who has time? Crane wanted 15 for the main ingredient. Got a substitute for 3.",
+        "Day 4. Hands not mine in the mornings.\nDay 6. Act the part, they say. WHICH part. There are two of me and we don't agree.",
+        "If you're reading this: let it settle. Act it out until it's quiet. Pay the 15."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    }
+  }
 }

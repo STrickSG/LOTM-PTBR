@@ -276,7 +276,8 @@
             "No. 7, Lantern Court.",
             "After dark. Come alone.",
             "- H."
-          ]
+          ],
+          "custom_model_data": 731004
         },
         {
           "type": "waypoint",
@@ -1039,14 +1040,8 @@
           "description": "Find her file without Ansel seeing you",
           "on_complete": [
             {
-              "type": "give_book",
-              "title": "File: 'Ember'",
-              "author": "-",
-              "pages": [
-                "SUBJECT: the singer from the valley by the mill. Designation: EMBER.\n\nCondition: asleep. Stable. Sings when the lamps are lit.\n\nThe child: [struck out].",
-                "TRANSFER: by the east road, under seal. Enforcer M. Sallow commanding.\n\nThe waystation; then Grey Haven, the harbour of lost ships; then by the black ship, out onto the Berserk Sea.",
-                "Beyond the Berserk Sea: [the rest of the line has been cut out of the page with a razor].\n\nAuthorised: H."
-              ]
+              "type": "document",
+              "id": "file_ember"
             },
             {
               "type": "set_var",
@@ -1430,6 +1425,11 @@
       "description": "The ship is going down. Row the jolly boat through the storm to the gap in the wall of fog.",
       "on_start": [
         {
+          "type": "set_var",
+          "name": "a5_rowing",
+          "value": 1
+        },
+        {
           "type": "weather",
           "weather": "thunder",
           "duration": 900
@@ -1474,7 +1474,8 @@
                 "lore": [
                   "Washed off the wreck.",
                   "Make for the gap in the fog."
-                ]
+                ],
+                "custom_model_data": 731025
               },
               {
                 "type": "actionbar",
@@ -1559,6 +1560,109 @@
       },
       "on_complete": [
         {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_passage",
+            "value": "order"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act6_cast",
+              "value": "order"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_leader",
+              "value": "Captain Thorne"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_veteran",
+              "value": "Captain Thorne"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_priest",
+              "value": "Archivist Sabine"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act5_passage",
+            "value": "aurora"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act6_cast",
+              "value": "aurora"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_leader",
+              "value": "Sister Lumen"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_veteran",
+              "value": "Brother Cassian"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_priest",
+              "value": "Sister Lumen"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "not",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act5_passage",
+                  "value": "order"
+                },
+                {
+                  "type": "var",
+                  "name": "act5_passage",
+                  "value": "aurora"
+                }
+              ]
+            }
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act6_cast",
+              "value": "church"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_leader",
+              "value": "Admiral-Chaplain Edda Strand"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_veteran",
+              "value": "Admiral-Chaplain Edda Strand"
+            },
+            {
+              "type": "set_var",
+              "name": "act6_priest",
+              "value": "Chaplain Wynn"
+            }
+          ]
+        },
+        {
           "type": "dialogue",
           "target": "all",
           "speaker": "You",
@@ -1592,8 +1696,319 @@
         {
           "type": "trigger",
           "id": "a5_landfall"
+        },
+        {
+          "type": "delay",
+          "ticks": 70,
+          "actions": [
+            {
+              "type": "sound",
+              "sound": "minecraft:block.wood.break",
+              "volume": 0.8,
+              "pitch": 0.7
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Behind me, a second boat grinds onto the steps: Jory, {var:act6_veteran} and {var:act6_priest}, bailing with their hands.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "They got off the wreck after all. Nobody says anything. Nobody has to.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "not",
+                "condition": {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "with_player"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "wounded"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "returned"
+                    }
+                  ]
+                }
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Pilot Orla Teague",
+                  "lines": [
+                    "Told you I'd follow if the sea let me. It very nearly didn't."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "spawn",
+              "dx": 2,
+              "dz": -2,
+              "tag": "story_c5_sailor",
+              "name": {
+                "text": "Jory, deckhand",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_5.png"
+              },
+              "unique": true
+            },
+            {
+              "type": "npc",
+              "tag": "story_c5_sailor",
+              "follow": true,
+              "dx": 2,
+              "dz": -2,
+              "speed": 0.6
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_cast",
+                "value": "order"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": -2,
+                  "tag": "story_c5_veteran",
+                  "name": {
+                    "text": "Captain Thorne",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_6.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_veteran",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": -2,
+                  "speed": 0.6
+                },
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": 2,
+                  "tag": "story_c5_priest",
+                  "name": {
+                    "text": "Archivist Sabine",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_15.png",
+                    "slim": true
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_priest",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_cast",
+                "value": "aurora"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": -2,
+                  "tag": "story_c5_veteran",
+                  "name": {
+                    "text": "Brother Cassian",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_3.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_veteran",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": -2,
+                  "speed": 0.6
+                },
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": 2,
+                  "tag": "story_c5_priest",
+                  "name": {
+                    "text": "Sister Lumen",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+                    "slim": true
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_priest",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_cast",
+                "value": "church"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": -2,
+                  "tag": "story_c5_veteran",
+                  "name": {
+                    "text": "Admiral-Chaplain Edda Strand",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/knight.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_veteran",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": -2,
+                  "speed": 0.6
+                },
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": 2,
+                  "tag": "story_c5_priest",
+                  "name": {
+                    "text": "Chaplain Wynn",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/mage.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_priest",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "not",
+                "condition": {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "with_player"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "wounded"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "returned"
+                    }
+                  ]
+                }
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": 2,
+                  "dz": 2,
+                  "tag": "story_c5_orla",
+                  "name": {
+                    "text": "Pilot Orla Teague",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_14.png",
+                    "slim": true
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c5_orla",
+                  "follow": true,
+                  "dx": 2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            }
+          ]
         }
-      ]
+      ],
+      "_forsaken": true
     },
     "city_night_rogues": {
       "_comment": "Never finishes: every 15 s at night, a player in one of the city's rough corners may meet rogue Beyonders of about their own strength.",
@@ -2844,5 +3259,21 @@
         }
       ]
     }
-  ]
+  ],
+  "documents": {
+    "file_ember": {
+      "title": "File: 'Ember'",
+      "author": "-",
+      "style": "file",
+      "pages": [
+        "SUBJECT: the singer from the valley by the mill. Designation: EMBER.\n\nCondition: asleep. Stable. Sings when the lamps are lit.\n\nThe child: [struck out].",
+        "TRANSFER: by the east road, under seal. Enforcer M. Sallow commanding.\n\nThe waystation; then Grey Haven, the harbour of lost ships; then by the black ship, out onto the Berserk Sea.",
+        "Beyond the Berserk Sea: [the rest of the line has been cut out of the page with a razor].\n\nAuthorised: H."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act4_complete"
+      }
+    }
+  }
 }

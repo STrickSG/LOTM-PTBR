@@ -34,7 +34,10 @@ public final class StoryForsaken {
                     if (dim != null) StoryLight.setDim(p, dim);
                     ItemStack charm = StoryLight.charm(p);
                     if (remove) {
-                        if (!charm.isEmpty()) charm.shrink(charm.getCount());
+                        if (!charm.isEmpty()) {
+                            de.jakob.lotm.story.engine.StoryItems.forget(p, st -> st.is(charm.getItem()), 1);
+                            charm.shrink(charm.getCount());
+                        }
                         StoryLight.setFlicker(p, false);
                         StoryLight.setDim(p, 0);
                         StoryLight.clear(p);
@@ -43,9 +46,10 @@ public final class StoryForsaken {
                     if (level <= 0 && add == 0) continue;
                     if (charm.isEmpty()) {
                         ItemStack made = StoryLight.makeCharm(Math.max(1, level > 0 ? level : add));
-                        if (!p.getInventory().add(made)) p.drop(made, false);
+                        de.jakob.lotm.story.engine.StoryItems.give(p, made);
                     } else {
                         StoryLight.setLevel(charm, level > 0 ? level : StoryLight.level(charm) + add);
+                        de.jakob.lotm.story.engine.StoryItems.updateRecord(p, charm);
                     }
                     p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 1.4f);
                     p.serverLevel().sendParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 1, p.getZ(), 24, 0.6, 0.8, 0.6, 0.02);
@@ -63,7 +67,11 @@ public final class StoryForsaken {
                     | (StoryJson.getBool(json, "until_dialogue", false) ? StoryNetwork.Cutscene.UNTIL_DIALOGUE : 0);
             Target t = StoryActions.target(json);
             return ctx -> {
-                for (ServerPlayer p : ctx.targets(t)) p.connection.send(new StoryNetwork.Cutscene(flags, 0, 0, 0, 0));
+                for (ServerPlayer p : ctx.targets(t)) {
+                    p.connection.send(new StoryNetwork.Cutscene(flags, 0, 0, 0, 0));
+                    if (lock) de.jakob.lotm.story.engine.StoryCutsceneGuard.hold(p);
+                    else de.jakob.lotm.story.engine.StoryCutsceneGuard.release(p);
+                }
             };
         });
 

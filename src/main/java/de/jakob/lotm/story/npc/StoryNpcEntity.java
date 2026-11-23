@@ -40,6 +40,9 @@ public class StoryNpcEntity extends PathfinderMob {
     private float arriveYaw = Float.NaN;
     private double walkSpeed = 0.6;
     private boolean gliding;
+    private @Nullable Vec3 followOffset;
+    private double followSpeed = 0.6;
+    private boolean settled;
     private int stuckTicks;
     private double bestDistance = Double.MAX_VALUE;
     private float keepDistance;
@@ -136,6 +139,7 @@ public class StoryNpcEntity extends PathfinderMob {
     }
 
     public void walkTo(Vec3 target, double speed, @Nullable String pose, @Nullable Float yaw) {
+        this.followOffset = null;
         this.walkTarget = target;
         this.arrivePose = pose == null ? "stand" : pose;
         this.arriveYaw = yaw == null ? Float.NaN : yaw;
@@ -168,6 +172,67 @@ public class StoryNpcEntity extends PathfinderMob {
         if (!getNavigation().moveTo(walkTarget.x, walkTarget.y, walkTarget.z, walkSpeed)) startGliding();
     }
 
+    public void follow(@Nullable Vec3 offset, double speed) {
+        this.followOffset = offset;
+        this.followSpeed = speed;
+        this.walkTarget = null;
+        this.gliding = false;
+        if (offset == null) {
+            getNavigation().stop();
+            setPos(getX(), groundY(getX(), getY(), getZ()), getZ());
+            this.noPhysics = true;
+            setNoGravity(true);
+            setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
+    private void followTick() {
+        if (tickCount % 4 != 0) return;
+        Player near = level().getNearestPlayer(this, 96);
+        if (near == null || near.isSpectator()) return;
+        Vec3 want = near.position().add(followOffset);
+        double dx = want.x - getX(), dz = want.z - getZ();
+        double d = Math.sqrt(dx * dx + dz * dz);
+        if (d > 40) {
+            setPos(want.x, groundY(want.x, near.getY(), want.z), want.z);
+            return;
+        }
+        this.noPhysics = false;
+        setNoGravity(false);
+        var attr = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (attr != null) attr.setBaseValue(WALK_ATTRIBUTE);
+        if (d < 1.2) {
+            getNavigation().stop();
+            face(near.getX() + near.getLookAngle().x * 6 - getX(), near.getZ() + near.getLookAngle().z * 6 - getZ());
+            return;
+        }
+        double speed = followSpeed * (d > 6 ? 1.6 : d > 3 ? 1.2 : 0.9);
+        if (!getNavigation().moveTo(want.x, groundY(want.x, near.getY(), want.z), want.z, speed)) {
+            double step = Math.min(d, 0.35 * speed);
+            double nx = getX() + dx / d * step, nz = getZ() + dz / d * step;
+            setPos(nx, groundY(nx, getY(), nz), nz);
+            face(dx, dz);
+        }
+    }
+
+    private double groundY(double x, double y, double z) {
+        net.minecraft.core.BlockPos.MutableBlockPos pos = net.minecraft.core.BlockPos.containing(x, y + 0.01, z).mutable();
+        Level level = level();
+        int guard = 0;
+        while (guard++ < 12 && !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) pos.move(0, 1, 0);
+        int up = pos.getY();
+        guard = 0;
+        while (guard++ < 32 && level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()
+                && level.getFluidState(pos.below()).isEmpty()) {
+            pos.move(0, -1, 0);
+            if (pos.getY() <= level.getMinBuildHeight()) return y;
+        }
+        if (guard >= 32) return up;
+        net.minecraft.core.BlockPos below = pos.below();
+        var shape = level.getBlockState(below).getCollisionShape(level, below);
+        return shape.isEmpty() ? pos.getY() : below.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
+    }
+
     private void startGliding() {
         gliding = true;
         getNavigation().stop();
@@ -186,7 +251,12 @@ public class StoryNpcEntity extends PathfinderMob {
             }
             if (tickCount % 20 == 7) checkOrders();
         }
-        if (!level().isClientSide && walkTarget != null) walkTick();
+        if (!level().isClientSide && !settled && tickCount > 1) {
+            settled = true;
+            if (isPlayerForm() && "stand".equals(getStoryPose()) && walkTarget == null && followOffset == null && !retreating) setPos(getX(), groundY(getX(), getY(), getZ()), getZ());
+        }
+        if (!level().isClientSide && followOffset != null && walkTarget == null) followTick();
+        else if (!level().isClientSide && walkTarget != null) walkTick();
         else if (!level().isClientSide && keepDistance > 0 && tickCount % 2 == 0) keepDistanceTick();
     }
 
@@ -266,6 +336,7 @@ public class StoryNpcEntity extends PathfinderMob {
         vanish = order.copy();
         vanishTicks = 0;
         walkTarget = null;
+        followOffset = null;
         keepDistance = 0;
         getNavigation().stop();
     }
@@ -380,7 +451,8 @@ public class StoryNpcEntity extends PathfinderMob {
         }
         if (gliding) {
             double step = 0.15 * walkSpeed;
-            double ny = getY() + Mth.clamp(target.y - getY(), -0.1, 0.1);
+            double groundY = isPlayerForm() ? groundY(getX() + dx / distance * step, getY(), getZ() + dz / distance * step) : target.y;
+            double ny = getY() + Mth.clamp(groundY - getY(), -0.25, 0.25);
             setPos(getX() + dx / distance * step, ny, getZ() + dz / distance * step);
             float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
             setYRot(yaw);
@@ -400,7 +472,7 @@ public class StoryNpcEntity extends PathfinderMob {
         if (speed != null) speed.setBaseValue(0);
         this.noPhysics = true;
         setNoGravity(true);
-        setPos(target.x, target.y, target.z);
+        setPos(target.x, isPlayerForm() ? groundY(target.x, target.y, target.z) : target.y, target.z);
         if (!Float.isNaN(arriveYaw)) {
             setYRot(arriveYaw);
             yRotO = arriveYaw;

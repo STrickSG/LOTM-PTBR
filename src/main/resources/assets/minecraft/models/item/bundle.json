@@ -1,0 +1,20 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "item/bundle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "filled": 1e-07
+      },
+      "model": "item/bundle_filled"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731016
+      },
+      "model": "lotmcraft:item/story/identical_parcel"
+    }
+  ]
+}

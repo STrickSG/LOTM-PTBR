@@ -194,7 +194,8 @@
               },
               "lore": [
                 "Stamped with an eye that isn't quite closed."
-              ]
+              ],
+              "custom_model_data": 731018
             },
             {
               "type": "trigger",
@@ -274,7 +275,8 @@
               "lore": [
                 "In cramped handwriting: \"Before you leave, look at what the fire",
                 "didn't take. In the city, ask about grey lanterns.\""
-              ]
+              ],
+              "custom_model_data": 731002
             },
             {
               "type": "trigger",

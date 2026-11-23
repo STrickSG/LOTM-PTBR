@@ -1,6 +1,6 @@
 {
   "story": "lotmcraft:main",
-  "_comment": "Act 4 - The Pursuit. A road story east of the city. Departure: the path's contact (Hester / mentor or Envoy Cask / Wren) sends a companion along (Nell Ashby, the Order's keen initiate who reports back; Gideon Rook, a veteran of the church; Wren). Three trail stops: Hollowmere (investigation, social, combat; the Ashdowns - a dormant carrier of the seed; save / end / abandon Elias), the Order's waystation (three layers: gate, yard, keep - each by social, stealth or combat; records and the sealed chamber), Grey Haven (survival in the fog, a Spirit World episode, the drowned; Pilot Orla Teague; the rival Dace Morrow). The Aurora Order (Sister Lumen) makes first contact at Hollowmere. The Convoy: the sealed carriage, the mother's one line ('Don't let them see you.'), Marek Sallow (Red Priest 5) who cannot be killed (unkillable: he takes the hits but never falls, no health bar), the anomaly (a death guard - the wound that does not open), the Figure, shaken. Escape by the Aurora Order, Rook's sacrifice or the Spirit World. Aftermath at Maud Teague's cottage (the refuge): wounded (weakness that fades over Act 5), the convoy crossed into the fog, the Sequence 5 formula. Flags: act4_companion_id, act4_companion_status, act4_withering_choice, act4_fortress_method, act4_aurora_contact, act4_convoy_outcome, act4_mother_seen, act4_figure_saw_anomaly, act4_enforcer_weakness, figure_status, mother_clue_count, anomaly_events_seen, act4_complete.",
+  "_comment": "Act 4 - The Pursuit. A road story east of the city. Departure: the path's contact (Hester / mentor or Envoy Cask / Wren) sends a companion along (Nell Ashby, the Order's keen initiate who reports back; Gideon Rook, a veteran of the church; Wren). Three trail stops: Hollowmere (investigation, social, combat; the Ashdowns - a dormant carrier of the seed; save / end / abandon Elias), the Order's waystation (three layers: gate, yard, keep - each by social, stealth or combat; records and the sealed chamber), Grey Haven (survival in the fog, the drowned crawling out of the water at the pier's end; Pilot Orla Teague; the rival Dace Morrow). The Aurora Order (Sister Lumen) makes first contact at Hollowmere. The Convoy: the sealed carriage, the mother's one line ('Don't let them see you.'), Marek Sallow (Red Priest 5) who cannot be killed (unkillable: he takes the hits but never falls, no health bar), the anomaly (a death guard - the wound that does not open), the Figure, shaken. Escape by the Aurora Order, Rook's sacrifice or the Spirit World. Aftermath at Maud Teague's cottage (the refuge): wounded (weakness that fades over Act 5), the convoy crossed into the fog, the Sequence 5 formula. Flags: act4_companion_id, act4_companion_status, act4_withering_choice, act4_fortress_method, act4_aurora_contact, act4_convoy_outcome, act4_mother_seen, act4_figure_saw_anomaly, act4_enforcer_weakness, figure_status, mother_clue_count, anomaly_events_seen, act4_complete.",
   "chapters": [
     {
       "id": "act4",
@@ -1359,7 +1359,8 @@
               },
               "lore": [
                 "Opens most things. Ask no questions."
-              ]
+              ],
+              "custom_model_data": 731020
             }
           ]
         }
@@ -1916,7 +1917,7 @@
     "act4_harbor": {
       "chapter": "act4",
       "title": "The Harbor of Lost Ships",
-      "description": "[Survival / Spirit World / Combat] Grey Haven: a fog-bound port at the edge of the world, where ships come in that nobody remembers sending. Find someone who knows the way past the fog.",
+      "description": "[Survival / Combat] Grey Haven: a fog-bound port at the edge of the world, where ships come in that nobody remembers sending. Find someone who knows the way past the fog.",
       "mode": "sequential",
       "waypoints": [
         "lost_harbor"
@@ -2041,68 +2042,42 @@
           "name": "the end of the pier",
           "on_complete": [
             {
-              "type": "spirit_world"
+              "type": "set_var",
+              "name": "a4_spirit_done",
+              "value": 1
             },
             {
               "type": "sound",
-              "sound": "minecraft:ambient.basalt_deltas.mood",
+              "sound": "minecraft:ambient.underwater.loop.additions.rare",
               "volume": 1.0,
-              "pitch": 0.5
+              "pitch": 0.6
             },
             {
-              "type": "delay",
-              "ticks": 40,
-              "actions": [
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
                 {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "You",
-                  "lines": [
-                    {
-                      "text": "In the Spirit World the sea is not water. It's a slope, tilted toward the edge of everything, and the ships slide down it.",
-                      "color": "gray",
-                      "italic": true
-                    },
-                    {
-                      "text": "Far out, a wall: fog standing up like cliffs. Things move in it that are larger than ships.",
-                      "color": "gray",
-                      "italic": true
-                    },
-                    {
-                      "text": "A black ship sits at the yard beside the harbour, already loaded. Not sailed. Waiting.",
-                      "color": "gray",
-                      "italic": true
-                    }
-                  ]
+                  "text": "The water at the end of the pier goes flat. No waves, no lapping. Then it bulges, like something under it is breathing in.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Far out, the fog stands up like cliffs. Something in it is larger than the ships.",
+                  "color": "gray",
+                  "italic": true
                 }
               ]
             },
             {
               "type": "delay",
-              "ticks": 200,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "spirit_world",
-                  "enter": false
-                },
-                {
-                  "type": "set_var",
-                  "name": "a4_spirit_done",
-                  "value": 1
-                },
-                {
-                  "type": "spawn",
-                  "entity": "minecraft:drowned",
-                  "location": "lost_harbor.quay",
-                  "dx": -6,
-                  "tag": "story_a4_drowned"
-                },
-                {
-                  "type": "spawn",
-                  "entity": "minecraft:drowned",
-                  "location": "lost_harbor.quay",
-                  "dx": 6,
-                  "tag": "story_a4_drowned"
+                  "type": "sound",
+                  "sound": "minecraft:entity.drowned.ambient_water",
+                  "volume": 1.0,
+                  "pitch": 0.7
                 },
                 {
                   "type": "spawn",
@@ -2122,23 +2097,49 @@
                   "type": "actionbar",
                   "target": "all",
                   "text": {
-                    "text": "You're back - and so is the sea. Things climb the pilings, dripping.",
+                    "text": "Hands on the pier's edge. Things crawl up out of the water, dripping.",
                     "color": "red",
                     "italic": true
                   }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 140,
+              "actions": [
+                {
+                  "type": "sound",
+                  "sound": "minecraft:entity.drowned.step",
+                  "volume": 1.0,
+                  "pitch": 0.6
                 },
                 {
-                  "type": "trigger",
-                  "id": "a4_spirit_seen"
+                  "type": "spawn",
+                  "entity": "minecraft:drowned",
+                  "location": "lost_harbor.quay",
+                  "dx": -6,
+                  "tag": "story_a4_drowned"
+                },
+                {
+                  "type": "spawn",
+                  "entity": "minecraft:drowned",
+                  "location": "lost_harbor.quay",
+                  "dx": 6,
+                  "tag": "story_a4_drowned"
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "More of them climb the pilings behind you. The way back is wet footprints.",
+                    "color": "red",
+                    "italic": true
+                  }
                 }
               ]
             }
           ]
-        },
-        {
-          "type": "trigger",
-          "id": "a4_spirit_seen",
-          "description": "See what the sea becomes (Spirit World)"
         },
         {
           "type": "kill",
@@ -3534,22 +3535,14 @@
                       },
                       "then": [
                         {
-                          "type": "give_book",
-                          "title": "Unsigned",
-                          "author": "The Order",
-                          "pages": [
-                            "The yard was reported. You will explain yourself in time.\n\nUntil then, become worth the trouble you are.\n\nEnclosed: your next step."
-                          ]
+                          "type": "document",
+                          "id": "unsigned"
                         }
                       ],
                       "else": [
                         {
-                          "type": "give_book",
-                          "title": "From the Undercroft",
-                          "author": "Lieutenant Hester",
-                          "pages": [
-                            "You stood your post. The inner circle noticed.\n\nThe next sequence is yours. Gather it.\n\n- H.\n\n(Do you ever wonder why we keep answering your questions with questions?)"
-                          ]
+                          "type": "document",
+                          "id": "from_the_undercroft"
                         }
                       ]
                     },
@@ -3569,12 +3562,8 @@
                   },
                   "then": [
                     {
-                      "type": "give_book",
-                      "title": "Sealed with Wax",
-                      "author": "The Church",
-                      "pages": [
-                        "We heard about Grey Haven. About Rook. About the task force.\n\nThe Church does not send fleets after rumours. It will send one after you, if you are strong enough to be worth the ships.\n\nEnclosed: the formula for your next sequence."
-                      ]
+                      "type": "document",
+                      "id": "sealed_with_wax"
                     },
                     {
                       "type": "brewing_kit",
@@ -5199,13 +5188,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Courier's Satchel: Letter",
-          "author": "Unsigned (an eye in a doorway)",
-          "pages": [
-            "Convoy schedule, eastern route.\n\nHollowmere: halt one night (the Ashdown line - assess the infant; do not remove yet).\n\nNext: the Waystation. Chamber prepared.",
-            "Then Grey Haven, and the yard.\n\nPatient to remain sedated. Enforcer Sallow to accompany from the Waystation onward.\n\nOn no account is the patient to be woken."
-          ]
+          "type": "document",
+          "id": "courier_s_satchel_letter"
         },
         {
           "type": "add_var",
@@ -5367,13 +5351,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Records: Patient, One",
-          "author": "Waystation Archive",
-          "pages": [
-            "Condition on arrival (expected): sedated. Degeneration at the neck and left hand, progressing.\n\nSeed: AWAKE. Woken on schedule.",
-            "Destination: Grey Haven, the yard beyond the breakwater. Transfer to the ship. Thence - past the wall.\n\nNote in a second hand: 'She asked for her child twice. Increase the dose.'"
-          ]
+          "type": "document",
+          "id": "records_patient_one"
         },
         {
           "type": "add_var",
@@ -5555,7 +5534,7 @@
           "target": "all",
           "speaker": "Pilot Orla Teague",
           "lines": [
-            "You came back with your mind. Most don't come back with their shoes.",
+            "Still standing. Most run, the first time something climbs out of my harbour at them.",
             "Your black ship is already in. At the yard past the breakwater, loaded, waiting on the last of the paperwork and the tide.",
             "When you need to cross - and you will - come find me. I know where the wall is thinnest. I'll steer whatever deck you stand on."
           ]
@@ -6164,7 +6143,8 @@
               },
               "lore": [
                 "From Sister Lumen. 'Eat when the dark gets close.'"
-              ]
+              ],
+              "custom_model_data": 731021
             },
             {
               "type": "effect",
@@ -7180,7 +7160,7 @@
       "lines": [
         "Past the fog? Nobody goes past the fog. Things come out of it, now and then. Not people.",
         "...You've got the look, though. The one where you'd go anyway and drown on my conscience.",
-        "Go to the end of the middle pier. Look at the sea the other way - the way your kind can. If you come back with your mind, we'll talk."
+        "Go to the end of the middle pier and watch the water. Things come up out of it there, lately. If you're still standing after, we'll talk."
       ],
       "options": [
         {
@@ -7333,21 +7313,25 @@
                       "quest": "a4_anomaly_watch"
                     },
                     {
-                      "type": "if",
-                      "condition": {
-                        "type": "var",
-                        "name": "a4_path",
-                        "value": "church"
-                      },
-                      "then": [
+                      "type": "delay",
+                      "ticks": 160,
+                      "actions": [
                         {
-                          "type": "delay",
-                          "ticks": 160,
-                          "actions": [
-                            {
-                              "type": "dismiss_companions",
-                              "tag": "story_a4_taskforce"
-                            },
+                          "type": "slay_allies",
+                          "by": "story_a4_enforcer",
+                          "radius": 48,
+                          "spare": [
+                            "story_a4_companion"
+                          ]
+                        },
+                        {
+                          "type": "if",
+                          "condition": {
+                            "type": "var",
+                            "name": "a4_path",
+                            "value": "church"
+                          },
+                          "then": [
                             {
                               "type": "dialogue",
                               "target": "all",
@@ -7507,21 +7491,25 @@
                   "quest": "a4_anomaly_watch"
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "a4_path",
-                    "value": "church"
-                  },
-                  "then": [
+                  "type": "delay",
+                  "ticks": 160,
+                  "actions": [
                     {
-                      "type": "delay",
-                      "ticks": 160,
-                      "actions": [
-                        {
-                          "type": "dismiss_companions",
-                          "tag": "story_a4_taskforce"
-                        },
+                      "type": "slay_allies",
+                      "by": "story_a4_enforcer",
+                      "radius": 48,
+                      "spare": [
+                        "story_a4_companion"
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "condition": {
+                        "type": "var",
+                        "name": "a4_path",
+                        "value": "church"
+                      },
+                      "then": [
                         {
                           "type": "dialogue",
                           "target": "all",
@@ -7695,21 +7683,25 @@
                   "quest": "a4_anomaly_watch"
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "a4_path",
-                    "value": "church"
-                  },
-                  "then": [
+                  "type": "delay",
+                  "ticks": 160,
+                  "actions": [
                     {
-                      "type": "delay",
-                      "ticks": 160,
-                      "actions": [
-                        {
-                          "type": "dismiss_companions",
-                          "tag": "story_a4_taskforce"
-                        },
+                      "type": "slay_allies",
+                      "by": "story_a4_enforcer",
+                      "radius": 48,
+                      "spare": [
+                        "story_a4_companion"
+                      ]
+                    },
+                    {
+                      "type": "if",
+                      "condition": {
+                        "type": "var",
+                        "name": "a4_path",
+                        "value": "church"
+                      },
+                      "then": [
                         {
                           "type": "dialogue",
                           "target": "all",
@@ -7752,5 +7744,69 @@
       ],
       "decided_by": "self"
     }
-  ]
+  ],
+  "documents": {
+    "unsigned": {
+      "title": "Unsigned",
+      "author": "The Order",
+      "style": "note",
+      "pages": [
+        "The yard was reported. You will explain yourself in time.\n\nUntil then, become worth the trouble you are.\n\nEnclosed: your next step."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "from_the_undercroft": {
+      "title": "From the Undercroft",
+      "author": "Lieutenant Hester",
+      "style": "letter",
+      "pages": [
+        "You stood your post. The inner circle noticed.\n\nThe next sequence is yours. Gather it.\n\n- H.\n\n(Do you ever wonder why we keep answering your questions with questions?)"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "sealed_with_wax": {
+      "title": "Sealed with Wax",
+      "author": "The Church",
+      "style": "official",
+      "pages": [
+        "We heard about Grey Haven. About Rook. About the task force.\n\nThe Church does not send fleets after rumours. It will send one after you, if you are strong enough to be worth the ships.\n\nEnclosed: the formula for your next sequence."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "courier_s_satchel_letter": {
+      "title": "Courier's Satchel: Letter",
+      "author": "Unsigned (an eye in a doorway)",
+      "style": "letter",
+      "pages": [
+        "Convoy schedule, eastern route.\n\nHollowmere: halt one night (the Ashdown line - assess the infant; do not remove yet).\n\nNext: the Waystation. Chamber prepared.",
+        "Then Grey Haven, and the yard.\n\nPatient to remain sedated. Enforcer Sallow to accompany from the Waystation onward.\n\nOn no account is the patient to be woken."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act4_complete"
+      }
+    },
+    "records_patient_one": {
+      "title": "Records: Patient, One",
+      "author": "Waystation Archive",
+      "style": "file",
+      "pages": [
+        "Condition on arrival (expected): sedated. Degeneration at the neck and left hand, progressing.\n\nSeed: AWAKE. Woken on schedule.",
+        "Destination: Grey Haven, the yard beyond the breakwater. Transfer to the ship. Thence - past the wall.\n\nNote in a second hand: 'She asked for her child twice. Increase the dose.'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    }
+  }
 }

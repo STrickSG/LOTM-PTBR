@@ -15,6 +15,7 @@ public final class StoryParseContext {
     public final Map<String, ChoiceAction> choices = new LinkedHashMap<>();
     public final List<Reference> references = new ArrayList<>();
     public final List<String> warnings = new ArrayList<>();
+    public final List<String> documentRefs = new ArrayList<>();
     private String location = "?";
 
     public record Reference(Kind kind, String id, String location) {}
@@ -62,6 +63,10 @@ public final class StoryParseContext {
         StoryParseContext ctx = get();
         int dot = id.indexOf('.');
         ctx.references.add(new Reference(Kind.LOCATION, dot < 0 ? id : id.substring(0, dot), ctx.location));
+    }
+
+    public static void refDocument(String id) {
+        get().documentRefs.add(id);
     }
 
     public static void registerChoice(ChoiceAction choice) {

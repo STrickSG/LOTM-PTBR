@@ -520,14 +520,8 @@
               "ticks": 240,
               "actions": [
                 {
-                  "type": "give_book",
-                  "title": "A Letter That Will Not Hold Still",
-                  "author": "-",
-                  "pages": [
-                    "I am a door-keeper for the Order. You knew that, or you should have.\n\nI found you in the ashes because I was sent to find what was left.",
-                    "At the yard, his blade went through you and you were not there.\n\nI have opened doors into places that do not exist. I have never seen that.",
-                    "If you want answers, leave a reply under the hawthorn by the shrine. I will come.\n\nIf you burn this, I will understand."
-                  ]
+                  "type": "document",
+                  "id": "a_letter_that_will_not_hold_still"
                 },
                 {
                   "type": "dialogue",
@@ -661,14 +655,8 @@
           ]
         },
         {
-          "type": "give_book",
-          "title": "Five Roads",
-          "author": "Maud Teague",
-          "pages": [
-            "THE DROWNED LIBRARY - east, under the hill. An archive that sank halfway into the other world. Something sealed is kept there.",
-            "THE SALT FLATS - west. A beast nobody has killed. Hunter Isolde Kade is camped at the edge.\n\nTHE MERCHANT PRINCE - south. Casimir Vell holds what nobody else will sell.",
-            "THE RUINED CATHEDRAL - north. A god used to live there. Something still does.\n\nTHE STORM EYE - north-east. A storm that never ends. Something waits at its heart."
-          ]
+          "type": "document",
+          "id": "five_roads"
         },
         {
           "type": "waypoint",
@@ -1019,7 +1007,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -1275,7 +1264,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -1500,7 +1490,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -1818,7 +1809,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -2059,7 +2051,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -2481,7 +2474,8 @@
           },
           "lore": [
             "From Sister Lumen. 'Light it where the fog can see.'"
-          ]
+          ],
+          "custom_model_data": 731024
         },
         {
           "type": "dialogue",
@@ -2750,6 +2744,11 @@
       "mode": "sequential",
       "on_start": [
         {
+          "type": "set_var",
+          "name": "a5_aboard",
+          "value": 1
+        },
+        {
           "type": "effect",
           "effect": "minecraft:slow_falling",
           "duration": 200,
@@ -2891,35 +2890,21 @@
         },
         {
           "type": "delay",
-          "ticks": 390,
+          "ticks": 200,
           "actions": [
             {
               "type": "cutscene",
               "lock": true,
               "hide_hud": true,
-              "mute_music": true
+              "mute_music": true,
+              "until_dialogue": true,
+              "letterbox": true
             },
             {
               "type": "camera",
               "look_at": "crossing_ship.bow",
               "dy": 3
-            }
-          ]
-        },
-        {
-          "type": "delay",
-          "ticks": 830,
-          "actions": [
-            {
-              "type": "cutscene",
-              "lock": false
-            }
-          ]
-        },
-        {
-          "type": "delay",
-          "ticks": 400,
-          "actions": [
+            },
             {
               "type": "dialogue",
               "target": "all",
@@ -2954,7 +2939,7 @@
         },
         {
           "type": "delay",
-          "ticks": 800,
+          "ticks": 260,
           "actions": [
             {
               "type": "set_var",
@@ -3007,7 +2992,7 @@
           "on_complete": [
             {
               "type": "delay",
-              "ticks": 160,
+              "ticks": 100,
               "actions": [
                 {
                   "type": "set_var",
@@ -3263,7 +3248,8 @@
                       "lore": [
                         "Place it on the water and row.",
                         "Make for the gap in the fog."
-                      ]
+                      ],
+                      "custom_model_data": 731025
                     },
                     {
                       "type": "waypoint",
@@ -3413,7 +3399,8 @@
             }
           ]
         }
-      ]
+      ],
+      "_forsaken": true
     }
   },
   "interactions": [
@@ -3512,13 +3499,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "The Ashdown Line",
-              "author": "Ada Ashdown",
-              "pages": [
-                "You saved Elias. He is weak but he is himself.\n\nYou asked about the family. Granny Wilmot helped me draw it. It goes back further than the chapel.",
-                "Every few generations: one who goes strange. Then the ground.\n\nAnd look - here, nine generations up. A daughter married out, to a valley in the west. A valley you'll know."
-              ]
+              "type": "document",
+              "id": "the_ashdown_line"
             },
             {
               "type": "dialogue",
@@ -3535,13 +3517,8 @@
           ],
           "else": [
             {
-              "type": "give_book",
-              "title": "Copied from the Waystation",
-              "author": "You",
-              "pages": [
-                "From the records: 'the line', 'the seed', 'woken on schedule'.\n\nFrom Hollowmere: a family that goes strange every few generations.",
-                "The same seed. The same family, branched. My mother's line is older than her name."
-              ]
+              "type": "document",
+              "id": "copied_from_the_waystation"
             },
             {
               "type": "dialogue",
@@ -3732,12 +3709,8 @@
           ]
         },
         {
-          "type": "give_book",
-          "title": "Inside the Locket",
-          "author": "Mother",
-          "pages": [
-            "For when I can't say it:\n\nyou were the best thing that ever happened in that valley.\n\nWhatever I become, remember the lamp in the window.\n\n- M."
-          ]
+          "type": "document",
+          "id": "inside_the_locket"
         },
         {
           "type": "set_var",
@@ -4139,14 +4112,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "The Sealed Text",
-          "author": "Unknown",
-          "pages": [
-            "Of the vessels: that a seed may sleep in a line of blood for a hundred years, and be woken by one who knows its name.",
-            "That the woken vessel must be brought to the place where the gods were abandoned, for there the seed may become what it was planted to become.",
-            "(The rest has been scraped away. Recently.)"
-          ]
+          "type": "document",
+          "id": "the_sealed_text"
         },
         {
           "type": "add_var",
@@ -4615,7 +4582,8 @@
           },
           "lore": [
             "Still warm."
-          ]
+          ],
+          "custom_model_data": 731026
         },
         {
           "type": "trigger",
@@ -4723,13 +4691,8 @@
           ]
         },
         {
-          "type": "give_book",
-          "title": "Writ of Limits",
-          "author": "Admiral-Chaplain Edda Strand",
-          "pages": [
-            "1. The bearer acts under the Church's authority and its alone.\n2. No bargains with heretical orders, grey-coat or Aurora.\n3. The vessel (the woman) is to be PREVENTED from reaching her destination - by any means the Church approves.",
-            "4. The bearer reports every finding.\n5. The bearer does not go where the expedition does not go.\n\nSigned: ____________"
-          ]
+          "type": "document",
+          "id": "writ_of_limits"
         },
         {
           "type": "set_var",
@@ -5720,5 +5683,143 @@
       ],
       "decided_by": "self"
     }
-  ]
+  ],
+  "documents": {
+    "a_letter_that_will_not_hold_still": {
+      "title": "A Letter That Will Not Hold Still",
+      "author": "-",
+      "style": "letter",
+      "pages": [
+        "I am a door-keeper for the Order. You knew that, or you should have.\n\nI found you in the ashes because I was sent to find what was left.",
+        "At the yard, his blade went through you and you were not there.\n\nI have opened doors into places that do not exist. I have never seen that.",
+        "If you want answers, leave a reply under the hawthorn by the shrine. I will come.\n\nIf you burn this, I will understand."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "five_roads": {
+      "title": "Five Roads",
+      "author": "Maud Teague",
+      "style": "note",
+      "pages": [
+        "THE DROWNED LIBRARY - east, under the hill. An archive that sank halfway into the other world. Something sealed is kept there.",
+        "THE SALT FLATS - west. A beast nobody has killed. Hunter Isolde Kade is camped at the edge.\n\nTHE MERCHANT PRINCE - south. Casimir Vell holds what nobody else will sell.",
+        "THE RUINED CATHEDRAL - north. A god used to live there. Something still does.\n\nTHE STORM EYE - north-east. A storm that never ends. Something waits at its heart."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "act5_trials"
+      }
+    },
+    "the_ashdown_line": {
+      "title": "The Ashdown Line",
+      "author": "Ada Ashdown",
+      "style": "book",
+      "pages": [
+        "You saved Elias. He is weak but he is himself.\n\nYou asked about the family. Granny Wilmot helped me draw it. It goes back further than the chapel.",
+        "Every few generations: one who goes strange. Then the ground.\n\nAnd look - here, nine generations up. A daughter married out, to a valley in the west. A valley you'll know."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act6_complete"
+      }
+    },
+    "copied_from_the_waystation": {
+      "title": "Copied from the Waystation",
+      "author": "You",
+      "style": "note",
+      "pages": [
+        "From the records: 'the line', 'the seed', 'woken on schedule'.\n\nFrom Hollowmere: a family that goes strange every few generations.",
+        "The same seed. The same family, branched. My mother's line is older than her name."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act6_complete"
+      }
+    },
+    "inside_the_locket": {
+      "title": "Inside the Locket",
+      "author": "Mother",
+      "style": "note",
+      "pages": [
+        "For when I can't say it:\n\nyou were the best thing that ever happened in that valley.\n\nWhatever I become, remember the lamp in the window.\n\n- M."
+      ]
+    },
+    "the_sealed_text": {
+      "title": "The Sealed Text",
+      "author": "Unknown",
+      "style": "book",
+      "pages": [
+        "Of the vessels: that a seed may sleep in a line of blood for a hundred years, and be woken by one who knows its name.",
+        "That the woken vessel must be brought to the place where the gods were abandoned, for there the seed may become what it was planted to become.",
+        "(The rest has been scraped away. Recently.)"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "writ_of_limits": {
+      "title": "Writ of Limits",
+      "author": "Admiral-Chaplain Edda Strand",
+      "style": "official",
+      "pages": [
+        "1. The bearer acts under the Church's authority and its alone.\n2. No bargains with heretical orders, grey-coat or Aurora.\n3. The vessel (the woman) is to be PREVENTED from reaching her destination - by any means the Church approves.",
+        "4. The bearer reports every finding.\n5. The bearer does not go where the expedition does not go.\n\nSigned: ____________"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    }
+  },
+  "barriers": {
+    "a5_ship_rail": {
+      "_comment": "Keeps everyone aboard the crossing ship until it breaks up: pulled back from the rail, caught if they fall in (floor) and put back on the deck.",
+      "location": "crossing_ship.deck",
+      "radius": 21,
+      "floor_dy": -3,
+      "exit": "crossing_ship.deck",
+      "cooldown": 60,
+      "active_when": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "act5_crossing"
+          },
+          {
+            "type": "var",
+            "name": "a5_aboard"
+          },
+          {
+            "type": "var",
+            "name": "a5_rowing",
+            "invert": true
+          },
+          {
+            "type": "var",
+            "name": "a5_landing",
+            "invert": true
+          },
+          {
+            "type": "dimension",
+            "dimension": "minecraft:overworld"
+          }
+        ]
+      },
+      "on_hit": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Pilot Orla Teague",
+          "lines": [
+            "Away from the rail! The sea out here takes what it touches."
+          ]
+        }
+      ]
+    }
+  }
 }

@@ -261,7 +261,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -280,103 +280,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -538,7 +532,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -557,103 +551,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -690,7 +678,8 @@
           },
           "lore": [
             "Sealed by your church."
-          ]
+          ],
+          "custom_model_data": 731000
         },
         {
           "type": "waypoint",
@@ -788,7 +777,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -807,103 +796,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1011,7 +994,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -1030,103 +1013,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1279,7 +1256,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -1298,103 +1275,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1406,7 +1377,7 @@
     "church_heretic": {
       "chapter": "act2_church",
       "title": "The Hidden Heretic",
-      "description": "[Stealth] Brother Silas, accused of heresy, slipped his escort. He's been seen at the east market. Follow him to wherever he's going - without being seen.",
+      "description": "[Stealth] Brother Silas, accused of heresy, slipped his escort. He's been seen at the east market after dark. Follow him through the city to whoever he's meeting - without being seen.",
       "mode": "sequential",
       "on_start": [
         {
@@ -1415,15 +1386,74 @@
           "value": 1
         },
         {
+          "type": "set_var",
+          "name": "heretic_tailing",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "wait_church_heretic",
+          "value": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 3600,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wait_church_heretic",
+              "value": 1
+            }
+          ]
+        },
+        {
           "type": "dialogue",
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Brother Silas. Accused of heresy. He ran. Follow him - see who he meets. Don't let him see you; heretics have friends."
+            "Brother Silas. Accused of heresy. He ran. He moves after dark, from the east market.",
+            "Follow him - see who he meets. Don't let him see you; heretics have friends."
           ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You have some time before dark. The city's yours until then.",
+            "italic": true,
+            "color": "gray"
+          }
         }
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "var",
+                "name": "wait_church_heretic"
+              }
+            ]
+          },
+          "description": "Wait for dark - Silas only moves at night",
+          "_pacing": true,
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Dark enough. Silas will be at the east market.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
         {
           "type": "reach",
           "location": "city_market",
@@ -1446,18 +1476,6 @@
               "unique": true
             },
             {
-              "type": "npc",
-              "tag": "story_heretic",
-              "route": [
-                "city_market.holt",
-                {
-                  "location": "morgue",
-                  "dz": -8
-                }
-              ],
-              "speed": 0.42
-            },
-            {
               "type": "actionbar",
               "target": "all",
               "text": {
@@ -1470,6 +1488,101 @@
               "type": "set_var",
               "name": "heretic_seen_once",
               "value": 1
+            },
+            {
+              "type": "npc",
+              "tag": "story_heretic",
+              "route": [
+                "city_market.holt",
+                "city_backstreets"
+              ],
+              "speed": 0.42
+            },
+            {
+              "type": "set_var",
+              "name": "heretic_tailing",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "condition": [
+            {
+              "type": "near",
+              "location": "city_backstreets",
+              "radius": 14
+            },
+            {
+              "type": "near_entity",
+              "tag": "story_heretic",
+              "radius": 16
+            }
+          ],
+          "description": "Follow him - keep back, he looks over his shoulder",
+          "on_complete": [
+            {
+              "type": "set_var",
+              "name": "heretic_tailing",
+              "value": 0
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "He stops at a wall, chalks something on it, and walks on. Let him get ahead.",
+                "italic": true,
+                "color": "gold"
+              }
+            },
+            {
+              "type": "delay",
+              "ticks": 160,
+              "actions": [
+                {
+                  "type": "npc",
+                  "tag": "story_heretic",
+                  "route": [
+                    "city_backstreets",
+                    {
+                      "location": "morgue",
+                      "dz": -8
+                    }
+                  ],
+                  "speed": 0.42
+                },
+                {
+                  "type": "set_var",
+                  "name": "heretic_tailing",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "inspect",
+          "location": "city_backstreets",
+          "radius": 6,
+          "description": "Look at the chalk mark",
+          "waypoint": false,
+          "on_complete": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "A circle with a line through it - the old sign for a closed eye. Under it: 'second bell, the cold house'.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "The cold house. The morgue. He's going to the dead.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
             }
           ]
         },
@@ -1487,7 +1600,14 @@
               "radius": 16
             }
           ],
-          "description": "Follow him to where he's going"
+          "description": "Follow him to the cold house",
+          "on_complete": [
+            {
+              "type": "set_var",
+              "name": "heretic_tailing",
+              "value": 0
+            }
+          ]
         },
         {
           "type": "trigger",
@@ -1539,7 +1659,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -1558,103 +1678,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -1669,34 +1783,13 @@
         },
         {
           "type": "var",
-          "name": "heretic_caught",
-          "invert": true
+          "name": "heretic_tailing"
         },
         {
-          "type": "any",
-          "conditions": [
-            {
-              "type": "seen_by",
-              "tag": "story_heretic",
-              "radius": 7,
-              "sneak_radius": 3
-            },
-            {
-              "type": "all",
-              "conditions": [
-                {
-                  "type": "near_entity",
-                  "tag": "story_heretic",
-                  "radius": 34,
-                  "invert": true
-                },
-                {
-                  "type": "var",
-                  "name": "heretic_seen_once"
-                }
-              ]
-            }
-          ]
+          "type": "seen_by",
+          "tag": "story_heretic",
+          "radius": 6,
+          "sneak_radius": 2
         }
       ],
       "on_fail": [
@@ -1706,12 +1799,30 @@
           "value": 0
         },
         {
+          "type": "set_var",
+          "name": "heretic_tailing",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "wait_church_heretic",
+          "value": 0
+        },
+        {
           "type": "dialogue",
-          "target": "self",
+          "target": "all",
+          "speaker": "Brother Silas",
+          "lines": [
+            "You! ...Tell them I'm not coming back."
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
           "speaker": "You",
           "lines": [
             {
-              "text": "Silas glances back - straight at you - and is gone between two carts. You won't find him again today.",
+              "text": "He turns, sees you, and is gone into a side street before you can say his name.",
               "italic": true,
               "color": "gray"
             }
@@ -1730,7 +1841,8 @@
             "color": "gray"
           }
         }
-      ]
+      ],
+      "_pacing": true
     },
     "church_wilds": {
       "chapter": "act2_church",
@@ -1863,7 +1975,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -1882,103 +1994,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -2138,7 +2244,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -2157,103 +2263,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -2399,7 +2499,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -2418,103 +2518,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -2679,7 +2773,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -2698,103 +2792,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -2829,9 +2917,70 @@
             "text": "The marauders' camp",
             "color": "gold"
           }
+        },
+        {
+          "type": "set_var",
+          "name": "wait_church_marauders",
+          "value": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 3600,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wait_church_marauders",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "They raid after dark. Go at dusk and you'll find their fires. Until then, rest."
+          ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You have some time before this starts. The city's yours until then.",
+            "italic": true,
+            "color": "gray"
+          }
         }
       ],
       "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "var",
+                "name": "wait_church_marauders"
+              }
+            ]
+          },
+          "description": "Wait for dusk - they only come out at night",
+          "_pacing": true,
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Dusk. Somewhere out by your old valley, the marauders are lighting their fires.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
         {
           "type": "reach",
           "location": "marauder_camp",
@@ -2925,7 +3074,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -2944,103 +3093,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -3192,7 +3335,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -3211,103 +3354,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -3428,7 +3565,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -3447,103 +3584,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -3654,7 +3785,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -3673,103 +3804,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -3930,7 +4055,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -3949,103 +4074,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -4244,7 +4363,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -4263,103 +4382,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -4470,7 +4583,7 @@
           "then": [
             {
               "type": "delay",
-              "ticks": 60,
+              "ticks": 1200,
               "actions": [
                 {
                   "type": "start_quest",
@@ -4489,103 +4602,97 @@
           },
           "then": [
             {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
               "type": "delay",
-              "ticks": 100,
+              "ticks": 60,
               "actions": [
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "evernight"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                        "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "storms"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                        "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
                 },
                 {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "sun"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                        "I still don't know if I was right. I do it anyway. That is what faith costs."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "earth"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                        "I think of that when I look at you. That someone was glad, the day you arrived."
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "if",
-                  "condition": {
-                    "type": "var",
-                    "name": "church",
-                    "value": "combat"
-                  },
-                  "then": [
-                    {
-                      "type": "dialogue",
-                      "target": "all",
-                      "speaker": "{var:mentor_name}",
-                      "lines": [
-                        "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                        "Getting up is the whole discipline. Everything else is technique."
-                      ]
-                    }
-                  ]
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "New duties on the board at the house.",
+                    "italic": true,
+                    "color": "gold"
+                  }
                 }
               ]
             }
@@ -4850,26 +4957,51 @@
     "church_trial_potion": {
       "chapter": "act2_church",
       "title": "Trial of the Potion",
-      "description": "An examiner from your church, stronger than you. Win, and the next formula is yours tonight.",
+      "description": "An examiner from your church, stronger than you, waiting in a clearing outside the city. Win, and the next formula is yours tonight.",
       "on_start": [
         {
-          "type": "beyonder",
-          "location": "church_archive.entry",
-          "tag": "story_trial_foe",
-          "count": 1,
-          "pathway": "player",
-          "sequence": -1,
-          "hostile": true,
-          "name": {
-            "text": "The Examiner",
-            "color": "dark_red"
-          },
-          "spread": 3,
-          "dz": -6
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The Examiner won't fight you inside the walls. A clearing just east of the city - go there.",
+            "italic": true,
+            "color": "gray"
+          }
         }
       ],
-      "time_limit": 300,
+      "mode": "sequential",
+      "time_limit": 600,
       "objectives": [
+        {
+          "type": "reach",
+          "location": "trial_ground",
+          "radius": 9,
+          "name": "the Examiner's clearing",
+          "on_complete": [
+            {
+              "type": "beyonder",
+              "location": "trial_ground.examiner",
+              "tag": "story_trial_foe",
+              "count": 1,
+              "pathway": "player",
+              "sequence": -1,
+              "hostile": true,
+              "name": {
+                "text": "The Examiner",
+                "color": "dark_red"
+              },
+              "spread": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Examiner",
+              "lines": [
+                "Out here no one will ask what the noise was. Show me what the potion made of you."
+              ]
+            }
+          ]
+        },
         {
           "type": "kill",
           "tag": "story_trial_foe",
@@ -5167,6 +5299,139 @@
     }
   },
   "interactions": [
+    {
+      "id": "church_quiet_talk",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "priority": 4,
+      "if": [
+        {
+          "type": "var",
+          "name": "mentor_story_ready"
+        },
+        {
+          "type": "var",
+          "name": "mentor_story_heard",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "mentor_story_heard",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            {
+              "text": "{var:mentor_name} isn't working. For once there's nothing to work on.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Sit a moment."
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "evernight"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
+                "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "storms"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
+                "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "sun"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
+                "I still don't know if I was right. I do it anyway. That is what faith costs."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "earth"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
+                "I think of that when I look at you. That someone was glad, the day you arrived."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "combat"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
+                "Getting up is the whole discipline. Everything else is technique."
+              ]
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "mentor_intro2",
       "entity": {
@@ -5623,7 +5888,8 @@
           },
           "lore": [
             "A gilded box, sealed with lead."
-          ]
+          ],
+          "custom_model_data": 731005
         },
         {
           "type": "spawn",
@@ -6255,7 +6521,8 @@
           "lore": [
             "A disc of grey metal stamped with a half-closed eye.",
             "Payment, maybe. For what?"
-          ]
+          ],
+          "custom_model_data": 731006
         },
         {
           "type": "dialogue",
@@ -6380,14 +6647,8 @@
           "value": 1
         },
         {
-          "type": "give_book",
-          "title": "Grey Heron Logbook",
-          "author": "Captain Ivers",
-          "pages": [
-            "Took on passengers at the valley landing. Six, cloaked. Paid in grey tokens.\n\nOne of them carried. A woman, asleep. They said fever.",
-            "She sings in her sleep. The men won't go below.\n\nBound for the far coast, then inland. Inland where? They laughed.",
-            "Third night. The sea is wrong. Something is following us under the water. I am writing this so"
-          ]
+          "type": "document",
+          "id": "grey_heron_logbook"
         },
         {
           "type": "trigger",
@@ -6694,16 +6955,37 @@
       },
       "actions": [
         {
-          "type": "dialogue",
-          "target": "self",
-          "speaker": "{var:mentor_name}",
-          "lines": [
-            "The board's right there. Pick what suits you - and what suits your potion."
-          ]
-        },
-        {
-          "type": "show_choice",
-          "choice": "church_board_menu"
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "Nothing new on the board today. Go and be a person for an afternoon - walk, eat, sleep.",
+                "Come back later. The city will still need minding."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "The board's right there. Pick what suits you - and what suits your potion."
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "church_board_menu"
+            }
+          ],
+          "_pacing": true
         }
       ]
     },
@@ -6762,13 +7044,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Seized Ledger",
-          "author": "(grey wax)",
-          "pages": [
-            "Buyers, spring:\n\nT. Brennan, farmhand - 'strength'.\nM. Ostler, baker's boy - 'to not be afraid'.\nA widow at Ferrow - 'to dream of him again'.\n\n(Two dozen more names.)",
-            "Sellers' notes: ask about dreams. Ask about the family. Pay in old coin.\n\nSome of the buyers are marked with a small eye."
-          ]
+          "type": "document",
+          "id": "seized_ledger"
         },
         {
           "type": "if",
@@ -6779,16 +7056,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "A Loose Page",
-              "author": "Diocesan Archive",
-              "lore": [
-                "Tucked into the back of the ledger. You keep it."
-              ],
-              "pages": [
-                "Visitor, valley parish, three nights before the fire: grey coat, an eye signet. Name: [burned]. Purpose: 'to hear her sing.'\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
-              ]
+              "type": "document",
+              "id": "a_loose_page"
             }
           ]
         },
@@ -6801,16 +7070,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "A Loose Page",
-              "author": "Diocesan Archive",
-              "lore": [
-                "Tucked into the back of the ledger. You keep it."
-              ],
-              "pages": [
-                "Passage booked, valley landing, two days before the fire: six, grey cloaks, one 'patient'. Paid in grey tokens. Destination: [burned] coast.\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
-              ]
+              "type": "document",
+              "id": "a_loose_page_archive_ledger"
             }
           ]
         },
@@ -6823,16 +7084,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "A Loose Page",
-              "author": "Diocesan Archive",
-              "lore": [
-                "Tucked into the back of the ledger. You keep it."
-              ],
-              "pages": [
-                "Inquisition note, sealed: grey-coat operative observed in valley parish. Recommendation: do not intervene. Signed [burned].\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
-              ]
+              "type": "document",
+              "id": "a_loose_page_archive_ledger_2"
             }
           ]
         },
@@ -6845,16 +7098,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "A Loose Page",
-              "author": "Diocesan Archive",
-              "lore": [
-                "Tucked into the back of the ledger. You keep it."
-              ],
-              "pages": [
-                "Harvest tithe report, valley: one visitor, grey coat, asked to walk the fields at night. 'Kept stopping to listen to the ground.'\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
-              ]
+              "type": "document",
+              "id": "a_loose_page_archive_ledger_3"
             }
           ]
         },
@@ -6867,16 +7112,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "A Loose Page",
-              "author": "Diocesan Archive",
-              "lore": [
-                "Tucked into the back of the ledger. You keep it."
-              ],
-              "pages": [
-                "Vanguard picket, hill road, night before the fire: one rider north, grey coat. Let through on orders from [burned].\n\n(The rest is char.)",
-                "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
-              ]
+              "type": "document",
+              "id": "a_loose_page_archive_ledger_4"
             }
           ]
         },
@@ -7427,8 +7664,29 @@
       ],
       "actions": [
         {
-          "type": "show_choice",
-          "choice": "church_board_menu"
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Nothing new pinned to the board yet. Come back later.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ],
+          "else": [
+            {
+              "type": "show_choice",
+              "choice": "church_board_menu"
+            }
+          ],
+          "_pacing": true
         }
       ]
     },
@@ -7451,8 +7709,29 @@
       ],
       "actions": [
         {
-          "type": "show_choice",
-          "choice": "church_board_menu"
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Nothing new pinned to the board yet. Come back later.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ],
+          "else": [
+            {
+              "type": "show_choice",
+              "choice": "church_board_menu"
+            }
+          ],
+          "_pacing": true
         }
       ]
     },
@@ -7475,8 +7754,29 @@
       ],
       "actions": [
         {
-          "type": "show_choice",
-          "choice": "church_board_menu"
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Nothing new pinned to the board yet. Come back later.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ],
+          "else": [
+            {
+              "type": "show_choice",
+              "choice": "church_board_menu"
+            }
+          ],
+          "_pacing": true
         }
       ]
     },
@@ -7499,8 +7799,29 @@
       ],
       "actions": [
         {
-          "type": "show_choice",
-          "choice": "church_board_menu"
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Nothing new pinned to the board yet. Come back later.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ],
+          "else": [
+            {
+              "type": "show_choice",
+              "choice": "church_board_menu"
+            }
+          ],
+          "_pacing": true
         }
       ]
     },
@@ -7523,8 +7844,29 @@
       ],
       "actions": [
         {
-          "type": "show_choice",
-          "choice": "church_board_menu"
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Nothing new pinned to the board yet. Come back later.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ],
+          "else": [
+            {
+              "type": "show_choice",
+              "choice": "church_board_menu"
+            }
+          ],
+          "_pacing": true
         }
       ]
     }
@@ -9932,5 +10274,99 @@
         }
       ]
     }
-  ]
+  ],
+  "documents": {
+    "grey_heron_logbook": {
+      "title": "Grey Heron Logbook",
+      "author": "Captain Ivers",
+      "style": "ledger",
+      "pages": [
+        "Took on passengers at the valley landing. Six, cloaked. Paid in grey tokens.\n\nOne of them carried. A woman, asleep. They said fever.",
+        "She sings in her sleep. The men won't go below.\n\nBound for the far coast, then inland. Inland where? They laughed.",
+        "Third night. The sea is wrong. Something is following us under the water. I am writing this so"
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "church_drowned"
+      }
+    },
+    "seized_ledger": {
+      "title": "Seized Ledger",
+      "author": "(grey wax)",
+      "style": "ledger",
+      "pages": [
+        "Buyers, spring:\n\nT. Brennan, farmhand - 'strength'.\nM. Ostler, baker's boy - 'to not be afraid'.\nA widow at Ferrow - 'to dream of him again'.\n\n(Two dozen more names.)",
+        "Sellers' notes: ask about dreams. Ask about the family. Pay in old coin.\n\nSome of the buyers are marked with a small eye."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "a_loose_page": {
+      "title": "A Loose Page",
+      "author": "Diocesan Archive",
+      "style": "official",
+      "pages": [
+        "Visitor, valley parish, three nights before the fire: grey coat, an eye signet. Name: [burned]. Purpose: 'to hear her sing.'\n\n(The rest is char.)",
+        "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "a_loose_page_archive_ledger": {
+      "title": "A Loose Page",
+      "author": "Diocesan Archive",
+      "style": "official",
+      "pages": [
+        "Passage booked, valley landing, two days before the fire: six, grey cloaks, one 'patient'. Paid in grey tokens. Destination: [burned] coast.\n\n(The rest is char.)",
+        "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "a_loose_page_archive_ledger_2": {
+      "title": "A Loose Page",
+      "author": "Diocesan Archive",
+      "style": "official",
+      "pages": [
+        "Inquisition note, sealed: grey-coat operative observed in valley parish. Recommendation: do not intervene. Signed [burned].\n\n(The rest is char.)",
+        "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "a_loose_page_archive_ledger_3": {
+      "title": "A Loose Page",
+      "author": "Diocesan Archive",
+      "style": "official",
+      "pages": [
+        "Harvest tithe report, valley: one visitor, grey coat, asked to walk the fields at night. 'Kept stopping to listen to the ground.'\n\n(The rest is char.)",
+        "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "a_loose_page_archive_ledger_4": {
+      "title": "A Loose Page",
+      "author": "Diocesan Archive",
+      "style": "official",
+      "pages": [
+        "Vanguard picket, hill road, night before the fire: one rider north, grey coat. Let through on orders from [burned].\n\n(The rest is char.)",
+        "On the back, in a different hand:\n\n'Collected. To the coast - east.'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    }
+  }
 }
