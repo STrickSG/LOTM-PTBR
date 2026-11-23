@@ -2,7 +2,7 @@
 
 ## Spirituality
 
-Spirituality regenerates at **0.06% of max per tick** (1.2% per second) passively.
+Wheel of Fortune uses the shared spirituality table at **3.5×**. Spirituality regenerates at **0.06% of max per tick** (1.2% per second) passively.
 
 | Sequence | Max Spirituality | Regen/sec |
 |----------|-----------------|-----------|
@@ -17,42 +17,28 @@ Spirituality regenerates at **0.06% of max per tick** (1.2% per second) passivel
 | 1        | 70,000          | 840.0/s   |
 | 0        | 210,000         | 2,520.0/s |
 
+Where a cost or cooldown below is listed by sequence, the first number is Sequence 0.
+
 ---
 
-## Luck and Unluck
+## Luck
 
-The Wheel of Fortune pathway revolves around the **Luck** and **Unluck** custom effects. Both are persistent status effects with a level (amplifier) that scales their per-tick chance-based behaviors.
+Luck is a number on the creature, not a potion. Absolute floor is **−10,000**. Sequence 0 of this pathway uses the component's hard maximum.
 
-### Luck
-Luck is a beneficial effect that provides several passive probabilistic bonuses every tick or event. The level (amplifier) determines how strong each chance is, scaling linearly up to an amplifier of 19 (level 20). All chances below use the effect's **amplifier** value (0-indexed, so level 1 = amplifier 0).
+**Wheel of Fortune, Sequences 0–7**, use this cap:
 
-| Effect | Formula |
-|--------|---------|
-| **Dodge incoming damage** | `3.5% × (amplifier + 1)`, max 65% |
-| **Critical hit on outgoing damage** (×1.75) | `4% × (amplifier + 1)`, min 5%, max 90% |
-| **Enemy trips** — deals `2.5 × (amplifier + 1)` damage to the last entity that hit you (within 6s), with knockback | lerp amplifier 0→19: 0.2%→3.5% per tick |
-| **Remove a random harmful effect** (excluding Losing Control and Unluck) | lerp amplifier 0→19: 0.25%→5% per tick |
-| **Double mining drops** — duplicates a random drop twice when breaking blocks | `10% + 4.5% × (amplifier + 1)`, max 99% |
-| **Bonus item drop when mining** — drops a random valuable item (gold ingots, emeralds, diamonds, nether stars, etc.) | `1% × amplifier + 1%`, max 20% |
-| **Hero of the Village** effect (amplifier + 1) | Applied continuously if amplifier > 1 |
+| Sequence | Cap |
+|----------|-----|
+| 7        | 100 |
+| 6        | 250 |
+| 5        | 500 |
+| 4        | 1,000 |
+| 3        | 1,500 |
+| 2        | 3,000 |
+| 1        | 4,500 |
+| 0        | hard maximum |
 
-### Unluck
-Unluck is a harmful effect that triggers various negative events per tick or per action. All chances scale with amplifier (0-indexed).
-
-| Effect | Formula |
-|--------|---------|
-| **Incoming damage amplified** (×1.5 + 0.25 per amplifier level) | `6% × (amplifier + 1)`, max 85% per hit |
-| **Outgoing damage reduced to 40%** (weak hit) | `7% × (amplifier + 1)`, max 90% per hit |
-| **Mining drops destroyed** | `3% + 2% × amplifier`, max 40% per block |
-| **Tool damaged by 5 × (amplifier + 1)** extra durability on mining | `8% + 4% × amplifier`, max 60% per block |
-| **Random harmful effect applied** (Weakness, Hunger, Poison, Wither, Blindness, Slowness, or Mining Fatigue — level 1, 5 seconds) | lerp amplifier 0→19: 0.1%→4% per tick |
-| **Trip and take damage** — `10 + 1.875 × amplifier` damage, knockback, 2s cooldown | lerp amplifier 0→19: 0.05%→1.5% per tick |
-| **Hostile mob spawned** within 5 blocks (Zombie, Skeleton, Spider, or Creeper), 15s cooldown | lerp amplifier 0→19: 0.05%→0.8% per tick |
-| **Random inventory item dropped** | lerp amplifier 0→19: 0.08%→1.2% per tick |
-| **Slip** — velocity becomes erratic, 3s cooldown | lerp amplifier 0→19: 0.2%→2.5% per tick |
-| **Beyonder multiplier reduced by 40–70%** for 3–6s, 8s cooldown (scales with amplifier) | lerp amplifier 0→19: 0.08%→1% per tick |
-| **Beyonder abilities disabled** for 2–5s, 15s cooldown (scales with amplifier) | lerp amplifier 0→19: 0.03%→0.5% per tick |
-| **Bad Omen** effect (amplifier − 1, capped at 5) | Applied continuously if amplifier > 1 |
+Everyone else, including Wheel of Fortune Sequences 8–9, uses the non-Wheel cap of **3,000**.
 
 ---
 
@@ -60,28 +46,127 @@ Unluck is a harmful effect that triggers various negative events per tick or per
 
 ---
 
+### Probability
+**Sequence Requirement:** 0
+**Spirituality Cost:** 8000
+**Cooldown:** 6 seconds
+*(Cannot be shared or used by NPCs)*
+
+Only a Sequence 0 caster can land it. The looked-at creature is the target. With no target, it lands on the caster. Reach is 32 blocks.
+
+**Mode 0 — Tornado**
+**Mode 1 — Earthquake**
+**Mode 2 — Meteor**
+- Spawns that calamity on the target. Griefing follows the caster's griefing setting. Damage uses the Sequence 0 calamity scale.
+
+**Modes 3–10 — Misfortune events**
+- Deceit, Lightning, Disorder, Prohibition, Exile, Purification, Frenzy, Theft.
+- Casts that Misfortune Gifting event on the target immediately.
+
+---
+
+### Global Luck
+**Sequence Requirement:** 0
+**Spirituality Cost:** 50000
+**Cooldown:** 8 seconds
+*(Cannot be shared or used by NPCs)*
+
+**Mode 0 — Infinite fortune**
+- Holds infinite luck for **2 minutes**.
+
+**Mode 1 — Infinite misfortune**
+- **Range:** 32 blocks.
+- The target bears infinite misfortune for **2 minutes**.
+- A Sequence 0 Darkness Beyonder refuses it, and the cast is refunded.
+- No target refunds the cast.
+
+**Mode 2 — World Rates**
+- Opens the world passive-luck menu. The world amount starts at 0 until passive luck gain is turned on. The menu multiplies that amount.
+
+**Mode 3 — Passive rates**
+- Opens personal passive rates for a chosen player.
+
+---
+
+### Tunnel Effect
+**Sequence Requirement:** 0
+**Spirituality Cost:** see ability
+**Cooldown:** none (toggle)
+*(Cannot be shared or used by NPCs)*
+
+Toggle. While it is on, the caster bends physical approach and escape around them.
+
+---
+
+### Mercury Reboot
+**Sequence Requirement:** 1
+**Spirituality Cost:** see ability
+**Cooldown:** none (toggle)
+*(Cannot be shared or used by NPCs)*
+
+Toggle. Dropping below a tenth of maximum health throws the caster to a random safe place inside the overworld world border and seals abilities above Sequence 3. One sequence unseals every **10 minutes**.
+
+---
+
+### Reboot
+**Sequence Requirement:** 1
+**Spirituality Cost:** 20000 at Sequence 0, 15000 at Sequence 1. A weaker sequence pays the ability's base cost.
+**Cooldown:** 8 seconds
+*(Cannot be shared or used by NPCs)*
+
+**Mode 0 — Save**
+**Mode 1 — Save self**
+- Stores the creature's current state.
+
+**Mode 2 — Reboot**
+- Returns the saved creature to that state.
+- If nothing was saved, debuffs, parasitism, and control are cleared instead.
+
+---
+
 ### Cycle of Fate
 **Sequence Requirement:** 1
-**Spirituality Cost:** Seq 1: 17,500 · Seq 0: 35,000
+**Spirituality Cost:** 35000 at Sequence 0, 17500 at Sequence 1.
 **Cooldown:** 1 second
-*(Cannot be copied, replicated, stolen; cannot be used by NPCs)*
+*(Cannot be copied, replicated, stolen, shared, used by NPCs, or placed in an artifact)*
 
-Two selectable modes:
+**Mode 0 — Create Cycle of Fate**
+- Places an unmarked cycle on the caster.
 
-**Mode 0 — Create Cycle**
-- Spawns a **Cycle of Fate entity** at the caster's position.
-- On creation, records a **40-block radius sphere** of the world: all blocks, block entities, and all living entities within range (positions, health, potion effects, inventories).
-- Entities inside the cycle cannot leave its boundary — if they reach the edge they are pushed back.
-- The cycle persists as long as the caster is alive, in the same dimension, and within **100 blocks** of it.
-- Only one cycle can exist per caster. Two cycles cannot overlap.
+**Mode 1 — Trigger Cycle of Fate**
+- Rolls that cycle back.
 
-**Mode 1 — Trigger Cycle**
-- Restores the recorded world state:
-  - All blocks and block entities in the 40-block radius are reset to their recorded state.
-  - All tracked entities are restored to their recorded position, health, effects, and inventory.
-  - Entities that were not present when the recording was made (newly spawned) are removed.
-  - All active Marionette Controlling possessions within the area are cancelled.
-- The cycle entity is consumed on trigger.
+**Mode 2 — Mark**
+- Closes the cycle on the looked-at block. The area rolls back, newcomers are bound to where they entered, and the block must be destroyed to escape.
+
+---
+
+### Fate
+**Sequence Requirement:** 2
+**Spirituality Cost:** 40000, 35000, 20000 for Sequences 0, 1, and 2.
+**Cooldown:** 8 seconds
+*(Cannot be shared or used by NPCs)*
+
+Sequences 2 and weaker only have Prophecy, Victory, and Destruction. Sequence 1 adds Conceal Fate. Sequence 0 adds River of Fate.
+
+**Mode 0 — Prophecy**
+- The next chat line is read as `if <name> <trigger> then <action> within <minutes>`.
+- Minutes run from **1 to 60**.
+- If the prophecy lapses, the target loses **3000 luck**.
+
+**Mode 1 — Victory**
+- Lasts **10 minutes**. Luck swells while it is up.
+
+**Mode 2 — Destruction**
+- Lasts **20 minutes**.
+
+**Mode 3 — Conceal Fate**
+- Toggles concealment of the caster's fate.
+
+**Mode 4 — River of Fate**
+- Sequence 0 only.
+
+A Sequence 0 Wheel of Fortune commands fate for cue checks.
 
 ---
 
@@ -129,106 +214,230 @@ Two selectable modes:
 
 ### Prophecy
 **Sequence Requirement:** 2
-**Spirituality Cost:** Seq 2: 7,000 · Seq 1: 8,750 · Seq 0: 20,000
-**Cooldown:** Seq 2: 4 s · Seq 1: 3 s · Seq 0: 2 s
-*(Cannot be copied or replicated)*
+**Spirituality Cost:** 20000, 8750, 7000 for Sequences 0, 1, and 2. Otherwise 1000.
+**Cooldown:** 2, 3, and 4 seconds for Sequences 0, 1, and 2.
+*(Cannot be shared)*
 
-Three selectable modes. All outcomes are **randomly chosen** each cast.
+Each cast picks one random outcome of the selected mode. Base damage is 1 before the caster's multiplier.
 
-**Mode 0 — Manifest Disaster** (1 of 4 random outcomes)
-- **Meteor** — **Target Range:** 85 blocks. **~45.7 × multiplier damage**, explosion radius 20, knockback 34.
-- **Lightning** — **Target Range:** 70 blocks. Giant lightning strike with 35 branches. **~44.3 × multiplier damage**.
-- **Tornados** — 1 main + 5 additional tornados in a ±20 block area. Targeted: **32.5 × multiplier**. Others: **~43.3 × multiplier**.
-- **Tsunami** — **Target Range:** 40 blocks. **~43.3 × multiplier damage**.
+**Mode 0 — Manifest Disaster**
+- One of meteor, lightning, tornado, or tsunami at the looked-at point.
+- Meteor damage is **25 × base damage**, before the ability multiplier.
 
-**Mode 1 — Manifest Fortune** (1 of 2 random outcomes)
-- Rains **50 random valuable items** in a 12-block area around the caster (emeralds, diamonds, gold, iron blocks, ancient debris, ender pearls, etc.).
-- Or: applies **Luck (Level 27, 20 seconds)** to the caster.
+**Mode 1 — Manifest Fortune**
+- A shower of valuable items, or a strong Luck effect on the caster.
 
-**Mode 2 — Manifest Misfortune for Enemy** *(Target Range: 40 blocks)*
-(1 of 3 random outcomes)
-- Applies **Weakness V, Blindness V, Nausea V, Slowness V, Wither VII, Poison VII, Hunger VII**, and a **0.6× damage modifier** for **40 seconds**.
-- Or: applies **Unluck (Level 21, 40 seconds)** to the target.
-- Or: teleports the target to a random position up to 30 blocks away horizontally and up to 60 blocks upward.
+**Mode 2 — Manifest Misfortune for Enemy**
+- A stack of harmful effects, Unluck, or a short random teleport.
+
+A target under Disorder Fate is chased by the meteor.
 
 ---
 
-### Words of Misfortune
+### Words of Luck
 **Sequence Requirement:** 2
-**Spirituality Cost:** Seq 2: 7,000 · Seq 1: 10,000 · Seq 0: 20,000
+**Spirituality Cost:** 20000, 10000, 7000 for Sequences 0, 1, and 2. Otherwise 1000.
 **Cooldown:** 4 seconds
-*(Cannot be copied; cannot be used by NPCs)*
+*(Cannot be shared or used by NPCs)*
 
-- Spawns a **Misfortune Words entity** at 1 block above the caster's position.
-- The entity applies **Unluck (Level 13, 5 minutes)** to all enemies that come near it.
-- Accumulates an "affected count" (+10 per player, +1 per mob) and **self-destructs** when the total reaches **30**.
-- Immune to Wheel of Fortune Beyonders of Sequence 2 or stronger.
-- Casting again within 15 blocks removes the existing entity.
+Two fields. Each is a toggle: casting again within **100 blocks** of an existing field of that kind removes it. A field does not expire on its own. Both effects run once every **20 ticks**, and only inside the **100-block** radius of the words.
+
+**Mode 0 — Words of Misfortune**
+- Deals **2 Unluck damage** every second to each valid target in the radius.
+- Once per second, also drips luck away with the Misfortune Field amounts for the caster's sequence.
+- A Beyonder of Sequence 2 or stronger at half health or below does not take the 2 damage.
+- High Spirituality, which this sequence has, kills a Beyonder of Sequence 5 or weaker in the radius.
+- Wheel of Fortune Sequences 2 and stronger are skipped only when the caster does not have High Spirituality.
+- Does not grant digestion.
+
+**Mode 1 — Words of Fortune**
+- Each other creature in the radius is siphoned once. The take is `max(100, |luck| / 5)`, and luck cannot fall below **−20,000**.
+- One quarter of the gathered total, at least 1, is given to the caster and to allies who are inside the radius.
+- The first time someone receives a share, negative luck on them is cleared.
+- The action bar `Fortune gathers` is sent only while the caster is inside the radius, and only on a second where the gathered total changed.
+- While the caster stands in the radius, digestion is multiplied by **×1.3**.
+- If the words were placed by someone stronger than Sequence 2, that same second also adds **0.02** digestion. Words placed at Sequence 2 only keep the multiplier.
+
+---
+
+### Connection of Fate
+**Sequence Requirement:** 2
+**Spirituality Cost:** 22000, 16000, 8000 for Sequences 0, 1, and 2.
+**Cooldown:** 6 seconds
+*(Cannot be shared or used by NPCs)*
+
+**Mode 0 — Mark Item**
+- Marks the held item, or a dropped item the caster is standing over.
+
+**Mode 1 — Open Menu**
+- The menu can still a Cycle of Fate or remove its mark.
+- From Sequence 1, each marked item has **Cycle**. It binds everyone within **100 blocks** to that item until the item is destroyed or leaves that place.
+
+**Mode 2 — Invest Luck**
+- Moves luck onto the marked item. The cast fails if the caster does not have that much luck.
+
+**Mode 3 — Teleport to Mark**
+
+---
+
+### Revelation of Fate
+**Sequence Requirement:** 2
+**Spirituality Cost:** see ability
+**Cooldown:** none (toggle)
+*(Cannot be shared or used by NPCs)*
+
+Toggle. Sight turns the colour of mercury. Marked blocks and creatures grant luck and a brief invulnerability.
+
+---
+
+### Disorder Authority
+**Sequence Requirement:** 3
+**Spirituality Cost:** 20000, 12000, 4000, 2000 for Sequences 0–3.
+**Cooldown:** 8, 10, 12, 14 seconds for Sequences 0–3.
+*(Cannot be shared)*
+
+Above Sequence 0, the only mode is Distort.
+
+**Mode 0 — Distort**
+- **Range:** 24 blocks.
+- The target carries disorder for **2 hours**.
+- Coordinates stay hidden for **10 minutes**.
+- Every **few seconds** the target looks aside.
+- While the mark lasts, **20%** of the target's ability casts slip and are cancelled, unless Fate Keeper is holding them.
+- Every 2 seconds a calamity can strike the carrier, their owner, an ally, or someone they have just fought, within **16 blocks**.
+
+**Mode 1 — Realm Disorder** *(Sequence 0)*
+- Every living creature within **100 blocks**, except the caster, spectators, and armour stands, is sent to a random loaded dimension.
+- The landing is within **32 blocks** of that dimension's spawn, on a loaded surface. A column with no floor falls back to the spawn point.
+- Fall distance is cleared.
+
+**Mode 2 — Luck Disorder** *(Sequence 0)*
+- Each target except a Wheel of Fortune Beyonder is set to a random luck from **−1000 to 1000**.
+
+**Mode 3 — Position Disorder** *(Sequence 0)*
+- Swaps the positions of the targets and blinds them for **10 seconds**. Needs at least two targets.
+
+**Mode 4 — Total Chaos** *(Sequence 0)*
+- Runs Luck Disorder, Position Disorder, and Realm Disorder, then scrambles pending Fate cues among the players in range.
+
+---
+
+### Disorder Fate
+**Sequence Requirement:** 3
+**Spirituality Cost:** 15000, 8000, 5600, 1800 for Sequences 0–3.
+**Cooldown:** 8, 10, 12, 14 seconds for Sequences 0–3.
+*(Cannot be shared)*
+
+- **Range:** 24 blocks.
+- For **10 minutes** the target barely resists prophecy and fate. Explosions, meteors, and Unluck, Chaos, Curse, and Imagination damage count as fate attacks against them.
+- Fate Keeper can hold the target and stop the cast.
+
+---
+
+### Shatter Fate
+**Sequence Requirement:** 3
+**Spirituality Cost:** 12000, 10000, 5200, 2400 for Sequences 0–3.
+**Cooldown:** 8, 10, 12, 16 seconds for Sequences 0–3.
+*(Cannot be shared)*
+
+- **Range:** 24 blocks. The target must be a player who already carries prophecies.
+- Every prophecy on them is removed, replaced by a random calamity (meteor, tornado, earthquake, or plague), and triggered at once.
+- Does not fire if Fate Keeper holds the target, or if Disorder Authority passive protects them.
+
+---
+
+### Fate Keeper
+**Sequence Requirement:** 3
+**Spirituality Cost:** 18500, 15250, 12000, 5000 for Sequences 0–3. Otherwise 100.
+**Cooldown:** 1 second
+*(Cannot be shared or used by NPCs)*
+
+**Mode 0 — View**
+- Opens the prophecies on a nearby player.
+
+**Mode 1 — Keep Fate**
+- The next ability cast nearby is held onto its nearest mark.
+
+**Mode 2 — Deny Fate**
+- The target's next ability misfires.
+- A target whose sequence is beyond the caster's cannot be denied.
+
+A cue placed by someone at least two sequences stronger is fixed and cannot be moved by a weaker keeper.
 
 ---
 
 ### Spiritual Baptism
 **Sequence Requirement:** 3
-**Spirituality Cost:** Seq 3: 1,750 · Seq 2: 2,300 · Seq 1: 3,500 · Seq 0: 7,000
+**Spirituality Cost:** 7000, 3500, 2300, 1750 for Sequences 0–3.
 **Cooldown:** 5 seconds
-*(Cannot be copied or replicated; registers as a cleansing interaction)*
+*(Cannot be shared. Registers as a cleansing interaction)*
 
-Two selectable modes:
-
-**Mode 0 — On Self**
-- Applies the baptism to the caster.
-
-**Mode 1 — On Target**
-- **Range:** 20 blocks (allies only; falls back to self if no ally found)
-- Applies the baptism to the target.
-
-**Baptism Effect:**
-- Instantly heals a large amount of health (Instant Health Level 41).
-- Removes all **harmful potion effects**.
-- Extinguishes fire.
-- Restores food to **20 (full)** and saturation to **20** (for players).
-- Restores **15% sanity**.
+Cleans the caster, or an ally in range if one is selected. Clears harmful effects and steadies the spirit.
 
 ---
 
 ### Blessing
 **Sequence Requirement:** 4
-**Spirituality Cost:** Seq 4: 2,275 · Seq 3: 2,350 · Seq 2: 3,500 · Seq 1: 5,000 · Seq 0: 8,500
-**Cooldown:** Seq 4: 4 s · Seq 3–2: 3 s · Seq 1–0: 2 s
-*(Cannot be shared or used by NPCs)*
+**Spirituality Cost:** 8500, 5000, 3500, 2350, 2275 for Sequences 0–4.
+**Cooldown:** 2, 2, 3, 3, 4 seconds for Sequences 0–4.
+*(Cannot be shared or used by NPCs. Registers as a cleansing interaction)*
 
-Five selectable modes (target: looked-at ally or the caster):
+Reach grows with sequence, from 10 blocks up to 200, times the caster's multiplier.
 
-**Mode 0 — Share Luck** — gives part of the caster's luck to the target.
-**Mode 1 — Group Blessing** — shares luck with all allies nearby.
-**Mode 2 — Lift Misfortune** — removes negative luck / misfortune from the target.
-**Mode 3 — Fixed Blessing** — grants a fixed amount of luck (350 at Seq 4, 500, 750, 1,000, up to 1,500 at Seq 0).
-**Mode 4 — Fortunate Event** — requires full luck (spends part of it at higher sequences); opens a menu to prepare and apply **fortunate events** to the target: pounds, valuables, a Beyonder characteristic, a recipe, a supplementary ingredient or meeting a Beyonder — of a chosen sequence range depending on the caster's sequence. Prepared events can strike together or one at a time.
+**Mode 0 — Share luck**
+- Gives half of the caster's current luck to the looked-at ally. The caster loses that half.
+
+**Mode 1 — Group blessing**
+- Splits that same half across allied players within **12 blocks**.
+
+**Mode 2 — Lift misfortune**
+- Sets a target whose luck is negative back to **0**.
+- The caster pays exactly the amount that was negative.
+- If the caster has less luck than that, nothing happens and the bar shows how much is required.
+
+**Mode 3 — Apply event**
+- Opens the blessing menu: pounds, valuables, characteristic, recipe, supplementary ingredient, or beyonder.
+- Sequence 0 may choose a quantity. Beyonder gifts cap at 8, pounds at 64, anything else at 16.
+- Sequence 0 pays **0** luck. Anyone else pays from their sequence cap, more for a stronger gift.
+- Beyonder gifts only come from implemented pathways. Characteristics may be chosen from any known pathway.
+- The gift goes to the looked-at creature, or to the caster if nobody is there.
 
 ---
 
 ### Misfortune Field
 **Sequence Requirement:** 4
-**Spirituality Cost:** 150 every 20 ticks while active (150/s, toggle)
-**Cooldown:** 30 seconds
-*(Cannot be copied)*
+**Spirituality Cost:** 150
+**Cooldown:** none (toggle)
+*(Cannot be shared)*
 
-- **Radius:** 20 blocks
-- **Duration:** 20 seconds
-- **Effect Interval:** Every 2 ticks
-- Applies **Unluck** to all nearby entities each interval. Unluck level scales with caster's multiplier: `round(multiplier × 3)`.
+- Radius is **16 blocks**, times the caster's multiplier when that multiplier is above 1.
+- Every second, each valid target in the radius loses luck and takes **1 Unluck damage**.
+- Luck removed per second: **25 / 50 / 75 / 100 / 150** at Sequences 4, 3, 2, 1, and 0. The floor is **1.5×** that sequence's luck cap, and never below **−10,000**.
+- Wheel of Fortune Sequences 2 and stronger are spared, except a Sequence 1 target when the caster is Sequence 2 or stronger.
+- A Darkness Beyonder is spared when their sequence is at least two steps stronger than the caster.
 
 ---
 
-### Luck Perception
-**Sequence Requirement:** 8
-**Spirituality Cost:** None (free toggle)
-**Cooldown:** 0 seconds (toggle)
-*(Cannot be copied; cannot be used by NPCs; cannot be shared)*
+### Misfortune Gifting
+**Sequence Requirement:** 4
+**Spirituality Cost:** 25000, 20000, 18000, 12500, 10000, 5000 for Sequences 0–5.
+**Cooldown:** 5 seconds
 
-- While active, displays the **Luck value** of the looked-at entity (within **20 blocks**) in the action bar every 10 ticks.
-- If no entity is looked at, shows the caster's own Luck value instead.
-- Blocked if the target is a Wheel of Fortune Beyonder of lower sequence than the caster, or significantly stronger.
+**Mode 0 — Prepare**
+**Mode 1 — Apply**
+- Opens a menu of ability events and luck misfortunes.
+- The number of slots is `2 + max(0, 4 − sequence)`.
+- Prepared cues fire when the target's luck falls to their line.
+- Theft from this ability does not leave the stolen copy on the caster.
+
+---
+
+### Passive Luck
+**Sequence Requirement:** 5
+**Spirituality Cost:** see ability
+**Cooldown:** 0
+
+Opens the menu that sets fortune choice, dodge stock, and whether passive luck gain is suppressed.
 
 ---
 
@@ -251,49 +460,61 @@ Five selectable modes (target: looked-at ally or the caster):
 
 ### Luck Release
 **Sequence Requirement:** 5
-**Spirituality Cost:** Seq 5: 2,200 · Seq 4: 4,550 · Seq 3: 5,800 · Seq 2: 11,600 · Seq 1: 24,000 · Seq 0: 70,000
-**Cooldown:** 2 minutes
-*(Cannot be replicated or used in artifacts)*
+**Spirituality Cost:** 70000, 24000, 11600, 5800, 4550, 2200 for Sequences 0–5.
+**Cooldown:** 120 seconds
+*(Cannot be shared)*
 
-- Consumes all accumulated luck (from the Luck Accumulation passive) and converts it to a powerful **Luck** effect on the caster.
-- Additional luck level gained scales with accumulated ticks: **1 level per 2 minutes of accumulation**, capped at **+8 levels**.
-- The Luck effect's duration scales with the final level: `20 × 35 × (level / 2)` ticks.
-- Stacks on top of any existing Luck the caster already has.
+Spends the luck accumulated by the passive and turns it into a burst on the caster.
 
 ---
 
-### Misfortune Gifting
+### Foresight
 **Sequence Requirement:** 5
-**Spirituality Cost:** Seq 5: 1,000 · Seq 4: 1,500 · Seq 3: 1,750 · Seq 2: 2,200 · Seq 1: 3,500 · Seq 0: 8,400
-**Cooldown:** 5 seconds
 
-Two selectable modes:
-
-**Mode 0 — Prepare** — opens a menu to queue **misfortunes** for the targeted entity: Deceit, Strong Lightning, Disorder, Prohibition, Exile, Purification, Frenzy, Ability Theft (the matching ability effect strikes them), plus a plain Unluck gift (Nausea II, Weakness II, Slowness II for 10 s). Queued misfortunes strike one at a time or together.
-**Mode 1 — Apply** — gifts the prepared misfortunes to the target (reach 200 at Seq 5 up to 1,700 blocks at Seq 0).
+Passive. Marks where a calamity will land. The happy-villager and end-rod particles are sent only to the holder.
 
 ---
 
 ### Calamity Attraction
 **Sequence Requirement:** 6
-**Spirituality Cost:** Seq 6–5: 2,000 · Seq 4–3: 2,500 · Seq 2: 3,500 · Seq 1: 4,700 · Seq 0: 10,000
-**Cooldown:** Seq 6: 10 s · Seq 5: 9 s · Seq 4: 8 s · Seq 3: 7 s · Seq 2: 6 s · Seq 1: 5 s · Seq 0: 4 s
+**Spirituality Cost:** 10000, 4700, 3500, 2500, 2500, 2000, 2000 for Sequences 0–6.
+**Cooldown:** 4, 5, 6, 7, 8, 9, 10 seconds for Sequences 0–6.
 
-Three selectable modes:
+Sequence 4 and stronger also have the Attraction toggle. Weaker sequences only have Calamity and Unluck.
 
-**Mode 0 — Calamity** — after a short delay, draws a random calamity (tornado, earthquake or meteor) onto the looked-at target or point; damage scales with sequence (`36 + 18 × (6 − sequence)`). With **Foresight** the caster is guaranteed to dodge it.
-**Mode 1 — Unluck (Self)** — reverses the caster's luck into unluck.
-**Mode 2 — Attraction** — toggles the passive calamity attraction on or off.
+**Mode 0 — Calamity**
+- Calls a tornado, earthquake, or meteor onto the target.
+
+**Mode 1 — Unluck (Self)**
+- Pulls the caster's own luck down.
+
+**Mode 2 — Attraction**
+- Turns the passive calamity attraction off or on.
+- From Sequence 4 upward it is off unless the toggle says otherwise.
+
+Calamity damage scales as `(14 − sequence) / 12`, clamped to Sequences 0–9. Meteor base **25**, tornado base **0.8**, earthquake base **1.316**.
 
 ---
 
 ### Psyche Storm
 **Sequence Requirement:** 6
-**Spirituality Cost:** Seq 6: 1,000 · Seq 5: 1,100 · Seq 4: 1,700 · Seq 3: 1,750 · Seq 2: 2,500 · Seq 1: 4,100 · Seq 0: 11,000
-**Cooldown:** 20 seconds
+**Spirituality Cost:** 11000, 4100, 2500, 1750, 1700, 1100, 1000 for Sequences 0–6.
+**Cooldown:** 2, 5, 8, 10, 12, 14, 20 seconds for Sequences 0–6.
 
-- **Radius:** 10 blocks (Seq 6), 18 (Seq 5), 28 (Seq 4 and below), × multiplier.
-- Deals **4 × multiplier** spiritual damage to everyone in range (above Sequence 4), with stronger mental effects at Sequence 4 and below.
+- Radius is **28 / 18 / 10** blocks at Sequence 4 or stronger, Sequence 5, and Sequence 6, times the caster's multiplier.
+- One hit. Damage is **4**, split into Spiritual and Awe when the caster is Sequence 4 or stronger.
+- Targets are slowed, weakened, nauseated, and spun.
+- Sequence 5 and stronger also schedule a random calamity on each target after **10–30 seconds**. That calamity is spawned with no caster, so Disorder Authority passive treats it as an ownerless area and blocks it.
+- Disorder Authority passive blocks the direct hit unless the caster's sequence number is strictly lower than the target's. A Sequence 4 Wheel does not damage a Sequence 3 holder. A Sequence 3 Visionary does not either. A stronger caster does.
+
+---
+
+### Lucky Sense
+**Sequence Requirement:** 7
+**Spirituality Cost:** see ability
+*(Cannot be used by NPCs)*
+
+About once a minute, a **50%** chance highlights nearby containers and dropped items.
 
 ---
 
@@ -304,96 +525,92 @@ Three selectable modes:
 ### Physical Enhancements (Wheel of Fortune)
 **Sequence Requirement:** 9
 
-Passive potion-style buffs (effect levels) that scale with the current sequence:
+Strength and resistance lines in this pathway are not applied. The live bonuses are:
 
-| Sequence | Strength | Resistance | Speed | Bonus Health | Regeneration | Fire Resistance |
-|---|---|---|---|---|---|---|
-| 9 | — | — | +1 | — | — | — |
-| 8 | +1 | — | +2 | +5 | — | — |
-| 7 | +2 | — | +2 | +6 | — | — |
-| 6 | +2 | +1 | +2 | +7 | — | +1 |
-| 5 | +2 | +2 | +2 | +9 | — | +2 |
-| 4 | +3 | +7 | +4 | +16 | +1 | +2 |
-| 3 | +3 | +8 | +4 | +17 | +1 | +3 |
-| 2 | +4 | +11 | +5 | +25 | +2 | +3 |
-| 1 | +4 | +12 | +5 | +30 | +2 | +4 |
-| 0 | +6 | +15 | +6 | +45 | +3 | +6 |
-
----
-
-### Luck Accumulation
-**Sequence Requirement:** 5
-
-- **Passive:** Continuously accumulates **luck** over time at **5 ticks per server tick** (5× real-time rate).
-- Accumulated ticks are consumed by **Luck Release** to determine the bonus Luck level.
+| Sequence | Speed | Bonus Health | Regeneration | Fire Resistance |
+|----------|-------|--------------|--------------|-----------------|
+| 9        | +1    | —            | —            | —               |
+| 8        | +2    | +5           | —            | —               |
+| 7        | +2    | +6           | —            | —               |
+| 6        | +2    | +7           | —            | +1              |
+| 5        | +2    | +9           | —            | +2              |
+| 4        | +4    | +16          | +1           | +2              |
+| 3        | +4    | +17          | +1           | +3              |
+| 2        | +5    | +25          | +2           | +3              |
+| 1        | +5    | +30          | +2           | +4              |
+| 0        | +6    | +45          | +3           | +6              |
 
 ---
 
-### Passive Luck
-**Sequence Requirement:** 7
-
-- **Passive:** Continuously applies a **Luck** effect to the caster. Level scales with sequence:
-
-| Sequence | Luck Level |
-|----------|-----------|
-| 9–8      | —         |
-| 7        | +3        |
-| 6        | +5        |
-| 5        | +6        |
-| 4        | +10       |
-| 3        | +13       |
-| 2        | +17       |
-| 1        | +20       |
-
----
-
-### Passive Calamity Attraction
-**Sequence Requirement:** 6
-
-- **Passive:** Every **20–90 seconds**, a random calamity automatically spawns near the caster (within 6 blocks):
-  - **Tornado** — damage **16 × multiplier**.
-  - **Earthquake** — **~9.5 × multiplier damage** for 15 seconds, radius 34.
-  - **Meteor** — damage **15 × multiplier**, explosion radius 7.
-- When a calamity is **12 seconds** away from spawning, a warning is shown in the action bar.
 ### Passive Perception
 **Sequence Requirement:** 9
-
-- Warns of the nearest threat (constantly at Sequence 2 and below) and senses the Sefirah Castle. Grants a dodge chance from 5% (Seq 9) up to 32.5% (Seq 0).
 
 ---
 
 ### Mental Enhancements
 **Sequence Requirement:** 8
 
-- +5% movement speed; sanity loss is reduced (÷1.05).
+---
+
+### Passive Luck
+**Sequence Requirement:** 7
+
+Wheel of Fortune Sequences 0–7 gain and lose luck on their own sequence schedule. A personal rate, if one was saved, replaces the sequence chance and multiplies the amount. World Rates do not multiply Wheel amounts.
+
+Sequences 8–9 and everyone else use the world amount (0 until passive luck gain is on), times the world multiplier, times a personal multiplier when one exists.
 
 ---
 
-### Foresight
+### Passive Luck Accumulation
 **Sequence Requirement:** 5
 
-- When hit, foresees a nearby safe spot for 30 s; guarantees dodging the caster's own Calamity Attraction; +8 divination power.
+Stores luck over time for Luck Release.
+
+---
+
+### Passive Calamity Attraction
+**Sequence Requirement:** 6
+
+A calamity is scheduled **4–8 minutes** out. The holder is warned for the last **60 seconds**. Foresight shows the landing particles only to that player. Sequence 4 and stronger do not attract unless Calamity Attraction is toggled on.
 
 ---
 
 ### Mercury Body
 **Sequence Requirement:** 4
 
-- +`6 + (4 − sequence)` divination power.
-
 ---
 
 ### Absolute Perception
 **Sequence Requirement:** 4
 
-- Reveals entities within `32 + 8 × (4 − sequence)` blocks (and whatever the caster looks at), warns of angels and approaching players, and shuts the vision of hostile watchers.
+Notices are chat messages, not the hotbar.
+
+- A Sequence 0 Beyonder nearby: `A true god is nearby`.
+- Otherwise the nearest Sequence 1 or 2: `An angel is nearby: <name>`.
+- Also reports when spirit vision is closed, and when a nearby player is parasitized, a marionette, controlled, or disguised.
 
 ---
 
-### Disorder Authority (Passive)
+### Disorder Authority
 **Sequence Requirement:** 3
 
-- Immune to Shatter Fate and skipped by area-of-effect fate abilities.
+Area attacks and Shatter Fate ask this passive.
+
+- The holder is protected when the caster is missing, is not a Beyonder, is the holder, or is not strictly stronger.
+- A caster whose sequence number is lower pierces it. Sequence 4 does not pierce Sequence 3. Sequence 3 does not pierce Sequence 3.
+- A Sequence 0 Tyrant always pierces area attacks.
+- `getNearbyEntities` uses the same rule, so Visionary area abilities and Wheel area damage agree.
 
 ---
 
+### Fate Keeper
+**Sequence Requirement:** 3
+
+Stops Shatter Fate and Disorder Fate when the keeper is holding that fate. A cue from a caster at least two sequences stronger stays fixed.
+
+---
+
+### High Spirituality
+**Sequence Requirement:** 2
+
+While this passive is on the caster, Words of Misfortune no longer spare Wheel of Fortune Sequences 2 and stronger, and a Beyonder of Sequence 5 or weaker in that field is struck for 20 times their maximum health.

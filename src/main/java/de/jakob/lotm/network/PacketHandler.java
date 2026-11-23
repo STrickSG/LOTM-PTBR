@@ -34,6 +34,21 @@ public class PacketHandler {
     }
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.AscensionVisualPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.AscensionVisualPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.AscensionVisualPacket::handle);
+
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.CommandMenuDataPacket::handle);
+
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.SyncRitualRecipesPacket::handle
+        );
 
         registrar.playToClient(
                 SyncSealPayload.TYPE,
@@ -46,6 +61,21 @@ public class PacketHandler {
                 DarknessSwordSurgeVisualPayload.TYPE,
                 DarknessSwordSurgeVisualPayload.STREAM_CODEC,
                 DarknessSwordSurgeVisualPayload::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.HangedManSensePayload.TYPE,
+                de.jakob.lotm.network.packets.toClient.HangedManSensePayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.HangedManSensePayload::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.OpenFlockPayload.TYPE,
+                de.jakob.lotm.network.packets.toClient.OpenFlockPayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.OpenFlockPayload::handle
+        );
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.FlockActionPayload.TYPE,
+                de.jakob.lotm.network.packets.toServer.FlockActionPayload.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.FlockActionPayload::handle
         );
 
         registrar.playToClient(
@@ -88,6 +118,12 @@ public class PacketHandler {
                 RecognitionSyncPacket.TYPE,
                 RecognitionSyncPacket.STREAM_CODEC,
                 RecognitionSyncPacket::handle
+        );
+
+        registrar.playToClient(
+                EyeOfOrderGlowPacket.TYPE,
+                EyeOfOrderGlowPacket.STREAM_CODEC,
+                EyeOfOrderGlowPacket::handle
         );
 
 
@@ -359,15 +395,50 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                SyncRagePacket.TYPE,
+                SyncRagePacket.STREAM_CODEC,
+                SyncRagePacket::handle
+        );
+
+        registrar.playToClient(
+                LubricateZonePacket.TYPE,
+                LubricateZonePacket.STREAM_CODEC,
+                LubricateZonePacket::handle
+         );
+        registrar.playToClient(
+                OpenLightConeWorldPacket.TYPE,
+                OpenLightConeWorldPacket.STREAM_CODEC,
+                OpenLightConeWorldPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenMisfortuneGiftPacket.TYPE,
                 OpenMisfortuneGiftPacket.STREAM_CODEC,
                 OpenMisfortuneGiftPacket::handle
         );
 
         registrar.playToClient(
+                OpenGlobalLuckMenuPacket.TYPE,
+                OpenGlobalLuckMenuPacket.STREAM_CODEC,
+                OpenGlobalLuckMenuPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenPlayerRatesPacket.TYPE,
+                OpenPlayerRatesPacket.STREAM_CODEC,
+                OpenPlayerRatesPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenFateKeeperPacket.TYPE,
                 OpenFateKeeperPacket.STREAM_CODEC,
                 OpenFateKeeperPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenConnectionOfFatePacket.TYPE,
+                OpenConnectionOfFatePacket.STREAM_CODEC,
+                OpenConnectionOfFatePacket::handle
         );
 
         registrar.playToClient(
@@ -392,6 +463,12 @@ public class PacketHandler {
                 SyncConcealmentVeilsPacket.TYPE,
                 SyncConcealmentVeilsPacket.STREAM_CODEC,
                 SyncConcealmentVeilsPacket::handle
+        );
+
+        registrar.playToClient(
+                SyncCycleVeilPacket.TYPE,
+                SyncCycleVeilPacket.STREAM_CODEC,
+                SyncCycleVeilPacket::handle
         );
 
         registrar.playToClient(
@@ -749,6 +826,18 @@ public class PacketHandler {
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket::handle);
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.SubordinateActionPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.SubordinateActionPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.SubordinateActionPacket::handle);
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.CohortActionPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.CohortActionPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.CohortActionPacket::handle);
         registrar.playToServer(
                 de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.TYPE,
                 de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.STREAM_CODEC,
@@ -1167,14 +1256,34 @@ public class PacketHandler {
                 SetPassiveLuckPacket::handle);
 
         registrar.playToServer(
+                LightConeWorldSettingsPacket.TYPE,
+                LightConeWorldSettingsPacket.STREAM_CODEC,
+                LightConeWorldSettingsPacket::handle);
+
+        registrar.playToServer(
                 MisfortuneGiftActionPacket.TYPE,
                 MisfortuneGiftActionPacket.STREAM_CODEC,
                 MisfortuneGiftActionPacket::handle);
 
         registrar.playToServer(
+                GlobalLuckRatesPacket.TYPE,
+                GlobalLuckRatesPacket.STREAM_CODEC,
+                GlobalLuckRatesPacket::handle);
+
+        registrar.playToServer(
+                PlayerRatesPacket.TYPE,
+                PlayerRatesPacket.STREAM_CODEC,
+                PlayerRatesPacket::handle);
+
+        registrar.playToServer(
                 FateKeeperActionPacket.TYPE,
                 FateKeeperActionPacket.STREAM_CODEC,
                 FateKeeperActionPacket::handle);
+
+        registrar.playToServer(
+                ConnectionOfFateActionPacket.TYPE,
+                ConnectionOfFateActionPacket.STREAM_CODEC,
+                ConnectionOfFateActionPacket::handle);
 
         registrar.playToServer(
                 BlessingActionPacket.TYPE,

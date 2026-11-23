@@ -1,0 +1,66 @@
+{
+  "id": "lotmcraft:dream_sanctuary",
+  "discovered_from": "lotmcraft:dream_interpreters_notes",
+  "candle": "minecraft:pink_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:lapis_lazuli",
+      "count": 4
+    },
+    {
+      "item": "minecraft:white_bed",
+      "count": 1
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 2
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Watcher of dreams who walks within the sea of minds",
+      "Hand that soothes every troubled heart",
+      "Shelter our minds within your gentle dream."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 7
+  },
+  "particle_color": {
+    "r": 0.95,
+    "g": 0.6,
+    "b": 0.8
+  },
+  "book_color": "LIGHT_PURPLE",
+  "duration_ticks": 250,
+  "failure_chance": 0.05,
+  "backlash": {
+    "type": "madness",
+    "power": 3
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "restore_sanity",
+          "target": "self",
+          "max_distance": -1,
+          "power": 6
+        },
+        {
+          "effect": "restore_sanity",
+          "target": "nearby",
+          "max_distance": 12,
+          "power": 3
+        },
+        {
+          "effect": "replenish_spirituality",
+          "target": "self",
+          "max_distance": -1,
+          "power": 5
+        }
+      ]
+    }
+  }
+}

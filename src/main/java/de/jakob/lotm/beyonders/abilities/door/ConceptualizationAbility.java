@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledFlightComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -30,6 +31,7 @@ public class ConceptualizationAbility extends ToggleAbility {
 
     public ConceptualizationAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         canBeUsedInArtifact = false;
@@ -143,5 +145,10 @@ public class ConceptualizationAbility extends ToggleAbility {
         }
 
         event.setAmount(event.getAmount() * 0.6f);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity);
     }
 }

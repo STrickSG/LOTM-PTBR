@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
@@ -43,6 +44,7 @@ public class IllusionaryTortureDevicesAbility extends SelectableAbility {
 
     public IllusionaryTortureDevicesAbility(String id) {
         super(id, 1.5f);
+        optimalDistance = 10.0f;
         canBeUsedByNPC = true;
 
         hasDynamicSpirituality = true;
@@ -255,5 +257,11 @@ public class IllusionaryTortureDevicesAbility extends SelectableAbility {
         ParticleUtil.spawnSphereParticles(serverLevel, GOLD_DUST,  impact, 0.65, 20);
         ParticleUtil.spawnSphereParticles(serverLevel, EMBER_DUST, impact, 0.45, 12);
         serverLevel.sendParticles(ParticleTypes.CRIT, impact.x, impact.y, impact.z, 14, 0.3, 0.3, 0.3, 0.12);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 18)) return -1;
+        return NPCAI.within(entity, 12) ? npcPick(entity, 2, 3) : npcFirst(entity, 2);
     }
 }

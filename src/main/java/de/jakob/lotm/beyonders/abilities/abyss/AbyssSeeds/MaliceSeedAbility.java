@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.EntityControllingComponent;
 import de.jakob.lotm.attachments.MarionetteComponent;
@@ -76,6 +77,7 @@ public class MaliceSeedAbility extends SelectableAbility {
 
     public MaliceSeedAbility(String id) {
         super(id, 100);
+        optimalDistance = 12.0f;
         canBeCopied = false;
         canBeReplicated = true;
         canBeUsedInArtifact = true;
@@ -770,5 +772,11 @@ public class MaliceSeedAbility extends SelectableAbility {
         saveSeeds(server, identity, seeds);
         ParticleUtil.spawnParticles(level, maliceDust, target.getEyePosition(), 40, .75, 0);
         return true;
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 25)) return -1;
+        return NPCAI.chance(entity, 0.65f) ? npcFirst(entity, 0) : npcFirst(entity, 2, 0);
     }
 }

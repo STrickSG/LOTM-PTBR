@@ -1,0 +1,17 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:soul_sand_valley",
+    "minecraft:nether_wastes"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:soul_snatcher",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 1,
+      "category": "monster"
+    }
+  ]
+}

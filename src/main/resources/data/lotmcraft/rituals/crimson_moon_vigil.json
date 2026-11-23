@@ -1,0 +1,60 @@
+{
+  "id": "lotmcraft:crimson_moon_vigil",
+  "discovered_from": "lotmcraft:nightwatchers_oath",
+  "candle": "minecraft:red_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:redstone",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ink_sac",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Goddess of the Evernight who wears the crimson moon",
+      "Mother of concealment who guards every sleeper",
+      "Call forth the night and keep my watch unbroken."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 7
+  },
+  "particle_color": {
+    "r": 0.6,
+    "g": 0.05,
+    "b": 0.1
+  },
+  "book_color": "DARK_RED",
+  "duration_ticks": 250,
+  "failure_chance": 0.1,
+  "backlash": {
+    "type": "darkness",
+    "power": 4
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "set_night",
+          "target": "self",
+          "max_distance": -1,
+          "power": 1
+        },
+        {
+          "effect": "replenish_spirituality",
+          "target": "self",
+          "max_distance": -1,
+          "power": 3
+        }
+      ]
+    }
+  }
+}

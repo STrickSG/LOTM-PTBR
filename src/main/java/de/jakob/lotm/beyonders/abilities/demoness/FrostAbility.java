@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.entity.custom.projectiles.FxProjectileEntity;
 import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.sounds.SoundEvents;
@@ -37,6 +38,7 @@ public class FrostAbility extends SelectableAbility {
 
     public FrostAbility(String id) {
         super(id, 1f, "freezing");
+        optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
 
         hasDynamicCooldown = true;
@@ -192,5 +194,12 @@ public class FrostAbility extends SelectableAbility {
                         level.setBlockAndUpdate(pos, Blocks.PACKED_ICE.defaultBlockState());
                 });
         level.addFreshEntity(shard);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.within(entity, 6) && npcHasSub(entity, 2)) return 2;
+        return NPCAI.attack(entity, 40) ? npcPick(entity, 0, 1) : -1;
     }
 }

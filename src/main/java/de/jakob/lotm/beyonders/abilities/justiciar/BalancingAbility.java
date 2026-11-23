@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.BeyonderData;
@@ -124,5 +125,10 @@ public class BalancingAbility extends Ability {
         public boolean isInZone(Vec3 pos, ServerLevel lvl) {
             return lvl.equals(level) && pos.distanceTo(center) <= ZONE_RADIUS;
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15) && NPCAI.worthy(entity);
     }
 }

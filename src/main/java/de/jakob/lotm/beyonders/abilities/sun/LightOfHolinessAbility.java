@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
@@ -28,6 +29,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class LightOfHolinessAbility extends Ability {
     public LightOfHolinessAbility(String id) {
         super(id, 1.85f, "purification", "light_weak");
+        optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         interactionRadius = 10;
 
@@ -107,5 +109,10 @@ public class LightOfHolinessAbility extends Ability {
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
         if(entity instanceof Player player) AnimationUtil.playOpenArmAnimation(player);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

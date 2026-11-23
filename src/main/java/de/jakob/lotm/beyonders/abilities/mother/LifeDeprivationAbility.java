@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -21,6 +22,7 @@ import java.util.*;
 public class LifeDeprivationAbility extends SelectableAbility {
     public LifeDeprivationAbility(String id) {
         super(id, 15);
+        optimalDistance = 10.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -157,5 +159,13 @@ public class LifeDeprivationAbility extends SelectableAbility {
             }
         }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position().add(0, target.getBbHeight() / 2, 0), serverLevel)));
 
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.enemiesNear(entity, 25) >= 2 && npcHasSub(entity, 1)) return 1;
+        if (NPCAI.within(entity, 3) && npcHasSub(entity, 2)) return 2;
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) ? npcFirst(entity, 0) : -1;
     }
 }

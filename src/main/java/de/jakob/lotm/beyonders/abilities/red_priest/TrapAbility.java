@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.network.PacketHandler;
@@ -38,6 +39,7 @@ public class TrapAbility extends Ability {
 
     public TrapAbility(String id) {
         super(id, 6, "explosion");
+        optimalDistance = 3.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 3, 4, 5, 6, 7, 8));
@@ -156,5 +158,10 @@ public class TrapAbility extends Ability {
             case 0 -> 15;
             default -> 0;
         };
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 8) && NPCAI.chance(entity, 0.3f);
     }
 }

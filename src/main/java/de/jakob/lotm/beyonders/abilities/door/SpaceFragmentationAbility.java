@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
@@ -32,6 +33,7 @@ public class SpaceFragmentationAbility extends SelectableAbility {
 
     public SpaceFragmentationAbility(String id) {
         super(id, 20);
+        optimalDistance = 15.0f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(22500f, 12000f));
@@ -235,5 +237,12 @@ public class SpaceFragmentationAbility extends SelectableAbility {
 
             tick.getAndIncrement();
         }, null, level);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.worthy(entity)) return -1;
+        if (NPCAI.within(entity, 10)) return npcPick(entity, 0, 1);
+        return NPCAI.attack(entity, 35) ? npcFirst(entity, 1, 0) : -1;
     }
 }

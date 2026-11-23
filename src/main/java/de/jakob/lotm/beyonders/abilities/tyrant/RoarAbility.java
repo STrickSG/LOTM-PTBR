@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -23,6 +24,7 @@ import java.util.Map;
 public class RoarAbility extends Ability {
     public RoarAbility(String id) {
         super(id, 12);
+        optimalDistance = 6.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(6, 7, 8, 9, 10));
@@ -94,5 +96,10 @@ public class RoarAbility extends Ability {
 //            level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
 //        }
 //        block.hurtMarked = true;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15);
     }
 }

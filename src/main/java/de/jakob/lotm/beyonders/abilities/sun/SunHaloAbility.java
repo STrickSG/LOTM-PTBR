@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.CancelPhotonEntityEffectPacket;
@@ -22,6 +23,7 @@ public class SunHaloAbility extends ToggleAbility {
 
     public SunHaloAbility(String id) {
         super(id, "morale_boost");
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
 
@@ -71,10 +73,16 @@ public class SunHaloAbility extends ToggleAbility {
 
     @Override
     public void stop(Level level, LivingEntity entity) {
+        if(!(level instanceof ServerLevel)) return;
         UUID effectUUID = activeEffects.remove(entity.getUUID());
         PacketHandler.sendToAllPlayersInSameLevel(
                 new CancelPhotonEntityEffectPacket(effectUUID),
                 (ServerLevel) level
         );
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

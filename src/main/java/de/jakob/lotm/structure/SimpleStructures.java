@@ -6,15 +6,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -54,7 +49,8 @@ public class SimpleStructures extends Structure {
                     TerrainAdjustment.CODEC.optionalFieldOf("terrain_adaptation", TerrainAdjustment.NONE).forGetter(structure -> structure.terrainAdaptation),
                     Codec.BOOL.optionalFieldOf("require_dry_land", false).forGetter(structure -> structure.requireDryLand),
                     Codec.intRange(0, 384).optionalFieldOf("max_terrain_height_difference").forGetter(structure -> structure.maxTerrainHeightDifference),
-                    Codec.intRange(1, 128).optionalFieldOf("max_ocean_distance").forGetter(structure -> structure.maxOceanDistance)
+                    Codec.intRange(1, 128).optionalFieldOf("max_ocean_distance").forGetter(structure -> structure.maxOceanDistance),
+                    Codec.intRange(0, 64).optionalFieldOf("ground_level").forGetter(structure -> structure.groundLevel)
             ).apply(instance, SimpleStructures::new));
 
     private final Holder<StructureTemplatePool> startPool;
@@ -69,6 +65,7 @@ public class SimpleStructures extends Structure {
     private final boolean requireDryLand;
     private final Optional<Integer> maxTerrainHeightDifference;
     private final Optional<Integer> maxOceanDistance;
+    private final Optional<Integer> groundLevel;
 
     public SimpleStructures(StructureSettings config,
                             Holder<StructureTemplatePool> startPool,
@@ -82,7 +79,8 @@ public class SimpleStructures extends Structure {
                             TerrainAdjustment terrainAdaptation,
                             boolean requireDryLand,
                             Optional<Integer> maxTerrainHeightDifference,
-                            Optional<Integer> maxOceanDistance)
+                            Optional<Integer> maxOceanDistance,
+                            Optional<Integer> groundLevel)
     {
         super(config);
         this.startPool = startPool;
@@ -97,6 +95,7 @@ public class SimpleStructures extends Structure {
         this.requireDryLand = requireDryLand;
         this.maxTerrainHeightDifference = maxTerrainHeightDifference;
         this.maxOceanDistance = maxOceanDistance;
+        this.groundLevel = groundLevel;
     }
 
     private boolean hasTerrainChecks() {
@@ -133,30 +132,7 @@ public class SimpleStructures extends Structure {
             return false;
         }
 
-        return maxOceanDistance.isEmpty() || isNearOcean(context, box, maxOceanDistance.get(), lowest);
-    }
-
-    private static boolean isNearOcean(Structure.GenerationContext context, BoundingBox box, int distance, int y) {
-        BiomeSource biomeSource = context.chunkGenerator().getBiomeSource();
-        Climate.Sampler sampler = context.randomState().sampler();
-        int midX = (box.minX() + box.maxX()) / 2;
-        int midZ = (box.minZ() + box.maxZ()) / 2;
-
-        for (int offset = 4; offset <= distance; offset += 8) {
-            int west = box.minX() - offset, east = box.maxX() + offset;
-            int north = box.minZ() - offset, south = box.maxZ() + offset;
-            int[][] samples = {
-                    {west, north}, {west, south}, {east, north}, {east, south},
-                    {midX, north}, {midX, south}, {west, midZ}, {east, midZ}
-            };
-            for (int[] sample : samples) {
-                Holder<Biome> biome = biomeSource.getNoiseBiome(QuartPos.fromBlock(sample[0]), QuartPos.fromBlock(y), QuartPos.fromBlock(sample[1]), sampler);
-                if (biome.is(BiomeTags.IS_OCEAN)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return maxOceanDistance.isEmpty() || TerrainFitting.isNearOcean(context, box, maxOceanDistance.get(), lowest);
     }
 
     /*
@@ -217,6 +193,15 @@ public class SimpleStructures extends Structure {
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         // Set's our spawning blockpos's y offset
+        if (this.groundLevel.isPresent()) {
+            int yOffset = this.startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
+            TerrainFitting.Fit fit = new TerrainFitting.Fit(this.groundLevel.get(), yOffset,
+                    this.projectStartToHeightmap.orElse(Heightmap.Types.WORLD_SURFACE_WG),
+                    this.requireDryLand, this.maxTerrainHeightDifference, this.maxOceanDistance);
+            return TerrainFitting.place(context, this.startPool, this.startJigsawName, this.size,
+                    this.maxDistanceFromCenter, this.dimensionPadding, this.liquidSettings, fit);
+        }
+
         int startY = this.startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
 
         // Turns the chunk coordinates into actual coordinates we can use. (Gets corner of that chunk)

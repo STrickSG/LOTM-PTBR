@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -52,6 +53,7 @@ public class EloquenceAbility extends ToggleAbility {
 
     public EloquenceAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(200f,100f,75f,35f,25f,11.5f,8f,4.5f,2f, 0.9f));
     }
@@ -231,5 +233,10 @@ public class EloquenceAbility extends ToggleAbility {
         }
         if(targetSeq == 0 && casterSeq != 0) tierMultiplier = 0.0;
         return tierMultiplier;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 16);
     }
 }

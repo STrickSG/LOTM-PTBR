@@ -73,6 +73,7 @@ public class AbilityIconRenderer {
         ItemStack offhandItem = mc.player.getItemInHand(InteractionHand.OFF_HAND);
         int x = offhandItem.isEmpty() ? hotbarStartX - WIDTH - 5 : hotbarStartX - WIDTH - 5 - 30;
         x -= AbilityHotBarRenderer.getSideOffset();
+        x -= RageBarRenderer.space(mc);
         int y = mc.getWindow().getGuiScaledHeight() - (hotbarheight / 2) - (HEIGHT / 2);
 
         guiGraphics.blit(backgroundTexture, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
@@ -96,6 +97,7 @@ public class AbilityIconRenderer {
         }
 
         guiGraphics.blit(foregroundTexture, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
+        RageBarRenderer.render(guiGraphics, x + WIDTH + RageBarRenderer.GAP, y, HEIGHT);
     }
 
     private static int getSubIndex(String s) {

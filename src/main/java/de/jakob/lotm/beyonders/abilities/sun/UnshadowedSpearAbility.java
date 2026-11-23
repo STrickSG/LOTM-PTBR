@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.projectiles.UnshadowedSpearProjectileEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -18,6 +19,7 @@ import java.util.Map;
 public class UnshadowedSpearAbility extends Ability {
     public UnshadowedSpearAbility(String id) {
         super(id, 1.5f, "purification", "light_source", "light_strong", "light_weak");
+        optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
 
         hasDynamicCooldown = true;
@@ -53,5 +55,10 @@ public class UnshadowedSpearAbility extends Ability {
         spear.setPos(startPos.x, startPos.y, startPos.z); // Set initial position
         spear.shoot(direction.x, direction.y, direction.z, 6.5f, 0);
         level.addFreshEntity(spear);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 40);
     }
 }

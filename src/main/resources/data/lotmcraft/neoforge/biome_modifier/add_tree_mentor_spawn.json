@@ -1,0 +1,17 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:flower_forest"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:tree_mentor",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 1,
+      "category": "monster"
+    }
+  ]
+}

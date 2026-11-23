@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -40,6 +41,7 @@ public class ThreadManipulationAbility extends SelectableAbility {
 
     public ThreadManipulationAbility(String id) {
         super(id, 1.5f);
+        optimalDistance = 10.0f;
         autoClear = false;
 
         hasDynamicCooldown = true;
@@ -327,5 +329,18 @@ public class ThreadManipulationAbility extends SelectableAbility {
     /** Ticks a thread takes to shoot from its anchor to the target. */
     private static int threadReach(Vec3 from, Vec3 to) {
         return Mth.clamp((int) (from.distanceTo(to) / 1.6), 4, 14);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.inDanger(entity) && npcHasSub(entity, 1)) return 1;
+        if (!NPCAI.attack(entity, 20)) return -1;
+        return NPCAI.targetHas(entity, MobEffects.MOVEMENT_SLOWDOWN) ? npcFirst(entity, 2, 0) : npcPick(entity, 0, 2);
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 3f : 1f;
     }
 }

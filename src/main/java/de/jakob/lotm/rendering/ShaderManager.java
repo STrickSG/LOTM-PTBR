@@ -40,6 +40,8 @@ public class ShaderManager {
                     chain.setUniform("Heart", LoosingControlOverlayRenderer.heart());
                     chain.setUniform("Flash", LoosingControlOverlayRenderer.flash());
                 }
+            } else if (player.getData(ModAttachments.HANGED_MAN_COMPONENT).isLurking()) {
+                applyShader(mc, "shadow_lurking");
             } else if (shouldApplyAbyssalDistortion(player)) {
                 applyShader(mc, "abyssal_distortion");
             } else if (shouldApplyHolyEffect(player)) {

@@ -48,6 +48,12 @@ public class VirtualPersonaComponent {
         return !affectedBy.stream().filter(obj -> obj.owner.equals(name)).toList().isEmpty();
     }
 
+    public List<String> purgeAffectedBy() {
+        List<String> owners = affectedBy.stream().map(persona -> persona.owner).toList();
+        affectedBy.clear();
+        return owners;
+    }
+
     public void createAvatar(UUID id) {
         if (!hasOnSelf()) return;
 

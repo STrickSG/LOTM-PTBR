@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import java.util.UUID;
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -26,6 +29,7 @@ public class DeathSpellsAbility extends SelectableAbility {
 
     public DeathSpellsAbility(String id) {
         super(id, 3);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 2, 2, 3, 3));
@@ -69,34 +73,11 @@ public class DeathSpellsAbility extends SelectableAbility {
         Vec3 flatLook = new Vec3(look.x, 0, look.z).normalize();
 
         Vec3[] pos = { caster.getEyePosition().add(flatLook.scale(2.0)) };
-        List<Vec3> trail = new ArrayList<>();
         float damage = baseDamage;
 
+        FxHandler.play(level, "withering_wind", caster.position().add(flatLook.scale(0.5)), 1, FxHandler.yawTowards(flatLook));
+
         ServerScheduler.scheduleForDuration(0, 1, 80, () -> {
-            trail.add(pos[0].add(0, 0, 0));
-
-            for (Vec3 trailPos : trail) {
-                for(int i = 0; i < 3; i++) {
-                    if (Math.random() < 0.4) {
-                        Vec3 soulLoc = trailPos.add(
-                                (Math.random() * 14) - 7,
-                                (Math.random() * 16) - 8,
-                                (Math.random() * 14) - 7
-                        );
-                        ParticleUtil.spawnParticles(level, ParticleTypes.SOUL, soulLoc, 0,
-                                flatLook.x * 0.25, flatLook.y * 0.25, flatLook.z * 0.25, .5);
-
-                        Vec3 smokeLoc = trailPos.add(
-                                (Math.random() * 14) - 7,
-                                (Math.random() * 16) - 8,
-                                (Math.random() * 14) - 7
-                        );
-                        ParticleUtil.spawnParticles(level, ParticleTypes.LARGE_SMOKE, smokeLoc, 0,
-                                flatLook.x * 0.25, flatLook.y * 0.25, flatLook.z * 0.25, .5);
-                    }
-                }
-            }
-
             AbilityUtil.damageNearbyEntities(level, caster, 9, damage, pos[0], true, false);
 
             pos[0] = pos[0].add(flatLook.scale(0.5));
@@ -114,9 +95,7 @@ public class DeathSpellsAbility extends SelectableAbility {
         }, null, level, () -> AbilityUtil.getTimeInArea(caster, new Location(caster.position(), level)));
 
         ServerScheduler.scheduleDelayed(80, () -> {
-            Vec3 finalPos = pos[0];
-            ParticleUtil.spawnSphereParticles(level, ParticleTypes.SOUL, finalPos, 5, 30);
-            ParticleUtil.spawnParticles(level, ParticleTypes.LARGE_SMOKE, finalPos, 30, 4.0);
+            FxHandler.play(level, "withering_wind_end", pos[0], 1);
         }, level, () -> AbilityUtil.getTimeInArea(caster, new Location(caster.position(), level)));
     }
 
@@ -126,6 +105,7 @@ public class DeathSpellsAbility extends SelectableAbility {
 
         AtomicInteger tick = new AtomicInteger(0);
         float damage = baseDamage * .9f;
+        UUID drain = FxHandler.playOnBody(level, "soul_siphon", target);
 
         ServerScheduler.scheduleForDuration(0, 1, 60, () -> {
             int t = tick.getAndIncrement();
@@ -133,30 +113,19 @@ public class DeathSpellsAbility extends SelectableAbility {
             if (!target.isAlive() || !caster.isAlive()) return;
             if (target.distanceTo(caster) > 25) return;
 
-            Vec3 from = target.getEyePosition();
-            Vec3 to = caster.getEyePosition();
-            Vec3 dir = to.subtract(from).normalize();
-
-            double pulse = 0.5 + 0.35 * Math.sin(t * 0.45);
-
-            double drainProgress = t / 60.0;
-            double auraRadius = 1.1 - drainProgress * 0.5;
-            ParticleUtil.spawnSphereParticles(level, ParticleTypes.SOUL_FIRE_FLAME, from, auraRadius + pulse * 0.3, 5);
-            ParticleUtil.spawnSphereParticles(level, ParticleTypes.SOUL, from, auraRadius * 0.7, 3);
-            ParticleUtil.spawnParticles(level, ParticleTypes.ASH, target.position().add(0, 0.5, 0), 3, 0.25);
-
-            ParticleUtil.drawParticleLine(level, ParticleTypes.SOUL, from, to, 0.45, 1);
-
-            if (t % 2 == 0) {
-                double beamT = (t % 20) / 20.0;
-                Vec3 motePos = from.add(to.subtract(from).scale(beamT));
-                double spiralAngle = t * 0.5;
-                Vec3 perp = dir.cross(new Vec3(0, 1, 0)).normalize().scale(0.25 * Math.sin(spiralAngle));
-                ParticleUtil.spawnParticles(level, ParticleTypes.SOUL, motePos.add(perp), 1, 0.03);
-            }
-
-            if (t % 5 == 0) {
-                ParticleUtil.spawnParticles(level, ParticleTypes.SMOKE, caster.position().add(0, 1, 0), 2, 0.2);
+            if (t % 6 == 0) {
+                Vec3 from = FxHandler.chest(target);
+                Vec3 to = caster.getEyePosition().subtract(0, 0.3, 0);
+                Vec3 side = to.subtract(from).cross(new Vec3(0, 1, 0));
+                side = side.lengthSqr() < 1e-6 ? Vec3.ZERO : side.normalize();
+                int beads = Math.max(4, (int) (from.distanceTo(to) * 1.3));
+                double sway = Math.sin(t * 0.7) * 0.35;
+                List<Vec3> stream = new ArrayList<>();
+                for (int i = 0; i <= beads; i++) {
+                    double s = i / (double) beads;
+                    stream.add(from.lerp(to, s).add(side.scale(Math.sin(s * Math.PI) * sway)).add(0, Math.sin(s * Math.PI) * 0.4, 0));
+                }
+                FxHandler.playAlong(level, "soul_orb", stream, 8.0 / beads);
             }
 
             if (t % 4 == 0) {
@@ -164,19 +133,23 @@ public class DeathSpellsAbility extends SelectableAbility {
                 boolean hit = target.hurt(ModDamageTypes.source(level, ModDamageTypes.BEYONDER_GENERIC, caster), damage);
                 if (hit) {
                     caster.setHealth(Math.min(caster.getHealth() + 2.5f * 0.6f, caster.getMaxHealth()));
-                    ParticleUtil.spawnSphereParticles(level, ParticleTypes.SOUL_FIRE_FLAME, caster.getEyePosition(), 0.8, 8);
-                    ParticleUtil.spawnParticles(level, ParticleTypes.SOUL, caster.getEyePosition(), 3, 0.15);
+                    FxHandler.playOnBody(level, "soul_siphon_gain", caster);
                 }
             }
         }, null, level, () -> AbilityUtil.getTimeInArea(caster, new Location(caster.position(), level)));
 
         ServerScheduler.scheduleDelayed(60, () -> {
+            FxHandler.cancelOnEntity(level, drain);
             if (target.isAlive()) {
-                ParticleUtil.spawnSphereParticles(level, ParticleTypes.SOUL, target.getEyePosition(), 1.8, 30);
-                ParticleUtil.spawnSphereParticles(level, ParticleTypes.SOUL_FIRE_FLAME, target.getEyePosition(), 1.2, 15);
-                ParticleUtil.spawnParticles(level, ParticleTypes.LARGE_SMOKE, target.position().add(0, 1, 0), 14, 0.6);
-                ParticleUtil.spawnParticles(level, ParticleTypes.ASH, target.getEyePosition(), 20, 0.8);
+                FxHandler.playOnBody(level, "soul_siphon_end", target);
             }
         }, level, () -> AbilityUtil.getTimeInArea(caster, new Location(caster.position(), level)));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 20)) return -1;
+        if (NPCAI.health(entity) < 0.6f && npcHasSub(entity, 1)) return 1;
+        return npcPick(entity, 0, 1);
     }
 }

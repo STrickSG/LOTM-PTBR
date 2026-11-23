@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.ModEntities;
@@ -19,6 +20,7 @@ import java.util.Map;
 public class PuppetSoldierCreationAbility extends Ability {
     public PuppetSoldierCreationAbility(String id) {
         super(id, 20 * 60 * 2);
+        hasOptimalDistance = false;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -57,5 +59,10 @@ public class PuppetSoldierCreationAbility extends Ability {
 
             serverLevel.addFreshEntity(puppetSoldier);
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

@@ -1,0 +1,47 @@
+{
+  "id": "lotmcraft:offering_to_the_true_kin",
+  "discovered_from": "lotmcraft:secrets_suppliant_knowledge",
+  "candle": "minecraft:black_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:rotten_flesh",
+      "count": 4
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 2
+    },
+    {
+      "item": "minecraft:gold_nugget",
+      "count": 3
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "The emotionless eyes that gaze from beyond the veil",
+      "The father of depravity and the true kin of the fallen",
+      "Accept this offering and grant me a fragment of your secrets."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 9
+  },
+  "particle_color": {
+    "r": 0.4,
+    "g": 0.1,
+    "b": 0.5
+  },
+  "book_color": "PURPLE",
+  "duration_ticks": 300,
+  "failure_chance": 0.2,
+  "backlash": {
+    "type": "madness",
+    "power": 3
+  },
+  "result": {
+    "type": "hanged_man_rite",
+    "params": {
+      "rite": "offering_to_the_true_kin"
+    }
+  }
+}

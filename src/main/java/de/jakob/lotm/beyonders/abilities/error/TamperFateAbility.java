@@ -1,7 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.DisorderFateAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorUtil;
@@ -31,6 +33,7 @@ public class TamperFateAbility extends SelectableAbility {
 
     public TamperFateAbility(String id) {
         super(id, 6);
+        optimalDistance = 15.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(3, 4, 6));
@@ -75,6 +78,10 @@ public class TamperFateAbility extends SelectableAbility {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, Math.max(40, baseDistance), 2, false, true);
         if (target == null) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.tamper_fate.no_target").withColor(ErrorUtil.FATE_COLOR));
+            return;
+        }
+        if (FateKeeperPassiveAbility.resists(target, "fate")) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate_keeper.held").withColor(0xFFc0f6fc));
             return;
         }
 
@@ -138,5 +145,10 @@ public class TamperFateAbility extends SelectableAbility {
             }
         }
         level.playSound(null, target.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 0.3f, 2f);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.attack(entity, 40) ? npcFirst(entity, 0) : -1;
     }
 }

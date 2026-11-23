@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
@@ -71,6 +72,7 @@ public class DefilingSeedAbility extends SelectableAbility {
     private static final Set<UUID> angerIgnoring = ConcurrentHashMap.newKeySet();
     public DefilingSeedAbility(String id) {
         super(id, 60f, "corruption");
+        optimalDistance = 12.0f;
         canBeCopied = true;
         canBeReplicated = true;
         canBeUsedInArtifact = true;
@@ -426,5 +428,11 @@ public class DefilingSeedAbility extends SelectableAbility {
             if (!npc.isHostile()) npc.setHostile(true);
             npc.setTarget(target);
         } else if (host instanceof Mob m && m.getTarget() != target) m.setTarget(target);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 25)) return -1;
+        return NPCAI.chance(entity, 0.65f) ? npcFirst(entity, 0) : npcFirst(entity, 1, 0);
     }
 }

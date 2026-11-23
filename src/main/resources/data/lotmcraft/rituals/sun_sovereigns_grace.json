@@ -18,6 +18,8 @@
   "particle_color": { "r": 1.0, "g": 0.9, "b": 0.3 },
   "book_color": "YELLOW",
   "duration_ticks": 300,
+  "failure_chance": 0.0,
+  "backlash": { "type": "holy_light", "power": 3 },
   "result": {
     "type": "potion_effect",
     "params": {

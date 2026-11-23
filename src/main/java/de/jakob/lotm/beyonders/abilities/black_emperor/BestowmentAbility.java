@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -31,6 +32,7 @@ public class BestowmentAbility extends SelectableAbility {
 
     public BestowmentAbility(String id) {
         super(id, 0);
+        optimalDistance = 8.0f;
         canBeCopied = false;
         canBeReplicated = false;
         hasDynamicSpirituality = true;
@@ -288,5 +290,11 @@ public class BestowmentAbility extends SelectableAbility {
                 ).stream()
                 .min(Comparator.comparingDouble(a -> a.distanceToSqr(source)))
                 .orElse(null);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 15)) return -1;
+        return npcPick(entity, 0, 1, 2, 3);
     }
 }

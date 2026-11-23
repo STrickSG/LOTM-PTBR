@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.CharmAbility;
 import de.jakob.lotm.entity.custom.projectiles.BribeProjectile;
@@ -52,6 +53,7 @@ public class BribeAbility extends SelectableAbility {
 
     public BribeAbility(String id) {
         super(id, 5);
+        optimalDistance = 10.0f;
         hasDynamicSpirituality = true;
         hasDynamicCooldown = true;
 
@@ -250,5 +252,11 @@ public class BribeAbility extends SelectableAbility {
             target.getPersistentData().putBoolean(tag, false);
             target.getPersistentData().remove(tag+"_FROM");
         });
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (entity.getOffhandItem().isEmpty() || !NPCAI.attack(entity, 30)) return -1;
+        return npcPick(entity, 0, 1, 2);
     }
 }

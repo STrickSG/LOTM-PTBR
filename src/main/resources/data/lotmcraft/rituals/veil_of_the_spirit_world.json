@@ -1,0 +1,47 @@
+{
+  "id": "lotmcraft:veil_of_the_spirit_world",
+  "discovered_from": "lotmcraft:mediums_ledger",
+  "candle": "minecraft:light_gray_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1
+    },
+    {
+      "item": "minecraft:soul_lantern",
+      "count": 1
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Mourner who wanders between the living and the dead",
+      "Whisper that echoes from the other side of the veil",
+      "Part the curtain and let me cross into the spirit world."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 7
+  },
+  "particle_color": {
+    "r": 0.6,
+    "g": 0.8,
+    "b": 0.9
+  },
+  "book_color": "AQUA",
+  "duration_ticks": 300,
+  "failure_chance": 0.1,
+  "backlash": {
+    "type": "haunting",
+    "power": 4
+  },
+  "result": {
+    "type": "open_portal",
+    "params": {
+      "destination": "lotmcraft:spirit_world"
+    }
+  }
+}

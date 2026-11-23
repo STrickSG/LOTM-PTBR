@@ -363,4 +363,9 @@ public class SuperiorAbility extends Ability {
             ServerScheduler.scheduleDelayed(delays[RANDOM.nextInt(delays.length)]*20, () -> ability.useAbility(serverLevel, player));
         }
     }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return false;
+    }
 }

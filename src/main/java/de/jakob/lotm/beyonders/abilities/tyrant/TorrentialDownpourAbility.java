@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -29,6 +30,7 @@ import java.util.*;
 public class TorrentialDownpourAbility extends Ability {
     public TorrentialDownpourAbility(String id) {
         super(id, 25, "water", "water_strong");
+        optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         interactionRadius = 25;
         interactionCacheTicks = 20 * 30;
@@ -45,7 +47,7 @@ public class TorrentialDownpourAbility extends Ability {
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("tyrant", 3));
+        return new HashMap<>(Map.of("tyrant", 4));
     }
 
     private final DustParticleOptions dustOptions = new DustParticleOptions(
@@ -91,7 +93,7 @@ public class TorrentialDownpourAbility extends Ability {
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
 
         UUID downpourId = UUID.randomUUID();
-        TorrentialDownpourData data = new TorrentialDownpourData(new Location(startPos, level), downpourId, false, BeyonderData.getSequence(entity));
+        TorrentialDownpourData data = new TorrentialDownpourData(new Location(startPos, level), downpourId, false, BeyonderData.getSequence(entity), entity.getUUID());
         activeDownpours.add(data);
 
         PacketHandler.sendToNearbyPlayers(
@@ -118,11 +120,7 @@ public class TorrentialDownpourAbility extends Ability {
         }, () -> activeDownpours.remove(data), (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(startPos, level)));
 
         // Scheduler for Damage
-        float damage = baseDamage;
-
-        ServerScheduler.scheduleForDuration(0, 10, (int) (20 * 30), () -> {
-            AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 25, ModDamageTypes.WATER, damage, startPos, true, false, true, 0);
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(startPos, level)));
+        if (!serverLevel.isRaining()) serverLevel.setWeatherParameters(0, 20 * 30, true, false);
     }
 
     private static boolean isFrozen(UUID downpourId) {
@@ -136,7 +134,7 @@ public class TorrentialDownpourAbility extends Ability {
     public static void freezeDownpour(UUID downpourId) {
         activeDownpours.stream().filter(d -> d.downpourId.equals(downpourId)).findFirst().ifPresent(d -> {
             activeDownpours.remove(d);
-            activeDownpours.add(new TorrentialDownpourData(d.loc, d.downpourId, true, d.sequence));
+            activeDownpours.add(new TorrentialDownpourData(d.loc, d.downpourId, true, d.sequence, d.owner));
         });
     }
 
@@ -144,5 +142,10 @@ public class TorrentialDownpourAbility extends Ability {
         activeDownpours.removeIf(d -> d.downpourId.equals(downpourId));
     }
 
-    public record TorrentialDownpourData(Location loc, UUID downpourId, boolean frozen, int sequence) {}
+    public record TorrentialDownpourData(Location loc, UUID downpourId, boolean frozen, int sequence, UUID owner) {}
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 25);
+    }
 }

@@ -1,0 +1,18 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:swamp",
+    "minecraft:jungle",
+    "minecraft:lush_caves"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:bewitching_swarm",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 1,
+      "category": "monster"
+    }
+  ]
+}

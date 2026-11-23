@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
@@ -31,6 +32,7 @@ import java.util.Map;
 public class PureWhiteLightAbility extends Ability {
     public PureWhiteLightAbility(String id) {
         super(id, 6, "purification", "light_source", "light_strong", "light_weak", "purification_holy");
+        optimalDistance = 15.0f;
         interactionRadius = 50;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
@@ -89,5 +91,10 @@ public class PureWhiteLightAbility extends Ability {
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
         if(entity instanceof Player player) AnimationUtil.playOpenArmAnimation(player);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, NPCAI.castRange(entity)) && NPCAI.canSee(entity);
     }
 }

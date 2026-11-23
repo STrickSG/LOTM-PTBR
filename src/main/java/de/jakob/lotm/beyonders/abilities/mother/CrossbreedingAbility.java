@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.mother.handler.HybridMobData;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
@@ -64,7 +65,8 @@ public class CrossbreedingAbility extends Ability {
 
         if(!targets.containsKey(entity.getUUID())) {
             targets.put(entity.getUUID(), target);
-            ParticleUtil.spawnParticles(serverLevel, dust, target.position().add(0, target.getBbHeight() / 2, 0), 60, 0.5f, 0.5f, 0.5f, 0.1f);
+            FxHandler.playBeam(serverLevel, "bio_beam", entity.getEyePosition().subtract(0, 0.3, 0), FxHandler.chest(target));
+            FxHandler.playOnBody(serverLevel, "crossbreed_mark", target);
         } else {
             LivingEntity previousTarget = targets.get(entity.getUUID());
             targets.remove(entity.getUUID());
@@ -72,11 +74,15 @@ public class CrossbreedingAbility extends Ability {
                 AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.crossbreeding.not_same_mob").withColor(0xFF88c276));
                 return;
             }
-            ParticleUtil.spawnParticles(serverLevel, dust, target.position().add(0, target.getBbHeight() / 2, 0), 60, 0.5f, 0.5f, 0.5f, 0.1f);
             if(!previousTarget.isAlive()) {
                 targets.put(entity.getUUID(), target);
+                FxHandler.playOnBody(serverLevel, "crossbreed_mark", target);
                 return;
             }
+
+            FxHandler.playBeam(serverLevel, "bio_beam", FxHandler.chest(previousTarget), FxHandler.chest(target));
+            FxHandler.playOnBody(serverLevel, "crossbreed_mark", previousTarget);
+            FxHandler.playOnBody(serverLevel, "crossbreed_fuse", target);
 
             // Spawn the hybrid mob
             spawnHybridMob(level, previousTarget, target);

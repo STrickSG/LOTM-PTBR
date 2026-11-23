@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.rendering.effectRendering.EffectParams;
@@ -22,6 +23,7 @@ import java.util.Map;
 public class SpaceDistortionAbility extends Ability {
     public SpaceDistortionAbility(String id) {
         super(id, 45);
+        optimalDistance = 12.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -54,6 +56,7 @@ public class SpaceDistortionAbility extends Ability {
         EffectManager.playEffect(EffectIds.SPACE_DISTORTION, targetLoc.x(), targetLoc.y(), targetLoc.z(), serverLevel, EffectParams.ofDuration(duration));
 
         ServerScheduler.scheduleForDuration(0, 2, duration, () -> AbilityUtil.getAllNearbyEntities(entity, serverLevel, targetLoc, 60).forEach(e -> {
+            if (e instanceof LivingEntity living && FateKeeperPassiveAbility.resists(living, "distortion")) return;
             if(e instanceof LivingEntity livingEntity && BeyonderData.getSequence(livingEntity) <= sequence) return;
             e.setDeltaMovement(targetLoc.subtract(e.position()).scale(.04));
             BlockPos nextPos = BlockPos.containing(e.position().add(targetLoc.subtract(e.position()).scale(.4)));

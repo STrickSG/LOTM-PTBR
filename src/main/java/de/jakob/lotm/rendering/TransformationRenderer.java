@@ -7,21 +7,15 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.entity.client.ability_entities.door_pathway.return_portal.HighSequenceDoorsModel;
+import de.jakob.lotm.rendering.models.abyss.AbyssMythicalCreatureModel;
+import de.jakob.lotm.rendering.bbmodel.BBFormRenderer;
 import de.jakob.lotm.rendering.models.black_emperor.BlackEmperorMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.darkness.DarknessMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.death.DeathMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.demoness.DemonessMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.door.DoorHighMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.door.DoorMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.error.ErrorMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.fool.FoolMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.justiciar.JusticiarMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.mother.MotherMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.red_priest.RedPriestMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.sun.SunMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.tyrant.TyrantMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.visionary.VisionaryMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.wheel_of_fortune.WheelOfFortuneMythicalCreatureModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -47,22 +41,15 @@ import org.joml.Vector3f;
 public class TransformationRenderer {
 
     private static TyrantMythicalCreatureModel<Entity> tyrantMythicalCreatureModel;
-    private static final ResourceLocation tyrantMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/tyrant.png");
 
     private static DoorMythicalCreatureModel<Entity> doorMythicalCreatureModel;
     private static final ResourceLocation doorMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/door.png");
 
-    private static FoolMythicalCreatureModel<Entity> foolMythicalCreatureModel;
-    private static final ResourceLocation foolMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/fool.png");
 
-    private static WheelOfFortuneMythicalCreatureModel<Entity> wofMythicalCreatureModel;
-    private static final ResourceLocation wofMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/wheel_of_fortune.png");
 
     private static RedPriestMythicalCreatureModel<Entity> redPriestMythicalCreatureModel;
     private static final ResourceLocation redPriestMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/red_priest.png");
 
-    private static SunMythicalCreatureModel<Entity> sunMythicalCreatureModel;
-    private static final ResourceLocation sunMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/sun.png");
 
     private static BlackEmperorMythicalCreatureModel<Entity> blackEmperorMythicalCreatureModel;
     private static final ResourceLocation blackEmperorMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/black_emperor.png");
@@ -73,23 +60,15 @@ public class TransformationRenderer {
     private static MotherMythicalCreatureModel<Entity> motherMythicalCreatureModel;
     private static final ResourceLocation motherMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/mother.png");
 
-    private static DarknessMythicalCreatureModel<Entity> darknessMythicalCreatureModel;
-    private static final ResourceLocation darknessMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/darkness.png");
 
-    private static DemonessMythicalCreatureModel<Entity> demonessMythicalCreatureModel;
-    private static final ResourceLocation demonessMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/demoness.png");
 
-    private static ErrorMythicalCreatureModel<Entity> errorMythicalCreatureModel;
-    private static final ResourceLocation errorMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/error.png");
 
-    private static VisionaryMythicalCreatureModel<Entity> visionaryMythicalCreatureModel;
-    private static final ResourceLocation visionaryMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/visionary.png");
 
     private static JusticiarMythicalCreatureModel<Entity> justiciarMythicalCreatureModel;
     private static final ResourceLocation justiciarMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/justiciar.png");
 
-    private static DeathMythicalCreatureModel<Entity> deathMythicalCreatureModel;
-    private static final ResourceLocation deathMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/death.png");
+
+    private static AbyssMythicalCreatureModel<Entity> abyssMythicalCreatureModel;
 
     private static HighSequenceDoorsModel<Entity> mysticalDoorsModel;
     private static final ResourceLocation mysticalDoorsTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/doors/mystical_door_1.png");
@@ -276,71 +255,33 @@ public class TransformationRenderer {
                     packedLight, entity, partialTick);
             case "door_high" -> renderDoorHighMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
-            case "fool" -> renderFoolMythicalCreature(poseStack, multiBufferSource,
-                    packedLight, entity, partialTick);
-            case "wheel_of_fortune" -> renderWofMythicalCreature(poseStack, multiBufferSource,
-                    packedLight, entity, partialTick);
             case "red_priest" -> renderRedPriestMythicalCreature(poseStack, multiBufferSource,
-                    packedLight, entity, partialTick);
-            case "sun" -> renderSunMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
             case "mother" -> renderMotherMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
-            case "darkness" -> renderDarknessMythicalCreature(poseStack, multiBufferSource,
-                    packedLight, entity, partialTick);
-            case "demoness" -> renderDemonessMythicalCreature(poseStack, multiBufferSource,
-                    packedLight, entity, partialTick);
-            case "error" -> renderErrorMythicalCreature(poseStack, multiBufferSource,
-                    packedLight, entity, partialTick);
-            case "visionary" -> renderVisionaryMythicalCreature(poseStack, multiBufferSource,
-                    packedLight, entity, partialTick);
             case "justiciar" -> renderJusticiarMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
-            case "death" -> renderDeathMythicalCreature(poseStack, multiBufferSource,
+            case "abyss" -> renderAbyssMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
             case "black_emperor" -> renderBlackEmperorMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
+            case "hanged_man" -> de.jakob.lotm.rendering.hanged_man.HangedManMythicalRenderer.render(poseStack, multiBufferSource,
+                    packedLight, entity, partialTick);
             default -> {
-                return false;
+                if (!BBFormRenderer.has(path)) return false;
+                BBFormRenderer.render(path, poseStack, multiBufferSource, packedLight, entity, partialTick);
             }
         }
 
+        MythicalAura.surroundings(poseStack, multiBufferSource, entity, partialTick);
         return true;
     }
 
-    private static void renderDeathMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
-        if (deathMythicalCreatureModel == null) {
-            deathMythicalCreatureModel = new DeathMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(DeathMythicalCreatureModel.LAYER_LOCATION)
-            );
+    private static void renderAbyssMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
+        if (abyssMythicalCreatureModel == null) {
+            abyssMythicalCreatureModel = new AbyssMythicalCreatureModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(AbyssMythicalCreatureModel.LAYER_LOCATION));
         }
-
-        poseStack.pushPose();
-
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 + 1.5, 0.0);
-
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 -yaw));
-
-        poseStack.scale(4, -4, 4);
-
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityTranslucent(deathMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        deathMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        deathMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        poseStack.popPose();
+        MythicalFormRenderer.render(abyssMythicalCreatureModel, "abyss", true, 1.8F, 0F, poseStack, multiBufferSource, packedLight, entity, partialTick);
     }
 
     private static void renderJusticiarMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
@@ -378,146 +319,6 @@ public class TransformationRenderer {
         poseStack.popPose();
     }
 
-    private static void renderVisionaryMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
-        if (visionaryMythicalCreatureModel == null) {
-            visionaryMythicalCreatureModel = new VisionaryMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(VisionaryMythicalCreatureModel.LAYER_LOCATION)
-            );
-        }
-
-        poseStack.pushPose();
-
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 - 1, 0.0);
-
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 -yaw));
-
-        poseStack.scale(1, -1, 1);
-
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(visionaryMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        visionaryMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        visionaryMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        poseStack.popPose();
-    }
-
-    private static void renderErrorMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
-        if (errorMythicalCreatureModel == null) {
-            errorMythicalCreatureModel = new ErrorMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(ErrorMythicalCreatureModel.LAYER_LOCATION)
-            );
-        }
-
-        poseStack.pushPose();
-
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 + 2.3, 0.0);
-
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 - yaw));
-
-        poseStack.scale(3.5F, -3.5F, 3.5F);
-
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(errorMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        errorMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        errorMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        poseStack.popPose();
-    }
-
-    private static void renderDemonessMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
-        if (demonessMythicalCreatureModel == null) {
-            demonessMythicalCreatureModel = new DemonessMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(DemonessMythicalCreatureModel.LAYER_LOCATION)
-            );
-        }
-
-        poseStack.pushPose();
-
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 + 1.2, 0.0);
-
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 -yaw));
-
-        poseStack.scale(2.5F, -2.5F, 2.5F);
-
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityTranslucent(demonessMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        demonessMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        demonessMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        poseStack.popPose();
-    }
-
-    private static void renderDarknessMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
-        if (darknessMythicalCreatureModel == null) {
-            darknessMythicalCreatureModel = new DarknessMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(DarknessMythicalCreatureModel.LAYER_LOCATION)
-            );
-        }
-
-        poseStack.pushPose();
-
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 + .25, 0.0);
-
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(90 - yaw));
-
-        poseStack.scale(2F, -2F, 2F);
-
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(darknessMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        darknessMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        darknessMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        poseStack.popPose();
-    }
-
     private static void renderMotherMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
         if (motherMythicalCreatureModel == null) {
             motherMythicalCreatureModel = new MotherMythicalCreatureModel<>(
@@ -548,41 +349,6 @@ public class TransformationRenderer {
         motherMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
 
         motherMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        poseStack.popPose();
-    }
-
-    private static void renderSunMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
-        if (sunMythicalCreatureModel == null) {
-            sunMythicalCreatureModel = new SunMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(SunMythicalCreatureModel.LAYER_LOCATION)
-            );
-        }
-
-        poseStack.pushPose();
-
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 + 2.5, 0.0);
-
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 -yaw));
-
-        poseStack.scale(3.5F, -3.5F, 3.5F);
-
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(sunMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        sunMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        sunMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
         poseStack.popPose();
@@ -657,76 +423,6 @@ public class TransformationRenderer {
         poseStack.popPose();
     }
 
-    private static void renderWofMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
-        if (wofMythicalCreatureModel == null) {
-            wofMythicalCreatureModel = new WheelOfFortuneMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(WheelOfFortuneMythicalCreatureModel.LAYER_LOCATION)
-            );
-        }
-
-        poseStack.pushPose();
-
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 + 1.7, 0.0);
-
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 -yaw));
-
-        poseStack.scale(2.4F, -2.4F, 2.4F);
-
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(wofMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        wofMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        wofMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        poseStack.popPose();
-    }
-
-    private static void renderFoolMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
-        if (foolMythicalCreatureModel == null) {
-            foolMythicalCreatureModel = new FoolMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(FoolMythicalCreatureModel.LAYER_LOCATION)
-            );
-        }
-
-        poseStack.pushPose();
-
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 + 1.6, 0.0);
-
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 -yaw));
-
-        poseStack.scale(2.5F, -2.5F, 2.5F);
-
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(foolMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        foolMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        foolMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        poseStack.popPose();
-    }
-
     private static void renderDoorMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
         // Lazy initialization - only bake the model when first needed
         if (doorMythicalCreatureModel == null) {
@@ -765,7 +461,6 @@ public class TransformationRenderer {
         // Render the model
         doorMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
         poseStack.popPose();
     }
 
@@ -807,51 +502,15 @@ public class TransformationRenderer {
         // Render the model
         doorHighMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
         poseStack.popPose();
     }
 
     private static void renderTyrantMythicalCreature(PoseStack poseStack, MultiBufferSource bufferSource,
                                                      int packedLight, LivingEntity entity, float partialTick) {
-        // Lazy initialization - only bake the model when first needed
         if (tyrantMythicalCreatureModel == null) {
-            tyrantMythicalCreatureModel = new TyrantMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(TyrantMythicalCreatureModel.LAYER_LOCATION)
-            );
+            tyrantMythicalCreatureModel = new TyrantMythicalCreatureModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(TyrantMythicalCreatureModel.LAYER_LOCATION));
         }
-
-        poseStack.pushPose();
-
-        // Position at entity center
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 + .5, 0.0);
-
-        // Rotate with the player's body rotation
-        // Use yBodyRot for smooth rotation, or getYRot() for instant rotation
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw)); // 180.0F to face the correct direction
-
-        // Scale if needed
-        poseStack.scale(1.75F, -1.75F, 1.75F);
-
-        // Get the vertex consumer with your texture
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(tyrantMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        tyrantMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        // Render the model
-        tyrantMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        poseStack.popPose();
+        MythicalFormRenderer.render(tyrantMythicalCreatureModel, "tyrant", true, 1.6F, 0F, poseStack, bufferSource, packedLight, entity, partialTick);
     }
 
     private static void renderEnergyMass(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {

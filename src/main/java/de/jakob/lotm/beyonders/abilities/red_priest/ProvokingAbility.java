@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
@@ -28,6 +30,7 @@ import java.util.Map;
 public class ProvokingAbility extends Ability {
     public ProvokingAbility(String id) {
         super(id, 5, "morale_boost");
+        optimalDistance = 8.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3, 4));
@@ -54,7 +57,9 @@ public class ProvokingAbility extends Ability {
 
         if(!level.isClientSide) {
             List<LivingEntity> nearbyEntities = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, pos, 18);
+            FxHandler.play((ServerLevel) level, "provoking", entity.position(), 1);
             nearbyEntities.forEach(e -> {
+                FxHandler.playAtHead((ServerLevel) level, "provoked", e);
                 if(e instanceof Mob mob)
                     mob.setTarget(entity);
 
@@ -80,13 +85,11 @@ public class ProvokingAbility extends Ability {
         else {
             entity.playSound(SoundEvents.PILLAGER_AMBIENT, 1.0f, 0.6f + (float) Math.random() * 0.4f);
             entity.playSound(SoundEvents.WOLF_GROWL, 1.0f, 1);
-            List<LivingEntity> nearbyEntities = AbilityUtilClient.getNearbyEntities(entity, (ClientLevel) level, pos, 18);
-
-            nearbyEntities.forEach(e -> {
-                ParticleUtil.spawnParticles((ClientLevel) level, ParticleTypes.ANGRY_VILLAGER, e.getEyePosition().add(0, .5, 0), 10, 0.8, 0);
-                ParticleUtil.spawnParticles((ClientLevel) level, ParticleTypes.LARGE_SMOKE, e.getEyePosition().add(0, .5, 0), 5, 0.8, 0);
-            });
-
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 15);
     }
 }

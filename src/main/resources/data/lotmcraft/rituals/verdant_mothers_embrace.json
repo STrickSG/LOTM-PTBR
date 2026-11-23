@@ -18,6 +18,8 @@
   "particle_color": { "r": 0.2, "g": 0.8, "b": 0.2 },
   "book_color": "GREEN",
   "duration_ticks": 300,
+  "failure_chance": 0.0,
+  "backlash": { "type": "overgrowth", "power": 2 },
   "result": {
     "type": "area_effect",
     "params": {

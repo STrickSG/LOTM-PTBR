@@ -25,6 +25,7 @@ import java.util.Map;
 public class PlacateAbility extends SelectableAbility {
     public PlacateAbility(String id) {
         super(id, 5, "morale_boost");
+        hasOptimalDistance = false;
         interactionRadius = 18;
         interactionCacheTicks = 20 * 5;
         canAlwaysBeUsed = true;
@@ -262,7 +263,12 @@ public class PlacateAbility extends SelectableAbility {
     }
 
     @Override
-    public boolean shouldUseAbility(LivingEntity entity) {
-        return entity.hasEffect(ModEffects.LOOSING_CONTROL);
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return entity.hasEffect(ModEffects.LOOSING_CONTROL) ? npcFirst(entity, 0) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return 4f;
     }
 }

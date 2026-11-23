@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -31,6 +33,7 @@ public class SteelMasteryAbility extends SelectableAbility {
 
     public SteelMasteryAbility(String id) {
         super(id, 2);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 3));
@@ -81,6 +84,8 @@ public class SteelMasteryAbility extends SelectableAbility {
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
 
+        FxHandler.playBeam(level, "steel_beam", entity.getEyePosition().subtract(0, 0.3, 0), FxHandler.chest(target));
+        FxHandler.playOnBody(level, "steel_chains_cast", target);
         PacketHandler.sendToNearbyPlayers(new PlayPhotonEntityEffectPacket("steel_chains", target.getId(), 0, -1.25, 0, 1.5, null, false, true, UUID.randomUUID(), true), level, entity.position(), 128);
 
         UUID taskId = ServerScheduler.scheduleForDuration(0, 5, (int) (20 * 8), () -> {
@@ -117,5 +122,12 @@ public class SteelMasteryAbility extends SelectableAbility {
         if(skinAbility == null) return;
 
         skinAbility.useAbility((ServerLevel) level, entity);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.recentlyHurt(entity, 60) && !entity.hasEffect(MobEffects.DAMAGE_RESISTANCE) && npcHasSub(entity, 0)) return 0;
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && !NPCAI.targetHas(entity, MobEffects.MOVEMENT_SLOWDOWN) ? npcFirst(entity, 1) : -1;
     }
 }

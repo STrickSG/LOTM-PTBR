@@ -17,7 +17,9 @@ public enum TriggerEnum {
     PATHWAY,
     LIGHT,
     ASLEEP,
-    CHAIN
+    CHAIN,
+    ATTACK,
+    MURDER
     ;
 
     public static TriggerEnum  fromNBT(CompoundTag tag, String key) {

@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.effect.ModEffects;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -268,5 +270,13 @@ public class LawAbility extends SelectableAbility {
     public static void onAbilityUsed(AbilityUsedEvent event) {
         if (event.getAbility() == null || event.getEntity() == null) return;
         LAST_USED_ABILITY.put(event.getEntity().getUUID(), event.getAbility().getId());
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.within(entity, 35)) return -1;
+        if (NPCAI.targetHas(entity, ModEffects.LOOSING_CONTROL) && npcHasSub(entity, 2)) return 2;
+        if (NPCAI.targetIsBeyonder(entity)) return NPCAI.worthy(entity) ? npcPick(entity, 0, 3) : npcFirst(entity, 0);
+        return NPCAI.chance(entity, 0.3f) ? npcFirst(entity, 1) : -1;
     }
 }

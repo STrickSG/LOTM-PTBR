@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -38,6 +39,7 @@ public class SpellsAbility extends SelectableAbility {
 
     public SpellsAbility(String id) {
         super(id, 1f);
+        optimalDistance = 8.0f;
         autoClear = false;
 
         hasDynamicSpirituality = true;
@@ -285,5 +287,13 @@ public class SpellsAbility extends SelectableAbility {
         if(level.getBlockState(pos.above()).canBeReplaced() || level.getBlockState(pos.above()).isEmpty()) {
             level.setBlockAndUpdate(pos.above(), Blocks.FIRE.defaultBlockState());
         }
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        if (NPCAI.inDanger(entity) && NPCAI.chance(entity, 0.4f) && npcHasSub(entity, 4)) return 4;
+        if (NPCAI.within(entity, 4) && NPCAI.chance(entity, 0.5f) && npcHasSub(entity, 0)) return 0;
+        return npcPick(entity, 1, 2, 3, 5, 6);
     }
 }

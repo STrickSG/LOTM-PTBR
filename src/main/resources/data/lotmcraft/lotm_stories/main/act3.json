@@ -1,0 +1,7252 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 3 - The Assassination. Lord Chancellor Aldric Harrow speaks at the Founders' Memorial in three days (act3_clock, a visible countdown that never forces a fail). Order: you are the blade (Hester). Churches: you are the shield (your mentor). Alone: a church envoy and Hester both visit; take one side or neither. Black market: five favours (Grisel, Pip, Kestrel, Crane, Mott), any three complete the Sequence 6 set (brewing_kit slots), each raises the intel meter (0-5), all five give a bonus. Skip rule: Sequence 6 or higher goes straight to the plan. Final: the ceremony ground - Track A (stealth / public / poison, the Sentinel as boss, then the Chancellor), Track B (patrols / wards / decoy; Vesper in three phases), neutral (stop / join / step aside). Vesper (Visionary 6) escapes through a door - recurring. Flags: act3_side, act3_intel, done3.*, act3_market_done, act3_sequence6_brewed, act3_chancellor_alive, act3_boss_defeated, act3_church_id, act3_inner_circle, act3_village_file_obtained, act3_church_hostile, act3_hunted, act3_assassin_fate.",
+  "chapters": [
+    {
+      "id": "act3",
+      "title": "Act III - The Assassination",
+      "description": "The city tightens"
+    }
+  ],
+  "locations": {
+    "ceremony_ground": {
+      "_comment": "The Founders' Memorial square: stage, statue, stands, council hall, gatehouse roof.",
+      "relative_to": "city",
+      "dx": 330,
+      "dz": 60,
+      "lazy": true,
+      "structure": "lotmcraft:story/ceremony_ground",
+      "ground_level": 1,
+      "blend": true,
+      "foundation": "minecraft:stone"
+    },
+    "city_cistern": {
+      "relative_to": "black_market",
+      "dx": 45,
+      "dz": 30,
+      "lazy": true,
+      "structure": "lotmcraft:story/city_cistern",
+      "ground_level": 9,
+      "blend": true,
+      "foundation": "minecraft:stone"
+    }
+  },
+  "quests": {
+    "act3_clock": {
+      "chapter": "act3",
+      "title": "The Founders' Memorial",
+      "description": "The Lord Chancellor speaks at the Founders' Memorial in {var:ceremony_left} day(s). Someone means to kill him there.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "ceremony_left",
+          "value": 3
+        }
+      ],
+      "waypoints": [
+        {
+          "location": "ceremony_ground",
+          "name": "The Founders' Memorial"
+        }
+      ],
+      "every": {
+        "seconds": 20,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "days_since",
+              "name": "act3_day0",
+              "min": 1
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "ceremony_left",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "days_since",
+              "name": "act3_day0",
+              "min": 2
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "ceremony_left",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "days_since",
+                  "name": "act3_day0",
+                  "min": 3
+                },
+                {
+                  "type": "var",
+                  "name": "ceremony_waits",
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "ceremony_left",
+                "value": 0
+              },
+              {
+                "type": "set_var",
+                "name": "ceremony_waits",
+                "value": 1
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "The Memorial was postponed a day - rain, they say. Rain doesn't usually come with that many guards.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "objectives": [
+        {
+          "type": "condition",
+          "description": "Be at the Memorial when it begins",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest_active",
+                "quest": "act3_strike"
+              },
+              {
+                "type": "quest_active",
+                "quest": "act3_defense"
+              },
+              {
+                "type": "quest_active",
+                "quest": "act3_crossroads"
+              },
+              {
+                "type": "quest_completed",
+                "quest": "act3_strike"
+              },
+              {
+                "type": "quest_completed",
+                "quest": "act3_defense"
+              },
+              {
+                "type": "quest_completed",
+                "quest": "act3_crossroads"
+              },
+              {
+                "type": "var",
+                "name": "act3_complete"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "act3_owed7": {
+      "chapter": "act3",
+      "title": "The Formula You Were Owed",
+      "description": "The Sequence 7 formula you didn't earn in time last month. Once your potion settles, it can be yours - at a price.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "sequence7_unlocked",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "seq7_owed",
+          "value": 0
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "A parcel waits for you: the Sequence 7 formula, and its makings.",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your potion has settled. Now you can take the next step.",
+                "color": "light_purple",
+                "italic": true
+              }
+            },
+            {
+              "type": "show_choice",
+              "choice": "offer_act3_owed7"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "max": 7,
+          "description": "Brew and drink the Sequence 7 potion"
+        }
+      ],
+      "mode": "sequential",
+      "requires_sequence": 8
+    },
+    "act3_order_start": {
+      "chapter": "act3",
+      "title": "An Obstacle",
+      "description": "Hester has a name for you. Go down to the undercroft.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "act3",
+          "value": 1
+        },
+        {
+          "type": "store_day",
+          "name": "act3_day0"
+        },
+        {
+          "type": "set_var",
+          "name": "act3_chancellor_alive",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "act3_intel",
+          "value": 0
+        },
+        {
+          "type": "start_quest",
+          "quest": "act3_clock"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "seq7_owed"
+          },
+          "then": [
+            {
+              "type": "start_quest",
+              "quest": "act3_owed7"
+            }
+          ]
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.holt",
+          "tag": "story_city_patrol",
+          "name": {
+            "text": "Constable",
+            "color": "blue"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_4.png"
+          },
+          "yaw": 0,
+          "dx": 6
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.holt",
+          "tag": "story_city_patrol",
+          "name": {
+            "text": "Constable",
+            "color": "blue"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_7.png"
+          },
+          "yaw": 0,
+          "dx": -6
+        },
+        {
+          "type": "npc",
+          "tag": "story_city_patrol",
+          "route": [
+            "city_market.holt",
+            "city_market.board",
+            "city_market.tilly",
+            "city_market.vane"
+          ],
+          "loop": true,
+          "speed": 0.45
+        },
+        {
+          "type": "set_var",
+          "name": "act3_side",
+          "value": "order"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a3_assigned",
+          "description": "Speak with Hester",
+          "waypoint": "order_undercroft.lieutenant"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "sequence",
+            "max": 6
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "You're already strong enough. No need to hunt ingredients - straight to the plan.",
+                "italic": true,
+                "color": "gray"
+              }
+            },
+            {
+              "type": "start_quest",
+              "quest": "act3_plan"
+            }
+          ],
+          "else": [
+            {
+              "type": "start_quest",
+              "quest": "act3_market"
+            }
+          ]
+        }
+      ],
+      "requires_sequence": 8
+    },
+    "act3_church_start": {
+      "chapter": "act3",
+      "title": "A Dead Courier",
+      "description": "{var:mentor_name} has sent for you. A courier was pulled out of the canal.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "act3",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "act3_chancellor_alive",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "act3_intel",
+          "value": 0
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "seq7_owed"
+          },
+          "then": [
+            {
+              "type": "start_quest",
+              "quest": "act3_owed7"
+            }
+          ]
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.holt",
+          "tag": "story_city_patrol",
+          "name": {
+            "text": "Constable",
+            "color": "blue"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_4.png"
+          },
+          "yaw": 0,
+          "dx": 6
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.holt",
+          "tag": "story_city_patrol",
+          "name": {
+            "text": "Constable",
+            "color": "blue"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_7.png"
+          },
+          "yaw": 0,
+          "dx": -6
+        },
+        {
+          "type": "npc",
+          "tag": "story_city_patrol",
+          "route": [
+            "city_market.holt",
+            "city_market.board",
+            "city_market.tilly",
+            "city_market.vane"
+          ],
+          "loop": true,
+          "speed": 0.45
+        },
+        {
+          "type": "set_var",
+          "name": "act3_side",
+          "value": "church"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "evernight"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act3_church_id",
+              "value": "evernight"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "combat"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act3_church_id",
+              "value": "combat"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "storms"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act3_church_id",
+              "value": "storms"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "earth"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act3_church_id",
+              "value": "earth"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "sun"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act3_church_id",
+              "value": "sun"
+            }
+          ]
+        },
+        {
+          "type": "spawn",
+          "location": "city_docks",
+          "tag": "story_a3_rumour_docks",
+          "name": {
+            "text": "Bargeman Tuck",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_3.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 2
+        },
+        {
+          "type": "spawn",
+          "location": "city_backstreets",
+          "tag": "story_a3_rumour_alley",
+          "name": {
+            "text": "Fitch, rag-and-bone man",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_9.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dz": 2
+        },
+        {
+          "type": "spawn",
+          "location": "ceremony_ground.entry",
+          "tag": "story_a3_rumour_foreman",
+          "name": {
+            "text": "Foreman Dunmore",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_6.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dz": 3
+        },
+        {
+          "type": "spawn",
+          "location": "city.front",
+          "tag": "story_a3_rumour_clerk",
+          "name": {
+            "text": "Records Clerk Abernathy",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_14.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 3
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a3_assigned",
+          "description": "Speak with {var:mentor_name}",
+          "waypoint": "city.div_{var:church}_mentor"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_rumour",
+          "count": 4,
+          "description": "Listen to the city: the docks, the market, the backstreets, the Memorial square, the gate"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_report",
+          "description": "Tell {var:mentor_name} what you've pieced together",
+          "waypoint": "city.div_{var:church}_mentor"
+        },
+        {
+          "type": "condition",
+          "description": "Wait for the Church's answer (come back tomorrow)",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "days_since",
+                "name": "a3_report_day",
+                "min": 1
+              },
+              {
+                "type": "var",
+                "name": "a3_report_waited"
+              }
+            ]
+          },
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "{var:mentor_name} has sent word: come to the house.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_church_answer",
+          "description": "Hear the Church's answer from {var:mentor_name}",
+          "waypoint": "city.div_{var:church}_mentor"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_docks"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_alley"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_foreman"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_clerk"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_market_envoy"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_market_constable"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "sequence",
+            "max": 6
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "You're already strong enough. No need to hunt ingredients - straight to the plan.",
+                "italic": true,
+                "color": "gray"
+              }
+            },
+            {
+              "type": "start_quest",
+              "quest": "act3_plan"
+            }
+          ],
+          "else": [
+            {
+              "type": "start_quest",
+              "quest": "act3_market"
+            }
+          ]
+        }
+      ],
+      "requires_sequence": 8,
+      "_pacing": true,
+      "mode": "sequential",
+      "waypoints": [
+        {
+          "location": "city_docks",
+          "name": "The docks (rumours)"
+        },
+        {
+          "location": "city_market.board",
+          "name": "The east market's bill board"
+        },
+        {
+          "location": "city_backstreets",
+          "name": "The backstreets (rumours)"
+        },
+        {
+          "location": "ceremony_ground",
+          "name": "The Memorial square"
+        },
+        {
+          "location": "city.front",
+          "name": "The city gate"
+        }
+      ]
+    },
+    "act3_solo_start": {
+      "chapter": "act3",
+      "title": "Whispers in the City",
+      "description": "A courier was pulled out of the canal this morning, and every church in the city sent someone to look at him. Something is coming. Listen - and decide whose side you're on, if anyone's.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "act3",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "act3_chancellor_alive",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "act3_intel",
+          "value": 0
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "seq7_owed"
+          },
+          "then": [
+            {
+              "type": "start_quest",
+              "quest": "act3_owed7"
+            }
+          ]
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.holt",
+          "tag": "story_city_patrol",
+          "name": {
+            "text": "Constable",
+            "color": "blue"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_4.png"
+          },
+          "yaw": 0,
+          "dx": 6
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.holt",
+          "tag": "story_city_patrol",
+          "name": {
+            "text": "Constable",
+            "color": "blue"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_7.png"
+          },
+          "yaw": 0,
+          "dx": -6
+        },
+        {
+          "type": "npc",
+          "tag": "story_city_patrol",
+          "route": [
+            "city_market.holt",
+            "city_market.board",
+            "city_market.tilly",
+            "city_market.vane"
+          ],
+          "loop": true,
+          "speed": 0.45
+        },
+        {
+          "type": "spawn",
+          "location": "city_docks",
+          "tag": "story_a3_rumour_docks",
+          "name": {
+            "text": "Bargeman Tuck",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_3.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 2
+        },
+        {
+          "type": "spawn",
+          "location": "city_backstreets",
+          "tag": "story_a3_rumour_alley",
+          "name": {
+            "text": "Fitch, rag-and-bone man",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_9.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dz": 2
+        },
+        {
+          "type": "spawn",
+          "location": "ceremony_ground.entry",
+          "tag": "story_a3_rumour_foreman",
+          "name": {
+            "text": "Foreman Dunmore",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_6.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dz": 3
+        },
+        {
+          "type": "spawn",
+          "location": "city.front",
+          "tag": "story_a3_rumour_clerk",
+          "name": {
+            "text": "Records Clerk Abernathy",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_14.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 3
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.vane",
+          "tag": "story_a3_market_envoy",
+          "name": {
+            "text": "A woman in a plain coat",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_11.png",
+            "slim": true
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 3
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.vane",
+          "tag": "story_a3_market_constable",
+          "name": {
+            "text": "Constable",
+            "color": "blue"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_4.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 4,
+          "dz": 1
+        },
+        {
+          "type": "set_var",
+          "name": "a3_night_ready",
+          "value": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            "You hear? Courier fished out of the canal this morning. Every church in the city sent someone to look at him.",
+            "Something's coming. Keep your ears open - and your mouth shut, for once."
+          ]
+        }
+      ],
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a3_rumour",
+          "count": 4,
+          "description": "Listen to the city: the docks, the market, the backstreets, the Memorial square, the gate",
+          "on_complete": [
+            {
+              "type": "delay",
+              "ticks": 3600,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "a3_night_ready",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "You know enough. Tonight, someone will want to know what you'll do with it.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "description": "Wait for night - someone will come to your room",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "var",
+                "name": "a3_night_ready"
+              }
+            ]
+          },
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "rented_room.desk",
+              "tag": "story_order_contact",
+              "name": {
+                "text": "Hester",
+                "color": "#9B8AC4"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_13.png",
+                "slim": true
+              },
+              "yaw": 0,
+              "dx": -1,
+              "unique": true
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your door is unlocked. It wasn't, when you left.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_side_chosen",
+          "description": "Someone is waiting at your desk",
+          "waypoint": "rented_room.desk"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_docks"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_alley"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_foreman"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_clerk"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_market_envoy"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_market_constable"
+        },
+        {
+          "type": "store_day",
+          "name": "act3_day0"
+        },
+        {
+          "type": "start_quest",
+          "quest": "act3_clock"
+        },
+        {
+          "type": "npc",
+          "tag": "story_envoy",
+          "vanish": "away"
+        },
+        {
+          "type": "npc",
+          "tag": "story_order_contact",
+          "vanish": {
+            "when": "unseen"
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "sequence",
+            "max": 6
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "You're already strong enough. No need to hunt ingredients - straight to the plan.",
+                "italic": true,
+                "color": "gray"
+              }
+            },
+            {
+              "type": "start_quest",
+              "quest": "act3_plan"
+            }
+          ],
+          "else": [
+            {
+              "type": "start_quest",
+              "quest": "act3_market"
+            }
+          ]
+        }
+      ],
+      "requires_sequence": 8,
+      "_pacing": true,
+      "waypoints": [
+        {
+          "location": "city_docks",
+          "name": "The docks (rumours)"
+        },
+        {
+          "location": "city_market.board",
+          "name": "The east market's bill board"
+        },
+        {
+          "location": "city_backstreets",
+          "name": "The backstreets (rumours)"
+        },
+        {
+          "location": "ceremony_ground",
+          "name": "The Memorial square"
+        },
+        {
+          "location": "city.front",
+          "name": "The city gate"
+        }
+      ],
+      "every": {
+        "seconds": 3,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "a3_overheard",
+                  "invert": true
+                },
+                {
+                  "type": "near_entity",
+                  "tag": "story_a3_market_envoy",
+                  "radius": 8
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_overheard",
+                "value": 1
+              },
+              {
+                "type": "set_var",
+                "name": "a3_heard.envoy",
+                "value": 1
+              },
+              {
+                "type": "add_var",
+                "name": "a3_rumours",
+                "amount": 1
+              },
+              {
+                "type": "trigger",
+                "id": "a3_rumour"
+              },
+              {
+                "type": "dialogue",
+                "target": "self",
+                "speaker": "Constable",
+                "lines": [
+                  {
+                    "text": "Two people by the stalls, talking low. Neither of them sees you.",
+                    "italic": true,
+                    "color": "gray"
+                  },
+                  "...the Memorial, then. Three days. You're sure it's him they want?"
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "self",
+                "speaker": "A woman in a plain coat",
+                "lines": [
+                  "The courier was sure. The Churches have given the Memorial to the Evernight; I'm the one carrying it. Whoever's planning this has help inside the Chancellor's own house.",
+                  "Double the men on the square. And find me someone who isn't wearing a uniform."
+                ]
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "She looks like she could use someone who isn't wearing a uniform.",
+                  "italic": true,
+                  "color": "gold"
+                }
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.evernight",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_evernight",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.evernight",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.storms",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_storms",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.storms",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.sun",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_sun",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.sun",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.earth",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_earth",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.earth",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.combat",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_combat",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.combat",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "act3_market": {
+      "chapter": "act3",
+      "title": "Intel and Ingredients",
+      "description": "The market under Crane's pawnshop: five vendors, five favours. Any four get you the full Sequence 6 set - and every one tells you something about the plot.",
+      "on_start": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_recipe",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "start_quest",
+              "quest": "act3_recipe_hunt"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act3_side",
+                "value": "order"
+              },
+              {
+                "type": "var",
+                "name": "act3_side",
+                "value": "alone-order"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "The market. Pick your favours. Each one pays in ingredients - and in what people let slip."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "The market jobs are official missions now. Report to me between them."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-church"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Envoy Mireille Cask",
+              "lines": [
+                "The market jobs are official missions now. Report to me between them."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-neutral"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "Five vendors, five favours. Talk to Grisel, Pip, Kestrel, Crane and Mott. Any four and you'll have your set - the rare parts, anyway. The common herbs you find yourself."
+              ]
+            }
+          ]
+        }
+      ],
+      "waypoints": [
+        "black_market"
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a3_market_done",
+          "count": 4,
+          "description": "Finish market favours (any four of five)",
+          "waypoint": "black_market"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act3_advance6"
+        }
+      ],
+      "requires_sequence": 7
+    },
+    "act3_recipe_hunt": {
+      "chapter": "act3",
+      "title": "No One's Formula",
+      "description": "Nobody gave you the Sequence 6 formula. Crane has it. Buy it - or take it.",
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a3_recipe_got",
+          "description": "Get the formula from Lysander Crane",
+          "waypoint": "black_market.broker"
+        }
+      ],
+      "requires_sequence": 7
+    },
+    "a3_merchant": {
+      "chapter": "act3",
+      "title": "The Vanishing Merchant",
+      "description": "[Investigation] Fennick the dyer hasn't opened his stall in three days. Follow his trail and find where he hid his stock.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "inspect",
+          "location": "black_market.wren",
+          "radius": 3,
+          "description": "Search Fennick's empty stall"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_pip_saw",
+          "description": "Ask Pip who saw him last",
+          "waypoint": "black_market.fence"
+        },
+        {
+          "type": "inspect",
+          "location": "warehouse.crate",
+          "radius": 3,
+          "description": "Find his stock at the docks",
+          "waypoint": "warehouse.crate"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_fennick_found",
+          "description": "Talk to Fennick"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done3.a3_merchant",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 0
+        },
+        {
+          "type": "add_var",
+          "name": "act3_market_done",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "clue.a3_poison_order",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act3_intel",
+          "amount": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Intel +1: you know more about the plot. (intel {var:act3_intel}/5)",
+            "color": "aqua",
+            "italic": true
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                4
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the main ingredient of your next potion.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                0,
+                1
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                2,
+                3
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the last of the set. You have everything for Sequence 6.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act3_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_market_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "digest",
+              "amount": 0.3
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five favours: a little vial from Grisel, 'for the nerves', and two golden apples from Mott. The potion inside you settles.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Mission logged. Good work. Keep going."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_market_done"
+        }
+      ],
+      "repeatable": true
+    },
+    "a3_price": {
+      "chapter": "act3",
+      "title": "A Fair Price",
+      "description": "[Social] Pip has a rare item and an inflated price. Haggle, bluff, or lean on him.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a3_price_done",
+          "description": "Get the item from Pip",
+          "waypoint": "black_market.fence"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done3.a3_price",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 0
+        },
+        {
+          "type": "add_var",
+          "name": "act3_market_done",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "clue.a3_disguise",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act3_intel",
+          "amount": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Intel +1: you know more about the plot. (intel {var:act3_intel}/5)",
+            "color": "aqua",
+            "italic": true
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                4
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the main ingredient of your next potion.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                0,
+                1
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                2,
+                3
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the last of the set. You have everything for Sequence 6.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act3_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_market_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "digest",
+              "amount": 0.3
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five favours: a little vial from Grisel, 'for the nerves', and two golden apples from Mott. The potion inside you settles.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Mission logged. Good work. Keep going."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_market_done"
+        }
+      ],
+      "repeatable": true
+    },
+    "a3_cistern": {
+      "chapter": "act3",
+      "title": "Down the Cistern",
+      "description": "[Dungeon] A lockbox went into the old cistern with its courier, and neither came up. The cistern has spirits now. Kestrel wants the box.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 1
+        },
+        {
+          "type": "waypoint",
+          "location": "city_cistern",
+          "name": {
+            "text": "The old cistern",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "city_cistern.bottom",
+          "radius": 6,
+          "name": "the cistern floor",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "city_cistern.deep",
+              "tag": "story_cistern_spirit",
+              "name": {
+                "text": "Drowned Spirit",
+                "color": "dark_red"
+              },
+              "dx": -2,
+              "dz": 0,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true,
+              "dy": 1
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "city_cistern.deep",
+              "tag": "story_cistern_spirit",
+              "name": {
+                "text": "Drowned Spirit",
+                "color": "dark_red"
+              },
+              "dx": 0,
+              "dz": 0,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true,
+              "dy": 1
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "city_cistern.deep",
+              "tag": "story_cistern_spirit",
+              "name": {
+                "text": "Drowned Spirit",
+                "color": "dark_red"
+              },
+              "dx": 2,
+              "dz": 0,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true,
+              "dy": 1
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "city_cistern.deep",
+              "tag": "story_cistern_spirit",
+              "name": {
+                "text": "Drowned Spirit",
+                "color": "dark_red"
+              },
+              "dx": -2,
+              "dz": 2,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true,
+              "dy": 1
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_cistern_spirit",
+          "count": 4,
+          "description": "Clear the spirits"
+        },
+        {
+          "type": "inspect",
+          "location": "city_cistern.lockbox",
+          "radius": 2.5,
+          "description": "Take the lockbox"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done3.a3_cistern",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 0
+        },
+        {
+          "type": "add_var",
+          "name": "act3_market_done",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "clue.a3_route",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act3_intel",
+          "amount": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Intel +1: you know more about the plot. (intel {var:act3_intel}/5)",
+            "color": "aqua",
+            "italic": true
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                4
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the main ingredient of your next potion.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                0,
+                1
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                2,
+                3
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the last of the set. You have everything for Sequence 6.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act3_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_market_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "digest",
+              "amount": 0.3
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five favours: a little vial from Grisel, 'for the nerves', and two golden apples from Mott. The potion inside you settles.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Mission logged. Good work. Keep going."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_market_done"
+        }
+      ],
+      "repeatable": true,
+      "waypoints": [
+        "city_cistern"
+      ]
+    },
+    "a3_parcel": {
+      "chapter": "act3",
+      "title": "The Wrong Parcel",
+      "description": "[Stealth] Crane wants a courier's parcel swapped for an identical one - without the courier noticing. Get behind him; sneaking helps.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 1
+        },
+        {
+          "type": "give_item",
+          "item": "minecraft:bundle",
+          "name": {
+            "text": "Identical Parcel",
+            "color": "gray"
+          },
+          "lore": [
+            "Brown paper, red string. Exactly like the other one."
+          ],
+          "custom_model_data": 731016
+        },
+        {
+          "type": "spawn",
+          "location": "black_market.entrance",
+          "tag": "story_courier",
+          "name": {
+            "text": "Courier",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_9.png"
+          },
+          "yaw": 0,
+          "dz": -3,
+          "unique": true
+        },
+        {
+          "type": "npc",
+          "tag": "story_courier",
+          "route": [
+            {
+              "location": "black_market.entrance",
+              "dz": -20
+            },
+            {
+              "location": "rented_room.door",
+              "dx": 6
+            },
+            {
+              "location": "black_market.entrance",
+              "dx": 20,
+              "dz": -10
+            }
+          ],
+          "loop": true,
+          "speed": 0.4
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a3_parcel_swapped",
+          "description": "Swap the parcel without being seen",
+          "waypoint": "black_market.entrance"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "npc",
+          "tag": "story_courier",
+          "vanish": "away"
+        },
+        {
+          "type": "take",
+          "item": "minecraft:bundle",
+          "count": 1
+        },
+        {
+          "type": "set_var",
+          "name": "done3.a3_parcel",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 0
+        },
+        {
+          "type": "add_var",
+          "name": "act3_market_done",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "clue.a3_code",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act3_intel",
+          "amount": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Intel +1: you know more about the plot. (intel {var:act3_intel}/5)",
+            "color": "aqua",
+            "italic": true
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                4
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the main ingredient of your next potion.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                0,
+                1
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                2,
+                3
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the last of the set. You have everything for Sequence 6.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act3_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_market_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "digest",
+              "amount": 0.3
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five favours: a little vial from Grisel, 'for the nerves', and two golden apples from Mott. The potion inside you settles.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Mission logged. Good work. Keep going."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_market_done"
+        }
+      ],
+      "repeatable": true,
+      "fail_when": [
+        {
+          "type": "seen_by",
+          "tag": "story_courier",
+          "radius": 5,
+          "sneak_radius": 2.2
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Courier",
+          "lines": [
+            "Oi! Hands off!"
+          ]
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_courier"
+        },
+        {
+          "type": "take",
+          "item": "minecraft:bundle",
+          "count": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The favour's still open. Try again.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
+    },
+    "a3_auction": {
+      "chapter": "act3",
+      "title": "Dead Man's Auction",
+      "description": "[Puzzle/Combat] A dying Beyonder's belongings go under the hammer tonight in the market hall. Win the right lot - or crash the auction.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a3_auction_won",
+          "description": "Win or crash the auction",
+          "waypoint": "black_market.mott"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done3.a3_auction",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "market_busy",
+          "value": 0
+        },
+        {
+          "type": "add_var",
+          "name": "act3_market_done",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "clue.a3_contact",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act3_intel",
+          "amount": 1
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Intel +1: you know more about the plot. (intel {var:act3_intel}/5)",
+            "color": "aqua",
+            "italic": true
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                4
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the main ingredient of your next potion.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                0,
+                1
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: two of the supplementary ingredients.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "recipe": false,
+              "slots": [
+                2,
+                3
+              ],
+              "ingredients": "mod"
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Payment: the last of the set. You have everything for Sequence 6.",
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_parts",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "give",
+              "item": "minecraft:emerald",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "act3_parts",
+          "amount": 1
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_market_done",
+            "value": 5
+          },
+          "then": [
+            {
+              "type": "digest",
+              "amount": 0.3
+            },
+            {
+              "type": "sanity",
+              "amount": 0.3
+            },
+            {
+              "type": "give",
+              "item": "minecraft:golden_apple",
+              "count": 2
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "All five favours: a little vial from Grisel, 'for the nerves', and two golden apples from Mott. The potion inside you settles.",
+                "color": "light_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "{var:mentor_name}",
+                  "lines": [
+                    "Mission logged. Good work. Keep going."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_market_done"
+        }
+      ],
+      "repeatable": true
+    },
+    "a3_auction_fight": {
+      "hidden": true,
+      "silent": true,
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_auction_guard",
+          "count": 3
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Old Mott",
+          "lines": [
+            {
+              "text": "Inside: Brannock's notebook. The last page is a name, underlined three times.",
+              "italic": true,
+              "color": "gray"
+            },
+            "'Under-steward Ellis Marrow. Chancellor's household. Ours.' ...Well. That's worth more than the box."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "a3_contact_known",
+          "value": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a3_auction_won"
+        }
+      ]
+    },
+    "act3_advance6": {
+      "chapter": "act3",
+      "title": "The Fourth Potion",
+      "description": "You have the formula and the full set. Brew Sequence 6 and drink it - you'll need it at the Memorial.",
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your potion has settled. Now you can take the next step.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "has_brewing_kit",
+            "sequence": 6
+          },
+          "description": "Hold the formula and every ingredient"
+        },
+        {
+          "type": "sequence",
+          "max": 6,
+          "description": "Brew the potion and drink it"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act3_sequence6_brewed",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Sequence 6. The city sounds different now - like you can hear it thinking.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "start_quest",
+          "quest": "act3_plan"
+        }
+      ],
+      "requires_sequence": 7
+    },
+    "act3_plan": {
+      "chapter": "act3",
+      "title": "The Plan",
+      "description": "The Memorial is close. Decide how it goes.",
+      "on_start": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "act3_side",
+                "value": "order"
+              },
+              {
+                "type": "var",
+                "name": "act3_side",
+                "value": "alone-order"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "Ready? Then how will you do it? Tell me your plan."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "church"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "We need a plan for the defence. Come and tell me what you want."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-church"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Envoy Mireille Cask",
+              "lines": [
+                "We need a plan for the defence. Come and tell me what you want."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-neutral"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "Plan time. What are we doing? Say it out loud - I'll pretend it's a good idea."
+              ]
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "a3_planned",
+          "description": "Choose your plan"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act3_final",
+          "value": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 40,
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "order"
+                  },
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "alone-order"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "type": "start_quest",
+                  "quest": "act3_strike"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "church"
+                  },
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "alone-church"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "type": "start_quest",
+                  "quest": "act3_defense"
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act3_side",
+                "value": "alone-neutral"
+              },
+              "then": [
+                {
+                  "type": "start_quest",
+                  "quest": "act3_crossroads"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "act3_strike": {
+      "chapter": "act3",
+      "title": "The Memorial",
+      "description": "The Chancellor takes the stage soon. Get to him - past his guards, past whoever he hired - and finish it.",
+      "on_start": [
+        {
+          "type": "time",
+          "set": "night"
+        },
+        {
+          "type": "waypoint",
+          "location": "ceremony_ground",
+          "name": {
+            "text": "The Founders' Memorial",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_intel",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your intel shows you where the guards stand - and the way out over the gatehouse roof.",
+                "color": "aqua"
+              }
+            },
+            {
+              "type": "waypoint",
+              "location": "ceremony_ground.guard_1",
+              "name": {
+                "text": "Guard post",
+                "color": "gold"
+              },
+              "announce": false
+            },
+            {
+              "type": "waypoint",
+              "location": "ceremony_ground.rooftop",
+              "name": {
+                "text": "Gatehouse roof",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-order"
+          },
+          "then": [
+            {
+              "type": "spawn",
+              "location": "ceremony_ground.rooftop",
+              "tag": "story_figure_a3",
+              "name": {
+                "text": "The Figure",
+                "color": "white"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:hooded_figure",
+                "look_at_players": true
+              },
+              "yaw": 0,
+              "unique": true
+            }
+          ]
+        }
+      ],
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "ceremony_ground",
+          "radius": 26,
+          "name": "the Memorial square",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "ceremony_ground.chancellor",
+              "tag": "story_chancellor",
+              "name": {
+                "text": "Lord Chancellor Aldric Harrow",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/gentleman.png"
+              },
+              "yaw": 180,
+              "unique": true
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a3_plan",
+                "value": "public"
+              },
+              "then": [
+                {
+                  "type": "beyonder",
+                  "location": "ceremony_ground.guard_1",
+                  "tag": "story_a3_guard",
+                  "count": 2,
+                  "pathway": "",
+                  "sequence": 9,
+                  "hostile": true,
+                  "name": {
+                    "text": "City Guard",
+                    "color": "dark_red"
+                  },
+                  "spread": 3
+                },
+                {
+                  "type": "beyonder",
+                  "location": "ceremony_ground.guard_2",
+                  "tag": "story_a3_guard",
+                  "count": 2,
+                  "pathway": "",
+                  "sequence": 9,
+                  "hostile": true,
+                  "name": {
+                    "text": "City Guard",
+                    "color": "dark_red"
+                  },
+                  "spread": 3
+                },
+                {
+                  "type": "beyonder",
+                  "location": "ceremony_ground.escort_1",
+                  "tag": "story_a3_escort",
+                  "count": 1,
+                  "pathway": "",
+                  "sequence": 7,
+                  "hostile": true,
+                  "name": {
+                    "text": "Beyonder Escort",
+                    "color": "dark_red"
+                  },
+                  "spread": 3
+                },
+                {
+                  "type": "beyonder",
+                  "location": "ceremony_ground.escort_2",
+                  "tag": "story_a3_escort",
+                  "count": 1,
+                  "pathway": "",
+                  "sequence": 8,
+                  "hostile": true,
+                  "name": {
+                    "text": "Beyonder Escort",
+                    "color": "dark_red"
+                  },
+                  "spread": 3
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a3_plan",
+                "value": "stealth"
+              },
+              "then": [
+                {
+                  "type": "beyonder",
+                  "location": "ceremony_ground.escort_1",
+                  "tag": "story_a3_escort",
+                  "count": 1,
+                  "pathway": "",
+                  "sequence": 8,
+                  "hostile": true,
+                  "name": {
+                    "text": "Beyonder Escort",
+                    "color": "dark_red"
+                  },
+                  "spread": 3
+                },
+                {
+                  "type": "beyonder",
+                  "location": "ceremony_ground.escort_2",
+                  "tag": "story_a3_escort",
+                  "count": 1,
+                  "pathway": "",
+                  "sequence": 8,
+                  "hostile": true,
+                  "name": {
+                    "text": "Beyonder Escort",
+                    "color": "dark_red"
+                  },
+                  "spread": 3
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "The guards are looking at the crowd, not at the side door. Go now.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a3_plan",
+                "value": "poison"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "location": "ceremony_ground.kitchen",
+                  "tag": "story_marrow",
+                  "name": {
+                    "text": "Under-steward Ellis Marrow",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_5.png"
+                  },
+                  "yaw": 0,
+                  "unique": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act3_side",
+                "value": "alone-order"
+              },
+              "then": [
+                {
+                  "type": "add_var",
+                  "name": "anomaly_events_seen",
+                  "amount": 1
+                },
+                {
+                  "type": "sound",
+                  "sound": "minecraft:block.respawn_anchor.deplete",
+                  "volume": 0.6,
+                  "pitch": 1.4
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "A guard turns toward you, looks straight at you - and turns back, frowning, as if you were a coat on a hook.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "beyonder",
+              "location": "ceremony_ground.defender",
+              "tag": "story_a3_defender",
+              "count": 1,
+              "pathway": "twilight_giant",
+              "sequence": 6,
+              "hostile": true,
+              "name": {
+                "text": "Brother Calder, the Chancellor's Sentinel",
+                "color": "dark_red"
+              },
+              "spread": 3
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act3_intel",
+                "value": 5
+              },
+              "then": [
+                {
+                  "type": "command",
+                  "as": "server",
+                  "command": "effect give @e[tag=story_a3_defender] minecraft:weakness 900 1"
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "You know his weakness: an old wound in the left side. He fights slower than he should.",
+                    "color": "aqua"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_a3_defender",
+          "description": "Get past the Sentinel"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_target_done",
+          "description": "Reach the Chancellor",
+          "waypoint": "ceremony_ground.chancellor"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act3_boss_defeated",
+          "value": 1
+        },
+        {
+          "type": "start_quest",
+          "quest": "act3_aftermath"
+        }
+      ]
+    },
+    "act3_defense": {
+      "chapter": "act3",
+      "title": "The Memorial",
+      "description": "Stand between the Chancellor and whoever comes for him.",
+      "on_start": [
+        {
+          "type": "time",
+          "set": "night"
+        },
+        {
+          "type": "waypoint",
+          "location": "ceremony_ground",
+          "name": {
+            "text": "The Founders' Memorial",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_intel",
+            "op": ">=",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your intel shows you where the guards stand - and the way out over the gatehouse roof.",
+                "color": "aqua"
+              }
+            },
+            {
+              "type": "waypoint",
+              "location": "ceremony_ground.guard_1",
+              "name": {
+                "text": "Guard post",
+                "color": "gold"
+              },
+              "announce": false
+            },
+            {
+              "type": "waypoint",
+              "location": "ceremony_ground.rooftop",
+              "name": {
+                "text": "Gatehouse roof",
+                "color": "gold"
+              },
+              "announce": false
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "a3_plan",
+            "value": "patrols"
+          },
+          "then": [
+            {
+              "type": "companion",
+              "tag": "story_a3_patrol",
+              "count": 2,
+              "pathway": "",
+              "sequence": 8,
+              "name": {
+                "text": "Church Patrol",
+                "color": "aqua"
+              }
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "a3_pressure",
+          "value": 0
+        }
+      ],
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "ceremony_ground.stage",
+          "radius": 10,
+          "name": "the stage",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "ceremony_ground.chancellor",
+              "tag": "story_chancellor",
+              "name": {
+                "text": "Lord Chancellor Aldric Harrow",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/gentleman.png"
+              },
+              "yaw": 180,
+              "unique": true
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a3_plan",
+                "value": "decoy"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "location": "ceremony_ground.decoy",
+                  "tag": "story_decoy",
+                  "name": {
+                    "text": "The Chancellor (?)",
+                    "color": "gold"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/gentleman.png"
+                  },
+                  "yaw": 180,
+                  "unique": true
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lord Chancellor Aldric Harrow",
+              "lines": [
+                "So you're my guardian. You look tired. Good - the rested ones never notice anything."
+              ]
+            },
+            {
+              "type": "beyonder",
+              "location": "ceremony_ground.rooftop",
+              "tag": "story_assassin",
+              "count": 1,
+              "pathway": "visionary",
+              "sequence": 6,
+              "hostile": true,
+              "name": {
+                "text": "Vesper",
+                "color": "dark_red"
+              },
+              "spread": 3
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "act3_intel",
+                    "op": ">=",
+                    "value": 3
+                  },
+                  {
+                    "type": "var",
+                    "name": "a3_plan",
+                    "value": "wards"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "type": "command",
+                  "as": "server",
+                  "command": "effect give @e[tag=story_assassin] minecraft:glowing 1200 0"
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Phase 1 - the shadow strike: you see her before she moves. The roof. You cut off the opener.",
+                    "color": "aqua"
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "command",
+                  "as": "server",
+                  "command": "effect give @e[tag=story_assassin] minecraft:invisibility 300 0"
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Phase 1 - the shadow strike: something moves in the dark above the gatehouse. You can't see it. It can see you.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "a3_pressure",
+            "op": ">=",
+            "value": 45
+          },
+          "description": "Hold her off (phase 2: pressure)"
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "a3_phase3"
+          },
+          "description": "Phase 3: choose"
+        },
+        {
+          "type": "condition",
+          "description": "Defeat the assassin",
+          "condition": [
+            {
+              "type": "near",
+              "location": "ceremony_ground.stage",
+              "radius": 48
+            },
+            {
+              "type": "near_entity",
+              "tag": "story_assassin",
+              "radius": 64,
+              "invert": true
+            }
+          ]
+        }
+      ],
+      "every": {
+        "seconds": 5,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "a3_pressure",
+                  "op": "<",
+                  "value": 45
+                },
+                {
+                  "type": "var",
+                  "name": "a3_vesper_seen"
+                },
+                {
+                  "type": "near",
+                  "location": "ceremony_ground.stage",
+                  "radius": 48
+                },
+                {
+                  "type": "near_entity",
+                  "tag": "story_assassin",
+                  "radius": 64,
+                  "invert": true
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_pressure",
+                "value": 45
+              },
+              {
+                "type": "set_var",
+                "name": "a3_result",
+                "value": "saved"
+              },
+              {
+                "type": "set_var",
+                "name": "a3_phase3",
+                "value": "early"
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "She never got near him. You finished it before she could.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              },
+              {
+                "type": "trigger",
+                "id": "a3_phase3"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "near_entity",
+              "tag": "story_assassin",
+              "radius": 64
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_vesper_seen",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "near_entity",
+                  "tag": "story_assassin",
+                  "radius": 24
+                },
+                {
+                  "type": "var",
+                  "name": "a3_pressure",
+                  "op": "<",
+                  "value": 45
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "add_var",
+                "name": "a3_pressure",
+                "amount": 5
+              },
+              {
+                "type": "if",
+                "condition": {
+                  "type": "var",
+                  "name": "a3_pressure",
+                  "value": 20
+                },
+                "then": [
+                  {
+                    "type": "actionbar",
+                    "target": "all",
+                    "text": {
+                      "text": "Phase 2 - pressure: she drives you back toward the hall wall. Hold.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "if",
+                "condition": {
+                  "type": "var",
+                  "name": "a3_pressure",
+                  "value": 45
+                },
+                "then": [
+                  {
+                    "type": "actionbar",
+                    "target": "all",
+                    "text": {
+                      "text": "She breaks away - toward the stage.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  },
+                  {
+                    "type": "show_choice",
+                    "choice": "a3_desperation"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act3_boss_defeated",
+          "value": 1
+        },
+        {
+          "type": "start_quest",
+          "quest": "act3_vesper_falls"
+        }
+      ]
+    },
+    "act3_vesper_falls": {
+      "chapter": "act3",
+      "title": "Vesper",
+      "description": "The assassin is down.",
+      "on_start": [
+        {
+          "type": "spawn",
+          "dx": 2,
+          "tag": "story_vesper_down",
+          "name": {
+            "text": "Vesper",
+            "color": "dark_purple"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+            "slim": true,
+            "pose": "sit"
+          }
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_intel",
+            "op": ">=",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "locket_reactions",
+              "amount": 1
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.amethyst_block.chime",
+              "volume": 1,
+              "pitch": 0.5
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Vesper",
+              "lines": [
+                {
+                  "text": "On her collar: a small grey sigil, an eye not quite closed. Your locket flares under your shirt - and she sees the light, and flinches.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "You. You are not supposed to be here."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Vesper",
+              "lines": [
+                {
+                  "text": "A grey sigil on her collar. She spits blood and smiles.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Next time."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 100,
+          "actions": [
+            {
+              "type": "npc",
+              "tag": "story_vesper_down",
+              "vanish": {
+                "when": "now",
+                "effect": "door"
+              }
+            },
+            {
+              "type": "set_var",
+              "name": "act3_assassin_fate",
+              "value": "escaped"
+            },
+            {
+              "type": "delay",
+              "ticks": 80,
+              "actions": [
+                {
+                  "type": "trigger",
+                  "id": "vesper_gone"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "vesper_gone",
+          "description": "Watch"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "start_quest",
+          "quest": "act3_aftermath"
+        }
+      ]
+    },
+    "act3_crossroads": {
+      "chapter": "act3",
+      "title": "The Memorial",
+      "description": "No side, no plan. Go to the Memorial and decide when you see it.",
+      "on_start": [
+        {
+          "type": "time",
+          "set": "night"
+        },
+        {
+          "type": "waypoint",
+          "location": "ceremony_ground",
+          "name": {
+            "text": "The Founders' Memorial",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "ceremony_ground.stage",
+          "radius": 14,
+          "name": "the Memorial square",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "ceremony_ground.chancellor",
+              "tag": "story_chancellor",
+              "name": {
+                "text": "Lord Chancellor Aldric Harrow",
+                "color": "gold"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/gentleman.png"
+              },
+              "yaw": 180,
+              "unique": true
+            },
+            {
+              "type": "add_var",
+              "name": "anomaly_events_seen",
+              "amount": 1
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.respawn_anchor.deplete",
+              "volume": 0.6,
+              "pitch": 1.4
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "A guard's eyes slide over you three times and never stop. Wren, behind you, whispers: 'How are you DOING that?'",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a3_neutral_choice"
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_neutral_chosen",
+          "description": "Decide"
+        }
+      ]
+    },
+    "act3_witness": {
+      "chapter": "act3",
+      "title": "The Witness",
+      "description": "You saw her. She can't allow that.",
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_assassin",
+          "description": "Survive the assassin"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act3_boss_defeated",
+          "value": 1
+        },
+        {
+          "type": "start_quest",
+          "quest": "act3_vesper_falls"
+        }
+      ]
+    },
+    "act3_aftermath": {
+      "chapter": "act3",
+      "title": "Aftermath",
+      "description": "The Memorial is over. Now the city decides what you are.",
+      "on_start": [
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_guard"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_escort"
+        },
+        {
+          "type": "dismiss_companions",
+          "tag": "story_a3_patrol"
+        },
+        {
+          "type": "npc",
+          "tag": "story_figure_a3",
+          "vanish": {
+            "when": "now",
+            "effect": "door"
+          }
+        },
+        {
+          "type": "npc",
+          "tag": "story_decoy",
+          "vanish": "away"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "order"
+                  },
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "alone-order"
+                  }
+                ]
+              },
+              {
+                "type": "var",
+                "name": "a3_result",
+                "value": "killed"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act3_inner_circle",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "order_trust",
+              "amount": 3
+            },
+            {
+              "type": "set_var",
+              "name": "act3_church_hostile",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                {
+                  "text": "The inner circle meets in a room under the room under the shop. You've never been this far down.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Hermes sends his regards. The circle has a chair with your name on it now. Figuratively. Mostly.",
+                {
+                  "text": "You ask about your mother. Hester pours tea, asks whether you take sugar, and talks about the weather until you leave.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act3_side",
+                "value": "alone-order"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "The Figure",
+                  "lines": [
+                    "You did it your own way. Keep that. They'll try to take it from you."
+                  ]
+                },
+                {
+                  "type": "add_var",
+                  "name": "independence",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "order"
+                  },
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "alone-order"
+                  }
+                ]
+              },
+              {
+                "type": "var",
+                "name": "a3_result",
+                "value": "spared"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "order_trust",
+              "amount": -3
+            },
+            {
+              "type": "set_var",
+              "name": "act3_order_followup",
+              "value": "harder"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "You lowered the knife. ...We forgive once. Only once. Your next task will be harder, and nobody will hold your hand."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "church"
+                  },
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "alone-church"
+                  }
+                ]
+              },
+              {
+                "type": "var",
+                "name": "a3_result",
+                "value": "saved"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "church_standing",
+              "amount": 3
+            },
+            {
+              "type": "set_var",
+              "name": "church_rank",
+              "value": 1
+            },
+            {
+              "type": "give_item",
+              "item": "minecraft:gold_nugget",
+              "target": "all",
+              "name": {
+                "text": "Badge of Rank",
+                "color": "gold"
+              },
+              "lore": [
+                "Given for the Memorial."
+              ],
+              "custom_model_data": 731017
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act3_side",
+                "value": "alone-church"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "Envoy Mireille Cask",
+                  "lines": [
+                    "Not bad, for an outsider. The Church will remember you - as one, mind."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "In the confusion afterwards, nobody watches the Chancellor's satchel. I take the folder with my valley's name on it.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ],
+              "_rev": "file_taken"
+            },
+            {
+              "type": "document",
+              "id": "the_sealed_village_file"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_village_file_obtained",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "church"
+                  },
+                  {
+                    "type": "var",
+                    "name": "act3_side",
+                    "value": "alone-church"
+                  }
+                ]
+              },
+              {
+                "type": "var",
+                "name": "a3_result",
+                "value": "killed"
+              }
+            ]
+          },
+          "then": [
+            {
+              "type": "add_var",
+              "name": "church_standing",
+              "amount": -2
+            },
+            {
+              "type": "set_var",
+              "name": "act3_file_lost",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Church",
+              "lines": [
+                {
+                  "text": "A reprimand, in writing. A fine. The file went into the fire with the Chancellor's study, the same night.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-neutral"
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "act3_hunted",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "Both of them are looking for you now. The Order because you didn't help, the Church because you were there.",
+                "...And look what you picked up on the way out."
+              ]
+            },
+            {
+              "type": "document",
+              "id": "two_files_one_name"
+            },
+            {
+              "type": "set_var",
+              "name": "clue.a3_transfer_slip",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "act3_chancellor_alive",
+          "value": 1,
+          "if": {
+            "type": "var",
+            "name": "a3_result",
+            "value": "saved"
+          }
+        },
+        {
+          "type": "if",
+          "_rev": "act3_next",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "order"
+          },
+          "then": [
+            {
+              "type": "start_quest",
+              "quest": "act3_order_archive"
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act3_side",
+                "value": "church"
+              },
+              "then": [
+                {
+                  "type": "start_quest",
+                  "quest": "act3_church_leave"
+                }
+              ],
+              "else": [
+                {
+                  "type": "start_quest",
+                  "quest": "act3_close"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "act3_over",
+          "description": "Breathe"
+        }
+      ]
+    },
+    "act3_locket_memorial": {
+      "hidden": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "path",
+          "value": "solo"
+        },
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "near",
+          "location": "ceremony_ground.stage",
+          "radius": 12
+        }
+      ],
+      "on_start": [
+        {
+          "type": "add_var",
+          "name": "locket_reactions",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.8,
+          "pitch": 0.6
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The locket hums against your skin all the way across the square.",
+            "color": "aqua",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "act3_bridge_organization": {
+      "_comment": "Starts Act 3 for worlds that finished Act 2 before Act 3 existed (or if the delayed start was lost).",
+      "hidden": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2_complete"
+        },
+        {
+          "type": "var",
+          "name": "act3",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "path",
+          "value": "organization"
+        },
+        {
+          "type": "quest_active",
+          "quest": "act3_order_start",
+          "invert": true
+        },
+        {
+          "type": "quest_completed",
+          "quest": "act3_order_start",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "start_quest",
+          "quest": "act3_order_start"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ],
+      "requires_sequence": 8
+    },
+    "act3_bridge_church": {
+      "_comment": "Starts Act 3 for worlds that finished Act 2 before Act 3 existed (or if the delayed start was lost).",
+      "hidden": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2_complete"
+        },
+        {
+          "type": "var",
+          "name": "act3",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "path",
+          "value": "church"
+        },
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start",
+          "invert": true
+        },
+        {
+          "type": "quest_completed",
+          "quest": "act3_church_start",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "start_quest",
+          "quest": "act3_church_start"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ],
+      "requires_sequence": 8
+    },
+    "act3_bridge_solo": {
+      "_comment": "Starts Act 3 for worlds that finished Act 2 before Act 3 existed (or if the delayed start was lost).",
+      "hidden": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "act2_complete"
+        },
+        {
+          "type": "var",
+          "name": "act3",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "path",
+          "value": "solo"
+        },
+        {
+          "type": "quest_active",
+          "quest": "act3_solo_start",
+          "invert": true
+        },
+        {
+          "type": "quest_completed",
+          "quest": "act3_solo_start",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "start_quest",
+          "quest": "act3_solo_start"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ],
+      "requires_sequence": 8
+    }
+  },
+  "interactions": [
+    {
+      "id": "a3_hester_assign",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act3_order_start"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            {
+              "text": "A map of the city on her table. One square near the old quarter is circled so hard the pen went through.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Lord Chancellor Aldric Harrow. He speaks at the Founders' Memorial in three days. Is he a good man? I'm told he is. Does that matter?",
+            "He's an obstacle. He has started reading old files again - ones that are better left closed.",
+            "You'll remove him. Your next formula is yours now. The ingredients aren't. Find them yourself - in the market under Crane's. Consider it a test of independence.",
+            "The doorman's word is 'a grey lantern, unlit'. Don't look surprised; we know all the words."
+          ]
+        },
+        {
+          "type": "brewing_kit",
+          "sequence": 6,
+          "ingredients": "none"
+        },
+        {
+          "type": "set_var",
+          "name": "bm_password",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "act3_recipe",
+          "value": 1
+        },
+        {
+          "type": "waypoint",
+          "location": "black_market",
+          "name": {
+            "text": "Crane's pawnshop",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "a3_assigned"
+        }
+      ]
+    },
+    {
+      "id": "a3_mentor_listening",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "priority": 5,
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_assigned_once"
+        },
+        {
+          "type": "var",
+          "name": "a3_rumours",
+          "value": 4,
+          "op": "<"
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Anything? ...Then keep listening. The city always knows before we do."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_mentor_report",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "priority": 5,
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_rumours",
+          "value": 4,
+          "op": ">="
+        },
+        {
+          "type": "var",
+          "name": "a3_reported",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_reported",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "You lay it out piece by piece: the grey coat on the bridge, the scratched-out face, the rooftop keys, the steward measuring the stage, the valley file.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            {
+              "text": "A long silence. Then the chair creaks.",
+              "italic": true,
+              "color": "gray"
+            },
+            "The Lord Chancellor. At the Memorial. And the Order behind it.",
+            "That's not a thing I can decide alone. I'll take it to the bishop tonight.",
+            "Come back in the morning. And sleep, if you can - you look like a candle at both ends."
+          ]
+        },
+        {
+          "type": "store_day",
+          "name": "a3_report_day"
+        },
+        {
+          "type": "delay",
+          "ticks": 3600,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_report_waited",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_report"
+        }
+      ]
+    },
+    {
+      "id": "a3_mentor_waiting",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "priority": 5,
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_reported"
+        },
+        {
+          "type": "var",
+          "name": "a3_answer_ready",
+          "invert": true
+        },
+        {
+          "type": "not",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "days_since",
+                "name": "a3_report_day",
+                "min": 1
+              },
+              {
+                "type": "var",
+                "name": "a3_report_waited"
+              }
+            ]
+          }
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Not yet. The bishop doesn't hurry, even for Chancellors. Go and rest."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_mentor_answer",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "priority": 5,
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_reported"
+        },
+        {
+          "type": "var",
+          "name": "a3_answer_ready",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_answer_ready",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "The bishop believes you. That doesn't happen often; enjoy it.",
+            "Lord Chancellor Harrow, at the Founders' Memorial, in three days. Someone means to kill him there, and the Order wants it clean. We're going to stop it. You're going to stop it.",
+            "Here's your next formula. The ingredients are in the black market under Crane's pawnshop - the Church can't buy there, but you can. We'll treat each job as an official mission."
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "evernight"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "We'll keep watch in the quiet places - hidden wards, dream-watch, nothing anyone sees."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "combat"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "We'll stand in front of him. That's the whole plan. You'll stand with us."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "storms"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "Rooftops and the harbour. Whoever comes for him comes by water, or by height."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "earth"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "Poison, if I know assassins. We'll have antidotes ready, and the crowd kept safe."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "church",
+            "value": "sun"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "{var:mentor_name}",
+              "lines": [
+                "The Inquisition wants the assassin burned and the matter closed. Do your part well and there'll be no questions."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "brewing_kit",
+          "sequence": 6,
+          "ingredients": "none"
+        },
+        {
+          "type": "set_var",
+          "name": "bm_password",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "act3_recipe",
+          "value": 1
+        },
+        {
+          "type": "waypoint",
+          "location": "black_market",
+          "name": {
+            "text": "Crane's pawnshop",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "store_day",
+          "name": "act3_day0"
+        },
+        {
+          "type": "start_quest",
+          "quest": "act3_clock"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_church_answer"
+        }
+      ]
+    },
+    {
+      "id": "a3_mentor_assign",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_assigned_once",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_assigned_once",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            {
+              "text": "A body under a sheet on the chapel floor. A courier's satchel beside it, slit open.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Found in the canal this morning. One of ours - a courier, carrying something he wasn't supposed to have.",
+            {
+              "text": "What's left of a letter, the ink run by the water: '...when he takes the stage. The house will open the side door...'",
+              "italic": true,
+              "color": "gray"
+            },
+            "That's all the water left us. Someone is going to be killed, and this boy knew who, and by whom.",
+            "I want to know too. Don't ask like a Church agent - nobody talks to a badge. Listen. The docks pulled him out. The market talks. The backstreets talk louder."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_assigned"
+        }
+      ],
+      "_pacing": true
+    },
+    {
+      "id": "a3_contact",
+      "entity": {
+        "tag": "story_order_contact"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act3_solo_start"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-church"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Hester",
+              "lines": [
+                {
+                  "text": "She's sitting at your desk, reading your notes. She doesn't apologise.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "We sent you a letter. Grey wax. And you went to the Church instead.",
+                "That's allowed. People do. We'll see each other at the Memorial, then.",
+                {
+                  "text": "She leaves your door open on purpose.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_side_chosen"
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Hester",
+              "lines": [
+                {
+                  "text": "She's sitting at your desk, reading your notes. She doesn't apologise.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "We sent you a letter. Grey wax. You kept it - good.",
+                "The Chancellor dies at the Memorial. We'd prefer it was your hand. A formula, access, and answers about your mother afterwards. Real ones.",
+                "Or you could say no. People do. Will you?"
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a3_alone_choice"
+            }
+          ]
+        }
+      ],
+      "_pacing": true
+    },
+    {
+      "id": "a3_crane_recipe",
+      "entity": {
+        "tag": "story_bm_broker"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act3_recipe_hunt"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lysander Crane",
+          "lines": [
+            "The next step? Twenty-five. You've been good custom - it's usually forty."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "a3_crane_recipe"
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_merchant",
+      "entity": {
+        "tag": "story_bm_grisel"
+      },
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_market"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_advance6"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_plan"
+            }
+          ]
+        },
+        {
+          "type": "quest_completed",
+          "quest": "a3_merchant",
+          "invert": true
+        },
+        {
+          "type": "quest_active",
+          "quest": "a3_merchant",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "act3_final",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Mother Grisel",
+          "lines": [
+            "Fennick. Sold dyes, and other things that colour a man's evening. Three days gone, stall locked, rent unpaid.",
+            "Find him, pet, and I'll pay you in something better than dye."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_a3_merchant"
+        }
+      ]
+    },
+    {
+      "id": "a3_fennick_stall",
+      "block": {
+        "location": "black_market.wren",
+        "radius": 3
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a3_merchant"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Fennick's corner: jars of dye, all the red ones gone. A crate-mark in the dust, dragged toward the stairs.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_pip_trail",
+      "entity": {
+        "tag": "story_bm_fence"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "a3_merchant"
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Pip the Fence",
+          "lines": [
+            "Fennick? Went out with a handcart at four in the morning, toward the docks. Looked like a man with a debt. Or a secret. Same face."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_pip_saw"
+        }
+      ]
+    },
+    {
+      "id": "a3_fennick_stock",
+      "block": {
+        "location": "warehouse.crate",
+        "radius": 3
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a3_merchant"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "spawn",
+          "location": "warehouse.book",
+          "tag": "story_fennick",
+          "name": {
+            "text": "Fennick the Dyer",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "minecraft:villager",
+            "form_nbt": "{VillagerData:{profession:\"minecraft:leatherworker\",level:2,type:\"minecraft:swamp\"}}"
+          },
+          "yaw": 0,
+          "unique": true
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Behind the crates: the missing dyes - and the dyer, crouched among them, with a knife he clearly doesn't know how to hold.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_fennick_talk",
+      "entity": {
+        "tag": "story_fennick"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a3_merchant"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Fennick the Dyer",
+          "lines": [
+            "Don't - please. I'm not running from you. I'm running from my customers.",
+            "Somebody ordered six jars of nightshade tincture and a set of forged seals. Council seals. Paid in grey tokens.",
+            "I sold it. Then I read the seals. I'm not a brave man."
+          ]
+        },
+        {
+          "type": "document",
+          "id": "fennick_s_ledger_page",
+          "target": "self"
+        },
+        {
+          "type": "npc",
+          "tag": "story_fennick",
+          "vanish": "away"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_fennick_found"
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_price",
+      "entity": {
+        "tag": "story_bm_fence"
+      },
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_market"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_advance6"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_plan"
+            }
+          ]
+        },
+        {
+          "type": "quest_completed",
+          "quest": "a3_price",
+          "invert": true
+        },
+        {
+          "type": "quest_active",
+          "quest": "a3_price",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "act3_final",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Pip the Fence",
+          "lines": [
+            "I've got something your kind wants. Sealed jar, very rare, very hard to get. Forty emeralds.",
+            "...Fine, I'll sell it. If you can afford me."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_a3_price"
+        }
+      ]
+    },
+    {
+      "id": "a3_price_talk",
+      "entity": {
+        "tag": "story_bm_fence"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a3_price"
+      },
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "a3_price_deal"
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_cistern",
+      "entity": {
+        "tag": "story_bm_doorman"
+      },
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_market"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_advance6"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_plan"
+            }
+          ]
+        },
+        {
+          "type": "quest_completed",
+          "quest": "a3_cistern",
+          "invert": true
+        },
+        {
+          "type": "quest_active",
+          "quest": "a3_cistern",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "act3_final",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Kestrel",
+          "lines": [
+            "There's a grate two streets over. Under it, the old cistern. A courier went down there with a lockbox a week ago.",
+            "The courier doesn't matter any more. The box does."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_a3_cistern"
+        }
+      ]
+    },
+    {
+      "id": "a3_lockbox",
+      "block": {
+        "location": "city_cistern.lockbox",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a3_cistern"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "give_item",
+          "item": "minecraft:map",
+          "name": {
+            "text": "Map Fragment",
+            "color": "gold"
+          },
+          "lore": [
+            "The Memorial square, in ink.",
+            "A route marked from the council hall's side door to the stage -",
+            "and a cross on the gatehouse roof."
+          ],
+          "custom_model_data": 731019
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Inside the lockbox: a fragment of a map. The Chancellor's route on the day, in someone's careful hand - and a cross on the gatehouse roof.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_parcel",
+      "entity": {
+        "tag": "story_bm_broker"
+      },
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_market"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_advance6"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_plan"
+            }
+          ]
+        },
+        {
+          "type": "quest_completed",
+          "quest": "a3_parcel",
+          "invert": true
+        },
+        {
+          "type": "quest_active",
+          "quest": "a3_parcel",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "act3_final",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lysander Crane",
+          "lines": [
+            "A courier leaves here in a minute with a parcel that's going to the wrong people. I'd like it to arrive... slightly different.",
+            "Swap it. He mustn't know."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_a3_parcel"
+        }
+      ]
+    },
+    {
+      "id": "a3_courier_swap",
+      "entity": {
+        "tag": "story_courier"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "a3_parcel"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Your hand goes into his satchel and out again. He doesn't break stride.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "document",
+          "id": "letter_in_the_parcel",
+          "target": "self"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_parcel_swapped"
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_auction",
+      "entity": {
+        "tag": "story_bm_mott"
+      },
+      "if": [
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "act3_market"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_advance6"
+            },
+            {
+              "type": "quest_active",
+              "quest": "act3_plan"
+            }
+          ]
+        },
+        {
+          "type": "quest_completed",
+          "quest": "a3_auction",
+          "invert": true
+        },
+        {
+          "type": "quest_active",
+          "quest": "a3_auction",
+          "invert": true
+        },
+        {
+          "type": "var",
+          "name": "act3_final",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Old Mott",
+          "lines": [
+            "Auction tonight. Old Brannock's things - he's dying upstairs, and he's not leaving the market his debts.",
+            "Three sealed lots. One of 'em's worth something. Fancy your luck?"
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_a3_auction"
+        }
+      ]
+    },
+    {
+      "id": "a3_auction_talk",
+      "entity": {
+        "tag": "story_bm_mott"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "a3_auction"
+        },
+        {
+          "type": "var",
+          "name": "a3_auction_crashed",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Old Mott",
+          "lines": [
+            "The catalogue says: 'The lot that is lighter than it looks. The lot that was opened and closed again. The lot that nobody has bid on twice.'",
+            "Lot one: a heavy box, never opened. Lot two: a light box with fresh wax. Lot three: a box everyone's bid on once and then gone pale."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "a3_auction_bid"
+        }
+      ]
+    },
+    {
+      "id": "a3_plan_order",
+      "entity": {
+        "tag": "story_order_hester"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_plan"
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act3_side",
+              "value": "order"
+            },
+            {
+              "type": "var",
+              "name": "act3_side",
+              "value": "alone-order"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "a3_plan_order"
+        }
+      ]
+    },
+    {
+      "id": "a3_plan_church",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_plan"
+        },
+        {
+          "type": "var",
+          "name": "act3_side",
+          "value": "church"
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "a3_plan_church"
+        }
+      ]
+    },
+    {
+      "id": "a3_plan_wren",
+      "entity": {
+        "tag": "story_wren_room"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_plan"
+        },
+        {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act3_side",
+              "value": "alone-neutral"
+            },
+            {
+              "type": "var",
+              "name": "act3_side",
+              "value": "alone-church"
+            },
+            {
+              "type": "var",
+              "name": "act3_side",
+              "value": "alone-order"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-order"
+          },
+          "then": [
+            {
+              "type": "show_choice",
+              "choice": "a3_plan_order"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-church"
+          },
+          "then": [
+            {
+              "type": "show_choice",
+              "choice": "a3_plan_church"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-neutral"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                "No plan, no handler, no backup. We go to the Memorial and you decide when you see it. That's either brave or stupid."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_planned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_marrow",
+      "entity": {
+        "tag": "story_marrow"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "act3_strike"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Under-steward Ellis Marrow",
+          "lines": [
+            "The code?"
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "When the bell rings twice, the candle goes out.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Under-steward Ellis Marrow",
+          "lines": [
+            "...His cup is on the lectern. It'll be done before the second bell. Go - and make sure nobody follows me."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "a3_poisoned",
+          "value": 1
+        },
+        {
+          "type": "npc",
+          "tag": "story_marrow",
+          "vanish": "away"
+        }
+      ]
+    },
+    {
+      "id": "a3_chancellor_order",
+      "entity": {
+        "tag": "story_chancellor"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_strike"
+        },
+        {
+          "type": "quest_completed",
+          "quest": "act3_strike",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lord Chancellor Aldric Harrow",
+          "lines": [
+            {
+              "text": "A grey-haired man with ink on his cuffs and a speech in his hand. He sees you, and understands, and puts the speech down.",
+              "italic": true,
+              "color": "gray"
+            },
+            "I wondered who they'd send. I didn't think it would be someone so young.",
+            "You're from that valley, aren't you? I signed the cordon. I'm the one who sealed the file. I've been reading it again.",
+            "If you knew what was in it, you wouldn't be holding that knife for them."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "a3_finish"
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "a3_alone_choice",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "Two offers. Both want the same man - one dead, one alive.",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "order",
+          "text": "Take the Order's offer",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act3_side",
+              "value": "alone-order"
+            },
+            {
+              "type": "add_var",
+              "name": "act3_intel",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Hester",
+              "lines": [
+                "Good. The formula. The market's the same as ever. Don't be late."
+              ]
+            },
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "ingredients": "none"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_recipe",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "a3_side_chosen"
+            }
+          ]
+        },
+        {
+          "id": "church",
+          "text": "Refuse her - take what you know to the Church instead",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act3_side",
+              "value": "alone-church"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_church_id",
+              "value": "evernight"
+            },
+            {
+              "type": "add_var",
+              "name": "act3_intel",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Hester",
+              "lines": [
+                "A pity. We'll see each other at the Memorial, then.",
+                {
+                  "text": "She leaves your door open on purpose.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Envoy Mireille Cask",
+              "lines": [
+                "A note under your door, before dawn, in a neat hand: the formula, and the word for Crane's doorman. 'Our envoy heard you were asking around. Welcome, outsider. - M. Cask, Church of the Evernight Goddess.'"
+              ]
+            },
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "ingredients": "none"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_recipe",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "a3_side_chosen"
+            }
+          ],
+          "_pacing": true
+        },
+        {
+          "id": "neither",
+          "text": "Turn them both down",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act3_side",
+              "value": "alone-neutral"
+            },
+            {
+              "type": "add_var",
+              "name": "act3_intel",
+              "amount": 2
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Hester",
+              "lines": [
+                "Interesting. No one's ever turned down both of us in one night."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                "You did WHAT? ...All right. All right. Then we do it ourselves. I'll keep my ears open - you'll get more out of that market than either of them would've given you."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_side_chosen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_crane_recipe",
+      "speaker": "Lysander Crane",
+      "lines": [
+        "Well?"
+      ],
+      "options": [
+        {
+          "id": "buy",
+          "text": "Pay 25 emeralds",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 25
+          },
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 25
+            },
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "ingredients": "none"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_recipe",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "a3_recipe_got"
+            }
+          ]
+        },
+        {
+          "id": "steal",
+          "text": "Wait until he turns his back, and take it",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "He turns to his ledger. You're quicker than you used to be. The envelope is in your coat before he turns round.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "brewing_kit",
+              "sequence": 6,
+              "ingredients": "none"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_recipe",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "crane_robbed",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "notoriety",
+              "amount": 2
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lysander Crane",
+              "lines": [
+                {
+                  "text": "Later, Kestrel tells you Crane has started asking who you drink with.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_recipe_got"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not yet",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_merchant",
+      "speaker": "Mother Grisel",
+      "lines": [
+        {
+          "text": "Take the favour?",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll do it",
+          "if": {
+            "type": "var",
+            "name": "market_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "a3_merchant"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Not now",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_price",
+      "speaker": "Pip the Fence",
+      "lines": [
+        {
+          "text": "Take the favour?",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll do it",
+          "if": {
+            "type": "var",
+            "name": "market_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "a3_price"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Not now",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "a3_price_deal",
+      "speaker": "Pip the Fence",
+      "lines": [
+        "Forty. Final offer. Probably."
+      ],
+      "options": [
+        {
+          "id": "haggle",
+          "text": "Haggle him down (12 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 12
+          },
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 12
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Pip the Fence",
+              "lines": [
+                "Twelve. You're robbing me. ...I like you."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Pip the Fence",
+              "lines": [
+                "...Between us? Someone from the Chancellor's own household's been buying from me. Stage paint, a grey wig, a priest's collar. Who dresses up as a priest for a memorial?"
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_price_done"
+            }
+          ]
+        },
+        {
+          "id": "bluff",
+          "text": "Bluff: 'I know who your other buyer is.'",
+          "visible_if": {
+            "type": "var",
+            "name": "act3_intel",
+            "op": ">=",
+            "value": 1
+          },
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Pip the Fence",
+              "lines": [
+                {
+                  "text": "He goes very still.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "...Take it. Take it, and you didn't hear about the collar from me."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Pip the Fence",
+              "lines": [
+                "...Between us? Someone from the Chancellor's own household's been buying from me. Stage paint, a grey wig, a priest's collar. Who dresses up as a priest for a memorial?"
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_price_done"
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "text": "Lean on him",
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "sequence",
+                    "max": 7
+                  },
+                  {
+                    "type": "var",
+                    "name": "notoriety",
+                    "op": ">=",
+                    "value": 3
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Pip the Fence",
+                  "lines": [
+                    "All right! All right. No need for... any of that."
+                  ]
+                },
+                {
+                  "type": "add_var",
+                  "name": "notoriety",
+                  "amount": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Pip the Fence",
+                  "lines": [
+                    "...Between us? Someone from the Chancellor's own household's been buying from me. Stage paint, a grey wig, a priest's collar. Who dresses up as a priest for a memorial?"
+                  ]
+                },
+                {
+                  "type": "trigger",
+                  "id": "a3_price_done"
+                }
+              ],
+              "else": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Pip the Fence",
+                  "lines": [
+                    "Ha. You? Come back when you've got a reputation, kid."
+                  ]
+                },
+                {
+                  "type": "show_choice",
+                  "choice": "a3_price_deal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": "Not now",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_cistern",
+      "speaker": "Kestrel",
+      "lines": [
+        {
+          "text": "Take the favour?",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll do it",
+          "if": {
+            "type": "var",
+            "name": "market_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "a3_cistern"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Not now",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_parcel",
+      "speaker": "Lysander Crane",
+      "lines": [
+        {
+          "text": "Take the favour?",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll do it",
+          "if": {
+            "type": "var",
+            "name": "market_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "a3_parcel"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Not now",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "offer_a3_auction",
+      "speaker": "Old Mott",
+      "lines": [
+        {
+          "text": "Take the favour?",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "text": "I'll do it",
+          "if": {
+            "type": "var",
+            "name": "market_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "a3_auction"
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "text": "Not now",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "a3_auction_bid",
+      "speaker": "Old Mott",
+      "lines": [
+        "Which lot? Ten emeralds a bid."
+      ],
+      "options": [
+        {
+          "id": "lot1",
+          "text": "Lot one (10)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 10
+          },
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 10
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Old Mott",
+              "lines": [
+                "Bricks. It's full of bricks. Brannock always did have a sense of humour."
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a3_auction_bid"
+            }
+          ]
+        },
+        {
+          "id": "lot2",
+          "text": "Lot two (10)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 10
+          },
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 10
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Old Mott",
+              "lines": [
+                {
+                  "text": "Inside: Brannock's notebook. The last page is a name, underlined three times.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "'Under-steward Ellis Marrow. Chancellor's household. Ours.' ...Well. That's worth more than the box."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "a3_contact_known",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "a3_auction_won"
+            }
+          ]
+        },
+        {
+          "id": "lot3",
+          "text": "Lot three (10)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 10
+          },
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 10
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Old Mott",
+              "lines": [
+                "A dead rat in a velvet bag. Brannock again."
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a3_auction_bid"
+            }
+          ]
+        },
+        {
+          "id": "crash",
+          "text": "Crash the auction and take the notebook",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_auction_crashed",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Old Mott",
+              "lines": [
+                "Oh, you're one of THOSE. Lads!"
+              ]
+            },
+            {
+              "type": "beyonder",
+              "location": "black_market.mott",
+              "tag": "story_auction_guard",
+              "count": 3,
+              "pathway": "",
+              "sequence": 8,
+              "hostile": true,
+              "name": {
+                "text": "Auction Guard",
+                "color": "dark_red"
+              },
+              "spread": 3,
+              "dz": 3
+            },
+            {
+              "type": "start_quest",
+              "quest": "a3_auction_fight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_plan_order",
+      "speaker": "Lieutenant Hester",
+      "lines": [
+        "How?"
+      ],
+      "options": [
+        {
+          "id": "stealth",
+          "text": "Stealth - in by the side door, past the guards",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_plan",
+              "value": "stealth"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "Quiet. Good. Don't get seen; if you do, it gets loud."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_planned"
+            }
+          ]
+        },
+        {
+          "id": "public",
+          "text": "A public strike - during the ceremony",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_plan",
+              "value": "public"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "In front of everyone. Brave. Bring your strength; the escorts will be awake."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_planned"
+            }
+          ]
+        },
+        {
+          "id": "poison",
+          "text": "Poison - through the inside contact",
+          "visible_if": {
+            "type": "var",
+            "name": "a3_contact_known"
+          },
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_plan",
+              "value": "poison"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "Marrow. So you found him. The cup, then. Someone will still stand in your way - someone always does."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_planned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_plan_church",
+      "speaker": "{var:mentor_name}",
+      "lines": [
+        "What do we do?"
+      ],
+      "options": [
+        {
+          "id": "patrols",
+          "text": "Set patrols - two of ours fight beside me",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_plan",
+              "value": "patrols"
+            },
+            {
+              "type": "trigger",
+              "id": "a3_planned"
+            }
+          ]
+        },
+        {
+          "id": "wards",
+          "text": "Plant wards - nothing hides inside the square",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_plan",
+              "value": "wards"
+            },
+            {
+              "type": "trigger",
+              "id": "a3_planned"
+            }
+          ]
+        },
+        {
+          "id": "decoy",
+          "text": "Arrange a decoy on the stage",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_plan",
+              "value": "decoy"
+            },
+            {
+              "type": "trigger",
+              "id": "a3_planned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_finish",
+      "speaker": "Lord Chancellor Aldric Harrow",
+      "lines": [
+        {
+          "text": "The bell starts to ring. Once.",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "kill",
+          "text": "Finish it",
+          "actions": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "a3_poisoned"
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "You don't need to do anything. He drinks, as he always does before he speaks. He sits down. He doesn't get up.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "It is quick. It is quieter than you thought it would be.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_chancellor",
+              "vanish": "none"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_chancellor_alive",
+              "value": 0
+            },
+            {
+              "type": "set_var",
+              "name": "a3_result",
+              "value": "killed"
+            },
+            {
+              "type": "sanity",
+              "amount": -0.15
+            },
+            {
+              "type": "trigger",
+              "id": "a3_target_done"
+            }
+          ]
+        },
+        {
+          "id": "spare",
+          "text": "Lower the knife",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lord Chancellor Aldric Harrow",
+              "lines": [
+                "...Thank you. Go. Out the side door, before they see you."
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "a3_result",
+              "value": "spared"
+            },
+            {
+              "type": "npc",
+              "tag": "story_chancellor",
+              "vanish": "away"
+            },
+            {
+              "type": "trigger",
+              "id": "a3_target_done"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_desperation",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "Phase 3 - desperation. She's going for the Chancellor. You can catch her, or you can get between them. Not both.",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "pursue",
+          "text": "Go after her",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_phase3",
+              "value": "pursue"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "var",
+                    "name": "a3_plan",
+                    "value": "decoy"
+                  },
+                  {
+                    "type": "var",
+                    "name": "act3_intel",
+                    "value": 5
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "a3_result",
+                  "value": "saved"
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Her blade finds the decoy - or her tell gives her away a heartbeat early. Either way: the Chancellor is still standing.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_var",
+                  "name": "a3_result",
+                  "value": "killed"
+                },
+                {
+                  "type": "set_var",
+                  "name": "act3_chancellor_alive",
+                  "value": 0
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_chancellor",
+                  "vanish": "smoke"
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "You catch her - a second too late. Behind you, the Chancellor folds over the lectern without a sound.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a3_phase3"
+            }
+          ]
+        },
+        {
+          "id": "protect",
+          "text": "Shield the Chancellor",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_phase3",
+              "value": "protect"
+            },
+            {
+              "type": "set_var",
+              "name": "a3_result",
+              "value": "saved"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "You're between them before you've decided to be. Her strike skids off you - off something around you - and she stares.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "add_var",
+              "name": "anomaly_events_seen",
+              "amount": 1
+            },
+            {
+              "type": "trigger",
+              "id": "a3_phase3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_neutral_choice",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "The Chancellor walks to the lectern. On the gatehouse roof, a shape that isn't a shadow. You could stop this. You could finish it. You could walk away.",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "stop",
+          "text": "Stop the assassination",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_neutral",
+              "value": "stop"
+            },
+            {
+              "type": "set_var",
+              "name": "a3_plan",
+              "value": "none"
+            },
+            {
+              "type": "trigger",
+              "id": "a3_neutral_chosen"
+            },
+            {
+              "type": "start_quest",
+              "quest": "act3_defense"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "text": "Do it yourself",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_neutral",
+              "value": "join"
+            },
+            {
+              "type": "set_var",
+              "name": "a3_plan",
+              "value": "stealth"
+            },
+            {
+              "type": "trigger",
+              "id": "a3_neutral_chosen"
+            },
+            {
+              "type": "start_quest",
+              "quest": "act3_strike"
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "text": "Step aside and watch",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "a3_neutral",
+              "value": "aside"
+            },
+            {
+              "type": "set_var",
+              "name": "act3_chancellor_alive",
+              "value": 0
+            },
+            {
+              "type": "set_var",
+              "name": "a3_result",
+              "value": "killed"
+            },
+            {
+              "type": "npc",
+              "tag": "story_chancellor",
+              "vanish": "smoke"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The bell rings twice. The candle goes out. The Chancellor folds over the lectern, and the square fills with screaming.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "Then the shape on the roof notices you noticing - and comes down.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "beyonder",
+              "location": "ceremony_ground.stage",
+              "tag": "story_assassin",
+              "count": 1,
+              "pathway": "visionary",
+              "sequence": 6,
+              "hostile": true,
+              "name": {
+                "text": "Vesper",
+                "color": "dark_red"
+              },
+              "spread": 3,
+              "dz": -6
+            },
+            {
+              "type": "trigger",
+              "id": "a3_neutral_chosen"
+            },
+            {
+              "type": "start_quest",
+              "quest": "act3_witness"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offer_act3_owed7",
+      "speaker": "A Runner",
+      "lines": [
+        "A parcel, sealed, with your name on it. The formula you were owed, and its makings.",
+        "Whoever sent it will want something for it. They always do."
+      ],
+      "options": [
+        {
+          "id": "take",
+          "text": "Accept the formula",
+          "actions": [
+            {
+              "type": "brewing_kit",
+              "sequence": 7,
+              "ingredients": "mod"
+            },
+            {
+              "type": "set_var",
+              "name": "kit7_act3_owed7",
+              "value": "taken"
+            },
+            {
+              "type": "add_var",
+              "name": "faction_debt",
+              "amount": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The formula, and most of what it calls for. Somewhere, someone writes your name in a ledger.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Refuse - find it yourself",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "kit7_act3_owed7",
+              "value": "refused"
+            },
+            {
+              "type": "add_var",
+              "name": "independence",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "No. If I'm going to climb, I'll find my own ladder.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "bm_found",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "bm_password",
+                  "value": 1
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "A folded note in your pocket you didn't put there: 'Under Crane's pawnshop. A grey lantern, unlit. - a friend'",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "black_market.entrance",
+                      "name": {
+                        "text": "Under the pawnshop",
+                        "color": "gold"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "hoard_pages",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "delay",
+                  "ticks": 400,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Rumour has it a dead collector hid formulas all over the countryside. Innkeepers and elders talk.",
+                        "color": "gray",
+                        "italic": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "documents": {
+    "the_sealed_village_file": {
+      "title": "The Sealed Village File",
+      "author": "Office of the Lord Chancellor",
+      "style": "file",
+      "pages": [
+        "CORDON ORDER, signed: Office of the Lord Chancellor.\nNo entry to the valley. No questions to the survivors (one).",
+        "Visitor log, valley, three days before: one man, grey coat, eye signet - an Order operative, known.",
+        "Pages 4-9 removed.\n\nOn the back, in the Chancellor's hand: 'Her transfer route goes through the city. Someone here signed for her.'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act4_complete"
+      }
+    },
+    "two_files_one_name": {
+      "title": "Two Files, One Name",
+      "author": "You",
+      "style": "file",
+      "pages": [
+        "The Order wanted him dead for his files. The Church wanted him alive for his files.\n\nSame man. Same reason.",
+        "From the Chancellor's coat, in the confusion: a transfer slip. 'Patient, one. Route north-east. Escort: grey. Destination: [the coast - and a word scratched out].'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act4_complete"
+      }
+    },
+    "fennick_s_ledger_page": {
+      "title": "Fennick's Ledger Page",
+      "author": "Fennick",
+      "style": "ledger",
+      "pages": [
+        "Order, prepaid, grey tokens:\n- nightshade tincture, 6 jars\n- wax, council red\n- seal impressions, 3 (Chancellor's office)\n\nDeliver to: the bell-tower door, Memorial square."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "a3_merchant"
+      }
+    },
+    "letter_in_the_parcel": {
+      "title": "Letter in the Parcel",
+      "author": "Unsigned",
+      "style": "letter",
+      "pages": [
+        "When the bell rings twice, the candle goes out.\n\nUntil then: the roof, the collar, the cup. In that order, if the first two fail.\n\nBurn this."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    }
+  }
+}

@@ -1,13 +1,19 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.network.packets.handlers.ClientHandler;
+import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toClient.CameraShakePacket;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.ClientBeyonderCache;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -31,10 +37,12 @@ import java.util.Set;
 
 public class RoarOfTheThunderGodAbility extends Ability {
     private static final int HORROR_DURATION_TICKS = 20 * 6;
+    private static final int AWE_STUN_TICKS = 20 * 4;
     private static final Set<String> PURIFIED_PATHWAYS = Set.of("darkness", "death", "abyss","hanged_man");
 
     public RoarOfTheThunderGodAbility(String id) {
-        super(id, 20);
+        super(id, 20, "purification");
+        optimalDistance = 15.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -43,7 +51,19 @@ public class RoarOfTheThunderGodAbility extends Ability {
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(12500f, 6000f));
 
-        baseDamage = 25f;
+        baseDamage = 5f;
+    }
+
+    @Override
+    public MutableComponent getName() {
+        if (ClientBeyonderCache.localSequence() <= 0) return Component.translatable("ability.lotmcraft.tyrant_authority");
+        return super.getName();
+    }
+
+    @Override
+    public Component getDescription() {
+        if (ClientBeyonderCache.localSequence() <= 0) return Component.translatable("ability.lotmcraft.tyrant_authority.description").withStyle(ChatFormatting.DARK_GRAY);
+        return super.getDescription();
     }
 
     @Override
@@ -59,8 +79,11 @@ public class RoarOfTheThunderGodAbility extends Ability {
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
         if(level.isClientSide) {
-            ClientHandler.applyCameraShakeToPlayersInRadius(2F, (int) (30* multiplier(entity)), (ClientLevel) level, entity.position(), 60);
             return;
+        }
+
+        for (ServerPlayer player : ((ServerLevel) level).players()) {
+            if (player.distanceToSqr(entity) <= 60 * 60) PacketHandler.sendToPlayer(player, new CameraShakePacket(2F, (int) (30* multiplier(entity))));
         }
 
         Vec3 startPos = entity.position();
@@ -76,27 +99,41 @@ public class RoarOfTheThunderGodAbility extends Ability {
         int casterSeq = AbilityUtil.getSeqWithArt(entity, this);
         ServerLevel serverLevel = (ServerLevel) level;
 
-        AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, startPos, 50* multiplier(entity)).forEach(e -> {
+        boolean authority = casterSeq <= 0;
+        double radius = authority ? 100 : 50* multiplier(entity);
+        AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, startPos, radius).forEach(e -> {
             e.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHTNING, entity), damage/2);
             e.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity), damage/2);
 
             Vec3 knockBack = new Vec3(e.position().subtract(startPos).normalize().x, .75, e.position().subtract(startPos).normalize().z).normalize().scale(2.75);
-            e.setDeltaMovement(knockBack);
+            e.setDeltaMovement(authority ? Vec3.ZERO : knockBack);
+            e.hurtMarked = true;
+            if (authority) {
+                e.hurt(ModDamageTypes.source(level, ModDamageTypes.AWE, entity), damage / 4);
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, AWE_STUN_TICKS, 9, false, true, true));
+                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, AWE_STUN_TICKS, 4, false, true, true));
+                e.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, AWE_STUN_TICKS, 4, false, true, true));
+                AbilityUtil.sealAllTargetAbilities(entity, e, "tyrant_authority", AWE_STUN_TICKS);
+            }
 
             String targetPathway = BeyonderData.getPathway(e);
 
-            if (targetPathway != null && PURIFIED_PATHWAYS.contains(targetPathway)) {e.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity), damage * 2);}
+            boolean purified = targetPathway != null && PURIFIED_PATHWAYS.contains(targetPathway);
+            if (purified) {e.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity), damage * 2);}
             //unsure if Darkness beyonders should be immuine to horror
             //int targetSeq = BeyonderData.getSequence(e);
             //if ("darkness".equals(targetPathway) && targetSeq <= 3) return;
             Location targetLoc = new Location(e.position(), serverLevel);
             if (InteractionHandler.isInteractionPossible(targetLoc, "purification", casterSeq)) return;
-            e.addEffect(new MobEffectInstance(MobEffects.DARKNESS, HORROR_DURATION_TICKS, 5, false, false, false));
-            e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, HORROR_DURATION_TICKS, 4, false, false, false));
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HORROR_DURATION_TICKS, 4, false, false, false));
+            e.hurt(ModDamageTypes.source(level, ModDamageTypes.HORROR, entity), damage / 4);
+            e.addEffect(new MobEffectInstance(MobEffects.DARKNESS, HORROR_DURATION_TICKS, 5, false, true, true));
+            e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, HORROR_DURATION_TICKS, 4, false, true, true));
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HORROR_DURATION_TICKS, 4, false, true, true));
+            e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, HORROR_DURATION_TICKS, 0, false, true, true));
+            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, HORROR_DURATION_TICKS, purified ? 4 : 1, false, true, true));
 
             SanityComponent sanity = e.getData(ModAttachments.SANITY_COMPONENT);
-            sanity.decreaseSanityWithSequenceDifference(0.15f * multiplier(entity), e, casterSeq, BeyonderData.getSequence(e));
+            sanity.decreaseSanityWithSequenceDifference((purified ? 0.3f : 0.15f) * multiplier(entity), e, casterSeq, BeyonderData.getSequence(e));
         });
 
         EffectManager.playEffect(EffectIds.THUNDER_EXPLOSION, startPos.x, startPos.y + .5, startPos.z, (ServerLevel) level, entity);
@@ -127,5 +164,10 @@ public class RoarOfTheThunderGodAbility extends Ability {
 //            level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
 //        }
 //        block.hurtMarked = true;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 40);
     }
 }

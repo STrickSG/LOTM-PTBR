@@ -1,0 +1,54 @@
+{
+  "id": "lotmcraft:frost_mirror_ritual",
+  "discovered_from": "lotmcraft:witchs_mirror_grimoire",
+  "candle": "minecraft:light_blue_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:blue_ice",
+      "count": 2
+    },
+    {
+      "item": "minecraft:glass_pane",
+      "count": 4
+    },
+    {
+      "item": "minecraft:snowball",
+      "count": 8
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Demoness of the frozen mirror",
+      "Beauty that turns every gaze to ice",
+      "Freeze all who would lay hands on me."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 7
+  },
+  "particle_color": {
+    "r": 0.6,
+    "g": 0.85,
+    "b": 1.0
+  },
+  "book_color": "AQUA",
+  "duration_ticks": 250,
+  "failure_chance": 0.1,
+  "backlash": {
+    "type": "frost",
+    "power": 5
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "freeze",
+          "target": "nearby",
+          "max_distance": 16,
+          "power": 5
+        }
+      ]
+    }
+  }
+}

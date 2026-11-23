@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.network.PacketHandler;
@@ -33,6 +34,7 @@ public class DeathFlameAbility extends Ability {
 
     public DeathFlameAbility(String id) {
         super(id, 10);
+        optimalDistance = 6.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(7, 8, 10));
@@ -201,5 +203,10 @@ public class DeathFlameAbility extends Ability {
     @Override
     protected float getSpiritualityCost() {
         return 10000;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 12);
     }
 }

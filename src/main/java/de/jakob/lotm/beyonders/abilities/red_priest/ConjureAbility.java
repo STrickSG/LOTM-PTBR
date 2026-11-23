@@ -425,4 +425,9 @@ public class ConjureAbility extends SelectableAbility {
     protected float getSpiritualityCost() {
         return 0;
     }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return -1;
+    }
 }

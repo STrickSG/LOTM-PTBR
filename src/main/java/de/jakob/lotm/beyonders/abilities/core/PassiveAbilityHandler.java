@@ -54,7 +54,9 @@ import de.jakob.lotm.beyonders.abilities.visionary.passives.PhysicalEnhancements
 import de.jakob.lotm.beyonders.abilities.visionary.passives.PureIdealism;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.AbsolutePerceptionAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.ForesightAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritualityAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MercuryBodyAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassivePerceptionAbility;
@@ -87,6 +89,18 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PhysicalEnhancementsDarknessAbility("physical_enhancements_darkness_ability"));
         passiveAbilities.add(new PhysicalEnhancementsDoorAbility("physical_enhancements_door_ability"));
         passiveAbilities.add(new PhysicalEnhancementsMotherAbility("physical_enhancements_mother_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.PhysicalEnhancementsHangedManAbility("physical_enhancements_hanged_man_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.RitualisticMagicAbility("ritualistic_magic_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.SpiritualPerceptionAbility("spiritual_perception_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.WhispersAbility("whispers_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.FleshRegenerationAbility("flesh_regeneration_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.FleshSofteningAbility("flesh_softening_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.ShadowSubstituteAbility("shadow_substitute_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.FleshBloodImmortalityAbility("flesh_blood_immortality_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.ShadowRulerAbility("shadow_ruler_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.DepravedDependentsAbility("depraved_dependents_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility("lord_of_shadows_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.GrazingAuthorityAbility("grazing_authority_ability"));
         passiveAbilities.add(new PhysicalEnhancementsVisionaryAbility("physical_enhancements_visionary_ability"));
         passiveAbilities.add(new PhysicalEnhancementsWheelOfFortuneAbility("physical_enhancements_wheel_of_fortune_ability"));
         passiveAbilities.add(new PhysicalEnhancementsJusticiarAbility("physical_enhancements_justiciar_ability"));
@@ -95,9 +109,6 @@ public class PassiveAbilityHandler {
 
         passiveAbilities.add(new PhysicalEnhancementsTwilightGiantAbility("physical_enhancements_twilight_giant_ability"));
         passiveAbilities.add(new ChaosHuntingAbility("chaos_hunting_justiciar_ability"));
-
-        passiveAbilities.add(new FlamingHitAbility("flaming_hit_ability"));
-        passiveAbilities.add(new FireResistanceAbility("fire_resistance_ability"));
 
         // Justiciar
         passiveAbilities.add(new EnhancedMentalAttributesAbility("enhanced_mental_attributes_justiciar_ability"));
@@ -144,10 +155,12 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PassivePerceptionAbility("passive_perception_ability"));
         passiveAbilities.add(new PassiveLuckAbility("passive_luck_ability"));
         passiveAbilities.add(new ForesightAbility("foresight_ability"));
+        passiveAbilities.add(new HighSpiritualityAbility("high_spirituality_ability"));
         passiveAbilities.add(new MercuryBodyAbility("mercury_body_ability"));
         passiveAbilities.add(new AbsolutePerceptionAbility("absolute_perception_ability"));
         passiveAbilities.add(new PassiveCalamityAttraction("passive_calamity_attraction_ability"));
         passiveAbilities.add(new DisorderAuthorityPassiveAbility("disorder_authority_passive_ability"));
+        passiveAbilities.add(new FateKeeperPassiveAbility("fate_keeper_passive_ability"));
         passiveAbilities.add(new PassiveLuckAccumulationAbility("passive_luck_accumulation_ability"));
 
         // Fool

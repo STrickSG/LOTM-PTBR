@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -25,6 +26,7 @@ import java.util.Map;
 public class FireOfLightAbility extends Ability {
     public FireOfLightAbility(String id) {
         super(id, 1.75f, "purification", "burning", "light_source", "light_weak");
+        optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
         interactionRadius = 4;
 
@@ -93,5 +95,10 @@ public class FireOfLightAbility extends Ability {
             cursor.move(0, -1, 0);
         }
         return pos.subtract(0, 1, 0);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }

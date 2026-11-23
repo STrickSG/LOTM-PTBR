@@ -1,0 +1,1081 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Chapter 4A: The Organization. Safehouse -> test of nerve at a haunted ruin (the task) -> the Figure gives a formula and its ingredients (Spectator / Seer / Marauder), never a potion -> you brew it, drink it -> a marked map. Tone: conspiratorial, fast-moving, slightly unnerving kindness. The organization knows more about the event than it says, and the Figure still never comes close to you. Sets: pathway (visionary|fool|error), first_clue_id.",
+  "quests": {
+    "org_follow": {
+      "chapter": "path_organization",
+      "title": "Follow the Figure",
+      "description": "The Figure leads you somewhere you have never been, by a road you will not remember.",
+      "on_start": [
+        {
+          "type": "resolve_location",
+          "location": "safehouse"
+        },
+        {
+          "type": "dialogue",
+          "speaker": "The Figure",
+          "lines": [
+            "Follow me. Keep your eyes on my back, not on the edges.",
+            {
+              "text": "The Figure lifts a hand, and the air beside it remembers that it was once a door.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 40,
+          "actions": [
+            {
+              "type": "npc",
+              "tag": "story_figure",
+              "vanish": {
+                "when": "now",
+                "effect": "door"
+              }
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 95,
+          "actions": [
+            {
+              "type": "effect",
+              "effect": "minecraft:blindness",
+              "duration": 70
+            },
+            {
+              "type": "effect",
+              "effect": "minecraft:darkness",
+              "duration": 120
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.portal.travel",
+              "volume": 0.25,
+              "pitch": 1.6
+            },
+            {
+              "type": "delay",
+              "ticks": 40,
+              "actions": [
+                {
+                  "type": "teleport",
+                  "location": "safehouse.front",
+                  "dz": -4,
+                  "surface": true,
+                  "yaw": 0
+                },
+                {
+                  "type": "spawnpoint",
+                  "location": "safehouse.front"
+                },
+                {
+                  "type": "waypoint",
+                  "location": "safehouse",
+                  "name": {
+                    "text": "The safehouse",
+                    "color": "gold"
+                  },
+                  "announce": false
+                },
+                {
+                  "type": "actionbar",
+                  "text": {
+                    "text": "I don't remember the road. Only the Figure's back, a door that wasn't there - and then another.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "tag": "story_org_hester",
+          "description": "Meet the people of the safehouse",
+          "waypoint": "safehouse"
+        }
+      ],
+      "next": "org_meeting"
+    },
+    "org_vetting": {
+      "chapter": "path_organization",
+      "title": "A Test of Nerve",
+      "description": "Before they trust you, they want to know whether you run. Bring back what lies on the altar of the ruined chapel.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "waypoint",
+          "location": "haunted_ruin",
+          "name": {
+            "text": "The ruined chapel",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "haunted_ruin",
+          "radius": 12,
+          "name": "the ruined chapel"
+        },
+        {
+          "type": "trigger",
+          "id": "relic_taken",
+          "description": "Take what lies on the altar",
+          "waypoint": "haunted_ruin"
+        },
+        {
+          "type": "trigger",
+          "id": "relic_delivered",
+          "description": "Bring it back to Hester",
+          "waypoint": "safehouse"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "amount": 30
+        }
+      ],
+      "next": "org_formula"
+    },
+    "org_formula": {
+      "chapter": "path_organization",
+      "title": "Three Formulas",
+      "description": "You didn't run. Now the Figure has three formulas to spare, and the makings for one of them.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "speaker": "The Figure",
+          "lines": [
+            {
+              "text": "The Figure waits at the far end of the table. It doesn't come round to your side.",
+              "italic": true,
+              "color": "gray"
+            },
+            "A potion isn't medicine. It is a piece of something far larger, poured into a vessel that may or may not hold it.",
+            "Drink, then act the part it gives you. Become what its name says you are. That's the whole secret - and most people never learn it.",
+            "We don't pour potions for people. We give them the formula and the makings, and they brew it themselves. Whatever you drink, you'll have made.",
+            "We have three formulas to spare tonight."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "org_formula"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "formula_chosen",
+          "description": "Choose a formula",
+          "waypoint": "safehouse"
+        }
+      ],
+      "next": "org_brew"
+    },
+    "org_brew": {
+      "chapter": "path_organization",
+      "title": "Brewed by Your Own Hand",
+      "description": "Place the brewing cauldron, put the formula in its slot, and add every ingredient. Nobody at the safehouse will do it for you.",
+      "objectives": [
+        {
+          "type": "condition",
+          "description": "Brew the potion",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "lotmcraft:spectator_potion"
+              },
+              {
+                "type": "has_item",
+                "item": "lotmcraft:seer_potion"
+              },
+              {
+                "type": "has_item",
+                "item": "lotmcraft:marauder_potion"
+              },
+              {
+                "type": "sequence",
+                "max": 9
+              }
+            ]
+          }
+        }
+      ],
+      "next": "org_drink",
+      "waypoints": [
+        "safehouse"
+      ]
+    },
+    "org_drink": {
+      "chapter": "path_organization",
+      "title": "The First Step",
+      "description": "Drink the potion - and hold on to yourself.",
+      "objectives": [
+        {
+          "type": "sequence",
+          "max": 9,
+          "description": "Drink the potion and become a Beyonder"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "actionbar",
+          "text": {
+            "text": "Across the room, Ansel lets out a breath he's been holding. Hester writes something down.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ],
+      "next": "org_lead"
+    },
+    "org_lead": {
+      "chapter": "path_organization",
+      "title": "A Mark on the Map",
+      "description": "The Figure has something to show you.",
+      "objectives": [
+        {
+          "type": "talk",
+          "tag": "story_figure_safehouse",
+          "description": "Speak with the Figure",
+          "waypoint": "safehouse"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act1_complete",
+          "value": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 120,
+          "actions": [
+            {
+              "type": "title",
+              "title": {
+                "text": "End of Act 1",
+                "color": "gold"
+              },
+              "subtitle": "The Survivor",
+              "stay": 100
+            },
+            {
+              "type": "delay",
+              "ticks": 160,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "act2_order_arrival"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "org_meeting": {
+      "chapter": "path_organization",
+      "title": "The Table Downstairs",
+      "description": "Hester doesn't talk business on the doorstep. Inside, the people you'll be working with are waiting.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Lieutenant Hester",
+          "lines": [
+            "Not out here. Walls have ears; doorsteps have mouths. Inside."
+          ]
+        },
+        {
+          "type": "npc",
+          "tag": "story_figure_safehouse",
+          "walk_to": "safehouse.base",
+          "dx": 0,
+          "dz": 3,
+          "speed": 0.55
+        },
+        {
+          "type": "npc",
+          "tag": "story_org_hester",
+          "walk_to": "safehouse.base",
+          "dx": -2,
+          "dz": 0,
+          "speed": 0.55
+        },
+        {
+          "type": "npc",
+          "tag": "story_org_ansel",
+          "walk_to": "safehouse.base",
+          "dx": 2,
+          "dz": 0,
+          "speed": 0.55
+        },
+        {
+          "type": "spawn",
+          "location": "safehouse.base",
+          "tag": "story_org_corin",
+          "name": {
+            "text": "Corin Vale",
+            "color": "#9B8AC4"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_7.png",
+            "pose": "sit"
+          },
+          "yaw": 0,
+          "dx": -3,
+          "dz": -2,
+          "unique": true
+        },
+        {
+          "type": "spawn",
+          "location": "safehouse.base",
+          "tag": "story_org_odile",
+          "name": {
+            "text": "Odile Marsh",
+            "color": "#9B8AC4"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_12.png",
+            "slim": true
+          },
+          "yaw": 0,
+          "dx": 3,
+          "dz": -2,
+          "unique": true
+        },
+        {
+          "type": "waypoint",
+          "location": "safehouse.base",
+          "name": {
+            "text": "Inside the safehouse",
+            "color": "gold"
+          },
+          "announce": false
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "safehouse.base",
+          "radius": 5,
+          "description": "Follow them inside",
+          "name": "the table",
+          "on_complete": [
+            {
+              "type": "cutscene",
+              "lock": true,
+              "hide_hud": true,
+              "mute_music": false,
+              "letterbox": true,
+              "until_dialogue": true
+            },
+            {
+              "type": "camera",
+              "look_at": "safehouse.base"
+            },
+            {
+              "type": "delay",
+              "ticks": 520,
+              "actions": [
+                {
+                  "type": "cutscene",
+                  "lock": false
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The Figure",
+              "lines": [
+                "Sit. This is everyone who matters, for now. Learn their faces - you'll trust them with your life before long.",
+                {
+                  "text": "Not a cellar after all: a long table, maps under bottles, a stove, a cot nobody admits to sleeping in.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 300,
+              "actions": [
+                {
+                  "type": "trigger",
+                  "id": "org_meeting_done"
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "Lieutenant Hester. I run the house and I count the spoons. If you need something, you ask me. If you take something, I'll know."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Ansel",
+              "lines": [
+                "Ansel. I keep the books - the real ones, not the ones we show people. If it was written down anywhere, I can find it."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Corin Vale",
+              "lines": [
+                {
+                  "text": "He doesn't get up.",
+                  "color": "gray",
+                  "italic": true
+                },
+                "Corin. I watch things. Mostly people. You walk like someone who's been followed. Good. Keep doing that."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Odile Marsh",
+              "lines": [
+                "Odile. I brew. Which means I'm the one who decides whether you get a potion or a funeral.",
+                "Nobody here gets a potion for showing up. You get it for proving you won't waste it."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Lieutenant Hester",
+              "lines": [
+                "So. Your first task. There's a ruined chapel north-east of here. Something sits on its altar that we want.",
+                "Bring it back. Come back the same person who left. Then we'll talk about potions."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "org_meeting_done",
+          "description": "Hear them out"
+        }
+      ],
+      "next": "org_vetting"
+    }
+  },
+  "interactions": [
+    {
+      "id": "hester_deliver",
+      "entity": {
+        "tag": "story_org_hester"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "org_vetting"
+        },
+        {
+          "type": "has_item",
+          "item": "minecraft:echo_shard"
+        }
+      ],
+      "actions": [
+        {
+          "type": "take",
+          "target": "self",
+          "item": "minecraft:echo_shard",
+          "count": 1
+        },
+        {
+          "type": "dialogue",
+          "speaker": "Hester",
+          "lines": [
+            "You didn't run. Good.",
+            "Don't ask what's inside. I don't know either - and I'd like to keep it that way."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "relic_delivered"
+        }
+      ]
+    },
+    {
+      "id": "hester_test",
+      "entity": {
+        "tag": "story_org_hester"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "org_vetting"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Hester",
+          "lines": [
+            "The chapel is east of here. It's on your map.",
+            "Whatever you hear in there - don't run."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hester_meet",
+      "entity": {
+        "tag": "story_org_hester"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "org_follow"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "speaker": "Hester",
+          "lines": [
+            {
+              "text": "A woman with ink-stained fingers looks you over the way one checks a lock.",
+              "italic": true,
+              "color": "gray"
+            },
+            "So you're the one who woke up. Sit wherever you like. Don't touch the maps.",
+            "We'll get you something warm. And then we'll see what you're made of."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hester_idle",
+      "if": {
+        "type": "var",
+        "name": "act2",
+        "invert": true
+      },
+      "entity": {
+        "tag": "story_org_hester"
+      },
+      "actions": [
+        {
+          "type": "actionbar",
+          "target": "self",
+          "text": {
+            "text": "Hester is busy with her maps. She doesn't look up.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ansel_idle",
+      "entity": {
+        "tag": "story_org_ansel"
+      },
+      "actions": [
+        {
+          "type": "random",
+          "options": [
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Ansel",
+                  "lines": [
+                    "Welcome. Probably."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Ansel",
+                  "lines": [
+                    "If the Figure brought you, you're either very lucky or very important. I'm not sure which is worse."
+                  ]
+                }
+              ]
+            },
+            {
+              "actions": [
+                {
+                  "type": "dialogue",
+                  "target": "self",
+                  "speaker": "Ansel",
+                  "lines": [
+                    "We read about your village before it happened. ...Forget I said that."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "relic_altar",
+      "block": {
+        "location": "haunted_ruin.relic",
+        "radius": 2
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "org_vetting"
+        },
+        {
+          "type": "var",
+          "name": "relic_taken",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "relic_taken",
+          "value": 1
+        },
+        {
+          "type": "give_item",
+          "target": "self",
+          "item": "minecraft:echo_shard",
+          "name": {
+            "text": "Sealed Reliquary",
+            "color": "dark_aqua"
+          },
+          "lore": [
+            "Cold. Heavier than it should be.",
+            "Something inside it shifts when you don't look."
+          ],
+          "custom_model_data": 731010
+        },
+        {
+          "type": "effect",
+          "target": "self",
+          "effect": "minecraft:darkness",
+          "duration": 100
+        },
+        {
+          "type": "sound",
+          "target": "self",
+          "sound": "minecraft:entity.warden.nearby_closest",
+          "volume": 0.6,
+          "pitch": 0.6
+        },
+        {
+          "type": "actionbar",
+          "target": "self",
+          "text": {
+            "text": "Something behind you exhales. Don't run.",
+            "italic": true,
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "relic_taken"
+        }
+      ]
+    },
+    {
+      "id": "figure_safehouse_lead",
+      "entity": {
+        "tag": "story_figure_safehouse"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "org_lead"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "The Figure",
+          "lines": [
+            "Your mother. You'll want to ask. Everyone at this table has lost someone.",
+            "We hear a great many things down here. Work with us, and in time you'll hear them too.",
+            "That isn't a promise. It's an order of things.",
+            {
+              "text": "He looks up at you as he says it - and past you, a little to the left, as if you were standing somewhere else.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "first_clue_id",
+          "value": "order_promise"
+        }
+      ]
+    },
+    {
+      "id": "figure_safehouse_formula",
+      "entity": {
+        "tag": "story_figure_safehouse"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "org_formula"
+        },
+        {
+          "type": "var",
+          "name": "pathway",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "org_formula"
+        }
+      ]
+    },
+    {
+      "id": "figure_safehouse_brew",
+      "entity": {
+        "tag": "story_figure_safehouse"
+      },
+      "if": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "org_brew"
+          },
+          {
+            "type": "quest_active",
+            "quest": "org_drink"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "has_item",
+            "item": "lotmcraft:brewing_cauldron"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "The formula goes in the cauldron's slot. Then every ingredient, nothing extra. I'll be over here."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Figure",
+              "lines": [
+                "You've misplaced the cauldron. Hester keeps spares. Try not to make a habit of it."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:brewing_cauldron"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "figure_safehouse_idle",
+      "if": {
+        "type": "var",
+        "name": "act2",
+        "invert": true
+      },
+      "entity": {
+        "tag": "story_figure_safehouse"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "The Figure",
+          "lines": [
+            "Rest while you can."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "org_corin",
+      "entity": {
+        "tag": "story_org_corin"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Corin Vale",
+          "lines": [
+            "Still here? Go on. The chapel won't come to you."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "org_odile",
+      "entity": {
+        "tag": "story_org_odile"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Odile Marsh",
+          "lines": [
+            "No, you can't have a sip. Come back when Hester says so."
+          ]
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "org_formula",
+      "speaker": "The Figure",
+      "lines": [
+        "Choose. You can't change your mind once it's in you."
+      ],
+      "options": [
+        {
+          "id": "spectator",
+          "text": "The Spectator formula",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "pathway",
+              "value": "visionary"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                "Spectators watch. Watch people long enough and you'll know what they'll do before they do. Watch yourself, too."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:spectator"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:purified_water"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:autumn_crocus_essence"
+            },
+            {
+              "type": "give",
+              "item": "minecraft:glass_bottle"
+            },
+            {
+              "type": "give",
+              "item": "minecraft:pink_petals"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:matured_manhal_fish_eyeball"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "has_item",
+                "item": "lotmcraft:brewing_cauldron",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "give",
+                  "item": "lotmcraft:brewing_cauldron"
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                "The formula and everything it asks for. Hester will show you where to set up. Brew it yourself."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "formula_chosen"
+            }
+          ]
+        },
+        {
+          "id": "seer",
+          "text": "The Seer formula",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "pathway",
+              "value": "fool"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                "Seers see a little more than they should. Learn when to look away."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:seer"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:purified_water"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:night_vanilla_liquids"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:gold_mint_leaves"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:poison_hemlock"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:lavos_squid_blood"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "has_item",
+                "item": "lotmcraft:brewing_cauldron",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "give",
+                  "item": "lotmcraft:brewing_cauldron"
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                "The formula and everything it asks for. Hester will show you where to set up. Brew it yourself."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "formula_chosen"
+            }
+          ]
+        },
+        {
+          "id": "marauder",
+          "text": "The Marauder formula",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "pathway",
+              "value": "error"
+            },
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                {
+                  "text": "The Figure is quiet for a moment longer than usual.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "...Marauders take what isn't theirs. Interesting choice."
+              ]
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:marauder"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:another_blood"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:nail_fragments_from_different_people"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:sapphire"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:verbena_powder"
+            },
+            {
+              "type": "give",
+              "item": "lotmcraft:blood_speckled_black_mosquito"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "has_item",
+                "item": "lotmcraft:brewing_cauldron",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "give",
+                  "item": "lotmcraft:brewing_cauldron"
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "speaker": "The Figure",
+              "lines": [
+                "The formula and everything it asks for. Hester will show you where to set up. Brew it yourself."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "formula_chosen"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

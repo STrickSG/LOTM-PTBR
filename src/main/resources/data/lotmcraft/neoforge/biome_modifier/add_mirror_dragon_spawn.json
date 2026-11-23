@@ -1,0 +1,17 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:ice_spikes",
+    "minecraft:frozen_peaks"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:mirror_dragon",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 1,
+      "category": "monster"
+    }
+  ]
+}

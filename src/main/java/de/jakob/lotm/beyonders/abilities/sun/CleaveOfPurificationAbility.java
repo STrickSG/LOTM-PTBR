@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
@@ -27,7 +28,7 @@ public class CleaveOfPurificationAbility extends Ability {
         super(id, 1.8f, "purification", "light_weak");
 
         hasOptimalDistance = true;
-        optimalDistance = 1f;
+        optimalDistance = 2.0f;
         interactionRadius = 4;
 
         baseDamage = 5f;
@@ -79,5 +80,10 @@ public class CleaveOfPurificationAbility extends Ability {
         }
 
         ServerScheduler.scheduleDelayed(25, () -> level.setBlockAndUpdate(BlockPos.containing(startPos), Blocks.AIR.defaultBlockState()));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 3.5);
     }
 }

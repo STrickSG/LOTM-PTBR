@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.abyss.DevilWorship.DevilWorshipAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -7,17 +8,13 @@ import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.AvatarEntity;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.AllyUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,19 +26,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
-import org.joml.Vector3f;
 
 import java.util.*;
 
 import static de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Corroder.BloodlineMindRotterAbility.getPoisonDamageMultiplier;
 
 public class DemonicSpellsAbility extends SelectableAbility {
-    private final DustParticleOptions greenDust = new DustParticleOptions(new Vector3f(0.2f, 0.8f, 0.2f), 1.2f);
-    private final DustParticleOptions purpleDust = new DustParticleOptions(new Vector3f(0.6f, 0.2f, 0.8f), 1.2f);
-    private final DustParticleOptions redDust = new DustParticleOptions(new Vector3f(0.9f, 0.2f, 0.2f), 3.2f);
-
     public DemonicSpellsAbility(String id) {
         super(id, 3f);
+        optimalDistance = 8.0f;
         postsUsedAbilityEventManually = true;
 
         hasDynamicCooldown = true;
@@ -90,9 +83,6 @@ public class DemonicSpellsAbility extends SelectableAbility {
     private void castAcidSwamp(ServerLevel level, LivingEntity entity) {
         Vec3 swampCenter = entity.position();
 
-        ParticleUtil.spawnSphereParticles(level, ParticleTypes.ITEM_SLIME, swampCenter.add(0, 0.5, 0), 12, 150);
-        ParticleUtil.spawnSphereParticles(level, greenDust, swampCenter.add(0, 0.5, 0), 12, 80);
-
         level.playSound(null, entity.blockPosition(), SoundEvents.SLIME_BLOCK_BREAK, entity.getSoundSource(), 2f, 0.8f);
 
         double swampRadius = 15* (int) Math.max(multiplier(entity)/2,1);
@@ -115,7 +105,7 @@ public class DemonicSpellsAbility extends SelectableAbility {
                     });
         }, null, level, () -> AbilityUtil.getTimeInArea(entity, new Location(swampCenter, level)));
 
-        EffectManager.playEffect(EffectIds.ACID_SWAMP, swampCenter.x, swampCenter.y, swampCenter.z, level);
+        FxHandler.play(level, "demonic_acid_swamp", swampCenter, swampRadius / 15.0);
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(level, swampCenter, entity, this, new String[]{"poison"}, swampRadius, 20 * 8));
     }
 
@@ -124,7 +114,7 @@ public class DemonicSpellsAbility extends SelectableAbility {
 
         entity.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20 * 8, 0, false, false));
 
-        ParticleUtil.spawnSphereParticles(level, purpleDust, clonePos, 8, 100);
+        FxHandler.play(level, "demonic_illusion", clonePos, FxHandler.bodyScale(entity));
         level.playSound(null, entity.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
                 entity.getSoundSource(), 1.5f, 1.2f);
 
@@ -161,8 +151,7 @@ public class DemonicSpellsAbility extends SelectableAbility {
     }
 
     private void explodeClone(ServerLevel level, LivingEntity caster, Vec3 explosionPos, float damage) {
-        ParticleUtil.spawnSphereParticles(level, purpleDust, explosionPos, 6, 200);
-        ParticleUtil.spawnSphereParticles(level, ParticleTypes.EXPLOSION, explosionPos, 5, 80);
+        FxHandler.play(level, "demonic_illusion_burst", explosionPos, 1);
         level.playSound(null, explosionPos.x, explosionPos.y, explosionPos.z, SoundEvents.GENERIC_EXPLODE, caster.getSoundSource(), 1.5f, 1.0f);
 
         AbilityUtil.damageNearbyEntities(level, caster, 15, damage, explosionPos, true, false);
@@ -187,6 +176,8 @@ public class DemonicSpellsAbility extends SelectableAbility {
         final Vec3 center = new Vec3(centerX, centerY, centerZ);
 
         level.playSound(null, entity.blockPosition(), SoundEvents.FIRE_AMBIENT, entity.getSoundSource(), 2.0f, 0.9f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.5f, 0.6f);
+        FxHandler.play(level, "demonic_hellfire_wall", center, wallRadius / 13.0);
 
         final List<BlockPos> wallBlocks = new ArrayList<>();
         int blockCount = (int)(2 * Math.PI * wallRadius * 2);
@@ -206,13 +197,6 @@ public class DemonicSpellsAbility extends SelectableAbility {
         }
 
         ServerScheduler.scheduleForDuration(0, 5, 20 * 8, () -> {
-            for (BlockPos pos : wallBlocks) {
-                if (level.getBlockState(pos).is(Blocks.BARRIER)) {
-                    if(random.nextBoolean()) ParticleUtil.spawnParticles(level, redDust, pos.getCenter(), 1, 0.2, 0.05);
-                    else ParticleUtil.spawnParticles(level, ParticleTypes.FLAME, pos.getCenter(), 1, 0.3, 0.1);
-                }
-            }
-
             AbilityUtil.damageNearbyEntities(level, entity, wallRadius - 2, wallRadius + 2, damage, center, true, false, true, 0, 60, ModDamageTypes.source(level, ModDamageTypes.FIRE, entity));
         }, level);
 
@@ -226,5 +210,19 @@ public class DemonicSpellsAbility extends SelectableAbility {
     }
     private void castProjection(LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {DevilWorshipAbility.castProjection(player);}
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if ((NPCAI.inDanger(entity) || (NPCAI.recentlyHurt(entity, 30) && NPCAI.chance(entity, 0.3f))) && npcHasSub(entity, 1)) return 1;
+        if (!NPCAI.attack(entity, 20)) return -1;
+        if (NPCAI.within(entity, 7) && npcHasSub(entity, 2)) return 2;
+        return npcPick(entity, 0, 2);
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 2.5f : 1f;
     }
 }

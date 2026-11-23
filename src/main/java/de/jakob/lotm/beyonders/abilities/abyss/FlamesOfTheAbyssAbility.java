@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -32,6 +33,7 @@ public class FlamesOfTheAbyssAbility extends SelectableAbility {
 
     public FlamesOfTheAbyssAbility(String id) {
         super(id, 10);
+        optimalDistance = 15.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10));
@@ -207,5 +209,11 @@ public class FlamesOfTheAbyssAbility extends SelectableAbility {
             );
         }
         return null;
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 60)) return -1;
+        return npcPick(entity, 0, 1);
     }
 }

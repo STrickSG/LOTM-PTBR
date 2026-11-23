@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -27,6 +28,7 @@ import java.util.Map;
 public class SpiritualBaptismAbility extends SelectableAbility {
     public SpiritualBaptismAbility(String id) {
         super(id, 5, "cleansing");
+        hasOptimalDistance = false;
         canBeShared = false;
 
         hasDynamicSpirituality = true;
@@ -83,8 +85,10 @@ public class SpiritualBaptismAbility extends SelectableAbility {
 
     private void performBaptism(LivingEntity caster, LivingEntity target, ServerLevel serverLevel){
         EffectManager.playEffect(EffectIds.SPIRITUAL_BAPTISM, target.getX(), target.getY(), target.getZ(), serverLevel);
-        target.addEffect(new MobEffectInstance(MobEffects.HEAL, 5, 40, false, false, false));
+        /*int entitySeq = AbilityUtil.getSeqWithArt(caster, this);
+        float restoredHealth = getAmount(entitySeq);
 
+        target.setHealth(Math.min(target.getMaxHealth(), target.getHealth() + restoredHealth));*/
         target.setRemainingFireTicks(0);
 
         List<MobEffectInstance> harmfulEffects = target.getActiveEffects()
@@ -106,9 +110,30 @@ public class SpiritualBaptismAbility extends SelectableAbility {
         }
         TwilightAging.clear(target);
         SanityComponent sanityComponent = target.getData(ModAttachments.SANITY_COMPONENT);
-        sanityComponent.increaseSanityWithSequenceDifference(.15f, target, AbilityUtil.getSeqWithArt(caster, this), BeyonderData.getSequence(target));
+        sanityComponent.setSanity(1);
         MaliceSeedAbility.purify(caster, target, AbilityUtil.getSeqWithArt(caster, this), 0);
         DisorderAuthorityAbility.cleanse(target);
         DisorderFateAbility.cleanse(target);
+    }
+
+    private static int getAmount(int seq){
+        return switch (seq){
+            case 3 -> 30;
+            case 2 -> 35;
+            case 1 -> 40;
+            case 0 -> 50;
+            default -> 0;
+        };
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (NPCAI.hasHarmfulEffect(entity) || NPCAI.health(entity) < 0.5f) return npcFirst(entity, 0);
+        return NPCAI.attack(entity, 15) && AbilityUtil.isUndead(NPCAI.target(entity)) ? npcFirst(entity, 1) : -1;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.inDanger(entity) ? 3f : 1f;
     }
 }

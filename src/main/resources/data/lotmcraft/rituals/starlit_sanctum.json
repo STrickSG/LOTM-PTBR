@@ -1,0 +1,69 @@
+{
+  "id": "lotmcraft:starlit_sanctum",
+  "discovered_from": "lotmcraft:astrologers_star_chart",
+  "candle": "minecraft:purple_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 4
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4
+    },
+    {
+      "item": "minecraft:chorus_fruit",
+      "count": 2
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Traveler who walks the paths between the stars",
+      "Seal that folds space upon itself",
+      "Fold the world around me into a sanctum no blow can reach."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 5
+  },
+  "particle_color": {
+    "r": 0.5,
+    "g": 0.3,
+    "b": 0.9
+  },
+  "book_color": "DARK_PURPLE",
+  "duration_ticks": 300,
+  "failure_chance": 0.15,
+  "backlash": {
+    "type": "spatial_rift",
+    "power": 6
+  },
+  "result": {
+    "type": "potion_effect",
+    "params": {
+      "effects": [
+        {
+          "id": "minecraft:resistance",
+          "duration_ticks": 1200,
+          "amplifier": 2,
+          "target": "self",
+          "max_distance": -1
+        },
+        {
+          "id": "minecraft:slow_falling",
+          "duration_ticks": 2400,
+          "amplifier": 0,
+          "target": "self",
+          "max_distance": -1
+        },
+        {
+          "id": "minecraft:absorption",
+          "duration_ticks": 1200,
+          "amplifier": 3,
+          "target": "self",
+          "max_distance": -1
+        }
+      ]
+    }
+  }
+}

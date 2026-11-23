@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.LOTMCraft;
@@ -41,6 +42,7 @@ import java.util.Set;
 public class TeleportationAuthorityAbility extends SelectableAbility {
     public TeleportationAuthorityAbility(String id) {
         super(id, 8);
+        optimalDistance = 12.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 4, 6));
@@ -184,5 +186,10 @@ public class TeleportationAuthorityAbility extends SelectableAbility {
     @Override
     protected float getSpiritualityCost() {
         return 5000;
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.worthy(entity, NPCAI.castRange(entity)) && NPCAI.canSee(entity) ? npcFirst(entity, 3) : -1;
     }
 }

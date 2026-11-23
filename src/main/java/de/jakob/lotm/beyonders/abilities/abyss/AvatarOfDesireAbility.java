@@ -24,6 +24,7 @@ import java.util.Random;
 public class AvatarOfDesireAbility extends ToggleAbility {
     public AvatarOfDesireAbility(String id) {
         super(id, "corruption");
+        hasOptimalDistance = false;
 
         this.canBeUsedInArtifact = false;
     }

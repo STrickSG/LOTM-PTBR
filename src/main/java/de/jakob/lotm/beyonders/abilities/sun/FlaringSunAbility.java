@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -32,6 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class FlaringSunAbility extends Ability {
     public FlaringSunAbility(String id) {
         super(id, 12, "purification", "purification_holy", "burning", "light_source", "light_strong", "light_weak");
+        optimalDistance = 15.0f;
         postsUsedAbilityEventManually = true;
         interactionRadius = 20;
 
@@ -113,5 +115,10 @@ public class FlaringSunAbility extends Ability {
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(targetPos, level)));
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, targetPos, entity, this, interactionFlags, interactionRadius, interactionCacheTicks));
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && (NPCAI.worthy(entity) || NPCAI.enemiesNearTarget(entity, 8) >= 2);
     }
 }

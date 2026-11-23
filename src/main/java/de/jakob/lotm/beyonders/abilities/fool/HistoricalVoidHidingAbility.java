@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.fool;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.FogComponent;
@@ -34,6 +35,7 @@ public class HistoricalVoidHidingAbility extends ToggleAbility {
 
     public HistoricalVoidHidingAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
 
         cannotBeStolen = true;
         canBeCopied = false;
@@ -173,13 +175,16 @@ public class HistoricalVoidHidingAbility extends ToggleAbility {
 
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {
-        if(entity.getHealth() > entity.getMaxHealth() * 0.15 && ((ToggleAbility) LOTMCraft.abilityHandler.getById("historical_void_hiding_ability")).isActiveForEntity(entity)) {
-            return true;
-        }
-        if(entity.getHealth() <= entity.getMaxHealth() * 0.15 && !entity.getData(ModAttachments.HISTORICAL_VOID_COMPONENT).hasSummonedSelf) {
-            return true;
-        }
+        return NPCAI.health(entity) <= 0.15f && !entity.getData(ModAttachments.HISTORICAL_VOID_COMPONENT).hasSummonedSelf;
+    }
 
-        return  false;
+    @Override
+    public boolean shouldNPCStop(LivingEntity entity) {
+        return NPCAI.health(entity) > 0.15f;
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return 5f;
     }
 }

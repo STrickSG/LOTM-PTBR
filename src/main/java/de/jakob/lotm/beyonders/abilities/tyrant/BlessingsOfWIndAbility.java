@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.util.BeyonderData;
@@ -23,6 +24,7 @@ import java.util.UUID;
 public class BlessingsOfWIndAbility extends SelectableAbility {
     public BlessingsOfWIndAbility(String id) {
         super(id, 6);
+        hasOptimalDistance = false;
     }
 
     @Override
@@ -134,5 +136,10 @@ public class BlessingsOfWIndAbility extends SelectableAbility {
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
 
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        return NPCAI.hasTarget(entity) && !entity.hasEffect(MobEffects.MOVEMENT_SPEED) ? npcFirst(entity, 0) : -1;
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.helper.ParticleUtil;
@@ -15,6 +16,7 @@ import java.util.Map;
 public class ScaleArmorAbility extends ToggleAbility {
     public ScaleArmorAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
     }
@@ -32,7 +34,7 @@ public class ScaleArmorAbility extends ToggleAbility {
     @Override
     public void start(Level level, LivingEntity entity) {
         if(level.isClientSide) return;
-        PhysicalEnhancementsAbility.addEnhancementBoost(entity, PhysicalEnhancementsAbility.EnhancementType.RESISTANCE, "Scale_Armor", 10);
+        PhysicalEnhancementsAbility.addEnhancementBoost(entity, PhysicalEnhancementsAbility.EnhancementType.RESISTANCE, "Scale_Armor", 15);
     }
 
     private final DustParticleOptions blueDust = new DustParticleOptions(new Vector3f(20 / 255f, 50 / 255f, 120 / 255f), 1.75f);
@@ -48,5 +50,10 @@ public class ScaleArmorAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         if(level.isClientSide) return;
         PhysicalEnhancementsAbility.removeEnhancementBoost(entity, "Scale_Armor");
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity);
     }
 }

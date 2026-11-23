@@ -1,0 +1,60 @@
+{
+  "id": "lotmcraft:reversal_of_fate",
+  "discovered_from": "lotmcraft:wheel_of_fortune_treatise",
+  "candle": "minecraft:yellow_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:emerald_block",
+      "count": 1
+    },
+    {
+      "item": "minecraft:rabbit_foot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 1
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Wheel of Fortune that turns without end",
+      "Serpent of Fate who swallows its own tail",
+      "Turn your wheel and give my misfortune to my foes."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 5
+  },
+  "particle_color": {
+    "r": 0.85,
+    "g": 0.75,
+    "b": 0.2
+  },
+  "book_color": "GOLD",
+  "duration_ticks": 300,
+  "failure_chance": 0.2,
+  "backlash": {
+    "type": "misfortune",
+    "power": 7
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "make_lucky",
+          "target": "self",
+          "max_distance": -1,
+          "power": 8
+        },
+        {
+          "effect": "misfortune",
+          "target": "nearby",
+          "max_distance": 20,
+          "power": 6
+        }
+      ]
+    }
+  }
+}

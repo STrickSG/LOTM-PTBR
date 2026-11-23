@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.common.SpiritVisionAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.sefirah.SefirahHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
@@ -25,7 +26,10 @@ import java.util.Set;
 import java.util.UUID;
 
 public class AbsolutePerceptionAbility extends PassiveAbility {
-    private final Map<UUID, UUID> angel = new HashMap<>();
+    private static final int SCAN_INTERVAL = 10;
+    private static final int ANGEL_INTERVAL = 20 * 60;
+
+    private final Map<UUID, Long> angelWarned = new HashMap<>();
     private final Map<UUID, Boolean> visionShut = new HashMap<>();
     private final Map<UUID, Set<String>> noticed = new HashMap<>();
 
@@ -55,39 +59,51 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
+        if (player.tickCount % SCAN_INTERVAL != 0) return;
         int sequence = BeyonderData.getSequence(player);
         List<LivingEntity> nearby = new ArrayList<>(AbilityUtil.getNearbyEntities(player, serverLevel, player.position(), radius(sequence)));
         LivingEntity looked = AbilityUtil.getTargetEntity(player, lookReach(sequence), 2, true, true);
         if (looked != null && !nearby.contains(looked)) nearby.add(looked);
         warnAngel(player, nearby);
-        closeVision(serverLevel, player, nearby);
+        closeVision(serverLevel, player, nearby, sequence);
         warnPlayers(player, nearby);
     }
 
     private void warnAngel(ServerPlayer player, java.util.List<LivingEntity> nearby) {
+        LivingEntity god = null;
+        double godBest = Double.MAX_VALUE;
         LivingEntity nearest = null;
         double best = Double.MAX_VALUE;
+        int viewerSeq = BeyonderData.getSequence(player);
         for (LivingEntity other : nearby) {
-            if (!BeyonderData.isBeyonder(other) || BeyonderData.getSequence(other) > 2) continue;
+            if (VisionaryHandler.shouldStayInvisible(viewerSeq, other)) continue;
+            if (!BeyonderData.isBeyonder(other)) continue;
+            int sequence = BeyonderData.getSequence(other);
+            if (sequence > 2) continue;
             double distance = other.distanceToSqr(player);
+            if (sequence == 0 && distance < godBest) {
+                godBest = distance;
+                god = other;
+            }
             if (distance < best) {
                 best = distance;
                 nearest = other;
             }
         }
-        if (nearest == null) {
-            angel.remove(player.getUUID());
-            return;
-        }
-        if (nearest.getUUID().equals(angel.get(player.getUUID()))) return;
-        angel.put(player.getUUID(), nearest.getUUID());
-        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.absolute_perception.angel", nearest.getDisplayName()).withColor(0xFFc0f6fc));
+        if (nearest == null) return;
+        long now = player.level().getGameTime();
+        Long last = angelWarned.get(player.getUUID());
+        if (last != null && now - last < ANGEL_INTERVAL) return;
+        angelWarned.put(player.getUUID(), now);
+        String key = god != null ? "ability.lotmcraft.absolute_perception.god" : "ability.lotmcraft.absolute_perception.angel";
+        player.displayClientMessage(Component.translatable(key, nearest.getDisplayName()).withColor(0xFFc0f6fc), false);
     }
 
-    private void closeVision(ServerLevel level, ServerPlayer player, java.util.List<LivingEntity> nearby) {
+    private void closeVision(ServerLevel level, ServerPlayer player, java.util.List<LivingEntity> nearby, int sequence) {
         boolean corrupt = false;
         for (LivingEntity other : nearby) {
-            if (BeyonderData.isBeyonder(other) && BeyonderData.getSequence(other) <= 1) {
+            int otherSeq = BeyonderData.getSequence(other);
+            if (BeyonderData.isBeyonder(other) && otherSeq <= 1 && otherSeq < sequence) {
                 corrupt = true;
                 break;
             }
@@ -107,7 +123,7 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         if (!vision.isActiveForEntity(player)) return;
         vision.onAbilityUse(level, player);
         visionShut.put(player.getUUID(), true);
-        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.absolute_perception.vision").withColor(0xFFc0f6fc));
+        player.displayClientMessage(Component.translatable("ability.lotmcraft.absolute_perception.vision").withColor(0xFFc0f6fc), false);
     }
 
     private void warnPlayers(ServerPlayer player, java.util.List<LivingEntity> nearby) {
@@ -134,7 +150,7 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         known.retainAll(keys);
         for (Notice notice : present) {
             if (!known.add(notice.key)) continue;
-            AbilityUtil.sendActionBar(player, Component.translatable(notice.lang, notice.subject.getDisplayName()).withColor(0xFFc0f6fc));
+            player.displayClientMessage(Component.translatable(notice.lang, notice.subject.getDisplayName()).withColor(0xFFc0f6fc), false);
             return;
         }
     }

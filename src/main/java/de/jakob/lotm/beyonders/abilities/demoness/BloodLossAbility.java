@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.data.ModDataComponents;
@@ -27,6 +28,7 @@ public class BloodLossAbility extends ToggleAbility {
 
     public BloodLossAbility(String id) {
         super(id);
+        hasOptimalDistance = false;
     }
 
     @Override
@@ -75,5 +77,10 @@ public class BloodLossAbility extends ToggleAbility {
             blood.set(ModDataComponents.BLOOD_OWNER, victim.getUUID().toString());
             victim.spawnAtLocation(blood);
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 16);
     }
 }

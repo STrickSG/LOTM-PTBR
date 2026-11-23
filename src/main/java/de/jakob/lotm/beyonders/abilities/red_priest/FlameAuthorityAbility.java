@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.projectiles.SpearOfDestructionProjectileEntity;
@@ -30,6 +31,7 @@ import java.util.Map;
 public class FlameAuthorityAbility extends SelectableAbility {
     public FlameAuthorityAbility(String id) {
         super(id, 8f, "burning");
+        optimalDistance = 12.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -130,5 +132,12 @@ public class FlameAuthorityAbility extends SelectableAbility {
         spear.setPos(startPos.x, startPos.y, startPos.z);
         spear.shoot(direction.x, direction.y, direction.z, 6f, 0);
         serverLevel.addFreshEntity(spear);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.worthy(entity, 40)) return -1;
+        if (NPCAI.within(entity, 12) && npcHasSub(entity, 1)) return 1;
+        return NPCAI.canSee(entity) ? npcPick(entity, 0, 2) : -1;
     }
 }

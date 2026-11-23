@@ -20,9 +20,18 @@ public class MarionetteTargetGoal extends TargetGoal {
         this.setFlags(EnumSet.of(Flag.TARGET));
     }
 
+    private static final int MEMORY_TICKS = 200;
+
     @Override
     public boolean canUse() {
         if (!getControllerAndCheckValid()) return false;
+
+        LivingEntity currentTarget = marionette.getTarget();
+        if (currentTarget != null && (!currentTarget.isAlive() || currentTarget.isRemoved()
+                || currentTarget == controller || currentTarget == marionette)) {
+            marionette.setTarget(null);
+            marionette.setLastHurtByMob(null);
+        }
 
         MarionetteComponent component = marionette.getData(ModAttachments.MARIONETTE_COMPONENT.get());
 
@@ -30,7 +39,8 @@ public class MarionetteTargetGoal extends TargetGoal {
 
         if(!component.shouldAttack()) return false;
 
-        return findValidTarget() != null;
+        LivingEntity target = findValidTarget();
+        return target != null && target != marionette.getTarget();
     }
 
     @Override
@@ -46,20 +56,9 @@ public class MarionetteTargetGoal extends TargetGoal {
         }
     }
 
+    // TargetGoal#stop would clear the target this goal just handed over
     @Override
-    public void tick() {
-        LivingEntity currentTarget = marionette.getTarget();
-        if (currentTarget != null &&
-                (!currentTarget.isAlive() || currentTarget.isRemoved() ||
-                        currentTarget == controller || currentTarget == marionette)) {
-            marionette.setTarget(null);
-            marionette.setLastHurtByMob(null);
-        }
-
-        if (marionette.getTarget() == controller) {
-            marionette.setTarget(null);
-            marionette.setLastHurtByMob(null);
-        }
+    public void stop() {
     }
 
     private LivingEntity findValidTarget() {
@@ -67,12 +66,14 @@ public class MarionetteTargetGoal extends TargetGoal {
 
         LivingEntity controllerAttacker = controller.getLastHurtByMob();
         if (controllerAttacker != null && controllerAttacker.isAlive() &&
+                controller.tickCount - controller.getLastHurtByMobTimestamp() < MEMORY_TICKS &&
                 controllerAttacker != marionette && controllerAttacker != controller) {
             return controllerAttacker;
         }
 
         LivingEntity controllerTarget = controller.getLastHurtMob();
         if (controllerTarget != null && controllerTarget.isAlive() &&
+                controller.tickCount - controller.getLastHurtMobTimestamp() < MEMORY_TICKS &&
                 controllerTarget != marionette && controllerTarget != controller) {
             return controllerTarget;
         }

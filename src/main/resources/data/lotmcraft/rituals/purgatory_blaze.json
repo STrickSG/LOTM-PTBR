@@ -1,0 +1,54 @@
+{
+  "id": "lotmcraft:purgatory_blaze",
+  "discovered_from": "lotmcraft:inquisitors_pyre_rites",
+  "candle": "minecraft:orange_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:fire_charge",
+      "count": 4
+    },
+    {
+      "item": "minecraft:magma_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 1
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Sovereign of war whose fire consumes the world",
+      "Pyre that has burned ten thousand heretics",
+      "Turn this land into a purgatory of flame."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 4
+  },
+  "particle_color": {
+    "r": 1.0,
+    "g": 0.35,
+    "b": 0.0
+  },
+  "book_color": "GOLD",
+  "duration_ticks": 350,
+  "failure_chance": 0.2,
+  "backlash": {
+    "type": "flames",
+    "power": 8
+  },
+  "result": {
+    "type": "area_effect",
+    "params": {
+      "effects": [
+        {
+          "effect": "ignite",
+          "target": "nearby",
+          "max_distance": 24,
+          "power": 8
+        }
+      ]
+    }
+  }
+}

@@ -37,7 +37,7 @@ public class HasItemTrigger extends TriggerBase {
         if(context instanceof TriggerItemsContext items){
             for(var obj : items.stacksList){
                 if(player.getInventory().contains(obj)){
-                    action.perform(level, entity, casterId);
+                    action.action(level, entity, casterId);
                     return 1;
                 }
             }

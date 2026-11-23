@@ -1,0 +1,4536 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Act 2 - The lone road. Hub: a rented room near the pawnshop; Wren's slate is the board (seven jobs, any four; Midnight Duel is against a random Beyonder of your own pathway and sequence). Sequence 8 formula after two. Convergence: the Third Potion Gamble - Sequence 7, brewed alone; genuine/substitute and careful/quick decide clean (stable, a minor oddity), messy (stronger, unstable) or failed (Sequence 7 later). The vision sees through the concealment. Closing: three factions write.",
+  "quests": {
+    "act2_solo_arrival": {
+      "chapter": "act2_solo",
+      "title": "A Room in a Rough Street",
+      "description": "Wren has found you a room near the pawnshop. It's not much. It has a lock, which is more than most things in this street.",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "act2",
+          "value": 1
+        },
+        {
+          "type": "waypoint",
+          "location": "rented_room",
+          "name": {
+            "text": "Your rented room",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "spawn",
+          "location": "rented_room.desk",
+          "tag": "story_wren_room",
+          "name": {
+            "text": "Wren",
+            "color": "aqua"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:wren",
+            "slim": true
+          },
+          "yaw": 0,
+          "dx": 1,
+          "unique": true
+        }
+      ],
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "rented_room",
+          "radius": 8,
+          "name": "the rented room"
+        },
+        {
+          "type": "trigger",
+          "id": "solo_intro",
+          "description": "Talk to Wren",
+          "waypoint": "rented_room.desk"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "spawnpoint",
+          "target": "all",
+          "location": "rented_room.bed"
+        },
+        {
+          "type": "start_quest",
+          "quest": "solo_board"
+        }
+      ]
+    },
+    "solo_board": {
+      "chapter": "act2_solo",
+      "title": "Wren's Slate",
+      "description": "Jobs from Wren's slate - the kind nobody with a badge will take. Any four.",
+      "waypoints": [
+        "rented_room.desk"
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "board_done",
+          "count": 5,
+          "description": "Take jobs from Wren's slate - talk to Wren in your rented room",
+          "waypoint": "rented_room.desk"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "delay",
+          "ticks": 80,
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "solo_gamble"
+            }
+          ]
+        }
+      ]
+    },
+    "solo_scavenge": {
+      "chapter": "act2_solo",
+      "title": "Scavenger's Round",
+      "description": "[Gathering] The old quarry east of the city still has caches of rare stone the miners left behind - and things that nest there now. Bring back what you can carry.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "The quarry. Miners left in a hurry ten years ago, and left their best finds in barrels. Spiders moved in. You're not afraid of spiders? Shame."
+          ]
+        },
+        {
+          "type": "waypoint",
+          "location": "old_quarry",
+          "name": {
+            "text": "The old quarry",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "set_var",
+          "name": "wait_solo_scavenge",
+          "value": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 2400,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wait_solo_scavenge",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "Not now, they're out hunting. Give it a bit - go when the quarry's gone quiet."
+          ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You have some time before this starts. The city's yours until then.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "wait_solo_scavenge"
+          },
+          "description": "Wait a while - the spiders are out hunting the quarry",
+          "_pacing": true,
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The quarry should have gone quiet by now.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "old_quarry",
+          "radius": 22,
+          "name": "the old quarry",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "entity": "minecraft:cave_spider",
+              "location": "old_quarry.pit",
+              "tag": "story_quarry_spider",
+              "name": {
+                "text": "Quarry Spider",
+                "color": "dark_red"
+              },
+              "dx": -2,
+              "dz": 0,
+              "nbt": "{}",
+              "persistent": true,
+              "dy": 1
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:cave_spider",
+              "location": "old_quarry.pit",
+              "tag": "story_quarry_spider",
+              "name": {
+                "text": "Quarry Spider",
+                "color": "dark_red"
+              },
+              "dx": 0,
+              "dz": 0,
+              "nbt": "{}",
+              "persistent": true,
+              "dy": 1
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:cave_spider",
+              "location": "old_quarry.pit",
+              "tag": "story_quarry_spider",
+              "name": {
+                "text": "Quarry Spider",
+                "color": "dark_red"
+              },
+              "dx": 2,
+              "dz": 0,
+              "nbt": "{}",
+              "persistent": true,
+              "dy": 1
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:cave_spider",
+              "location": "old_quarry.pit",
+              "tag": "story_quarry_spider",
+              "name": {
+                "text": "Quarry Spider",
+                "color": "dark_red"
+              },
+              "dx": -2,
+              "dz": 2,
+              "nbt": "{}",
+              "persistent": true,
+              "dy": 1
+            }
+          ]
+        },
+        {
+          "type": "inspect",
+          "location": "old_quarry.cache_1",
+          "radius": 2.5,
+          "description": "Search the first cache"
+        },
+        {
+          "type": "inspect",
+          "location": "old_quarry.cache_2",
+          "radius": 2.5,
+          "description": "Search the second cache"
+        },
+        {
+          "type": "inspect",
+          "location": "old_quarry.cache_3",
+          "radius": 2.5,
+          "description": "Search the third cache"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done.solo_scavenge",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "notoriety",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.12
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 1200,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "solo_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true
+    },
+    "solo_broker": {
+      "chapter": "act2_solo",
+      "title": "The Broker's Favor",
+      "description": "[Social, acting] Lysander Crane will help you - after an errand. Deliver a sealed box to a grave at the old cemetery and wait for the buyer. Don't step away. Whatever comes.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "nerve",
+          "value": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "Crane wants a favour first. They always do. Go and see what it is."
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "crane_box",
+          "description": "Get the box from Lysander Crane",
+          "waypoint": "black_market.broker"
+        },
+        {
+          "type": "reach",
+          "location": "cemetery.grave",
+          "radius": 4,
+          "name": "the grave with the skull"
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "nerve",
+            "op": ">=",
+            "value": 60
+          },
+          "description": "Wait by the grave for the buyer (a minute)",
+          "on_complete": [
+            {
+              "type": "npc",
+              "tag": "story_grave_shape",
+              "vanish": "smoke"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "The buyer",
+              "lines": [
+                {
+                  "text": "A hand in a grey glove takes the box. You never see the rest of them.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "Tell Crane: paid in full."
+              ]
+            },
+            {
+              "type": "take",
+              "item": "minecraft:chest",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "crane_paid",
+          "description": "Collect your fee from Crane",
+          "waypoint": "black_market.broker"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "take",
+          "item": "minecraft:chest",
+          "count": 1
+        },
+        {
+          "type": "set_var",
+          "name": "done.solo_broker",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "notoriety",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.3
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Acting: the job fit what your potion wants you to be. It settles deeper. (digestion)",
+            "color": "light_purple",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 1200,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "solo_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true,
+      "every": {
+        "seconds": 5,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "crane_box_given"
+                },
+                {
+                  "type": "near",
+                  "location": "cemetery.grave",
+                  "radius": 6
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "add_var",
+                "name": "nerve",
+                "amount": 5
+              },
+              {
+                "type": "if",
+                "condition": {
+                  "type": "var",
+                  "name": "nerve",
+                  "value": 30
+                },
+                "then": [
+                  {
+                    "type": "spawn",
+                    "location": "cemetery.grave",
+                    "dx": 5,
+                    "dz": 5,
+                    "tag": "story_grave_shape",
+                    "name": {
+                      "text": "?",
+                      "color": "dark_gray"
+                    },
+                    "npc": {
+                      "form": "minecraft:allay",
+                      "look_at_players": true
+                    }
+                  },
+                  {
+                    "type": "sound",
+                    "sound": "minecraft:ambient.soul_sand_valley.mood",
+                    "volume": 1,
+                    "pitch": 0.6
+                  },
+                  {
+                    "type": "actionbar",
+                    "target": "all",
+                    "text": {
+                      "text": "Something is standing in the fog at the edge of the graves. It doesn't come closer. Neither do you leave.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "condition": {
+                  "type": "all",
+                  "conditions": [
+                    {
+                      "type": "var",
+                      "name": "crane_box_given"
+                    },
+                    {
+                      "type": "var",
+                      "name": "nerve",
+                      "op": ">",
+                      "value": 0
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "type": "set_var",
+                    "name": "nerve",
+                    "value": 0
+                  },
+                  {
+                    "type": "actionbar",
+                    "target": "all",
+                    "text": {
+                      "text": "You stepped away. The waiting starts over.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "solo_marsh": {
+      "chapter": "act2_solo",
+      "title": "Ghost Light Marsh",
+      "description": "[Survival] Cross the haunted marsh at night to the shrine at its far end. The lights there eat at your nerve. If it frays too far, you'll run.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "The marsh west of the city. There's a shrine at the far end with an offering bowl nobody's emptied in years. Go at night - that's when it's worth it.",
+            "The lights will get into your head. When you start to feel like running, you're already late."
+          ]
+        },
+        {
+          "type": "time",
+          "set": "night"
+        },
+        {
+          "type": "waypoint",
+          "location": "ghost_marsh",
+          "name": {
+            "text": "Ghost Light Marsh",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "ghost_marsh.mid",
+          "radius": 6,
+          "name": "the middle of the marsh",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "ghost_marsh.mid",
+              "dz": 2,
+              "dy": 1,
+              "tag": "story_ghost_light",
+              "name": {
+                "text": "Ghost Light",
+                "color": "green"
+              },
+              "nbt": "{Health:4f,LifeTicks:60}"
+            },
+            {
+              "type": "add_var",
+              "name": "anomaly_events_seen",
+              "amount": 1
+            },
+            {
+              "type": "sound",
+              "sound": "minecraft:block.respawn_anchor.deplete",
+              "volume": 0.6,
+              "pitch": 1.4
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "A ghost light swells in front of you into something with a mouth - and pours around you like water round a stone. It never touches you. It goes looking for you, behind you, as if you'd moved.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "ghost_marsh.end",
+          "radius": 6,
+          "name": "the far end"
+        },
+        {
+          "type": "inspect",
+          "location": "ghost_marsh.shrine",
+          "radius": 2.5,
+          "description": "Touch the shrine"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 8
+        },
+        {
+          "type": "give",
+          "item": "minecraft:glow_berries",
+          "count": 4
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "In the offering bowl: coins, very old ones, and a handful of berries that glow. You take the coins. You leave the berries. Then you take the berries.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "done.solo_marsh",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "notoriety",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.12
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 1200,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "solo_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true,
+      "fail_when": [
+        {
+          "type": "quest_active",
+          "quest": "solo_marsh"
+        },
+        {
+          "type": "sanity",
+          "max": 0.15
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "You run. You don't decide to; your legs do. When you stop, the marsh is behind you and you are laughing, and you can't make it stop for a long time.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "sanity",
+          "amount": 0.2
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The job is still on the board. You can take it again.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ],
+      "every": {
+        "seconds": 5,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "near",
+              "location": "ghost_marsh.mid",
+              "radius": 40
+            },
+            "then": [
+              {
+                "type": "sanity",
+                "amount": -0.03
+              },
+              {
+                "type": "effect",
+                "effect": "minecraft:nausea",
+                "duration": 40
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "solo_forgery": {
+      "chapter": "act2_solo",
+      "title": "Forgery and Fire",
+      "description": "[Stealth/Puzzle, acting] Ambrose Hale collects other people's secrets. One of them is a ritual text you need. Wait for him to dine out, find the three numbers of his safe, borrow the text - and put it back before he misses it. Don't let the servants see you.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "forgery_returning",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "hale_digits",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "forgery_copied",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "wait_solo_forgery",
+          "value": 0
+        },
+        {
+          "type": "delay",
+          "ticks": 3600,
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "wait_solo_forgery",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "Hale's house, south of the cemetery. He dines out every evening - go then, not before.",
+            "He writes his safe combination in three places because he's old and forgets. Find them.",
+            "And we only borrow the text. It goes back in the safe once I've copied it, or he'll know."
+          ]
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "You have some time before evening. The city's yours until then.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "is_night"
+              },
+              {
+                "type": "var",
+                "name": "wait_solo_forgery"
+              }
+            ]
+          },
+          "description": "Wait for evening - Hale dines out after dark",
+          "_pacing": true,
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Hale's carriage has gone. The house is his servants' now.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "collector_house",
+          "radius": 14,
+          "name": "Hale's house",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "collector_house.servant_a",
+              "tag": "story_servant",
+              "name": {
+                "text": "Servant",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:none\",level:2,type:\"minecraft:taiga\"}}"
+              },
+              "yaw": 0
+            },
+            {
+              "type": "spawn",
+              "location": "collector_house.servant_c",
+              "tag": "story_servant",
+              "name": {
+                "text": "Servant",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:none\",level:2,type:\"minecraft:taiga\"}}"
+              },
+              "yaw": 0
+            },
+            {
+              "type": "npc",
+              "tag": "story_servant",
+              "route": [
+                "collector_house.servant_a",
+                "collector_house.servant_b",
+                "collector_house.servant_d",
+                "collector_house.servant_c"
+              ],
+              "loop": true,
+              "speed": 0.4
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "var",
+            "name": "hale_digits",
+            "value": 3
+          },
+          "description": "Find the three numbers of the safe"
+        },
+        {
+          "type": "trigger",
+          "id": "safe_open",
+          "description": "Open the safe",
+          "waypoint": "collector_house.safe"
+        },
+        {
+          "type": "reach",
+          "location": "rented_room.desk",
+          "radius": 5,
+          "description": "Bring the text home to Wren",
+          "on_complete": [
+            {
+              "type": "set_var",
+              "name": "forgery_returning",
+              "value": 1
+            },
+            {
+              "type": "remove_entities",
+              "tag": "story_servant"
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "Cipher. Of course it's cipher. Give me till morning.",
+                "Get some sleep. Then it goes back where you found it."
+              ]
+            },
+            {
+              "type": "store_day",
+              "name": "forgery_day"
+            },
+            {
+              "type": "delay",
+              "ticks": 3600,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "forgery_copied",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "description": "Wait while Wren copies the text (until morning)",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "days_since",
+                "name": "forgery_day",
+                "min": 1
+              },
+              {
+                "type": "var",
+                "name": "forgery_copied"
+              }
+            ]
+          },
+          "on_complete": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Wren",
+              "lines": [
+                "Done. My hand's cramped into a claw. Now put it back - quietly."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "collector_house",
+          "radius": 14,
+          "name": "Hale's house",
+          "description": "Go back to Hale's house",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "collector_house.servant_a",
+              "tag": "story_servant",
+              "name": {
+                "text": "Servant",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:none\",level:2,type:\"minecraft:taiga\"}}"
+              },
+              "yaw": 0
+            },
+            {
+              "type": "spawn",
+              "location": "collector_house.servant_c",
+              "tag": "story_servant",
+              "name": {
+                "text": "Servant",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "minecraft:villager",
+                "form_nbt": "{VillagerData:{profession:\"minecraft:none\",level:2,type:\"minecraft:taiga\"}}"
+              },
+              "yaw": 0
+            },
+            {
+              "type": "npc",
+              "tag": "story_servant",
+              "route": [
+                "collector_house.servant_a",
+                "collector_house.servant_b",
+                "collector_house.servant_d",
+                "collector_house.servant_c"
+              ],
+              "loop": true,
+              "speed": 0.4
+            }
+          ]
+        },
+        {
+          "type": "reach",
+          "location": "collector_house.safe",
+          "radius": 2,
+          "description": "Slip the text back into the safe",
+          "on_complete": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The text goes back exactly as it lay. Hale will never know it was gone.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "remove_entities",
+          "tag": "story_servant"
+        },
+        {
+          "type": "set_var",
+          "name": "done.solo_forgery",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "notoriety",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.3
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Acting: the job fit what your potion wants you to be. It settles deeper. (digestion)",
+            "color": "light_purple",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 1200,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "solo_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true,
+      "fail_when": [
+        {
+          "type": "quest_active",
+          "quest": "solo_forgery"
+        },
+        {
+          "type": "seen_by",
+          "tag": "story_servant",
+          "radius": 7,
+          "sneak_radius": 3
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "set_var",
+          "name": "wait_solo_forgery",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "forgery_copied",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "forgery_returning",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Servant",
+          "lines": [
+            "Thief! THIEF!"
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Out the window, over the wall, and nobody follows. Not tonight.",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_servant"
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The job is still on the board. You can take it again.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ],
+      "_pacing": true
+    },
+    "solo_failed": {
+      "chapter": "act2_solo",
+      "title": "The Failed Initiate",
+      "description": "[Investigation, acting] Another lone Beyonder died in the Silent House last month. Nobody has moved the body. Find out what killed him - so it doesn't kill you.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "His name was Teodor. Brewed his own, same as you. Then he stopped coming to the market. The Silent House, west side. Bring a strong stomach."
+          ]
+        },
+        {
+          "type": "spawn",
+          "location": "silent_house.diary",
+          "tag": "story_dead_initiate",
+          "name": {
+            "text": "Teodor",
+            "color": "dark_gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_3.png",
+            "pose": "sit",
+            "look_at_players": false
+          },
+          "yaw": 0,
+          "dx": 1,
+          "unique": true
+        },
+        {
+          "type": "waypoint",
+          "location": "silent_house",
+          "name": {
+            "text": "The Silent House",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "inspect",
+          "location": "silent_house.seals",
+          "radius": 2.5,
+          "description": "Look at the seals on the door"
+        },
+        {
+          "type": "inspect",
+          "location": "silent_house.mirror",
+          "radius": 2.5,
+          "description": "Look at the mirror"
+        },
+        {
+          "type": "inspect",
+          "location": "silent_house.diary",
+          "radius": 2.5,
+          "description": "Read what he left"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "digest",
+          "amount": 0.1
+        },
+        {
+          "type": "set_var",
+          "name": "lesson_digestion",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Too little digestion. A substitute for the main ingredient because the real one cost too much. Two small mistakes. He's still sitting at his desk.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "done.solo_failed",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "notoriety",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.3
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Acting: the job fit what your potion wants you to be. It settles deeper. (digestion)",
+            "color": "light_purple",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 1200,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "solo_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true
+    },
+    "solo_duel": {
+      "chapter": "act2_solo",
+      "title": "Midnight Duel",
+      "description": "[Combat, acting] Someone else on your road wants the same ingredients you do - same pathway, same sequence. They've asked to settle it at midnight behind the pawnshop.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "Somebody's been buying up the same things you need. Same pathway, same step - the market's small. They want it settled. Tonight, behind Crane's."
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "is_night"
+          },
+          "description": "Wait for night"
+        },
+        {
+          "type": "reach",
+          "location": "black_market",
+          "radius": 16,
+          "name": "behind the pawnshop",
+          "on_complete": [
+            {
+              "type": "beyonder",
+              "location": "black_market",
+              "tag": "story_duelist",
+              "count": 1,
+              "pathway": "player",
+              "sequence": 0,
+              "hostile": true,
+              "name": {
+                "text": "Rival Brewer",
+                "color": "dark_red"
+              },
+              "spread": 3,
+              "dz": -14
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "A figure steps out of the dark, already drinking something. Same smell as yours. Same potion.",
+                "italic": true,
+                "color": "gray"
+              }
+            }
+          ]
+        },
+        {
+          "type": "kill",
+          "tag": "story_duelist",
+          "description": "Win the duel"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "brewing_kit",
+          "sequence": 8,
+          "recipe": false,
+          "ingredients": "mod"
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "In their satchel: everything they'd bought. Everything you need. You don't feel as good about it as you thought you would.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "done.solo_duel",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "notoriety",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.3
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Acting: the job fit what your potion wants you to be. It settles deeper. (digestion)",
+            "color": "light_purple",
+            "italic": true
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 1200,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "solo_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true
+    },
+    "solo_mill": {
+      "chapter": "act2_solo",
+      "title": "Whispers Beneath the Mill",
+      "description": "[Dungeon/Spirit World] Something lives in the flooded cellar of the old mill and makes offers. Wren says go down, hear it out, and decide.",
+      "mode": "sequential",
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "The old mill on the dead stream. Something in the cellar knows things and wants things. Hear it out. Don't shake hands with it."
+          ]
+        },
+        {
+          "type": "waypoint",
+          "location": "old_mill",
+          "name": {
+            "text": "The old mill",
+            "color": "gold"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "location": "old_mill.cellar",
+          "radius": 6,
+          "name": "the flooded cellar",
+          "on_complete": [
+            {
+              "type": "spawn",
+              "location": "old_mill.spirit",
+              "tag": "story_mill_spirit",
+              "name": {
+                "text": "The Whisper",
+                "color": "dark_aqua"
+              },
+              "npc": {
+                "form": "minecraft:allay",
+                "look_at_players": true
+              },
+              "yaw": 0,
+              "unique": true
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "mill_decided",
+          "description": "Hear the whisper out"
+        },
+        {
+          "type": "condition",
+          "description": "Deal with what the whisper sends",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "var",
+                "name": "mill_choice",
+                "value": "accepted"
+              },
+              {
+                "type": "var",
+                "name": "mill_wraiths",
+                "value": 3
+              }
+            ]
+          }
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "done.solo_mill",
+          "value": 1
+        },
+        {
+          "type": "add_var",
+          "name": "act2_quests_completed",
+          "amount": 1
+        },
+        {
+          "type": "add_var",
+          "name": "notoriety",
+          "amount": 1
+        },
+        {
+          "type": "set_var",
+          "name": "board_busy",
+          "value": 0
+        },
+        {
+          "type": "digest",
+          "amount": 0.12
+        },
+        {
+          "type": "trigger",
+          "id": "board_done"
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 3
+          },
+          "then": [
+            {
+              "type": "delay",
+              "ticks": 1200,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "solo_advance8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 2
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "mentor_story_ready",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Nothing new today. Nobody needs you for a while - for once.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 4800,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act2_quests_completed",
+            "value": 4
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "board_rest",
+              "value": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 60,
+              "actions": [
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "A slow week. Nothing new for a little while.",
+                    "italic": true,
+                    "color": "gray"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "delay",
+              "ticks": 3000,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "board_rest",
+                  "value": 0
+                },
+                {
+                  "type": "actionbar",
+                  "target": "all",
+                  "text": {
+                    "text": "Wren has new jobs on the slate.",
+                    "italic": true,
+                    "color": "gold"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "repeatable": true
+    },
+    "solo_mill_fight": {
+      "hidden": true,
+      "silent": true,
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_mill_wraith",
+          "count": 3
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "mill_wraiths",
+          "value": 3
+        }
+      ]
+    },
+    "solo_advance8": {
+      "chapter": "act2_solo",
+      "title": "The Second Potion",
+      "description": "Two jobs done. When your potion has settled, Wren can get you the Sequence 8 formula - or you can find your own.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            "Two jobs, and you're still you. When that potion's settled, I can get you Crane's formula.",
+            "Or you can do it the hard way. Grisel sells what you can't find, if you smile. Don't smile at Grisel."
+          ]
+        }
+      ],
+      "mode": "sequential",
+      "waypoints": [
+        "rented_room.desk"
+      ],
+      "objectives": [
+        {
+          "type": "condition",
+          "condition": {
+            "type": "digestion",
+            "min": 0.95
+          },
+          "description": "Digest your current potion: act out its role until it settles",
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "Your potion has settled. Now you can take the next step.",
+                "color": "light_purple",
+                "italic": true
+              }
+            },
+            {
+              "type": "show_choice",
+              "choice": "offer_solo_advance8"
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "condition": {
+            "type": "has_brewing_kit",
+            "sequence": 8
+          },
+          "description": "Get the formula - from them, or your own way - and gather every ingredient it lists"
+        },
+        {
+          "type": "sequence",
+          "max": 8,
+          "description": "Brew the potion and drink it"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "sequence8_unlocked",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "Sequence 8. The world has more edges than it did this morning.",
+              "italic": true
+            }
+          ]
+        }
+      ]
+    },
+    "solo_gamble": {
+      "chapter": "act2_solo",
+      "title": "The Third Potion Gamble",
+      "description": "No mentor, no church, no Order. Track down the next formula, choose what goes in it - genuine or substitute, careful or quick - and brew it yourself.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            "Four jobs. People have noticed you. That means two things: you can get the next formula now, and you'd better.",
+            "Crane's got it. Grisel's got the makings - the real ones cost, the cheap ones are cheap for a reason. Teodor's still sitting at his desk, remember."
+          ]
+        },
+        {
+          "type": "set_var",
+          "name": "gamble_genuine",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "gamble_careful",
+          "value": 0
+        }
+      ],
+      "mode": "sequential",
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "gamble_formula",
+          "description": "Get the Sequence 7 formula from Lysander Crane",
+          "waypoint": "black_market.broker"
+        },
+        {
+          "type": "trigger",
+          "id": "gamble_makings",
+          "description": "Choose the main ingredient at Mother Grisel's",
+          "waypoint": "black_market.grisel"
+        },
+        {
+          "type": "trigger",
+          "id": "gamble_brewed",
+          "description": "Decide how to brew it - slowly or quickly",
+          "waypoint": "rented_room.desk"
+        },
+        {
+          "type": "condition",
+          "description": "Brew the Sequence 7 potion in your cauldron and drink it",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "sequence",
+                "max": 7
+              },
+              {
+                "type": "var",
+                "name": "gamble_failed"
+              }
+            ]
+          }
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "unstable_brew"
+          },
+          "then": [
+            {
+              "type": "sanity",
+              "amount": -0.2
+            },
+            {
+              "type": "digest",
+              "amount": 0.3
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Stronger - you can feel it in your teeth - and something in you is loose now, rattling.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "convergence_mission_result",
+            "value": "clean"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "It goes down clean. One small strange thing: all evening, your shadow is half a second late.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 60,
+          "actions": [
+            {
+              "type": "effect",
+              "effect": "minecraft:darkness",
+              "duration": 160
+            },
+            {
+              "type": "effect",
+              "effect": "minecraft:nausea",
+              "duration": 200
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The room folds away. For a moment you can see through whatever has been standing between you and the world.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "Your village - before. Whole. Evening light. And in the middle of the square, sitting on the bench as if he owned it: a hooded figure, waiting.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "Behind you, from very far away and very close: a pair of hands. Not touching you. Reaching for you, and being held back.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                {
+                  "text": "Then it closes, like an eye.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "set_var",
+              "name": "clue.solo_vision",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "anomaly_events_seen",
+              "amount": 1
+            },
+            {
+              "type": "delay",
+              "ticks": 200,
+              "actions": [
+                {
+                  "type": "start_quest",
+                  "quest": "solo_closing"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "requires_sequence": 8
+    },
+    "solo_locket_mill": {
+      "hidden": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "path",
+          "value": "solo"
+        },
+        {
+          "type": "var",
+          "name": "act2"
+        },
+        {
+          "type": "near",
+          "location": "old_mill.cellar",
+          "radius": 7
+        }
+      ],
+      "on_start": [
+        {
+          "type": "add_var",
+          "name": "locket_reactions",
+          "amount": 1
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.8,
+          "pitch": 0.6
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "The locket buzzes against your skin, like a bee in a jar, the moment your foot touches the cellar water.",
+            "color": "aqua",
+            "italic": true
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "solo_closing": {
+      "chapter": "act2_solo",
+      "title": "No Longer Anonymous",
+      "description": "Three letters were slipped under your door overnight.",
+      "on_start": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            "You've got mail. Three letters. Nobody has ever got three letters in this street."
+          ]
+        },
+        {
+          "type": "document",
+          "id": "letter_grey_wax"
+        },
+        {
+          "type": "document",
+          "id": "letter_church_seal"
+        },
+        {
+          "type": "document",
+          "id": "letter_no_seal"
+        }
+      ],
+      "objectives": [
+        {
+          "type": "trigger",
+          "id": "letters_read",
+          "description": "Talk to Wren about the letters",
+          "waypoint": "rented_room.desk"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "set_var",
+          "name": "act2_complete",
+          "value": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 100,
+          "actions": [
+            {
+              "type": "title",
+              "title": {
+                "text": "End of Act 2",
+                "color": "gold"
+              },
+              "subtitle": "The Initiate",
+              "stay": 100
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 360,
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "act3_solo_start"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "interactions": [
+    {
+      "id": "solo_quiet_talk",
+      "entity": {
+        "tag": "story_wren_room"
+      },
+      "priority": 4,
+      "if": [
+        {
+          "type": "var",
+          "name": "mentor_story_ready"
+        },
+        {
+          "type": "var",
+          "name": "mentor_story_heard",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "mentor_story_heard",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            {
+              "text": "No jobs today. Wren stays anyway, sitting on your windowsill like it's a perfectly normal place to sit.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            {
+              "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
+              "italic": true,
+              "color": "gray"
+            },
+            "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
+            "He did fine. For a while. ...I check on you more than I need to. That's why."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wren_intro2",
+      "entity": {
+        "tag": "story_wren_room"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act2_solo_arrival"
+        },
+        {
+          "type": "var",
+          "name": "solo_intro_seen",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "solo_intro_seen",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "First week's paid. After that it's on you, so you'll want work. I've got a slate of it - jobs nobody with a badge will take.",
+            "Do two, and I'll get you your next formula. Crane owes me. Do four, and you'll have earned a proper go at something bigger.",
+            "Jobs that suit your potion make it settle. Acting, the old hands call it. And every job takes a bite out of your nerve - watch that. People who don't, end up on my other slate.",
+            "That's the slate. Go on - it won't do itself."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "solo_intro"
+        }
+      ]
+    },
+    {
+      "id": "quarry_cache_1",
+      "block": {
+        "location": "old_quarry.cache_1",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_scavenge"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 4
+        },
+        {
+          "type": "give",
+          "item": "minecraft:amethyst_shard",
+          "count": 2
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Rough emeralds and amethyst, wrapped in oilcloth. Somebody meant to come back for these.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quarry_cache_2",
+      "block": {
+        "location": "old_quarry.cache_2",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_scavenge"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 4
+        },
+        {
+          "type": "give",
+          "item": "minecraft:amethyst_shard",
+          "count": 2
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Rough emeralds and amethyst, wrapped in oilcloth. Somebody meant to come back for these.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quarry_cache_3",
+      "block": {
+        "location": "old_quarry.cache_3",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_scavenge"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 4
+        },
+        {
+          "type": "give",
+          "item": "minecraft:amethyst_shard",
+          "count": 2
+        },
+        {
+          "type": "actionbar",
+          "target": "all",
+          "text": {
+            "text": "Rough emeralds and amethyst, wrapped in oilcloth. Somebody meant to come back for these.",
+            "italic": true,
+            "color": "gray"
+          }
+        }
+      ]
+    },
+    {
+      "id": "crane_favor",
+      "entity": {
+        "tag": "story_bm_broker"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_broker"
+        },
+        {
+          "type": "var",
+          "name": "crane_box_given",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "crane_box_given",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lysander Crane",
+          "lines": [
+            "A box. A grave. A minute of patience. If you run, I'll know, and so will they.",
+            "Whatever you see while you wait - you didn't see it."
+          ]
+        },
+        {
+          "type": "give_item",
+          "item": "minecraft:chest",
+          "name": {
+            "text": "Sealed Box",
+            "color": "dark_gray"
+          },
+          "lore": [
+            "Heavier on one side than the other."
+          ],
+          "custom_model_data": 731015
+        },
+        {
+          "type": "waypoint",
+          "location": "cemetery",
+          "name": {
+            "text": "The old cemetery",
+            "color": "gold"
+          }
+        },
+        {
+          "type": "trigger",
+          "id": "crane_box"
+        }
+      ]
+    },
+    {
+      "id": "crane_fee",
+      "entity": {
+        "tag": "story_bm_broker"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_broker"
+        },
+        {
+          "type": "var",
+          "name": "nerve",
+          "op": ">=",
+          "value": 60
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lysander Crane",
+          "lines": [
+            "Paid in full. Good. You stood still - most people don't. I'll remember that when it's time to sell you something."
+          ]
+        },
+        {
+          "type": "give",
+          "item": "minecraft:emerald",
+          "count": 10
+        },
+        {
+          "type": "trigger",
+          "id": "crane_paid"
+        }
+      ]
+    },
+    {
+      "id": "hale_clue_1",
+      "block": {
+        "location": "collector_house.clue_1",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_forgery"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A calendar on the wall. One date circled hard enough to tear the paper: the 7th.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "hale_digits",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "hale_clue_2",
+      "block": {
+        "location": "collector_house.clue_2",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_forgery"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A clock that has stopped. Someone stopped it on purpose, at four o'clock.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "hale_digits",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "hale_clue_3",
+      "block": {
+        "location": "collector_house.clue_3",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_forgery"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "A ledger of 'acquisitions'. The newest entry is numbered 2 - the rest are crossed out.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "add_var",
+          "name": "hale_digits",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "hale_safe",
+      "block": {
+        "location": "collector_house.safe",
+        "radius": 2.5
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_forgery"
+        },
+        {
+          "type": "var",
+          "name": "hale_digits",
+          "value": 3
+        },
+        {
+          "type": "var",
+          "name": "forgery_returning",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "hale_code"
+        }
+      ]
+    },
+    {
+      "id": "teodor_seals",
+      "block": {
+        "location": "silent_house.seals",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_failed"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "He sealed his own door from the inside, with wax and chalk. Whatever he was afraid of, he thought it would come in. It came out.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teodor_mirror",
+      "block": {
+        "location": "silent_house.mirror",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_failed"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The mirror is covered. Under the cloth, someone has scratched into the glass: NOT MY FACE NOT MY FACE NOT",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teodor_diary",
+      "block": {
+        "location": "silent_house.diary",
+        "radius": 2.5
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_failed"
+      },
+      "once": true,
+      "actions": [
+        {
+          "type": "document",
+          "id": "teodor_s_notes"
+        }
+      ]
+    },
+    {
+      "id": "mill_spirit",
+      "entity": {
+        "tag": "story_mill_spirit"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_mill"
+        },
+        {
+          "type": "var",
+          "name": "mill_choice",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "The Whisper",
+          "lines": [
+            {
+              "text": "A voice from the water, close to your ear, though the water is ten feet away.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Lonely road. Long road. I can make it shorter. Everything your next potion wants - all of it - in exchange for a little of you.",
+            "Not much. You won't miss it. You might not even notice which part."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "mill_bargain"
+        }
+      ]
+    },
+    {
+      "id": "wren_slate",
+      "entity": {
+        "tag": "story_wren_room"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_board"
+      },
+      "actions": [
+        {
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "board_rest"
+          },
+          "then": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                "Slate's empty. Nobody's paying for anything today.",
+                "Go get some air. Eat something that isn't bread. I'll find us more by tonight."
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Wren",
+              "lines": [
+                "What'll it be?"
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "solo_board_menu"
+            }
+          ],
+          "_pacing": true
+        }
+      ]
+    },
+    {
+      "id": "crane_gamble",
+      "entity": {
+        "tag": "story_bm_broker"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_gamble"
+        },
+        {
+          "type": "var",
+          "name": "gamble_formula_ok",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Lysander Crane",
+          "lines": [
+            "The third formula. For you, after the cemetery - twelve. For anyone else, forty."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "gamble_formula"
+        }
+      ]
+    },
+    {
+      "id": "grisel_gamble",
+      "entity": {
+        "tag": "story_bm_grisel"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_gamble"
+        },
+        {
+          "type": "var",
+          "name": "gamble_formula_ok"
+        },
+        {
+          "type": "var",
+          "name": "gamble_makings_ok",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Mother Grisel",
+          "lines": [
+            "The main ingredient. I've got the real thing, and I've got something that smells like it. Your neck, pet."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "gamble_makings"
+        }
+      ]
+    },
+    {
+      "id": "desk_gamble",
+      "block": {
+        "location": "rented_room.desk",
+        "radius": 2.5
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_gamble"
+        },
+        {
+          "type": "var",
+          "name": "gamble_makings_ok"
+        },
+        {
+          "type": "var",
+          "name": "gamble_brewed_ok",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "show_choice",
+          "choice": "gamble_brew"
+        }
+      ]
+    },
+    {
+      "id": "wren_gamble",
+      "entity": {
+        "tag": "story_wren_room"
+      },
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "solo_gamble"
+        },
+        {
+          "type": "var",
+          "name": "gamble_makings_ok"
+        },
+        {
+          "type": "var",
+          "name": "gamble_brewed_ok",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "Brew it here, at the desk. I'll be downstairs. Shout if you start seeing two of me."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "gamble_brew"
+        }
+      ]
+    },
+    {
+      "id": "wren_letters",
+      "entity": {
+        "tag": "story_wren_room"
+      },
+      "if": {
+        "type": "quest_active",
+        "quest": "solo_closing"
+      },
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Wren",
+          "lines": [
+            "Grey wax. You know who that is. 'We know where she is.' ...Course they do. Doesn't mean they'll ever tell you.",
+            "Your mother's not in this city. She's somewhere very far, and the grey-coats know where.",
+            "Whatever you do next, you won't be doing it alone. I've decided. Don't argue."
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "letters_read"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_solo_advance8_0",
+      "entity": {
+        "tag": "story_wren"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_solo_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9,
+            "max": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_solo_advance8"
+        }
+      ]
+    },
+    {
+      "id": "reoffer_solo_advance8_1",
+      "entity": {
+        "tag": "story_wren_room"
+      },
+      "if": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "var",
+            "name": "kit8_solo_advance8",
+            "value": "refused"
+          },
+          {
+            "type": "sequence",
+            "min": 9,
+            "max": 9
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "has_brewing_kit",
+              "sequence": 8
+            }
+          }
+        ]
+      },
+      "priority": 5,
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            "Changed your mind? The offer stands. Offers like this don't, usually."
+          ]
+        },
+        {
+          "type": "show_choice",
+          "choice": "offer_solo_advance8"
+        }
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "hale_code",
+      "speaker": "The safe",
+      "lines": [
+        {
+          "text": "Three dials. Which order? Calendar, clock, ledger - or the order you found them?",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "742",
+          "text": "7 - 4 - 2",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Click. Click. Clunk.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "document",
+              "id": "on_the_unsealing_of_doors"
+            },
+            {
+              "type": "set_var",
+              "name": "clue.hale_grey_coat",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "safe_open"
+            }
+          ]
+        },
+        {
+          "id": "247",
+          "text": "2 - 4 - 7",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Nothing. A bell rings somewhere deeper in the house.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "sanity",
+              "amount": -0.03
+            }
+          ]
+        },
+        {
+          "id": "472",
+          "text": "4 - 7 - 2",
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Nothing. Footsteps upstairs stop, then start again.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "sanity",
+              "amount": -0.03
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mill_bargain",
+      "speaker": "The Whisper",
+      "lines": [
+        "Well?"
+      ],
+      "options": [
+        {
+          "id": "accept",
+          "text": "Accept the bargain",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "mill_choice",
+              "value": "accepted"
+            },
+            {
+              "type": "set_var",
+              "name": "mill_bargain",
+              "value": 1
+            },
+            {
+              "type": "brewing_kit",
+              "sequence": 8,
+              "recipe": false,
+              "ingredients": "all"
+            },
+            {
+              "type": "sanity",
+              "amount": -0.3
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Whisper",
+              "lines": [
+                "Done. Done done done.",
+                {
+                  "text": "Something leaves you - a name, maybe, or a colour. You can't tell which.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_mill_spirit",
+              "vanish": "shadow"
+            },
+            {
+              "type": "trigger",
+              "id": "mill_decided"
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Refuse",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "mill_choice",
+              "value": "refused"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "The Whisper",
+              "lines": [
+                "Then I'll take it anyway."
+              ]
+            },
+            {
+              "type": "npc",
+              "tag": "story_mill_spirit",
+              "vanish": "shadow"
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "old_mill.spirit",
+              "tag": "story_mill_wraith",
+              "name": {
+                "text": "Drowned Whisper",
+                "color": "dark_red"
+              },
+              "dx": -2,
+              "dz": 0,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "old_mill.spirit",
+              "tag": "story_mill_wraith",
+              "name": {
+                "text": "Drowned Whisper",
+                "color": "dark_red"
+              },
+              "dx": 0,
+              "dz": 0,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true
+            },
+            {
+              "type": "spawn",
+              "entity": "minecraft:vex",
+              "location": "old_mill.spirit",
+              "tag": "story_mill_wraith",
+              "name": {
+                "text": "Drowned Whisper",
+                "color": "dark_red"
+              },
+              "dx": 2,
+              "dz": 0,
+              "nbt": "{Health:12f,Attributes:[{id:\"minecraft:generic.max_health\",base:12d}]}",
+              "persistent": true
+            },
+            {
+              "type": "start_quest",
+              "quest": "solo_mill_fight"
+            },
+            {
+              "type": "trigger",
+              "id": "mill_decided"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solo_board_menu",
+      "speaker": "Wren",
+      "lines": [
+        {
+          "text": "Wren's slate: chalk, half rubbed out, in three different handwritings. Any four. Acting jobs suit your potion.",
+          "italic": true,
+          "color": "gray"
+        },
+        {
+          "text": "Done: {var:act2_quests_completed} of 4",
+          "color": "gold"
+        }
+      ],
+      "options": [
+        {
+          "id": "solo_scavenge",
+          "text": "[Gathering] Scavenger's Round",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "solo_scavenge",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "solo_scavenge"
+            }
+          ]
+        },
+        {
+          "id": "solo_broker",
+          "text": "[Social] The Broker's Favor  (acting)",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "solo_broker",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "solo_broker"
+            }
+          ]
+        },
+        {
+          "id": "solo_marsh",
+          "text": "[Survival] Ghost Light Marsh",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "solo_marsh",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "solo_marsh"
+            }
+          ]
+        },
+        {
+          "id": "solo_forgery",
+          "text": "[Stealth/Puzzle] Forgery and Fire  (acting)",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "solo_forgery",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "solo_forgery"
+            }
+          ]
+        },
+        {
+          "id": "solo_failed",
+          "text": "[Investigation] The Failed Initiate  (acting)",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "solo_failed",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "solo_failed"
+            }
+          ]
+        },
+        {
+          "id": "solo_duel",
+          "text": "[Combat] Midnight Duel  (acting)",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "solo_duel",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "solo_duel"
+            }
+          ]
+        },
+        {
+          "id": "solo_mill",
+          "text": "[Dungeon/Spirit World] Whispers Beneath the Mill",
+          "visible_if": [
+            {
+              "type": "quest_completed",
+              "quest": "solo_mill",
+              "invert": true
+            }
+          ],
+          "if": {
+            "type": "var",
+            "name": "board_busy",
+            "invert": true
+          },
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "solo_mill"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "Not now",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "gamble_formula",
+      "speaker": "Lysander Crane",
+      "lines": [
+        "Twelve."
+      ],
+      "options": [
+        {
+          "id": "buy",
+          "text": "Pay 12 emeralds",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 12
+          },
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 12
+            },
+            {
+              "type": "set_var",
+              "name": "gamble_formula_ok",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "gamble_formula"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Lysander Crane",
+              "lines": [
+                "Read it twice. Then read it again."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "text": "I'll come back with the money",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "gamble_makings",
+      "speaker": "Mother Grisel",
+      "lines": [
+        "Real or not?"
+      ],
+      "options": [
+        {
+          "id": "genuine",
+          "text": "The genuine article (15 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 15
+          },
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 15
+            },
+            {
+              "type": "set_var",
+              "name": "gamble_genuine",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "gamble_makings_ok",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "gamble_makings"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Mother Grisel",
+              "lines": [
+                "Good choice. Teodor didn't make it."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "substitute",
+          "text": "The substitute (3 emeralds)",
+          "if": {
+            "type": "has_item",
+            "item": "minecraft:emerald",
+            "count": 3
+          },
+          "actions": [
+            {
+              "type": "take",
+              "item": "minecraft:emerald",
+              "count": 3
+            },
+            {
+              "type": "set_var",
+              "name": "gamble_genuine",
+              "value": 0
+            },
+            {
+              "type": "set_var",
+              "name": "gamble_makings_ok",
+              "value": 1
+            },
+            {
+              "type": "trigger",
+              "id": "gamble_makings"
+            },
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Mother Grisel",
+              "lines": [
+                "Cheap. Cheap cheap. Don't come crying."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gamble_brew",
+      "speaker": "You",
+      "lines": [
+        {
+          "text": "The formula, the makings, a cold room. How do you do this?",
+          "italic": true,
+          "color": "gray"
+        }
+      ],
+      "options": [
+        {
+          "id": "careful",
+          "text": "Slowly - by the book, every step, all night",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "gamble_careful",
+              "value": 1
+            },
+            {
+              "type": "set_var",
+              "name": "gamble_brewed_ok",
+              "value": 1
+            },
+            {
+              "type": "time",
+              "add": 6000
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "gamble_genuine",
+                "value": 1
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "convergence_mission_result",
+                  "value": "clean"
+                },
+                {
+                  "type": "brewing_kit",
+                  "sequence": 7,
+                  "ingredients": "all"
+                },
+                {
+                  "type": "set_var",
+                  "name": "sequence7_unlocked",
+                  "value": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "The method is sound. The makings are real. Everything you need is laid out: now brew it in your cauldron, and drink it.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_var",
+                  "name": "convergence_mission_result",
+                  "value": "messy"
+                },
+                {
+                  "type": "set_var",
+                  "name": "unstable_brew",
+                  "value": 1
+                },
+                {
+                  "type": "brewing_kit",
+                  "sequence": 7,
+                  "ingredients": "all"
+                },
+                {
+                  "type": "set_var",
+                  "name": "sequence7_unlocked",
+                  "value": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Something's off with it - you can smell it - but it'll take. It'll take hard. Brew it, drink it, and hold on.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "gamble_brewed"
+            }
+          ]
+        },
+        {
+          "id": "quick",
+          "text": "Quickly - push the heat, trust your gut",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "gamble_careful",
+              "value": 0
+            },
+            {
+              "type": "set_var",
+              "name": "gamble_brewed_ok",
+              "value": 1
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "gamble_genuine",
+                "value": 1
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "convergence_mission_result",
+                  "value": "messy"
+                },
+                {
+                  "type": "set_var",
+                  "name": "unstable_brew",
+                  "value": 1
+                },
+                {
+                  "type": "brewing_kit",
+                  "sequence": 7,
+                  "ingredients": "all"
+                },
+                {
+                  "type": "set_var",
+                  "name": "sequence7_unlocked",
+                  "value": 1
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Something's off with it - you can smell it - but it'll take. It'll take hard. Brew it, drink it, and hold on.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_var",
+                  "name": "convergence_mission_result",
+                  "value": "failed"
+                },
+                {
+                  "type": "sanity",
+                  "amount": -0.15
+                },
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "It curdles before it's half done. You taste it anyway - you can't help it - and the world tilts.",
+                      "italic": true,
+                      "color": "gray"
+                    }
+                  ]
+                },
+                {
+                  "type": "if",
+                  "condition": {
+                    "type": "var",
+                    "name": "act2_quests_completed",
+                    "op": ">=",
+                    "value": 6
+                  },
+                  "then": [
+                    {
+                      "type": "brewing_kit",
+                      "sequence": 7,
+                      "ingredients": "all"
+                    },
+                    {
+                      "type": "set_var",
+                      "name": "sequence7_unlocked",
+                      "value": 1
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Lysander Crane",
+                      "lines": [
+                        "Heard you botched it. With your record? Here - a clean set. On credit."
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_var",
+                      "name": "seq7_owed",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "type": "set_var",
+                  "name": "gamble_failed",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "gamble_brewed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offer_solo_advance8",
+      "speaker": "Wren",
+      "lines": [
+        "Crane owes me a favour. I can turn it into your next formula, and the parts he's got lying around.",
+        "Or you can do it the hard way. I won't think less of you. I'll think you're mad, but not less."
+      ],
+      "options": [
+        {
+          "id": "take",
+          "text": "Accept the formula",
+          "actions": [
+            {
+              "type": "brewing_kit",
+              "sequence": 8,
+              "ingredients": "mod"
+            },
+            {
+              "type": "set_var",
+              "name": "kit8_solo_advance8",
+              "value": "taken"
+            },
+            {
+              "type": "add_var",
+              "name": "faction_debt",
+              "amount": 1
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "The formula, and most of what it calls for. Somewhere, someone writes your name in a ledger.",
+                "color": "light_purple",
+                "italic": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": "Refuse - find it yourself",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "kit8_solo_advance8",
+              "value": "refused"
+            },
+            {
+              "type": "add_var",
+              "name": "independence",
+              "amount": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "No. If I'm going to climb, I'll find my own ladder.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "bm_found",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "set_var",
+                  "name": "bm_password",
+                  "value": 1
+                },
+                {
+                  "type": "delay",
+                  "ticks": 200,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "A folded note in your pocket you didn't put there: 'Under Crane's pawnshop. A grey lantern, unlit. - a friend'",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "black_market.entrance",
+                      "name": {
+                        "text": "Under the pawnshop",
+                        "color": "gold"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "hoard_pages",
+                "invert": true
+              },
+              "then": [
+                {
+                  "type": "delay",
+                  "ticks": 400,
+                  "actions": [
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Rumour has it a dead collector hid formulas all over the countryside. Innkeepers and elders talk.",
+                        "color": "gray",
+                        "italic": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "documents": {
+    "letter_grey_wax": {
+      "title": "Letter, Grey Wax",
+      "author": "H.",
+      "style": "letter",
+      "pages": [
+        "We noticed.\n\nYou'll want to know where she is. We know - which is more than anyone else in this city can say.\n\nThink about it.\n\n- H."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "letter_church_seal": {
+      "title": "Letter, Church Seal",
+      "author": "A Deacon",
+      "style": "official",
+      "pages": [
+        "To the independent practitioner at the rented room:\n\nThe Church is aware of you. This is an invitation, not a warning. It can become a warning."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "letter_no_seal": {
+      "title": "Letter, No Seal",
+      "author": "Crane's people",
+      "style": "note",
+      "pages": [
+        "Kid -\n\nThe ring wants you. Good money. Better protection than you think you need.\n\nThe grey-coats are asking about you. That's not a compliment."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    },
+    "on_the_unsealing_of_doors": {
+      "title": "On the Unsealing of Doors",
+      "author": "Unknown",
+      "style": "book",
+      "pages": [
+        "A door is a promise that the other side exists.\n\nTo open one that is not there, you must first believe in the room behind it - more than you believe in the wall.",
+        "Margin note, in Hale's hand: 'Bought from a grey-coat. Says the Order no longer needs it. Why sell what you don't need? Why sell it to ME?'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    },
+    "teodor_s_notes": {
+      "title": "Teodor's Notes",
+      "author": "Teodor",
+      "style": "note",
+      "pages": [
+        "Sequence 8 today. Didn't wait for the first to settle - who has time? Crane wanted 15 for the main ingredient. Got a substitute for 3.",
+        "Day 4. Hands not mine in the mornings.\nDay 6. Act the part, they say. WHICH part. There are two of me and we don't agree.",
+        "If you're reading this: let it settle. Act it out until it's quiet. Pay the 15."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act2_complete"
+      }
+    }
+  }
+}

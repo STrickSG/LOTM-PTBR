@@ -30,12 +30,15 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import static de.jakob.lotm.events.LuckHandler.capForSequence;
+
 public class BlessingAbility extends SelectableAbility {
     private static final String CONFIG = "lotm_blessing";
     public static final int KIND_COUNT = 6;
+    private static final int[] PEOPLE = {3, 2};
+    private static final int[] RECIPE = {9, 8, 7, 6, 5, 4, 3, 2, 1};
     private static final int[] MONEY = {9, 8, 7, 6, 5};
     private static final int[] CRAFT = {9, 8, 7, 6, 5, 4, 3, 2};
-    private static final int[] PEOPLE = {3, 2};
     private static final DustParticleOptions dust = new DustParticleOptions(
             new Vector3f(192 / 255f, 246 / 255f, 252 / 255f),
             1.75f
@@ -48,9 +51,11 @@ public class BlessingAbility extends SelectableAbility {
         postsUsedAbilityEventManually = true;
         interactionRadius = 2;
         canBeShared = false;
-
+        cannotBeStolen = true;
+        canBeReplicated = false;
+        canBeCopied = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(8500f, 5000f, 3500f, 2350f, 2275f));
+        dynamicSpirituality = new LinkedList<>(List.of(35000f, 25000f, 20000f, 15000f, 10000f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 2, 3, 3, 4));
@@ -66,34 +71,26 @@ public class BlessingAbility extends SelectableAbility {
         return 750;
     }
 
-    @Override
-    public void useAbility(ServerLevel serverLevel, LivingEntity entity, boolean consumeSpirituality, boolean hasToHaveAbility, boolean hasToMeetRequirements, boolean isCopied) {
-        if (getSelectedAbilityIndex(entity.getUUID()) == 4 && spendsLuck(entity) && !hasFullLuck(entity)) {
-            if (entity instanceof ServerPlayer player) {
-                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.blessing.full_luck").withColor(0xFFc0f6fc));
-            }
-            return;
-        }
-        super.useAbility(serverLevel, entity, consumeSpirituality, hasToHaveAbility, hasToMeetRequirements, isCopied);
-    }
-
     public static int best(int casterSequence) {
-        return casterSequence <= 2 ? casterSequence : casterSequence + 1;
+        return casterSequence + 1;
     }
 
     public static int[] sequences(int kind, int casterSequence) {
         int[] all = switch (kind) {
             case LuckHandler.GIFT_POUNDS, LuckHandler.GIFT_VALUABLES -> MONEY;
-            case LuckHandler.GIFT_CHARACTERISTIC, LuckHandler.GIFT_RECIPE, LuckHandler.GIFT_SUPPLEMENTARY -> CRAFT;
+            case LuckHandler.GIFT_CHARACTERISTIC, LuckHandler.GIFT_SUPPLEMENTARY -> CRAFT;
+            case LuckHandler.GIFT_RECIPE -> RECIPE;
             case LuckHandler.GIFT_BEYONDER -> PEOPLE;
             default -> new int[0];
         };
-        int limit = best(casterSequence);
+        int strongest = kind == LuckHandler.GIFT_CHARACTERISTIC
+                ? Math.max(4, best(casterSequence))
+                : best(casterSequence);
         int count = 0;
-        for (int value : all) if (value >= limit) count++;
+        for (int value : all) if (value >= strongest) count++;
         int[] kept = new int[count];
         int index = 0;
-        for (int value : all) if (value >= limit) kept[index++] = value;
+        for (int value : all) if (value >= strongest) kept[index++] = value;
         return kept;
     }
 
@@ -116,25 +113,12 @@ public class BlessingAbility extends SelectableAbility {
         };
     }
 
-    public static String mark(int kind) {
-        return switch (kind) {
-            case LuckHandler.GIFT_POUNDS -> "Pd";
-            case LuckHandler.GIFT_VALUABLES -> "Vl";
-            case LuckHandler.GIFT_CHARACTERISTIC -> "Ch";
-            case LuckHandler.GIFT_RECIPE -> "Rc";
-            case LuckHandler.GIFT_SUPPLEMENTARY -> "Su";
-            case LuckHandler.GIFT_BEYONDER -> "By";
-            default -> "";
-        };
-    }
-
     @Override
     protected String[] getAllAbilityNames() {
         return new String[]{
                 "ability.lotmcraft.blessing.share",
                 "ability.lotmcraft.blessing.group",
                 "ability.lotmcraft.blessing.cleanse",
-                "ability.lotmcraft.blessing.amount",
                 "ability.lotmcraft.blessing.apply"
         };
     }
@@ -146,8 +130,7 @@ public class BlessingAbility extends SelectableAbility {
             case 0 -> share(serverLevel, player, false, look(player));
             case 1 -> share(serverLevel, player, true, look(player));
             case 2 -> cleanse(serverLevel, player, look(player));
-            case 3 -> amount(serverLevel, player, look(player));
-            case 4 -> PacketHandler.sendToPlayer(player, menu(player));
+            case 3 -> PacketHandler.sendToPlayer(player, menu(player));
             default -> {
             }
         }
@@ -161,46 +144,61 @@ public class BlessingAbility extends SelectableAbility {
         player.getPersistentData().put(CONFIG, tag);
     }
 
-    public void applyFromWheel(ServerPlayer player, int kind, int sequence) {
-        if (!allowed(kind, sequence, casterSequence(player))) return;
-        if (spendsLuck(player) && !hasFullLuck(player)) {
-            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.blessing.full_luck").withColor(0xFFc0f6fc));
+    public static int luckCost(int sequence, int casterSequence) {
+        if (casterSequence <= 0) return 0;
+        int pool = capForSequence(casterSequence);
+        if (pool <= 0) return 0;
+        int strong = strongestOffered(casterSequence);
+        int weak = weakestOffered(casterSequence);
+        if (strong == Integer.MAX_VALUE || sequence <= strong) return pool;
+        int span = weak - strong + 1;
+        int steps = weak - sequence + 1;
+        int cost = pool * steps / span;
+        return cost <= 0 ? 1 : cost;
+    }
+
+    public static int strongestOffered(int casterSequence) {
+        int strong = Integer.MAX_VALUE;
+        for (int kind = LuckHandler.GIFT_POUNDS; kind < KIND_COUNT; kind++) {
+            for (int value : sequences(kind, casterSequence)) strong = Math.min(strong, value);
+        }
+        return strong;
+    }
+
+    private static int weakestOffered(int casterSequence) {
+        int weak = 0;
+        for (int kind = LuckHandler.GIFT_POUNDS; kind < KIND_COUNT; kind++) {
+            for (int value : sequences(kind, casterSequence)) weak = Math.max(weak, value);
+        }
+        return weak;
+    }
+
+    public void applyFromWheel(ServerPlayer player, int kind, int sequence, int amount, String pathway) {
+        int caster = casterSequence(player);
+        if (kind < LuckHandler.GIFT_POUNDS || kind >= KIND_COUNT) return;
+        if (!allowed(kind, sequence, caster)) return;
+        boolean named = kind == LuckHandler.GIFT_CHARACTERISTIC || kind == LuckHandler.GIFT_BEYONDER;
+        if (named && !BeyonderData.implementedPathways.contains(pathway)) return;
+        int luck = player.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
+        int cost = luckCost(sequence, caster);
+        if (cost > 0 && luck < cost) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.blessing.full_luck", cost).withColor(0xFFc0f6fc));
             return;
         }
         ServerLevel level = player.serverLevel();
         LivingEntity looked = look(player);
         saveConfig(player, kind, sequence);
-        grant(level, player, looked == null ? player : looked, kind, sequence);
-        payLuck(player);
+        boolean chosen = caster <= 0;
+        grant(level, player, looked == null ? player : looked, kind, chosen ? amount : 1, chosen, named ? pathway : "", sequence);
+        if (cost <= 0) return;
+        if (cost >= luck) AbilityUtil.setTargetLuck(player, player, 0);
+        else AbilityUtil.addTargetLuck(player, player, -cost);
     }
 
-    private void payLuck(ServerPlayer player) {
-        int sequence = BeyonderData.getSequence(player);
-        if (sequence > 2) {
-            AbilityUtil.setTargetLuck(player, player, 0);
-            return;
-        }
-        int luck = player.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
-        int cost = switch (sequence) {
-            case 2 -> luck / 2;
-            case 1 -> luck / 4;
-            default -> 0;
-        };
-        if (cost > 0) AbilityUtil.addTargetLuck(player, player, -cost);
-    }
-
-    private boolean spendsLuck(LivingEntity entity) {
-        return BeyonderData.getSequence(entity) > 2;
-    }
-
-    private boolean hasFullLuck(LivingEntity entity) {
-        int cap = LuckHandler.capForSequence(BeyonderData.getSequence(entity));
-        return cap > 0 && entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck() >= cap;
-    }
-
-    private void grant(ServerLevel level, LivingEntity caster, LivingEntity target, int kind, int sequence) {
+    private void grant(ServerLevel level, LivingEntity caster, LivingEntity target, int kind, int amount, boolean chosen, String pathway, int sequence) {
         show(level, target);
-        LuckHandler.grantSelected(level, target, kind, sequence);
+        if (chosen || kind != LuckHandler.GIFT_POUNDS) LuckHandler.grantChosen(level, target, kind, amount, pathway, sequence, false);
+        else LuckHandler.grantSelected(level, target, kind, sequence);
         posted(level, caster, target);
         AbilityUtil.sendActionBar(caster, Component.translatable(
                 "ability.lotmcraft.blessing.given",
@@ -245,7 +243,8 @@ public class BlessingAbility extends SelectableAbility {
             if (value == sequence) found = true;
         }
         if (!found && options.length > 0) sequence = options[options.length - 1];
-        return new OpenBlessingMenuPacket(kind, sequence, caster);
+        int luck = player.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
+        return new OpenBlessingMenuPacket(kind, sequence, caster, Math.max(0, luck));
     }
 
     private static int storedKind(ServerPlayer player) {
@@ -280,7 +279,7 @@ public class BlessingAbility extends SelectableAbility {
             int given = each + (i < extra ? 1 : 0);
             LivingEntity target = targets.get(i);
             show(level, target);
-            AbilityUtil.addTargetLuckWithMax(entity, target, given, 3000);
+            AbilityUtil.addTargetLuckWithMax(entity, target, given, capForSequence(BeyonderData.getSequence(entity)));
         }
         posted(level, entity, targets.get(0));
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.blessing.shared").withColor(0xFFc0f6fc));
@@ -296,24 +295,17 @@ public class BlessingAbility extends SelectableAbility {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.blessing.clear_none").withColor(0xFFc0f6fc));
             return;
         }
+        int cost = -luck;
+        int held = entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
+        if (held < cost) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.blessing.full_luck", cost).withColor(0xFFc0f6fc));
+            return;
+        }
+        AbilityUtil.addTargetLuck(entity, entity, -cost);
         show(level, target);
         AbilityUtil.setTargetLuck(entity, target, 0);
         posted(level, entity, target);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.blessing.cleared").withColor(0xFFc0f6fc));
-    }
-
-    private void amount(ServerLevel level, LivingEntity entity, LivingEntity target) {
-        if (target == null) {
-            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.misfortune_gifting.no_target").withColor(0xFFc0f6fc));
-            return;
-        }
-        int given = Math.min(fixed(AbilityUtil.getSeqWithArt(entity, this)), Math.max(0, 3000 - target.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck()));
-        if (given <= 0) return;
-        show(level, target);
-        AbilityUtil.addTargetLuck(entity, entity, -given);
-        AbilityUtil.addTargetLuckWithMax(entity, target, given, 3000);
-        posted(level, entity, target);
-        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.blessing.granted").withColor(0xFFc0f6fc));
     }
 
     private List<LivingEntity> single(LivingEntity target) {
@@ -338,16 +330,5 @@ public class BlessingAbility extends SelectableAbility {
 
     private void posted(ServerLevel level, LivingEntity entity, LivingEntity target) {
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(level, target.position(), entity, target, this, interactionFlags, interactionRadius, interactionCacheTicks));
-    }
-
-    private static int fixed(int sequence) {
-        return switch (sequence) {
-            case 4 -> 350;
-            case 3 -> 500;
-            case 2 -> 750;
-            case 1 -> 1000;
-            case 0 -> 1500;
-            default -> 0;
-        };
     }
 }

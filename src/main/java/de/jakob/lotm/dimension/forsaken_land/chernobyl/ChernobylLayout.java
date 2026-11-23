@@ -29,6 +29,7 @@ public final class ChernobylLayout {
 
     public final int width, height, depth;
     private final boolean[] foot;
+    private final int[] top;
     private final int[] ceiling;
     private final float[] hill;
     private final float[] distance;
@@ -120,6 +121,7 @@ public final class ChernobylLayout {
             run = -1;
             for (int z = depth - 1; z >= 0; z--) { run = foot[x * depth + z] ? Math.max(run, t[x * depth + z]) : -1; best[x * depth + z] = Math.min(best[x * depth + z], run); }
         }
+        this.top = top;
         ceiling = new int[width * depth];
         for (int i = 0; i < ceiling.length; i++) ceiling[i] = foot[i] ? Math.max(t[i], best[i]) : -1;
 
@@ -274,6 +276,10 @@ public final class ChernobylLayout {
 
     public boolean inFootprint(int x, int z) {
         return x >= 0 && z >= 0 && x < width && z < depth && foot[x * depth + z];
+    }
+
+    public int top(int x, int z) {
+        return x >= 0 && z >= 0 && x < width && z < depth ? top[x * depth + z] : -1;
     }
 
     public int ceiling(int x, int z) {

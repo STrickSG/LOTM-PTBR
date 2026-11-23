@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -31,6 +32,7 @@ public class DreamWeaveAbility extends SelectableAbility {
 
     public DreamWeaveAbility(String id) {
         super(id, 20f);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 4, 6, 10));
@@ -249,5 +251,12 @@ public class DreamWeaveAbility extends SelectableAbility {
         if (tracked == null) return;
         tracked.removeAll(mobs);
         if (tracked.isEmpty()) VICTIM_MOBS.remove(victimUUID);
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        if (NPCAI.targetHas(entity, ModEffects.ASLEEP) && npcHasSub(entity, 1)) return 1;
+        return npcFirst(entity, 0);
     }
 }

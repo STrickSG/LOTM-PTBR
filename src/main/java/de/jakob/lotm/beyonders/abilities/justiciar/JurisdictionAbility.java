@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.justiciar;
 
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
@@ -8,9 +10,7 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.scheduling.ClientScheduler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -34,8 +34,6 @@ public class JurisdictionAbility extends Ability {
     public static final List<JurisdictionZone> ACTIVE_ZONES = new CopyOnWriteArrayList<>();
 
     private static final DustParticleOptions GOLD_DUST = new DustParticleOptions(new Vector3f(1.0f, 0.75f, 0.0f), 1.2f);
-    private static final DustParticleOptions PALE_GOLD_DUST = new DustParticleOptions(new Vector3f(1.0f, 0.9f, 0.4f), 0.8f);
-    private static final DustParticleOptions ENTITY_HIGHLIGHT_DUST = new DustParticleOptions(new Vector3f(1.0f, 0.6f, 0.0f), 1.0f);
 
     public JurisdictionAbility(String id) {
         super(id, 0f, "jurisdiction");
@@ -67,6 +65,8 @@ public class JurisdictionAbility extends Ability {
             JurisdictionZone zone = existing.get();
             zone.deactivate();
             ACTIVE_ZONES.remove(zone);
+            FxHandler.cancelOnEntity(serverLevel, zone.auraEffect);
+            FxHandler.play(serverLevel, "jurisdiction_dismiss", entity.position(), 1);
 
             serverLevel.playSound(null, entity.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0f, 0.6f);
             AbilityUtil.sendActionBar(entity, Component.literal("§6⚖ §eJurisdiction §7dismissed §6⚖"));
@@ -83,42 +83,14 @@ public class JurisdictionAbility extends Ability {
         AbilityUtil.sendActionBar(entity, Component.literal("§6⚖ §eJurisdiction §festablished §6⚖"));
 
         spawnEstablishEffect(serverLevel, entity.position(), radius);
+        zone.auraEffect = FxHandler.playAtFeet(serverLevel, "jurisdiction_aura", entity);
         startZoneTasks(zone, entity);
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, entity.position(), entity, this, interactionFlags, radius, 0));
     }
 
     private void spawnEstablishEffect(ServerLevel level, Vec3 center, int radius) {
-        Location loc = new Location(center, level);
-        double displayRadius = Math.min(radius, 24);
-
-        ParticleUtil.createParticleSpirals(
-                GOLD_DUST, loc,
-                1.0, displayRadius, 5.0, 2.5, 1.8,
-                60, 6, 4
-        );
-
-        ServerScheduler.scheduleForDuration(0, 1, 50, () -> {
-            for (int deg = 0; deg < 360; deg += 8) {
-                double rad = Math.toRadians(deg);
-                double x = center.x + displayRadius * Math.cos(rad);
-                double z = center.z + displayRadius * Math.sin(rad);
-                double pulse = Math.sin(System.currentTimeMillis() * 0.005) * 0.3;
-                level.sendParticles(GOLD_DUST, x, center.y + pulse, z, 1, 0, 0.15, 0, 0);
-                if (deg % 24 == 0) {
-                    level.sendParticles(ParticleTypes.ENCHANT, x, center.y, z, 2, 0, 0.4, 0, 0.04);
-                }
-            }
-        }, level);
-
-        ServerScheduler.scheduleForDuration(0, 2, 50, () -> {
-            for (int i = 0; i < 6; i++) {
-                double angle = Math.toRadians((System.currentTimeMillis() / 20.0 + i * 60) % 360);
-                double x = center.x + displayRadius * 0.5 * Math.cos(angle);
-                double z = center.z + displayRadius * 0.5 * Math.sin(angle);
-                level.sendParticles(PALE_GOLD_DUST, x, center.y + 0.5, z, 1, 0.1, 0.2, 0.1, 0);
-            }
-        }, level);
+        FxHandler.play(level, "jurisdiction_establish", center, 1);
     }
 
     private void startZoneTasks(JurisdictionZone zone, LivingEntity owner) {
@@ -196,37 +168,23 @@ public class JurisdictionAbility extends Ability {
                 () -> zone.active
         );
 
-        ClientScheduler.scheduleUntil(null, () -> {
-            Level clientLevel = owner.level();
-            if (!clientLevel.isClientSide) return;
-            ClientLevel cl = (ClientLevel) clientLevel;
-
-            for (JurisdictionZone z : ACTIVE_ZONES) {
-                if (!z.ownerId.equals(owner.getUUID())) continue;
-
-                List<LivingEntity> entities = cl.getEntitiesOfClass(
-                        LivingEntity.class,
-                        owner.getBoundingBox().inflate(z.radius),
-                        e -> e != owner && z.contains(e)
-                );
-
-                for (LivingEntity target : entities) {
-                    double height = target.getBbHeight();
-                    Vec3 pos = target.position();
-                    for (double yOff = 0; yOff <= height; yOff += 0.35) {
-                        double angle = (System.currentTimeMillis() * 0.003 + yOff * 40) % (2 * Math.PI);
-                        double ox = Math.cos(angle) * 0.45;
-                        double oz = Math.sin(angle) * 0.45;
-                        cl.addParticle(ENTITY_HIGHLIGHT_DUST,
-                                pos.x + ox, pos.y + yOff, pos.z + oz,
-                                0, 0, 0);
+        ServerScheduler.scheduleRepeating(
+                0, 20, -1,
+                () -> {
+                    if (!zone.active || !(owner instanceof ServerPlayer viewer) || owner.level() != zone.level) return;
+                    List<LivingEntity> entities = zone.level.getEntitiesOfClass(
+                            LivingEntity.class,
+                            owner.getBoundingBox().inflate(48),
+                            e -> e != owner && zone.contains(e)
+                                    && !VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(owner), e)
+                    );
+                    for (LivingEntity target : entities) {
+                        FxHandler.playAtFeetFor(viewer, "jurisdiction_mark", target);
                     }
-
-                    ParticleUtil.spawnCircleParticles(cl, GOLD_DUST,
-                            pos.add(0, 0.05, 0), 0.5, 8);
-                }
-            }
-        }, null, zone.stopCondition);
+                },
+                zone.level,
+                () -> zone.active
+        );
     }
 
     public static boolean isInsideJurisdiction(LivingEntity e) {
@@ -251,6 +209,7 @@ public class JurisdictionAbility extends Ability {
         public final int radius;
 
         public boolean active = true;
+        public UUID auraEffect;
         public final Set<UUID> inside = new HashSet<>();
         public final AtomicBoolean stopCondition = new AtomicBoolean(false);
 
@@ -272,5 +231,10 @@ public class JurisdictionAbility extends Ability {
             double dz = e.getZ() - centerZ;
             return (dx * dx + dz * dz) <= (radius * radius);
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.hasTarget(entity) && NPCAI.worthy(entity);
     }
 }

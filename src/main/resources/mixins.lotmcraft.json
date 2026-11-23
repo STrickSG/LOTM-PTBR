@@ -25,9 +25,13 @@
     "EntityGlowMixin",
     "ConcealmentRenderMixin",
     "ConcealmentParticleMixin",
+    "CycleRenderMixin",
+    "CycleParticleMixin",
     "IsleStormWeatherMixin",
     "IsleDuskSkyMixin",
-    "SpectatorFocusPauseMixin"
+    "SpectatorFocusPauseMixin",
+    "CreateWorldGameTabMixin",
+    "EyeOfOrderGlowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

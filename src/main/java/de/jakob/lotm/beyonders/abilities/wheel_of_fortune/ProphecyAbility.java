@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.wheel_of_fortune;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.MeteorEntity;
@@ -29,6 +30,7 @@ import java.util.*;
 public class ProphecyAbility extends SelectableAbility {
     public ProphecyAbility(String id) {
         super(id, 4);
+        optimalDistance = 12.0f;
         canBeShared = false;
 
         hasDynamicCooldown = true;
@@ -205,5 +207,13 @@ public class ProphecyAbility extends SelectableAbility {
             case 9 -> new ItemStack(Items.ENDER_PEARL, random.nextInt(1, 8));
             default -> new ItemStack(Items.DIAMOND, 1);
         };
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.health(entity) < 0.5f && npcHasSub(entity, 1)) return 1;
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        return npcPick(entity, 0, 2);
     }
 }

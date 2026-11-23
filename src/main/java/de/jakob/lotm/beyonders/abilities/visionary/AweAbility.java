@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import net.minecraft.server.level.ServerPlayer;
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
@@ -32,6 +35,7 @@ import java.util.Map;
 public class AweAbility extends Ability {
     public AweAbility(String id) {
         super(id, 10);
+        optimalDistance = 8.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 3, 5, 7, 8, 9, 9, 10, 10, 10));
@@ -59,10 +63,7 @@ public class AweAbility extends Ability {
 
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
-        if (level.isClientSide) {
-            ParticleUtil.spawnParticles((ClientLevel) level, dust, entity.position(), 1300, 17, 3, 17, 0);
-            return;
-        }
+        if (level.isClientSide) return;
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
         String path = BeyonderData.getPathway(entity);
@@ -75,9 +76,11 @@ public class AweAbility extends Ability {
         }
 
         level.playSound(null, BlockPos.containing(entity.position()), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.BLOCKS, 1, 1);
+        FxHandler.play((ServerLevel) level, "awe", entity.position(), 1);
 
         AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.position(), Math.min(baseDistance, 75)).forEach(e -> {
             VisionaryHandler.shouldTrigger(entitySeq, entity, e, this);
+            if (entity instanceof ServerPlayer caster) FxHandler.playAtHeadFor(caster, "awe_mark", e);
 
             if (BeyonderData.isBeyonder(e)) {
                 BeyonderData.addModifier(e, "awe", .625);
@@ -115,5 +118,10 @@ public class AweAbility extends Ability {
             }, (ServerLevel) level);
 
         });
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, Math.min(NPCAI.castRange(entity), 75));
     }
 }

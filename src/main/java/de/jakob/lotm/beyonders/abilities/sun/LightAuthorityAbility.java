@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.network.PacketHandler;
@@ -46,6 +47,7 @@ public class LightAuthorityAbility extends SelectableAbility {
 
     public LightAuthorityAbility(String id) {
         super(id, 8f, "purification", "purification_holy", "light_source", "light_strong", "light_weak");
+        optimalDistance = 15.0f;
         canBeShared = false;
         canBeCopied = false;
         interactionRadius = BEAM_AREA_RADIUS;
@@ -275,5 +277,18 @@ public class LightAuthorityAbility extends SelectableAbility {
             }
         }, () -> PacketHandler.sendToAllPlayersInSameLevel(new CancelPhotonEntityEffectPacket(effectId), level),
                 level, () -> AbilityUtil.getTimeInArea(entity, new Location(prisonCenter, level))));
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.hasTarget(entity)) return -1;
+        if (NPCAI.shouldEscape(entity) && npcHasSub(entity, 1)) return 1;
+        if (!NPCAI.attack(entity, 40)) return -1;
+        return npcPick(entity, 0, 2);
+    }
+
+    @Override
+    public float getNPCPriority(LivingEntity entity) {
+        return NPCAI.shouldEscape(entity) ? 3f : 1f;
     }
 }

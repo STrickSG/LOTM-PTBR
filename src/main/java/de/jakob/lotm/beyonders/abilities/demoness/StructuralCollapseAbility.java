@@ -1,9 +1,10 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,7 @@ import java.util.*;
 public class StructuralCollapseAbility extends Ability {
     public StructuralCollapseAbility(String id) {
         super(id, 15, "destruction");
+        optimalDistance = 15.0f;
         interactionRadius = 35;
         canBeShared = false;
 
@@ -51,17 +53,17 @@ public class StructuralCollapseAbility extends Ability {
         Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, baseDistance, 3);
 
         // Collapse the area
-//        boolean griefing = BeyonderData.isGriefingEnabled(entity);
-//        if(griefing) {
-//            collapseArea(serverLevel, targetLoc);
-//        }
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
+        if(griefing) {
+            collapseArea(serverLevel, targetLoc);
+        }
 
         // Damage entities
         AbilityUtil.damageNearbyEntities(serverLevel, entity, 35,
                 baseDamage, targetLoc, true, true,
                 ModDamageTypes.source(level, ModDamageTypes.CHAOS, entity));
 
-        EffectManager.playEffect(EffectIds.COLLAPSE, targetLoc.x, targetLoc.y - 1.5, targetLoc.z, serverLevel, entity);
+        FxHandler.play(serverLevel, "structural_collapse", targetLoc, 1);
     }
 
     private void collapseArea(ServerLevel serverLevel, Vec3 targetLoc) {
@@ -93,5 +95,10 @@ public class StructuralCollapseAbility extends Ability {
                 }
             });
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, NPCAI.castRange(entity)) && NPCAI.canSee(entity);
     }
 }

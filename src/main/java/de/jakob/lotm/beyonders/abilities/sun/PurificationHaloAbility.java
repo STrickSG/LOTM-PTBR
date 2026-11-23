@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -19,6 +21,7 @@ import java.util.Map;
 public class PurificationHaloAbility extends Ability {
     public PurificationHaloAbility(String id) {
         super(id, 9, "purification", "light_weak");
+        optimalDistance = 5.0f;
         interactionRadius = 15;
 
         hasDynamicCooldown = true;
@@ -47,11 +50,16 @@ public class PurificationHaloAbility extends Ability {
 
         level.playSound(null, entity.position().x, entity.position().y, entity.position().z, SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 3.0f, 1.0f);
 
-        RingEffectManager.createRingForAll(entity.getEyePosition().subtract(0, .4, 0), 30, 20 * 20, 252 / 255f, 173 /255f, 3 / 255f, .85f, 1f, 2f, .24f, true, (ServerLevel) level);
+        FxHandler.play((ServerLevel) level, "purification_halo", entity.getEyePosition().subtract(0, .4, 0), 1);
         AtomicDouble radius = new AtomicDouble(.5);
         ServerScheduler.scheduleForDuration(0, 2, 20 * 5, () -> {
             AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, radius.get() - .25, radius.get() + .25, baseDamage, entity.position(), true, false, true, 0, ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity));
             radius.addAndGet(.25f);
         });
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.within(entity, 10);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -7,6 +8,7 @@ import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.DarknessEffectPacket;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -20,8 +22,12 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
 public class SurgeOfDarknessAbility extends Ability {
+    /** Ticks the darkness front takes per block of distance from the caster. */
+    private static final double TICKS_PER_BLOCK = 1.5;
+
     public SurgeOfDarknessAbility(String id) {
         super(id, 11, "darkness");
+        optimalDistance = 15.0f;
         autoClear = false;
         interactionRadius = 45;
         interactionCacheTicks = 20 * 15;
@@ -51,6 +57,7 @@ public class SurgeOfDarknessAbility extends Ability {
         if (!level.isClientSide) {
             Vec3 center = entity.position();
             float multiplier = multiplier(entity);
+            FxHandler.play((ServerLevel) level, "surge_of_darkness", center, 1);
             // Affect entities
 
             ServerScheduler.scheduleForDuration(0, 4, 20 * 5, () -> {
@@ -74,29 +81,23 @@ public class SurgeOfDarknessAbility extends Ability {
                     .sorted(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.containing(center))))
                     .toList();
 
-            // Group blocks into waves based on distance
-            int currentIndex = 0;
+            // Group blocks into waves by distance so the darkness front advances at a steady
+            // TICKS_PER_BLOCK, matching the tide of the surge_of_darkness effect.
+            Map<Integer, List<BlockPos>> waves = new TreeMap<>();
+            for (BlockPos pos : sortedBlocks) {
+                int wave = (int) (Math.sqrt(pos.distToCenterSqr(center)) * TICKS_PER_BLOCK);
+                waves.computeIfAbsent(wave, k -> new ArrayList<>()).add(pos);
+            }
+
             int waveNumber = 0;
-
-            while (currentIndex < sortedBlocks.size()) {
-                // Calculate wave size - increases as we go outward
-                int waveSize = Math.min(1 + (waveNumber * 2), sortedBlocks.size() - currentIndex);
-
-                // Get blocks for this wave
-                List<BlockPos> waveBlocks = new ArrayList<>(sortedBlocks.subList(currentIndex, currentIndex + waveSize));
-
-                // Schedule this wave to turn black
-                int delay = waveNumber; // 1 tick per wave
-                final int currentWave = waveNumber;
-
-                ServerScheduler.scheduleDelayed(delay, () -> {
-                    // Send packet to all players in the level
+            for (Map.Entry<Integer, List<BlockPos>> wave : waves.entrySet()) {
+                final int currentWave = wave.getKey();
+                final List<BlockPos> waveBlocks = wave.getValue();
+                ServerScheduler.scheduleDelayed(currentWave, () -> {
                     DarknessEffectPacket packet = new DarknessEffectPacket(waveBlocks, false, currentWave);
                     PacketHandler.sendToAllPlayersInSameLevel(packet, (ServerLevel) level);
                 }, (ServerLevel) level);
-
-                currentIndex += waveSize;
-                waveNumber++;
+                waveNumber = currentWave + 1;
             }
 
             // Calculate total spread time based on number of waves
@@ -116,5 +117,10 @@ public class SurgeOfDarknessAbility extends Ability {
             }, (ServerLevel) level);
 
         }
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.worthy(entity, 35);
     }
 }

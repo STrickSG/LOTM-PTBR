@@ -140,6 +140,13 @@ public class ModDataComponents {
                             .build()
             );
 
+    public static final Supplier<DataComponentType<String>> RITUAL_ID =
+            DATA_COMPONENT_TYPES.register("ritual_id",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build()
+            );
 
     public static void register(IEventBus eventBus) {
         DATA_COMPONENT_TYPES.register(eventBus);

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
@@ -47,6 +48,7 @@ public class ColdBloodedSeedAbility extends Ability {
     private static int scanCounter = 0;
     public ColdBloodedSeedAbility(String id) {
         super(id, 3);
+        optimalDistance = 12.0f;
         canBeCopied = false;
         canBeReplicated = true;
         canBeUsedInArtifact = true;
@@ -231,5 +233,10 @@ public class ColdBloodedSeedAbility extends Ability {
     }
     public static boolean isAlreadyColdBlooded(LivingEntity e) {
         return BeyonderData.isBeyonder(e) && "abyss".equals(BeyonderData.getPathway(e)) && BeyonderData.getSequence(e) <= IMMUNE_ABYSS_SEQUENCE;
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, 25);
     }
 }

@@ -1,5 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.util.Mth;
+import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.effect.ModEffects;
@@ -31,11 +37,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class HairEntanglementAbility extends Ability {
-    private final DustParticleOptions dust = new DustParticleOptions(new Vector3f(.2f, .2f, .2f), .5f);
     private static final HashSet<UUID> pacifiedEntities = new HashSet<>();
+    private static final int HAIR_LOCKS = 9;
+    private static final int HAIR_FADE = 10;
+    private static final float HAIR_WIDTH = .06f;
 
     public HairEntanglementAbility(String id) {
         super(id, 3);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 4, 5, 6));
@@ -59,22 +68,21 @@ public class HairEntanglementAbility extends Ability {
         if(level.isClientSide)
             return;
         float multiplier = multiplier(entity);
-        for(int i = 0; i < 8; i++) {
-            Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(),  random.nextDouble(-4.5, 3f), random.nextDouble(-7, 7), random.nextDouble(-2, 5));
-            Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, 35*(int) Math.max(multiplier/2,1), 1.4f);
-
-            final float step = .15f;
-            final float length = (float) startPos.distanceTo(targetLoc);
-            final int duration = (int) Math.ceil(length / step) + 20 * 3;
-
-            animateParticleLine(new Location(startPos, level), targetLoc, 2, 1, duration);
+        ServerLevel serverLevel = (ServerLevel) level;
+        Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, 35*(int) Math.max(multiplier/2,1), 1.4f);
+        List<Vec3> anchors = new ArrayList<>();
+        for(int i = 0; i < HAIR_LOCKS; i++) {
+            anchors.add(VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(),  random.nextDouble(-4.5, 3f), random.nextDouble(-7, 7), random.nextDouble(-2, 5)));
         }
 
         LivingEntity targetEntity = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
-        if(targetEntity == null)
+        if(targetEntity == null) {
+            lashOut(serverLevel, anchors, targetLoc);
             return;
+        }
 
         if(pacifiedEntities.contains(targetEntity.getUUID())) {
+            lashOut(serverLevel, anchors, targetLoc);
             if(entity instanceof ServerPlayer player) {
                 ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.literal("Entity is already pacified.").withColor(0xFFff124d));
                 player.connection.send(packet);
@@ -112,6 +120,18 @@ public class HairEntanglementAbility extends Ability {
         }
 
         Location loc = new Location(targetEntity.position(), targetEntity.level());
+        if(duration <= 0) {
+            lashOut(serverLevel, anchors, targetLoc);
+        }
+        List<TendrilEntity> locks = new ArrayList<>();
+        if(duration > 0) {
+            for(Vec3 anchor : anchors) {
+                locks.add(TendrilEntity.spawn(serverLevel, TendrilEntity.Kind.HAIR, anchor, targetEntity, targetLoc, reach(anchor, targetEntity.position()),
+                        duration + HAIR_FADE, HAIR_FADE, (float) random.nextDouble(1.5, 3.2), HAIR_WIDTH));
+            }
+        }
+        UUID bind = duration > 0 ? FxHandler.playOnBody(serverLevel, "hair_bind", targetEntity) : null;
+        ServerScheduler.scheduleDelayed(duration, () -> FxHandler.cancelOnEntity(serverLevel, bind), serverLevel);
 
         AtomicReference<UUID> taskIdRef = new AtomicReference<>();
         UUID taskId = ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
@@ -125,8 +145,9 @@ public class HairEntanglementAbility extends Ability {
                 if (targetEntity instanceof Mob mob) mob.setNoAi(false);
 
                 Vec3 pos = targetEntity.getPosition(0.5f);
-                ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.FLAME,       pos, 180, 1.0, 0);
-                ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.LARGE_SMOKE, pos, 90, 1.0, 0.15);
+                FxHandler.cancelOnEntity(serverLevel, bind);
+                locks.forEach(TendrilEntity::release);
+                FxHandler.playOnBody(serverLevel, "hair_burn", targetEntity);
                 level.playSound(null, BlockPos.containing(pos),
                         SoundEvents.FIRE_AMBIENT, SoundSource.PLAYERS, 1.5f, 1.2f);
 
@@ -136,6 +157,8 @@ public class HairEntanglementAbility extends Ability {
 
             if(InteractionHandler.isInteractionPossibleForEntity(loc, "escape", AbilityUtil.getSeqWithArt(entity, this), targetEntity)) {
                 ServerScheduler.cancel(taskIdRef.get());
+                FxHandler.cancelOnEntity(serverLevel, bind);
+                locks.forEach(TendrilEntity::release);
 
                 targetEntity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 targetEntity.removeEffect(MobEffects.WEAKNESS);
@@ -163,26 +186,19 @@ public class HairEntanglementAbility extends Ability {
         ServerScheduler.scheduleDelayed(duration, () -> pacifiedEntities.remove(targetEntity.getUUID()));
     }
 
-    private void animateParticleLine(Location startLoc, Vec3 end, int step, int interval, int duration) {
-        if(!(startLoc.getLevel() instanceof ServerLevel level))
-            return;
-        AtomicInteger tick = new AtomicInteger(0);
+    private static void lashOut(ServerLevel level, List<Vec3> anchors, Vec3 targetLoc) {
+        for(Vec3 anchor : anchors) {
+            int reach = reach(anchor, targetLoc);
+            TendrilEntity.spawn(level, TendrilEntity.Kind.HAIR, anchor, null, targetLoc, reach, reach + 25, HAIR_FADE, 0, HAIR_WIDTH);
+        }
+    }
 
-        float distance = (float) end.distanceTo(startLoc.getPosition());
-        float bezierSteps = .15f / distance;
+    private static int reach(Vec3 from, Vec3 to) {
+        return Mth.clamp((int) (from.distanceTo(to) / 1.6), 4, 14);
+    }
 
-        int maxPoints = Math.max(2, Math.min(10, (int) Math.ceil(distance * 1.5)));
-
-        List<Vec3> points = VectorUtil.createBezierCurve(startLoc.getPosition(), end, bezierSteps, random.nextInt(1, maxPoints + 1));
-
-        ServerScheduler.scheduleForDuration(0, interval, duration, () -> {
-            for(int i = 0; i < Math.min(tick.get(), points.size() - step); i+=step) {
-                for(int j = 0; j < step; j++) {
-                    ParticleUtil.spawnParticles(level, dust, points.get(i + j), 1, 0, 0);
-                }
-            }
-
-            tick.addAndGet(1);
-        }, null, level, () -> AbilityUtil.getTimeInArea(null, startLoc));
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) && !NPCAI.targetHas(entity, ModEffects.ASLEEP);
     }
 }

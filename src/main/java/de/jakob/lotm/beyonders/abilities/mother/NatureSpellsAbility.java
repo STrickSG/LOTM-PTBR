@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.particle.ModParticles;
@@ -34,6 +35,7 @@ public class NatureSpellsAbility extends SelectableAbility {
 
     public NatureSpellsAbility(String id) {
         super(id, 3);
+        optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3));
@@ -234,5 +236,11 @@ public class NatureSpellsAbility extends SelectableAbility {
                 new Location(entity.position().add(0, entity.getEyeHeight() / 2, 0), level)
         ));
 
+    }
+
+    @Override
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.attack(entity, 16)) return -1;
+        return npcPick(entity, 0, 1, 2);
     }
 }

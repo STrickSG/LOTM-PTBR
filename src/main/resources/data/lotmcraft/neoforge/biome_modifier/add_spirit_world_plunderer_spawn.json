@@ -1,0 +1,17 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:soul_sand_valley",
+    "minecraft:deep_dark"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:spirit_world_plunderer",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 1,
+      "category": "monster"
+    }
+  ]
+}

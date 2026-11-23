@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.sun_pathway.JusticeSwordEntity;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -19,6 +20,7 @@ import java.util.Map;
 public class SwordOfJusticeAbility extends Ability {
     public SwordOfJusticeAbility(String id) {
         super(id, 6f, "purification", "purification_holy", "light_source", "light_strong", "light_weak");
+        optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
 
@@ -55,5 +57,10 @@ public class SwordOfJusticeAbility extends Ability {
 
         JusticeSwordEntity swordEntity = new JusticeSwordEntity(level, targetLoc, baseDamage, entity, this);
         level.addFreshEntity(swordEntity);
+    }
+
+    @Override
+    public boolean shouldUseAbility(LivingEntity entity) {
+        return NPCAI.attack(entity, NPCAI.castRange(entity));
     }
 }
