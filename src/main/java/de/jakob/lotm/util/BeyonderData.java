@@ -394,6 +394,7 @@ public class BeyonderData {
             PacketHandler.requestBeyonderSync();
             return ClientBeyonderCache.getPathway(entity.getUUID());
         }
+        if (!entity.hasData(ModAttachments.BEYONDER_COMPONENT)) return LOTMCraft.NON_BEYONDER_PATHWAY;
         BeyonderComponent component = entity.getData(ModAttachments.BEYONDER_COMPONENT);
         String pathway = component.getPathway();
         return pathway == null || pathway.isEmpty() ? LOTMCraft.NON_BEYONDER_PATHWAY : pathway;
@@ -438,9 +439,11 @@ public class BeyonderData {
 //            }
 //        }
 
-        BeyonderComponent component = entity.getData(ModAttachments.BEYONDER_COMPONENT);
-        if(component.getSequence() != LOTMCraft.NON_BEYONDER_SEQ)
-            return component.getSequence();
+        if(entity.hasData(ModAttachments.BEYONDER_COMPONENT)) {
+            BeyonderComponent component = entity.getData(ModAttachments.BEYONDER_COMPONENT);
+            if(component.getSequence() != LOTMCraft.NON_BEYONDER_SEQ)
+                return component.getSequence();
+        }
 
         if(ModEntities.isBeyonderMob(entity)) return ModEntities.getSequenceForBeyonderEntity(entity);
 
@@ -553,6 +556,10 @@ public class BeyonderData {
     }
 
     public static void incrementSpirituality(LivingEntity entity, float amount) {
+        incrementSpirituality(entity, amount, true);
+    }
+
+    public static void incrementSpirituality(LivingEntity entity, float amount, boolean sync) {
         if(!(entity instanceof Player player))
             return;
 
@@ -561,7 +568,7 @@ public class BeyonderData {
         player.getData(ModAttachments.BEYONDER_COMPONENT).setSpirituality(newAmount);
 
         // Sync to client if this is server-side
-        if (!player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
+        if (sync && !player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
             PacketHandler.syncBeyonderDataToPlayer(serverPlayer);
         }
     }
