@@ -179,11 +179,11 @@ public class ShapeShiftingUtil {
     // sync shapes for tracked players
     @SubscribeEvent
     public static void onEntityTracking(PlayerEvent.StartTracking event) {
-        if (event.getTarget() instanceof Player serverPlayer) {
+        if (event.getTarget() instanceof Player serverPlayer && event.getEntity() instanceof ServerPlayer tracker) {
             ShapeShiftComponent data = serverPlayer.getData(ModAttachments.SHAPE_SHIFT);
             String shape = data.getShape();
 
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(serverPlayer,
+            PacketDistributor.sendToPlayer(tracker,
                     new ShapeShiftingSyncPacket(serverPlayer.getUUID(), shape));
         }
     }

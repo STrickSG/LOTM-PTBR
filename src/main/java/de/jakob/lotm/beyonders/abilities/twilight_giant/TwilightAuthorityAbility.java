@@ -214,6 +214,7 @@ public class TwilightAuthorityAbility extends SelectableAbility {
     @SubscribeEvent
     public static void onEntityTick(EntityTickEvent.Pre event) {
         if (event.getEntity().level().isClientSide() || !(event.getEntity() instanceof LivingEntity living) || living instanceof Player) return;
+        if (domains.isEmpty() && swordStopUntil.isEmpty() && slowUntil.isEmpty() && landAnchors.isEmpty() && swordAnchor.isEmpty() && tickPart.isEmpty()) return;
         if (living.isDeadOrDying() || living.deathTime > 0) return;
         if (stopped(living)) {
             Vec3 anchor = anchorOf(living);
