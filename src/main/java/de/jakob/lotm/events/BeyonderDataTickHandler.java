@@ -250,6 +250,7 @@ public class BeyonderDataTickHandler {
     public static void disableRegen(LivingDamageEvent.Pre event) {
         var entity = event.getEntity();
         if(!BeyonderData.isBeyonder(entity)) return;
+        if(de.jakob.lotm.beyonders.abilities.mother.passives.NaturesEmbodimentAbility.has(entity)) return;
 
         int duration = 10;
 

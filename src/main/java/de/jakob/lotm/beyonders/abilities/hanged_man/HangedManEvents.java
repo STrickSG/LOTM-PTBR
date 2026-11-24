@@ -76,6 +76,8 @@ public final class HangedManEvents {
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.SHADOW_HOUND.get(), ShadowHoundEntity.createAttributes().build());
+        event.put(ModEntities.MOTHER_GOLEM.get(), de.jakob.lotm.entity.custom.mother.MotherGolemEntity.createAttributes().build());
+        event.put(ModEntities.MOTHER_BROOD.get(), de.jakob.lotm.entity.custom.mother.MotherBroodEntity.createAttributes().build());
         event.put(ModEntities.SHADOW_RAVEN.get(), ShadowRavenEntity.createAttributes().build());
         event.put(ModEntities.SHADOW_STALKER.get(), ShadowStalkerEntity.createAttributes().build());
         event.put(ModEntities.FLESH_SERVANT.get(), FleshServantEntity.createAttributes().build());

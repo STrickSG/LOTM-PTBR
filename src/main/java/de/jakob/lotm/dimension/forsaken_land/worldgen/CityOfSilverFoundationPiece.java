@@ -71,6 +71,9 @@ public class CityOfSilverFoundationPiece extends StructurePiece {
                     for (int y = Math.max(top + 1, templateBottom - DEPTH); y < templateBottom; y++) {
                         set(level, pos.set(x, y, z), foundation(x, y, z));
                     }
+                    for (int y = Math.max(templateBottom, minY); y < street; y++) {
+                        set(level, pos.set(x, y, z), foundation(x, y, z));
+                    }
                     for (int y = street + 1; y <= Math.max(top, surface); y++) {
                         set(level, pos.set(x, y, z), Blocks.AIR.defaultBlockState());
                     }

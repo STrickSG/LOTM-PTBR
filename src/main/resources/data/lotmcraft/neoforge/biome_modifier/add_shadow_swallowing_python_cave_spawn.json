@@ -1,0 +1,13 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": "#minecraft:is_overworld",
+  "spawners": [
+    {
+      "type": "lotmcraft:shadow_swallowing_python",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

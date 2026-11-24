@@ -1036,7 +1036,7 @@ public class AbilityUtil {
                             effect.isAmbient(),
                             effect.isVisible(),
                             effect.showIcon()
-                    ));
+                    ), entity);
                 }
             }
         }
@@ -1343,10 +1343,7 @@ public class AbilityUtil {
     }
 
     public static boolean isUndeadOrEvil(LivingEntity entity) {
-        if(BeyonderData.isEvilPathway(entity))
-            return true;
-
-        return entity.getType().is(EntityTypeTags.UNDEAD);
+        return de.jakob.lotm.beyonders.abilities.sun.SunPurity.isEvil(entity);
     }
 
     public static void setArtifactScaling(LivingEntity entity, String path, int seq){

@@ -1,0 +1,16 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:dark_forest",
+    "minecraft:old_growth_spruce_taiga"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:treant_king",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

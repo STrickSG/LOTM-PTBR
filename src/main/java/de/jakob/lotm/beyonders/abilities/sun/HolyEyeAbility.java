@@ -23,7 +23,7 @@ public class HolyEyeAbility extends ToggleAbility {
         postsUsedAbilityEventManually = true;
         tickRate = 1;
 
-        baseDamage = 1f;
+        baseDamage = 6f;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(100f, 75f, 50f, 35f, 30f));
@@ -36,8 +36,10 @@ public class HolyEyeAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 30;
+        return 4;
     }
+
+    private final java.util.Set<java.util.UUID> enabledDetection = new java.util.HashSet<>();
 
     @Override
     public void tick(Level level, LivingEntity entity) {
@@ -57,8 +59,11 @@ public class HolyEyeAbility extends ToggleAbility {
 
         EffectManager.playEffect(EffectIds.HOLY_IMPACT, targetPos.x, targetPos.y, targetPos.z, (ServerLevel) level, entity);
 
-        if(target != null && AbilityUtil.isUndeadOrEvil(target)) {
-            target.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHT, entity),  baseDamage);
+        if(target != null) {
+            SunPurity.purify(target, entity, 40);
+            if(entity.tickCount % 10 == 0 && !de.jakob.lotm.util.helper.AllyUtil.areAllies(entity, target)) {
+                target.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHT, entity), baseDamage * (float) multiplier(entity));
+            }
         }
 
     }

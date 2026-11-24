@@ -8,8 +8,9 @@ import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -20,6 +21,9 @@ import java.util.List;
 import java.util.Map;
 
 public class CleansingAbility extends SelectableAbility {
+    private static final List<Holder<MobEffect>> DISEASES = List.of(MobEffects.POISON, MobEffects.WITHER, MobEffects.HUNGER,
+            MobEffects.CONFUSION, ModEffects.MENTAL_PLAGUE, ModEffects.MUTATED);
+
     public CleansingAbility(String id) {
         super(id, 14, "cleansing");
         hasOptimalDistance = false;
@@ -80,8 +84,6 @@ public class CleansingAbility extends SelectableAbility {
         FxHandler.playOnBody((ServerLevel) level, "cleansing", entity);
 
         level.playSound(null, entity.position().x, entity.position().y, entity.position().z, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1);
-        
-        level.playSound(null, entity.position().x, entity.position().y, entity.position().z, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1);
 
         cleanEntity(entity);
     }
@@ -93,17 +95,8 @@ public class CleansingAbility extends SelectableAbility {
 
         entity.setRemainingFireTicks(0);
 
-        List<MobEffectInstance> buff = new LinkedList<>();
-
-        for(var effect : entity.getActiveEffects()){
-            if(effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL &&
-            !effect.equals(ModEffects.LOOSING_CONTROL))
-                buff.add(effect);
-
-        }
-
-        for (var effect : buff) {
-            entity.removeEffect(effect.getEffect());
+        for (var disease : DISEASES) {
+            entity.removeEffect(disease);
         }
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);

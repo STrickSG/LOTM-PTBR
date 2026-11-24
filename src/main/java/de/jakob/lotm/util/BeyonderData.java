@@ -591,8 +591,8 @@ public class BeyonderData {
             case "wheel_of_fortune","moon" -> getMaxSpirituality(seq, 4f);
             case "darkness", "fool" -> getMaxSpirituality(seq, 3.5f);
             case "door", "death" -> getMaxSpirituality(seq, 3);
-            case "twilight_giant", "hermit", "error" -> getMaxSpirituality(seq, 2);
-            case "demoness", "white_tower", "visionary", "sun", "tyrant", "hanged_man",
+            case "twilight_giant", "hermit", "error", "sun" -> getMaxSpirituality(seq, 2);
+            case "demoness", "white_tower", "visionary", "tyrant", "hanged_man",
                  "mother", "abyss", "black_emperor", "justiciar", "chained"
                     -> getMaxSpirituality(seq, 1);
             case "red_priest" -> getMaxSpirituality(seq, 0.8f);

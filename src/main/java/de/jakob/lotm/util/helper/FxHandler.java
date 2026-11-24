@@ -122,6 +122,11 @@ public final class FxHandler {
         return playOnEntity(level, fx, entity, eyeToFeet(entity), scale);
     }
 
+    public static void keepAtFeet(ServerLevel level, String fx, Entity entity, double scale) {
+        PacketHandler.sendToNearbyPlayers(new PlayPhotonEntityEffectPacket(fx, entity.getId(), 0, eyeToFeet(entity), 0, scale,
+                null, false, false, UUID.randomUUID(), false), level, entity.position(), RANGE);
+    }
+
     public static UUID playAtHead(ServerLevel level, String fx, Entity entity) {
         return playOnEntity(level, fx, entity, 0, bodyScale(entity));
     }

@@ -91,6 +91,8 @@ public class CharmAbility extends Ability {
             return;
         }
 
+        if(de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.blocks(entity, target, casterSequence)) return;
+
         if(charmed.containsKey(target.getUUID()) || onCharmedCooldown.contains(target.getUUID())) {
             if(entity instanceof ServerPlayer player) {
                 ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.literal("The entity was charmed already.").withColor(0xFFf980ff));

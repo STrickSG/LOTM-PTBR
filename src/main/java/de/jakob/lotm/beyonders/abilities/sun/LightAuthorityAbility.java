@@ -26,7 +26,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
 import org.joml.Quaternionf;
+
 import org.joml.Vector3f;
 
 import java.util.HashMap;
@@ -44,6 +46,7 @@ public class LightAuthorityAbility extends SelectableAbility {
     private static final int BEAM_IMPACT_DELAY = 5;
 
     private static final int PRISON_DURATION = 20 * 10;
+
 
     public LightAuthorityAbility(String id) {
         super(id, 8f, "purification", "purification_holy", "light_source", "light_strong", "light_weak");
@@ -70,8 +73,10 @@ public class LightAuthorityAbility extends SelectableAbility {
     protected String[] getAllAbilityNames() {
         return new String[]{
                 "ability.lotmcraft.light_authority.beams_of_light",
+                "ability.lotmcraft.light_authority.beam_of_light",
                 "ability.lotmcraft.light_authority.light_traversal",
-                "ability.lotmcraft.light_authority.prison_of_light"
+                "ability.lotmcraft.light_authority.prison_of_light",
+                "ability.lotmcraft.light_authority.true_light_travel"
         };
     }
 
@@ -83,8 +88,14 @@ public class LightAuthorityAbility extends SelectableAbility {
 
         switch (abilityIndex) {
             case 0 -> beamsOfLight(serverLevel, entity);
-            case 1 -> lightTraversal(serverLevel, entity);
-            case 2 -> prisonOfLight(serverLevel, entity);
+            case 1 -> beamOfLight(serverLevel, entity);
+            case 2 -> lightTraversal(serverLevel, entity);
+            case 3 -> prisonOfLight(serverLevel, entity);
+            case 4 -> {
+                if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+                    LightTravelAbility.open(player, Integer.MAX_VALUE, "ability.lotmcraft.light_authority.true_light_travel");
+                }
+            }
         }
     }
 
@@ -277,6 +288,33 @@ public class LightAuthorityAbility extends SelectableAbility {
             }
         }, () -> PacketHandler.sendToAllPlayersInSameLevel(new CancelPhotonEntityEffectPacket(effectId), level),
                 level, () -> AbilityUtil.getTimeInArea(entity, new Location(prisonCenter, level))));
+    }
+
+    private static final int BEAM_RANGE = 300;
+    private static final double SINGLE_BEAM_RADIUS = 3.5;
+
+    private void beamOfLight(ServerLevel level, LivingEntity entity) {
+        Vec3 target = AbilityUtil.getTargetLocation(entity, BEAM_RANGE, 3);
+        BlockPos column = BlockPos.containing(target);
+        int groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ());
+        Vec3 impact = new Vec3(target.x, Math.min(groundY, target.y + 1), target.z);
+        PacketHandler.sendToNearbyPlayers(
+                new PlayPhotonBlockEffectPacket("holy_beam", BlockPos.containing(impact), 0, 2.5, 0, 1, null, -1, false, true, new Vec3(3, 6, 3)),
+                level, impact, 512);
+        level.playSound(null, impact.x, impact.y, impact.z, SoundEvents.BEACON_POWER_SELECT, entity.getSoundSource(), 12f, .5f);
+        float damage = baseDamage * 3f;
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
+        ServerScheduler.scheduleDelayed(BEAM_IMPACT_DELAY, () -> {
+            AABB area = new AABB(impact.x - SINGLE_BEAM_RADIUS, impact.y - 3, impact.z - SINGLE_BEAM_RADIUS,
+                    impact.x + SINGLE_BEAM_RADIUS, impact.y + BEAM_HEIGHT, impact.z + SINGLE_BEAM_RADIUS);
+            for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, area, t -> AbilityUtil.mayDamage(entity, t))) {
+                hit.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity), damage);
+                hit.setRemainingFireTicks(Math.max(hit.getRemainingFireTicks(), 20 * 10));
+                SunPurity.purify(hit, entity, 20 * 10, 1);
+            }
+            level.playSound(null, impact.x, impact.y, impact.z, SoundEvents.GENERIC_EXPLODE.value(), entity.getSoundSource(), 6f, .8f);
+            if (griefing) scorchImpact(level, impact);
+        }, level);
     }
 
     @Override

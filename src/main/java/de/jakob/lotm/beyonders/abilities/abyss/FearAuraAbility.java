@@ -9,7 +9,6 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
-import de.jakob.lotm.beyonders.abilities.sun.HolyOathAbility;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.FearAuraDelayPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -173,8 +172,7 @@ public class FearAuraAbility extends ToggleAbility {
     private static boolean hasMoraleProtection(ServerLevel level, LivingEntity target, int casterSeq) {
         Location targetLoc = new Location(target.position(), level);
         if (InteractionHandler.isInteractionPossibleForEntity(targetLoc, "morale_boost", casterSeq, target)) return true;
-        int targetSeq = BeyonderData.getSequence(target);
-        return ToggleAbility.getActiveAbilitiesForEntity(target).stream().anyMatch(a -> a instanceof HolyOathAbility) && targetSeq <= casterSeq;
+        return de.jakob.lotm.beyonders.abilities.sun.SunPurity.hasMorale(target, casterSeq);
     }
 
     @SubscribeEvent

@@ -87,6 +87,7 @@ public class FrenzyAbility extends Ability {
             return;
         }
 
+        if (de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.blocks(entity, target, entitySeq)) return;
         VisionaryHandler.shouldTrigger(entitySeq, entity, target, this);
 
         if (entity instanceof ServerPlayer caster) FxHandler.playAtHeadFor(caster, "frenzy_mark", target);

@@ -46,16 +46,18 @@ public class ConfirmScreen extends AbstractContainerScreen<ConfirmMenu> {
         ConfirmData d = menu.data();
         ContractAction action = ContractAction.byId(d.actionId());
         if (action == null) return Component.empty();
-        Component item = null;
-        if (!d.item().isEmpty()) {
-            ResourceLocation id = ResourceLocation.tryParse(d.item());
-            if (id != null && BuiltInRegistries.ITEM.containsKey(id)) {
-                Item it = BuiltInRegistries.ITEM.get(id);
-                item = it.getDescription();
-            }
-        }
-        return ContractText.sentence(action, Component.literal(d.nameA()), Component.literal(d.nameB()), item, d.seconds(),
+        return ContractText.sentence(action, Component.literal(d.nameA()), Component.literal(d.nameB()),
+                itemName(d.itemA()), itemName(d.itemB()), d.pos(), d.seconds(),
+                de.jakob.lotm.beyonders.abilities.sun.notarization.contract.ContractPenalty.byId(d.penaltyId()), d.unless(),
                 ChatFormatting.DARK_RED, ChatFormatting.DARK_AQUA, ChatFormatting.DARK_GREEN);
+    }
+
+    private static Component itemName(String raw) {
+        if (raw.isEmpty()) return null;
+        ResourceLocation id = ResourceLocation.tryParse(raw);
+        if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return null;
+        Item it = BuiltInRegistries.ITEM.get(id);
+        return it.getDescription();
     }
 
     @Override
@@ -64,7 +66,7 @@ public class ConfirmScreen extends AbstractContainerScreen<ConfirmMenu> {
         int x = leftPos, y = topPos;
         g.blit(BG, x, y, 0, 0, W, H, 256, 128);
 
-        Component t = Component.literal("Contract Offer");
+        Component t = Component.translatable(menu.data().holy() ? "contractnotary.confirm.title_holy" : "contractnotary.confirm.title");
         g.drawString(font, t, x + (W - font.width(t)) / 2, y + 11, 0xFFE9A0, true);
 
         int bx = x + 12, by = y + 28, bw = W - 24, bh = 40;

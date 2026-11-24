@@ -127,6 +127,12 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
                     }
         });
 
+        if ("sun".equals(BeyonderData.getPathway(entity)) && entity.tickCount % 10 < tickRate) {
+            de.jakob.lotm.beyonders.abilities.sun.SolarRadiance.pulse(serverLevel, entity, entity.getBoundingBox().getCenter(),
+                    de.jakob.lotm.beyonders.abilities.sun.SolarRadiance.Tier.forSequence(seq), seq, 1f,
+                    !de.jakob.lotm.beyonders.abilities.sun.SunbirdRestraintAbility.isRestrained(entity));
+        }
+
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
         if (!transformationComponent.isTransformed() || transformationComponent.getTransformationIndex() != TransformationComponent.TransformationType.MYTHICAL_CREATURE.getIndex()) {
             cancel((ServerLevel) level, entity);

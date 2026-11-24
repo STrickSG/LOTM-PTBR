@@ -100,6 +100,8 @@ public class TransformationRenderer {
         switch (component.getTransformationIndex()) {
             case 1 -> renderDesireApostleMass(event.getPoseStack(), event.getMultiBufferSource(),
                     event.getPackedLight(), entity, event.getPartialTick());
+            case 2 -> de.jakob.lotm.rendering.mother.BearFormRenderer.render(event.getPoseStack(), event.getMultiBufferSource(),
+                    event.getPackedLight(), entity, event.getPartialTick());
             case 3 -> renderSolarEnvoy(event.getPoseStack(), event.getMultiBufferSource(),
                     event.getPackedLight(), entity, event.getPartialTick());
             case 4 -> renderAngelicWings(event.getPoseStack(), event.getMultiBufferSource(),
@@ -255,6 +257,7 @@ public class TransformationRenderer {
         boolean rendered = renderMythicalForm(path, poseStack, multiBufferSource, packedLight, entity, partialTick);
         poseStack.popPose();
         if (!rendered) return false;
+        if ("sun".equals(path)) de.jakob.lotm.rendering.sun.SunFormRenderer.sunbird(poseStack, multiBufferSource, entity, partialTick, scale);
 
         MythicalAura.surroundings(poseStack, multiBufferSource, entity, partialTick);
         return true;
@@ -915,45 +918,7 @@ public class TransformationRenderer {
     }
 
     private static void renderSolarEnvoy(PoseStack poseStack, MultiBufferSource buffer, int packedLight, LivingEntity entity, float partialTick) {
-        poseStack.pushPose();
-
-        float radius = 2.5f;
-        float height = 2.5f;
-
-        RenderType renderType = RenderType.entitySolid(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID,"textures/entity/sun/gold.png"));
-        VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
-
-        // Render sphere using latitude/longitude rings
-        int segments = 24; // Horizontal segments (around)
-        int rings = 18; // Vertical segments (up and down)
-
-        for (int ring = 0; ring < rings; ring++) {
-            float theta1 = ((float) ring / rings) * Mth.PI;
-            float theta2 = ((float) (ring + 1) / rings) * Mth.PI;
-
-            for (int seg = 0; seg < segments; seg++) {
-                float phi1 = ((float) seg / segments) * Mth.TWO_PI;
-                float phi2 = ((float) (seg + 1) / segments) * Mth.TWO_PI;
-
-                // Calculate vertices for the quad
-                Vec3 v1 = getSpherePoint(radius, height, theta1, phi1, 1);
-                Vec3 v2 = getSpherePoint(radius, height, theta1, phi2, 1);
-                Vec3 v3 = getSpherePoint(radius, height, theta2, phi2, 1);
-                Vec3 v4 = getSpherePoint(radius, height, theta2, phi1, 1);
-
-                Matrix4f matrix = poseStack.last().pose();
-                Matrix3f normalMat = poseStack.last().normal();
-
-                // Render the quad with slight transparency for depth
-                int alpha = 200; // Slightly transparent
-                addVertex(vertexConsumer, matrix, normalMat, v1, 0, 0, packedLight, alpha);
-                addVertex(vertexConsumer, matrix, normalMat, v2, 1, 0, packedLight, alpha);
-                addVertex(vertexConsumer, matrix, normalMat, v3, 1, 1, packedLight, alpha);
-                addVertex(vertexConsumer, matrix, normalMat, v4, 0, 1, packedLight, alpha);
-            }
-        }
-
-        poseStack.popPose();
+        de.jakob.lotm.rendering.sun.SunFormRenderer.render(poseStack, buffer, entity, partialTick);
     }
 
     private static void renderDesireApostleMass(PoseStack poseStack, MultiBufferSource buffer,

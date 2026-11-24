@@ -26,6 +26,7 @@ public class HolyOathAbility extends ToggleAbility {
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(40f, 35f, 30f, 15f, 11.5f, 8.5f, 6.5f, 5f));
+
     }
 
     @Override
@@ -45,6 +46,7 @@ public class HolyOathAbility extends ToggleAbility {
         if(!(level instanceof ServerLevel serverLevel))
             return;
 
+        SunCombat.set(entity, SunCombat.State.HOLY_OATH, true);
         FxHandler.playOnBody(serverLevel, "holy_oath_start", entity);
         FxHandler.cancelOnEntity(serverLevel, auras.put(entity.getUUID(), FxHandler.playOnBody(serverLevel, "holy_oath", entity)));
     }
@@ -66,6 +68,7 @@ public class HolyOathAbility extends ToggleAbility {
             return;
         }
 
+        SunPurity.grantMorale(entity, 20, 1);
         entity.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 20, 1, false, false, false));
         entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 6, 2, false, false, false));
         entity.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 20 * 6, 6, false, false, false));
@@ -74,6 +77,7 @@ public class HolyOathAbility extends ToggleAbility {
 
     @Override
     public void stop(Level level, LivingEntity entity) {
+        SunCombat.set(entity, SunCombat.State.HOLY_OATH, false);
         if(level instanceof ServerLevel serverLevel)
             FxHandler.cancelOnEntity(serverLevel, auras.remove(entity.getUUID()));
     }

@@ -14,6 +14,7 @@ public class CineScene {
     public int cooldown = 20;
     public int crf = 14;
     public boolean throttle = true;
+    public boolean gui;
 
     public boolean quit;
     public Scan scan;
@@ -81,6 +82,7 @@ public class CineScene {
         public double[] vel;
         public boolean swing;
         public String target;
+        public int hold;
     }
 
     public static class Cam {

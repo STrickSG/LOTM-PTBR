@@ -56,6 +56,38 @@ public class ModEffects {
     public static final Holder<MobEffect> COMBAT_MASTERY = MOB_EFFECTS.register("combat_mastery",
             () -> new CombatMasteryEffect(MobEffectCategory.BENEFICIAL, 0x944b16));
 
+    public static final Holder<MobEffect> VENOMOUS = MOB_EFFECTS.register("venomous",
+            () -> new MotherInfusionEffect(0x6fae3a));
+
+    public static final Holder<MobEffect> HARDENED = MOB_EFFECTS.register("hardened",
+            () -> new MotherInfusionEffect(0x6b5a3a)
+                    .addAttributeModifier(Attributes.ARMOR, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hardened_armor"), 6, AttributeModifier.Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ARMOR_TOUGHNESS, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hardened_toughness"), 3, AttributeModifier.Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hardened_knockback"), 0.3, AttributeModifier.Operation.ADD_VALUE));
+
+    public static final Holder<MobEffect> BONE_PLATED = MOB_EFFECTS.register("bone_plated",
+            () -> new MotherInfusionEffect(0xe8e2c8)
+                    .addAttributeModifier(Attributes.ARMOR, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "bone_plated_armor"), 10, AttributeModifier.Operation.ADD_VALUE));
+
+    public static final Holder<MobEffect> VIGOR = MOB_EFFECTS.register("vigor",
+            () -> new MotherInfusionEffect(0xf2c84b)
+                    .addAttributeModifier(Attributes.MAX_HEALTH, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "vigor_health"), 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+
+    public static final Holder<MobEffect> EVIL_SPIRIT = MOB_EFFECTS.register("evil_spirit",
+            () -> new EvilSpiritEffect(0x5f8a6a));
+
+    public static final Holder<MobEffect> OVERGROWN = MOB_EFFECTS.register("overgrown",
+            () -> new OvergrownEffect(0x7fb342));
+
+    public static final Holder<MobEffect> GESTATION = MOB_EFFECTS.register("gestation",
+            () -> new GestationEffect(0xc98a8a));
+
+    public static final Holder<MobEffect> HYMN_OF_COURAGE = MOB_EFFECTS.register("hymn_of_courage",
+            () -> new HymnEffect(0xffc94a));
+
+    public static final Holder<MobEffect> HYMN_OF_RECOVERY = MOB_EFFECTS.register("hymn_of_recovery",
+            () -> new HymnEffect(0x9cff9c));
+
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);
     }

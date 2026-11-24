@@ -44,6 +44,10 @@ public final class JusticeManager {
     public static final long PURIFICATION_INTERVAL_TICKS = 20L * 60 * 60 * 24;
     public static final long FAIL_COOLDOWN_TICKS = 600L;
     public static final long ONGOING_REFAIL_TICKS = 12000L;
+    public static final long HOLINESS_REFAIL_TICKS = 20L * 120;
+    public static final long PEACE_SHIELD_TICKS = 20L * 60 * 20;
+    public static final int PEACE_INVULNERABLE_TICKS = 60;
+    public static final int PURIFICATION_SEQUENCE_RANGE = 5;
     public static final float SANITY_LOSS = 0.1f;
     public static final int FAIL_RECOVERY_TICKS = 20 * 60 * 30;
     public static final int EVIL_KILL_COUNT = 100;
@@ -62,7 +66,7 @@ public final class JusticeManager {
     }
 
     public static boolean isEvil(LivingEntity entity) {
-        if (BeyonderData.isEvilPathway(entity)) return true;
+        if (de.jakob.lotm.beyonders.abilities.sun.SunPurity.isEvil(entity)) return true;
         if (entity instanceof Player player) {
             return player.getData(ModAttachments.UNIQUENESS_COMPONENT.get()).getKillCount() > EVIL_KILL_COUNT;
         }
@@ -72,7 +76,7 @@ public final class JusticeManager {
     public static boolean hasEvilAlly(LivingEntity entity) {
         if (entity.getServer() == null) return false;
         for (ServerPlayer other : entity.getServer().getPlayerList().getPlayers()) {
-            if (other == entity || !BeyonderData.isBeyonder(other) || !BeyonderData.isEvilPathway(other)) continue;
+            if (other == entity || !isEvil(other)) continue;
             if (AllyUtil.areAllies(entity, other)) return true;
         }
         return false;
@@ -165,15 +169,10 @@ public final class JusticeManager {
         if (chosen.contains(JusticePrinciple.HOLINESS)) {
             for (LivingEntity ally : AbilityUtil.getNearbyEntities(player, level, player.position(), 32, false, true)) {
                 if (AllyUtil.areAllies(player, ally)) {
-                    AuthorityResistanceManager.addModifierWithTimeLimit(ally, HOLINESS_MOD, 1.2f, 60);
-                };
+                    de.jakob.lotm.beyonders.abilities.sun.SunCombat.addIncoming(ally, HOLINESS_MOD, 40, 0.8f, (a, v, s) -> true);
+                    de.jakob.lotm.beyonders.abilities.sun.SunPurity.purify(ally, player, 40);
+                }
             }
-        }
-
-        if (chosen.contains(JusticePrinciple.PEACE)) {
-            player.removeEffect(MobEffects.HUNGER);
-            player.getFoodData().setFoodLevel(20);
-            player.getFoodData().setSaturation(20);
         }
 
         if (chosen.contains(JusticePrinciple.LOYALTY)) {
@@ -305,7 +304,8 @@ public final class JusticeManager {
         if (ongoing) {
             String key = player.getStringUUID() + principle.id();
             Long last = lastOngoingFail.get(key);
-            if (last != null && now - last < ONGOING_REFAIL_TICKS) return;
+            long refail = principle == JusticePrinciple.HOLINESS ? HOLINESS_REFAIL_TICKS : ONGOING_REFAIL_TICKS;
+            if (last != null && now - last < refail) return;
             lastOngoingFail.put(key, now);
         }
 
@@ -339,7 +339,7 @@ public final class JusticeManager {
             if (principle.brokenByKill(killer, victim)) fail(killer, principle, false);
         }
         if (JusticeData.has(killer, JusticePrinciple.PURIFICATION) && BeyonderData.isBeyonder(victim)
-                && BeyonderData.isEvilPathway(victim) && BeyonderData.getSequence(victim) == BeyonderData.getSequence(killer)) {
+                && isEvil(victim) && Math.abs(BeyonderData.getSequence(victim) - BeyonderData.getSequence(killer)) <= PURIFICATION_SEQUENCE_RANGE) {
             data.putLong(JusticeData.DEADLINE, killer.level().getGameTime() + PURIFICATION_INTERVAL_TICKS);
             AbilityUtil.sendActionBar(killer, Component.translatable("justice.lotmcraft.purified").withStyle(ChatFormatting.GOLD));
         }
@@ -350,6 +350,50 @@ public final class JusticeManager {
         for (JusticePrinciple principle : JusticeData.chosen(attacker)) {
             if (principle.brokenByHarm(attacker, victim)) fail(attacker, principle, false);
         }
+    }
+
+    private static final Map<String, Long> peaceShield = new ConcurrentHashMap<>();
+
+    public static boolean onFirstHit(ServerPlayer mentor, LivingEntity attacker) {
+        if (!isMentor(mentor) || !JusticeData.has(mentor, JusticePrinciple.PEACE) || AllyUtil.areAllies(mentor, attacker)) return false;
+        long now = mentor.level().getGameTime();
+        String key = mentor.getStringUUID() + attacker.getStringUUID();
+        Long last = peaceShield.get(key);
+        if (last != null && now - last < PEACE_SHIELD_TICKS) return false;
+        peaceShield.put(key, now);
+        JusticeProvocation.registerHit(attacker, mentor);
+        de.jakob.lotm.beyonders.abilities.sun.SunCombat.addIncoming(mentor, "justice_peace", PEACE_INVULNERABLE_TICKS, 0f, (a, v, s) -> true);
+        de.jakob.lotm.util.helper.FxHandler.playOnBody((ServerLevel) mentor.level(), "justice_peace_ward", mentor);
+        mentor.level().playSound(null, mentor.blockPosition(), SoundEvents.SHIELD_BLOCK, mentor.getSoundSource(), 1.2f, 1.3f);
+        return true;
+    }
+
+    public static float cooldownFactor(LivingEntity entity) {
+        return entity instanceof Player p && isMentor(p) && JusticeData.has(p, JusticePrinciple.BALANCE) ? 0.7f : 1f;
+    }
+
+    public static void judgeBalance(LivingEntity attacker, LivingEntity victim) {
+        if (attacker.getServer() == null) return;
+        for (ServerPlayer mentor : attacker.getServer().getPlayerList().getPlayers()) {
+            if (!isMentor(mentor) || !JusticeData.has(mentor, JusticePrinciple.BALANCE)) continue;
+            double radius = JusticeEnforcement.haloRadius(mentor.getUUID());
+            if (radius <= 0 || mentor.level() != attacker.level()) continue;
+            boolean attackerAllied = AllyUtil.areAllies(mentor, attacker), victimAllied = AllyUtil.areAllies(mentor, victim);
+            if (attackerAllied == victimAllied) continue;
+            if (!JusticeEnforcement.inHaloOf(mentor.getUUID(), attacker) && !JusticeEnforcement.inHaloOf(mentor.getUUID(), victim)) continue;
+            int allies = 0, enemies = 0;
+            for (LivingEntity e : ((ServerLevel) mentor.level()).getEntitiesOfClass(LivingEntity.class, mentor.getBoundingBox().inflate(radius))) {
+                if (!e.isAlive() || !JusticeEnforcement.inHaloOf(mentor.getUUID(), e) || !counts(e)) continue;
+                if (AllyUtil.areAllies(mentor, e)) allies++; else enemies++;
+            }
+            if (allies > enemies) fail(mentor, JusticePrinciple.BALANCE, false);
+            else if (enemies > allies) JusticeEnforcement.penalizeFor(mentor, JusticePrinciple.BALANCE, attackerAllied ? victim : attacker);
+        }
+    }
+
+    private static boolean counts(LivingEntity e) {
+        return e instanceof Player || BeyonderData.isBeyonder(e)
+                || e.getData(ModAttachments.MARIONETTE_COMPONENT).isMarionette();
     }
 
     public static void onArtifactUsed(ServerPlayer player) {

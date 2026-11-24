@@ -1,17 +1,15 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
-import de.jakob.lotm.entity.goals.NPCAI;
-import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,12 +18,16 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class PoisonCreationAbility extends SelectableAbility {
+    private static final int BLACK_POISON_SEQ = 5;
+    private static final int CLOUD_TICKS = 20 * 6;
+    private static final int SPREAD_TICKS = 30;
+    private static final int THREAD_FADE = 8;
+
     public PoisonCreationAbility(String id) {
         super(id, 3, "poison");
         optimalDistance = 10.0f;
@@ -54,116 +56,97 @@ public class PoisonCreationAbility extends SelectableAbility {
         return new String[]{"ability.lotmcraft.poison_creation.area", "ability.lotmcraft.poison_creation.threads"};
     }
 
-    private final DustParticleOptions dustBig = new DustParticleOptions(new Vector3f(112 / 255f, 212 / 255f, 130 / 255f), 5);
-    private final DustParticleOptions dustSmall = new DustParticleOptions(new Vector3f(112 / 255f, 212 / 255f, 130 / 255f), 1);
+    private static boolean isBlack(int seq) {
+        return seq <= BLACK_POISON_SEQ;
+    }
+
+    private static int poisonAmplifier(int seq) {
+        return seq >= 6 ? 1 : seq >= 4 ? 2 : seq >= 2 ? 3 : 4;
+    }
+
+    private static double cloudRadius(int seq) {
+        return seq >= 6 ? 5 : seq == 5 ? 6 : seq == 4 ? 7 : seq == 3 ? 8 : seq == 2 ? 9 : seq == 1 ? 10 : 12;
+    }
+
+    private void afflict(LivingEntity caster, LivingEntity target, int seq, int ticks) {
+        target.addEffect(new MobEffectInstance(MobEffects.POISON, ticks, poisonAmplifier(seq)), caster);
+        if (isBlack(seq)) target.addEffect(new MobEffectInstance(MobEffects.WITHER, ticks, seq >= 3 ? 0 : 1), caster);
+    }
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
-        if(!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
+        if (!(level instanceof ServerLevel serverLevel)) return;
         switch (abilityIndex) {
             case 0 -> createPoisonArea(serverLevel, entity);
             case 1 -> createPoisonThreads(serverLevel, entity);
         }
     }
 
-    private void createPoisonThreads(ServerLevel serverLevel, LivingEntity entity) {
-        for(int i = 0; i < 8; i++) {
-            Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(),  random.nextDouble(-4.5, 3f), random.nextDouble(-7, 7), random.nextDouble(-2, 5));
-            Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, 16, 1.4f);
+    private void createPoisonThreads(ServerLevel level, LivingEntity entity) {
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        boolean black = isBlack(seq);
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
+        Vec3 aim = target != null ? target.position().add(0, target.getBbHeight() * .5, 0) : AbilityUtil.getTargetLocation(entity, 16, 1.4f);
+        Vec3 look = entity.getLookAngle().normalize();
 
-            final float step = .15f;
-            final float length = (float) startPos.distanceTo(targetLoc);
-            final int duration = (int) Math.ceil(length / step) + 20 * 3;
+        level.playSound(null, entity.blockPosition(), SoundEvents.SLIME_ATTACK, SoundSource.PLAYERS, 1.2f, 0.5f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.SPIDER_AMBIENT, SoundSource.PLAYERS, 0.8f, 1.6f);
 
-            animateParticleLine(new Location(startPos, serverLevel), targetLoc, 2, 0, duration);
+        int longest = 0;
+        for (int i = 0; i < 6; i++) {
+            Vec3 anchor = VectorUtil.getRelativePosition(entity.getEyePosition(), look, random.nextDouble(-1.2, -.2),
+                    (i - 2.5) * .9 + random.nextDouble(-.3, .3), random.nextDouble(-.6, 1.4));
+            int reach = Math.max(3, (int) Math.ceil(anchor.distanceTo(aim) / 2.2));
+            longest = Math.max(longest, reach);
+            TendrilEntity.spawn(level, black ? TendrilEntity.Kind.POISON_BLACK : TendrilEntity.Kind.POISON, anchor, target, aim,
+                    reach, reach + 18 + THREAD_FADE, THREAD_FADE, 0, .022f + random.nextFloat() * .01f);
         }
 
-        LivingEntity targetEntity = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
-        if(targetEntity == null)
-            return;
-
-        targetEntity.addEffect(new MobEffectInstance(MobEffects.POISON, 20 * 3, 8));
-        targetEntity.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.PLAGUE, entity), baseDamage);
+        if (target == null) return;
+        ServerScheduler.scheduleDelayed(longest, () -> {
+            if (!target.isAlive()) return;
+            afflict(entity, target, seq, 20 * 8);
+            FxHandler.playOnBody(level, black ? "poison_threads_hit_black" : "poison_threads_hit", target);
+            level.playSound(null, target.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.2f, 0.6f);
+        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position(), level)));
     }
 
-    private void animateParticleLine(Location startLoc, Vec3 end, int step, int interval, int duration) {
-        if(!(startLoc.getLevel() instanceof ServerLevel level))
-            return;
-        AtomicInteger tick = new AtomicInteger(0);
-
-        float distance = (float) end.distanceTo(startLoc.getPosition());
-        float bezierSteps = .15f / distance;
-
-        int maxPoints = Math.max(2, Math.min(10, (int) Math.ceil(distance * 1.5)));
-
-        List<Vec3> points = VectorUtil.createBezierCurve(startLoc.getPosition(), end, bezierSteps, random.nextInt(1, maxPoints + 1));
-
-        ServerScheduler.scheduleForDuration(0, interval, duration, () -> {
-            for(int i = 0; i < Math.min(tick.get(), points.size() - step); i+=step) {
-                for(int j = 0; j < step; j++) {
-                    ParticleUtil.spawnParticles(level, dustSmall, points.get(i + j), 1, 0, 0);
-                }
-            }
-
-            tick.addAndGet(1);
-        }, null, level, () -> AbilityUtil.getTimeInArea(null, new Location(points.get(Math.min(tick.get(), points.size() - step - 1)), level)));
-    }
-
-    private void createPoisonArea(ServerLevel serverLevel, LivingEntity entity) {
-        AtomicDouble radius = new AtomicDouble(0);
-        Vec3 startPos = entity.position().add(0, 0.185, 0);
-
-        double multiplier = multiplier(entity);
+    private void createPoisonArea(ServerLevel level, LivingEntity entity) {
         int seq = AbilityUtil.getSeqWithArt(entity, this);
+        boolean black = isBlack(seq);
+        double radius = cloudRadius(seq);
+        Vec3 center = entity.position().add(0, 0.1, 0);
 
-        final UUID[] taskIdHolder = new UUID[1];
-        taskIdHolder[0] = ServerScheduler.scheduleForDuration(0, 10, 20 * 5, () -> {
-            Location poisonLoc = new Location(startPos, serverLevel);
+        UUID cloud = FxHandler.playCancellable(level, black ? "poison_cloud_black" : "poison_cloud", center, radius / 5);
+        level.playSound(null, center.x, center.y, center.z, SoundEvents.BREWING_STAND_BREW, SoundSource.PLAYERS, 1.4f, 0.5f);
+        level.playSound(null, center.x, center.y, center.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.2f, 0.4f);
 
-            if(InteractionHandler.isInteractionPossible(poisonLoc, "burning", seq)) {
-                AbilityUtil.damageNearbyEntities(serverLevel,
-                        entity,
-                        radius.get() + 2,
-                        ModDamageTypes.FIRE,
-                        baseDamage,
-                        startPos,
-                        true,
-                        false,
-                        true,
-                        0
-                );
-                ParticleUtil.spawnParticles(serverLevel, ParticleTypes.EXPLOSION_EMITTER, startPos, 30, radius.get(), .02);
-                ParticleUtil.spawnParticles(serverLevel, ParticleTypes.LARGE_SMOKE, startPos, 100, radius.get(), .02);
-                ParticleUtil.spawnParticles(serverLevel, ParticleTypes.FLAME, startPos, 150, radius.get(), .02);
-                serverLevel.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 1, 1);
-                if(taskIdHolder[0] != null) ServerScheduler.cancel(taskIdHolder[0]);
+        float damage = baseDamage;
+        int[] elapsed = {0};
+        AtomicReference<UUID> task = new AtomicReference<>();
+        task.set(ServerScheduler.scheduleForDuration(0, 10, CLOUD_TICKS, () -> {
+            elapsed[0] += 10;
+            Location here = new Location(center, level);
+            double current = Math.min(radius, 1 + (radius - 1) * elapsed[0] / (double) SPREAD_TICKS);
+
+            if (InteractionHandler.isInteractionPossible(here, "burning", seq)) {
+                FxHandler.cancel(level, cloud);
+                FxHandler.play(level, "explosion", center, current / 3);
+                AbilityUtil.damageNearbyEntities(level, entity, current + 1, ModDamageTypes.FIRE, damage, center, true, false, true, 0);
+                level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.4f, 0.8f);
+                ServerScheduler.cancel(task.get());
+                return;
+            }
+            if (InteractionHandler.isInteractionPossible(here, "purification", seq)) {
+                FxHandler.cancel(level, cloud);
+                ServerScheduler.cancel(task.get());
                 return;
             }
 
-            if(InteractionHandler.isInteractionPossible(poisonLoc, "purification", seq)) {
-                if(taskIdHolder[0] != null) ServerScheduler.cancel(taskIdHolder[0]);
-                return;
+            for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, level, center, current)) {
+                afflict(entity, target, seq, 20 * 5);
             }
-
-            radius.addAndGet(0.5);
-            ParticleUtil.spawnParticles(serverLevel, dustBig, startPos, (int) (radius.get() * 12), radius.get(), 0.1, radius.get(), 0);
-            AbilityUtil.damageNearbyEntities(
-                    serverLevel,
-                    entity,
-                    radius.get(),
-                     ModDamageTypes.PLAGUE,
-                     baseDamage/2,
-                    startPos,
-                    true,
-                    false
-            );
-
-            AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, entity, radius.get(), startPos, new MobEffectInstance(MobEffects.POISON, 20 * 3, 8));
-
-            }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(startPos, serverLevel)));
+        }, null, level, () -> AbilityUtil.getTimeInArea(entity, new Location(center, level))));
     }
 
     @Override

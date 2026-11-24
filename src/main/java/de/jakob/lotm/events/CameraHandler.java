@@ -19,6 +19,10 @@ public class CameraHandler {
     public static void onCameraDistance(CalculateDetachedCameraDistanceEvent event) {
         if (!(event.getCamera().getEntity() instanceof LivingEntity entity)) return;
         TransformationComponent component = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
+        if (component.isTransformed() && component.getTransformationIndex() == TransformationComponent.TransformationType.SOLAR_ENVOY.getIndex()) {
+            event.setDistance(Math.max(event.getDistance(), de.jakob.lotm.rendering.sun.SunFormRenderer.cameraDistance(entity)));
+            return;
+        }
         if (!component.isTransformed() || component.getTransformationIndex() != 101) return;
         float scale = TransformationRenderer.mythicalFormScale(entity);
         float distance = BBFormRenderer.cameraDistance(component.getAdditionalData());

@@ -1,0 +1,15 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "lotmcraft:ashen_barrens"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:flame_treant",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

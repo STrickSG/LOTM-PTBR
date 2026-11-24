@@ -56,6 +56,8 @@ public class TendrilRenderer extends EntityRenderer<TendrilEntity> {
             renderVine(entity, path, grow, wither, poseStack, buffers);
         } else if (entity.getKind() == TendrilEntity.Kind.HAIR) {
             renderHair(entity, path, grow, wither, age, poseStack, buffers);
+        } else if (entity.getKind() == TendrilEntity.Kind.POISON || entity.getKind() == TendrilEntity.Kind.POISON_BLACK) {
+            renderPoison(entity, path, grow, wither, age, partialTick, poseStack, buffers, entity.getKind() == TendrilEntity.Kind.POISON_BLACK);
         } else {
             renderThread(entity, path, grow, wither, age, partialTick, poseStack, buffers);
         }
@@ -352,6 +354,41 @@ public class TendrilRenderer extends EntityRenderer<TendrilEntity> {
         }
     }
 
+
+    private void renderPoison(TendrilEntity entity, List<Vec3> path, float grow, float wither, float age, float partialTick,
+                              PoseStack poseStack, MultiBufferSource buffers, boolean black) {
+        float visible = totalLength(path) * grow;
+        if (visible < .05f) return;
+        Trimmed trimmed = trim(path, visible);
+        float alpha = 1 - wither;
+        Matrix4f matrix = poseStack.last().pose();
+        Vec3 camera = entityRenderDispatcher.camera.getPosition();
+        float width = entity.getWidth();
+
+        if (black) {
+            VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+            ribbon(glow, matrix, trimmed, camera, width * 3.2f, 40, 90, 30, alpha * .22f, age);
+            VertexConsumer ink = buffers.getBuffer(RenderType.debugQuads());
+            ribbon(ink, matrix, trimmed, camera, width * 1.1f, 14, 20, 12, alpha * .95f, age);
+        } else {
+            VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+            ribbon(glow, matrix, trimmed, camera, width * 3f, 70, 170, 40, alpha * .32f, age);
+            ribbon(glow, matrix, trimmed, camera, width, 190, 255, 120, alpha * .95f, age);
+        }
+
+        if (grow < 1 || entity.isEndMoving(partialTick)) {
+            Vec3 tip = trimmed.points().getLast();
+            Quaternionf orientation = entityRenderDispatcher.cameraOrientation();
+            Vector3f right = new Vector3f(1, 0, 0).rotate(orientation).mul(width * 4.5f);
+            Vector3f up = new Vector3f(0, 1, 0).rotate(orientation).mul(width * 4.5f);
+            VertexConsumer bead = buffers.getBuffer(black ? RenderType.debugQuads() : RenderType.lightning());
+            int r = black ? 20 : 210, g = black ? 34 : 255, b = black ? 16 : 140, a = (int) (230 * alpha);
+            colorVertex(bead, matrix, tip.x - right.x - up.x, tip.y - right.y - up.y, tip.z - right.z - up.z, r, g, b, a);
+            colorVertex(bead, matrix, tip.x + right.x - up.x, tip.y + right.y - up.y, tip.z + right.z - up.z, r, g, b, a);
+            colorVertex(bead, matrix, tip.x + right.x + up.x, tip.y + right.y + up.y, tip.z + right.z + up.z, r, g, b, a);
+            colorVertex(bead, matrix, tip.x - right.x + up.x, tip.y - right.y + up.y, tip.z - right.z + up.z, r, g, b, a);
+        }
+    }
 
     private void renderHair(TendrilEntity entity, List<Vec3> path, float grow, float wither, float age, PoseStack poseStack, MultiBufferSource buffers) {
         float visible = totalLength(path) * grow * (1 - wither);
