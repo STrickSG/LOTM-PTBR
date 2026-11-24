@@ -15,16 +15,19 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
 public abstract class SolarFormAbility extends ToggleAbility {
 
+    private static final int BURN_BUDGET = 12000;
     private final HashMap<UUID, Vec3> anchors = new HashMap<>();
 
     protected SolarFormAbility(String id) {
@@ -111,10 +114,19 @@ public abstract class SolarFormAbility extends ToggleAbility {
     private void burnTerrain(ServerLevel level, LivingEntity entity) {
         if (!BeyonderData.isGriefingEnabled(entity)) return;
         List<BlockPos> sphere = AbilityUtil.getBlocksInSphereRadius(level, entity.position(), meltRadius() * multiplier(entity), true, true, false);
+        if (sphere.isEmpty()) return;
+        if (sphere.size() > BURN_BUDGET) {
+            BlockPos centre = entity.blockPosition();
+            sphere.sort(Comparator.comparingDouble(p -> p.distSqr(centre)));
+            sphere = sphere.subList(0, BURN_BUDGET);
+        }
+        BlockState air = Blocks.AIR.defaultBlockState();
         for (BlockPos pos : sphere) {
-            BlockState state = level.getBlockState(pos);
-            if (!state.isAir()) level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-            if (random.nextInt(3) == 0 && level.isEmptyBlock(pos)) level.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
+            if (!level.getBlockState(pos).isAir()) level.setBlock(pos, air, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        BlockState fire = Blocks.FIRE.defaultBlockState();
+        for (BlockPos pos : sphere) {
+            if (random.nextInt(3) == 0 && level.isEmptyBlock(pos) && fire.canSurvive(level, pos)) level.setBlock(pos, fire, Block.UPDATE_CLIENTS);
         }
     }
 

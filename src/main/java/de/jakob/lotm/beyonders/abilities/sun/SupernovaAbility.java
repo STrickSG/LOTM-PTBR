@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -20,8 +21,8 @@ import java.util.*;
 
 public class SupernovaAbility extends ToggleAbility {
 
-    private static final int CHARGE_TICKS = 20 * 60 * 5;
-    private static final int FLARING_AT = 20 * 60 * 2, ENVOY_AT = 20 * 60 * 4, WARN_AT = CHARGE_TICKS - 20 * 10;
+    private static final int CHARGE_TICKS = 20 * 60;
+    private static final int FLARING_AT = 20 * 20, ENVOY_AT = 20 * 40, WARN_AT = CHARGE_TICKS - 20 * 10;
     private static final double MAX_RADIUS = 100;
 
     private static final class Charge {
@@ -111,12 +112,13 @@ public class SupernovaAbility extends ToggleAbility {
             }
         }
         if (t >= FLARING_AT && t % 20 < tickRate) {
-            float dmg = t >= ENVOY_AT ? SolarRadiance.Tier.ENVOY.damage : SolarRadiance.Tier.FLARING.damage;
+            float dmg = (t >= ENVOY_AT ? SolarRadiance.Tier.ENVOY.damage : SolarRadiance.Tier.FLARING.damage) * (float) multiplier(entity);
+            DamageSource source = ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity);
+            List<LivingEntity> targets = new ArrayList<>();
             for (Entity e : serverLevel.getAllEntities()) {
-                if (e instanceof LivingEntity l && l != entity && l.isAlive()) {
-                    l.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity), dmg * (float) multiplier(entity));
-                }
+                if (e instanceof LivingEntity l && l != entity && l.isAlive()) targets.add(l);
             }
+            for (LivingEntity l : targets) l.hurt(source, dmg);
         }
         if (t >= WARN_AT && t % 20 < tickRate) {
             int left = (int) Math.max(1, (CHARGE_TICKS - t) / 20);
@@ -127,10 +129,13 @@ public class SupernovaAbility extends ToggleAbility {
     }
 
     private void burnInside(ServerLevel level, LivingEntity caster, double radius) {
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(radius))) {
-            if (e == caster || e.distanceTo(caster) > radius) continue;
+        DamageSource source = ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, caster);
+        float dmg = SolarRadiance.Tier.EMBODIMENT.damage * 2 * (float) multiplier(caster);
+        double radiusSq = radius * radius;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(radius),
+                e -> e != caster && e.isAlive() && e.distanceToSqr(caster) <= radiusSq)) {
             e.invulnerableTime = 0;
-            e.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, caster), SolarRadiance.Tier.EMBODIMENT.damage * 2 * (float) multiplier(caster));
+            e.hurt(source, dmg);
             e.setRemainingFireTicks(Math.max(e.getRemainingFireTicks(), 100));
         }
     }

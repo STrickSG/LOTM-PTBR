@@ -88,8 +88,9 @@ public final class SunStarDrawer {
         prominences(geo, m, rr, t, eye, seed, look);
         streamers(geo, m, rr, t, eye, seed, look);
 
-        corona(buffers, pose, rr, t, look, 1f);
         ejecta(glow(buffers, MOTE), pose, rr, t, seed, look);
+        if (inside) return;
+        corona(buffers, pose, rr, t, look, 1f);
         VertexConsumer bloom = glow(buffers, BLOOM);
         billboard(bloom, pose, 0, 0, 0, rr * 5.2f, look.mid, 0.2f * look.brightness, 0);
         billboard(bloom, pose, 0, 0, 0, rr * 2.9f, look.core, 0.28f * look.brightness, 0);

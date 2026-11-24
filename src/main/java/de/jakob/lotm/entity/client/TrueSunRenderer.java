@@ -172,13 +172,13 @@ public class TrueSunRenderer extends EntityRenderer<TrueSunEntity> {
         prominences(geo, m, rr, t * (1 + c), eye, seed * 31, look, 4 + Math.round(10 * c), 1.2f + 1.8f * c);
         float env = smooth((c - 0.3f) / 0.5f);
         if (env > 0) {
-            sphere(geo, m, rr * 1.45f, eye, 18, 30, (theta, phi, facing, fres) -> rgba(CRIMSON, 0.1f * env * fres), (theta, phi) ->
+            sphere(geo, m, rr * 1.45f, eye, 12, 20, (theta, phi, facing, fres) -> rgba(CRIMSON, 0.1f * env * fres), (theta, phi) ->
                     1 + 0.05f * Mth.sin(phi * 5 + t * 0.7f) * Mth.sin(theta * 4 - t * 0.5f));
         }
         float crack = smooth((c - 0.82f) / 0.18f);
         if (crack > 0) {
             Look hot = new Look(WHITE, BLUE_WHITE, PALE, 0, 0, 0, crack, 0.08f);
-            texturedSphere(glow(buffers, SURFACE), pose.last().pose(), rr * 1.012f, eye, 22, 36, 4f,
+            texturedSphere(glow(buffers, SURFACE), pose.last().pose(), rr * 1.012f, eye, 16, 26, 4f,
                     t * 0.08f, 0.5f, hot, 0.55f);
         }
         VertexConsumer rings = glow(buffers, RING);
@@ -200,9 +200,9 @@ public class TrueSunRenderer extends EntityRenderer<TrueSunEntity> {
 
         Matrix4f m = pose.last().pose();
         VertexConsumer geo = glow(buffers, SOLID);
-        sphere(geo, m, r * 1.4f * (1 - 0.3f * p), eye, 18, 30, (theta, phi, facing, fres) -> rgba(CRIMSON, 0.12f * (1 - p) * fres), null);
+        sphere(geo, m, r * 1.4f * (1 - 0.3f * p), eye, 12, 20,(theta, phi, facing, fres) -> rgba(CRIMSON, 0.12f * (1 - p) * fres), null);
         Random rnd = new Random(seed * 3);
-        for (int k = 0; k < 60; k++) {
+        for (int k = 0; k < 36; k++) {
             Vector3f dir = new Vector3f(rnd.nextFloat() * 2 - 1, rnd.nextFloat() * 2 - 1, rnd.nextFloat() * 2 - 1).normalize();
             float u = (t * (1.5f + rnd.nextFloat()) + rnd.nextFloat()) % 1f;
             float from = r * (4.5f - 3.5f * u), to = Math.max(rr, from - r * 1.2f);
@@ -222,13 +222,13 @@ public class TrueSunRenderer extends EntityRenderer<TrueSunEntity> {
         Matrix4f m = pose.last().pose();
 
         VertexConsumer geo = glow(buffers, SOLID);
-        sphere(geo, m, front, eye, 24, 40, (theta, phi, facing, fres) ->
+        sphere(geo, m, front, eye, 18, 30, (theta, phi, facing, fres) ->
                 rgba(shock, (0.04f + 0.9f * fres * fres * fres) * fade), (theta, phi) -> 1 + 0.02f * Mth.sin(phi * 9 + theta * 7 + t * 3));
         float shell = front * 0.78f;
-        sphere(geo, m, shell, eye, 20, 34, (theta, phi, facing, fres) -> rgba(ejecta, (0.08f + 0.5f * fres * fres) * fade),
+        sphere(geo, m, shell, eye, 14, 24, (theta, phi, facing, fres) -> rgba(ejecta, (0.08f + 0.5f * fres * fres) * fade),
                 (theta, phi) -> 1 + 0.06f * Mth.sin(phi * 7 + t) * Mth.sin(theta * 9 - t * 0.7f));
         Random rnd = new Random(seed * 7);
-        for (int k = 0; k < 80; k++) {
+        for (int k = 0; k < 48; k++) {
             Vector3f dir = new Vector3f(rnd.nextFloat() * 2 - 1, rnd.nextFloat() * 2 - 1, rnd.nextFloat() * 2 - 1).normalize();
             float reach = 0.86f + rnd.nextFloat() * 0.14f;
             float flick = 0.7f + 0.3f * Mth.sin(t * (2 + rnd.nextFloat() * 3) + k);
@@ -238,9 +238,9 @@ public class TrueSunRenderer extends EntityRenderer<TrueSunEntity> {
 
         VertexConsumer surf = glow(buffers, SURFACE);
         Look veil = new Look(shock, shock, BLUE, 0, 0, 0, fade, 0);
-        texturedSphere(surf, pose.last().pose(), front * 1.003f, eye, 22, 36, 6f, t * 0.01f, 0, veil, 0.22f);
+        texturedSphere(surf, pose.last().pose(), front * 1.003f, eye, 18, 30, 6f, t * 0.01f, 0, veil, 0.22f);
         Look glow = new Look(ejecta, ejecta, CRIMSON, 0, 0, 0, fade, 0);
-        texturedSphere(surf, pose.last().pose(), shell * 1.01f, eye, 20, 34, 5f, -t * 0.015f, 0.3f, glow, 0.3f);
+        texturedSphere(surf, pose.last().pose(), shell * 1.01f, eye, 14, 24, 5f, -t * 0.015f, 0.3f, glow, 0.3f);
 
         VertexConsumer rings = glow(buffers, RING);
         flatRing(rings, pose, front * 1.06f * 2 / 0.78f, WHITE, 0.9f * fade, t * 0.05f);

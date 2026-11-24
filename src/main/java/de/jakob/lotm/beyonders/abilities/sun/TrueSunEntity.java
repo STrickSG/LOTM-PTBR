@@ -13,8 +13,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -188,9 +190,39 @@ public class TrueSunEntity extends Entity {
         super.remove(reason);
     }
 
+    private static final int MAX_KILLS_PER_TICK = 48;
+    private List<LivingEntity> doomed;
+    private int doomedAt;
+
     private void blast(ServerLevel level) {
+        Vec3 centre = position();
+        if (doomed == null) {
+            doomed = new ArrayList<>();
+            for (Entity e : level.getAllEntities()) {
+                if (e instanceof LivingEntity l && l.isAlive()) doomed.add(l);
+            }
+            doomed.sort(Comparator.comparingDouble(l -> l.distanceToSqr(centre)));
+        }
         double front = BLAST_RADIUS * (1 - Math.pow(1 - progress(), 3));
-        killAll(level, e -> e.position().distanceTo(position()) <= front);
+        double frontSq = front * front;
+        int remaining = doomed.size() - doomedAt;
+        int pace = (remaining + Math.max(1, EXPLODE_TICKS - stageAge) - 1) / Math.max(1, EXPLODE_TICKS - stageAge);
+        int killed = 0;
+        while (doomedAt < doomed.size() && killed < MAX_KILLS_PER_TICK) {
+            LivingEntity l = doomed.get(doomedAt);
+            if (l.isAlive() && l.level() == level) {
+                if (killed >= pace && l.distanceToSqr(centre) > frontSq) break;
+                kill(level, l);
+                killed++;
+            }
+            doomedAt++;
+        }
+    }
+
+    private static void kill(ServerLevel level, LivingEntity l) {
+        if (BeyonderData.isBeyonder(l) && "darkness".equals(BeyonderData.getPathway(l))) FinalDeath.mark(l, 20);
+        l.invulnerableTime = 0;
+        l.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
     }
 
     public static void killAll(ServerLevel level, java.util.function.Predicate<LivingEntity> filter) {
@@ -198,11 +230,7 @@ public class TrueSunEntity extends Entity {
         for (Entity e : level.getAllEntities()) {
             if (e instanceof LivingEntity l && l.isAlive() && (filter == null || filter.test(l))) doomed.add(l);
         }
-        for (LivingEntity l : doomed) {
-            if (BeyonderData.isBeyonder(l) && "darkness".equals(BeyonderData.getPathway(l))) FinalDeath.mark(l, 20);
-            l.invulnerableTime = 0;
-            l.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
-        }
+        for (LivingEntity l : doomed) kill(level, l);
     }
 
     public static List<TrueSunEntity> of(ServerLevel level, UUID owner, boolean onlyTrue) {

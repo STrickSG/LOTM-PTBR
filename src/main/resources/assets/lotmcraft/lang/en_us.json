@@ -5493,7 +5493,7 @@
   "lotmcraft.sun_holiness_authority_ability": "Holiness Authority",
   "lotmcraft.sun_holiness_authority_ability.description": "Toggle: within 100 blocks, Sun beyonders deal double damage and allies 50% more; you take far less damage; enemy abilities are dispelled or slowed; evil burns",
   "lotmcraft.supernova_ability": "Supernova",
-  "lotmcraft.supernova_ability.description": "Become the sun and charge for five minutes, then die as a supernova that kills everything in the dimension. Use again to call it off",
+  "lotmcraft.supernova_ability.description": "Become the sun and charge for one minute, then die as a supernova that kills everything in the dimension. Use again to call it off",
   "ability.lotmcraft.horror_immunity_ability": "Horror Immunity",
   "ability.lotmcraft.horror_immunity_ability.description": "Permanent morale boost. Immune to charm, domination and mind control from up to one sequence above. 20% less sanity damage, 40% from evil pathways",
   "ability.lotmcraft.intuition_ability": "Intuition",
