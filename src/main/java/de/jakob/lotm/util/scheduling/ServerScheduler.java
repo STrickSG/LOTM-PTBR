@@ -12,11 +12,17 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 public class ServerScheduler {
     private static final Map<UUID, ScheduledTask> tasks = new ConcurrentHashMap<>();
     private static boolean registered = false;
+    private static final AtomicLong ID_COUNTER = new AtomicLong();
+
+    private static UUID nextId() {
+        return new UUID(0x5CED0000L, ID_COUNTER.incrementAndGet());
+    }
 
     public static void initialize() {
         if (!registered) {
@@ -45,7 +51,7 @@ public class ServerScheduler {
                                        @Nullable ServerLevel level,
                                        Supplier<Double> timeMultiplier) {
         if (delay < 0) delay = 0;
-        UUID id = UUID.randomUUID();
+        UUID id = nextId();
         tasks.put(id, new ScheduledTask(id, task, delay, 0, 1, level, () -> true, timeMultiplier));
         return id;
     }
@@ -71,7 +77,7 @@ public class ServerScheduler {
                                          Runnable task, @Nullable ServerLevel level,
                                          Supplier<Boolean> condition,
                                          Supplier<Double> timeMultiplier) {
-        UUID id = UUID.randomUUID();
+        UUID id = nextId();
         tasks.put(id, new ScheduledTask(id, task, initialDelay, interval, maxExecutions,
                 level, condition, timeMultiplier));
         return id;
@@ -111,13 +117,13 @@ public class ServerScheduler {
                                            Runnable task, @Nullable Runnable onFinish,
                                            @Nullable ServerLevel level,
                                            Supplier<Double> timeMultiplier) {
-        UUID id = UUID.randomUUID();
+        UUID id = nextId();
         ScheduledTask scheduledTask = new ScheduledTask(
                 id, task, initialDelay, interval, -1, level, () -> true, timeMultiplier);
         scheduledTask.setEndTime(duration);
 
         if (onFinish != null) {
-            UUID finishId = UUID.randomUUID();
+            UUID finishId = nextId();
             ScheduledTask finishTask = new ScheduledTask(
                     finishId, onFinish, duration + 1, 0, 1, level, () -> true, timeMultiplier);
             tasks.put(finishId, finishTask);
@@ -157,7 +163,7 @@ public class ServerScheduler {
                                      @Nullable Runnable onFinish,
                                      Supplier<Boolean> breakCondition,
                                      Supplier<Double> timeMultiplier) {
-        UUID id = UUID.randomUUID();
+        UUID id = nextId();
         ScheduledTask scheduledTask = new ScheduledTask(
                 id, task, 0, interval, -1, level, () -> !breakCondition.get(), timeMultiplier);
         scheduledTask.setOnFinish(onFinish);
