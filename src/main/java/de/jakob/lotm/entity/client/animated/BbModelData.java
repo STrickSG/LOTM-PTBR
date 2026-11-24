@@ -17,6 +17,7 @@ import org.joml.Vector3f;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 public final class BbModelData {
 
@@ -58,6 +59,10 @@ public final class BbModelData {
 
     public LayerDefinition layerDefinition() {
         return layerDefinition;
+    }
+
+    public static Supplier<LayerDefinition> layerSupplier(String id) {
+        return () -> get(id).layerDefinition();
     }
 
     public List<List<String>> partPaths() {

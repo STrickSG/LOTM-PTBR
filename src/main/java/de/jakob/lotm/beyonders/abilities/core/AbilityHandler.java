@@ -449,6 +449,7 @@ public class AbilityHandler {
         abilities.add(new ShatterFateAbility("shatter_fate_ability"));
         abilities.add(new DisorderFateAbility("disorder_fate_ability"));
         abilities.add(new FateKeeperAbility("fate_keeper_ability"));
+        abilities.add(new MurphysLawAbility("murphys_law_ability"));
         abilities.add(new WordsOfMisfortuneAbility("words_of_misfortune_ability"));
         abilities.add(new ConnectionOfFateAbility("connection_of_fate_ability"));
         abilities.add(new FateAbility("fate_ability"));

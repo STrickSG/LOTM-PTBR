@@ -4610,6 +4610,8 @@
   "lotmcraft.disorder_fate_ability": "Disorder Fate",
   "lotmcraft.disorder_fate_ability.description": "For 10 minutes the target barely resists prophecy and fate.",
   "lotmcraft.fate_keeper_ability": "Fate Keeper",
+  "lotmcraft.murphys_law_ability": "Murphy's Law",
+  "lotmcraft.murphys_law_ability.description": "Everything that can go wrong will go wrong",
   "lotmcraft.fate_keeper_ability.description": "Temper with prophesies.",
   "ability.lotmcraft.fate_keeper_passive_ability": "Fate Keeper",
   "ability.lotmcraft.fate_keeper_passive_ability.description": "Fate cannot be stolen or distorted on you.",
