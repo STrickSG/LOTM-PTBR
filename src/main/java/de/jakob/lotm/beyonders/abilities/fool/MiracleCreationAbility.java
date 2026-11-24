@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.fool;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.network.packets.handlers.PendingTeleportRequests;
 import de.jakob.lotm.network.packets.handlers.TeleportUse;
 import de.jakob.lotm.rendering.MiracleWheelOverlay;
@@ -37,6 +38,11 @@ CATEGORIES:
 - Other
  */
 public class MiracleCreationAbility extends SelectableAbility {
+    public static final String MIRACLE_SELECTION = "miracle_creation";
+    private static final String[] STRUCTURE_MIRACLES = {"summon_village", "summon_end_city", "summon_pillager_outpost", "summon_desert_temple", "summon_evernight_church"};
+    private static final String[] CALAMITY_MIRACLES = {"summon_meteor", "summon_tornados", "summon_volcano", "summon_lightning"};
+    private static final String[] AREA_MIRACLES = {"reverse_gravity", "slow_time", "make_ground_hot", "darkness"};
+
     public MiracleCreationAbility(String id) {
         super(id, 5);
         canBeShared = false;
@@ -71,8 +77,14 @@ public class MiracleCreationAbility extends SelectableAbility {
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         if(!(entity instanceof Player player)) return; // Will be handled later
         if(!level.isClientSide) {
-            if(abilityIndex == 3) {
-                PendingTeleportRequests.arm((ServerPlayer) player, TeleportUse.TELEPORTATION, Double.POSITIVE_INFINITY, 20 * 30);
+            ServerPlayer serverPlayer = (ServerPlayer) player;
+            switch (abilityIndex) {
+                case 0 -> {
+                    if(BeyonderData.isGriefingEnabled(entity)) PendingSelectionRequests.arm(serverPlayer, MIRACLE_SELECTION, 20 * 30, List.of(STRUCTURE_MIRACLES));
+                }
+                case 1 -> PendingSelectionRequests.arm(serverPlayer, MIRACLE_SELECTION, 20 * 30, List.of(CALAMITY_MIRACLES));
+                case 2 -> PendingSelectionRequests.arm(serverPlayer, MIRACLE_SELECTION, 20 * 30, List.of(AREA_MIRACLES));
+                case 3 -> PendingTeleportRequests.arm(serverPlayer, TeleportUse.TELEPORTATION, Double.POSITIVE_INFINITY, 20 * 30);
             }
             return; // Client-side only for opening the wheel
         }
@@ -82,10 +94,10 @@ public class MiracleCreationAbility extends SelectableAbility {
                     player.displayClientMessage(Component.translatable("lotm.griefing_required").withColor(0xFF5555), true);
                     return;
                 }
-                MiracleWheelOverlay.getInstance().open(player, "summon_village", "summon_end_city", "summon_pillager_outpost", "summon_desert_temple", "summon_evernight_church");
+                MiracleWheelOverlay.getInstance().open(player, STRUCTURE_MIRACLES);
             }
-            case 1 -> MiracleWheelOverlay.getInstance().open(player, "summon_meteor", "summon_tornados", "summon_volcano", "summon_lightning");
-            case 2 -> MiracleWheelOverlay.getInstance().open(player, "reverse_gravity", "slow_time", "make_ground_hot", "darkness");
+            case 1 -> MiracleWheelOverlay.getInstance().open(player, CALAMITY_MIRACLES);
+            case 2 -> MiracleWheelOverlay.getInstance().open(player, AREA_MIRACLES);
             case 3 -> ClientHandler.openCoordinateScreen(player, "teleportation");
         }
     }
