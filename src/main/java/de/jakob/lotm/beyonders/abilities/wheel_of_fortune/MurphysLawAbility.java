@@ -24,7 +24,7 @@ public class MurphysLawAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 50;
+        return 550;
     }
 
     public static boolean applies(LivingEntity entity) {
