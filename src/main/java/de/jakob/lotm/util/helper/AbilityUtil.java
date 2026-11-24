@@ -6,6 +6,7 @@ import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.error.DeceitAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.SoothsayerMythic;
+import de.jakob.lotm.beyonders.permanentWounds.BodyPartDamageHandler;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
@@ -983,7 +984,7 @@ public class AbilityUtil {
             float finalDamage = calculateDamageWithFalloff(damage, distanceSquared, maxRadius, distanceFalloff);
 
             if (ignoreCooldown || entity.invulnerableTime <= 0) {
-                entity.hurt(damageSource, finalDamage);
+                BodyPartDamageHandler.hurtSpread(entity, damageSource, finalDamage);
 
                 if (cooldownTicks >= 0) {
                     entity.invulnerableTime = cooldownTicks;

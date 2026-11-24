@@ -2,12 +2,15 @@ package de.jakob.lotm.beyonders.permanentWounds;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,15 +34,34 @@ public final class BodyPartDamageHandler {
     private static final double LEG_FRACTION = 0.45;
     private static final float ARM_TORSO_THRESHOLD = 0.5f;
     private static final ThreadLocal<Targeted> TARGETED = new ThreadLocal<>();
+    private static final List<List<WoundData.BodyPart>> MOB_HIT_GROUPS = List.of(
+            List.of(WoundData.BodyPart.LEFT_LEG, WoundData.BodyPart.RIGHT_LEG),
+            List.of(WoundData.BodyPart.LEFT_ARM, WoundData.BodyPart.TORSO),
+            List.of(WoundData.BodyPart.RIGHT_ARM, WoundData.BodyPart.TORSO),
+            List.of(WoundData.BodyPart.TORSO, WoundData.BodyPart.LEFT_LEG),
+            List.of(WoundData.BodyPart.TORSO, WoundData.BodyPart.RIGHT_LEG),
+            List.of(WoundData.BodyPart.LEFT_ARM, WoundData.BodyPart.LEFT_LEG),
+            List.of(WoundData.BodyPart.RIGHT_ARM, WoundData.BodyPart.RIGHT_LEG));
 
-    private record Targeted(WoundData.BodyPart part, boolean destroys) {
+    private static final List<WoundData.BodyPart> BODY_WITHOUT_HEAD = List.of(WoundData.BodyPart.TORSO,
+            WoundData.BodyPart.LEFT_ARM, WoundData.BodyPart.RIGHT_ARM, WoundData.BodyPart.LEFT_LEG, WoundData.BodyPart.RIGHT_LEG);
+
+    private record Targeted(List<WoundData.BodyPart> parts, boolean destroys) {
     }
 
     private BodyPartDamageHandler() {
     }
 
     public static boolean hurtPart(LivingEntity target, DamageSource source, float amount, WoundData.BodyPart part, boolean destroys) {
-        TARGETED.set(new Targeted(part, destroys));
+        return hurtTargeted(target, source, amount, new Targeted(List.of(part), destroys));
+    }
+
+    public static boolean hurtSpread(LivingEntity target, DamageSource source, float amount) {
+        return hurtTargeted(target, source, amount, new Targeted(BODY_WITHOUT_HEAD, false));
+    }
+
+    private static boolean hurtTargeted(LivingEntity target, DamageSource source, float amount, Targeted targeted) {
+        TARGETED.set(targeted);
         try {
             return target.hurt(source, amount);
         }
@@ -81,6 +103,15 @@ public final class BodyPartDamageHandler {
 
     private static List<WoundData.BodyPart> route(LivingEntity target, DamageSource source, WoundData data) {
         if (source.is(DamageTypeTags.IS_FALL)) return List.of(WoundData.BodyPart.LEFT_LEG, WoundData.BodyPart.RIGHT_LEG);
+        if (source.is(DamageTypeTags.IS_EXPLOSION) && source.getEntity() instanceof Creeper) return BODY_WITHOUT_HEAD;
+        if (source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Player)) {
+            if (target.getRandom().nextFloat() < 0.3f) {
+                List<WoundData.BodyPart> limbs = limbs();
+                return List.of(limbs.get(target.getRandom().nextInt(limbs.size())));
+            }
+            if (target.getRandom().nextFloat() < 0.02f) return List.of(WoundData.BodyPart.HEAD, WoundData.BodyPart.TORSO);
+            return MOB_HIT_GROUPS.get(target.getRandom().nextInt(MOB_HIT_GROUPS.size()));
+        }
         Vec3 hit = hitPoint(target, source);
         if (hit == null || (source.getEntity() == null && source.getDirectEntity() == null && !source.is(DamageTypeTags.IS_EXPLOSION))) return limbs();
         AABB box = target.getBoundingBox();
@@ -105,7 +136,7 @@ public final class BodyPartDamageHandler {
         if (!Wounds.enabled(player.level()) || event.getNewDamage() <= 0) return;
         Targeted targeted = TARGETED.get();
         WoundData data = Wounds.get(player);
-        List<WoundData.BodyPart> parts = targeted != null ? List.of(targeted.part()) : route(player, event.getSource(), data);
+        List<WoundData.BodyPart> parts = targeted != null ? targeted.parts() : route(player, event.getSource(), data);
         float perPart = event.getNewDamage() / parts.size();
         float maxHealth = player.getMaxHealth();
         List<WoundData.Injury> rolled = new ArrayList<>();
@@ -138,8 +169,8 @@ public final class BodyPartDamageHandler {
         boolean head = data.health(WoundData.BodyPart.HEAD) <= 0f && !protectedPart(player, WoundData.BodyPart.HEAD);
         boolean torso = data.health(WoundData.BodyPart.TORSO) <= 0f && !protectedPart(player, WoundData.BodyPart.TORSO);
         boolean fatal = (advancedProtection(player) && !destroys) ? head && torso : head || torso;
-        if (!fatal || player.getServer() == null) return;
-        player.getServer().execute(() -> {
+        if (!fatal) return;
+        ServerScheduler.scheduleDelayed(1, () -> {
             if (player.isAlive()) player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
         });
     }
