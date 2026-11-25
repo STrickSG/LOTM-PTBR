@@ -731,6 +731,7 @@
   "lotmcraft.nightmare_ability": "Nightmare",
   "lotmcraft.nightmare_ability.description": "Put your target to sleep and enter their dream, in this state you can reshape blocks, making your enemies suffocate in them, restrain your target, attack them or teleport in short distances. After ending nightmare any damage to blocks will be reverted",
   "ability.lotmcraft.nightmare.nightmare": "Nightmare",
+  "ability.lotmcraft.nightmare.no_consume": "Nothing taken in a nightmare stays with you",
   "ability.lotmcraft.nightmare.reshape": "Reshape",
   "ability.lotmcraft.nightmare.restrict": "Restrict",
   "ability.lotmcraft.nightmare.attack": "Attack",

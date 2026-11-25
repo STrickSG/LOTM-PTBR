@@ -68,6 +68,12 @@ public class SeveredLimbEntityRenderer extends EntityRenderer<SeveredLimbEntity>
                 centerX = 0f;
                 centerY = 6f;
             }
+            case 4 -> {
+                limb = model.head;
+                layer = model.hat;
+                centerX = 0f;
+                centerY = -4f;
+            }
             default -> {
                 limb = model.rightLeg;
                 layer = model.rightPants;
@@ -77,7 +83,7 @@ public class SeveredLimbEntityRenderer extends EntityRenderer<SeveredLimbEntity>
         }
 
         pose.pushPose();
-        pose.translate(0, 0.15, 0);
+        pose.translate(0, entity.part() == 4 ? 0.25 : 0.15, 0);
         pose.mulPose(Axis.YP.rotationDegrees(180f - entity.getYRot()));
         pose.mulPose(Axis.XP.rotationDegrees(90f + Mth.lerp(partialTick, entity.tumbleO, entity.tumble)));
         pose.scale(-1f, -1f, 1f);

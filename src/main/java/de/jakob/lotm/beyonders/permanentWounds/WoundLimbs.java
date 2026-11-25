@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.minecraft.world.InteractionHand;
@@ -76,7 +77,7 @@ public final class WoundLimbs {
     }
 
     private static final ResourceLocation HOP_ONLY = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "one_leg_hop");
-    private static final WoundData.BodyPart[] LIMBS = {WoundData.BodyPart.LEFT_ARM, WoundData.BodyPart.RIGHT_ARM, WoundData.BodyPart.LEFT_LEG, WoundData.BodyPart.RIGHT_LEG};
+    private static final WoundData.BodyPart[] LIMBS = {WoundData.BodyPart.LEFT_ARM, WoundData.BodyPart.RIGHT_ARM, WoundData.BodyPart.LEFT_LEG, WoundData.BodyPart.RIGHT_LEG, WoundData.BodyPart.HEAD};
     private static final Map<UUID, Integer> GONE = new ConcurrentHashMap<>();
 
     public static boolean oneLegged(Player player) {
@@ -95,28 +96,37 @@ public final class WoundLimbs {
 
     private static void sever(ServerPlayer player, int index) {
         ServerLevel level = player.serverLevel();
+        boolean head = index == 4;
         boolean arm = index < 2;
         boolean left = index % 2 == 0;
         float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
-        Vec3 side = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw)).scale(left ? 1 : -1);
-        Vec3 pos = player.position().add(0, arm ? 1.35 : 0.5, 0).add(side.scale(arm ? 0.35 : 0.12));
+        Vec3 side = head ? Vec3.ZERO : new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw)).scale(left ? 1 : -1);
+        Vec3 pos = head ? player.getEyePosition() : player.position().add(0, arm ? 1.35 : 0.5, 0).add(side.scale(arm ? 0.35 : 0.12));
         Vec3 velocity = side.scale(0.25 + player.getRandom().nextDouble() * 0.2)
-                .add((player.getRandom().nextDouble() - 0.5) * 0.2, 0.3 + player.getRandom().nextDouble() * 0.2, (player.getRandom().nextDouble() - 0.5) * 0.2);
+                .add((player.getRandom().nextDouble() - 0.5) * 0.2, (head ? 0.4 : 0.3) + player.getRandom().nextDouble() * 0.2, (player.getRandom().nextDouble() - 0.5) * 0.2);
         level.addFreshEntity(new SeveredLimbEntity(level, player.getUUID(), index, pos, velocity, player.yBodyRot));
         FxHandler.play(level, "limb_blood_burst", pos, 1.0);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.PLAYERS, 1.2f, 0.7f);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1f, 0.6f);
     }
 
+    private static void detectLoss(ServerPlayer player) {
+        int mask = goneMask(player);
+        Integer previous = GONE.put(player.getUUID(), mask);
+        if (previous == null) return;
+        int fresh = mask & ~previous;
+        for (int i = 0; i < LIMBS.length; i++) if ((fresh & 1 << i) != 0) sever(player, i);
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) detectLoss(player);
+    }
+
     @SubscribeEvent
     public static void onLimbLoss(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        int mask = goneMask(player);
-        Integer previous = GONE.put(player.getUUID(), mask);
-        if (previous != null && player.isAlive()) {
-            int fresh = mask & ~previous;
-            for (int i = 0; i < LIMBS.length; i++) if ((fresh & 1 << i) != 0) sever(player, i);
-        }
+        if (player.isAlive()) detectLoss(player);
 
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) return;

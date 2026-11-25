@@ -1,5 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.world.InteractionResult;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
+import de.jakob.lotm.beyonders.potions.BeyonderPotion;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.SealedDimensionData;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -49,7 +53,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import org.joml.Vector3f;
 
@@ -825,6 +831,25 @@ public class NightmareAbility extends SelectableAbility {
         } finally {
             loggingOut = null;
         }
+    }
+
+    private static boolean blockedConsumable(LivingEntity entity, ItemStack stack) {
+        if (!(entity instanceof ServerPlayer player) || dreamOf(player.getUUID()) == null) return false;
+        if (!(stack.getItem() instanceof BeyonderPotion) && !(stack.getItem() instanceof BeyonderCharacteristicItem)) return false;
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.nightmare.no_consume").withColor(0x6d32a8));
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void onUseItem(PlayerInteractEvent.RightClickItem event) {
+        if (!blockedConsumable(event.getEntity(), event.getItemStack())) return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.FAIL);
+    }
+
+    @SubscribeEvent
+    public static void onStartUsing(LivingEntityUseItemEvent.Start event) {
+        if (blockedConsumable(event.getEntity(), event.getItem())) event.setCanceled(true);
     }
 
     @SubscribeEvent
