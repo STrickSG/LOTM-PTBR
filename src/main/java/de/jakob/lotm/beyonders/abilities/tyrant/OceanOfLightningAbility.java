@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -91,19 +94,12 @@ public class OceanOfLightningAbility extends Ability {
         float damage = baseDamage;
         serverLevel.playSound(null, center, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 8f, 0.6f);
         serverLevel.playSound(null, center, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.WEATHER, 5f, 0.8f);
-        serverLevel.sendParticles(ParticleTypes.FLASH, target.x, target.y + 1, target.z, 3, radius * 0.3, 0.5, radius * 0.3, 0);
+        EffectManager.playEffect(EffectIds.OCEAN_OF_LIGHTNING, center.getX(), center.getY(), center.getZ(), serverLevel, EffectParams.of(DURATION, radius));
 
         AABB area = new AABB(center).inflate(radius + 1, 8, radius + 1);
         ServerScheduler.scheduleForDuration(0, 2, DURATION, () -> {
             if (cells.isEmpty()) return;
             List<Long> snapshot = new ArrayList<>(cells);
-            for (int i = 0; i < Math.min(220, snapshot.size()); i++) {
-                BlockPos cell = BlockPos.of(snapshot.get(random.nextInt(snapshot.size())));
-                double x = cell.getX() + random.nextDouble();
-                double z = cell.getZ() + random.nextDouble();
-                serverLevel.sendParticles(random.nextInt(3) == 0 ? LIQUID_LIGHT : LIQUID, x, cell.getY() + 0.12, z, 1, 0.1, 0.02, 0.1, 0);
-                if (random.nextInt(6) == 0) serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, cell.getY() + 0.2, z, 2, 0.15, 0.1, 0.15, 0.08);
-            }
             if (random.nextInt(8) == 0) {
                 BlockPos crackle = BlockPos.of(snapshot.get(random.nextInt(snapshot.size())));
                 serverLevel.playSound(null, crackle, SoundEvents.BEEHIVE_WORK, SoundSource.WEATHER, 1.5f, 2f);
@@ -116,8 +112,7 @@ public class OceanOfLightningAbility extends Ability {
                 victim.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHTNING, entity), damage);
                 victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, STUN_TICKS, 9, false, true, true));
                 victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, STUN_TICKS, 4, false, true, true));
-                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 40, 0.4, 0.6, 0.4, 0.4);
-                serverLevel.sendParticles(ParticleTypes.FLASH, victim.getX(), victim.getY() + 0.5, victim.getZ(), 1, 0, 0, 0, 0);
+                EffectManager.playEffect(EffectIds.LIGHTNING_DISCHARGE, victim.getX(), victim.getY(), victim.getZ(), serverLevel, EffectParams.ofParams(victim.getBbHeight()));
                 serverLevel.playSound(null, feet, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.WEATHER, 2f, 1.3f);
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dz = -1; dz <= 1; dz++) {

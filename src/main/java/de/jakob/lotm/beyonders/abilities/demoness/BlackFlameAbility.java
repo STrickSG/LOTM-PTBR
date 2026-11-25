@@ -6,7 +6,10 @@ import de.jakob.lotm.entity.custom.projectiles.FxProjectileEntity;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.common.BlackFlame;
+import de.jakob.lotm.block.ModBlocks;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.particle.ModParticles;
@@ -35,7 +38,6 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-//TODO: Create black flame block
 public class BlackFlameAbility extends SelectableAbility {
 
     public BlackFlameAbility(String id) {
@@ -74,6 +76,12 @@ public class BlackFlameAbility extends SelectableAbility {
     }
 
     @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] all = getAllAbilityNames();
+        return sequence <= 4 ? all : new String[]{all[0], all[1]};
+    }
+
+    @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         switch(abilityIndex) {
             case 0 -> burn(level, entity);
@@ -93,6 +101,10 @@ public class BlackFlameAbility extends SelectableAbility {
 
 
         AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 2.5, ModDamageTypes.BLACK_FLAME, baseDamage, targetPos, true, false);
+        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, targetPos, 2.5)) {
+            BlackFlame.ignite(target, entity, 20 * 6, baseDamage * 0.35f, sequence);
+        }
 
         BlockState block = level.getBlockState(BlockPos.containing(targetPos));
         if(block.isAir()) {
@@ -121,36 +133,38 @@ public class BlackFlameAbility extends SelectableAbility {
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, targetPos, entity, this, interactionFlags, 4, 10));
     }
 
-    //TODO: Place Black Flames on griefing
     private void expel(Level level, LivingEntity entity) {
-        if(level.isClientSide)
+        if(!(level instanceof ServerLevel serverLevel))
             return;
 
-        Vec3 startPos = entity.getEyePosition().add(0, .5, 0);
+        Vec3 startPos = entity.position().add(0, 0.6, 0);
+        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
+        double maxRadius = 9 + (4 - Math.min(4, sequence)) * 3 * multiplier(entity);
+        float damage = baseDamage * 1.4f;
 
-        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 1.0f);
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 2.0f, 0.5f);
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.SOUL_ESCAPE.value(), entity.getSoundSource(), 2.0f, 0.4f);
 
-        AtomicDouble i = new AtomicDouble(0.6);
-        ServerScheduler.scheduleForDuration(0, 2, 80, () -> {
-            double radius = i.get() < .71 ? i.get() : i.get() * 2;
+        AtomicDouble radius = new AtomicDouble(1);
+        ServerScheduler.scheduleForDuration(0, 2, 40, () -> {
+            double r = radius.get();
+            if (r > maxRadius) return;
+            AbilityUtil.damageNearbyEntities(serverLevel, entity, r - 1.2, r + 0.6, damage, startPos, true, false, true, 0, 0,
+                    ModDamageTypes.source(level, ModDamageTypes.BLACK_FLAME, entity));
+            for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, startPos, r + 0.6)) {
+                if (target.position().distanceTo(startPos) >= r - 1.2) BlackFlame.ignite(target, entity, 20 * 7, damage * 0.3f, sequence);
+            }
+            if (griefing) BlackFlame.spreadFire(serverLevel, entity.position(), r, 6, true);
+            radius.addAndGet(maxRadius / 18);
+        }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
-            AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, radius - .3, radius, baseDamage, startPos.subtract(0, 1, 0), true, false, true, 0, 20 * 5, ModDamageTypes.source(level, ModDamageTypes.BLACK_FLAME, entity));
+        Vec3 fxPos = startPos.add(0, 0.4, 0);
+        FxHandler.play(serverLevel, "black_flame_wave", fxPos, maxRadius / 7.0);
+        ServerScheduler.scheduleDelayed(8, () -> FxHandler.play(serverLevel, "black_flame_wave", fxPos, maxRadius / 4.5), serverLevel,
+                () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
-            i.set(i.get() + .1);
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
-
-        BlockPos blockPos = BlockPos.containing(startPos);
-
-        double offsetX = startPos.x - (blockPos.getX() + 0.5);
-        double offsetY = startPos.y - (blockPos.getY() + 0.5);
-        double offsetZ = startPos.z - (blockPos.getZ() + 0.5);
-
-        PacketHandler.sendToNearbyPlayers(
-                new PlayPhotonBlockEffectPacket("black_flame_wave", blockPos, offsetX, offsetY, offsetZ, 1, null, -1, false, true, null),
-                (ServerLevel) level, startPos, 128
-        );
-
-        NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, startPos, entity, this, interactionFlags, 9, 50));
+        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, startPos, entity, this, interactionFlags, maxRadius, 60));
     }
 
     private void shoot(Level level, LivingEntity entity) {
@@ -164,14 +178,18 @@ public class BlackFlameAbility extends SelectableAbility {
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.SOUL_ESCAPE.value(), entity.getSoundSource(), 1.0f, 0.5f);
 
         float damage = baseDamage;
+        int sequence = AbilityUtil.getSeqWithArt(entity, this);
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
         FxProjectileEntity bolt = new FxProjectileEntity(level, entity, startPos, direction.scale(1.2), "black_flame_bolt", 1.0f)
                 .impact("black_flame_hit", 1.0)
                 .maxAge(20 * 6)
                 .onEntityHit(pos -> {
-                    if (!AbilityUtil.damageNearbyEntities(serverLevel, entity, 2.5f, damage, pos, true, false, true, 0, 20 * 5,
+                    if (!AbilityUtil.damageNearbyEntities(serverLevel, entity, 2.5f, damage, pos, true, false, true, 0, 0,
                             ModDamageTypes.source(level, ModDamageTypes.BLACK_FLAME, entity)))
                         return false;
+                    for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, pos, 2.5)) {
+                        BlackFlame.ignite(target, entity, 20 * 6, damage * 0.35f, sequence);
+                    }
                     NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, pos, entity, this, interactionFlags, 2.5, 10));
                     return true;
                 })
@@ -179,8 +197,9 @@ public class BlackFlameAbility extends SelectableAbility {
                     Vec3 pos = hit.getLocation();
                     NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, pos, entity, this, interactionFlags, 2.5, 10));
                     BlockPos firePos = hit.getBlockPos().relative(hit.getDirection());
-                    if (griefing && level.getBlockState(firePos).canBeReplaced())
-                        level.setBlockAndUpdate(firePos, Blocks.FIRE.defaultBlockState());
+                    BlockState blackFire = ModBlocks.BLACK_FIRE.get().defaultBlockState();
+                    if (griefing && level.getBlockState(firePos).canBeReplaced() && blackFire.canSurvive(level, firePos))
+                        level.setBlockAndUpdate(firePos, blackFire);
                 });
         level.addFreshEntity(bolt);
     }
@@ -188,7 +207,7 @@ public class BlackFlameAbility extends SelectableAbility {
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.hasTarget(entity)) return -1;
-        if (NPCAI.within(entity, 5) && npcHasSub(entity, 2)) return 2;
+        if (NPCAI.within(entity, 8) && npcHasSub(entity, 2)) return 2;
         if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
         return npcPick(entity, 0, 1);
     }

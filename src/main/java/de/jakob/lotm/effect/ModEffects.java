@@ -88,6 +88,29 @@ public class ModEffects {
     public static final Holder<MobEffect> HYMN_OF_RECOVERY = MOB_EFFECTS.register("hymn_of_recovery",
             () -> new HymnEffect(0x9cff9c));
 
+    public static final Holder<MobEffect> BLACK_FLAME = MOB_EFFECTS.register("black_flame",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x2a1238));
+
+    public static final Holder<MobEffect> PLEASURE = MOB_EFFECTS.register("pleasure",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0xf27ac8));
+
+    public static final Holder<MobEffect> DISEASE = MOB_EFFECTS.register("disease",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x7d8c3a));
+
+    public static final Holder<MobEffect> PLAGUE = MOB_EFFECTS.register("plague",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x3d4a1c));
+
+    public static final Holder<MobEffect> PETRIFYING = MOB_EFFECTS.register("petrifying",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x8a8a84));
+
+    public static final Holder<MobEffect> FROST_SEALED = MOB_EFFECTS.register("frost_sealed",
+            () -> new DemonessEffect(MobEffectCategory.NEUTRAL, 0x9fd8ff));
+
+    public static final Holder<MobEffect> FEAR = MOB_EFFECTS.register("fear",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x3b1d4f)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "fear_speed"), -0.25f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.ATTACK_DAMAGE, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "fear_damage"), -0.3f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);
     }

@@ -257,7 +257,7 @@ public class TransformationRenderer {
         boolean rendered = renderMythicalForm(path, poseStack, multiBufferSource, packedLight, entity, partialTick);
         poseStack.popPose();
         if (!rendered) return false;
-        if ("sun".equals(path)) de.jakob.lotm.rendering.sun.SunFormRenderer.sunbird(poseStack, multiBufferSource, entity, partialTick, scale);
+        if ("sun".equals(path)) de.jakob.lotm.rendering.sun.SunFormRenderer.sunbird(poseStack, multiBufferSource, entity, partialTick, scale * BBFormRenderer.relativeScale("sun"));
 
         MythicalAura.surroundings(poseStack, multiBufferSource, entity, partialTick);
         return true;
@@ -546,7 +546,6 @@ public class TransformationRenderer {
         long gameTime = entity.level().getGameTime();
         float time = (gameTime + partialTick) * 0.05F;
 
-        // === ASYMMETRIC PULSING — different frequencies per axis ===
         float scaleX = 1.0F + Mth.sin(time * 1.7F) * 0.18F + Mth.sin(time * 3.1F) * 0.07F;
         float scaleY = 1.0F + Mth.sin(time * 2.3F + 1.2F) * 0.22F + Mth.sin(time * 4.7F) * 0.05F;
         float scaleZ = 1.0F + Mth.sin(time * 1.1F + 2.4F) * 0.15F + Mth.sin(time * 3.8F) * 0.09F;
@@ -562,17 +561,14 @@ public class TransformationRenderer {
                 time * 0.01F
         ));
 
-        // === OUTER SHELL — coarse, irregular geometry ===
         renderDistortedEnergyMass(poseStack, vertexConsumer, packedLight, entityWidth * 1.5F, 12, 6, time, 0.25F);
 
-        // === MID LAYER — counter-rotating, different distortion phase ===
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(-time * 25.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(time * 11.0F));
         renderDistortedEnergyMass(poseStack, vertexConsumer, packedLight, entityWidth * 1.1F, 10, 5, time + 1.5F, 0.35F);
         poseStack.popPose();
 
-        // === ENERGY TENDRILS — jagged arms shooting outward ===
         for (int i = 0; i < 6; i++) {
             poseStack.pushPose();
 
@@ -582,14 +578,12 @@ public class TransformationRenderer {
             poseStack.mulPose(Axis.YP.rotationDegrees(tendrilAngleY));
             poseStack.mulPose(Axis.ZP.rotationDegrees(tendrilAngleX));
 
-            // Tendrils vary in length with noise-like flicker
             float tendrilLength = entityWidth * (0.6F + Mth.sin(time * 2.5F + i * 0.9F) * 0.4F);
             renderEnergyTendril(poseStack, vertexConsumer, packedLight, tendrilLength, time + i * 0.7F);
 
             poseStack.popPose();
         }
 
-        // === INNER CORE — bright, tight, fast-pulsing ===
         VertexConsumer coreConsumer = multiBufferSource.getBuffer(RenderType.eyes(
                 ResourceLocation.withDefaultNamespace("textures/entity/enderman/enderman_eyes.png")
         ));
@@ -602,13 +596,6 @@ public class TransformationRenderer {
         poseStack.popPose();
     }
 
-    /**
-     * Renders an irregular, distorted energy mass instead of a clean sphere.
-     * Vertex positions are displaced by layered sine waves based on their angle,
-     * breaking the spherical silhouette into a lumpy, shifting energy shape.
-     *
-     * @param distortionAmount 0 = perfect sphere, 0.5 = very irregular
-     */
     private static void renderDistortedEnergyMass(PoseStack poseStack, VertexConsumer consumer,
                                                   int packedLight, float radius, int stacks, int slices, float time, float distortionAmount) {
 
@@ -638,7 +625,6 @@ public class TransformationRenderer {
     private static void renderDistortedVertex(Matrix4f matrix, Matrix3f normal, VertexConsumer consumer,
                                               int packedLight, float baseRadius, float phi, float theta, float time, float distortionAmount) {
 
-        // Layered sine displacement — creates irregular, organic surface
         float distortion = 1.0F
                 + Mth.sin(phi * 3.0F + time * 1.1F) * distortionAmount
                 + Mth.sin(theta * 4.0F + time * 0.7F) * distortionAmount * 0.6F

@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -112,17 +115,16 @@ public class WaterAuthorityAbility extends SelectableAbility {
         surging.put(entity.getUUID(), level.getGameTime() + SURGE_TICKS);
         level.playSound(null, entity.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.WEATHER, 4f, 0.5f);
         level.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.WEATHER, 6f, 0.4f);
+        EffectManager.playEffect(EffectIds.WATER_SURGE, center.x, center.y, center.z, level,
+                EffectParams.of(SURGE_TICKS, (float) SURGE_RADIUS, (float) SURGE_HEIGHT));
         int[] tick = {0};
 
         ServerScheduler.scheduleForDuration(0, 2, SURGE_TICKS, () -> {
             tick[0] += 2;
             int height = Math.min(SURGE_HEIGHT, tick[0] / 2);
-            for (int i = 0; i < Math.min(60, columns.size()); i++) {
+            for (int i = 0; i < Math.min(8, columns.size()); i++) {
                 BlockPos column = columns.get(random.nextInt(columns.size()));
-                double y = column.getY() + random.nextDouble() * height;
-                level.sendParticles(ParticleTypes.SPLASH, column.getX() + 0.5, y, column.getZ() + 0.5, 4, 0.5, 0.5, 0.5, 0.1);
-                level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, column.getX() + 0.5, y, column.getZ() + 0.5, 3, 0.4, 0.5, 0.4, 0.3);
-                if (random.nextInt(4) == 0) level.sendParticles(ParticleTypes.FALLING_WATER, column.getX() + 0.5, column.getY() + height, column.getZ() + 0.5, 6, 0.6, 0.3, 0.6, 0);
+                level.sendParticles(ParticleTypes.FALLING_WATER, column.getX() + 0.5, column.getY() + height, column.getZ() + 0.5, 4, 0.6, 0.3, 0.6, 0);
             }
             if (tick[0] % 40 == 0) level.playSound(null, BlockPos.containing(center), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.WEATHER, 4f, 0.6f);
 
@@ -169,7 +171,8 @@ public class WaterAuthorityAbility extends SelectableAbility {
         octopus.setPersistenceRequired();
         octopus.setCustomName(Component.translatable("ability.lotmcraft.water_authority.octopus"));
 
-        FxHandler.play(level, "water_surge", octopus.position(), 3);
+        EffectManager.playMovableEffect(EffectIds.AQUATIC_MORPH, level, octopus,
+                EffectParams.of(40, OCTOPUS_SCALE * 0.55f, OCTOPUS_SCALE * 0.9f));
         level.playSound(null, octopus.blockPosition(), SoundEvents.ELDER_GUARDIAN_AMBIENT, SoundSource.HOSTILE, 4f, 0.5f);
 
         float damage = baseDamage;

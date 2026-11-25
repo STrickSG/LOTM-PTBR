@@ -762,7 +762,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
             boolean spawned = level.addFreshEntity(entity);
 
             if(spawned) {
-                EffectManager.playEffect(EffectIds.HISTORICAL_VOID_SUMMONING, entity.getX(), entity.getY(), entity.getZ(), level);
+                onEntitySummoned(level, entity);
                 final UUID entityUUID = entity.getUUID();
 
                 incrementSummonedCount(player, summonTime, SummonType.ENTITY, entityUUID, slotCost);
@@ -786,6 +786,10 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
             player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.error_summoning", e.getMessage()).withStyle(ChatFormatting.RED));
             e.printStackTrace();
         }
+    }
+
+    protected void onEntitySummoned(ServerLevel level, Entity entity) {
+        EffectManager.playEffect(EffectIds.HISTORICAL_VOID_SUMMONING, entity.getX(), entity.getY(), entity.getZ(), level);
     }
 
     private void removeTemporaryEntity(ServerLevel level, ServerPlayer player, long summonTime, UUID entityUUID) {

@@ -95,10 +95,7 @@ public class EarthAuthorityAbility extends SelectableAbility {
         level.playSound(null, entity.blockPosition(), SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 4f, 0.4f);
         level.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4f, 0.4f);
         level.playSound(null, entity.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3f, 0.3f);
-        for (ServerPlayer player : level.players()) {
-            if (player.position().distanceTo(center) < QUAKE_RADIUS * 1.6)
-                PacketHandler.sendToPlayer(player, new CameraShakePacket(player == entity ? 1.2f : 3.5f, QUAKE_TICKS));
-        }
+        de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Earthquake.sendVisuals(level, center, (float) QUAKE_RADIUS, QUAKE_TICKS, 1.2f, random.nextLong());
 
         int[] step = {0};
         ServerScheduler.scheduleForDuration(0, 10, QUAKE_TICKS, () -> {

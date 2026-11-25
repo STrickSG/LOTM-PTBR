@@ -217,6 +217,11 @@ public class ModEntities {
             ENTITY_TYPES.register("wind_blade", () -> EntityType.Builder.<WindBladeEntity>of(WindBladeEntity::new, MobCategory.MISC)
                     .sized(.75f, 2f).noSave().build("wind_blade"));
 
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.MirrorKingdomEntity>> MIRROR_KINGDOM =
+            ENTITY_TYPES.register("mirror_kingdom", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.MirrorKingdomEntity>of(
+                            de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.MirrorKingdomEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).noSave().clientTrackingRange(16).updateInterval(20).build("mirror_kingdom"));
+
     public static final Supplier<EntityType<ChaosVortexEntity>> CHAOS_VORTEX =
             ENTITY_TYPES.register("chaos_vortex", () -> EntityType.Builder.<ChaosVortexEntity>of(ChaosVortexEntity::new, MobCategory.MISC)
                     .sized(5f, 5f).noSave().build("chaos_vortex"));

@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -90,18 +93,10 @@ public class ThunderAuthorityAbility extends SelectableAbility {
         level.playSound(null, BlockPos.containing(center), SoundEvents.BEACON_POWER_SELECT, SoundSource.WEATHER, 6f, 0.5f);
         level.playSound(null, BlockPos.containing(center), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 6f, 0.7f);
         int[] tick = {0};
+        EffectManager.playEffect(EffectIds.ELECTROMAGNETIC_STORM, center.x, center.y, center.z, level, EffectParams.of(STORM_TICKS, (float) STORM_RADIUS));
 
         ServerScheduler.scheduleForDuration(0, 1, STORM_TICKS, () -> {
             tick[0]++;
-            double angle = tick[0] * 0.2;
-            for (int arm = 0; arm < 6; arm++) {
-                for (double r = 2; r < STORM_RADIUS; r += 4) {
-                    double a = angle + arm * Math.PI / 3 + r * 0.08;
-                    double height = (r * 0.4) % 18;
-                    level.sendParticles(MAGNETIC, center.x + Math.cos(a) * r, center.y + height, center.z + Math.sin(a) * r, 1, 0.2, 0.2, 0.2, 0);
-                }
-            }
-            if (tick[0] % 3 == 0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y + 6, center.z, 30, STORM_RADIUS * 0.3, 5, STORM_RADIUS * 0.3, 0.3);
             if (tick[0] % 30 == 0) level.playSound(null, BlockPos.containing(center), SoundEvents.BEACON_AMBIENT, SoundSource.WEATHER, 4f, 0.5f);
 
             for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, level, center, STORM_RADIUS)) {
@@ -137,8 +132,10 @@ public class ThunderAuthorityAbility extends SelectableAbility {
                 level, ground, 200
         );
 
+        EffectManager.playEffect(EffectIds.STORM_CLOUD, ground.x, ground.y + 26, ground.z, level,
+                EffectParams.of(THUNDERSTORM_TICKS + 40, (float) THUNDERSTORM_SPREAD + 12f, 0.65f));
+
         ServerScheduler.scheduleForDuration(0, 8, THUNDERSTORM_TICKS, () -> {
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, ground.x, ground.y + 26, ground.z, 30, THUNDERSTORM_SPREAD * 0.5, 1.5, THUNDERSTORM_SPREAD * 0.5, 0.01);
             for (int i = 0; i < 1 + random.nextInt(2); i++) {
                 double x = ground.x + random.nextDouble(-THUNDERSTORM_SPREAD, THUNDERSTORM_SPREAD);
                 double z = ground.z + random.nextDouble(-THUNDERSTORM_SPREAD, THUNDERSTORM_SPREAD);

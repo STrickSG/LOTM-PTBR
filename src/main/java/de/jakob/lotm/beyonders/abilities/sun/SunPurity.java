@@ -122,6 +122,7 @@ public final class SunPurity {
         target.removeEffect(MobEffects.WITHER);
         target.removeEffect(MobEffects.CONFUSION);
         target.removeEffect(ModEffects.MENTAL_PLAGUE);
+        de.jakob.lotm.beyonders.abilities.demoness.common.Affliction.cleanse(target, purifierSeq);
 
         if (purifier != null) MaliceSeedAbility.purify(purifier, target, purifierSeq, 0);
 

@@ -194,6 +194,9 @@ public class PassiveAbilityHandler {
         // Demoness
         passiveAbilities.add(new FeatherFallAbility("feather_fall_ability"));
         passiveAbilities.add(new MirrorRevivalAbility("mirror_revival_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.FearfulNameAbility(de.jakob.lotm.beyonders.abilities.demoness.passives.FearfulNameAbility.ID));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.SovereignOfDarkMagicAbility(de.jakob.lotm.beyonders.abilities.demoness.passives.SovereignOfDarkMagicAbility.ID));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.CharmAuthorityAbility("charm_authority_ability"));
 
         // Tyrant
         passiveAbilities.add(new LightningArrowAbility("lightning_arrow_ability"));

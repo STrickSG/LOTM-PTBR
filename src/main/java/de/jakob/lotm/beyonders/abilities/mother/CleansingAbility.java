@@ -73,6 +73,7 @@ public class CleansingAbility extends SelectableAbility {
 
         for(LivingEntity e : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.position(), 6, false, true)) {
             cleanEntity(e);
+            de.jakob.lotm.beyonders.abilities.demoness.common.Affliction.cleanse(e, AbilityUtil.getSeqWithArt(entity, this));
             FxHandler.playOnBody((ServerLevel) level, "cleansing", e);
         }
     }
@@ -86,6 +87,7 @@ public class CleansingAbility extends SelectableAbility {
         level.playSound(null, entity.position().x, entity.position().y, entity.position().z, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1);
 
         cleanEntity(entity);
+        de.jakob.lotm.beyonders.abilities.demoness.common.Affliction.cleanse(entity, AbilityUtil.getSeqWithArt(entity, this));
     }
 
     private void cleanEntity(LivingEntity entity) {

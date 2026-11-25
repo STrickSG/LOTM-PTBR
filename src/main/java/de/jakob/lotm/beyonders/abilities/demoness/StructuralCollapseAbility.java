@@ -58,7 +58,7 @@ public class StructuralCollapseAbility extends Ability {
             collapseArea(serverLevel, targetLoc);
         }
 
-        // Damage entities
+        de.jakob.lotm.beyonders.abilities.demoness.common.Catastrophe.markAll(serverLevel, entity, targetLoc, 35);
         AbilityUtil.damageNearbyEntities(serverLevel, entity, 35,
                 baseDamage, targetLoc, true, true,
                 ModDamageTypes.source(level, ModDamageTypes.CHAOS, entity));

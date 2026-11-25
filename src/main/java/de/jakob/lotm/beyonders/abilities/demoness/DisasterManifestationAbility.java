@@ -7,6 +7,17 @@ import de.jakob.lotm.attachments.FogComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.common.Catastrophe;
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
+import de.jakob.lotm.beyonders.abilities.demoness.mirror.MirrorClones;
+import de.jakob.lotm.beyonders.abilities.demoness.mirror.MirrorRoom;
+import de.jakob.lotm.beyonders.abilities.demoness.mirror.MirrorWorld;
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessStatus;
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.MeteorEntity;
@@ -20,6 +31,7 @@ import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -65,7 +77,9 @@ public class DisasterManifestationAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.disaster_manifestation.meteor",
                 "ability.lotmcraft.disaster_manifestation.ice_age",
-                "ability.lotmcraft.disaster_manifestation.tornados"
+                "ability.lotmcraft.disaster_manifestation.tornados",
+                "ability.lotmcraft.disaster_manifestation.shatter_mirror_world",
+                "ability.lotmcraft.disaster_manifestation.destabilize"
         };
     }
 
@@ -79,6 +93,8 @@ public class DisasterManifestationAbility extends SelectableAbility {
             case 0 -> spawnMeteor(serverLevel, entity);
             case 1 -> iceAge(serverLevel, entity);
             case 2 -> createTornados(serverLevel, entity);
+            case 3 -> shatterMirrorWorld(serverLevel, entity);
+            case 4 -> destabilize(serverLevel, entity);
         }
     }
 
@@ -87,6 +103,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
         Vec3 startPos = entity.position();
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, startPos, entity, this, new String[]{"freezing"}, 55, 110));
+        Catastrophe.markAll(serverLevel, entity, startPos, 55);
 
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
         float damage = baseDamage * 1.3f;
@@ -146,6 +163,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, targetLoc, entity, this, new String[]{"burning", "explosion"}, 18, 20 * 10));
 
+        Catastrophe.markAll(serverLevel, entity, targetLoc, 18);
         MeteorEntity meteor = new MeteorEntity(serverLevel, 3.25f,  damage, 4, entity, BeyonderData.isGriefingEnabled(entity), 0, 30);
         meteor.setPosition(targetLoc);
         serverLevel.addFreshEntity(meteor);
@@ -157,6 +175,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
         Vec3 pos = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, pos, entity, this, new String[]{"explosion"}, 60, 20 * 15));
+        Catastrophe.markAll(serverLevel, entity, pos, 60);
 
         float damage = baseDamage * 0.8f;
         TornadoEntity tornado = target == null ?
@@ -182,9 +201,100 @@ public class DisasterManifestationAbility extends SelectableAbility {
         }
     }
 
+    private void shatterMirrorWorld(ServerLevel level, LivingEntity entity) {
+        Vec3 center = entity.position();
+        double radius = 12;
+        EffectManager.playEffect(EffectIds.MIRROR_SHATTER, center.x, center.y + 1, center.z, level, EffectParams.ofParams((float) radius));
+        level.playSound(null, entity.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3f, 0.4f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 2f, 0.5f);
+        MirrorWorldOwnerAbility.shatterFusion(level, center, radius * 2);
+        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(level, center, entity, this, new String[]{"space_warp", "destruction"}, radius * 2, 60));
+
+        float damage = baseDamage * 6;
+        ServerScheduler.scheduleForDuration(0, 5, 60, () -> {
+            for (LivingEntity victim : AbilityUtil.getNearbyEntities(entity, level, center, radius)) {
+                victim.setDeltaMovement(victim.getDeltaMovement().add((random.nextDouble() - 0.5) * 0.9, 0.15 + random.nextDouble() * 0.3, (random.nextDouble() - 0.5) * 0.9));
+                victim.hurtMarked = true;
+                victim.hurt(ModDamageTypes.source(level, ModDamageTypes.CHAOS, entity), damage * 0.25f);
+            }
+        }, () -> {
+            level.playSound(null, BlockPos.containing(center), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 3f, 0.5f);
+            for (LivingEntity victim : AbilityUtil.getNearbyEntities(entity, level, center, radius)) {
+                Catastrophe.mark(victim);
+                flingAway(level, victim);
+            }
+        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(center, level)));
+    }
+
+    private void flingAway(ServerLevel origin, LivingEntity victim) {
+        List<ServerLevel> worlds = new java.util.ArrayList<>();
+        for (ServerLevel candidate : origin.getServer().getAllLevels()) {
+            if (candidate.dimension().equals(Level.OVERWORLD) || candidate.dimension().equals(Level.NETHER)
+                    || candidate.dimension().equals(Level.END) || MirrorWorld.isMirrorWorld(candidate)) worlds.add(candidate);
+        }
+        if (worlds.isEmpty()) return;
+        ServerLevel to = worlds.get(random.nextInt(worlds.size()));
+        Vec3 spot;
+        if (MirrorWorld.isMirrorWorld(to)) {
+            MirrorRoom room = MirrorWorld.nearestRoom(origin.getServer(), BlockPos.containing(random.nextInt(4000) - 2000, MirrorWorld.ROOM_Y, random.nextInt(4000) - 2000));
+            if (room == null) to = origin.getServer().overworld();
+            spot = room == null ? null : MirrorWorld.standNear(to, room.origin, room.origin);
+        } else {
+            spot = null;
+        }
+        if (spot == null) spot = randomSurface(to);
+        if (spot == null) return;
+        MirrorClones.shatter(origin, victim.position().add(0, 1, 0), 1f);
+        victim.teleportTo(to, spot.x, spot.y, spot.z, java.util.Set.of(), victim.getYRot(), victim.getXRot());
+        victim.resetFallDistance();
+        to.playSound(null, BlockPos.containing(spot), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.5f, 0.6f);
+    }
+
+    private Vec3 randomSurface(ServerLevel level) {
+        for (int attempt = 0; attempt < 12; attempt++) {
+            int range = level.dimension().equals(Level.END) ? 60 : level.dimension().equals(Level.NETHER) ? 400 : 1500;
+            int x = random.nextInt(range * 2) - range, z = random.nextInt(range * 2) - range;
+            if (level.dimension().equals(Level.END) && Math.abs(x) < 25 && Math.abs(z) < 25) continue;
+            level.getChunk(x >> 4, z >> 4);
+            if (level.dimension().equals(Level.NETHER)) {
+                for (int y = 100; y > 32; y--) {
+                    BlockPos feet = new BlockPos(x, y, z);
+                    if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
+                            && level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)) {
+                        return Vec3.atBottomCenterOf(feet);
+                    }
+                }
+                continue;
+            }
+            BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+            if (top.getY() <= level.getMinBuildHeight() + 1 || !level.getFluidState(top.below()).isEmpty()) continue;
+            return Vec3.atBottomCenterOf(top);
+        }
+        return null;
+    }
+
+    private void destabilize(ServerLevel level, LivingEntity entity) {
+        Vec3 center = entity.position();
+        double radius = 28 * multiplier(entity);
+        EffectManager.playEffect(EffectIds.DESTABILIZE, center.x, center.y, center.z, level, EffectParams.ofParams((float) radius));
+        level.playSound(null, entity.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 1.2f, 0.6f);
+        int touched = 0;
+        for (LivingEntity victim : AbilityUtil.getNearbyEntities(entity, level, center, radius)) {
+            Catastrophe.destabilize(victim, 20 * 30);
+            Catastrophe.mark(victim);
+            AbilityUtil.addTargetLuck(entity, victim, -25);
+            if (Catastrophe.recentlyLostControl(victim)) Catastrophe.deepenLosingControl(entity, victim, 1.5f);
+            if (entity instanceof ServerPlayer caster) DemonessStatus.sendTo(caster, victim, DemonessStatus.Kind.DESTABILIZED, 20 * 30, 0);
+            touched++;
+        }
+        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(level, center, entity, this, new String[]{"unluck"}, radius, 60));
+        DemonessUtil.msg(entity, "ability.lotmcraft.disaster_manifestation.destabilized", touched);
+    }
+
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.worthy(entity, NPCAI.castRange(entity)) || !NPCAI.canSee(entity)) return -1;
-        return npcPick(entity, 0, 1, 2);
+        if (NPCAI.enemiesNear(entity, 12) >= 2 && npcHasSub(entity, 3) && random.nextInt(4) == 0) return 3;
+        return npcPick(entity, 0, 1, 2, 4);
     }
 }

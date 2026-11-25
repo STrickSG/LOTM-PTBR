@@ -40,6 +40,8 @@ public class BBModel extends EntityModel<Entity> {
     private final float[] position;
     private final float[] scale;
     private final float size;
+    private final float[] boundsMin = new float[3];
+    private final float[] boundsMax = new float[3];
 
     private record Channel(float[] times, int[] interpolations, float[] pre, float[] post) {
     }
@@ -121,6 +123,10 @@ public class BBModel extends EntityModel<Entity> {
             }
         }
         size = Math.max(0f, Math.max(max[0] - min[0], Math.max(max[1] - min[1], max[2] - min[2]))) / 16f;
+        for (int axis = 0; axis < 3; axis++) {
+            boundsMin[axis] = count > 0 && min[axis] <= max[axis] ? min[axis] / 16f : 0f;
+            boundsMax[axis] = count > 0 && min[axis] <= max[axis] ? max[axis] / 16f : 0f;
+        }
 
         JsonObject animationObject = json.getAsJsonObject("animations");
         for (Map.Entry<String, JsonElement> entry : animationObject.entrySet()) {
@@ -162,6 +168,14 @@ public class BBModel extends EntityModel<Entity> {
 
     public float size() {
         return size;
+    }
+
+    public float boundsMin(int axis) {
+        return boundsMin[axis];
+    }
+
+    public float boundsMax(int axis) {
+        return boundsMax[axis];
     }
 
     public boolean hasAnimation(String name) {

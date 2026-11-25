@@ -273,6 +273,24 @@ public class AbilityHandler {
         abilities.add(new StructuralCollapseAbility("structural_collapse_ability"));
         abilities.add(new ApocalypseAbility("apocalypse_ability"));
         abilities.add(new ChaosAuthorityAbility("chaos_authority_ability"));
+        abilities.add(new InstigativeNatureAbility(InstigativeNatureAbility.ID));
+        abilities.add(new EnvelopWeaponAbility("envelop_weapon_ability"));
+        abilities.add(new FrostManipulationAbility("frost_manipulation_ability"));
+        abilities.add(new MirrorHideoutAbility(MirrorHideoutAbility.ID));
+        abilities.add(new BlackFlameCleanseAbility("black_flame_cleanse_ability"));
+        abilities.add(new MirrorAreaAbility("mirror_area_ability"));
+        abilities.add(new PlagueToggleAbility(PlagueToggleAbility.ID));
+        abilities.add(new MirrorProjectionAbility("mirror_projection_ability"));
+        abilities.add(new MirrorMazeAbility("mirror_maze_ability"));
+        abilities.add(new MirrorWorldManipulationAbility("mirror_world_manipulation_ability"));
+        abilities.add(new MirrorEyesAbility("mirror_eyes_ability"));
+        abilities.add(new CurseOfDestinyAbility("curse_of_destiny_ability"));
+        abilities.add(new LeaveAWordToggleAbility(LeaveAWordToggleAbility.ID));
+        abilities.add(new MirrorEntitySummoningAbility("mirror_entity_summoning_ability"));
+        abilities.add(new PlagueAuthorityAbility("plague_authority_ability"));
+        abilities.add(new StillnessAndStagnationAbility("stillness_and_stagnation_ability"));
+        abilities.add(new MirrorWorldOwnerAbility("mirror_world_owner_ability"));
+        abilities.add(new FuseToggleAbility(FuseToggleAbility.ID));
 
         abilities.add(new AuraSensingAbility("aura_sensing_ability"));
         abilities.add(new ListeningAbility("listening_ability"));

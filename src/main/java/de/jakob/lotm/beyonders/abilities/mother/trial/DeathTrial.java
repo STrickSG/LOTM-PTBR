@@ -58,8 +58,10 @@ public final class DeathTrial {
         BUSY_UNTIL.put(target.getUUID(), now + ROLL_TICKS + RECOVERY_TICKS);
         BUSY_UNTIL.values().removeIf(until -> until < now - 200);
 
-        int roll = 1 + RANDOM.nextInt(6);
-        boolean shielded = isShielded(target, kind, casterSeq);
+        boolean destabilized = de.jakob.lotm.beyonders.abilities.demoness.common.Catastrophe.isDestabilized(target);
+        int firstRoll = 1 + RANDOM.nextInt(6);
+        int roll = destabilized ? Math.min(firstRoll, 1 + RANDOM.nextInt(6)) : firstRoll;
+        boolean shielded = !destabilized && isShielded(target, kind, casterSeq);
 
         DeathTrialPacket packet = new DeathTrialPacket(target.getId(), target.getDisplayName().getString(), kind.ordinal(), roll + (shielded ? 10 : 0), ROLL_TICKS);
         if (caster instanceof ServerPlayer casterPlayer) PacketHandler.sendToPlayer(casterPlayer, packet);

@@ -1,14 +1,13 @@
 package de.jakob.lotm.gui.custom.sun;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.network.packets.toServer.LightTravelPayload;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,10 +17,12 @@ import java.util.List;
 import java.util.Optional;
 
 public class LightTravelScreen extends AbstractContainerScreen<LightTravelMenu> {
-    private static final ResourceLocation BG = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/gui/notarization/confirm_bg.png");
-    private static final ResourceLocation WIDGETS = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/gui/notarization/widgets.png");
-    private static final int W = 256, H = 128;
-    private static final int ROWS = 5, ROW_H = 11, LIST_W = 118, LIST_Y = 40;
+    private static final int W = 220, H = 116;
+    private static final int PAD = 8, ROWS = 6, ROW_H = 12, LIST_W = 100, LIST_Y = 34;
+    private static final int RIGHT_X = PAD + LIST_W + 10, FIELD_W = W - RIGHT_X - PAD;
+
+    private static final int PANEL = 0xE0101010, BORDER = 0xFF4A4A4A, LIST_BG = 0xFF000000;
+    private static final int TEXT = 0xFFFFFFFF, MUTED = 0xFFA0A0A0;
 
     private final List<LightTravelMenu.Destination> destinations;
     private int scroll;
@@ -40,18 +41,21 @@ public class LightTravelScreen extends AbstractContainerScreen<LightTravelMenu> 
     @Override
     protected void init() {
         super.init();
-        xBox = coordinate(leftPos + 158, topPos + 42, xText);
+        int fx = leftPos + RIGHT_X + 12;
+        xBox = coordinate(fx, topPos + LIST_Y, xText);
         xBox.setResponder(s -> xText = s);
-        zBox = coordinate(leftPos + 158, topPos + 62, zText);
+        zBox = coordinate(fx, topPos + LIST_Y + 22, zText);
         zBox.setResponder(s -> zText = s);
+        addRenderableWidget(Button.builder(Component.translatable("ability.lotmcraft.light_travel.go"), b -> travelToCoordinates())
+                .bounds(leftPos + RIGHT_X, topPos + LIST_Y + 46, FIELD_W, 20)
+                .build());
     }
 
     private EditBox coordinate(int x, int y, String value) {
-        EditBox b = new EditBox(font, x, y, 84, 13, Component.empty());
+        EditBox b = new EditBox(font, x, y, FIELD_W - 12, 16, Component.empty());
         b.setMaxLength(9);
         b.setFilter(s -> s.matches("-?\\d*"));
         b.setValue(value);
-        b.setTextColor(0xFFF4E4B8);
         return addRenderableWidget(b);
     }
 
@@ -64,39 +68,30 @@ public class LightTravelScreen extends AbstractContainerScreen<LightTravelMenu> 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         int x = leftPos, y = topPos;
-        g.blit(BG, x, y, 0, 0, W, H, 256, 128);
-        g.drawString(font, title, x + (W - font.width(title)) / 2, y + 11, 0xFFE9A0, true);
+        g.fill(x, y, x + W, y + H, PANEL);
+        g.renderOutline(x, y, W, H, BORDER);
+        g.drawString(font, title, x + PAD, y + PAD, TEXT, false);
+        String range = menu.range() == Integer.MAX_VALUE ? "∞" : String.valueOf(menu.range());
+        Component rangeText = Component.translatable("ability.lotmcraft.light_travel.range", range);
+        g.drawString(font, rangeText, x + W - PAD - font.width(rangeText), y + PAD, MUTED, false);
 
-        g.drawString(font, Component.translatable("ability.lotmcraft.light_travel.allies"), x + 12, y + LIST_Y - 10, 0x5A3510, false);
-        int h = ROWS * ROW_H + 2;
-        g.fill(x + 12, y + LIST_Y, x + 12 + LIST_W, y + LIST_Y + h, 0x772A1806);
-        g.renderOutline(x + 12, y + LIST_Y, LIST_W, h, 0xFF8A5A12);
+        g.drawString(font, Component.translatable("ability.lotmcraft.light_travel.allies"), x + PAD, y + LIST_Y - 11, MUTED, false);
+        int lx = x + PAD, ly = y + LIST_Y, lh = ROWS * ROW_H + 2;
+        g.fill(lx, ly, lx + LIST_W, ly + lh, LIST_BG);
+        g.renderOutline(lx, ly, LIST_W, lh, BORDER);
         if (destinations.isEmpty()) {
             Component none = Component.translatable("ability.lotmcraft.light_travel.no_allies");
-            g.drawString(font, none, x + 12 + (LIST_W - font.width(none)) / 2, y + LIST_Y + h / 2 - 4, 0xB89A60, false);
+            g.drawString(font, none, lx + (LIST_W - font.width(none)) / 2, ly + lh / 2 - 4, MUTED, false);
         }
         for (int i = 0; i < ROWS && scroll + i < destinations.size(); i++) {
             LightTravelMenu.Destination d = destinations.get(scroll + i);
-            int ey = y + LIST_Y + 1 + i * ROW_H;
-            boolean hov = inside(mx, my, x + 13, ey, LIST_W - 2, ROW_H);
-            if (hov) g.fill(x + 13, ey, x + 11 + LIST_W, ey + ROW_H, 0x44FFFFFF);
-            g.drawString(font, font.plainSubstrByWidth(d.name(), LIST_W - 8), x + 16, ey + 2, 0xF4E4B8, false);
+            int ey = ly + 1 + i * ROW_H;
+            if (inside(mx, my, lx + 1, ey, LIST_W - 2, ROW_H)) g.fill(lx + 1, ey, lx + LIST_W - 1, ey + ROW_H, 0x30FFFFFF);
+            g.drawString(font, font.plainSubstrByWidth(d.name(), LIST_W - 8), lx + 4, ey + 2, TEXT, false);
         }
 
-        g.drawString(font, "X", x + 146, y + 45, 0x3B2A14, false);
-        g.drawString(font, "Z", x + 146, y + 65, 0x3B2A14, false);
-        String range = menu.range() == Integer.MAX_VALUE ? "∞" : String.valueOf(menu.range());
-        g.drawString(font, Component.translatable("ability.lotmcraft.light_travel.range", range), x + 146, y + 30, 0x5A3510, false);
-        boolean hov = inside(mx, my, x + 146, y + 84, 96, 16);
-        drawButton(g, x + 146, y + 84, 96, Component.translatable("ability.lotmcraft.light_travel.go"), hov);
-    }
-
-    private void drawButton(GuiGraphics g, int x, int y, int w, Component label, boolean hover) {
-        int v = hover ? 16 : 0;
-        g.blit(WIDGETS, x, y, 0, v, 4, 16, 256, 64);
-        g.blit(WIDGETS, x + 4, y, w - 8, 16, 4, v, 56, 16, 256, 64);
-        g.blit(WIDGETS, x + w - 4, y, 60, v, 4, 16, 256, 64);
-        g.drawString(font, label, x + (w - font.width(label)) / 2, y + 4, 0x3B1E00, false);
+        g.drawString(font, "X", x + RIGHT_X, y + LIST_Y + 4, MUTED, false);
+        g.drawString(font, "Z", x + RIGHT_X, y + LIST_Y + 26, MUTED, false);
     }
 
     @Override
@@ -104,19 +99,18 @@ public class LightTravelScreen extends AbstractContainerScreen<LightTravelMenu> 
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (super.mouseClicked(mx, my, button) && getFocused() instanceof EditBox) return true;
-        int x = leftPos, y = topPos;
+        int lx = leftPos + PAD, ly = topPos + LIST_Y;
         for (int i = 0; i < ROWS && scroll + i < destinations.size(); i++) {
-            if (inside(mx, my, x + 13, y + LIST_Y + 1 + i * ROW_H, LIST_W - 2, ROW_H)) {
+            if (inside(mx, my, lx + 1, ly + 1 + i * ROW_H, LIST_W - 2, ROW_H)) {
                 send(new LightTravelPayload(Optional.of(destinations.get(scroll + i).id()), 0, 0));
                 return true;
             }
         }
-        if (inside(mx, my, x + 146, y + 84, 96, 16)) {
-            send(new LightTravelPayload(Optional.empty(), parse(xText), parse(zText)));
-            return true;
-        }
-        return false;
+        return super.mouseClicked(mx, my, button);
+    }
+
+    private void travelToCoordinates() {
+        send(new LightTravelPayload(Optional.empty(), parse(xText), parse(zText)));
     }
 
     private static int parse(String s) {
@@ -136,6 +130,10 @@ public class LightTravelScreen extends AbstractContainerScreen<LightTravelMenu> 
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if ((key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) && getFocused() instanceof EditBox) {
+            travelToCoordinates();
+            return true;
+        }
         if (key != InputConstants.KEY_ESCAPE && getFocused() instanceof EditBox box) {
             box.keyPressed(key, scan, mods);
             return true;
