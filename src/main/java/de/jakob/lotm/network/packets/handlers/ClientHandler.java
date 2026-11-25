@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.handlers;
 
+import de.jakob.lotm.gui.custom.mythical_creature.MythicalCreatureChoiceScreen;
 import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignNameScreen;
 import com.lowdragmc.photon.client.fx.*;
 import com.zigythebird.playeranimcore.math.Vec3f;
@@ -142,6 +143,10 @@ public class ClientHandler {
             if (confirmed) PacketHandler.sendToServer(new RemoveSpatialCagePacket(cage));
             Minecraft.getInstance().setScreen(null);
         }, Component.translatable("ability.lotmcraft.spatial_cage.remove_title"), message));
+    }
+
+    public static void openMythicalCreatureChoice(String pathway) {
+        Minecraft.getInstance().setScreen(new MythicalCreatureChoiceScreen(pathway));
     }
 
     public static void openWoundInspection(int entityId, CompoundTag data) {

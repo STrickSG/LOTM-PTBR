@@ -3,6 +3,7 @@ package de.jakob.lotm.gui.custom.pathway_selection;
 import com.mojang.logging.LogUtils;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.NewPlayerComponent;
+import de.jakob.lotm.util.PlayableMythicalCreatures;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
 import de.jakob.lotm.beyonders.potions.PotionRecipeItemHandler;
 import de.jakob.lotm.gui.ModMenuTypes;
@@ -106,6 +107,11 @@ public class PathwaySelectionMenu extends AbstractContainerMenu {
     }
 
     protected void onPathwaySelected(ServerPlayer player, String pathwayId) {
+        if (PlayableMythicalCreatures.offer(player, pathwayId)) return;
+        giveStarterItems(player, pathwayId);
+    }
+
+    public static void giveStarterItems(ServerPlayer player, String pathwayId) {
         Item characteristic = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathwayId, 9);
         Item recipe = PotionRecipeItemHandler.selectRecipeOfPathwayAndSequence(pathwayId, 9);
 

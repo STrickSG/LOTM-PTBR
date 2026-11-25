@@ -1,5 +1,6 @@
 package de.jakob.lotm.events;
 
+import de.jakob.lotm.util.PlayableMythicalCreatures;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.visionary.DreamTraversalAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.PsychologicalInvisibilityAbility;
@@ -230,6 +231,11 @@ public class BeyonderEventHandler {
 
         if (!BeyonderData.isBeyonder(player)) return;
 
+        if (player.getPersistentData().getBoolean(PlayableMythicalCreatures.KEPT_SEQUENCE)) {
+            player.getPersistentData().remove(PlayableMythicalCreatures.KEPT_SEQUENCE);
+            return;
+        }
+
         var envisionedSplitComponent = player.getData(ModAttachments.ENVISION_SPLIT.get());
         // onDeath regresses envisioned players even when the gamerule is off, so that regression has to be applied here too
         if (!player.serverLevel().getGameRules().getBoolean(ModGameRules.REGRESS_SEQUENCE_ON_DEATH)
@@ -325,6 +331,12 @@ public class BeyonderEventHandler {
             }
 
             StoredData data = playerMap.get(player).get();
+
+            if (PlayableMythicalCreatures.isMythical(player) && data.sequence() >= 4) {
+                player.getPersistentData().putBoolean(PlayableMythicalCreatures.KEPT_SEQUENCE, true);
+                BeyonderData.recalculateCharStackModifiers(player);
+                return;
+            }
 
             StoredData regressed = data.regressSeq(false);
 

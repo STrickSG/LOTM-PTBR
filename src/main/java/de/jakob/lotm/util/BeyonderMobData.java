@@ -102,6 +102,9 @@ public final class BeyonderMobData {
     private static final ModConfigSpec.ConfigValue<List<? extends String>> SAVEZONE_BLACKLISTED = BUILDER
             .comment("Pathway ids that the outside spawn will not roll. Example: \"wheel_of_fortune\".")
             .defineListAllowEmpty("savezone_blacklisted", List.of(), () -> "", object -> object instanceof String);
+    private static final ModConfigSpec.BooleanValue ALLOW_PLAYABLE_MYTHICAL_CREATURES = BUILDER
+            .comment("After picking a starting characteristic a player can choose to become a mythical creature of that pathway.")
+            .define("allow_playable_mythical_creatures", false);
     public static final ModConfigSpec SPEC = BUILDER.pop().build();
 
     private static final String AGGRO = "lotmcraft_savezone_aggro";
@@ -265,6 +268,22 @@ public final class BeyonderMobData {
 
     private boolean outsideSavezone(Mob mob) {
         return zone(mob) == Zone.OUT;
+    }
+
+    public static boolean playableMythicalCreatures() {
+        return ALLOW_PLAYABLE_MYTHICAL_CREATURES.get();
+    }
+
+    public static boolean savezoneActive(Level level) {
+        return SAVEZONE.get() && (level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER || level.dimension() == Level.END);
+    }
+
+    public static int savezoneRadius() {
+        return SAVEZONE_RADIUS.get();
+    }
+
+    public static boolean insideSavezone(LivingEntity entity) {
+        return beyonderMobConfig.zone(entity) == Zone.IN;
     }
 
     private Zone zone(LivingEntity entity) {

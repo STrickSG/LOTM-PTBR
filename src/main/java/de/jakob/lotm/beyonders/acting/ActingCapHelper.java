@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.acting;
 
+import de.jakob.lotm.util.PlayableMythicalCreatures;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModifications;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.gamerule.ModGameRules;
@@ -41,6 +42,11 @@ public class ActingCapHelper {
     }
 
     public static float getEffectiveCap(Player player) {
+        if (PlayableMythicalCreatures.sanityRestricted(player) && !player.isCreative()) return Math.min(PlayableMythicalCreatures.sanityCap(player), baseCap(player));
+        return baseCap(player);
+    }
+
+    private static float baseCap(Player player) {
         if (BeyonderData.getSequence(player) == 0) return 1f;
         if (player.isCreative()) return 1f;
         if (player.level() instanceof ServerLevel serverLevel && isCapSuppressed(serverLevel)) return 1f;

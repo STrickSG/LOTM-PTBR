@@ -1124,6 +1124,18 @@ public class PacketHandler {
                 RemoveSpatialCagePacket::handle
         );
 
+        registrar.playToServer(
+                MythicalCreatureChoicePacket.TYPE,
+                MythicalCreatureChoicePacket.STREAM_CODEC,
+                MythicalCreatureChoicePacket::handle
+        );
+
+        registrar.playToClient(
+                OpenMythicalCreatureChoicePacket.TYPE,
+                OpenMythicalCreatureChoicePacket.STREAM_CODEC,
+                OpenMythicalCreatureChoicePacket::handle
+        );
+
         registrar.playToClient(
                 OpenSpatialCageScreenPacket.TYPE,
                 OpenSpatialCageScreenPacket.STREAM_CODEC,
