@@ -3,6 +3,19 @@ package de.jakob.lotm.beyonders.permanentWounds;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.HangedManComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.entity.custom.SeveredLimbEntity;
+import de.jakob.lotm.util.helper.FxHandler;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -18,6 +31,10 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class WoundLimbs {
 
@@ -26,6 +43,10 @@ public final class WoundLimbs {
 
     private static boolean destroyed(WoundData data, WoundData.BodyPart part) {
         return data.severed(part) || data.health(part) <= 0f;
+    }
+
+    public static boolean limbGone(Player player, WoundData.BodyPart part) {
+        return player.hasData(ModAttachments.WOUNDS) && destroyed(Wounds.get(player), part);
     }
 
     public static boolean crawling(Player player) {
@@ -37,7 +58,7 @@ public final class WoundLimbs {
     public static boolean handLost(Player player, InteractionHand hand) {
         if (!player.hasData(ModAttachments.WOUNDS) || player.isCreative() || player.isSpectator()) return false;
         boolean right = (player.getMainArm() == HumanoidArm.RIGHT) == (hand == InteractionHand.MAIN_HAND);
-        return Wounds.get(player).severed(right ? WoundData.BodyPart.RIGHT_ARM : WoundData.BodyPart.LEFT_ARM);
+        return destroyed(Wounds.get(player), right ? WoundData.BodyPart.RIGHT_ARM : WoundData.BodyPart.LEFT_ARM);
     }
 
     public static Pose desiredPose(Player player) {
@@ -52,6 +73,71 @@ public final class WoundLimbs {
         Pose desired = desiredPose(player);
         if (player.getForcedPose() != desired) player.setForcedPose(desired);
         if (desired == Pose.SWIMMING && crawling(player) && player.isSprinting()) player.setSprinting(false);
+    }
+
+    private static final ResourceLocation HOP_ONLY = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "one_leg_hop");
+    private static final WoundData.BodyPart[] LIMBS = {WoundData.BodyPart.LEFT_ARM, WoundData.BodyPart.RIGHT_ARM, WoundData.BodyPart.LEFT_LEG, WoundData.BodyPart.RIGHT_LEG};
+    private static final Map<UUID, Integer> GONE = new ConcurrentHashMap<>();
+
+    public static boolean oneLegged(Player player) {
+        if (!player.hasData(ModAttachments.WOUNDS) || player.isCreative() || player.isSpectator()) return false;
+        WoundData data = Wounds.get(player);
+        return destroyed(data, WoundData.BodyPart.LEFT_LEG) != destroyed(data, WoundData.BodyPart.RIGHT_LEG);
+    }
+
+    private static int goneMask(Player player) {
+        if (!player.hasData(ModAttachments.WOUNDS)) return 0;
+        WoundData data = Wounds.get(player);
+        int mask = 0;
+        for (int i = 0; i < LIMBS.length; i++) if (destroyed(data, LIMBS[i])) mask |= 1 << i;
+        return mask;
+    }
+
+    private static void sever(ServerPlayer player, int index) {
+        ServerLevel level = player.serverLevel();
+        boolean arm = index < 2;
+        boolean left = index % 2 == 0;
+        float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
+        Vec3 side = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw)).scale(left ? 1 : -1);
+        Vec3 pos = player.position().add(0, arm ? 1.35 : 0.5, 0).add(side.scale(arm ? 0.35 : 0.12));
+        Vec3 velocity = side.scale(0.25 + player.getRandom().nextDouble() * 0.2)
+                .add((player.getRandom().nextDouble() - 0.5) * 0.2, 0.3 + player.getRandom().nextDouble() * 0.2, (player.getRandom().nextDouble() - 0.5) * 0.2);
+        level.addFreshEntity(new SeveredLimbEntity(level, player.getUUID(), index, pos, velocity, player.yBodyRot));
+        FxHandler.play(level, "limb_blood_burst", pos, 1.0);
+        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.PLAYERS, 1.2f, 0.7f);
+        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1f, 0.6f);
+    }
+
+    @SubscribeEvent
+    public static void onLimbLoss(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        int mask = goneMask(player);
+        Integer previous = GONE.put(player.getUUID(), mask);
+        if (previous != null && player.isAlive()) {
+            int fresh = mask & ~previous;
+            for (int i = 0; i < LIMBS.length; i++) if ((fresh & 1 << i) != 0) sever(player, i);
+        }
+
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        boolean hop = oneLegged(player);
+        if (hop && !speed.hasModifier(HOP_ONLY)) speed.addTransientModifier(new AttributeModifier(HOP_ONLY, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        else if (!hop && speed.hasModifier(HOP_ONLY)) speed.removeModifier(HOP_ONLY);
+    }
+
+    @SubscribeEvent
+    public static void onJump(LivingEvent.LivingJumpEvent event) {
+        if (!(event.getEntity() instanceof Player player) || !player.isLocalPlayer() || !oneLegged(player)) return;
+        Vec3 input = new Vec3(player.xxa, 0, player.zza);
+        if (input.lengthSqr() < 1.0E-4) return;
+        float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+        Vec3 direction = input.normalize().yRot(-yaw);
+        player.setDeltaMovement(player.getDeltaMovement().add(direction.scale(0.35)));
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        GONE.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

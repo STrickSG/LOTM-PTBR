@@ -2,13 +2,15 @@ package de.jakob.lotm.rendering;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.permanentWounds.WoundData;
-import de.jakob.lotm.beyonders.permanentWounds.Wounds;
+import de.jakob.lotm.beyonders.permanentWounds.WoundLimbs;
 import de.jakob.lotm.gamerule.ClientGameruleCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
@@ -19,34 +21,40 @@ public final class SeveredLimbRenderer {
     private SeveredLimbRenderer() {
     }
 
-    @SubscribeEvent
+    private static void hide(ModelPart part, ModelPart layer) {
+        part.visible = false;
+        part.skipDraw = true;
+        layer.visible = false;
+        layer.skipDraw = true;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         if (!ClientGameruleCache.isPermanentWoundsEnabled || !(event.getEntity() instanceof AbstractClientPlayer player)) return;
-        WoundData data = Wounds.get(player);
         PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
-        if (data.severed(WoundData.BodyPart.LEFT_ARM)) {
-            model.leftArm.visible = false;
-            model.leftSleeve.visible = false;
-        }
-        if (data.severed(WoundData.BodyPart.RIGHT_ARM)) {
-            model.rightArm.visible = false;
-            model.rightSleeve.visible = false;
-        }
-        if (data.severed(WoundData.BodyPart.LEFT_LEG)) {
-            model.leftLeg.visible = false;
-            model.leftPants.visible = false;
-        }
-        if (data.severed(WoundData.BodyPart.RIGHT_LEG)) {
-            model.rightLeg.visible = false;
-            model.rightPants.visible = false;
-        }
+        if (WoundLimbs.limbGone(player, WoundData.BodyPart.LEFT_ARM)) hide(model.leftArm, model.leftSleeve);
+        if (WoundLimbs.limbGone(player, WoundData.BodyPart.RIGHT_ARM)) hide(model.rightArm, model.rightSleeve);
+        if (WoundLimbs.limbGone(player, WoundData.BodyPart.LEFT_LEG)) hide(model.leftLeg, model.leftPants);
+        if (WoundLimbs.limbGone(player, WoundData.BodyPart.RIGHT_LEG)) hide(model.rightLeg, model.rightPants);
+    }
+
+    @SubscribeEvent
+    public static void onRenderPlayerPost(RenderPlayerEvent.Post event) {
+        PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
+        model.leftArm.skipDraw = false;
+        model.leftSleeve.skipDraw = false;
+        model.rightArm.skipDraw = false;
+        model.rightSleeve.skipDraw = false;
+        model.leftLeg.skipDraw = false;
+        model.leftPants.skipDraw = false;
+        model.rightLeg.skipDraw = false;
+        model.rightPants.skipDraw = false;
     }
 
     @SubscribeEvent
     public static void onRenderArm(RenderArmEvent event) {
         if (!ClientGameruleCache.isPermanentWoundsEnabled || Minecraft.getInstance().player == null) return;
-        WoundData data = Wounds.get(event.getPlayer());
         WoundData.BodyPart part = event.getArm() == HumanoidArm.LEFT ? WoundData.BodyPart.LEFT_ARM : WoundData.BodyPart.RIGHT_ARM;
-        if (data.severed(part)) event.setCanceled(true);
+        if (WoundLimbs.limbGone(event.getPlayer(), part)) event.setCanceled(true);
     }
 }

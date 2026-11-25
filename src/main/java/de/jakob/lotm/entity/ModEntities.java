@@ -519,6 +519,10 @@ public class ModEntities {
             ENTITY_TYPES.register("fire_raven", () -> EntityType.Builder.<FireRavenEntity>of(FireRavenEntity::new, MobCategory.CREATURE)
                     .sized(.6f, .8f).noSave().build("fire_raven"));
 
+    public static final Supplier<EntityType<SeveredLimbEntity>> SEVERED_LIMB =
+            ENTITY_TYPES.register("severed_limb", () -> EntityType.Builder.<SeveredLimbEntity>of(SeveredLimbEntity::new, MobCategory.MISC)
+                    .sized(.3f, .3f).clientTrackingRange(8).noSave().build("severed_limb"));
+
     public static final Supplier<EntityType<ShadowHoundEntity>> SHADOW_HOUND =
             ENTITY_TYPES.register("shadow_hound", () -> EntityType.Builder.<ShadowHoundEntity>of(ShadowHoundEntity::new, MobCategory.MISC)
                     .sized(.8f, 1.1f).clientTrackingRange(10).noSave().build("shadow_hound"));
