@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.Clearable;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.world.InteractionResult;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
@@ -336,6 +339,9 @@ public class NightmareAbility extends SelectableAbility {
                 discard(server, target.body);
             }
             fill(dream.maze, dream.plot, dream.maze, dream.plot, dream.radius, true);
+            Vec3 plotCenter = Vec3.atCenterOf(dream.plot);
+            dream.maze.getEntitiesOfClass(ItemEntity.class, new AABB(dream.plot).inflate(dream.radius + 1),
+                    item -> item.position().distanceToSqr(plotCenter) <= (dream.radius + 1) * (dream.radius + 1)).forEach(Entity::discard);
             HashSet<BlockPos> marked = noDropPositions.get(dream.maze.dimension());
             if (marked != null) {
                 Vec3 center = Vec3.atBottomCenterOf(dream.plot);
@@ -808,6 +814,7 @@ public class NightmareAbility extends SelectableAbility {
                     if (x * x + y * y + z * z > r2) continue;
                     BlockPos dest = plot.offset(x, y, z);
                     if (dest.getY() < to.getMinBuildHeight() || dest.getY() >= to.getMaxBuildHeight()) continue;
+                    Clearable.tryClear(to.getBlockEntity(dest));
                     if (clear) {
                         if (!to.getBlockState(dest).isAir()) to.setBlock(dest, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                         continue;
