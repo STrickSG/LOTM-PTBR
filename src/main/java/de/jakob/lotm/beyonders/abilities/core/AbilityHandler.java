@@ -163,6 +163,7 @@ public class AbilityHandler {
         abilities.add(new ToxicSmokeAbility("toxic_smoke_ability"));
         abilities.add(new PoisonousFlameAbility("poisonous_flame_ability"));
         abilities.add(new DemonicAttributeAbility("demonic_attribute_ability"));
+        abilities.add(new FilthyClawsAbility("filth_claws_ability"));
         abilities.add(new DevilWorshipAbility("devil_worship_ability"));
         abilities.add(new FlameSpellsAbility("flame_spells_ability"));
         abilities.add(new LanguageOfFoulnessAbility("language_of_foulness_ability"));
@@ -181,14 +182,18 @@ public class AbilityHandler {
         abilities.add(new AvatarOfDesireAbility("avatar_of_desire_ability"));
         abilities.add(new DefilingSeedAbility("defiling_seed_ability"));
         abilities.add(new DemonicSpellsAbility("demonic_spells_ability"));
+        abilities.add(new DemonicClawsAbility("demonic_claws_ability"));
         abilities.add(new MindFogAbility("mind_fog_ability"));
         abilities.add(new DesireControlAbility("desire_control_ability"));
         abilities.add(new CorruptingVoiceAbility("corrupting_voice_ability"));
         abilities.add(new MaliceSeedAbility("malice_seed_ability"));
         abilities.add(new ColdBloodedSeedAbility("cold_blooded_seed_ability"));
         abilities.add(new BloodSovereignAbility("blood_sovereign_ability"));
+        abilities.add(new BloodDomainAbility("blood_domain_ability"));
+        abilities.add(new BloodDodgeAbility("blood_dodge_ability"));
         abilities.add(new DoorToTheAbyssAbility("door_to_the_abyss_ability"));
         abilities.add(new FearAuraAbility("fear_aura_ability"));
+        abilities.add(new MonarchOfTheSinfulAbility("monarch_of_the_sinful_ability"));
         abilities.add(new TheCorroderAbility("corroder_ability"));
         abilities.add(new FlamesOfTheAbyssAbility("flames_of_the_abyss_ability"));
         abilities.add(new DegenerationAbility("degeneration_ability"));

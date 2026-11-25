@@ -39,9 +39,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class UndyingBloodAbility extends PassiveAbility {
     public static float capacityFor(int sequence) {
         return switch (sequence) {
-            case 2 -> 1000f;
-            case 1 -> 1500f;
-            case 0 -> 2000f;
+            case 2 -> 1500f;
+            case 1 -> 2500f;
+            case 0 -> 5000f;
             default -> 0f;
         };
     }
@@ -59,7 +59,7 @@ public class UndyingBloodAbility extends PassiveAbility {
     public static final float PURIFICATION_DRAIN_PER_DAMAGE = 1.0f;
     public static final float REVIVE_HEALTH_FRACTION = 0.5f;
     public static final int REVIVE_PROTECTION_TICKS = 20 * 3;
-    public static final float BASE_BLOOD_GAIN_FRACTION = 0.25f;
+    public static final float BASE_BLOOD_GAIN_FRACTION = 0.1f;
     public static final float MOB_GAIN_FRACTION = 0.5f;
     // Mobs above this maximum health count as Sequence 4
     public static final float HIGH_HEALTH_MOB_THRESHOLD = 100.0f;
@@ -96,7 +96,7 @@ public class UndyingBloodAbility extends PassiveAbility {
         syncIfChanged(player);
     }
     //data
-    static boolean hasBloodSovereign(LivingEntity entity) {
+    public static boolean hasBloodSovereign(LivingEntity entity) {
         PassiveAbility ability = PassiveAbilityHandler.getById("undying_blood_ability");
         return ability != null && ability.shouldApplyTo(entity);
     }
@@ -120,9 +120,24 @@ public class UndyingBloodAbility extends PassiveAbility {
         PacketDistributor.sendToPlayer(player, new BloodSovereignClient.SyncBlood(b, c));
     }
     //rules
-    private static boolean isPurification(DamageSource source) {
+    public static boolean isPurification(DamageSource source) {
         String id = source.getMsgId().toLowerCase();
         return id.contains("purification") || id.contains("purify");
+    }
+    public static float getBlood(ServerPlayer player) {
+        return blood(player);
+    }
+    public static boolean consumeBlood(ServerPlayer player, float amount) {
+        float current = blood(player);
+        if (current < amount) return false;
+        setBlood(player, current - amount);
+        syncIfChanged(player);
+        return true;
+    }
+
+    public static void addBlood(ServerPlayer player, float amount) {
+        setBlood(player, blood(player) + amount);
+        syncIfChanged(player);
     }
     static float reviveCost(DamageSource source) {
         String typeId = source.typeHolder().unwrapKey().map(k -> k.location().toString()).orElse("");

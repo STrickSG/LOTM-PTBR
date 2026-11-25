@@ -2,6 +2,7 @@ package de.jakob.lotm.util.helper;
 
 import de.jakob.lotm.attachments.AllyComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.abyss.MonarchOfTheSinfulAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ProxyAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ServantsAbility;
 import de.jakob.lotm.network.PacketHandler;
@@ -122,6 +123,8 @@ public class AllyUtil {
     public static boolean areAllies(LivingEntity entity1, LivingEntity entity2) {
         if (entity1 == null || entity2 == null) return false;
         if (entity1.getUUID().equals(entity2.getUUID())) return true;
+        Boolean courtOverride = MonarchOfTheSinfulAbility.allyOverride(entity1.getUUID(), entity2.getUUID());   // add
+        if (courtOverride != null) return courtOverride;
 
         if(AbilityUtil.ignoreAllies.containsKey(entity1.getUUID())) return false;
 
@@ -137,6 +140,8 @@ public class AllyUtil {
     public static boolean isAlly(LivingEntity entity, UUID allyUUID) {
         if (entity == null || allyUUID == null) return false;
         if (entity.getUUID().equals(allyUUID)) return true;
+        Boolean courtOverride = MonarchOfTheSinfulAbility.allyOverride(entity.getUUID(), allyUUID);             // add
+        if (courtOverride != null) return courtOverride;
 
         if(AbilityUtil.ignoreAllies.containsKey(entity.getUUID())) return false;
 
