@@ -1,6 +1,5 @@
 package de.jakob.lotm.rendering.hanged_man;
 
-import de.jakob.lotm.entity.client.severed_limb.SeveredLimbEntityRenderer;
 import de.jakob.lotm.beyonders.permanentWounds.WoundLimbs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -85,7 +84,6 @@ public final class HangedManClientEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.SHADOW_HOUND.get(), ShadowHoundRenderer::new);
-        event.registerEntityRenderer(ModEntities.SEVERED_LIMB.get(), SeveredLimbEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.SHADOW_RAVEN.get(), ShadowRavenRenderer::new);
         event.registerEntityRenderer(ModEntities.SHADOW_STALKER.get(), ShadowStalkerRenderer::new);
         event.registerEntityRenderer(ModEntities.SHADOW_CHRYSALIS.get(), ShadowChrysalisRenderer::new);

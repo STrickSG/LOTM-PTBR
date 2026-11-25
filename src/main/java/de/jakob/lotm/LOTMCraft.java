@@ -1,5 +1,6 @@
 package de.jakob.lotm;
 
+import de.jakob.lotm.entity.client.severed_limb.SeveredLimbEntityRenderer;
 import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
 import de.jakob.lotm.gui.custom.manufacturing.ArtifactSummonMenu;
 import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignMenu;
@@ -326,6 +327,7 @@ public class LOTMCraft
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             EntityRenderers.register(ModEntities.FLAMING_SPEAR.get(), FlamingSpearProjectileRenderer::new);
+            EntityRenderers.register(ModEntities.SEVERED_LIMB.get(), SeveredLimbEntityRenderer::new);
             EntityRenderers.register(ModEntities.FIRE_PLATE.get(), FirePlateRenderer::new);
             EntityRenderers.register(ModEntities.SILVER_RAPIER.get(), SilverRapierRenderer::new);
             EntityRenderers.register(ModEntities.TWILIGHT_DOME.get(), TwilightDomeRenderer::new);
