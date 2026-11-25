@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.toServer;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.CivilizationHandler;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.network.packets.handlers.PendingTeleportRequests;
@@ -59,6 +60,8 @@ public record TeleportToCoordinatesPacket(TeleportUse use, int x, int y, int z) 
                 KnowledgeSpiritHandler.submitFalseInformation(player, target);
                 return;
             }
+
+            if (CivilizationHandler.blockTeleport(player)) return;
 
             double dx = packet.x() + 0.5 - player.getX();
             double dy = packet.y() - player.getY();

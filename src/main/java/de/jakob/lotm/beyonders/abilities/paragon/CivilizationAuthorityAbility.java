@@ -231,7 +231,7 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
     }
 
     private void transport(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player)) return;
+        if (!(entity instanceof ServerPlayer player) || CivilizationHandler.blockTeleport(player)) return;
         PendingTeleportRequests.arm(player, TeleportUse.TELEPORTATION, Double.POSITIVE_INFINITY, 20 * 30);
         PacketHandler.sendToPlayer(player, new OpenCoordinateScreenPacket("teleportation"));
     }

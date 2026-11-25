@@ -110,7 +110,7 @@ public final class CivilizationHandler {
         FAILURE_ZONES.add(new FailureZone(caster.getUUID(), level.dimension(), caster.position(), level.getGameTime() + FAILURE_DURATION));
     }
 
-    private static boolean blocked(LivingEntity entity) {
+    public static boolean blocked(LivingEntity entity) {
         for (FailureZone zone : FAILURE_ZONES) {
             if (!zone.caster().equals(entity.getUUID()) && zone.contains(entity)) return true;
         }
@@ -123,6 +123,12 @@ public final class CivilizationHandler {
                 || ability instanceof BlinkAbility || ability instanceof BlinkAfterimageAbility
                 || ability instanceof LightConcealmentAbility || ability instanceof ShadowShiftAbility
                 || ability instanceof MirrorWorldTraversalAbility;
+    }
+
+    public static boolean blockTeleport(LivingEntity entity) {
+        if (FAILURE_ZONES.isEmpty() || !blocked(entity)) return false;
+        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.civilization_authority.transportation_blocked").withStyle(ChatFormatting.RED));
+        return true;
     }
 
     @SubscribeEvent
