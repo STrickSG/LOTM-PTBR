@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.mother.trial;
 
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MurphysLawAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -60,7 +61,7 @@ public final class DeathTrial {
 
         boolean destabilized = de.jakob.lotm.beyonders.abilities.demoness.common.Catastrophe.isDestabilized(target);
         int firstRoll = 1 + RANDOM.nextInt(6);
-        int roll = destabilized ? Math.min(firstRoll, 1 + RANDOM.nextInt(6)) : firstRoll;
+        int roll = MurphysLawAbility.applies(target) ? 6 : destabilized ? Math.min(firstRoll, 1 + RANDOM.nextInt(6)) : firstRoll;
         boolean shielded = !destabilized && isShielded(target, kind, casterSeq);
 
         DeathTrialPacket packet = new DeathTrialPacket(target.getId(), target.getDisplayName().getString(), kind.ordinal(), roll + (shielded ? 10 : 0), ROLL_TICKS);
