@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MurphysLawAbility;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.addons.rituals.RitualEffectHandlerEvent;
@@ -108,6 +109,7 @@ public class FateSiphoningAbility extends Ability {
         // High-sequence opponents may outright resist the fate link being established
         double failureChance = AbilityUtil.getSequenceFailureChance(entitySeq, BeyonderData.getSequence(target));
         if (DisorderFateAbility.weakened(target)) failureChance *= 0.25;
+        failureChance = MurphysLawAbility.failureChance(target, failureChance);
         if (ThreadLocalRandom.current().nextDouble() < failureChance) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.fate_siphoning.resisted").withColor(0x6d32a8));
             return;

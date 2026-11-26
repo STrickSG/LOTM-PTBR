@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.sun.HolyEquipmentAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.BeyonderData;
@@ -71,10 +72,11 @@ public class SilverArmorAbility extends ToggleAbility {
         if (!(entity instanceof Player player)) return;
         charges.put(player.getUUID(), HIGH_TIER_CHARGES);
         float reduction = reduction(BeyonderData.getSequence(player));
-        equip(player, EquipmentSlot.HEAD, piece(level, ModItems.SILVER_HELMET.get(), ArsenalOfDawnAbility.SILVER_HELMET, reduction, EquipmentSlotGroup.HEAD));
-        equip(player, EquipmentSlot.CHEST, piece(level, ModItems.SILVER_CHESTPLATE.get(), ArsenalOfDawnAbility.SILVER_CHESTPLATE, reduction, EquipmentSlotGroup.CHEST));
-        equip(player, EquipmentSlot.LEGS, piece(level, ModItems.SILVER_LEGGINGS.get(), ArsenalOfDawnAbility.SILVER_LEGGINGS, reduction, EquipmentSlotGroup.LEGS));
-        equip(player, EquipmentSlot.FEET, piece(level, ModItems.SILVER_BOOTS.get(), ArsenalOfDawnAbility.SILVER_BOOTS, reduction, EquipmentSlotGroup.FEET));
+        double factor = HolyEquipmentAbility.tierFactor(Math.max(0, Math.min(BeyonderData.getSequence(player), 4)));
+        equip(player, EquipmentSlot.HEAD, piece(level, ModItems.SILVER_HELMET.get(), ArsenalOfDawnAbility.SILVER_HELMET, reduction, 3, factor, EquipmentSlotGroup.HEAD));
+        equip(player, EquipmentSlot.CHEST, piece(level, ModItems.SILVER_CHESTPLATE.get(), ArsenalOfDawnAbility.SILVER_CHESTPLATE, reduction, 8, factor, EquipmentSlotGroup.CHEST));
+        equip(player, EquipmentSlot.LEGS, piece(level, ModItems.SILVER_LEGGINGS.get(), ArsenalOfDawnAbility.SILVER_LEGGINGS, reduction, 6, factor, EquipmentSlotGroup.LEGS));
+        equip(player, EquipmentSlot.FEET, piece(level, ModItems.SILVER_BOOTS.get(), ArsenalOfDawnAbility.SILVER_BOOTS, reduction, 3, factor, EquipmentSlotGroup.FEET));
         if (level instanceof ServerLevel serverLevel) {
             ParticleUtil.spawnParticles(serverLevel, ParticleTypes.WHITE_ASH, player.position().add(0, 1, 0), 60, 0.5, 0.9, 0.5, 0.05);
         }
@@ -110,9 +112,10 @@ public class SilverArmorAbility extends ToggleAbility {
         };
     }
 
-    private static ItemStack piece(Level level, Item base, String kind, float reduction, EquipmentSlotGroup slot) {
+    private static ItemStack piece(Level level, Item base, String kind, float reduction, int armor, double factor, EquipmentSlotGroup slot) {
         ItemAttributeModifiers modifiers = ItemAttributeModifiers.builder()
-                .add(Attributes.ARMOR, new AttributeModifier(id(kind, "armor"), 0, AttributeModifier.Operation.ADD_VALUE), slot)
+                .add(Attributes.ARMOR, new AttributeModifier(id(kind, "armor"), armor * factor, AttributeModifier.Operation.ADD_VALUE), slot)
+                .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id(kind, "toughness"), 3 * factor, AttributeModifier.Operation.ADD_VALUE), slot)
                 .add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id(kind, "knockback"), KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE), slot)
                 .build()
                 .withTooltip(false);

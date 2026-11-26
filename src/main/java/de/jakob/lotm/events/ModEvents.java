@@ -184,7 +184,7 @@ public class ModEvents {
 
         for (String id : de.jakob.lotm.entity.custom.animated.BbMobs.MODEL_IDS) {
             event.registerLayerDefinition(de.jakob.lotm.entity.client.animated.BbModelData.layerLocation(id),
-                    () -> de.jakob.lotm.entity.client.animated.BbModelData.get(id).layerDefinition());
+                    de.jakob.lotm.entity.client.animated.BbModelData.layerSupplier(id));
         }
 
         // Mythical Creature Forms

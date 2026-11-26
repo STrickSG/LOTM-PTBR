@@ -50,9 +50,9 @@ public class TwilightSwordAbility extends ToggleAbility {
     private static final double SWORD_REACH_BONUS = 12.0D;
     private static final double SWORD_REACH_BONUS_S1 = 8.0D;
     private static final double SWORD_REACH_BONUS_S2 = 4.0D;
-    private static final double SWORD_DAMAGE = 15.0D;
-    private static final double SWORD_DAMAGE_S1 = 12.0D;
-    private static final double SWORD_DAMAGE_S2 = 8.0D;
+    private static final double SWORD_DAMAGE = 22.0D;
+    private static final double SWORD_DAMAGE_S1 = 17.0D;
+    private static final double SWORD_DAMAGE_S2 = 14.0D;
     private static final double SWORD_SPEED = -3.0D;
     private static final int BLINK_RANGE = (int) Math.pow(20, 5);
     private static final double BLINK_OFFSET = 1.5D;
