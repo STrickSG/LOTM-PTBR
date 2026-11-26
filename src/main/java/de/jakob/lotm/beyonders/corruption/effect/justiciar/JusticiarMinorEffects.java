@@ -16,9 +16,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-// Obsessive-compulsive disorder: after changing hotbar slot you cannot use items for 1 second
+// Obsessive-compulsive disorder: after changing hotbar slot you cannot use items for 1 second.
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class MinorJusticiarCorruptionEffects implements CorruptionEffectProvider {
+public class JusticiarMinorEffects implements CorruptionEffectProvider {
 
     private static final int LOCK_TICKS = 20;
 
@@ -27,6 +27,13 @@ public class MinorJusticiarCorruptionEffects implements CorruptionEffectProvider
 
     @Override public String getPathway() { return "justiciar"; }
     @Override public void tick(ServerPlayer player, CorruptionTier tier) { }
+
+    @Override
+    public void reset(ServerPlayer player) {
+        lastSlot.remove(player.getUUID());
+        lockedUntil.remove(player.getUUID());
+    }
+
     @SubscribeEvent
     public static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;

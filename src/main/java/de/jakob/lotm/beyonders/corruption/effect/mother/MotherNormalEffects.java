@@ -9,21 +9,32 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 
-
+//every 120s, with a 0.62% chance per tick after the cooldown, you gain the mutation effect for 6 seconds.
 public class MotherNormalEffects implements CorruptionEffectProvider {
+    private static final String TIMER = "mother_mutation";
     private static final int COOLDOWN_TICKS = 20 * 120;
     private static final float CHANCE_PER_TICK = 0.0062f;
-    private static final int MUTATION_TICKS = 20 * 20;
+    private static final int MUTATION_TICKS = 20 * 6;
     private static final int MUTATION_AMPLIFIER = 2;
+
     @Override public String getPathway() { return "mother"; }
     @Override public CorruptionTier minimumTier() { return CorruptionTier.NORMAL; }
-    @Override public float corruptionGainBonus(ServerPlayer player, CorruptionTier tier) { return 0.10f; }
     @Override public void tick(ServerPlayer player, CorruptionTier tier) { }
+
     @Override
-    public void tickFast(ServerPlayer player, CorruptionTier tier) {if (TriggerTimers.roll(player, "mother_mutation", COOLDOWN_TICKS, CHANCE_PER_TICK)) applyMutation(player);}
+    public void tickFast(ServerPlayer player, CorruptionTier tier) {
+        if (TriggerTimers.roll(player, TIMER, COOLDOWN_TICKS, CHANCE_PER_TICK)) applyMutation(player);
+    }
+
     private static void applyMutation(ServerPlayer player) {
         if (player.hasEffect(ModEffects.MUTATED)) return;
         player.addEffect(new MobEffectInstance(ModEffects.MUTATED, MUTATION_TICKS, MUTATION_AMPLIFIER));
         AbilityUtil.sendActionBar(player, Component.literal("Your body twists...").withColor(0x8abd93));
+    }
+
+    @Override
+    public void reset(ServerPlayer player) {
+        TriggerTimers.forget(player.getUUID(), TIMER);
+        player.removeEffect(ModEffects.MUTATED);
     }
 }

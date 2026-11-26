@@ -13,7 +13,7 @@ import java.util.Set;
 
 
 //Botanomania: carry at least 5 different seeds or saplings (anywhere in your inventory)
-public class MinorMotherCorruptionEffects implements CorruptionEffectProvider {
+public class MotherMinorEffects implements CorruptionEffectProvider {
     private static final int REQUIRED_TYPES = 5;
     @Override public String getPathway() { return "mother"; }
     @Override public void tick(ServerPlayer player, CorruptionTier tier) { }

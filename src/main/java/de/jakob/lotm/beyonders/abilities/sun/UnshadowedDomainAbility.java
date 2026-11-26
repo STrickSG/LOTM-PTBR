@@ -135,6 +135,7 @@ public class UnshadowedDomainAbility extends Ability {
         }
     }
 
+
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {
         return NPCAI.worthy(entity, 35);

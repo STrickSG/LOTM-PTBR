@@ -6,7 +6,7 @@ import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import net.minecraft.server.level.ServerPlayer;
 
 //Nyctophobia: being in darkness drains your sanity every second.
-public class MinorSunCorruptionEffects implements CorruptionEffectProvider {
+public class SunMinorEffects implements CorruptionEffectProvider {
 
     private static final int DARK_LIGHT_LEVEL = 4;
     private static final float SANITY_DRAIN_PER_SECOND = 0.003f;

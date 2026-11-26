@@ -1,30 +1,37 @@
 package de.jakob.lotm.beyonders.corruption.effect.sun;
 
-import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
-import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
-import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
+import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectProvider;
 import de.jakob.lotm.beyonders.corruption.effect.ExtraCharacteristics;
 import de.jakob.lotm.beyonders.corruption.effect.TriggerTimers;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.playerMap.StoredData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.RingEffectManager;
+import de.jakob.lotm.util.playerMap.StoredData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Map;
 
+//every 300 seconds you are hit with purification, slowly lowering your sequence.
 public class SunMajorEffects implements CorruptionEffectProvider {
 
-    private static final int COOLDOWN_TICKS = 20 * 100;
+    private static final String TIMER = "sun_purification";
+    private static final int COOLDOWN_TICKS = 20 * 300;
     private static final float DIGESTION_COST = 0.10f;
+    private static final int PURIFY_TICKS = 20 * 8;
+    private static final float PURIFICATION_DAMAGE = 18f;
 
     @Override public String getPathway() { return "sun"; }
     @Override public CorruptionTier minimumTier() { return CorruptionTier.MAJOR; }
@@ -33,18 +40,24 @@ public class SunMajorEffects implements CorruptionEffectProvider {
     public void tick(ServerPlayer player, CorruptionTier tier) {
         String target = highestOther(player);
         if (target == null) return;
-        if (!TriggerTimers.trigger(player, "sun_purification", COOLDOWN_TICKS)) return;
+        if (!TriggerTimers.roll(player, TIMER, COOLDOWN_TICKS, 1f)) return;
         ServerLevel level = player.serverLevel();
-        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 3.0f, 1.0f);
+        FxHandler.playOnBody(level, "purification_strike", player);
+        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2f, 1.5f);
+        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 2f, .7f);
         RingEffectManager.createRingForAll(player.getEyePosition().subtract(0, .4, 0), 30, 20 * 20, 252 / 255f, 173 / 255f, 3 / 255f, .85f, 1f, 2f, .24f, true, level);
+        SunPurity.drainDigestion(player, DIGESTION_COST);
+        SunPurity.purify(player, player, PURIFY_TICKS, 1);
+        if (SunPurity.isEvil(player)) {
+            player.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, player), PURIFICATION_DAMAGE);
+            if (!player.isAlive()) return;
+        }
         Integer sequence = ExtraCharacteristics.pick(player);
         if (sequence == null) {
             if (deSequence(player, target)) AbilityUtil.sendActionBar(player, Component.literal("The sun purifies you, and you fall a Sequence.").withColor(0xffad33));
             return;
         }
         if (expel(player, sequence, target)) {
-            float cost = Math.min(DIGESTION_COST, BeyonderData.getDigestionProgress((Player) player));
-            if (cost > 0f) BeyonderData.digest(player, -cost, false);
             AbilityUtil.sendActionBar(player, Component.literal("The sun purifies you, and the corruption is cast out.").withColor(0xffad33));
         }
     }
@@ -85,5 +98,9 @@ public class SunMajorEffects implements CorruptionEffectProvider {
         BeyonderData.setDigestionProgress(player, 1.0f);
         player.drop(stack, false);
         return true;
+    }
+    @Override
+    public void reset(ServerPlayer player) {
+        TriggerTimers.forget(player.getUUID(), TIMER);
     }
 }

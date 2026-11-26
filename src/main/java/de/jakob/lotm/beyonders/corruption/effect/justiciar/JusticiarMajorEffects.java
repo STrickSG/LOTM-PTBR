@@ -27,11 +27,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-
+// Sheet: every 1200s, 0.62% per tick after the cooldown, a random deprivation for 300s.
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class JusticiarMajorEffects implements CorruptionEffectProvider {
 
-    private static final int COOLDOWN_TICKS = 20 * 1200;
+    private static final String TIMER = "justiciar_deprivation";
+    private static final int COOLDOWN_TICKS = 20 * 600;
     private static final int DURATION_TICKS = 20 * 300;
     private static final float CHANCE_PER_TICK = 0.0062f;
     private static final ResourceLocation JUMP_MODIFIER = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "corruption_no_jump");
@@ -54,7 +55,7 @@ public class JusticiarMajorEffects implements CorruptionEffectProvider {
     @Override
     public void tickFast(ServerPlayer player, CorruptionTier tier) {
         if (active.containsKey(player.getUUID())) return;
-        if (!TriggerTimers.roll(player, "justiciar_deprivation", COOLDOWN_TICKS, CHANCE_PER_TICK)) return;
+        if (!TriggerTimers.roll(player, TIMER, COOLDOWN_TICKS, CHANCE_PER_TICK)) return;
         Deprivation type = Deprivation.values()[player.getRandom().nextInt(Deprivation.values().length)];
         active.put(player.getUUID(), new Active(type, player.level().getGameTime() + DURATION_TICKS, BeyonderData.getSpirituality(player)));
         AbilityUtil.sendActionBar(player, Component.literal(type.message).withColor(0xfcd99f));
@@ -85,9 +86,21 @@ public class JusticiarMajorEffects implements CorruptionEffectProvider {
     }
 
     private static void end(ServerPlayer player) {
-        active.remove(player.getUUID());
+        Active ended = active.remove(player.getUUID());
         AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
         if (jump != null) jump.removeModifier(JUMP_MODIFIER);
+        if (ended == null) return;
+        switch (ended.type()) {
+            case MOVEMENT -> player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            case SIGHT -> player.removeEffect(MobEffects.BLINDNESS);
+            default -> { }
+        }
+    }
+
+    @Override
+    public void reset(ServerPlayer player) {
+        TriggerTimers.forget(player.getUUID(), TIMER);
+        end(player);
     }
 
     private static boolean has(net.minecraft.world.entity.LivingEntity entity, Deprivation type) {

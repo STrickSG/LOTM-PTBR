@@ -31,7 +31,7 @@ public final class TwilightDispel {
             daytime.removeDomain(level.getServer(), domain.owner);
             dispelled++;
         }
-        dispelled += UnshadowedDomainAbility.dispelIn(level, center, radius);
+        //dispelled += UnshadowedDomainAbility.dispelIn(level, center, radius);
         for (String id : LIGHT_TOGGLES) {
             if (!(LOTMCraft.abilityHandler.getById(id) instanceof ToggleAbility toggle)) continue;
             for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),

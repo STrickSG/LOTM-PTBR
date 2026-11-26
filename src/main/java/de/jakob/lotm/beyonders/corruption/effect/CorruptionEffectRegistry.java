@@ -10,23 +10,36 @@ import de.jakob.lotm.beyonders.corruption.effect.darkness.DarknessNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.death.DeathMajorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.death.DeathMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.death.DeathNormalEffects;
-import de.jakob.lotm.beyonders.corruption.effect.demoness.MinorDemonessCorruptionEffects;
+import de.jakob.lotm.beyonders.corruption.effect.demoness.DemonessMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.demoness.DemonessMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.demoness.DemonessNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.door.DoorMajorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.door.DoorMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.door.DoorNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.error.*;
 import de.jakob.lotm.beyonders.corruption.effect.fool.FoolMajorEffects;
-import de.jakob.lotm.beyonders.corruption.effect.fool.MinorFoolCorruptionEffects;
+import de.jakob.lotm.beyonders.corruption.effect.fool.FoolMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.fool.FoolNormalEffects;
-import de.jakob.lotm.beyonders.corruption.effect.justiciar.MinorJusticiarCorruptionEffects;
-import de.jakob.lotm.beyonders.corruption.effect.mother.MinorMotherCorruptionEffects;
+import de.jakob.lotm.beyonders.corruption.effect.hanged_man.HangedManMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.hanged_man.HangedManNormalEffects;
+import de.jakob.lotm.beyonders.corruption.effect.hanged_man.HangedManMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.justiciar.JusticiarMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.justiciar.JusticiarMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.justiciar.JusticiarNormalEffects;
+import de.jakob.lotm.beyonders.corruption.effect.mother.MotherMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.mother.MotherMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.mother.MotherNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.red_priest.MinorRedPriestCorruptionEffects;
-import de.jakob.lotm.beyonders.corruption.effect.sun.MinorSunCorruptionEffects;
-import de.jakob.lotm.beyonders.corruption.effect.tyrant.TyrantMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.sun.SunMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.sun.SunMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.sun.SunNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.tyrant.TyrantMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.tyrant.TyrantMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.tyrant.TyrantNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.visonary.MinorVisionaryCorruptionEffects;
-import de.jakob.lotm.beyonders.corruption.effect.wheel_of_fortune.MinorWheelOfFortuneCorruptionEffects;
+import de.jakob.lotm.beyonders.corruption.effect.wheel_of_fortune.WheelOfFortuneMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.wheel_of_fortune.WheelOfFortuneMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.wheel_of_fortune.WheelOfFortuneNormalEffects;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,16 +49,18 @@ import java.util.List;
 import java.util.Map;
 
 public final class CorruptionEffectRegistry {
+    // One pathway now owns a LIST of providers (minor / normal / major), instead of one that overwrites the others.
     private static final Map<String, List<CorruptionEffectProvider>> PROVIDERS = new HashMap<>();
 
     static {
+        // ---- reworked from the spreadsheet ----
         register(new DarknessMinorEffects());
-        register(new DarknessNormalEffects());
+        register(new DarknessNormalEffects());   // unchanged, stays as it is
         register(new DarknessMajorEffects());
         register(new DeathMinorEffects());
         register(new DeathNormalEffects());
         register(new DeathMajorEffects());
-        register(new MinorFoolCorruptionEffects());
+        register(new FoolMinorEffects());
         register(new FoolNormalEffects());
         register(new FoolMajorEffects());
         register(new DoorMinorEffects());
@@ -61,12 +76,25 @@ public final class CorruptionEffectRegistry {
         // ---- not reworked yet (unchanged) ----
         register(new MinorErrorCorruptionEffects());
         register(new MinorVisionaryCorruptionEffects());
-        register(new MinorSunCorruptionEffects());
-        register(new MinorDemonessCorruptionEffects());
+        register(new SunMinorEffects());
+        register(new SunNormalEffects());
+        register(new SunMajorEffects());
+        register(new DemonessMinorEffects());
+        register(new DemonessNormalEffects());
+        register(new DemonessMajorEffects());
         register(new MinorRedPriestCorruptionEffects());
-        register(new MinorWheelOfFortuneCorruptionEffects());
-        register(new MinorMotherCorruptionEffects());
-        register(new MinorJusticiarCorruptionEffects());
+        register(new WheelOfFortuneMinorEffects());
+        register(new WheelOfFortuneNormalEffects());
+        register(new WheelOfFortuneMajorEffects());
+        register(new MotherMinorEffects());   // sheet has no Mother Minor effect, unchanged
+        register(new MotherNormalEffects());
+        register(new MotherMajorEffects());
+        register(new JusticiarMinorEffects());
+        register(new JusticiarNormalEffects());
+        register(new JusticiarMajorEffects());
+        register(new HangedManMinorEffects());
+        register(new HangedManNormalEffects());
+        register(new HangedManMajorEffects());
     }
 
     private CorruptionEffectRegistry() {}
