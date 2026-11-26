@@ -1,44 +1,105 @@
 package de.jakob.lotm.beyonders.corruption.effect;
 
-import de.jakob.lotm.beyonders.corruption.effect.door.MinorDoorCorruptionEffects;
-import de.jakob.lotm.beyonders.corruption.effect.abyss.MinorAbyssCorruptionEffects;
-import de.jakob.lotm.beyonders.corruption.effect.darkness.*;
-import de.jakob.lotm.beyonders.corruption.effect.death.MinorDeathCorruptionEffects;
+import de.jakob.lotm.beyonders.corruption.CorruptionTier;
+import de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssNormalEffects;
+import de.jakob.lotm.beyonders.corruption.effect.darkness.DarknessMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.darkness.DarknessMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.darkness.DarknessNormalEffects;
+import de.jakob.lotm.beyonders.corruption.effect.death.DeathMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.death.DeathMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.death.DeathNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.demoness.MinorDemonessCorruptionEffects;
+import de.jakob.lotm.beyonders.corruption.effect.door.DoorMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.door.DoorMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.door.DoorNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.error.*;
+import de.jakob.lotm.beyonders.corruption.effect.fool.FoolMajorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.fool.MinorFoolCorruptionEffects;
+import de.jakob.lotm.beyonders.corruption.effect.fool.FoolNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.justiciar.MinorJusticiarCorruptionEffects;
 import de.jakob.lotm.beyonders.corruption.effect.mother.MinorMotherCorruptionEffects;
 import de.jakob.lotm.beyonders.corruption.effect.red_priest.MinorRedPriestCorruptionEffects;
 import de.jakob.lotm.beyonders.corruption.effect.sun.MinorSunCorruptionEffects;
-import de.jakob.lotm.beyonders.corruption.effect.tyrant.*;
+import de.jakob.lotm.beyonders.corruption.effect.tyrant.TyrantMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.tyrant.TyrantMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.tyrant.TyrantNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.visonary.MinorVisionaryCorruptionEffects;
 import de.jakob.lotm.beyonders.corruption.effect.wheel_of_fortune.MinorWheelOfFortuneCorruptionEffects;
+import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class CorruptionEffectRegistry {
-    private static final Map<String, CorruptionEffectProvider> PROVIDERS = new HashMap<>();
+    private static final Map<String, List<CorruptionEffectProvider>> PROVIDERS = new HashMap<>();
+
     static {
-        register(new MinorErrorCorruptionEffects());
+        register(new DarknessMinorEffects());
+        register(new DarknessNormalEffects());
+        register(new DarknessMajorEffects());
+        register(new DeathMinorEffects());
+        register(new DeathNormalEffects());
+        register(new DeathMajorEffects());
         register(new MinorFoolCorruptionEffects());
-        register(new MinorDoorCorruptionEffects());
+        register(new FoolNormalEffects());
+        register(new FoolMajorEffects());
+        register(new DoorMinorEffects());
+        register(new DoorNormalEffects());
+        register(new DoorMajorEffects());
+        register(new TyrantMinorEffects());
+        register(new TyrantNormalEffects());
+        register(new TyrantMajorEffects());
+        register(new AbyssMinorEffects());
+        register(new AbyssNormalEffects());
+        register(new AbyssMajorEffects());
+
+        // ---- not reworked yet (unchanged) ----
+        register(new MinorErrorCorruptionEffects());
         register(new MinorVisionaryCorruptionEffects());
         register(new MinorSunCorruptionEffects());
-        register(new MinorTyrantCorruptionEffects());
-        register(new MinorDarknessCorruptionEffects());
-        register(new MinorDeathCorruptionEffects());
         register(new MinorDemonessCorruptionEffects());
         register(new MinorRedPriestCorruptionEffects());
         register(new MinorWheelOfFortuneCorruptionEffects());
         register(new MinorMotherCorruptionEffects());
-        register(new MinorAbyssCorruptionEffects());
         register(new MinorJusticiarCorruptionEffects());
     }
+
     private CorruptionEffectRegistry() {}
-    public static void register(CorruptionEffectProvider provider) {PROVIDERS.put(provider.getPathway(), provider);}
+
+    public static void register(CorruptionEffectProvider provider) {
+        PROVIDERS.computeIfAbsent(provider.getPathway(), k -> new ArrayList<>()).add(provider);
+    }
+
+    public static List<CorruptionEffectProvider> getAll(String pathway) {
+        return PROVIDERS.getOrDefault(pathway, List.of());
+    }
+
+    /** Old single-provider lookup, kept so existing callers compile. Returns the first provider of the pathway. */
     @Nullable
-    public static CorruptionEffectProvider get(String pathway) {return PROVIDERS.get(pathway);}
+    public static CorruptionEffectProvider get(String pathway) {
+        List<CorruptionEffectProvider> list = PROVIDERS.get(pathway);
+        return list == null || list.isEmpty() ? null : list.get(0);
+    }
+
+    /**
+     * Call this from wherever a player's corruption tier for a pathway changes.
+     * Every provider whose minimum tier is above the new tier gets reset. Pass null for "no corruption".
+     */
+    public static void onTierChanged(ServerPlayer player, String pathway, @Nullable CorruptionTier newTier) {
+        int newLevel = newTier == null ? 0 : newTier.level();
+        for (CorruptionEffectProvider p : getAll(pathway)) {
+            if (p.minimumTier().level() > newLevel) p.reset(player);
+        }
+    }
+
+    /** Death, logout, server stop, admin reset: wipe all corruption runtime state for this player. */
+    public static void resetAll(ServerPlayer player) {
+        PROVIDERS.values().forEach(list -> list.forEach(p -> p.reset(player)));
+        TriggerTimers.forget(player.getUUID());
+    }
 }

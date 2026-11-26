@@ -16,13 +16,22 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+//damage done to you temporarily turns off the ally system, allowing you to hit allies for 10 seconds.
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class MinorTyrantCorruptionEffects implements CorruptionEffectProvider {
+public class TyrantMinorEffects implements CorruptionEffectProvider {
     public static final int ALLY_DISABLE_TICKS = 200;
     private static final Map<UUID, Long> expiresAt = new ConcurrentHashMap<>();
     private static final Set<UUID> setByUs = ConcurrentHashMap.newKeySet();
+
     @Override public String getPathway() { return "tyrant"; }
     @Override public void tick(ServerPlayer player, CorruptionTier tier) { }
+
+    @Override
+    public void reset(ServerPlayer player) {
+        UUID id = player.getUUID();
+        expiresAt.remove(id);
+        if (setByUs.remove(id)) AbilityUtil.ignoreAllies.remove(id);
+    }
     @SubscribeEvent
     public static void onDamaged(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !CorruptionEffects.has(player, "tyrant")) return;

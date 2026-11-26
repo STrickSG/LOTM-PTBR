@@ -1046,6 +1046,13 @@ public class ConcealmentAbility extends SelectableAbility {
         player.getData(ModAttachments.FOG_COMPONENT.get()).concealFor(ticks * 50L, player);
         bar(player, "Darkness takes you.");
     }
+    public static void endCorruptionConcealment(ServerPlayer player) {
+        Mark mark = concealedOthers.get(player.getUUID());
+        if (mark == null || !mark.caster.equals(player.getUUID())) return;
+        concealedOthers.remove(player.getUUID());
+        player.getData(ModAttachments.FOG_COMPONENT.get()).clearFog(player);
+        if (player.getServer() != null) syncVeils(player.getServer());
+    }
 
     @SubscribeEvent
     public static void onChat(ServerChatEvent event) {

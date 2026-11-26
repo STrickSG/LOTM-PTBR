@@ -20,4 +20,5 @@ public interface CorruptionEffectProvider {
     default float sanityDamageBonus(ServerPlayer player, CorruptionTier tier) {
         return 0f;
     }
+    default void reset(ServerPlayer player) {}
 }

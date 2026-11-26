@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.corruption;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectRegistry;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionModifiers;
 import de.jakob.lotm.beyonders.corruption.handlers.CorruptionDeathHandler;
 import de.jakob.lotm.network.PacketHandler;
@@ -90,6 +91,7 @@ public final class CorruptionManager {
         for (Map.Entry<String, CorruptionTier> entry : new ArrayList<>(component.getPermanent().entrySet())) {
             if (entry.getValue().isAbove(cap)) {
                 component.setTier(entry.getKey(), cap);
+                CorruptionEffectRegistry.onTierChanged(player, entry.getKey(), cap);
                 changed = true;
             }
         }
@@ -98,15 +100,18 @@ public final class CorruptionManager {
     //admin/reset helpers
     public static void clearAll(ServerPlayer player) {
         get(player).clearAll();
+        CorruptionEffectRegistry.resetAll(player);
         sync(player);
     }
     public static void setPermanentTier(ServerPlayer player, String pathway, CorruptionTier tier) {
         get(player).setTier(pathway, tier);
+        CorruptionEffectRegistry.onTierChanged(player, pathway, tier);
         sync(player);
         if (tier != CorruptionTier.NONE) CorruptionDeathHandler.checkAfterAward(player, pathway, tier);
     }
     public static void removePermanent(ServerPlayer player, String pathway) {
         get(player).setTier(pathway, CorruptionTier.NONE);
+        CorruptionEffectRegistry.onTierChanged(player, pathway, CorruptionTier.NONE);
         sync(player);
     }
     //reducing / resetting
@@ -115,6 +120,7 @@ public final class CorruptionManager {
         if (!component.canLower(pathway)) return component.getTier(pathway);   // locked by a non-adjacent characteristic
         CorruptionTier reduced = component.getTier(pathway).previous();
         component.setTier(pathway, reduced);
+        CorruptionEffectRegistry.onTierChanged(player, pathway, reduced);
         sync(player);
         return reduced;
     }

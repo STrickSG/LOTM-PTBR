@@ -46,6 +46,7 @@ public class SanityComponent {
     }
 
     public void increaseSanityAndSync(float amount, LivingEntity entity, boolean restoresMind) {
+        if (amount > 0) amount *= de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssMinorEffects.sanityGainMultiplier(entity);
         if (amount < 0) {
 
             var virtualPersonas = entity.getData(ModAttachments.VIRTUAL_PERSONAS.get());
@@ -110,6 +111,7 @@ public class SanityComponent {
         }
 
         amount *= getSanityDifferenceMultiplier(casterSequence, targetSequence);
+        if (amount > 0) amount *= de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssMinorEffects.sanityGainMultiplier(entity);
 
         if (amount < 0) {
             amount *= de.jakob.lotm.beyonders.abilities.error.passives.MentalResistanceAbility.getSanityAttackMultiplier(entity);
