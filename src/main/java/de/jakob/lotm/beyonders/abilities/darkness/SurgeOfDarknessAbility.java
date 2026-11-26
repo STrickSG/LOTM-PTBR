@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.beyonders.abilities.darkness.bloodline.DarknessBloodline;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -66,6 +67,7 @@ public class SurgeOfDarknessAbility extends Ability {
                         center, new MobEffectInstance(MobEffects.BLINDNESS, purified ? 20 * 2 : 20 * 10, purified ? 1 : 5, false, false, false));
 
                 AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 45, baseDamage * damageMult, center, true, false, ModDamageTypes.source(level, ModDamageTypes.DARKNESS, entity));
+                AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, center, 45).forEach(e -> DarknessBloodline.onDomainHit(entity, e));
             }, () -> clearArtifactScaling(entity), (ServerLevel) level);
 
             List<BlockPos> affectedBlocks = AbilityUtil.getBlocksInEllipsoid((ServerLevel) level, center, 45, 18, true, false, true)

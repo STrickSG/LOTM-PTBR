@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.beyonders.abilities.darkness.bloodline.DarknessBloodline;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -91,6 +92,7 @@ public class NightDomainAbility extends Ability {
                     ModDamageTypes.source(level, ModDamageTypes.DARKNESS, entity));
 
             AbilityUtil.getNearbyEntities(entity, serverLevel, startPos, 35).forEach(e -> {
+                DarknessBloodline.onDomainHit(entity, e);
                 AbilityUtil.addTargetLuckWithMin(entity, e, -60, purified ? -240 : -960);
 
                 BeyonderData.addModifierWithTimeLimit(e, "night_domain_debuff", .8, 2000);

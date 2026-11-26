@@ -218,6 +218,7 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new CombatMasteryAbility("combat_mastery_ability"));
         passiveAbilities.add(new SupernaturalResistanceAbility("supernatural_resistance_ability"));
         passiveAbilities.add(new WeaponMasteryAbility("weapon_mastery_ability"));
+        passiveAbilities.add(new FadingLightAbility("fading_light_ability"));
         passiveAbilities.add(new StrengthOfGiantsAbility("strength_of_giants_ability"));
         passiveAbilities.add(new IllusionImmunityAbility("illusion_immunity_ability"));
 

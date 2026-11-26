@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.beyonders.abilities.darkness.bloodline.BloodlineInheritanceAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.LearningAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.DivineManufacturingAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.RealityKnowledgeAbility;
@@ -538,6 +539,7 @@ public class AbilityHandler {
         abilities.add(new DeathEnvoyAbility("death_envoy_ability"));
         abilities.add(new UndyingSealAbility("undying_seal_ability"));
         abilities.add(new SpiritWorldTraversalAbility("spirit_world_traversal_ability"));
+        abilities.add(new BloodlineInheritanceAbility("bloodline_inheritance_ability"));
         abilities.add(new DeathSpellsAbility("death_spells_ability"));
         abilities.add(new PaleEyeAbility("pale_eye_ability"));
         abilities.add(new HandOfLifeAbility("hand_of_life_ability"));

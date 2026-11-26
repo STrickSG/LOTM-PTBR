@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.handlers;
 
+import de.jakob.lotm.gui.custom.darkness_bloodline.DarknessBloodlineChoiceScreen;
 import de.jakob.lotm.gui.custom.mythical_creature.MythicalCreatureChoiceScreen;
 import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignNameScreen;
 import com.lowdragmc.photon.client.fx.*;
@@ -147,6 +148,10 @@ public class ClientHandler {
 
     public static void openMythicalCreatureChoice(String pathway) {
         Minecraft.getInstance().setScreen(new MythicalCreatureChoiceScreen(pathway));
+    }
+
+    public static void openDarknessBloodlineChoice(List<String> pathways) {
+        Minecraft.getInstance().setScreen(new DarknessBloodlineChoiceScreen(pathways));
     }
 
     public static void openWoundInspection(int entityId, CompoundTag data) {

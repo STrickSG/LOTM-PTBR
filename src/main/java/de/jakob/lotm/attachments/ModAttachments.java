@@ -60,6 +60,13 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    public static final Supplier<AttachmentType<String>> DARKNESS_BLOODLINE = ATTACHMENT_TYPES.register("darkness_bloodline",
+            () -> AttachmentType.builder(() -> "")
+                    .serialize(Codec.STRING)
+                    .sync(ByteBufCodecs.STRING_UTF8)
+                    .copyOnDeath()
+                    .build());
+
     public static final Supplier<AttachmentType<String>> GOLEM_DISGUISE = ATTACHMENT_TYPES.register("golem_disguise",
             () -> AttachmentType.builder(() -> "")
                     .serialize(Codec.STRING)

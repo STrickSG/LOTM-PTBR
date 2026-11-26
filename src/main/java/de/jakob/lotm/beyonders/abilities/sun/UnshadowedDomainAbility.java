@@ -87,7 +87,14 @@ public class UnshadowedDomainAbility extends Ability {
             );
         });
 
-        ServerScheduler.scheduleForDuration(0, 10, 20 * 30, () -> {
+        Runnable cleanup = () -> blocks.forEach(b -> {
+            BlockState state = level.getBlockState(b);
+            if(state.is(Blocks.LIGHT))
+                level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+        });
+        ActiveDomain active = new ActiveDomain((ServerLevel) level, startPos, cleanup);
+        ACTIVE.add(active);
+        active.task = ServerScheduler.scheduleForDuration(0, 10, 20 * 30, () -> {
             AbilityUtil.addPotionEffectToNearbyEntities((ServerLevel) level, entity, 40, startPos, new MobEffectInstance(MobEffects.GLOWING, 20 * 2, 1, false, false, false));
             AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, startPos, 40)
                     .stream()
@@ -96,11 +103,37 @@ public class UnshadowedDomainAbility extends Ability {
             AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, startPos, 40).forEach(e -> {
                 CorruptionStatus.weaken(e, 40, CorruptionHealing.maxLevel(entity));
             });
-        }, () -> blocks.forEach(b -> {
-            BlockState state = level.getBlockState(b);
-            if(state.is(Blocks.LIGHT))
-                level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
-        }), (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(entity.position(), level)));
+        }, () -> {
+            ACTIVE.remove(active);
+            cleanup.run();
+        }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(entity.position(), level)));
+    }
+
+    private static final List<ActiveDomain> ACTIVE = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private static final class ActiveDomain {
+        private final ServerLevel level;
+        private final Vec3 center;
+        private final Runnable cleanup;
+        private java.util.UUID task;
+
+        private ActiveDomain(ServerLevel level, Vec3 center, Runnable cleanup) {
+            this.level = level;
+            this.center = center;
+            this.cleanup = cleanup;
+        }
+    }
+
+    public static int dispelIn(ServerLevel level, Vec3 center, double radius) {
+        int dispelled = 0;
+        for (ActiveDomain domain : ACTIVE) {
+            if (domain.level != level || domain.center.distanceTo(center) > radius + 40) continue;
+            ACTIVE.remove(domain);
+            if (domain.task != null) ServerScheduler.cancel(domain.task);
+            domain.cleanup.run();
+            dispelled++;
+        }
+        return dispelled;
     }
 
     @Override
