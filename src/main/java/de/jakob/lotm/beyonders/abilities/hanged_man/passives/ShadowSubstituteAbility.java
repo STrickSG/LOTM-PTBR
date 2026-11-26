@@ -51,6 +51,7 @@ public class ShadowSubstituteAbility extends PassiveAbility {
 
     public static boolean substitute(ServerLevel level, LivingEntity entity, float amount) {
         if (!HangedManUtil.isHangedMan(entity, 3) || amount <= entity.getMaxHealth() * 0.2f) return false;
+        if (de.jakob.lotm.beyonders.abilities.sun.notarization.decree.Decrees.substitutesForbidden(entity)) return false;
         HangedManComponent data = HangedManUtil.data(entity);
         if (data.getShadowCharges() <= 0) return false;
         data.setShadowCharges(data.getShadowCharges() - 1);

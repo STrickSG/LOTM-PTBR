@@ -64,6 +64,14 @@ public abstract class StoryObjective {
         return 0;
     }
 
+    public boolean isSequenceGoal() {
+        return false;
+    }
+
+    public boolean isPotionPrep() {
+        return false;
+    }
+
     public boolean isMonotonic() {
         return true;
     }

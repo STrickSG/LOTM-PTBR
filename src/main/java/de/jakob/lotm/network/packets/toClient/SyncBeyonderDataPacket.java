@@ -90,6 +90,7 @@ public record SyncBeyonderDataPacket(UUID playerUUID, String pathway, int sequen
                     packet.pledgedSefirot(),
                     packet.hasPlayerPatron()
             );
+            if (context.player() != null && context.player().getUUID().equals(packet.playerUUID())) ClientBeyonderCache.setLocalSequence(packet.sequence());
         });
     }
 }

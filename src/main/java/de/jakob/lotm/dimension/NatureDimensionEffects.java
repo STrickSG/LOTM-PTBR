@@ -29,17 +29,17 @@ public class NatureDimensionEffects {
     public static class NatureEffects extends DimensionSpecialEffects {
 
         public NatureEffects() {
-            super(Float.NaN, true, SkyType.END, false, true);
+            super(210f, true, SkyType.NORMAL, false, false);
         }
 
         @Override
         public @NotNull Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
-            return fogColor;
+            return fogColor.multiply(brightness * 0.94F + 0.06F, brightness * 0.94F + 0.06F, brightness * 0.91F + 0.09F);
         }
 
         @Override
-        public boolean isFoggyAt(int i, int i1) {
-            return true;
+        public boolean isFoggyAt(int x, int z) {
+            return false;
         }
 
         @Override

@@ -2,6 +2,13 @@ package de.jakob.lotm.entity.custom.ability_entities;
 
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.beyonders.abilities.fool.marionettes.MarionetteUtils;
+import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryLoosingControlHandler;
+import de.jakob.lotm.effect.ModEffects;
+import de.jakob.lotm.entity.custom.AvatarEntity;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -31,6 +38,7 @@ public class TornadoEntity extends Entity {
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Optional<UUID>> CASTER_UUID = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Optional<UUID>> TARGET_UUID = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Boolean> STORM_HELL = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.BOOLEAN);
     
     private final List<CirclingBlock> circlingBlocks = new ArrayList<>();
     private int blockPickupCooldown = 0;
@@ -43,6 +51,14 @@ public class TornadoEntity extends Entity {
 
     protected boolean isEnvisioned = false;
     private boolean calamity = false;
+
+    private static final int CURSOR_RANGE = 64;
+    private static final float LOSE_CONTROL_CHANCE = 0.1f;
+    private static final int SEVER_TICKS = 60;
+    private int riseTicks = 0;
+    private float fullSize = 0;
+    private boolean followCursor = false;
+    private boolean severing = false;
 
     private static final float TARGET_HEIGHT_ABOVE_GROUND = 0.5f;
     public TornadoEntity(EntityType<?> entityType, Level level) {
@@ -79,9 +95,36 @@ public class TornadoEntity extends Entity {
         builder.define(DAMAGE, 4.0f);
         builder.define(CASTER_UUID, Optional.empty());
         builder.define(TARGET_UUID, Optional.empty());
+        builder.define(STORM_HELL, false);
+    }
+
+    public void setStormHell(boolean value) {
+        this.entityData.set(STORM_HELL, value);
+    }
+
+    public boolean isStormHell() {
+        return this.entityData.get(STORM_HELL);
     }
 
     public void setEnvisioned(boolean value){isEnvisioned = value;}
+
+    public void setRise(int ticks) {
+        this.riseTicks = ticks;
+        this.fullSize = getSize();
+        this.setSize(fullSize * 0.1f);
+    }
+
+    public void setFollowCursor(boolean followCursor) {
+        this.followCursor = followCursor;
+    }
+
+    public void setSevering(boolean severing) {
+        this.severing = severing;
+    }
+
+    private boolean rising() {
+        return riseTicks > 0 && lifeTicks <= riseTicks;
+    }
 
     public float getSpeed() {
         return this.entityData.get(SPEED);
@@ -181,9 +224,17 @@ public class TornadoEntity extends Entity {
         }
 
         Entity target = getTarget();
+        Entity cursorOwner = followCursor ? getCaster() : null;
         Vec3 horizontalMovement;
 
-        if (target != null && target.isAlive()) {
+        if (rising()) {
+            if (!this.level().isClientSide) this.setSize(fullSize * Math.max(0.1f, lifeTicks / (float) riseTicks));
+            horizontalMovement = Vec3.ZERO;
+        } else if (cursorOwner instanceof LivingEntity owner && owner.isAlive()) {
+            Vec3 aim = AbilityUtil.getTargetLocation(owner, CURSOR_RANGE, 2f).subtract(this.position());
+            Vec3 flat = new Vec3(aim.x, 0, aim.z);
+            horizontalMovement = flat.lengthSqr() < 1 ? Vec3.ZERO : flat.normalize();
+        } else if (target != null && target.isAlive()) {
             Vec3 direction = target.position().subtract(this.position());
             direction = new Vec3(direction.x, 0, direction.z).normalize();
             horizontalMovement = direction.scale(getSpeed() * 0.2);
@@ -257,11 +308,20 @@ public class TornadoEntity extends Entity {
 
                     Vec3 direction = this.position().subtract(entity.position()).normalize();
                     entity.push(direction.x * 0.3, 0.3, direction.z * 0.3);
+                    if (severing) sever(living, caster);
                 }
             }
         }
     }
     
+    private void sever(LivingEntity living, Entity caster) {
+        living.addEffect(new MobEffectInstance(ModEffects.CONCEALMENT, SEVER_TICKS, 1, false, false, false));
+        if ((MarionetteUtils.isMarionette(living) || living instanceof AvatarEntity) && this.random.nextFloat() < LOSE_CONTROL_CHANCE) {
+            int sequence = caster instanceof LivingEntity source ? BeyonderData.getSequence(source) : 4;
+            VisionaryLoosingControlHandler.forceApplyEffect(living, sequence, 0);
+        }
+    }
+
     private void spawnParticles() {
         if (this.level().isClientSide) {
             for (int i = 0; i < 5; i++) {

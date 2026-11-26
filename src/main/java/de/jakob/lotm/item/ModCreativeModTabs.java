@@ -63,6 +63,7 @@ public class ModCreativeModTabs {
                         output.accept(ModItems.SURGICAL_KIT);
                         output.accept(ModItems.BLANK_CHARM);
                         output.accept(ModItems.SPIRITUALITY_GEM);
+                        ModItems.SPAWN_EGGS.forEach(output::accept);
                     })
                     .build());
 

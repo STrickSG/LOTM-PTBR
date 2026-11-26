@@ -192,6 +192,7 @@ public final class StoryCommand {
             if (pending.onlyPlayer() == null || pending.onlyPlayer().equals(player.getUUID())) {
                 StoryManager.syncPlayer(player);
                 player.connection.send(new StoryNetwork.OpenChoice(pending.token()));
+                de.jakob.lotm.story.engine.StoryDialogueGrace.dialogueSent(player);
                 return 1;
             }
         }

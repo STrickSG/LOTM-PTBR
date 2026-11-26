@@ -190,7 +190,7 @@ public abstract class Ability {
         // Handle Cooldown
         AbilityCooldownComponent component = newUser.getData(ModAttachments.COOLDOWN_COMPONENT);
 
-        int inflatedCooldown = getCooldown(seq);
+        int inflatedCooldown = Math.round(getCooldown(seq) * de.jakob.lotm.beyonders.abilities.sun.justice.JusticeManager.cooldownFactor(newUser));
         component.setCooldown(id, inflatedCooldown);
         AbilityCooldownComponent.syncToClient(newUser);
 

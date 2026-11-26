@@ -1,0 +1,1169 @@
+{
+  "story": "lotmcraft:main",
+  "_comment": "Written by tools/story/gen_documents.py from tools/story/knowledge_data.py. Edit the script, not this file.",
+  "knowledge": {
+    "topics": {
+      "now": {
+        "title": "Where Things Stand",
+        "order": 0
+      },
+      "mother": {
+        "title": "Your Mother",
+        "order": 1
+      },
+      "figure": {
+        "title": "The Figure",
+        "order": 2
+      },
+      "grey": {
+        "title": "The Grey Coats",
+        "order": 3
+      },
+      "self": {
+        "title": "Yourself",
+        "order": 4
+      }
+    },
+    "entries": {
+      "now_ashes": {
+        "topic": "now",
+        "title": "The Village",
+        "text": "The village burned in the night and you woke in the ash, alone. Your mother is gone - not dead in the ruins, just gone. Search what is left, then hear out the hooded stranger who sat down in the middle of it all.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "quest_active",
+              "quest": "ashes"
+            },
+            {
+              "type": "quest_active",
+              "quest": "the_figure"
+            }
+          ]
+        },
+        "order": 0
+      },
+      "now_roads": {
+        "topic": "now",
+        "title": "Three Roads",
+        "text": "The Figure offered three ways out of the valley: his Order, the churches, or your own road. Choose one - each leads to the city.",
+        "when": {
+          "type": "quest_active",
+          "quest": "three_roads"
+        },
+        "order": 1
+      },
+      "now_ch4_org": {
+        "topic": "now",
+        "title": "The Order's Safehouse",
+        "text": "You followed the Figure to an Order safehouse. Prove you don't run, take the formula they give you, and become a Beyonder.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "path",
+              "value": "organization"
+            },
+            {
+              "type": "var",
+              "name": "act1_complete",
+              "invert": true
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest_active",
+                    "quest": "ashes"
+                  },
+                  {
+                    "type": "quest_active",
+                    "quest": "the_figure"
+                  },
+                  {
+                    "type": "quest_active",
+                    "quest": "three_roads"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "order": 2
+      },
+      "now_ch4_church": {
+        "topic": "now",
+        "title": "The Church Takes You In",
+        "text": "You told the churches what happened. They took you in - but none of them will look for your mother. Your division works from a house in the city; earn your first potion there.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "path",
+              "value": "church"
+            },
+            {
+              "type": "var",
+              "name": "act1_complete",
+              "invert": true
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest_active",
+                    "quest": "ashes"
+                  },
+                  {
+                    "type": "quest_active",
+                    "quest": "the_figure"
+                  },
+                  {
+                    "type": "quest_active",
+                    "quest": "three_roads"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "order": 3
+      },
+      "now_ch4_solo": {
+        "topic": "now",
+        "title": "On Your Own",
+        "text": "Nobody is coming. Find the market that doesn't open in daylight, buy a formula, and brew your first potion yourself.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "path",
+              "value": "solo"
+            },
+            {
+              "type": "var",
+              "name": "act1_complete",
+              "invert": true
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest_active",
+                    "quest": "ashes"
+                  },
+                  {
+                    "type": "quest_active",
+                    "quest": "the_figure"
+                  },
+                  {
+                    "type": "quest_active",
+                    "quest": "three_roads"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "order": 4
+      },
+      "now_act2_org": {
+        "topic": "now",
+        "title": "The Undercroft",
+        "text": "You work for the Order from the undercroft under the bookbinder's shop. Take Hester's jobs and keep your eyes open: they know more about the fire than they say.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "path",
+              "value": "organization"
+            },
+            {
+              "type": "var",
+              "name": "act2"
+            },
+            {
+              "type": "var",
+              "name": "act3",
+              "invert": true
+            }
+          ]
+        },
+        "order": 5
+      },
+      "now_act2_church": {
+        "topic": "now",
+        "title": "The Division",
+        "text": "You serve the {var:division} from the house at {var:div_address}. The Church won't search for your mother, so every duty is also a chance to look for her yourself.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "path",
+              "value": "church"
+            },
+            {
+              "type": "var",
+              "name": "act2"
+            },
+            {
+              "type": "var",
+              "name": "act3",
+              "invert": true
+            }
+          ]
+        },
+        "order": 6
+      },
+      "now_act2_solo": {
+        "topic": "now",
+        "title": "A Room Near the Pawnshop",
+        "text": "You live off Wren's slate of jobs near Crane's pawnshop and brew your own potions. People are starting to notice you.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "path",
+              "value": "solo"
+            },
+            {
+              "type": "var",
+              "name": "act2"
+            },
+            {
+              "type": "var",
+              "name": "act3",
+              "invert": true
+            }
+          ]
+        },
+        "order": 7
+      },
+      "now_act3": {
+        "topic": "now",
+        "title": "The Memorial",
+        "text": "The Lord Chancellor speaks at the Founders' Memorial, and someone means to kill him there. Whoever you answer to wants you in it. Get ready: favours at the black market buy ingredients and information.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act3"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "quest_completed",
+                    "quest": "act3_strike"
+                  },
+                  {
+                    "type": "quest_completed",
+                    "quest": "act3_defense"
+                  },
+                  {
+                    "type": "quest_completed",
+                    "quest": "act3_crossroads"
+                  },
+                  {
+                    "type": "quest_completed",
+                    "quest": "act3_witness"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act3_complete"
+        },
+        "order": 8
+      },
+      "now_act3_after": {
+        "topic": "now",
+        "title": "After the Memorial",
+        "text": "The Memorial is over. Whatever happened there, the city has noticed you - and the people who took your mother are on the move.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act3"
+            },
+            {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "quest_completed",
+                  "quest": "act3_strike"
+                },
+                {
+                  "type": "quest_completed",
+                  "quest": "act3_defense"
+                },
+                {
+                  "type": "quest_completed",
+                  "quest": "act3_crossroads"
+                },
+                {
+                  "type": "quest_completed",
+                  "quest": "act3_witness"
+                }
+              ]
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act3_complete"
+        },
+        "order": 9
+      },
+      "now_act4": {
+        "topic": "now",
+        "title": "The Pursuit",
+        "text": "Your mother is alive, and she is being moved east in a sealed carriage under escort: through Hollowmere, the Order's waystation and Grey Haven, where a black ship waits. Follow the trail and reach her before she is put aboard.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act4"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "quest_completed",
+                "quest": "act4_ambush"
+              }
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act4_complete"
+        },
+        "order": 10
+      },
+      "now_act4_after": {
+        "topic": "now",
+        "title": "Lost at the Yard",
+        "text": "You reached her and lost her. The black ship took her past the wall of fog onto the Berserk Sea. You woke somewhere quiet.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act4"
+            },
+            {
+              "type": "quest_completed",
+              "quest": "act4_ambush"
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act4_complete"
+        },
+        "order": 11
+      },
+      "now_act5": {
+        "topic": "now",
+        "title": "Before the Crossing",
+        "text": "You're at Maud Teague's cottage near Grey Haven. To follow the ship across the Berserk Sea you need two things: the fifth potion (the trials Maud found give its rare ingredients) and a ship that can survive the crossing.",
+        "when": {
+          "type": "var",
+          "name": "act5"
+        },
+        "until": {
+          "type": "var",
+          "name": "act5_complete"
+        },
+        "order": 12
+      },
+      "now_act6": {
+        "topic": "now",
+        "title": "The Forsaken Land",
+        "text": "You crossed the sea into the Forsaken Land, a place the sun never properly reaches. The Ember Charm's light is the only thing keeping the dark off you. Find your feet, find the City of Silver, and find out where the convoy is taking her.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act6"
+            },
+            {
+              "type": "var",
+              "name": "act6_truth_known",
+              "invert": true
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act6_complete"
+        },
+        "order": 13
+      },
+      "now_act6_truth": {
+        "topic": "now",
+        "title": "The Road to the Court",
+        "text": "You know where they are taking her: Sasrir's palace, inside the Giant King's Court. Grow strong enough for what waits there, then go back to the Court.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act6"
+            },
+            {
+              "type": "var",
+              "name": "act6_truth_known"
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act6_complete"
+        },
+        "order": 14
+      },
+      "now_act7": {
+        "topic": "now",
+        "title": "The Court",
+        "text": "At the Giant King's Court the Order is preparing the ritual. Get through the palace and reach your mother before it completes.",
+        "when": {
+          "type": "var",
+          "name": "act7"
+        },
+        "until": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act7_complete"
+            },
+            {
+              "type": "var",
+              "name": "act7_choice"
+            }
+          ]
+        },
+        "order": 15
+      },
+      "now_end_kill": {
+        "topic": "now",
+        "title": "The End",
+        "text": "It's over. You ended it the only way that was certain: the seed will never open, because she is gone.",
+        "when": {
+          "type": "var",
+          "name": "act7_choice",
+          "value": "kill"
+        },
+        "order": 16
+      },
+      "now_end_allow": {
+        "topic": "now",
+        "title": "The End",
+        "text": "It's over. You let the ritual finish. Whatever the seed became, it has begun.",
+        "when": {
+          "type": "var",
+          "name": "act7_choice",
+          "value": "allow"
+        },
+        "order": 17
+      },
+      "now_end_sever": {
+        "topic": "now",
+        "title": "The End",
+        "text": "It's over. You cut the seed out of her with light, the locket and whatever hides you - and she lived.",
+        "when": {
+          "type": "var",
+          "name": "act7_choice",
+          "value": "sever"
+        },
+        "order": 18
+      },
+      "m_gone": {
+        "topic": "mother",
+        "text": "She vanished the night the village burned. There was no body. Her locket was left in a soot-black chest - and she never took it off.",
+        "when": {
+          "type": "var",
+          "name": "found_keepsake"
+        },
+        "order": 19
+      },
+      "m_table": {
+        "topic": "mother",
+        "text": "That night the table was set for three, which she never did. One place stayed clean, as if she knew someone wouldn't sit there.",
+        "when": {
+          "type": "var",
+          "name": "found_table"
+        },
+        "until": {
+          "type": "var",
+          "name": "act3"
+        },
+        "order": 20
+      },
+      "m_figure_probe": {
+        "topic": "mother",
+        "text": "The Figure asked oddly exact questions - how she slept, whether she hummed songs you'd never heard. As if he already knew the answers.",
+        "when": {
+          "type": "var",
+          "name": "probe_mother"
+        },
+        "until": {
+          "type": "var",
+          "name": "act3"
+        },
+        "order": 21
+      },
+      "m_torn_letter": {
+        "topic": "mother",
+        "text": "Her torn letter: she expected something to happen. Don't look for her in the village, it says; keep the locket close.",
+        "when": {
+          "type": "has_document",
+          "id": "torn_letter"
+        },
+        "order": 22
+      },
+      "m_grey_visitor": {
+        "topic": "mother",
+        "text": "Days before the fire, a traveller in a grey coat came to the valley asking about your family. Nobody told him anything. He already knew.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "has_document",
+              "id": "charred_diary"
+            },
+            {
+              "type": "var",
+              "name": "clue.ledger_order_operative"
+            },
+            {
+              "type": "var",
+              "name": "trace.ledger"
+            }
+          ]
+        },
+        "order": 23
+      },
+      "m_lullaby": {
+        "topic": "mother",
+        "text": "People in the city remember a singing woman with a sad voice - 'the little ember'. The song was her lullaby.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "trace.parish"
+            },
+            {
+              "type": "var",
+              "name": "clue.order_ward_voice"
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act5"
+        },
+        "order": 24
+      },
+      "m_ward": {
+        "topic": "mother",
+        "text": "In the Order's Sealed Ward you heard her lullaby through the stone, and every lamp dipped when you came near. She was held inside the Order's own house.",
+        "when": {
+          "type": "var",
+          "name": "clue.order_ward_voice"
+        },
+        "order": 25
+      },
+      "m_quiet_one": {
+        "topic": "mother",
+        "text": "The undercroft ledger lists a delivery: 'the quiet one'. Stable. Sleeps most hours. Sings when the lamps are lit. Do not light the lamps.",
+        "when": {
+          "type": "var",
+          "name": "clue.order_ledger"
+        },
+        "until": {
+          "type": "var",
+          "name": "act4"
+        },
+        "order": 26
+      },
+      "m_checked": {
+        "topic": "mother",
+        "text": "In the archive, her name in a list of the valley's births - with a tick beside it in grey ink. Someone checked her off.",
+        "when": {
+          "type": "var",
+          "name": "trace.archive"
+        },
+        "until": {
+          "type": "var",
+          "name": "act4"
+        },
+        "order": 27
+      },
+      "m_east": {
+        "topic": "mother",
+        "text": "Everything points the same way: the grey coats took her east, toward the coast and the sea.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "trace.heretic"
+            },
+            {
+              "type": "var",
+              "name": "trace.wilds"
+            },
+            {
+              "type": "var",
+              "name": "trace.ledger"
+            },
+            {
+              "type": "var",
+              "name": "clue.witness_stretcher"
+            },
+            {
+              "type": "var",
+              "name": "clue.ledger_order_operative"
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act4"
+        },
+        "order": 28
+      },
+      "m_carried": {
+        "topic": "mother",
+        "text": "The night of the fire, grey riders took a closed carriage east, and a grey man walked out of the flames carrying something on a stretcher.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "trace.wilds"
+            },
+            {
+              "type": "var",
+              "name": "clue.witness_stretcher"
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act4"
+        },
+        "order": 29
+      },
+      "m_file": {
+        "topic": "mother",
+        "text": "The Chancellor's own office sealed the valley after the fire. A transfer slip names her only as 'Patient, one': escorted by grey coats, toward the coast.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "has_document",
+              "id": "the_sealed_village_file"
+            },
+            {
+              "type": "has_document",
+              "id": "two_files_one_name"
+            },
+            {
+              "type": "var",
+              "name": "clue.a3_transfer_slip"
+            }
+          ]
+        },
+        "order": 30
+      },
+      "m_ember": {
+        "topic": "mother",
+        "text": "The Order's file calls her EMBER. Asleep, stable, moved under seal: the waystation, Grey Haven, then a black ship onto the Berserk Sea. Signed: H.",
+        "when": {
+          "type": "var",
+          "name": "clue.order_file"
+        },
+        "order": 31
+      },
+      "m_alive": {
+        "topic": "mother",
+        "text": "She is alive. A convoy is moving her east under seal, and she is kept asleep: 'On no account is the patient to be woken.'",
+        "when": {
+          "type": "var",
+          "name": "act4"
+        },
+        "order": 32
+      },
+      "m_records": {
+        "topic": "mother",
+        "text": "The waystation's records: something grey is growing at her neck and left hand. 'Seed: AWAKE. Woken on schedule.' She asked for her child twice.",
+        "when": {
+          "type": "has_document",
+          "id": "records_patient_one"
+        },
+        "order": 33
+      },
+      "m_seen": {
+        "topic": "mother",
+        "text": "You saw her in the carriage at the yard - bound, sedated, part of her gone grey and rooted. She said one thing to you: 'Don't let them see you.'",
+        "when": {
+          "type": "var",
+          "name": "act4_mother_seen"
+        },
+        "order": 34
+      },
+      "m_crossed": {
+        "topic": "mother",
+        "text": "The black ship took her past the wall of fog, onto the Berserk Sea and beyond it.",
+        "when": {
+          "type": "quest_completed",
+          "quest": "act4_ambush"
+        },
+        "until": {
+          "type": "var",
+          "name": "act6"
+        },
+        "order": 35
+      },
+      "m_letters": {
+        "topic": "mother",
+        "text": "Her hidden letters, years old: she dreamed of being a lamp carried across a dark field. Her mother and grandmother 'went strange' too. She wasn't afraid of the strangeness - she was afraid of what it was for.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "has_document",
+              "id": "a_letter_in_her_hand"
+            },
+            {
+              "type": "has_document",
+              "id": "a_letter_in_her_hand_mnote_hollow_oak"
+            },
+            {
+              "type": "has_document",
+              "id": "a_letter_in_her_hand_mnote_alchemist_tower"
+            },
+            {
+              "type": "has_document",
+              "id": "a_letter_in_her_hand_mnote_smuggler_cove"
+            },
+            {
+              "type": "has_document",
+              "id": "a_letter_in_her_hand_mnote_collector_vault"
+            }
+          ]
+        },
+        "order": 36
+      },
+      "m_seed": {
+        "topic": "mother",
+        "text": "A seed of degeneration has slept in her bloodline for generations - the Ashdowns of Hollowmere are a branch of the same family. It was woken on purpose.",
+        "when": {
+          "type": "var",
+          "name": "act5_seed_known"
+        },
+        "order": 37
+      },
+      "m_vessel": {
+        "topic": "mother",
+        "text": "The Aurora Order says she is being used as a vessel, for something that must not be completed.",
+        "when": {
+          "type": "var",
+          "name": "act5_aurora_version"
+        },
+        "order": 38
+      },
+      "m_locket": {
+        "topic": "mother",
+        "text": "Inside the locket, a note for when she couldn't say it: 'Whatever I become, remember the lamp in the window.'",
+        "when": {
+          "type": "var",
+          "name": "act5_locket_opened"
+        },
+        "order": 39
+      },
+      "m_purpose": {
+        "topic": "mother",
+        "text": "The vision at Chernobyl showed the rest. The old sun god planted the seed long ago. Adam, who guides the grey coats, chose the day the village burned so it would wake. If it opens at Sasrir's palace, the True Creator is drawn in and trapped inside her.",
+        "when": {
+          "type": "var",
+          "name": "act6_truth_known"
+        },
+        "order": 40
+      },
+      "m_knew": {
+        "topic": "mother",
+        "text": "She told you herself: she knew what she carried. The locket was a warning, meant for you.",
+        "when": {
+          "type": "quest_completed",
+          "quest": "act7_mother"
+        },
+        "order": 41
+      },
+      "f_met": {
+        "topic": "figure",
+        "text": "A hooded stranger who walked into the ruins and sat down as if nothing had happened. He never comes close, and his eyes keep sliding off you.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "fig_stage"
+            },
+            {
+              "type": "quest_completed",
+              "quest": "the_figure"
+            }
+          ]
+        },
+        "order": 42
+      },
+      "f_slip": {
+        "topic": "figure",
+        "text": "He almost said the village fell to 'a degeneration that deep' - then corrected himself to 'a fire'.",
+        "when": {
+          "type": "var",
+          "name": "noticed_slip"
+        },
+        "until": {
+          "type": "var",
+          "name": "act6_truth_known"
+        },
+        "order": 43
+      },
+      "f_order": {
+        "topic": "figure",
+        "text": "He belongs to the Order you work for. Hester answers to people like him.",
+        "when": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "path",
+              "value": "organization"
+            },
+            {
+              "type": "var",
+              "name": "act2"
+            }
+          ]
+        },
+        "until": {
+          "type": "var",
+          "name": "act5"
+        },
+        "order": 44
+      },
+      "f_watching": {
+        "topic": "figure",
+        "text": "He keeps turning up at the edge of things - watching you, never interfering.",
+        "when": {
+          "type": "var",
+          "name": "act2_complete"
+        },
+        "until": {
+          "type": "var",
+          "name": "act4"
+        },
+        "order": 45
+      },
+      "f_yard": {
+        "topic": "figure",
+        "text": "At the yard he saw the enforcer's blade pass through you, and called him off. He was shaken.",
+        "when": {
+          "type": "var",
+          "name": "act4_figure_saw_anomaly"
+        },
+        "order": 46
+      },
+      "f_doorkeeper": {
+        "topic": "figure",
+        "text": "He is a door-keeper of the Order. He found you in the ashes because he was sent to collect what was left - and he was never told why.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "has_document",
+              "id": "a_letter_that_will_not_hold_still"
+            },
+            {
+              "type": "var",
+              "name": "figure_admitted"
+            }
+          ]
+        },
+        "order": 47
+      },
+      "f_ally": {
+        "topic": "figure",
+        "text": "He has chosen to help you, whatever it costs him with the Order.",
+        "when": {
+          "type": "var",
+          "name": "figure_status",
+          "value": "ally"
+        },
+        "order": 48
+      },
+      "f_uncertain": {
+        "topic": "figure",
+        "text": "He doesn't know whose side he is on any more. Neither do you.",
+        "when": {
+          "type": "var",
+          "name": "figure_status",
+          "value": "uncertain"
+        },
+        "order": 49
+      },
+      "f_enemy": {
+        "topic": "figure",
+        "text": "He has chosen the Order. Next time you meet, it will be as enemies.",
+        "when": {
+          "type": "var",
+          "name": "figure_status",
+          "value": "enemy"
+        },
+        "order": 50
+      },
+      "g_eye": {
+        "topic": "grey",
+        "text": "Men in grey coats with an eye signet. They were in your valley before the fire, and they pay in grey tokens stamped with an eye that isn't quite closed.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "has_document",
+              "id": "charred_diary"
+            },
+            {
+              "type": "var",
+              "name": "clue.marauder_token"
+            },
+            {
+              "type": "var",
+              "name": "clue.ledger_order_operative"
+            },
+            {
+              "type": "var",
+              "name": "trace.ledger"
+            },
+            {
+              "type": "has_document",
+              "id": "the_sealed_village_file"
+            },
+            {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "path",
+                  "value": "organization"
+                },
+                {
+                  "type": "var",
+                  "name": "act2"
+                }
+              ]
+            }
+          ]
+        },
+        "order": 51
+      },
+      "g_ledger": {
+        "topic": "grey",
+        "text": "They sell potions to desperate people - and ask about their dreams and their families while they do.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "has_document",
+              "id": "seized_ledger"
+            },
+            {
+              "type": "var",
+              "name": "clue.heretic_ledger"
+            }
+          ]
+        },
+        "order": 52
+      },
+      "g_church_knew": {
+        "topic": "grey",
+        "text": "The Church knew a grey coat was in your valley before the fire, and chose not to intervene.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "clue.ledger_order_operative"
+            },
+            {
+              "type": "var",
+              "name": "trace.ledger"
+            }
+          ]
+        },
+        "order": 53
+      },
+      "g_name": {
+        "topic": "grey",
+        "text": "Their real name is the Twilight Hermit Order. Their head calls himself Hermes. The name is never to be spoken outside his hall.",
+        "when": {
+          "type": "quest_completed",
+          "quest": "order_hermes"
+        },
+        "order": 54
+      },
+      "g_sallow": {
+        "topic": "grey",
+        "text": "Marek Sallow, a Red Priest of the fifth Sequence, guards the convoy for the Order. Every cut you landed closed before it bled; he cannot be made to fall.",
+        "when": {
+          "type": "var",
+          "name": "a4_enforcer_here"
+        },
+        "until": {
+          "type": "var",
+          "name": "act5_enforcer_defeated"
+        },
+        "order": 55
+      },
+      "g_sallow_beaten": {
+        "topic": "grey",
+        "text": "You beat Marek Sallow on the crossing. He will not have forgotten.",
+        "when": {
+          "type": "var",
+          "name": "act5_enforcer_defeated"
+        },
+        "order": 56
+      },
+      "g_aurora": {
+        "topic": "grey",
+        "text": "The Aurora Order (Sister Lumen's people) want the grey coats stopped too - for reasons of their own.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act4_aurora_contact"
+            },
+            {
+              "type": "var",
+              "name": "act5_aurora_version"
+            }
+          ]
+        },
+        "order": 57
+      },
+      "g_adam": {
+        "topic": "grey",
+        "text": "Behind the grey coats stands Adam - a man with a kind smile and no eyes behind it. The fire, the seed and the convoy are all his plan.",
+        "when": {
+          "type": "var",
+          "name": "act6_truth_known"
+        },
+        "order": 58
+      },
+      "s_ash": {
+        "topic": "self",
+        "text": "When you woke, the ash had fallen everywhere except where you lay.",
+        "when": {
+          "type": "var",
+          "name": "found_ash_circle"
+        },
+        "order": 59
+      },
+      "s_locket": {
+        "topic": "self",
+        "text": "Her locket reacts near places tied to her - it warms, hums, flares.",
+        "when": {
+          "type": "var",
+          "name": "locket_reactions",
+          "value": 1,
+          "op": ">="
+        },
+        "order": 60
+      },
+      "s_vision": {
+        "topic": "self",
+        "text": "Your potion once let you see through whatever stands between you and the world: hands reaching for you, being held back.",
+        "when": {
+          "type": "var",
+          "name": "clue.solo_vision"
+        },
+        "order": 61
+      },
+      "s_unseen": {
+        "topic": "self",
+        "text": "People's eyes slide off you. Lamps gutter when you walk past. Things that should notice you, don't.",
+        "when": {
+          "type": "var",
+          "name": "anomaly_events_seen",
+          "value": 2,
+          "op": ">="
+        },
+        "order": 62
+      },
+      "s_wound": {
+        "topic": "self",
+        "text": "At the yard a killing blow went through you as if you weren't there. You should not have survived it.",
+        "when": {
+          "type": "var",
+          "name": "a4_anomaly_done"
+        },
+        "order": 63
+      },
+      "s_light": {
+        "topic": "self",
+        "text": "The City of Silver's records speak of 'the light that hides': a gift from One above all gods, who folds away what He cannot read. It sounds like you.",
+        "when": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "var",
+              "name": "act6_light_that_hides"
+            },
+            {
+              "type": "has_document",
+              "id": "the_silver_records_of_lights"
+            }
+          ]
+        },
+        "order": 64
+      },
+      "s_hidden": {
+        "topic": "self",
+        "text": "Your mother says the True Creator hid you - not because you were good, but because you were something He couldn't read.",
+        "when": {
+          "type": "quest_completed",
+          "quest": "act7_mother"
+        },
+        "order": 65
+      }
+    }
+  }
+}

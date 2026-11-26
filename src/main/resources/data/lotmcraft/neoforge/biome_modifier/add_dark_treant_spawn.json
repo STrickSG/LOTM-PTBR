@@ -1,0 +1,15 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:dark_forest"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:dark_treant",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

@@ -24,36 +24,32 @@
       "lazy": true
     },
     "fl_walk_1": {
-      "relative_to": "fl_arrival",
-      "toward": "fl_court",
-      "fraction": -0.25,
-      "side": -10,
       "dimension": "lotmcraft:forsaken_land",
-      "lazy": true
+      "lazy": true,
+      "relative_to": "fl_court",
+      "toward": "fl_arrival",
+      "fraction": -0.2
     },
     "fl_walk_2": {
-      "relative_to": "fl_arrival",
-      "toward": "fl_court",
-      "fraction": -0.5,
-      "side": -20,
       "dimension": "lotmcraft:forsaken_land",
-      "lazy": true
+      "lazy": true,
+      "relative_to": "fl_court",
+      "toward": "fl_arrival",
+      "fraction": 0.135
     },
     "fl_walk_3": {
-      "relative_to": "fl_arrival",
-      "toward": "fl_court",
-      "fraction": -0.75,
-      "side": -30,
       "dimension": "lotmcraft:forsaken_land",
-      "lazy": true
+      "lazy": true,
+      "relative_to": "fl_court",
+      "toward": "fl_arrival",
+      "fraction": 0.47
     },
     "fl_walk_4": {
-      "relative_to": "fl_arrival",
-      "toward": "fl_court",
-      "fraction": -1.0,
-      "side": -40,
       "dimension": "lotmcraft:forsaken_land",
-      "lazy": true
+      "lazy": true,
+      "relative_to": "fl_court",
+      "toward": "fl_arrival",
+      "fraction": 0.845
     },
     "ashen_plains": {
       "relative_to": "fl_arrival",
@@ -147,21 +143,9 @@
         "dimension": "lotmcraft:forsaken_land"
       }
     },
-    "silver_ward": {
-      "relative_to": "silver_city",
-      "toward": "fl_arrival",
-      "distance": 190,
-      "structure": "lotmcraft:story/silver_ward",
-      "ground_level": 1,
-      "blend": true,
-      "blend_margin": 12,
-      "foundation": "minecraft:stone",
-      "dimension": "lotmcraft:forsaken_land",
-      "lazy": true
-    },
     "chernobyl": {
       "at": "chernobyl",
-      "near": "silver_ward",
+      "near": "silver_city",
       "lazy": true
     },
     "sasrir_palace": {
@@ -176,6 +160,140 @@
       "foundation": "minecraft:blackstone",
       "dimension": "lotmcraft:forsaken_land",
       "lazy": true
+    },
+    "fl_court_steps": {
+      "_comment": "The sea end of the Forsaken Land's Giant King's Court, where the Culling starts.",
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "fl_court",
+      "toward": "fl_arrival",
+      "fraction": -0.5
+    },
+    "silver_gate_out": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 1,
+      "dz": 114,
+      "_comment": "Before the south gate, on the moor"
+    },
+    "silver_gate": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 1,
+      "dz": 80,
+      "_comment": "Just inside the south gate"
+    },
+    "silver_square": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 0,
+      "dz": 14,
+      "_comment": "The central square"
+    },
+    "silver_speaker": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 0,
+      "dz": 15
+    },
+    "silver_engine": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 0,
+      "dz": 10,
+      "_comment": "The lamp column in the square"
+    },
+    "silver_archive": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 0,
+      "dz": -26,
+      "_comment": "The terrace before the domed hall (the archive)"
+    },
+    "silver_breach": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 82,
+      "dz": 3,
+      "_comment": "Inside the east gate"
+    },
+    "silver_breach_out": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 110,
+      "dz": 3,
+      "_comment": "Outside the east gate"
+    },
+    "silver_council_1": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": -6,
+      "dz": 12
+    },
+    "silver_council_2": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 6,
+      "dz": 12
+    },
+    "silver_council_3": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": -8,
+      "dz": 15
+    },
+    "silver_council_4": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 8,
+      "dz": 15
+    },
+    "silver_council_5": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": -4,
+      "dz": 16
+    },
+    "silver_council_6": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 4,
+      "dz": 16
+    },
+    "silver_scout_1": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": -6,
+      "dz": 18
+    },
+    "silver_scout_2": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 0,
+      "dz": 20
+    },
+    "silver_scout_3": {
+      "dimension": "lotmcraft:forsaken_land",
+      "lazy": true,
+      "relative_to": "silver_city",
+      "dx": 6,
+      "dz": 18
     }
   },
   "areas": {
@@ -247,8 +365,8 @@
       }
     },
     "silver_lamps": {
-      "location": "silver_ward",
-      "radius": 48,
+      "location": "silver_city",
+      "radius": 110,
       "no_mob_spawns": true,
       "darkness": 0.0,
       "vignette": 0.25,
@@ -325,12 +443,13 @@
           "type": "start_quest",
           "quest": "act6_culling"
         }
-      ]
+      ],
+      "requires_sequence": 5
     },
     "act6_culling": {
       "chapter": "act6",
       "title": "The Culling",
-      "description": "Ashore at dusk, in a land where the sun never rises properly.",
+      "description": "Ashore at dusk, in a land where the sun never rises properly - on the steps of the court's twin.",
       "on_start": [
         {
           "type": "set_var",
@@ -342,109 +461,13 @@
           "condition": {
             "type": "var",
             "name": "act5_passage",
-            "value": "aurora"
+            "value": "order"
           },
           "then": [
             {
               "type": "set_var",
               "name": "act6_cast",
-              "value": "aurora"
-            }
-          ],
-          "else": [
-            {
-              "type": "if",
-              "condition": {
-                "type": "var",
-                "name": "act5_passage",
-                "value": "order"
-              },
-              "then": [
-                {
-                  "type": "set_var",
-                  "name": "act6_cast",
-                  "value": "order"
-                }
-              ],
-              "else": [
-                {
-                  "type": "set_var",
-                  "name": "act6_cast",
-                  "value": "church"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "gather_companions"
-        },
-        {
-          "type": "cutscene",
-          "lock": true,
-          "hide_hud": true,
-          "mute_music": true,
-          "third_person": true
-        },
-        {
-          "type": "effect",
-          "effect": "minecraft:resistance",
-          "duration": 1800,
-          "amplifier": 4
-        },
-        {
-          "type": "spawn",
-          "dx": 2,
-          "dz": -2,
-          "tag": "story_c_sailor",
-          "name": {
-            "text": "Jory, deckhand",
-            "color": "gray"
-          },
-          "npc": {
-            "form": "player",
-            "skin": "lotmcraft:textures/entity/npc/victorian_5.png"
-          },
-          "unique": true
-        },
-        {
-          "type": "if",
-          "condition": {
-            "type": "var",
-            "name": "act6_cast",
-            "value": "order"
-          },
-          "then": [
-            {
-              "type": "spawn",
-              "dx": -2,
-              "dz": -2,
-              "tag": "story_c_veteran",
-              "name": {
-                "text": "Captain Thorne",
-                "color": "gray"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_6.png"
-              },
-              "unique": true
-            },
-            {
-              "type": "spawn",
-              "dx": -2,
-              "dz": 2,
-              "tag": "story_c_priest",
-              "name": {
-                "text": "Archivist Sabine",
-                "color": "gray"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_15.png",
-                "slim": true
-              },
-              "unique": true
+              "value": "order"
             },
             {
               "type": "set_var",
@@ -467,40 +490,14 @@
           "type": "if",
           "condition": {
             "type": "var",
-            "name": "act6_cast",
+            "name": "act5_passage",
             "value": "aurora"
           },
           "then": [
             {
-              "type": "spawn",
-              "dx": -2,
-              "dz": -2,
-              "tag": "story_c_veteran",
-              "name": {
-                "text": "Brother Cassian",
-                "color": "gray"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_3.png"
-              },
-              "unique": true
-            },
-            {
-              "type": "spawn",
-              "dx": -2,
-              "dz": 2,
-              "tag": "story_c_priest",
-              "name": {
-                "text": "Sister Lumen",
-                "color": "gray"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
-                "slim": true
-              },
-              "unique": true
+              "type": "set_var",
+              "name": "act6_cast",
+              "value": "aurora"
             },
             {
               "type": "set_var",
@@ -522,40 +519,28 @@
         {
           "type": "if",
           "condition": {
-            "type": "var",
-            "name": "act6_cast",
-            "value": "church"
+            "type": "not",
+            "condition": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act5_passage",
+                  "value": "order"
+                },
+                {
+                  "type": "var",
+                  "name": "act5_passage",
+                  "value": "aurora"
+                }
+              ]
+            }
           },
           "then": [
             {
-              "type": "spawn",
-              "dx": -2,
-              "dz": -2,
-              "tag": "story_c_veteran",
-              "name": {
-                "text": "Admiral-Chaplain Edda Strand",
-                "color": "gray"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/knight.png"
-              },
-              "unique": true
-            },
-            {
-              "type": "spawn",
-              "dx": -2,
-              "dz": 2,
-              "tag": "story_c_priest",
-              "name": {
-                "text": "Chaplain Wynn",
-                "color": "gray"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/mage.png"
-              },
-              "unique": true
+              "type": "set_var",
+              "name": "act6_cast",
+              "value": "church"
             },
             {
               "type": "set_var",
@@ -575,52 +560,379 @@
           ]
         },
         {
-          "type": "if",
-          "condition": {
-            "type": "not",
-            "condition": {
-              "type": "any",
-              "conditions": [
-                {
-                  "type": "var",
-                  "name": "act4_companion_status",
-                  "value": "with_player"
-                },
-                {
-                  "type": "var",
-                  "name": "act4_companion_status",
-                  "value": "wounded"
-                },
-                {
-                  "type": "var",
-                  "name": "act4_companion_status",
-                  "value": "returned"
-                }
-              ]
-            }
-          },
-          "then": [
+          "type": "remove_entities",
+          "tag": "story_c5_sailor"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_c5_veteran"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_c5_priest"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_c5_orla"
+        },
+        {
+          "type": "effect",
+          "effect": "minecraft:resistance",
+          "duration": 2200,
+          "amplifier": 4
+        },
+        {
+          "type": "fade",
+          "out": true,
+          "seconds": 1
+        },
+        {
+          "type": "delay",
+          "ticks": 20,
+          "actions": [
             {
-              "type": "spawn",
-              "dx": 2,
-              "dz": 2,
-              "tag": "story_c_orla",
-              "name": {
-                "text": "Pilot Orla Teague",
-                "color": "gray"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_14.png",
-                "slim": true
-              },
-              "unique": true
+              "type": "teleport",
+              "location": "fl_court_steps"
+            },
+            {
+              "type": "gather_companions"
             }
           ]
         },
         {
           "type": "delay",
-          "ticks": 40,
+          "ticks": 30,
+          "actions": [
+            {
+              "type": "fade",
+              "out": false,
+              "seconds": 2
+            },
+            {
+              "type": "cutscene",
+              "lock": true,
+              "hide_hud": true,
+              "mute_music": true,
+              "third_person": true
+            },
+            {
+              "type": "spawn",
+              "dx": 2,
+              "dz": -2,
+              "tag": "story_c_sailor",
+              "name": {
+                "text": "Jory, deckhand",
+                "color": "gray"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/victorian_5.png"
+              },
+              "unique": true
+            },
+            {
+              "type": "npc",
+              "tag": "story_c_sailor",
+              "follow": true,
+              "dx": 2,
+              "dz": -2,
+              "speed": 0.6
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_cast",
+                "value": "order"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": -2,
+                  "tag": "story_c_veteran",
+                  "name": {
+                    "text": "Captain Thorne",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_6.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c_veteran",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": -2,
+                  "speed": 0.6
+                },
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": 2,
+                  "tag": "story_c_priest",
+                  "name": {
+                    "text": "Archivist Sabine",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_15.png",
+                    "slim": true
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c_priest",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_cast",
+                "value": "aurora"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": -2,
+                  "tag": "story_c_veteran",
+                  "name": {
+                    "text": "Brother Cassian",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_3.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c_veteran",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": -2,
+                  "speed": 0.6
+                },
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": 2,
+                  "tag": "story_c_priest",
+                  "name": {
+                    "text": "Sister Lumen",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_16.png",
+                    "slim": true
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c_priest",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act6_cast",
+                "value": "church"
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": -2,
+                  "tag": "story_c_veteran",
+                  "name": {
+                    "text": "Admiral-Chaplain Edda Strand",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/knight.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c_veteran",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": -2,
+                  "speed": 0.6
+                },
+                {
+                  "type": "spawn",
+                  "dx": -2,
+                  "dz": 2,
+                  "tag": "story_c_priest",
+                  "name": {
+                    "text": "Chaplain Wynn",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/mage.png"
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c_priest",
+                  "follow": true,
+                  "dx": -2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "not",
+                "condition": {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "with_player"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "wounded"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "returned"
+                    }
+                  ]
+                }
+              },
+              "then": [
+                {
+                  "type": "spawn",
+                  "dx": 2,
+                  "dz": 2,
+                  "tag": "story_c_orla",
+                  "name": {
+                    "text": "Pilot Orla Teague",
+                    "color": "gray"
+                  },
+                  "npc": {
+                    "form": "player",
+                    "skin": "lotmcraft:textures/entity/npc/victorian_14.png",
+                    "slim": true
+                  },
+                  "unique": true
+                },
+                {
+                  "type": "npc",
+                  "tag": "story_c_orla",
+                  "follow": true,
+                  "dx": 2,
+                  "dz": 2,
+                  "speed": 0.6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 50,
+          "actions": [
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "The court lets go of me the way a dream does. The same steps, the same broken giants - but the sea is behind me now, and ahead there's only dark.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "This is its twin. The court was built twice: once facing the world, once facing this.",
+                  "color": "gray",
+                  "italic": true
+                },
+                {
+                  "text": "Boots on the stone behind me. One by one the others come up out of the haze, the way I did: {var:act6_veteran}, {var:act6_priest}, Jory still clutching the boat's lantern.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "not",
+                "condition": {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "with_player"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "wounded"
+                    },
+                    {
+                      "type": "var",
+                      "name": "act4_companion_status",
+                      "value": "returned"
+                    }
+                  ]
+                }
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "target": "all",
+                  "speaker": "You",
+                  "lines": [
+                    {
+                      "text": "Orla is last, soaked to the waist, swearing at the sea in three languages.",
+                      "color": "gray",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "delay",
+          "ticks": 140,
           "actions": [
             {
               "type": "dialogue",
@@ -649,50 +961,18 @@
         },
         {
           "type": "delay",
-          "ticks": 160,
+          "ticks": 220,
           "actions": [
             {
               "type": "player_walk",
               "location": "fl_walk_1",
-              "speed": 0.42
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_sailor",
-              "walk_to": "fl_walk_1",
-              "dx": 2,
-              "dz": -1,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_veteran",
-              "walk_to": "fl_walk_1",
-              "dx": -2,
-              "dz": -1,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_priest",
-              "walk_to": "fl_walk_1",
-              "dx": -2,
-              "dz": 2,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_orla",
-              "walk_to": "fl_walk_1",
-              "dx": 2,
-              "dz": 2,
-              "speed": 0.5
+              "speed": 0.55
             }
           ]
         },
         {
           "type": "delay",
-          "ticks": 420,
+          "ticks": 480,
           "actions": [
             {
               "type": "actionbar",
@@ -713,7 +993,7 @@
         },
         {
           "type": "delay",
-          "ticks": 450,
+          "ticks": 510,
           "actions": [
             {
               "type": "npc",
@@ -727,7 +1007,7 @@
         },
         {
           "type": "delay",
-          "ticks": 520,
+          "ticks": 580,
           "actions": [
             {
               "type": "npc",
@@ -750,50 +1030,18 @@
         },
         {
           "type": "delay",
-          "ticks": 620,
+          "ticks": 680,
           "actions": [
             {
               "type": "player_walk",
               "location": "fl_walk_2",
-              "speed": 0.42
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_sailor",
-              "walk_to": "fl_walk_2",
-              "dx": 2,
-              "dz": -1,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_veteran",
-              "walk_to": "fl_walk_2",
-              "dx": -2,
-              "dz": -1,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_priest",
-              "walk_to": "fl_walk_2",
-              "dx": -2,
-              "dz": 2,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_orla",
-              "walk_to": "fl_walk_2",
-              "dx": 2,
-              "dz": 2,
-              "speed": 0.5
+              "speed": 0.55
             }
           ]
         },
         {
           "type": "delay",
-          "ticks": 820,
+          "ticks": 880,
           "actions": [
             {
               "type": "sound",
@@ -820,7 +1068,7 @@
         },
         {
           "type": "delay",
-          "ticks": 880,
+          "ticks": 940,
           "actions": [
             {
               "type": "sound",
@@ -841,7 +1089,7 @@
         },
         {
           "type": "delay",
-          "ticks": 900,
+          "ticks": 960,
           "actions": [
             {
               "type": "npc",
@@ -861,50 +1109,18 @@
         },
         {
           "type": "delay",
-          "ticks": 1000,
+          "ticks": 1060,
           "actions": [
             {
               "type": "player_walk",
               "location": "fl_walk_3",
-              "speed": 0.42
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_sailor",
-              "walk_to": "fl_walk_3",
-              "dx": 2,
-              "dz": -1,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_veteran",
-              "walk_to": "fl_walk_3",
-              "dx": -2,
-              "dz": -1,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_priest",
-              "walk_to": "fl_walk_3",
-              "dx": -2,
-              "dz": 2,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_orla",
-              "walk_to": "fl_walk_3",
-              "dx": 2,
-              "dz": 2,
-              "speed": 0.5
+              "speed": 0.55
             }
           ]
         },
         {
           "type": "delay",
-          "ticks": 1180,
+          "ticks": 1240,
           "actions": [
             {
               "type": "actionbar",
@@ -919,7 +1135,7 @@
         },
         {
           "type": "delay",
-          "ticks": 1260,
+          "ticks": 1320,
           "actions": [
             {
               "type": "sound",
@@ -940,7 +1156,7 @@
         },
         {
           "type": "delay",
-          "ticks": 1300,
+          "ticks": 1360,
           "actions": [
             {
               "type": "npc",
@@ -963,7 +1179,7 @@
         },
         {
           "type": "delay",
-          "ticks": 1420,
+          "ticks": 1480,
           "actions": [
             {
               "type": "npc",
@@ -977,50 +1193,18 @@
         },
         {
           "type": "delay",
-          "ticks": 1500,
+          "ticks": 1560,
           "actions": [
             {
               "type": "player_walk",
               "location": "fl_walk_4",
-              "speed": 0.42
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_sailor",
-              "walk_to": "fl_walk_4",
-              "dx": 2,
-              "dz": -1,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_veteran",
-              "walk_to": "fl_walk_4",
-              "dx": -2,
-              "dz": -1,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_priest",
-              "walk_to": "fl_walk_4",
-              "dx": -2,
-              "dz": 2,
-              "speed": 0.5
-            },
-            {
-              "type": "npc",
-              "tag": "story_c_orla",
-              "walk_to": "fl_walk_4",
-              "dx": 2,
-              "dz": 2,
-              "speed": 0.5
+              "speed": 0.55
             }
           ]
         },
         {
           "type": "delay",
-          "ticks": 1720,
+          "ticks": 1780,
           "actions": [
             {
               "type": "if",
@@ -1108,7 +1292,7 @@
                   "type": "actionbar",
                   "target": "all",
                   "text": {
-                    "text": "Pilot Orla Teague: I steered you through the fog. Let me steer you one more time: forward. Don't look back.",
+                    "text": "Pilot Orla Teague: I steered you through the storm. Let me steer you one more time: forward. Don't look back.",
                     "color": "aqua",
                     "italic": true
                   }
@@ -1119,7 +1303,7 @@
         },
         {
           "type": "delay",
-          "ticks": 1800,
+          "ticks": 1860,
           "actions": [
             {
               "type": "sound",
@@ -1230,11 +1414,15 @@
         },
         {
           "type": "delay",
-          "ticks": 1950,
+          "ticks": 2010,
           "actions": [
             {
               "type": "cutscene",
               "lock": false
+            },
+            {
+              "type": "player_walk",
+              "stop": true
             },
             {
               "type": "title",
@@ -2490,13 +2678,8 @@
           "value": 1
         },
         {
-          "type": "give_book",
-          "title": "The Cartographer's Map",
-          "author": "Ansgar Vell, mapmaker (dead)",
-          "pages": [
-            "Pieced together from three notes.\n\nWEST: a ring of broken guardians.\nEAST: an old forge, still warm.\nINLAND: a well that talks.",
-            "And beyond them all, where the lamps never go out: THE CITY OF SILVER. They will take you in. They take everyone in. Nobody leaves."
-          ]
+          "type": "document",
+          "id": "the_cartographer_s_map"
         },
         {
           "type": "waypoint",
@@ -2524,7 +2707,7 @@
         },
         {
           "type": "waypoint",
-          "location": "silver_ward",
+          "location": "silver_gate_out",
           "name": {
             "text": "The City of Silver",
             "color": "white"
@@ -3920,7 +4103,7 @@
       "description": "A walled city of silver-grey stone, lit by lamps that burn day and night - the only place in this land that isn't dark.",
       "mode": "sequential",
       "waypoints": [
-        "silver_ward"
+        "silver_gate_out"
       ],
       "on_start": [
         {
@@ -3929,38 +4112,8 @@
           "value": 0
         },
         {
-          "type": "if",
-          "condition": {
-            "type": "var",
-            "name": "act6_cast",
-            "value": "aurora"
-          },
-          "then": [
-            {
-              "type": "add_var",
-              "name": "a6_relation",
-              "amount": 1
-            }
-          ]
-        },
-        {
-          "type": "if",
-          "condition": {
-            "type": "var",
-            "name": "act6_cast",
-            "value": "order"
-          },
-          "then": [
-            {
-              "type": "add_var",
-              "name": "a6_relation",
-              "amount": -1
-            }
-          ]
-        },
-        {
           "type": "waypoint",
-          "location": "silver_ward",
+          "location": "silver_gate_out",
           "name": {
             "text": "The City of Silver",
             "color": "white"
@@ -3982,9 +4135,9 @@
       "objectives": [
         {
           "type": "reach",
-          "location": "silver_ward.outside",
-          "radius": 18,
-          "description": "Reach the city's gate",
+          "location": "silver_gate_out",
+          "radius": 16,
+          "description": "Approach the city's south gate",
           "name": "the City of Silver",
           "on_complete": [
             {
@@ -3996,11 +4149,11 @@
             },
             {
               "type": "camera",
-              "look_at": "silver_ward.watch"
+              "look_at": "silver_gate"
             },
             {
               "type": "delay",
-              "ticks": 200,
+              "ticks": 300,
               "actions": [
                 {
                   "type": "cutscene",
@@ -4010,7 +4163,7 @@
             },
             {
               "type": "spawn",
-              "location": "silver_ward.gate",
+              "location": "silver_gate",
               "tag": "story_a6_watch",
               "name": {
                 "text": "Watch-Captain Severin",
@@ -4034,54 +4187,40 @@
               "target": "all",
               "speaker": "Watch-Captain Severin",
               "lines": [
-                "Stop there! Hands where we can see them - and that light. What IS that light?",
+                "That's close enough! Stop in the lamplight, where we can see you.",
                 {
-                  "text": "A dozen crossbows on the wall. Then, slowly, they lower.",
+                  "text": "Crossbows along the wall, a dozen of them. None of them lower.",
                   "color": "gray",
                   "italic": true
                 },
-                "...We saw you from the wall an hour ago. Nobody's light carries that far. Come in. The council will want you."
+                "Nobody walks out of the dark to this gate. The ones who try are turning - eyes gone white, things growing under the skin. We put bolts in those.",
+                "So. Your hands. Your eyes. Turn round. ...Slowly."
               ]
             },
             {
-              "type": "if",
-              "condition": {
-                "type": "var",
-                "name": "act6_cast",
-                "value": "aurora"
-              },
-              "then": [
+              "type": "delay",
+              "ticks": 140,
+              "actions": [
                 {
                   "type": "dialogue",
                   "target": "all",
                   "speaker": "Watch-Captain Severin",
                   "lines": [
-                    "You've the look of the Aurora's people. They've been kind to us. That counts here."
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "if",
-              "condition": {
-                "type": "var",
-                "name": "act6_cast",
-                "value": "order"
-              },
-              "then": [
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "Watch-Captain Severin",
-                  "lines": [
-                    "...You've sailed with the grey coats. Don't tell anyone else that. People here remember them."
+                    {
+                      "text": "A long look through a brass glass. Somebody on the wall whispers about your light.",
+                      "color": "gray",
+                      "italic": true
+                    },
+                    "No growths. Eyes clear. And that light doesn't so much as flicker when the dark leans on it. I've never seen that.",
+                    "You'll come in under guard. You'll keep your hands where my people can see them, and you'll go where you're taken.",
+                    "The council will decide what you are."
                   ]
                 }
               ]
             },
             {
               "type": "spawn",
-              "location": "silver_ward.council_1",
+              "location": "silver_council_1",
               "tag": "story_a6_council",
               "name": {
                 "text": "Keeper Dorran",
@@ -4095,7 +4234,7 @@
             },
             {
               "type": "spawn",
-              "location": "silver_ward.council_2",
+              "location": "silver_council_2",
               "tag": "story_a6_council",
               "name": {
                 "text": "Lampwright Hesk",
@@ -4109,21 +4248,7 @@
             },
             {
               "type": "spawn",
-              "location": "silver_ward.council_3",
-              "tag": "story_a6_council",
-              "name": {
-                "text": "First Speaker Aurenne",
-                "color": "white"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/victorian_13.png"
-              },
-              "yaw": 0
-            },
-            {
-              "type": "spawn",
-              "location": "silver_ward.council_4",
+              "location": "silver_council_3",
               "tag": "story_a6_council",
               "name": {
                 "text": "Warden-Mother Calla",
@@ -4137,7 +4262,7 @@
             },
             {
               "type": "spawn",
-              "location": "silver_ward.council_5",
+              "location": "silver_council_4",
               "tag": "story_a6_council",
               "name": {
                 "text": "Archivist Ondine",
@@ -4151,7 +4276,7 @@
             },
             {
               "type": "spawn",
-              "location": "silver_ward.council_6",
+              "location": "silver_council_5",
               "tag": "story_a6_council",
               "name": {
                 "text": "Old Bram, shepherd",
@@ -4165,7 +4290,21 @@
             },
             {
               "type": "spawn",
-              "location": "silver_ward.council",
+              "location": "silver_council_6",
+              "tag": "story_a6_council",
+              "name": {
+                "text": "Guard-Sergeant Pell",
+                "color": "white"
+              },
+              "npc": {
+                "form": "player",
+                "skin": "lotmcraft:textures/entity/npc/knight.png"
+              },
+              "yaw": 0
+            },
+            {
+              "type": "spawn",
+              "location": "silver_speaker",
               "tag": "story_a6_speaker",
               "name": {
                 "text": "First Speaker Aurenne",
@@ -4184,8 +4323,8 @@
         {
           "type": "trigger",
           "id": "a6_council",
-          "description": "Meet the council",
-          "waypoint": "silver_ward.council"
+          "description": "Go with the guards to the council in the square",
+          "waypoint": "silver_speaker"
         },
         {
           "type": "trigger",
@@ -4196,7 +4335,7 @@
           "type": "trigger",
           "id": "a6_reveal",
           "description": "Hear the council's news",
-          "waypoint": "silver_ward.council"
+          "waypoint": "silver_speaker"
         }
       ],
       "on_complete": [
@@ -4329,7 +4468,7 @@
           "speaker": "Lampwright Hesk",
           "lines": [
             "The old manual says it plainly, and nobody's understood it in three hundred years:",
-            "'First the dark, then the touch, then the blaze.' Feed it your light like that. At the core."
+            "'First the dark, then the touch, then the blaze.' Feed it your light like that. At the foot of the lamp column, in the square."
           ]
         }
       ],
@@ -4338,7 +4477,7 @@
           "type": "trigger",
           "id": "a6_engine_done",
           "description": "Feed the engine your light, in the right order",
-          "waypoint": "silver_ward.engine_core"
+          "waypoint": "silver_engine"
         }
       ],
       "on_complete": [
@@ -4374,7 +4513,7 @@
     "a6_breach": {
       "chapter": "act6",
       "title": "The Breach",
-      "description": "[Combat] The east wall keeps breaking, and your light is drawing things to it. Hold it.",
+      "description": "[Combat] Things keep coming at the east gate, and your light is drawing more of them. Hold it.",
       "on_start": [
         {
           "type": "set_var",
@@ -4405,9 +4544,9 @@
       "objectives": [
         {
           "type": "reach",
-          "location": "silver_ward.breach",
+          "location": "silver_breach",
           "radius": 8,
-          "description": "Hold the breach in the east wall",
+          "description": "Hold the east gate",
           "name": "the breach"
         },
         {
@@ -4427,7 +4566,7 @@
               "conditions": [
                 {
                   "type": "near",
-                  "location": "silver_ward.breach",
+                  "location": "silver_breach",
                   "radius": 20
                 },
                 {
@@ -4456,21 +4595,21 @@
               {
                 "type": "spawn",
                 "entity": "lotmcraft:degenerate",
-                "location": "silver_ward.breach_out",
+                "location": "silver_breach_out",
                 "dz": -3,
                 "tag": "story_a6_breach"
               },
               {
                 "type": "spawn",
                 "entity": "lotmcraft:shadow_lurker",
-                "location": "silver_ward.breach_out",
+                "location": "silver_breach_out",
                 "dz": 0,
                 "tag": "story_a6_breach"
               },
               {
                 "type": "spawn",
                 "entity": "lotmcraft:degenerate",
-                "location": "silver_ward.breach_out",
+                "location": "silver_breach_out",
                 "dz": 3,
                 "tag": "story_a6_breach"
               }
@@ -4504,16 +4643,16 @@
     },
     "a6_traitor": {
       "chapter": "act6",
-      "title": "The Traitor in the Archive",
-      "description": "[Investigation] Someone in the city has been feeding the convoy information. Three clues in the archive, three suspects.",
+      "title": "The Patrol's Report",
+      "description": "[Investigation] The only people in the city who have seen the strangers are the three scouts of the Fourth Patrol - and their stories don't agree. Hear each of them, then tell the council whose account is true.",
       "mode": "sequential",
       "on_start": [
         {
           "type": "spawn",
-          "location": "silver_ward.suspect_1",
+          "location": "silver_scout_1",
           "tag": "story_a6_tobiah",
           "name": {
-            "text": "Clerk Tobiah",
+            "text": "Scout Tobiah",
             "color": "gold"
           },
           "npc": {
@@ -4525,10 +4664,10 @@
         },
         {
           "type": "spawn",
-          "location": "silver_ward.suspect_2",
+          "location": "silver_scout_2",
           "tag": "story_a6_wenna",
           "name": {
-            "text": "Wenna, lampwright's apprentice",
+            "text": "Scout Wenna",
             "color": "gold"
           },
           "npc": {
@@ -4541,10 +4680,10 @@
         },
         {
           "type": "spawn",
-          "location": "silver_ward.suspect_3",
+          "location": "silver_scout_3",
           "tag": "story_a6_ambrose",
           "name": {
-            "text": "Courier Ambrose",
+            "text": "Scout Ambrose",
             "color": "gold"
           },
           "npc": {
@@ -4553,21 +4692,29 @@
           },
           "yaw": 180,
           "unique": true
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "First Speaker Aurenne",
+          "lines": [
+            "Three scouts, one patrol, three stories. Find out what they really saw. It matters more than they know."
+          ]
         }
       ],
       "objectives": [
         {
           "type": "trigger",
           "id": "a6_clue",
-          "description": "Search the archive (three clues)",
+          "description": "Hear the three scouts of the Fourth Patrol",
           "count": 3,
-          "waypoint": "silver_ward.archive"
+          "waypoint": "silver_square"
         },
         {
           "type": "trigger",
           "id": "a6_accused",
-          "description": "Name the spy to the council",
-          "waypoint": "silver_ward.council"
+          "description": "Tell the council whose account is true",
+          "waypoint": "silver_speaker"
         }
       ]
     },
@@ -4593,8 +4740,8 @@
           "target": "all",
           "speaker": "First Speaker Aurenne",
           "lines": [
-            "One more thing. The foreigners asked our guides about a place we don't name. A sealed place, guarded.",
-            "If you want to understand what they're doing with her, the answer is there. We think. We've never gone in."
+            "One more thing. Before the column went to the court, our patrol saw it turn aside - toward a place we don't name. A sealed place.",
+            "If you want to understand what they're doing with her, the answer may be there. We've never gone in. Nobody who did came out the same."
           ]
         }
       ],
@@ -4611,54 +4758,6 @@
               "tag": "story_a6_scouts"
             },
             {
-              "type": "spawn",
-              "location": "chernobyl",
-              "tag": "story_a6_warden_npc",
-              "name": {
-                "text": "A warden",
-                "color": "dark_green"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/sorcerer.png",
-                "look_at_players": false
-              },
-              "yaw": 0,
-              "dx": -3
-            },
-            {
-              "type": "spawn",
-              "location": "chernobyl",
-              "tag": "story_a6_warden_npc",
-              "name": {
-                "text": "A warden",
-                "color": "dark_green"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/sorcerer.png",
-                "look_at_players": false
-              },
-              "yaw": 0,
-              "dz": 2
-            },
-            {
-              "type": "spawn",
-              "location": "chernobyl",
-              "tag": "story_a6_warden_npc",
-              "name": {
-                "text": "A warden",
-                "color": "dark_green"
-              },
-              "npc": {
-                "form": "player",
-                "skin": "lotmcraft:textures/entity/npc/sorcerer.png",
-                "look_at_players": false
-              },
-              "yaw": 0,
-              "dx": 3
-            },
-            {
               "type": "ember",
               "flicker": true
             },
@@ -4667,7 +4766,8 @@
               "lock": true,
               "hide_hud": true,
               "mute_music": false,
-              "letterbox": true
+              "letterbox": true,
+              "until_dialogue": true
             },
             {
               "type": "camera",
@@ -4689,7 +4789,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Three figures in long coats, standing in a row. They don't move. They don't look at me.",
+                  "text": "A door in the hillside, half-buried, older than the hill. No lock. No handle. Nobody.",
                   "color": "gray",
                   "italic": true
                 },
@@ -4703,16 +4803,8 @@
           ]
         },
         {
-          "type": "trigger",
-          "id": "a6_word",
-          "description": "Ask the wardens what they protect"
-        },
-        {
-          "type": "reach",
-          "location": "chernobyl.entrance",
-          "radius": 5,
+          "type": "condition",
           "description": "Go in",
-          "name": "the entrance",
           "on_complete": [
             {
               "type": "ember",
@@ -4735,7 +4827,28 @@
                 }
               ]
             }
-          ]
+          ],
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "near",
+                "location": "chernobyl.entrance",
+                "radius": 9
+              },
+              {
+                "type": "near",
+                "location": "chernobyl.center",
+                "radius": 26
+              },
+              {
+                "type": "near",
+                "location": "chernobyl.deep",
+                "radius": 30
+              }
+            ]
+          },
+          "waypoint": "chernobyl.entrance"
         },
         {
           "type": "reach",
@@ -4963,7 +5076,7 @@
                   "speaker": "A warden",
                   "lines": [
                     {
-                      "text": "The three of them stand in the doorway behind you. All at once they speak.",
+                      "text": "Three figures in long coats come out of the dark behind you, as if the walls had been holding them. All at once they speak.",
                       "color": "gray",
                       "italic": true
                     },
@@ -5213,7 +5326,8 @@
           "type": "start_quest",
           "quest": "act6_road"
         }
-      ]
+      ],
+      "requires_sequence": 5
     },
     "act6_road": {
       "chapter": "act6",
@@ -5331,7 +5445,8 @@
               "lock": true,
               "hide_hud": true,
               "mute_music": false,
-              "letterbox": true
+              "letterbox": true,
+              "until_dialogue": true
             },
             {
               "type": "camera",
@@ -5454,6 +5569,285 @@
           ]
         }
       ]
+    },
+    "a6_camp_away": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "done6.a6_camp"
+        },
+        {
+          "type": "not",
+          "condition": {
+            "type": "near",
+            "location": "weeping_forest.fire",
+            "radius": 70
+          }
+        },
+        {
+          "type": "var",
+          "name": "a6_camp_left",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "a6_camp_left",
+          "value": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "a6_camp_turned": {
+      "chapter": "act6",
+      "title": "What the Land Does",
+      "description": "The camp in the Weeping Forest. Something is wrong with the fire.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "a6_camp_left"
+        },
+        {
+          "type": "near",
+          "location": "weeping_forest.fire",
+          "radius": 22
+        },
+        {
+          "type": "var",
+          "name": "a6_camp_turned_seen",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "a6_camp_turned_seen",
+          "value": 1
+        },
+        {
+          "type": "npc",
+          "tag": "story_a6_mara",
+          "vanish": {
+            "when": "now",
+            "effect": "none"
+          }
+        },
+        {
+          "type": "npc",
+          "tag": "story_a6_oswin",
+          "vanish": {
+            "when": "now",
+            "effect": "none"
+          }
+        },
+        {
+          "type": "npc",
+          "tag": "story_a6_tamsin",
+          "vanish": {
+            "when": "now",
+            "effect": "none"
+          }
+        },
+        {
+          "type": "spawn",
+          "entity": "lotmcraft:degenerate",
+          "location": "weeping_forest.stranger_1",
+          "tag": "story_a6_turned",
+          "name": {
+            "text": "What was Mara",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "spawn",
+          "entity": "lotmcraft:degenerate",
+          "location": "weeping_forest.stranger_2",
+          "tag": "story_a6_turned",
+          "name": {
+            "text": "What was Oswin",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "spawn",
+          "entity": "lotmcraft:degenerate",
+          "location": "weeping_forest.stranger_3",
+          "tag": "story_a6_turned",
+          "name": {
+            "text": "What was Tamsin",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "sound",
+          "sound": "minecraft:entity.zombie_villager.converted",
+          "volume": 1.0,
+          "pitch": 0.5
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "The fire is still burning. They're still sitting round it - and then they stand up, all at once, in a way people don't.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "Bark where Oswin's hand was. Mara's eyes gone white as the glowing caps overhead. Tamsin's smile, wider than a face.",
+              "color": "gray",
+              "italic": true
+            },
+            {
+              "text": "The city said it: everyone who lives out in the dark turns, sooner or later. All I did was give them one good night first.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_a6_turned",
+          "count": 3,
+          "description": "Put them to rest"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "I leave the fire burning. It seems like the least I can do.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        },
+        {
+          "type": "sanity",
+          "amount": -0.08
+        }
+      ]
+    },
+    "a6_ilka_away": {
+      "hidden": true,
+      "silent": true,
+      "start_when": [
+        {
+          "type": "var",
+          "name": "done6.a6_lantern"
+        },
+        {
+          "type": "quest_completed",
+          "quest": "a6_lantern"
+        },
+        {
+          "type": "not",
+          "condition": {
+            "type": "near",
+            "location": "fl_shrine",
+            "radius": 70
+          }
+        },
+        {
+          "type": "var",
+          "name": "a6_ilka_left",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "a6_ilka_left",
+          "value": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "wait",
+          "seconds": 1,
+          "hidden": true
+        }
+      ]
+    },
+    "a6_ilka_turned": {
+      "chapter": "act6",
+      "title": "The Shrine",
+      "description": "Ilka said she'd wait at the shrine for the next one with a light.",
+      "start_when": [
+        {
+          "type": "var",
+          "name": "a6_ilka_left"
+        },
+        {
+          "type": "near",
+          "location": "fl_shrine",
+          "radius": 18
+        },
+        {
+          "type": "var",
+          "name": "a6_ilka_turned_seen",
+          "invert": true
+        }
+      ],
+      "on_start": [
+        {
+          "type": "set_var",
+          "name": "a6_ilka_turned_seen",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "entity": "lotmcraft:degenerate",
+          "location": "fl_shrine",
+          "dx": 2,
+          "tag": "story_a6_ilka_turned",
+          "name": {
+            "text": "What was Ilka",
+            "color": "dark_red"
+          }
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "She did wait. The dark doesn't go into shrines, she said. It didn't need to - it was already in her.",
+              "color": "gray",
+              "italic": true
+            }
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "tag": "story_a6_ilka_turned",
+          "count": 1,
+          "description": "Put her to rest"
+        }
+      ],
+      "on_complete": [
+        {
+          "type": "sanity",
+          "amount": -0.05
+        }
+      ]
     }
   },
   "interactions": [
@@ -5473,7 +5867,7 @@
           "target": "all",
           "speaker": "Ilka, a wanderer",
           "lines": [
-            "Your light - oh, gods, a light. Mine went out three... I don't know. There aren't days here.",
+            "Your light - oh, gods, a light. Mine went out three... I don't know. There aren't days here. Not since the Vigil put us ashore.",
             "There's a shrine west of here. The dark doesn't go in shrines. Walk me there? I'll stay close. I'll stay so close."
           ]
         },
@@ -5913,7 +6307,8 @@
           },
           "lore": [
             "Warm. It hums faintly."
-          ]
+          ],
+          "custom_model_data": 731022
         },
         {
           "type": "sanity",
@@ -5984,7 +6379,8 @@
           },
           "lore": [
             "Warm. It hums faintly."
-          ]
+          ],
+          "custom_model_data": 731022
         },
         {
           "type": "sanity",
@@ -6055,7 +6451,8 @@
           },
           "lore": [
             "Warm. It hums faintly."
-          ]
+          ],
+          "custom_model_data": 731022
         },
         {
           "type": "sanity",
@@ -6080,12 +6477,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "A Mapmaker's Note",
-          "author": "Ansgar Vell",
-          "pages": [
-            "Day 31. The plains are walking. Not the creatures - the PLAINS. I mark my camp and in the morning it's half a mile west. Ruined guardians that way. One of them breathes."
-          ]
+          "type": "document",
+          "id": "a_mapmaker_s_note"
         },
         {
           "type": "trigger",
@@ -6106,12 +6499,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "A Mapmaker's Note",
-          "author": "Ansgar Vell",
-          "pages": [
-            "Day 58. A god's city, drowned. The heads remember being prayed to. East of here an old forge still smokes. I didn't go in. I'm a mapmaker, not a fool."
-          ]
+          "type": "document",
+          "id": "a_mapmaker_s_note_a6_note_drowned_quarter"
         },
         {
           "type": "trigger",
@@ -6132,12 +6521,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "A Mapmaker's Note",
-          "author": "Ansgar Vell",
-          "pages": [
-            "Day 90-something. There's a well out past the glowing trees that talks. It offered me a way home. I said no. I'm starting to think that was the mistake."
-          ]
+          "type": "document",
+          "id": "a_mapmaker_s_note_a6_note_weeping_forest"
         },
         {
           "type": "trigger",
@@ -6178,8 +6563,8 @@
           "target": "all",
           "speaker": "Mara of the Salt",
           "lines": [
-            "Mara. Salt-trader, once. Came over on a ship nobody remembers sending.",
-            "Saw grey coats pass a week back. They had a woman. She was singing - in her sleep, I think."
+            "Mara. Salt-trader, once. I came over on the Vigil - the Church's second ship, eleven years ago. Forty of us walked up those giant steps. Four are left, if you count Tamsin.",
+            "People in grey passed a week back, on the far side of the trees. A woman on a litter between them, singing in her sleep. We kept our heads down. You learn to, here."
           ]
         },
         {
@@ -6209,8 +6594,20 @@
           "target": "all",
           "speaker": "Brother Oswin",
           "lines": [
-            "Brother Oswin. My order sent seven of us. I'm the order now.",
+            "Brother Oswin. Same ship. My order sent seven of us to find out where the gods went. I'm the order now.",
             "Don't trust anything here that's kind to you without a reason. Including me."
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "You",
+          "lines": [
+            {
+              "text": "He keeps his left hand in his sleeve. When the fire catches it, the skin there looks like bark.",
+              "color": "gray",
+              "italic": true
+            }
           ]
         },
         {
@@ -6301,6 +6698,35 @@
         {
           "type": "if",
           "condition": {
+            "type": "var",
+            "name": "a6_tamsin_who",
+            "invert": true
+          },
+          "then": [
+            {
+              "type": "set_var",
+              "name": "a6_tamsin_who",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Old Tamsin, trader",
+              "lines": [
+                "Off the Vigil, same as the rest. I trade what the dead don't need any more. There's always plenty of that.",
+                "The city? Won't let us in. Says we're 'turning'. Hah. Look at me. Do I look like I'm turning?",
+                {
+                  "text": "Her smile has one tooth too many.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "condition": {
             "type": "has_item",
             "item": "minecraft:emerald",
             "count": 4
@@ -6369,14 +6795,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Half-burned Book",
-          "author": "-",
-          "pages": [
-            "...and when the gods fell the light went out of the land, and only what carried its own light could live...",
-            "...the giants built a court at the edge of the sea, and at its heart a palace for the one who sleeps, who will wake when...",
-            "(The rest is ash.)"
-          ]
+          "type": "document",
+          "id": "half_burned_book"
         }
       ]
     },
@@ -6434,9 +6854,10 @@
           "speaker": "First Speaker Aurenne",
           "lines": [
             "We are the City of Silver. Our grandparents' grandparents' grandparents came here when the gods fell, and the land closed behind them.",
-            "We have lamps, because without them we die. We have walls, because without them we die slower.",
+            "We have lamps, because without them we die. We have walls, because without them we die slower. And we have rules, because everyone who lives out in the dark turns, sooner or later.",
+            "You'll sleep in the gatehouse, under watch. Don't take it personally. We've buried people who were kind to us.",
             "There is one door out of this land: the Giant King's Court, on the shore, where the Dark Angel Sasrir sleeps. We have tried to open it for three hundred years.",
-            "And now you walk in carrying a light we've never seen. The council wants to study it. Some of my people think you're a sign. I think you're a question."
+            "And now you walk in carrying a light we've never seen. Some of my people think you're a sign. I think you're a question."
           ]
         },
         {
@@ -6503,20 +6924,15 @@
           "target": "all",
           "speaker": "First Speaker Aurenne",
           "lines": [
-            "You've earned the truth. Foreigners came through a few weeks ago, in grey. With them, a woman, bound, carried. She was singing in her sleep.",
-            "They went to the court. To the palace at its heart, where the sleeper is. Whatever they mean to do, they mean to do it there.",
+            "You've earned the truth - what little we have. A fortnight ago one of our patrols lay on the ridge above the plain and watched a column of strangers go by.",
+            "People in grey. A woman on a litter between them, bound, singing in her sleep. They never came near our walls, and our scouts were wise enough not to go near them.",
+            "They went toward the court. To the palace at its heart, where the sleeper is. Whatever they mean to do, they mean to do it there.",
             "And this - our oldest records. I think you should have it."
           ]
         },
         {
-          "type": "give_book",
-          "title": "The Silver Records: Of Lights",
-          "author": "The City of Silver",
-          "pages": [
-            "Of the lights of the land after the fall: the lamp-light, which we make; the god-light, which remains in places; and the LIGHT THAT HIDES.",
-            "The light that hides is not seen, but it is felt: around one who carries it, eyes slide, blows go wide, the dark forgets.",
-            "It is said to be the gift of One above all gods, who folds away what He cannot read, so that no other may read it either."
-          ]
+          "type": "document",
+          "id": "the_silver_records_of_lights"
         },
         {
           "type": "brewing_kit",
@@ -6566,7 +6982,7 @@
     {
       "id": "a6_engine_core",
       "block": {
-        "location": "silver_ward.engine_core",
+        "location": "silver_engine",
         "radius": 3
       },
       "if": {
@@ -6588,111 +7004,6 @@
         {
           "type": "show_choice",
           "choice": "a6_engine"
-        }
-      ]
-    },
-    {
-      "id": "a6_clue_1",
-      "block": {
-        "location": "silver_ward.clue_1",
-        "radius": 2.5
-      },
-      "if": {
-        "type": "quest_active",
-        "quest": "a6_traitor"
-      },
-      "once": true,
-      "actions": [
-        {
-          "type": "dialogue",
-          "target": "all",
-          "speaker": "You",
-          "lines": [
-            {
-              "text": "A ledger with the Order's cipher in the margin - written by a clerk's hand, very neat.",
-              "color": "gray",
-              "italic": true
-            }
-          ]
-        },
-        {
-          "type": "add_var",
-          "name": "a6_clues",
-          "amount": 1
-        },
-        {
-          "type": "trigger",
-          "id": "a6_clue"
-        }
-      ]
-    },
-    {
-      "id": "a6_clue_2",
-      "block": {
-        "location": "silver_ward.clue_2",
-        "radius": 2.5
-      },
-      "if": {
-        "type": "quest_active",
-        "quest": "a6_traitor"
-      },
-      "once": true,
-      "actions": [
-        {
-          "type": "dialogue",
-          "target": "all",
-          "speaker": "You",
-          "lines": [
-            {
-              "text": "A grey thread caught on the archive's back door. Wool, good quality. Not city wool.",
-              "color": "gray",
-              "italic": true
-            }
-          ]
-        },
-        {
-          "type": "add_var",
-          "name": "a6_clues",
-          "amount": 1
-        },
-        {
-          "type": "trigger",
-          "id": "a6_clue"
-        }
-      ]
-    },
-    {
-      "id": "a6_clue_3",
-      "block": {
-        "location": "silver_ward.clue_3",
-        "radius": 2.5
-      },
-      "if": {
-        "type": "quest_active",
-        "quest": "a6_traitor"
-      },
-      "once": true,
-      "actions": [
-        {
-          "type": "dialogue",
-          "target": "all",
-          "speaker": "You",
-          "lines": [
-            {
-              "text": "A sealing-wax stamp, hidden in a drawer of the clerks' desk: an eye in a doorway.",
-              "color": "gray",
-              "italic": true
-            }
-          ]
-        },
-        {
-          "type": "add_var",
-          "name": "a6_clues",
-          "amount": 1
-        },
-        {
-          "type": "trigger",
-          "id": "a6_clue"
         }
       ]
     },
@@ -6733,18 +7044,38 @@
         "type": "quest_active",
         "quest": "a6_traitor"
       },
+      "once": true,
+      "priority": 12,
       "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Scout Tobiah",
+          "lines": [
+            "We walked right up to them. I spoke to their leader - a tall man, a voice like a priest.",
+            "He said they'd come to free the sleeper. Offered to take me along. I said no, of course."
+          ]
+        },
         {
           "type": "dialogue",
           "target": "all",
           "speaker": "You",
           "lines": [
             {
-              "text": "Tobiah keeps his sleeves very clean. His fingers are inky.",
+              "text": "He talks fast, and never once says which way they were going.",
               "color": "gray",
               "italic": true
             }
           ]
+        },
+        {
+          "type": "add_var",
+          "name": "a6_clues",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a6_clue"
         }
       ]
     },
@@ -6757,18 +7088,38 @@
         "type": "quest_active",
         "quest": "a6_traitor"
       },
+      "once": true,
+      "priority": 12,
       "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Scout Wenna",
+          "lines": [
+            "We lay on the ridge and didn't breathe. Eight of them, grey coats, a litter.",
+            "The woman on it was singing. Not words. And at the stones they turned aside - toward the sealed place - before the court."
+          ]
+        },
         {
           "type": "dialogue",
           "target": "all",
           "speaker": "You",
           "lines": [
             {
-              "text": "Wenna smells of lamp oil. She talks about the engine like it's a sick friend.",
+              "text": "Mud on her knees, still, from the ridge. Her hands shake when she says 'singing'.",
               "color": "gray",
               "italic": true
             }
           ]
+        },
+        {
+          "type": "add_var",
+          "name": "a6_clues",
+          "amount": 1
+        },
+        {
+          "type": "trigger",
+          "id": "a6_clue"
         }
       ]
     },
@@ -6781,60 +7132,38 @@
         "type": "quest_active",
         "quest": "a6_traitor"
       },
+      "once": true,
+      "priority": 12,
       "actions": [
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Scout Ambrose",
+          "lines": [
+            "Giants. Three of them, taller than the wall, walking in the dark with lanterns for eyes.",
+            "We ran. Any sane man runs. Write that down."
+          ]
+        },
         {
           "type": "dialogue",
           "target": "all",
           "speaker": "You",
           "lines": [
             {
-              "text": "Ambrose can't read. He says so proudly, twice.",
+              "text": "He believes every word. He's been drinking since he got back.",
               "color": "gray",
               "italic": true
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "a6_warden_word",
-      "entity": {
-        "tag": "story_a6_warden_npc"
-      },
-      "if": {
-        "type": "quest_active",
-        "quest": "act6_chernobyl"
-      },
-      "actions": [
-        {
-          "type": "dialogue",
-          "target": "all",
-          "speaker": "A warden",
-          "lines": [
-            {
-              "text": "You ask what they guard. All three answer together, in the same breath.",
-              "color": "gray",
-              "italic": true
-            },
-            "Dawn."
-          ]
         },
         {
-          "type": "dialogue",
-          "target": "all",
-          "speaker": "A warden",
-          "lines": [
-            {
-              "text": "You ask again.",
-              "color": "gray",
-              "italic": true
-            },
-            "Dawn."
-          ]
+          "type": "add_var",
+          "name": "a6_clues",
+          "amount": 1
         },
         {
           "type": "trigger",
-          "id": "a6_word"
+          "id": "a6_clue"
         }
       ]
     }
@@ -6864,7 +7193,7 @@
         },
         {
           "id": "breach",
-          "text": "The Breach: hold the east wall against what your light draws in",
+          "text": "The Breach: hold the east gate against what your light draws in",
           "actions": [
             {
               "type": "set_var",
@@ -6879,7 +7208,7 @@
         },
         {
           "id": "archive",
-          "text": "The Traitor in the Archive: find the Order's spy",
+          "text": "The Patrol's Report: find out what the scouts really saw",
           "actions": [
             {
               "type": "set_var",
@@ -7060,143 +7389,6 @@
         }
       ],
       "decided_by": "self"
-    },
-    {
-      "id": "a6_accuse",
-      "speaker": "First Speaker Aurenne",
-      "lines": [
-        "Well? Who has been talking to the grey coats?"
-      ],
-      "options": [
-        {
-          "id": "tobiah",
-          "text": "Clerk Tobiah",
-          "actions": [
-            {
-              "type": "set_var",
-              "name": "act6_spy_caught",
-              "value": 1
-            },
-            {
-              "type": "add_var",
-              "name": "a6_relation",
-              "amount": 2
-            },
-            {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "Clerk Tobiah",
-              "lines": [
-                "...They promised me a way out. Everyone wants out. I just wanted it sooner."
-              ]
-            },
-            {
-              "type": "npc",
-              "tag": "story_a6_tobiah",
-              "vanish": {
-                "when": "now",
-                "effect": "none"
-              }
-            },
-            {
-              "type": "trigger",
-              "id": "a6_accused"
-            },
-            {
-              "type": "trigger",
-              "id": "a6_task_done"
-            }
-          ]
-        },
-        {
-          "id": "wenna",
-          "text": "Wenna",
-          "actions": [
-            {
-              "type": "add_var",
-              "name": "a6_relation",
-              "amount": -2
-            },
-            {
-              "type": "set_var",
-              "name": "act6_spotted",
-              "value": 1
-            },
-            {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "Wenna",
-              "lines": [
-                "Me? I've never even seen a grey coat! Please -"
-              ]
-            },
-            {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "You",
-              "lines": [
-                {
-                  "text": "Later, someone says a clerk left by the north gate in the night. Nobody stopped him.",
-                  "color": "gray",
-                  "italic": true
-                }
-              ]
-            },
-            {
-              "type": "trigger",
-              "id": "a6_accused"
-            },
-            {
-              "type": "trigger",
-              "id": "a6_task_done"
-            }
-          ]
-        },
-        {
-          "id": "ambrose",
-          "text": "Courier Ambrose",
-          "actions": [
-            {
-              "type": "add_var",
-              "name": "a6_relation",
-              "amount": -2
-            },
-            {
-              "type": "set_var",
-              "name": "act6_spotted",
-              "value": 1
-            },
-            {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "Courier Ambrose",
-              "lines": [
-                "I carry letters. I don't read them. Gods, I don't READ them -"
-              ]
-            },
-            {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "You",
-              "lines": [
-                {
-                  "text": "Later, someone says a clerk left by the north gate in the night. Nobody stopped him.",
-                  "color": "gray",
-                  "italic": true
-                }
-              ]
-            },
-            {
-              "type": "trigger",
-              "id": "a6_accused"
-            },
-            {
-              "type": "trigger",
-              "id": "a6_task_done"
-            }
-          ]
-        }
-      ]
     },
     {
       "id": "a6_bargain",
@@ -7430,6 +7622,206 @@
         }
       ],
       "decided_by": "self"
+    },
+    {
+      "id": "a6_accuse",
+      "speaker": "First Speaker Aurenne",
+      "lines": [
+        "Well? Whose account goes in the records?"
+      ],
+      "options": [
+        {
+          "id": "tobiah",
+          "text": "Tobiah's",
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "a6_relation",
+              "amount": -1
+            },
+            {
+              "type": "set_var",
+              "name": "act6_spotted",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "First Speaker Aurenne",
+              "lines": [
+                "...Tobiah. Who talked with them. Very well. We'll prepare for guests, then."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "Later, Wenna catches my sleeve in the street. 'He was behind us the whole time. He never went near them.'",
+                  "color": "gray",
+                  "italic": true
+                }
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a6_accused"
+            },
+            {
+              "type": "trigger",
+              "id": "a6_task_done"
+            }
+          ]
+        },
+        {
+          "id": "wenna",
+          "text": "Wenna's",
+          "actions": [
+            {
+              "type": "set_var",
+              "name": "act6_spy_caught",
+              "value": 1
+            },
+            {
+              "type": "add_var",
+              "name": "a6_relation",
+              "amount": 2
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "First Speaker Aurenne",
+              "lines": [
+                "The ridge. The singing. Toward the sealed place. Yes - that sounds like a true thing. True things usually do."
+              ]
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "Scout Wenna",
+              "lines": [
+                "Thank you. Nobody wanted it to be that."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a6_accused"
+            },
+            {
+              "type": "trigger",
+              "id": "a6_task_done"
+            }
+          ]
+        },
+        {
+          "id": "ambrose",
+          "text": "Ambrose's",
+          "actions": [
+            {
+              "type": "add_var",
+              "name": "a6_relation",
+              "amount": -2
+            },
+            {
+              "type": "set_var",
+              "name": "act6_spotted",
+              "value": 1
+            },
+            {
+              "type": "dialogue",
+              "target": "all",
+              "speaker": "First Speaker Aurenne",
+              "lines": [
+                "Giants. In the dark. ...We'll double the wall, then. And stop the patrols."
+              ]
+            },
+            {
+              "type": "trigger",
+              "id": "a6_accused"
+            },
+            {
+              "type": "trigger",
+              "id": "a6_task_done"
+            }
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "documents": {
+    "the_cartographer_s_map": {
+      "title": "The Cartographer's Map",
+      "author": "Ansgar Vell, mapmaker (dead)",
+      "style": "map",
+      "pages": [
+        "Pieced together from three notes.\n\nWEST: a ring of broken guardians.\nEAST: an old forge, still warm.\nINLAND: a well that talks.",
+        "And beyond them all, where the lamps never go out: THE CITY OF SILVER. Lamps that never go out, and crossbows on every wall. They don't open the gate for anyone they can't see clearly. I watched them shoot a man who walked out of the dark. He wasn't a man any more."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act6_complete"
+      }
+    },
+    "a_mapmaker_s_note": {
+      "title": "A Mapmaker's Note",
+      "author": "Ansgar Vell",
+      "style": "map",
+      "pages": [
+        "Day 31. The plains are walking. Not the creatures - the PLAINS. I mark my camp and in the morning it's half a mile west. Ruined guardians that way. One of them breathes."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "a6_cartographer"
+      }
+    },
+    "a_mapmaker_s_note_a6_note_drowned_quarter": {
+      "title": "A Mapmaker's Note",
+      "author": "Ansgar Vell",
+      "style": "map",
+      "pages": [
+        "Day 58. A god's city, drowned. The heads remember being prayed to. East of here an old forge still smokes. I didn't go in. I'm a mapmaker, not a fool."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "a6_cartographer"
+      }
+    },
+    "a_mapmaker_s_note_a6_note_weeping_forest": {
+      "title": "A Mapmaker's Note",
+      "author": "Ansgar Vell",
+      "style": "map",
+      "pages": [
+        "Day 90-something. There's a well out past the glowing trees that talks. It offered me a way home. I said no. I'm starting to think that was the mistake."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "a6_cartographer"
+      }
+    },
+    "half_burned_book": {
+      "title": "Half-burned Book",
+      "author": "-",
+      "style": "book",
+      "pages": [
+        "...and when the gods fell the light went out of the land, and only what carried its own light could live...",
+        "...the giants built a court at the edge of the sea, and at its heart a palace for the one who sleeps, who will wake when...",
+        "(The rest is ash.)"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act6_complete"
+      }
+    },
+    "the_silver_records_of_lights": {
+      "title": "The Silver Records: Of Lights",
+      "author": "The City of Silver",
+      "style": "book",
+      "pages": [
+        "Of the lights of the land after the fall: the lamp-light, which we make; the god-light, which remains in places; and the LIGHT THAT HIDES.",
+        "The light that hides is not seen, but it is felt: around one who carries it, eyes slide, blows go wide, the dark forgets.",
+        "It is said to be the gift of One above all gods, who folds away what He cannot read, so that no other may read it either."
+      ]
+    }
+  }
 }

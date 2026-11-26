@@ -217,6 +217,14 @@ public class EternalDaytimeAbility extends Ability {
             }
 
             reveal(level, entity);
+            if (BeyonderData.getSequence(entity) > domain.casterSequence) dispelInvisibility(level, entity);
+        }
+    }
+
+    private static void dispelInvisibility(ServerLevel level, LivingEntity entity) {
+        entity.removeEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY);
+        for (de.jakob.lotm.beyonders.abilities.core.ToggleAbility toggle : de.jakob.lotm.beyonders.abilities.core.ToggleAbility.getActiveAbilitiesForEntity(entity)) {
+            if (de.jakob.lotm.beyonders.abilities.sun.notarization.decree.Decrees.HIDING.contains(toggle.getId())) toggle.forceCancel(level, entity);
         }
     }
 

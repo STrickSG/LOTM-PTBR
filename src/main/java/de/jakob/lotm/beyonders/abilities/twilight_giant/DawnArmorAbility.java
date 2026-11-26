@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.sun.HolyEquipmentAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.BeyonderData;
@@ -58,10 +59,11 @@ public class DawnArmorAbility extends ToggleAbility {
         if (level instanceof ServerLevel serverLevel) SilverArmorAbility.dismiss(serverLevel, entity);
         if (!(entity instanceof Player player)) return;
         float reduction = reduction(BeyonderData.getSequence(player));
-        equip(player, EquipmentSlot.HEAD, piece(level, ModItems.DAWN_HELMET.get(), ArsenalOfDawnAbility.HELMET, reduction, EquipmentSlotGroup.HEAD));
-        equip(player, EquipmentSlot.CHEST, piece(level, ModItems.DAWN_CHESTPLATE.get(), ArsenalOfDawnAbility.CHESTPLATE, reduction, EquipmentSlotGroup.CHEST));
-        equip(player, EquipmentSlot.LEGS, piece(level, ModItems.DAWN_LEGGINGS.get(), ArsenalOfDawnAbility.LEGGINGS, reduction, EquipmentSlotGroup.LEGS));
-        equip(player, EquipmentSlot.FEET, piece(level, ModItems.DAWN_BOOTS.get(), ArsenalOfDawnAbility.BOOTS, reduction, EquipmentSlotGroup.FEET));
+        double factor = HolyEquipmentAbility.tierFactor(Math.max(0, Math.min(BeyonderData.getSequence(player), 4)));
+        equip(player, EquipmentSlot.HEAD, piece(level, ModItems.DAWN_HELMET.get(), ArsenalOfDawnAbility.HELMET, reduction, 3, factor, EquipmentSlotGroup.HEAD));
+        equip(player, EquipmentSlot.CHEST, piece(level, ModItems.DAWN_CHESTPLATE.get(), ArsenalOfDawnAbility.CHESTPLATE, reduction, 8, factor, EquipmentSlotGroup.CHEST));
+        equip(player, EquipmentSlot.LEGS, piece(level, ModItems.DAWN_LEGGINGS.get(), ArsenalOfDawnAbility.LEGGINGS, reduction, 6, factor, EquipmentSlotGroup.LEGS));
+        equip(player, EquipmentSlot.FEET, piece(level, ModItems.DAWN_BOOTS.get(), ArsenalOfDawnAbility.BOOTS, reduction, 3, factor, EquipmentSlotGroup.FEET));
         if (level instanceof ServerLevel serverLevel) {
             ParticleUtil.spawnParticles(serverLevel, ParticleTypes.END_ROD, player.position().add(0, 1.2, 0), 40, 0.5, 0.8, 0.5, 0.05);
         }
@@ -87,10 +89,11 @@ public class DawnArmorAbility extends ToggleAbility {
         };
     }
 
-    private static ItemStack piece(Level level, Item base, String kind, float reduction, EquipmentSlotGroup slot) {
+    private static ItemStack piece(Level level, Item base, String kind, float reduction, int armor, double factor, EquipmentSlotGroup slot) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "dawn_" + kind + "_armor");
         ItemAttributeModifiers modifiers = ItemAttributeModifiers.builder()
-                .add(Attributes.ARMOR, new AttributeModifier(id, 0, AttributeModifier.Operation.ADD_VALUE), slot)
+                .add(Attributes.ARMOR, new AttributeModifier(id, armor * factor, AttributeModifier.Operation.ADD_VALUE), slot)
+                .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "dawn_" + kind + "_toughness"), 3 * factor, AttributeModifier.Operation.ADD_VALUE), slot)
                 .build()
                 .withTooltip(false);
         ItemStack stack = ArsenalOfDawnAbility.create(base, kind, modifiers);

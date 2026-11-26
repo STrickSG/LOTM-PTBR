@@ -313,6 +313,16 @@ public class NightmareAbility extends SelectableAbility {
         stopNightmare(uuid, null, null, 0f);
     }
 
+    public static boolean dispelFor(net.minecraft.world.entity.LivingEntity entity) {
+        for (Map.Entry<UUID, Dream> e : new ArrayList<>(dreams.entrySet())) {
+            if (e.getKey().equals(entity.getUUID()) || e.getValue().maze() == entity.level()) {
+                stopNightmare(e.getKey());
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean stopNightmare(UUID uuid, UUID owner, DamageSource source, float amount) {
         if (!ending.add(uuid)) return false;
         try {

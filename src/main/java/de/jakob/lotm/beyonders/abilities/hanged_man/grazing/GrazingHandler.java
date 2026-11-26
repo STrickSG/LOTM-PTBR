@@ -82,6 +82,7 @@ public final class GrazingHandler {
     private static final Map<UUID, Remnant> REMNANTS = new ConcurrentHashMap<>();
     private static final Map<UUID, Released> RELEASED = new ConcurrentHashMap<>();
     private static final Set<UUID> SWALLOWED = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Set<PassiveAbility>> GRANTED_PASSIVES = new ConcurrentHashMap<>();
 
     private GrazingHandler() {
     }
@@ -210,6 +211,7 @@ public final class GrazingHandler {
         cancelGrantedToggles(player, soul);
         souls(player).remove(soul.id());
         sync(player);
+        refreshGrantedPassives(player);
         player.displayClientMessage(Component.translatable("ability.lotmcraft.grazing.soul_faded", soul.name()).withColor(0x8A7AA8), false);
         player.playNotifySound(SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1f, 0.6f);
     }
@@ -266,6 +268,8 @@ public final class GrazingHandler {
         }
         component.add(soul);
         if (component.ledCount() == 0) component.lead(soul.id(), maxLed(owner));
+        List<String> eligible = eligiblePowers(soul);
+        if (eligible.isEmpty()) soul.bind(List.of());
         sync(owner);
         owner.displayClientMessage(Component.translatable("ability.lotmcraft.grazing.grazed", soul.name()).withColor(HangedManUtil.SHADOW_COLOR), false);
         if (soul.sequence() <= 4 && !soul.isMobSoul()) {
@@ -274,8 +278,10 @@ public final class GrazingHandler {
                 owner.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 10, 0));
             }
         }
-        if (powersPerSoul(BeyonderData.getSequence(owner)) == Integer.MAX_VALUE) {
-            bind(owner, soul.id(), eligiblePowers(soul));
+        if (soul.isBound()) {
+            refreshGrantedPassives(owner);
+        } else if (powersPerSoul(BeyonderData.getSequence(owner)) == Integer.MAX_VALUE) {
+            bind(owner, soul.id(), eligible);
         } else {
             PacketHandler.sendToPlayer(owner, new OpenFlockPayload(OpenFlockPayload.MODE_BIND, soul.id()));
         }
@@ -290,6 +296,7 @@ public final class GrazingHandler {
                 .limit(powersPerSoul(BeyonderData.getSequence(player))).toList();
         soul.bind(valid);
         sync(player);
+        refreshGrantedPassives(player);
         player.playNotifySound(SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1f, 0.6f);
     }
 
@@ -298,6 +305,7 @@ public final class GrazingHandler {
         if (soulId == null) {
             component.unleadAll().forEach(id -> cancelGrantedToggles(player, id));
             sync(player);
+            refreshGrantedPassives(player);
             return;
         }
         GrazedSoul soul = component.get(soulId);
@@ -308,11 +316,13 @@ public final class GrazingHandler {
                 component.unlead(soulId);
                 cancelGrantedToggles(player, soulId);
                 sync(player);
+                refreshGrantedPassives(player);
             }
             return;
         }
         component.lead(soulId, max).forEach(id -> cancelGrantedToggles(player, id));
         sync(player);
+        refreshGrantedPassives(player);
         FxHandler.play(player.serverLevel(), "soul_switch", player.position(), FxHandler.bodyScale(player));
         player.playNotifySound(SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.8f, 1.2f);
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.grazing.leading", soul.name()).withColor(pathwayColor(soul)));
@@ -324,6 +334,7 @@ public final class GrazingHandler {
         cancelGrantedToggles(player, soul);
         souls(player).remove(soulId);
         sync(player);
+        refreshGrantedPassives(player);
         FxHandler.play(player.serverLevel(), "soul_switch", player.position(), FxHandler.bodyScale(player));
         player.playNotifySound(SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1f, 0.8f);
     }
@@ -393,7 +404,8 @@ public final class GrazingHandler {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
             return mob;
         }
-        BeyonderNPCEntity npc = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false, soul.pathway(), soul.sequence());
+        BeyonderNPCEntity npc = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false,
+                BeyonderNPCEntity.getRandomBeyonderSkin(), soul.pathway(), soul.sequence(), false, false);
         npc.setCustomName(Component.literal(soul.name()));
         return npc;
     }
@@ -495,6 +507,10 @@ public final class GrazingHandler {
             }
             boolean changed = false;
             for (GrazedSoul soul : new ArrayList<>(component.souls())) {
+                if (!soul.isBound() && eligiblePowers(soul).isEmpty()) {
+                    soul.bind(List.of());
+                    sync(player);
+                }
                 float max = maxSpirituality(soul);
                 if (soul.spirituality() < max) {
                     soul.setSpirituality(Math.min(max, soul.spirituality() + max * 0.006f));
@@ -504,6 +520,7 @@ public final class GrazingHandler {
                 if (soul.durability() <= 0) fade(player, soul);
             }
             if (changed && now % 100 == 0) sync(player);
+            refreshGrantedPassives(player);
 
             boolean lost = component.size() > 0 && !(LOTMCraft.abilityHandler.getById("grazing_ability") instanceof Ability grazing && grazing.hasNativeAbility(player, true));
             if (lost) {
@@ -523,6 +540,34 @@ public final class GrazingHandler {
                 }
             }
         }
+    }
+
+    public static void forget(ServerPlayer player) {
+        GRANTED_PASSIVES.remove(player.getUUID());
+    }
+
+    /**
+     * Passives granted by led souls stop applying the moment the soul is unled, dismissed or fades, but the native
+     * removal hook only fires on sequence changes. Diff what the flock grants now against last time and run the
+     * removal hook for anything that dropped, so e.g. a Twilight Giant soul's body scale doesn't stick.
+     */
+    public static void refreshGrantedPassives(ServerPlayer player) {
+        Set<PassiveAbility> now = new HashSet<>();
+        for (PassiveAbility passive : PassiveAbilityHandler.passiveAbilities) {
+            if (grantsPassive(player, passive)) now.add(passive);
+        }
+        Set<PassiveAbility> before = GRANTED_PASSIVES.getOrDefault(player.getUUID(), Set.of());
+        if (now.equals(before)) return;
+        for (PassiveAbility passive : before) {
+            if (now.contains(passive)) continue;
+            passive.invalidateCache(player);
+            if (!passive.shouldApplyTo(player)) passive.onPassiveAbilityRemoved(player, player.serverLevel());
+        }
+        for (PassiveAbility passive : now) {
+            if (!before.contains(passive)) passive.invalidateCache(player);
+        }
+        if (now.isEmpty()) GRANTED_PASSIVES.remove(player.getUUID());
+        else GRANTED_PASSIVES.put(player.getUUID(), now);
     }
 
     public static void recallAll(ServerPlayer player) {

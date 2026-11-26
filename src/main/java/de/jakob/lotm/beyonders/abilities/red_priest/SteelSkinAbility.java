@@ -95,8 +95,6 @@ public class SteelSkinAbility extends ToggleAbility {
 
             event.setAmount(damage);
 
-            if(!VisionaryHandler.isInvisible(entity))
-                ParticleUtil.spawnParticles((ServerLevel) entity.level(), dust, entity.getEyePosition(), 5, .45f, .8, .45f, 0);
         }
     }
 

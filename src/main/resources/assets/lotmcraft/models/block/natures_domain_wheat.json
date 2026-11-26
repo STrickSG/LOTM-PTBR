@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "lotmcraft:block/natures_domain_wheat_top",
+    "side": "lotmcraft:block/natures_domain_wheat_side"
+  }
+}

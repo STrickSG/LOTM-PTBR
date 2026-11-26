@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -169,6 +170,64 @@ public class DoorHighMythicalCreatureModel<T extends Entity> extends Hierarchica
 				this.animationState.start((int) ageInTicks);
 			}
 			this.animate(this.animationState, DoorHighMythicalCreatureAnimations.IDLE, ageInTicks, 1.0F);
+		}
+
+		float t = ageInTicks / 20F;
+		float walk = Mth.clamp(limbSwingAmount * 1.6F, 0F, 1F);
+		float writhe = 1F + walk * 0.8F;
+
+		doors.y += Mth.sin(t * 0.9F) * 0.8F - walk * 1.5F;
+		doors.yRot += Mth.sin(t * 0.35F) * 0.22F;
+		doors.xRot += walk * 0.18F;
+
+		drift(door1, t, 0F, walk);
+		drift(door2, t, 1.7F, walk);
+		drift(door3, t, 3.1F, walk);
+		drift(door4, t, 4.4F, walk);
+
+		swing(door1a, opening(t, 0F), -6F);
+		swing(door2a, -opening(t, 2.2F), 6F);
+		swing(door3a, opening(t, 4.1F), -7.69F);
+
+		float fan = Mth.sin(t * 1.1F);
+		door4a.zRot -= Mth.sin(t * 1.1F + 1F) * 0.08F;
+		door4b.zRot += fan * 0.12F;
+		door4c.zRot += Mth.sin(t * 1.1F + 0.5F) * 0.22F;
+		float pulse = 1F + Mth.sin(t * 3F) * 0.12F;
+		star4.xScale *= pulse;
+		star4.yScale *= pulse;
+
+		rods.yRot += Mth.sin(t * 0.5F) * 0.2F;
+		rods.xRot += walk * 0.2F;
+		writhe(tentacle1, t, 0F, writhe, tentacle1_top, tentacle1_bot, tentacle1_bot5, tentacle1_bot6);
+		writhe(tentacle2, t, 2.1F, writhe, tentacle1_top2, tentacle1_bot2, tentacle1_bot4);
+		writhe(tentacle3, t, 4.2F, writhe, tentacle1_bot3, tentacle1_top3, tentacle1_top4, tentacle1_top5);
+	}
+
+	private static void drift(ModelPart door, float t, float phase, float walk) {
+		door.y += Mth.sin(t * 1.3F + phase) * 1.2F;
+		door.yRot += Mth.sin(t * 0.7F + phase) * 0.12F;
+		door.zRot += Mth.sin(t * 0.9F + phase * 2F) * 0.05F;
+		door.z += walk * (2F + Mth.sin(phase) * 1.5F);
+	}
+
+	private static float opening(float t, float phase) {
+		float s = Mth.sin(t * 0.55F + phase);
+		return s > 0 ? s * s * 0.95F : 0F;
+	}
+
+	private static void swing(ModelPart leaf, float angle, float hingeX) {
+		leaf.yRot += angle;
+		leaf.x += hingeX - hingeX * Mth.cos(angle);
+		leaf.z += hingeX * Mth.sin(angle);
+	}
+
+	private static void writhe(ModelPart group, float t, float phase, float amount, ModelPart... segments) {
+		group.xRot += Mth.sin(t * 1.6F + phase) * 0.18F * amount;
+		group.zRot += Mth.cos(t * 1.3F + phase * 1.7F) * 0.15F * amount;
+		for (int i = 0; i < segments.length; i++) {
+			segments[i].xRot += Mth.sin(t * 2.4F - i * 0.8F + phase) * 0.2F * amount;
+			segments[i].zRot += Mth.cos(t * 2F - i * 0.7F + phase) * 0.12F * amount;
 		}
 	}
 

@@ -103,12 +103,7 @@ public class FlaringSunAbility extends Ability {
                     PacketHandler.sendToNearbyPlayers(new CancelPhotonBlockEffectPacket(effectId), (ServerLevel) level, startPos, 256);
                 }
 
-                AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 24* multiplier(entity), baseDamage/2, targetPos, true, false, 20 * 4, ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity));
-                AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 24* multiplier(entity), baseDamage/2, targetPos, true, false, 20 * 4, ModDamageTypes.source(level, ModDamageTypes.FAITH, entity));
-                for (LivingEntity t : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, targetPos, 24 * multiplier(entity))) {
-                    float bonus = CorruptionDamageBonus.multiplier(t) - 1f;
-                    if (bonus > 0f) t.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity), baseDamage * bonus);
-                }
+                scorch((ServerLevel) level, entity, targetPos, startPos);
             }
             else {
                 ParticleUtil.spawnSphereParticles((ServerLevel) level, ParticleTypes.SMOKE, startPos, 5.65f, 300);
@@ -120,6 +115,25 @@ public class FlaringSunAbility extends Ability {
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(targetPos, level)));
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, targetPos, entity, this, interactionFlags, interactionRadius, interactionCacheTicks));
+    }
+
+    public static final double SUN_RADIUS = 5.65;
+
+    private void scorch(ServerLevel level, LivingEntity caster, Vec3 targetPos, Vec3 sunCenter) {
+        double radius = 24 * multiplier(caster);
+        for (LivingEntity e : AbilityUtil.getNearbyEntities(caster, level, targetPos, radius)) {
+            if (de.jakob.lotm.util.helper.AllyUtil.areAllies(caster, e)) continue;
+            boolean inSun = e.getBoundingBox().getCenter().distanceTo(sunCenter) <= SUN_RADIUS;
+            float dmg = baseDamage / 2 * (float) multiplier(caster);
+            if (SunPurity.isEvil(e)) dmg *= 1.5f;
+            if (inSun) dmg *= 3f;
+            e.setRemainingFireTicks(Math.max(e.getRemainingFireTicks(), 20 * 4));
+            e.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, caster), dmg);
+            e.invulnerableTime = 0;
+            e.hurt(ModDamageTypes.source(level, ModDamageTypes.FAITH, caster), dmg);
+            SunPurity.purify(e, caster, 40);
+            SunCombat.burnEquipment(e, inSun ? 12 : 4);
+        }
     }
 
     @Override

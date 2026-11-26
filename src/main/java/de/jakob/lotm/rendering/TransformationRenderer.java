@@ -7,7 +7,8 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.entity.client.ability_entities.door_pathway.return_portal.HighSequenceDoorsModel;
-import de.jakob.lotm.rendering.bbmodel.MythicalFormRenderer;
+import de.jakob.lotm.rendering.models.abyss.AbyssMythicalCreatureModel;
+import de.jakob.lotm.rendering.bbmodel.BBFormRenderer;
 import de.jakob.lotm.rendering.models.black_emperor.BlackEmperorMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.door.DoorHighMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.door.DoorMythicalCreatureModel;
@@ -15,6 +16,7 @@ import de.jakob.lotm.rendering.models.justiciar.JusticiarMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.mother.MotherMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.red_priest.RedPriestMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.tyrant.TyrantMythicalCreatureModel;
+import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -40,7 +42,6 @@ import org.joml.Vector3f;
 public class TransformationRenderer {
 
     private static TyrantMythicalCreatureModel<Entity> tyrantMythicalCreatureModel;
-    private static final ResourceLocation tyrantMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/tyrant.png");
 
     private static DoorMythicalCreatureModel<Entity> doorMythicalCreatureModel;
     private static final ResourceLocation doorMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/door.png");
@@ -67,6 +68,8 @@ public class TransformationRenderer {
     private static JusticiarMythicalCreatureModel<Entity> justiciarMythicalCreatureModel;
     private static final ResourceLocation justiciarMythicalCreatureTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/mythical_creatures/justiciar.png");
 
+
+    private static AbyssMythicalCreatureModel<Entity> abyssMythicalCreatureModel;
 
     private static HighSequenceDoorsModel<Entity> mysticalDoorsModel;
     private static final ResourceLocation mysticalDoorsTexture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/doors/mystical_door_1.png");
@@ -96,6 +99,8 @@ public class TransformationRenderer {
 
         switch (component.getTransformationIndex()) {
             case 1 -> renderDesireApostleMass(event.getPoseStack(), event.getMultiBufferSource(),
+                    event.getPackedLight(), entity, event.getPartialTick());
+            case 2 -> de.jakob.lotm.rendering.mother.BearFormRenderer.render(event.getPoseStack(), event.getMultiBufferSource(),
                     event.getPackedLight(), entity, event.getPartialTick());
             case 3 -> renderSolarEnvoy(event.getPoseStack(), event.getMultiBufferSource(),
                     event.getPackedLight(), entity, event.getPartialTick());
@@ -246,6 +251,27 @@ public class TransformationRenderer {
                                                   PoseStack poseStack, MultiBufferSource multiBufferSource,
                                                   int packedLight, LivingEntity entity, float partialTick)
     {
+        poseStack.pushPose();
+        float scale = mythicalFormScale(entity);
+        poseStack.scale(scale, scale, scale);
+        boolean rendered = renderMythicalForm(path, poseStack, multiBufferSource, packedLight, entity, partialTick);
+        poseStack.popPose();
+        if (!rendered) return false;
+        if ("sun".equals(path)) de.jakob.lotm.rendering.sun.SunFormRenderer.sunbird(poseStack, multiBufferSource, entity, partialTick, scale * BBFormRenderer.relativeScale("sun"));
+
+        MythicalAura.surroundings(poseStack, multiBufferSource, entity, partialTick);
+        return true;
+    }
+
+    public static float mythicalFormScale(LivingEntity entity) {
+        int sequence = Mth.clamp(ClientBeyonderCache.getSequence(entity.getUUID()), 0, 4);
+        return Mth.lerp(sequence / 4f, 1f, 0.6f);
+    }
+
+    private static boolean renderMythicalForm(String path,
+                                              PoseStack poseStack, MultiBufferSource multiBufferSource,
+                                              int packedLight, LivingEntity entity, float partialTick)
+    {
         switch (path){
             case "tyrant" -> renderTyrantMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
@@ -259,18 +285,25 @@ public class TransformationRenderer {
                     packedLight, entity, partialTick);
             case "justiciar" -> renderJusticiarMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
+            case "abyss" -> renderAbyssMythicalCreature(poseStack, multiBufferSource,
+                    packedLight, entity, partialTick);
             case "black_emperor" -> renderBlackEmperorMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
             case "hanged_man" -> de.jakob.lotm.rendering.hanged_man.HangedManMythicalRenderer.render(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
             default -> {
-                if (!MythicalFormRenderer.has(path)) return false;
-                MythicalFormRenderer.render(path, poseStack, multiBufferSource, packedLight, entity, partialTick);
+                if (!BBFormRenderer.has(path)) return false;
+                BBFormRenderer.render(path, poseStack, multiBufferSource, packedLight, entity, partialTick);
             }
         }
-
-        MythicalAura.surroundings(poseStack, multiBufferSource, entity, partialTick);
         return true;
+    }
+
+    private static void renderAbyssMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
+        if (abyssMythicalCreatureModel == null) {
+            abyssMythicalCreatureModel = new AbyssMythicalCreatureModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(AbyssMythicalCreatureModel.LAYER_LOCATION));
+        }
+        MythicalFormRenderer.render(abyssMythicalCreatureModel, "abyss", true, 1.8F, 0F, poseStack, multiBufferSource, packedLight, entity, partialTick);
     }
 
     private static void renderJusticiarMythicalCreature(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
@@ -304,8 +337,6 @@ public class TransformationRenderer {
 
         justiciarMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        MythicalAura.shell(justiciarMythicalCreatureModel, poseStack, multiBufferSource, entity, partialTick);
 
         poseStack.popPose();
     }
@@ -342,8 +373,6 @@ public class TransformationRenderer {
         motherMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
-        MythicalAura.shell(motherMythicalCreatureModel, poseStack, multiBufferSource, entity, partialTick);
-
         poseStack.popPose();
     }
 
@@ -379,8 +408,6 @@ public class TransformationRenderer {
         blackEmperorMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 
-        MythicalAura.shell(blackEmperorMythicalCreatureModel, poseStack, multiBufferSource, entity, partialTick);
-
         poseStack.popPose();
     }
 
@@ -414,8 +441,6 @@ public class TransformationRenderer {
 
         redPriestMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-
-        MythicalAura.shell(redPriestMythicalCreatureModel, poseStack, multiBufferSource, entity, partialTick);
 
         poseStack.popPose();
     }
@@ -458,8 +483,6 @@ public class TransformationRenderer {
         // Render the model
         doorMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-        MythicalAura.shell(doorMythicalCreatureModel, poseStack, multiBufferSource, entity, partialTick);
-
         poseStack.popPose();
     }
 
@@ -501,53 +524,15 @@ public class TransformationRenderer {
         // Render the model
         doorHighMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-        MythicalAura.shell(doorHighMythicalCreatureModel, poseStack, multiBufferSource, entity, partialTick);
-
         poseStack.popPose();
     }
 
     private static void renderTyrantMythicalCreature(PoseStack poseStack, MultiBufferSource bufferSource,
                                                      int packedLight, LivingEntity entity, float partialTick) {
-        // Lazy initialization - only bake the model when first needed
         if (tyrantMythicalCreatureModel == null) {
-            tyrantMythicalCreatureModel = new TyrantMythicalCreatureModel<>(
-                    Minecraft.getInstance().getEntityModels().bakeLayer(TyrantMythicalCreatureModel.LAYER_LOCATION)
-            );
+            tyrantMythicalCreatureModel = new TyrantMythicalCreatureModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(TyrantMythicalCreatureModel.LAYER_LOCATION));
         }
-
-        poseStack.pushPose();
-
-        // Position at entity center
-        poseStack.translate(0.0, entity.getBbHeight() / 2.0 + .5, 0.0);
-
-        // Rotate with the player's body rotation
-        // Use yBodyRot for smooth rotation, or getYRot() for instant rotation
-        float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw)); // 180.0F to face the correct direction
-
-        // Scale if needed
-        poseStack.scale(1.75F, -1.75F, 1.75F);
-
-        // Get the vertex consumer with your texture
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(tyrantMythicalCreatureTexture));
-
-        float limbSwing = 0;
-        float limbSwingAmount = 0;
-
-        if (entity instanceof LivingEntity living) {
-            limbSwing = living.walkAnimation.position(partialTick);
-            limbSwingAmount = living.walkAnimation.speed(partialTick);
-        }
-
-        // Setup animation with proper parameters
-        tyrantMythicalCreatureModel.setupAnim(entity, limbSwing, limbSwingAmount, entity.tickCount + partialTick, 0, 0);
-
-        // Render the model
-        tyrantMythicalCreatureModel.renderToBuffer(poseStack, vertexConsumer, packedLight,
-                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-        MythicalAura.shell(tyrantMythicalCreatureModel, poseStack, bufferSource, entity, partialTick);
-
-        poseStack.popPose();
+        MythicalFormRenderer.render(tyrantMythicalCreatureModel, "tyrant", true, 1.6F, 0F, poseStack, bufferSource, packedLight, entity, partialTick);
     }
 
     private static void renderEnergyMass(PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight, LivingEntity entity, float partialTick) {
@@ -561,7 +546,6 @@ public class TransformationRenderer {
         long gameTime = entity.level().getGameTime();
         float time = (gameTime + partialTick) * 0.05F;
 
-        // === ASYMMETRIC PULSING — different frequencies per axis ===
         float scaleX = 1.0F + Mth.sin(time * 1.7F) * 0.18F + Mth.sin(time * 3.1F) * 0.07F;
         float scaleY = 1.0F + Mth.sin(time * 2.3F + 1.2F) * 0.22F + Mth.sin(time * 4.7F) * 0.05F;
         float scaleZ = 1.0F + Mth.sin(time * 1.1F + 2.4F) * 0.15F + Mth.sin(time * 3.8F) * 0.09F;
@@ -577,17 +561,14 @@ public class TransformationRenderer {
                 time * 0.01F
         ));
 
-        // === OUTER SHELL — coarse, irregular geometry ===
         renderDistortedEnergyMass(poseStack, vertexConsumer, packedLight, entityWidth * 1.5F, 12, 6, time, 0.25F);
 
-        // === MID LAYER — counter-rotating, different distortion phase ===
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(-time * 25.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(time * 11.0F));
         renderDistortedEnergyMass(poseStack, vertexConsumer, packedLight, entityWidth * 1.1F, 10, 5, time + 1.5F, 0.35F);
         poseStack.popPose();
 
-        // === ENERGY TENDRILS — jagged arms shooting outward ===
         for (int i = 0; i < 6; i++) {
             poseStack.pushPose();
 
@@ -597,14 +578,12 @@ public class TransformationRenderer {
             poseStack.mulPose(Axis.YP.rotationDegrees(tendrilAngleY));
             poseStack.mulPose(Axis.ZP.rotationDegrees(tendrilAngleX));
 
-            // Tendrils vary in length with noise-like flicker
             float tendrilLength = entityWidth * (0.6F + Mth.sin(time * 2.5F + i * 0.9F) * 0.4F);
             renderEnergyTendril(poseStack, vertexConsumer, packedLight, tendrilLength, time + i * 0.7F);
 
             poseStack.popPose();
         }
 
-        // === INNER CORE — bright, tight, fast-pulsing ===
         VertexConsumer coreConsumer = multiBufferSource.getBuffer(RenderType.eyes(
                 ResourceLocation.withDefaultNamespace("textures/entity/enderman/enderman_eyes.png")
         ));
@@ -617,13 +596,6 @@ public class TransformationRenderer {
         poseStack.popPose();
     }
 
-    /**
-     * Renders an irregular, distorted energy mass instead of a clean sphere.
-     * Vertex positions are displaced by layered sine waves based on their angle,
-     * breaking the spherical silhouette into a lumpy, shifting energy shape.
-     *
-     * @param distortionAmount 0 = perfect sphere, 0.5 = very irregular
-     */
     private static void renderDistortedEnergyMass(PoseStack poseStack, VertexConsumer consumer,
                                                   int packedLight, float radius, int stacks, int slices, float time, float distortionAmount) {
 
@@ -653,7 +625,6 @@ public class TransformationRenderer {
     private static void renderDistortedVertex(Matrix4f matrix, Matrix3f normal, VertexConsumer consumer,
                                               int packedLight, float baseRadius, float phi, float theta, float time, float distortionAmount) {
 
-        // Layered sine displacement — creates irregular, organic surface
         float distortion = 1.0F
                 + Mth.sin(phi * 3.0F + time * 1.1F) * distortionAmount
                 + Mth.sin(theta * 4.0F + time * 0.7F) * distortionAmount * 0.6F
@@ -933,45 +904,7 @@ public class TransformationRenderer {
     }
 
     private static void renderSolarEnvoy(PoseStack poseStack, MultiBufferSource buffer, int packedLight, LivingEntity entity, float partialTick) {
-        poseStack.pushPose();
-
-        float radius = 2.5f;
-        float height = 2.5f;
-
-        RenderType renderType = RenderType.entitySolid(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID,"textures/entity/sun/gold.png"));
-        VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
-
-        // Render sphere using latitude/longitude rings
-        int segments = 24; // Horizontal segments (around)
-        int rings = 18; // Vertical segments (up and down)
-
-        for (int ring = 0; ring < rings; ring++) {
-            float theta1 = ((float) ring / rings) * Mth.PI;
-            float theta2 = ((float) (ring + 1) / rings) * Mth.PI;
-
-            for (int seg = 0; seg < segments; seg++) {
-                float phi1 = ((float) seg / segments) * Mth.TWO_PI;
-                float phi2 = ((float) (seg + 1) / segments) * Mth.TWO_PI;
-
-                // Calculate vertices for the quad
-                Vec3 v1 = getSpherePoint(radius, height, theta1, phi1, 1);
-                Vec3 v2 = getSpherePoint(radius, height, theta1, phi2, 1);
-                Vec3 v3 = getSpherePoint(radius, height, theta2, phi2, 1);
-                Vec3 v4 = getSpherePoint(radius, height, theta2, phi1, 1);
-
-                Matrix4f matrix = poseStack.last().pose();
-                Matrix3f normalMat = poseStack.last().normal();
-
-                // Render the quad with slight transparency for depth
-                int alpha = 200; // Slightly transparent
-                addVertex(vertexConsumer, matrix, normalMat, v1, 0, 0, packedLight, alpha);
-                addVertex(vertexConsumer, matrix, normalMat, v2, 1, 0, packedLight, alpha);
-                addVertex(vertexConsumer, matrix, normalMat, v3, 1, 1, packedLight, alpha);
-                addVertex(vertexConsumer, matrix, normalMat, v4, 0, 1, packedLight, alpha);
-            }
-        }
-
-        poseStack.popPose();
+        de.jakob.lotm.rendering.sun.SunFormRenderer.render(poseStack, buffer, entity, partialTick);
     }
 
     private static void renderDesireApostleMass(PoseStack poseStack, MultiBufferSource buffer,

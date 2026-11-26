@@ -50,6 +50,7 @@ public class SunKingdomEntity extends Entity {
 
     @Override
     public void onAddedToLevel() {
+        if (!level().isClientSide) ACTIVE.add(this);
         super.onAddedToLevel();
 
         if(level().isClientSide)
@@ -110,10 +111,43 @@ public class SunKingdomEntity extends Entity {
                 ParticleUtil.spawnParticles(serverLevel, ParticleTypes.END_ROD, e.position().add(0, e.getEyeHeight() / 2, 0), 8, .5, e.getEyeHeight() / 2, .5, .01);
             }
 
-            if(BeyonderData.isEvilPathway(e)){
-                e.hurt(ModDamageTypes.source(level(), ModDamageTypes.PURIFICATION, getCasterEntity()), damage);
-            }
         });
+
+        LivingEntity caster = getCasterEntity();
+        int casterSeq = caster != null ? BeyonderData.getSequence(caster) : 1;
+        for (LivingEntity e : serverLevel.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(getRadius()))) {
+            if (e == caster || !e.isAlive() || e.position().distanceTo(position()) > getRadius()) continue;
+            if (e.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)) {
+                e.hurt(ModDamageTypes.source(level(), ModDamageTypes.PURIFICATION, caster), Float.MAX_VALUE);
+                continue;
+            }
+            if (de.jakob.lotm.beyonders.abilities.sun.SunPurity.isEvil(e)) {
+                e.hurt(ModDamageTypes.source(level(), ModDamageTypes.PURIFICATION, caster), damage);
+                if (BeyonderData.isBeyonder(e) && "darkness".equals(BeyonderData.getPathway(e)) && BeyonderData.getSequence(e) >= casterSeq) {
+                    de.jakob.lotm.beyonders.abilities.sun.FinalDeath.mark(e, 20);
+                }
+            }
+        }
+        if (caster != null && tickCount % 20 == 0 && de.jakob.lotm.LOTMCraft.abilityHandler.getById("divine_kingdom_manifestation_ability") instanceof de.jakob.lotm.beyonders.abilities.core.Ability kingdom) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent(serverLevel, position(), caster, kingdom,
+                    new String[]{"purification", "purification_holy", "light_strong", "cleansing"}, getRadius(), 40));
+        }
+    }
+
+    private static final java.util.Set<SunKingdomEntity> ACTIVE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    @Override
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
+        ACTIVE.remove(this);
+    }
+
+    public static boolean sealsDarkness(LivingEntity user) {
+        for (SunKingdomEntity k : ACTIVE) {
+            if (k.isRemoved() || k.level() != user.level()) continue;
+            if (user.position().distanceTo(k.position()) <= k.getRadius() && !user.getUUID().equals(k.getCasterUUID())) return true;
+        }
+        return false;
     }
 
     @Override

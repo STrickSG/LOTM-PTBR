@@ -144,6 +144,12 @@ public class LuckHandler {
         long now = level.getGameTime();
         tickTimers(entity, now);
 
+        if (entity.tickCount % 5 != 0) {
+            int current = entity.getData(ModAttachments.LUCK_COMPONENT.get()).getLuck();
+            if (current <= -75) tickJump(entity, level, current);
+            return;
+        }
+
         boolean surged = GlobalLuckAbility.hold(entity);
         LuckComponent component = entity.getData(ModAttachments.LUCK_COMPONENT.get());
         boolean wof = iswof(entity);

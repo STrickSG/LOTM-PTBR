@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class BBModel extends EntityModel<Entity> {
     private static final int QUAD_STRIDE = 24;
@@ -39,6 +40,8 @@ public class BBModel extends EntityModel<Entity> {
     private final float[] position;
     private final float[] scale;
     private final float size;
+    private final float[] boundsMin = new float[3];
+    private final float[] boundsMax = new float[3];
 
     private record Channel(float[] times, int[] interpolations, float[] pre, float[] post) {
     }
@@ -47,11 +50,15 @@ public class BBModel extends EntityModel<Entity> {
     }
 
     public static BBModel get(String name) {
-        return CACHE.computeIfAbsent(name, BBModel::load);
+        return get("mythical_models", name);
     }
 
-    private static BBModel load(String name) {
-        ResourceLocation location = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mythical_models/" + name + ".json");
+    public static BBModel get(String folder, String name) {
+        return CACHE.computeIfAbsent(folder + "/" + name, BBModel::load);
+    }
+
+    private static BBModel load(String path) {
+        ResourceLocation location = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, path + ".json");
         try (Reader reader = Minecraft.getInstance().getResourceManager().getResourceOrThrow(location).openAsReader()) {
             return new BBModel(JsonParser.parseReader(reader).getAsJsonObject());
         }
@@ -116,6 +123,10 @@ public class BBModel extends EntityModel<Entity> {
             }
         }
         size = Math.max(0f, Math.max(max[0] - min[0], Math.max(max[1] - min[1], max[2] - min[2]))) / 16f;
+        for (int axis = 0; axis < 3; axis++) {
+            boundsMin[axis] = count > 0 && min[axis] <= max[axis] ? min[axis] / 16f : 0f;
+            boundsMax[axis] = count > 0 && min[axis] <= max[axis] ? max[axis] / 16f : 0f;
+        }
 
         JsonObject animationObject = json.getAsJsonObject("animations");
         for (Map.Entry<String, JsonElement> entry : animationObject.entrySet()) {
@@ -159,8 +170,20 @@ public class BBModel extends EntityModel<Entity> {
         return size;
     }
 
+    public float boundsMin(int axis) {
+        return boundsMin[axis];
+    }
+
+    public float boundsMax(int axis) {
+        return boundsMax[axis];
+    }
+
     public boolean hasAnimation(String name) {
         return animations.containsKey(name);
+    }
+
+    public Set<String> animationNames() {
+        return animations.keySet();
     }
 
     public float length(String name) {

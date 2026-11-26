@@ -5,6 +5,11 @@ import de.jakob.lotm.attachments.DisabledFlightComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.util.ClientBeyonderCache;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +32,18 @@ public class EnergyTransformationAbility extends ToggleAbility {
     @Override
     public float getSpiritualityCost() {
         return 220;
+    }
+
+    @Override
+    public MutableComponent getName() {
+        if (ClientBeyonderCache.localSequence() <= 0) return Component.translatable("ability.lotmcraft.speed_of_light");
+        return super.getName();
+    }
+
+    @Override
+    public Component getDescription() {
+        if (ClientBeyonderCache.localSequence() <= 0) return Component.translatable("ability.lotmcraft.speed_of_light.description").withStyle(ChatFormatting.DARK_GRAY);
+        return super.getDescription();
     }
 
     @Override
@@ -68,7 +85,7 @@ public class EnergyTransformationAbility extends ToggleAbility {
         if(entity instanceof Player player) {
             player.getAbilities().mayfly = true;
             player.getAbilities().flying = true;
-            player.getAbilities().setFlyingSpeed(.6f);
+            player.getAbilities().setFlyingSpeed(AbilityUtil.getSeqWithArt(entity, this) <= 0 ? 1.2f : .6f);
             player.onUpdateAbilities();
         }
 

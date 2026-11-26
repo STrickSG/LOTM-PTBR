@@ -74,15 +74,22 @@
       "blend_margin": 14
     },
     "crossing_ship": {
-      "_comment": "Only reached by the crossing: floats high above the land, inside the Wall of Fog.",
-      "relative_to": "lost_harbor",
-      "dx": 0,
-      "dz": 1700,
+      "_comment": "The crossing ship, on the Berserk Sea straight out from the gap in the Forsaken Isle's fog wall (anchor berserk_sea; without an isle, a stand-in spot south of Grey Haven). Keel two blocks under the water line.",
+      "at": "berserk_sea",
+      "near": "lost_harbor",
+      "y": 0,
       "lazy": true,
-      "structure": "lotmcraft:story/crossing_ship",
+      "structure": "lotmcraft:story/berserk_ship",
       "ground_level": 0,
-      "y_offset": 90,
-      "flatten": false
+      "y_offset": -2,
+      "flatten": false,
+      "avoid_water": false,
+      "rotation": "none"
+    },
+    "isle_gap": {
+      "_comment": "The mouth of the gap in the fog wall, at the outer end of the Giant King's Court.",
+      "at": "isle_gap",
+      "near": "lost_harbor"
     }
   },
   "paths": {
@@ -357,7 +364,8 @@
           "type": "start_quest",
           "quest": "act5_recovery"
         }
-      ]
+      ],
+      "requires_sequence": 6
     },
     "act5_recovery": {
       "chapter": "act5",
@@ -512,14 +520,8 @@
               "ticks": 240,
               "actions": [
                 {
-                  "type": "give_book",
-                  "title": "A Letter That Will Not Hold Still",
-                  "author": "-",
-                  "pages": [
-                    "I am a door-keeper for the Order. You knew that, or you should have.\n\nI found you in the ashes because I was sent to find what was left.",
-                    "At the yard, his blade went through you and you were not there.\n\nI have opened doors into places that do not exist. I have never seen that.",
-                    "If you want answers, leave a reply under the hawthorn by the shrine. I will come.\n\nIf you burn this, I will understand."
-                  ]
+                  "type": "document",
+                  "id": "a_letter_that_will_not_hold_still"
                 },
                 {
                   "type": "dialogue",
@@ -653,14 +655,8 @@
           ]
         },
         {
-          "type": "give_book",
-          "title": "Five Roads",
-          "author": "Maud Teague",
-          "pages": [
-            "THE DROWNED LIBRARY - east, under the hill. An archive that sank halfway into the other world. Something sealed is kept there.",
-            "THE SALT FLATS - west. A beast nobody has killed. Hunter Isolde Kade is camped at the edge.\n\nTHE MERCHANT PRINCE - south. Casimir Vell holds what nobody else will sell.",
-            "THE RUINED CATHEDRAL - north. A god used to live there. Something still does.\n\nTHE STORM EYE - north-east. A storm that never ends. Something waits at its heart."
-          ]
+          "type": "document",
+          "id": "five_roads"
         },
         {
           "type": "waypoint",
@@ -1011,7 +1007,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -1267,7 +1264,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -1492,7 +1490,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -1810,7 +1809,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -2051,7 +2051,8 @@
               "lore": [
                 "Salt, storm-glass, a drowned seal, a saint's ash, a prince's coin.",
                 "The fog remembers who carries it."
-              ]
+              ],
+              "custom_model_data": 731023
             },
             {
               "type": "sanity",
@@ -2344,14 +2345,22 @@
           "type": "start_quest",
           "quest": "act5_passage"
         }
-      ]
+      ],
+      "requires_sequence": 6
     },
     "act5_passage": {
       "chapter": "act5",
       "title": "Choosing a Passage",
-      "description": "You need a way into the Forsaken Land. Three factions can give you one. Each wants something for it.",
+      "description": "You need a ship that can live through the Berserk Sea. Three factions can give you one. Each wants something for it.",
       "mode": "sequential",
       "on_start": [
+        {
+          "type": "resolve_location",
+          "locations": [
+            "crossing_ship",
+            "isle_gap"
+          ]
+        },
         {
           "type": "set_var",
           "name": "act5_trials_open",
@@ -2421,7 +2430,7 @@
           "tag": "story_a5_hester",
           "name": {
             "text": "Lieutenant Hester",
-            "color": "gold"
+            "color": "#9B8AC4"
           },
           "npc": {
             "form": "player",
@@ -2465,7 +2474,8 @@
           },
           "lore": [
             "From Sister Lumen. 'Light it where the fog can see.'"
-          ]
+          ],
+          "custom_model_data": 731024
         },
         {
           "type": "dialogue",
@@ -2511,7 +2521,7 @@
           "tag": "story_a5_admiral",
           "name": {
             "text": "Admiral-Chaplain Edda Strand",
-            "color": "gold"
+            "color": "#4A8FE7"
           },
           "npc": {
             "form": "player",
@@ -2730,9 +2740,14 @@
     "act5_crossing": {
       "chapter": "act5",
       "title": "The Crossing",
-      "description": "Into the fog. Past the edge of every map. Toward the Forsaken Land of the Gods.",
+      "description": "Out onto the Berserk Sea, where the charts stop. Wherever they took her, it lies past the storm.",
       "mode": "sequential",
       "on_start": [
+        {
+          "type": "set_var",
+          "name": "a5_aboard",
+          "value": 1
+        },
         {
           "type": "effect",
           "effect": "minecraft:slow_falling",
@@ -2845,7 +2860,7 @@
               "tag": "story_a5_captain",
               "name": {
                 "text": "Admiral-Chaplain Edda Strand",
-                "color": "gold"
+                "color": "#4A8FE7"
               },
               "npc": {
                 "form": "player",
@@ -2867,7 +2882,7 @@
               "italic": true
             },
             {
-              "text": "Ahead: the sea, and then not the sea.",
+              "text": "Days of grey water. Then the sky turns the colour of a bruise, and the sea starts to fight back.",
               "color": "gray",
               "italic": true
             }
@@ -2875,35 +2890,21 @@
         },
         {
           "type": "delay",
-          "ticks": 390,
+          "ticks": 200,
           "actions": [
             {
               "type": "cutscene",
               "lock": true,
               "hide_hud": true,
-              "mute_music": true
+              "mute_music": true,
+              "until_dialogue": true,
+              "letterbox": true
             },
             {
               "type": "camera",
               "look_at": "crossing_ship.bow",
               "dy": 3
-            }
-          ]
-        },
-        {
-          "type": "delay",
-          "ticks": 830,
-          "actions": [
-            {
-              "type": "cutscene",
-              "lock": false
-            }
-          ]
-        },
-        {
-          "type": "delay",
-          "ticks": 400,
-          "actions": [
+            },
             {
               "type": "dialogue",
               "target": "all",
@@ -2918,7 +2919,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The wall. Fog standing up out of the water like a cliff. We go in.",
+                  "text": "The Berserk Sea. Waves like moving hills, lightning out of the water as often as out of the sky - and far ahead, a wall of fog standing on the sea like a cliff.",
                   "color": "gray",
                   "italic": true
                 },
@@ -2938,7 +2939,7 @@
         },
         {
           "type": "delay",
-          "ticks": 800,
+          "ticks": 260,
           "actions": [
             {
               "type": "set_var",
@@ -2962,7 +2963,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Then the fog parts. Around me. Only around me - a clear circle on the deck, as if it is afraid to touch.",
+                  "text": "Then the storm parts. Around me. Only around me - a clear circle on the deck, as if it is afraid to touch.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2987,11 +2988,11 @@
         {
           "type": "trigger",
           "id": "a5_fog_wall",
-          "description": "Cross the Wall of Fog",
+          "description": "Ride out the Berserk Sea",
           "on_complete": [
             {
               "type": "delay",
-              "ticks": 160,
+              "ticks": 100,
               "actions": [
                 {
                   "type": "set_var",
@@ -3023,7 +3024,8 @@
                   "lock": true,
                   "hide_hud": true,
                   "mute_music": false,
-                  "letterbox": true
+                  "letterbox": true,
+                  "until_dialogue": true
                 },
                 {
                   "type": "camera",
@@ -3196,78 +3198,148 @@
               "ticks": 100,
               "actions": [
                 {
-                  "type": "sound",
-                  "sound": "minecraft:block.wood.break",
-                  "volume": 1.0,
-                  "pitch": 0.5
-                },
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "You",
-                  "lines": [
+                  "type": "if",
+                  "condition": {
+                    "type": "forsaken_isle"
+                  },
+                  "then": [
                     {
-                      "text": "The keel grinds on stone. Not sand: ash, and under it, worked stone - steps, too big for any human foot.",
-                      "color": "gray",
-                      "italic": true
+                      "type": "sound",
+                      "sound": "minecraft:block.wood.break",
+                      "volume": 1.0,
+                      "pitch": 0.5
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "You",
+                      "lines": [
+                        {
+                          "text": "The mainmast goes over the side with a sound like the world tearing. Water comes up through the deck.",
+                          "color": "gray",
+                          "italic": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Pilot Orla Teague",
+                      "lines": [
+                        "She's done! The jolly boat - get in it and row for the gap in the fog. There, where the lightning won't fall!",
+                        "Don't look back for me. I'll follow if the sea lets me."
+                      ]
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_captain"
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_orla"
+                    },
+                    {
+                      "type": "give_item",
+                      "item": "minecraft:oak_boat",
+                      "name": {
+                        "text": "The Jolly Boat",
+                        "color": "gold"
+                      },
+                      "lore": [
+                        "Place it on the water and row.",
+                        "Make for the gap in the fog."
+                      ],
+                      "custom_model_data": 731025
+                    },
+                    {
+                      "type": "waypoint",
+                      "location": "isle_gap",
+                      "name": {
+                        "text": "The gap in the fog",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "start_quest",
+                      "quest": "a5_row"
                     }
-                  ]
-                },
-                {
-                  "type": "dialogue",
-                  "target": "all",
-                  "speaker": "Pilot Orla Teague",
-                  "lines": [
-                    "This is as far as any ship goes. The rest is walking."
-                  ]
-                },
-                {
-                  "type": "remove_entities",
-                  "tag": "story_a5_captain"
-                },
-                {
-                  "type": "remove_entities",
-                  "tag": "story_a5_orla"
-                },
-                {
-                  "type": "fade",
-                  "out": true,
-                  "seconds": 1.5
-                },
-                {
-                  "type": "delay",
-                  "ticks": 35,
-                  "actions": [
+                  ],
+                  "else": [
                     {
-                      "type": "forsaken_landfall"
+                      "type": "sound",
+                      "sound": "minecraft:block.wood.break",
+                      "volume": 1.0,
+                      "pitch": 0.5
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "You",
+                      "lines": [
+                        {
+                          "text": "The keel grinds on stone. Not sand: ash, and under it, worked stone - steps, too big for any human foot.",
+                          "color": "gray",
+                          "italic": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "dialogue",
+                      "target": "all",
+                      "speaker": "Pilot Orla Teague",
+                      "lines": [
+                        "This is as far as any ship goes. The rest is walking."
+                      ]
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_captain"
+                    },
+                    {
+                      "type": "remove_entities",
+                      "tag": "story_a5_orla"
                     },
                     {
                       "type": "fade",
-                      "out": false,
-                      "seconds": 3
-                    }
-                  ]
-                },
-                {
-                  "type": "delay",
-                  "ticks": 40,
-                  "actions": [
+                      "out": true,
+                      "seconds": 1.5
+                    },
                     {
-                      "type": "spawnpoint"
+                      "type": "delay",
+                      "ticks": 35,
+                      "actions": [
+                        {
+                          "type": "forsaken_landfall"
+                        },
+                        {
+                          "type": "fade",
+                          "out": false,
+                          "seconds": 3
+                        }
+                      ]
+                    },
+                    {
+                      "type": "delay",
+                      "ticks": 40,
+                      "actions": [
+                        {
+                          "type": "spawnpoint"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "actionbar",
+                      "target": "all",
+                      "text": {
+                        "text": "Walk inland, past the court of the giants, onto the island.",
+                        "color": "gold"
+                      }
+                    },
+                    {
+                      "type": "trigger",
+                      "id": "a5_landfall"
                     }
                   ]
-                },
-                {
-                  "type": "actionbar",
-                  "target": "all",
-                  "text": {
-                    "text": "Walk inland, past the court of the giants, onto the island.",
-                    "color": "gold"
-                  }
-                },
-                {
-                  "type": "trigger",
-                  "id": "a5_landfall"
                 }
               ]
             }
@@ -3281,7 +3353,7 @@
         {
           "type": "dimension",
           "dimension": "lotmcraft:forsaken_land",
-          "description": "Step onto the Forsaken Land"
+          "description": "Walk inland, past the court, onto the island"
         }
       ],
       "on_complete": [
@@ -3327,7 +3399,8 @@
             }
           ]
         }
-      ]
+      ],
+      "_forsaken": true
     }
   },
   "interactions": [
@@ -3426,13 +3499,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "The Ashdown Line",
-              "author": "Ada Ashdown",
-              "pages": [
-                "You saved Elias. He is weak but he is himself.\n\nYou asked about the family. Granny Wilmot helped me draw it. It goes back further than the chapel.",
-                "Every few generations: one who goes strange. Then the ground.\n\nAnd look - here, nine generations up. A daughter married out, to a valley in the west. A valley you'll know."
-              ]
+              "type": "document",
+              "id": "the_ashdown_line"
             },
             {
               "type": "dialogue",
@@ -3449,13 +3517,8 @@
           ],
           "else": [
             {
-              "type": "give_book",
-              "title": "Copied from the Waystation",
-              "author": "You",
-              "pages": [
-                "From the records: 'the line', 'the seed', 'woken on schedule'.\n\nFrom Hollowmere: a family that goes strange every few generations.",
-                "The same seed. The same family, branched. My mother's line is older than her name."
-              ]
+              "type": "document",
+              "id": "copied_from_the_waystation"
             },
             {
               "type": "dialogue",
@@ -3646,12 +3709,8 @@
           ]
         },
         {
-          "type": "give_book",
-          "title": "Inside the Locket",
-          "author": "Mother",
-          "pages": [
-            "For when I can't say it:\n\nyou were the best thing that ever happened in that valley.\n\nWhatever I become, remember the lamp in the window.\n\n- M."
-          ]
+          "type": "document",
+          "id": "inside_the_locket"
         },
         {
           "type": "set_var",
@@ -4053,14 +4112,8 @@
       "once": true,
       "actions": [
         {
-          "type": "give_book",
-          "title": "The Sealed Text",
-          "author": "Unknown",
-          "pages": [
-            "Of the vessels: that a seed may sleep in a line of blood for a hundred years, and be woken by one who knows its name.",
-            "That the woken vessel must be brought to the place where the gods were abandoned, for there the seed may become what it was planted to become.",
-            "(The rest has been scraped away. Recently.)"
-          ]
+          "type": "document",
+          "id": "the_sealed_text"
         },
         {
           "type": "add_var",
@@ -4529,7 +4582,8 @@
           },
           "lore": [
             "Still warm."
-          ]
+          ],
+          "custom_model_data": 731026
         },
         {
           "type": "trigger",
@@ -4637,13 +4691,8 @@
           ]
         },
         {
-          "type": "give_book",
-          "title": "Writ of Limits",
-          "author": "Admiral-Chaplain Edda Strand",
-          "pages": [
-            "1. The bearer acts under the Church's authority and its alone.\n2. No bargains with heretical orders, Twilight or Aurora.\n3. The vessel (the woman) is to be PREVENTED from reaching her destination - by any means the Church approves.",
-            "4. The bearer reports every finding.\n5. The bearer does not go where the expedition does not go.\n\nSigned: ____________"
-          ]
+          "type": "document",
+          "id": "writ_of_limits"
         },
         {
           "type": "set_var",
@@ -5634,5 +5683,143 @@
       ],
       "decided_by": "self"
     }
-  ]
+  ],
+  "documents": {
+    "a_letter_that_will_not_hold_still": {
+      "title": "A Letter That Will Not Hold Still",
+      "author": "-",
+      "style": "letter",
+      "pages": [
+        "I am a door-keeper for the Order. You knew that, or you should have.\n\nI found you in the ashes because I was sent to find what was left.",
+        "At the yard, his blade went through you and you were not there.\n\nI have opened doors into places that do not exist. I have never seen that.",
+        "If you want answers, leave a reply under the hawthorn by the shrine. I will come.\n\nIf you burn this, I will understand."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "five_roads": {
+      "title": "Five Roads",
+      "author": "Maud Teague",
+      "style": "note",
+      "pages": [
+        "THE DROWNED LIBRARY - east, under the hill. An archive that sank halfway into the other world. Something sealed is kept there.",
+        "THE SALT FLATS - west. A beast nobody has killed. Hunter Isolde Kade is camped at the edge.\n\nTHE MERCHANT PRINCE - south. Casimir Vell holds what nobody else will sell.",
+        "THE RUINED CATHEDRAL - north. A god used to live there. Something still does.\n\nTHE STORM EYE - north-east. A storm that never ends. Something waits at its heart."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "act5_trials"
+      }
+    },
+    "the_ashdown_line": {
+      "title": "The Ashdown Line",
+      "author": "Ada Ashdown",
+      "style": "book",
+      "pages": [
+        "You saved Elias. He is weak but he is himself.\n\nYou asked about the family. Granny Wilmot helped me draw it. It goes back further than the chapel.",
+        "Every few generations: one who goes strange. Then the ground.\n\nAnd look - here, nine generations up. A daughter married out, to a valley in the west. A valley you'll know."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act6_complete"
+      }
+    },
+    "copied_from_the_waystation": {
+      "title": "Copied from the Waystation",
+      "author": "You",
+      "style": "note",
+      "pages": [
+        "From the records: 'the line', 'the seed', 'woken on schedule'.\n\nFrom Hollowmere: a family that goes strange every few generations.",
+        "The same seed. The same family, branched. My mother's line is older than her name."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act6_complete"
+      }
+    },
+    "inside_the_locket": {
+      "title": "Inside the Locket",
+      "author": "Mother",
+      "style": "note",
+      "pages": [
+        "For when I can't say it:\n\nyou were the best thing that ever happened in that valley.\n\nWhatever I become, remember the lamp in the window.\n\n- M."
+      ]
+    },
+    "the_sealed_text": {
+      "title": "The Sealed Text",
+      "author": "Unknown",
+      "style": "book",
+      "pages": [
+        "Of the vessels: that a seed may sleep in a line of blood for a hundred years, and be woken by one who knows its name.",
+        "That the woken vessel must be brought to the place where the gods were abandoned, for there the seed may become what it was planted to become.",
+        "(The rest has been scraped away. Recently.)"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "writ_of_limits": {
+      "title": "Writ of Limits",
+      "author": "Admiral-Chaplain Edda Strand",
+      "style": "official",
+      "pages": [
+        "1. The bearer acts under the Church's authority and its alone.\n2. No bargains with heretical orders, grey-coat or Aurora.\n3. The vessel (the woman) is to be PREVENTED from reaching her destination - by any means the Church approves.",
+        "4. The bearer reports every finding.\n5. The bearer does not go where the expedition does not go.\n\nSigned: ____________"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    }
+  },
+  "barriers": {
+    "a5_ship_rail": {
+      "_comment": "Keeps everyone aboard the crossing ship until it breaks up: pulled back from the rail, caught if they fall in (floor) and put back on the deck.",
+      "location": "crossing_ship.deck",
+      "radius": 21,
+      "floor_dy": -3,
+      "exit": "crossing_ship.deck",
+      "cooldown": 60,
+      "active_when": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "quest_active",
+            "quest": "act5_crossing"
+          },
+          {
+            "type": "var",
+            "name": "a5_aboard"
+          },
+          {
+            "type": "var",
+            "name": "a5_rowing",
+            "invert": true
+          },
+          {
+            "type": "var",
+            "name": "a5_landing",
+            "invert": true
+          },
+          {
+            "type": "dimension",
+            "dimension": "minecraft:overworld"
+          }
+        ]
+      },
+      "on_hit": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "Pilot Orla Teague",
+          "lines": [
+            "Away from the rail! The sea out here takes what it touches."
+          ]
+        }
+      ]
+    }
+  }
 }

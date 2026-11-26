@@ -13,6 +13,8 @@
     "PlayerEnchantMixin",
     "AnvilArtifactMixin",
     "EntityPhantomMixin",
+    "EarthTravelPlayerMixin",
+    "LivingEntityJumpAccessor",
     "RandomStateAccessor",
     "LivingEntityRendererFregoliMixin",
     "AbstractClientPlayerFregoliMixin",
@@ -40,7 +42,11 @@
     "ArtifactArmorLayerMixin",
     "CreateWorldGameTabMixin",
     "ForgottenItemScreenMixin",
-    "ForgottenItemHotbarMixin"
+    "ForgottenItemHotbarMixin",
+    "CreateWorldGameTabMixin",
+    "EyeOfOrderGlowMixin",
+    "EarthSenseGlowMixin",
+    "EvilSpiritRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

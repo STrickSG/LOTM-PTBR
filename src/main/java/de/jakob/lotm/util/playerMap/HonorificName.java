@@ -21,7 +21,7 @@ public record HonorificName(LinkedList<String> lines) {
                     case "error" -> List.of("Time", "Deceit", "Trickery", "Loopholes", "Tampering", "Exploitation", "Bugs", "Theft", "Errors");
                     case "door" -> List.of("Space", "Stars", "Cosmos", "Worlds", "Concealment", "Seals", "Travels", "Chronicles", "Doors");
                     case "visionary" -> List.of("Mind", "Dreams", "Visions", "Fantasies", "Imagination", "Discernment", "Psyche", "Coincidence", "Arrangements");
-                    case "sun" -> List.of( "Light", "Order", "Holiness", "Contracts", "Justice", "Energy", "Sun", "Daytime", "Inextinguishable");
+                    case "sun" -> List.of( "Light", "Order", "Holiness", "Contracts", "Justice", "Energy", "Sun", "Daytime", "Inextinguishable", "Business", "Eternal", "Blazing");
                     case "tyrant" -> List.of("Storms", "Calamities", "Seas", "Skies", "Tsunamis", "Undersea", "Creatures", "Tyranny", "Wrath");
                     case "white_tower" -> List.of("Knowledge", "Observation", "Reasoning", "Cognition", "Wisdom", "Reason", "Omniscience", "Learning", "Madness");
                     case "hanged_man" -> List.of("Degeneration", "Corruption", "Mutation", "Shadows", "Darkness", "Whispers", "Sacrifice", "Depravity", "Words");

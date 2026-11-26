@@ -17,6 +17,21 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 public class JusticiarMythicalCreatureModel<T extends Entity> extends HierarchicalModel<T> {
+	// <tweaks:fields>
+	private final ModelPart tw_Earth;
+	private final ModelPart tw_Earth2;
+	private final ModelPart tw_Free_clouds;
+	private final ModelPart tw_Middle_clouds;
+	private final ModelPart tw_Second_middle_clouds;
+	private final ModelPart tw_back_clouds;
+	private final ModelPart tw_ex_beam;
+	private final ModelPart tw_ex_halo;
+	private final ModelPart tw_ex_pan_l;
+	private final ModelPart tw_ex_pan_r;
+	private final ModelPart tw_ex_scales;
+	private final ModelPart tw_ex_sword;
+	private final ModelPart tw_front_clouds;
+	// </tweaks:fields>
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "justiciar_mythical_creature"), "main");
 	private final ModelPart root;
@@ -63,6 +78,21 @@ public class JusticiarMythicalCreatureModel<T extends Entity> extends Hierarchic
 		this.Second_middle_clouds = this.Main_Cloud.getChild("Second_middle_clouds");
 		this.Middle_clouds = this.Main_Cloud.getChild("Middle_clouds");
 		this.front_clouds = this.Main_Cloud.getChild("front_clouds");
+		// <tweaks:init>
+		this.tw_Earth = root.getChild("Entire_body").getChild("Earths").getChild("Earth");
+		this.tw_Earth2 = root.getChild("Entire_body").getChild("Earths").getChild("Earth2");
+		this.tw_Free_clouds = root.getChild("Entire_body").getChild("Heaven").getChild("Free_clouds");
+		this.tw_Middle_clouds = root.getChild("Entire_body").getChild("Heaven").getChild("Main_Cloud").getChild("Middle_clouds");
+		this.tw_Second_middle_clouds = root.getChild("Entire_body").getChild("Heaven").getChild("Main_Cloud").getChild("Second_middle_clouds");
+		this.tw_back_clouds = root.getChild("Entire_body").getChild("Heaven").getChild("Main_Cloud").getChild("back_clouds");
+		this.tw_ex_beam = root.getChild("Entire_body").getChild("Heaven").getChild("ex_scales").getChild("ex_beam");
+		this.tw_ex_halo = root.getChild("Entire_body").getChild("Heaven").getChild("ex_halo");
+		this.tw_ex_pan_l = root.getChild("Entire_body").getChild("Heaven").getChild("ex_scales").getChild("ex_beam").getChild("ex_pan_l");
+		this.tw_ex_pan_r = root.getChild("Entire_body").getChild("Heaven").getChild("ex_scales").getChild("ex_beam").getChild("ex_pan_r");
+		this.tw_ex_scales = root.getChild("Entire_body").getChild("Heaven").getChild("ex_scales");
+		this.tw_ex_sword = root.getChild("Entire_body").getChild("Heaven").getChild("ex_sword");
+		this.tw_front_clouds = root.getChild("Entire_body").getChild("Heaven").getChild("Main_Cloud").getChild("front_clouds");
+		// </tweaks:init>
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -202,7 +232,27 @@ public class JusticiarMythicalCreatureModel<T extends Entity> extends Hierarchic
 		.texOffs(20, 16).addBox(-3.025F, -1.0F, -5.525F, 7.0F, 2.0F, 7.0F, new CubeDeformation(0.0F))
 		.texOffs(20, 16).addBox(-3.025F, -1.0F, -5.525F, 7.0F, 2.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offset(-10.175F, 1.0F, -1.675F));
 
-		return LayerDefinition.create(meshdefinition, 48, 48);
+		// <tweaks:parts>
+		PartDefinition ex_halo = Heaven.addOrReplaceChild("ex_halo", CubeListBuilder.create(), PartPose.offset(0F, -5F, 0F));
+		PartDefinition ex_halo_0 = ex_halo.addOrReplaceChild("ex_halo_0", CubeListBuilder.create().texOffs(8, 65).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F).texOffs(28, 60).addBox(-0.3F, -2.2F, -0.3F, 0.6F, 1.8F, 0.6F), PartPose.offsetAndRotation(6F, 0F, 0F, 0F, 1.5708F, 0F));
+		PartDefinition ex_halo_1 = ex_halo.addOrReplaceChild("ex_halo_1", CubeListBuilder.create().texOffs(18, 65).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F), PartPose.offsetAndRotation(5.1962F, 0F, 3F, 0F, 1.0472F, 0F));
+		PartDefinition ex_halo_2 = ex_halo.addOrReplaceChild("ex_halo_2", CubeListBuilder.create().texOffs(28, 65).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F), PartPose.offsetAndRotation(3F, 0F, 5.1962F, 0F, 0.5236F, 0F));
+		PartDefinition ex_halo_3 = ex_halo.addOrReplaceChild("ex_halo_3", CubeListBuilder.create().texOffs(38, 65).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F).texOffs(32, 60).addBox(-0.3F, -2.2F, -0.3F, 0.6F, 1.8F, 0.6F), PartPose.offset(0F, 0F, 6F));
+		PartDefinition ex_halo_4 = ex_halo.addOrReplaceChild("ex_halo_4", CubeListBuilder.create().texOffs(0, 68).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F), PartPose.offsetAndRotation(-3F, 0F, 5.1962F, 0F, -0.5236F, 0F));
+		PartDefinition ex_halo_5 = ex_halo.addOrReplaceChild("ex_halo_5", CubeListBuilder.create().texOffs(10, 68).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F), PartPose.offsetAndRotation(-5.1962F, 0F, 3F, 0F, -1.0472F, 0F));
+		PartDefinition ex_halo_6 = ex_halo.addOrReplaceChild("ex_halo_6", CubeListBuilder.create().texOffs(20, 68).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F).texOffs(36, 60).addBox(-0.3F, -2.2F, -0.3F, 0.6F, 1.8F, 0.6F), PartPose.offsetAndRotation(-6F, 0F, 0F, 0F, -1.5708F, 0F));
+		PartDefinition ex_halo_7 = ex_halo.addOrReplaceChild("ex_halo_7", CubeListBuilder.create().texOffs(30, 68).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F), PartPose.offsetAndRotation(-5.1962F, 0F, -3F, 0F, -2.0944F, 0F));
+		PartDefinition ex_halo_8 = ex_halo.addOrReplaceChild("ex_halo_8", CubeListBuilder.create().texOffs(0, 70).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F), PartPose.offsetAndRotation(-3F, 0F, -5.1962F, 0F, -2.618F, 0F));
+		PartDefinition ex_halo_9 = ex_halo.addOrReplaceChild("ex_halo_9", CubeListBuilder.create().texOffs(10, 70).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F).texOffs(40, 60).addBox(-0.3F, -2.2F, -0.3F, 0.6F, 1.8F, 0.6F), PartPose.offsetAndRotation(0F, 0F, -6F, 0F, -3.1416F, 0F));
+		PartDefinition ex_halo_10 = ex_halo.addOrReplaceChild("ex_halo_10", CubeListBuilder.create().texOffs(20, 70).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F), PartPose.offsetAndRotation(3F, 0F, -5.1962F, 0F, -3.6652F, 0F));
+		PartDefinition ex_halo_11 = ex_halo.addOrReplaceChild("ex_halo_11", CubeListBuilder.create().texOffs(30, 70).addBox(-1.65F, -0.4F, -0.4F, 3.3F, 0.8F, 0.8F), PartPose.offsetAndRotation(5.1962F, 0F, -3F, 0F, -4.1888F, 0F));
+		PartDefinition ex_scales = Heaven.addOrReplaceChild("ex_scales", CubeListBuilder.create().texOffs(6, 48).addBox(-0.2F, 0F, -0.2F, 0.4F, 4F, 0.4F), PartPose.offset(0F, 6.5F, -8F));
+		PartDefinition ex_beam = ex_scales.addOrReplaceChild("ex_beam", CubeListBuilder.create().texOffs(0, 72).addBox(-4.5F, -0.3F, -0.3F, 9F, 0.6F, 0.6F).texOffs(16, 60).addBox(-0.6F, -0.9F, -0.6F, 1.2F, 1.2F, 1.2F), PartPose.offset(0F, 4F, 0F));
+		PartDefinition ex_pan_r = ex_beam.addOrReplaceChild("ex_pan_r", CubeListBuilder.create().texOffs(10, 48).addBox(-0.15F, 0F, -0.15F, 0.3F, 3.5F, 0.3F).texOffs(14, 48).addBox(-1.6F, 3.5F, -1.6F, 3.2F, 0.5F, 3.2F), PartPose.offset(-4.2F, 0F, 0F));
+		PartDefinition ex_pan_l = ex_beam.addOrReplaceChild("ex_pan_l", CubeListBuilder.create().texOffs(30, 48).addBox(-0.15F, 0F, -0.15F, 0.3F, 3.5F, 0.3F).texOffs(0, 60).addBox(-1.6F, 3.5F, -1.6F, 3.2F, 0.5F, 3.2F), PartPose.offset(4.2F, 0F, 0F));
+		PartDefinition ex_sword = Heaven.addOrReplaceChild("ex_sword", CubeListBuilder.create().texOffs(0, 48).addBox(-0.6F, 0F, -0.2F, 1.2F, 11F, 0.4F).texOffs(44, 60).addBox(-0.3F, 11F, -0.15F, 0.6F, 1.2F, 0.3F).texOffs(20, 72).addBox(-2.5F, -0.8F, -0.5F, 5F, 0.8F, 1F).texOffs(24, 60).addBox(-0.4F, -3.4F, -0.4F, 0.8F, 2.6F, 0.8F).texOffs(0, 65).addBox(-0.7F, -4.4F, -0.7F, 1.4F, 1F, 1.4F), PartPose.offset(0F, 13F, 8.5F));
+		// </tweaks:parts>
+		return LayerDefinition.create(meshdefinition, 48, 74);
 	}
 
 	@Override
@@ -222,6 +272,7 @@ public class JusticiarMythicalCreatureModel<T extends Entity> extends Hierarchic
 			this.idleAnimationState.startIfStopped((int) ageInTicks);
 			this.animate(this.idleAnimationState, JusticiarMythicalCreatureAnimations.Idle, ageInTicks, 1.0F);
 		}
+		tweakAnim(ageInTicks / 20F, Mth.clamp(limbSwingAmount * 1.6F, 0F, 1F), limbSwing * 0.6662F); // tweaks:call
 	}
 
 
@@ -234,4 +285,32 @@ public class JusticiarMythicalCreatureModel<T extends Entity> extends Hierarchic
 	public ModelPart root() {
 		return root;
 	}
+	// <tweaks:anim>
+	/** Procedural layer from tools/fx/mythic_tweaks.py, added on top of the keyframe pose. */
+	private void tweakAnim(float t, float w, float c) {
+		tw_ex_halo.yRot += t * 0.6F;
+		tw_ex_halo.y += Mth.sin(t * 1.1F) * 0.4F;
+		tw_ex_scales.zRot += Mth.sin(t * 0.7F) * 0.05F + Mth.sin(c) * 0.08F * w;
+		tw_ex_beam.zRot += Mth.sin(t * 0.9F) * 0.2F;
+		tw_ex_pan_l.zRot += -Mth.sin(t * 0.9F) * 0.2F - Mth.sin(t * 0.7F) * 0.05F;
+		tw_ex_pan_r.zRot += -Mth.sin(t * 0.9F) * 0.2F - Mth.sin(t * 0.7F) * 0.05F;
+		tw_ex_sword.y += Mth.sin(t * 1.3F) * 0.8F;
+		tw_ex_sword.yRot += t * 0.5F;
+		tw_Earth.yRot += t * 0.25F;
+		tw_Earth2.yRot += -t * 0.18F;
+		tw_back_clouds.x += Mth.sin(t * 0.45F + 0.0F) * 0.6F;
+		tw_back_clouds.y += Mth.sin(t * 0.6F + 0.0F) * 0.25F;
+		tw_Second_middle_clouds.x += Mth.sin(t * 0.45F + 1.7F) * 0.6F;
+		tw_Second_middle_clouds.y += Mth.sin(t * 0.6F + 2.3F) * 0.25F;
+		tw_Middle_clouds.x += Mth.sin(t * 0.45F + 3.4F) * 0.6F;
+		tw_Middle_clouds.y += Mth.sin(t * 0.6F + 4.6F) * 0.25F;
+		tw_front_clouds.x += Mth.sin(t * 0.45F + 5.1F) * 0.6F;
+		tw_front_clouds.y += Mth.sin(t * 0.6F + 6.9F) * 0.25F;
+		tw_Free_clouds.yRot += Mth.sin(t * 0.3F) * 0.15F;
+	}
+
+	private static float gate(float v, float threshold) {
+		return v > threshold ? 1F : 0F;
+	}
+	// </tweaks:anim>
 }

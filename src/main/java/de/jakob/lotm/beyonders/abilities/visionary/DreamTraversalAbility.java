@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ParasitationComponent;
@@ -141,10 +142,7 @@ public class DreamTraversalAbility extends SelectableAbility {
             return;
         }
 
-        if (level.isClientSide) {
-            ParticleUtil.spawnParticles((ClientLevel) level, dust, target.position().add(0, entity.getEyeHeight() / 2, 0), 100, .35, entity.getEyeHeight() / 2, .35, 0);
-            return;
-        }
+        if (level.isClientSide) return;
 
         if (!(level instanceof ServerLevel serverLevel)) return;
 
@@ -289,7 +287,13 @@ public class DreamTraversalAbility extends SelectableAbility {
     }
 
     public static void performTeleport(LivingEntity entity, LivingEntity target) {
+        if (entity.level() instanceof ServerLevel from) {
+            FxHandler.play(from, "dream_depart", entity.position().add(0, entity.getBbHeight() * 0.5, 0), FxHandler.bodyScale(entity));
+        }
         entity.teleportTo(target.getX(), target.getY(), target.getZ());
+        if (target.level() instanceof ServerLevel to) {
+            FxHandler.play(to, "dream_arrive", target.position().add(0, target.getBbHeight() * 0.5, 0), FxHandler.bodyScale(entity));
+        }
     }
 
 //    public void hideWithJump(ServerPlayer player, LivingEntity target) {

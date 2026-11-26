@@ -88,6 +88,10 @@ public class PassiveAbilityHandler {
         // Physical enhancements
         passiveAbilities.add(new PhysicalEnhancementsRedPriestAbility("physical_enhancements_red_priest_ability"));
         passiveAbilities.add(new PhysicalEnhancementsSunAbility("physical_enhancements_sun_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility("horror_immunity_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.sun.passives.IntuitionAbility("intuition_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.sun.passives.SolarResistanceAbility("solar_resistance_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.sun.passives.BlindingLightAbility("blinding_light_ability"));
         passiveAbilities.add(new PhysicalEnhancementsTyrantAbility("physical_enhancements_tyrant_ability"));
         passiveAbilities.add(new PhysicalEnhancementsDemonessAbility("physical_enhancements_demoness_ability"));
         passiveAbilities.add(new PhysicalEnhancementsAbyssAbility("physical_enhancements_abyss_ability"));
@@ -96,6 +100,9 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PhysicalEnhancementsDarknessAbility("physical_enhancements_darkness_ability"));
         passiveAbilities.add(new PhysicalEnhancementsDoorAbility("physical_enhancements_door_ability"));
         passiveAbilities.add(new PhysicalEnhancementsMotherAbility("physical_enhancements_mother_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.mother.passives.FarmingProficiencyAbility("farming_proficiency_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.mother.passives.InsectCommandingAbility("insect_commanding_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.mother.passives.NaturesEmbodimentAbility("natures_embodiment_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.PhysicalEnhancementsHangedManAbility("physical_enhancements_hanged_man_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.RitualisticMagicAbility("ritualistic_magic_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.SpiritualPerceptionAbility("spiritual_perception_ability"));
@@ -201,6 +208,9 @@ public class PassiveAbilityHandler {
         // Demoness
         passiveAbilities.add(new FeatherFallAbility("feather_fall_ability"));
         passiveAbilities.add(new MirrorRevivalAbility("mirror_revival_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.FearfulNameAbility(de.jakob.lotm.beyonders.abilities.demoness.passives.FearfulNameAbility.ID));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.SovereignOfDarkMagicAbility(de.jakob.lotm.beyonders.abilities.demoness.passives.SovereignOfDarkMagicAbility.ID));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.CharmAuthorityAbility("charm_authority_ability"));
 
         // Tyrant
         passiveAbilities.add(new LightningArrowAbility("lightning_arrow_ability"));

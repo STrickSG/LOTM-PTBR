@@ -46,11 +46,20 @@ final class StoryBarriers {
                 if (center == null) continue;
                 for (ServerPlayer player : group.getValue()) {
                     if (!player.level().dimension().equals(center.dimension())) continue;
+                    if (!Double.isNaN(barrier.floorDy()) && player.getY() < center.pos().getY() + barrier.floorDy()) {
+                        catchFall(ctx, player, barrier, center);
+                        continue;
+                    }
                     double cx = center.pos().getX() + 0.5, cz = center.pos().getZ() + 0.5;
                     double dx = player.getX() - cx, dz = player.getZ() - cz;
                     double dist = Math.sqrt(dx * dx + dz * dz);
-                    if (dist <= barrier.radius()) continue;
-                    pullBack(player, cx, cz, dx, dz, dist, barrier.radius());
+                    if (barrier.keepOut()) {
+                        if (dist >= barrier.radius()) continue;
+                        pushOut(ctx, player, barrier, dx, dz, dist);
+                    } else {
+                        if (dist <= barrier.radius()) continue;
+                        pullBack(player, cx, cz, dx, dz, dist, barrier.radius());
+                    }
                     String key = player.getUUID() + "|" + barrier.id();
                     Long ready = cooldowns.get(key);
                     if (ready != null && now < ready) continue;
@@ -73,6 +82,33 @@ final class StoryBarriers {
         }
         player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1, false, false));
+    }
+
+    private static void catchFall(StoryContext ctx, ServerPlayer player, StoryDefinition.Barrier barrier, GlobalPos center) {
+        GlobalPos to = barrier.exit() != null ? StoryLocations.get(ctx, barrier.exit()) : null;
+        if (to == null || !to.dimension().equals(center.dimension())) to = center;
+        player.teleportTo(player.serverLevel(), to.pos().getX() + 0.5, to.pos().getY() + 0.1, to.pos().getZ() + 0.5,
+                player.getYRot(), player.getXRot());
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        player.connection.send(new ClientboundSetEntityMotionPacket(player));
+        player.fallDistance = 0;
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0, false, false));
+        onHit(ctx.withPlayer(player), barrier, player);
+    }
+
+    private static void pushOut(StoryContext ctx, ServerPlayer player, StoryDefinition.Barrier barrier, double dx, double dz, double dist) {
+        if (dist < barrier.radius() - 2.5 && barrier.exit() != null) {
+            GlobalPos exit = StoryLocations.get(ctx, barrier.exit());
+            if (exit != null && exit.dimension().equals(player.level().dimension())) {
+                player.teleportTo(player.serverLevel(), exit.pos().getX() + 0.5, exit.pos().getY(), exit.pos().getZ() + 0.5,
+                        player.getYRot(), player.getXRot());
+                return;
+            }
+        }
+        double nx = dist < 0.01 ? 1 : dx / dist, nz = dist < 0.01 ? 0 : dz / dist;
+        player.setDeltaMovement(nx * 0.7, 0.2, nz * 0.7);
+        player.connection.send(new ClientboundSetEntityMotionPacket(player));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 1, false, false));
     }
 
     private static void onHit(StoryContext ctx, StoryDefinition.Barrier barrier, ServerPlayer player) {

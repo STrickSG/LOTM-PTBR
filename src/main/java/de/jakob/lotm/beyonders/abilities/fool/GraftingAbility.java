@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.fool;
 
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MurphysLawAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -191,6 +192,7 @@ public class GraftingAbility extends SelectableAbility {
 
         // Check if the source entity (graftingStartEntity) can resist ability grafting
         double failureChance = AbilityUtil.getSequenceFailureChance(entitySeq, BeyonderData.getSequence(graftingStartEntity));
+        failureChance = MurphysLawAbility.failureChance(graftingStartEntity, failureChance);
         if (ThreadLocalRandom.current().nextDouble() < failureChance) {
             graftingAbilitiesEntities.remove(entity.getUUID());
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.grafting.resisted").withColor(color));
@@ -261,6 +263,7 @@ public class GraftingAbility extends SelectableAbility {
         // Check if the source entity (graftingStartEntity) can resist the graft
         //double failureChance = AbilityUtil.getSequenceFailureChance(entitySeq, BeyonderData.getSequence(graftingStartEntity));
         double failureChance = AbilityUtil.getSequenceFailureChance(entitySeq, BeyonderData.getSequence(targetEntity));
+        failureChance = MurphysLawAbility.failureChance(targetEntity, failureChance);
         if (ThreadLocalRandom.current().nextDouble() < failureChance) {
             //graftingDamageEntities.remove(entity.getUUID());
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.grafting.resisted").withColor(color));

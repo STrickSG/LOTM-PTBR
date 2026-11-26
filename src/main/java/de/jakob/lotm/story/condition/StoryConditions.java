@@ -117,6 +117,11 @@ public final class StoryConditions {
             StoryParseContext.refQuest(quest);
             return ctx -> ctx.progress().isCompleted(quest);
         });
+        register("has_document", json -> {
+            String id = StoryJson.requireString(json, "id");
+            de.jakob.lotm.story.data.StoryParseContext.refDocument(id);
+            return ctx -> ctx.progress().documents().contains(id);
+        });
         register("quest_active", json -> {
             String quest = StoryJson.requireString(json, "quest");
             StoryParseContext.refQuest(quest);
@@ -184,11 +189,13 @@ public final class StoryConditions {
             if (location != null) {
                 StoryParseContext.refLocation(location);
                 double lr = StoryJson.getDouble(json, "radius", 8);
+                double height = StoryJson.getDouble(json, "height", -1);
                 return ctx -> {
                     var g = de.jakob.lotm.story.engine.StoryLocations.get(ctx, location);
                     if (g == null) return false;
                     return ctx.testPlayers(p -> p.level().dimension().equals(g.dimension())
-                            && Math.pow(p.getX() - g.pos().getX() - 0.5, 2) + Math.pow(p.getZ() - g.pos().getZ() - 0.5, 2) <= lr * lr);
+                            && Math.pow(p.getX() - g.pos().getX() - 0.5, 2) + Math.pow(p.getZ() - g.pos().getZ() - 0.5, 2) <= lr * lr
+                            && (height < 0 || Math.abs(p.getY() - g.pos().getY()) <= height));
                 };
             }
             double x = StoryJson.getDouble(json, "x", 0), y = StoryJson.getDouble(json, "y", 0), z = StoryJson.getDouble(json, "z", 0);

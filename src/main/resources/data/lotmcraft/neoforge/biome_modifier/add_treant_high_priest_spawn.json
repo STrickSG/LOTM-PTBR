@@ -1,0 +1,16 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:flower_forest",
+    "minecraft:old_growth_birch_forest"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:treant_high_priest",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

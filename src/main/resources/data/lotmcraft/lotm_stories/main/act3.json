@@ -125,9 +125,41 @@
       },
       "objectives": [
         {
-          "type": "trigger",
-          "id": "act3_over",
-          "description": "Be at the Memorial when it begins"
+          "type": "condition",
+          "description": "Be at the Memorial when it begins",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "quest_active",
+                "quest": "act3_strike"
+              },
+              {
+                "type": "quest_active",
+                "quest": "act3_defense"
+              },
+              {
+                "type": "quest_active",
+                "quest": "act3_crossroads"
+              },
+              {
+                "type": "quest_completed",
+                "quest": "act3_strike"
+              },
+              {
+                "type": "quest_completed",
+                "quest": "act3_defense"
+              },
+              {
+                "type": "quest_completed",
+                "quest": "act3_crossroads"
+              },
+              {
+                "type": "var",
+                "name": "act3_complete"
+              }
+            ]
+          }
         }
       ]
     },
@@ -185,7 +217,8 @@
           "description": "Brew and drink the Sequence 7 potion"
         }
       ],
-      "mode": "sequential"
+      "mode": "sequential",
+      "requires_sequence": 8
     },
     "act3_order_start": {
       "chapter": "act3",
@@ -313,21 +346,18 @@
             }
           ]
         }
-      ]
+      ],
+      "requires_sequence": 8
     },
     "act3_church_start": {
       "chapter": "act3",
       "title": "A Dead Courier",
-      "description": "{var:mentor_name} has sent for you. It's urgent.",
+      "description": "{var:mentor_name} has sent for you. A courier was pulled out of the canal.",
       "on_start": [
         {
           "type": "set_var",
           "name": "act3",
           "value": 1
-        },
-        {
-          "type": "store_day",
-          "name": "act3_day0"
         },
         {
           "type": "set_var",
@@ -338,10 +368,6 @@
           "type": "set_var",
           "name": "act3_intel",
           "value": 0
-        },
-        {
-          "type": "start_quest",
-          "quest": "act3_clock"
         },
         {
           "type": "if",
@@ -477,16 +503,152 @@
               "value": "sun"
             }
           ]
+        },
+        {
+          "type": "spawn",
+          "location": "city_docks",
+          "tag": "story_a3_rumour_docks",
+          "name": {
+            "text": "Bargeman Tuck",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_3.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 2
+        },
+        {
+          "type": "spawn",
+          "location": "city_backstreets",
+          "tag": "story_a3_rumour_alley",
+          "name": {
+            "text": "Fitch, rag-and-bone man",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_9.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dz": 2
+        },
+        {
+          "type": "spawn",
+          "location": "ceremony_ground.entry",
+          "tag": "story_a3_rumour_foreman",
+          "name": {
+            "text": "Foreman Dunmore",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_6.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dz": 3
+        },
+        {
+          "type": "spawn",
+          "location": "city.front",
+          "tag": "story_a3_rumour_clerk",
+          "name": {
+            "text": "Records Clerk Abernathy",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_14.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 3
         }
       ],
       "objectives": [
         {
           "type": "trigger",
           "id": "a3_assigned",
-          "description": "Speak with {var:mentor_name}"
+          "description": "Speak with {var:mentor_name}",
+          "waypoint": "city.div_{var:church}_mentor"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_rumour",
+          "count": 4,
+          "description": "Listen to the city: the docks, the market, the backstreets, the Memorial square, the gate"
+        },
+        {
+          "type": "trigger",
+          "id": "a3_report",
+          "description": "Tell {var:mentor_name} what you've pieced together",
+          "waypoint": "city.div_{var:church}_mentor"
+        },
+        {
+          "type": "condition",
+          "description": "Wait for the Church's answer (come back tomorrow)",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "days_since",
+                "name": "a3_report_day",
+                "min": 1
+              },
+              {
+                "type": "var",
+                "name": "a3_report_waited"
+              }
+            ]
+          },
+          "on_complete": [
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "{var:mentor_name} has sent word: come to the house.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_church_answer",
+          "description": "Hear the Church's answer from {var:mentor_name}",
+          "waypoint": "city.div_{var:church}_mentor"
         }
       ],
       "on_complete": [
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_docks"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_alley"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_foreman"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_clerk"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_market_envoy"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_market_constable"
+        },
         {
           "type": "if",
           "condition": {
@@ -515,21 +677,42 @@
             }
           ]
         }
+      ],
+      "requires_sequence": 8,
+      "_pacing": true,
+      "mode": "sequential",
+      "waypoints": [
+        {
+          "location": "city_docks",
+          "name": "The docks (rumours)"
+        },
+        {
+          "location": "city_market.board",
+          "name": "The east market's bill board"
+        },
+        {
+          "location": "city_backstreets",
+          "name": "The backstreets (rumours)"
+        },
+        {
+          "location": "ceremony_ground",
+          "name": "The Memorial square"
+        },
+        {
+          "location": "city.front",
+          "name": "The city gate"
+        }
       ]
     },
     "act3_solo_start": {
       "chapter": "act3",
-      "title": "Two Visitors",
-      "description": "Word of you has got around. Someone is waiting at your door - and someone else will come tonight.",
+      "title": "Whispers in the City",
+      "description": "A courier was pulled out of the canal this morning, and every church in the city sent someone to look at him. Something is coming. Listen - and decide whose side you're on, if anyone's.",
       "on_start": [
         {
           "type": "set_var",
           "name": "act3",
           "value": 1
-        },
-        {
-          "type": "store_day",
-          "name": "act3_day0"
         },
         {
           "type": "set_var",
@@ -540,10 +723,6 @@
           "type": "set_var",
           "name": "act3_intel",
           "value": 0
-        },
-        {
-          "type": "start_quest",
-          "quest": "act3_clock"
         },
         {
           "type": "if",
@@ -602,11 +781,75 @@
         },
         {
           "type": "spawn",
-          "location": "rented_room.door",
-          "tag": "story_envoy",
+          "location": "city_docks",
+          "tag": "story_a3_rumour_docks",
           "name": {
-            "text": "Envoy Mireille Cask",
-            "color": "gold"
+            "text": "Bargeman Tuck",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_3.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 2
+        },
+        {
+          "type": "spawn",
+          "location": "city_backstreets",
+          "tag": "story_a3_rumour_alley",
+          "name": {
+            "text": "Fitch, rag-and-bone man",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_9.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dz": 2
+        },
+        {
+          "type": "spawn",
+          "location": "ceremony_ground.entry",
+          "tag": "story_a3_rumour_foreman",
+          "name": {
+            "text": "Foreman Dunmore",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_6.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dz": 3
+        },
+        {
+          "type": "spawn",
+          "location": "city.front",
+          "tag": "story_a3_rumour_clerk",
+          "name": {
+            "text": "Records Clerk Abernathy",
+            "color": "gray"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_14.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 3
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.vane",
+          "tag": "story_a3_market_envoy",
+          "name": {
+            "text": "A woman in a plain coat",
+            "color": "gray"
           },
           "npc": {
             "form": "player",
@@ -614,20 +857,74 @@
             "slim": true
           },
           "yaw": 0,
-          "dx": 2,
-          "unique": true
+          "unique": true,
+          "dx": 3
+        },
+        {
+          "type": "spawn",
+          "location": "city_market.vane",
+          "tag": "story_a3_market_constable",
+          "name": {
+            "text": "Constable",
+            "color": "blue"
+          },
+          "npc": {
+            "form": "player",
+            "skin": "lotmcraft:textures/entity/npc/victorian_4.png"
+          },
+          "yaw": 0,
+          "unique": true,
+          "dx": 4,
+          "dz": 1
+        },
+        {
+          "type": "set_var",
+          "name": "a3_night_ready",
+          "value": 0
+        },
+        {
+          "type": "dialogue",
+          "target": "all",
+          "speaker": "Wren",
+          "lines": [
+            "You hear? Courier fished out of the canal this morning. Every church in the city sent someone to look at him.",
+            "Something's coming. Keep your ears open - and your mouth shut, for once."
+          ]
         }
       ],
       "mode": "sequential",
       "objectives": [
         {
           "type": "trigger",
-          "id": "a3_envoy_heard",
-          "description": "Hear the church envoy out",
-          "waypoint": "rented_room.door"
+          "id": "a3_rumour",
+          "count": 4,
+          "description": "Listen to the city: the docks, the market, the backstreets, the Memorial square, the gate",
+          "on_complete": [
+            {
+              "type": "delay",
+              "ticks": 3600,
+              "actions": [
+                {
+                  "type": "set_var",
+                  "name": "a3_night_ready",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "type": "actionbar",
+              "target": "all",
+              "text": {
+                "text": "You know enough. Tonight, someone will want to know what you'll do with it.",
+                "italic": true,
+                "color": "gold"
+              }
+            }
+          ]
         },
         {
           "type": "condition",
+          "description": "Wait for night - someone will come to your room",
           "condition": {
             "type": "any",
             "conditions": [
@@ -635,13 +932,11 @@
                 "type": "is_night"
               },
               {
-                "type": "days_since",
-                "name": "act3_day0",
-                "min": 1
+                "type": "var",
+                "name": "a3_night_ready"
               }
             ]
           },
-          "description": "Wait for night",
           "on_complete": [
             {
               "type": "spawn",
@@ -649,7 +944,7 @@
               "tag": "story_order_contact",
               "name": {
                 "text": "Hester",
-                "color": "gray"
+                "color": "#9B8AC4"
               },
               "npc": {
                 "form": "player",
@@ -674,11 +969,43 @@
         {
           "type": "trigger",
           "id": "a3_side_chosen",
-          "description": "Hear the second visitor out, then decide",
+          "description": "Someone is waiting at your desk",
           "waypoint": "rented_room.desk"
         }
       ],
       "on_complete": [
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_docks"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_alley"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_foreman"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_rumour_clerk"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_market_envoy"
+        },
+        {
+          "type": "remove_entities",
+          "tag": "story_a3_market_constable"
+        },
+        {
+          "type": "store_day",
+          "name": "act3_day0"
+        },
+        {
+          "type": "start_quest",
+          "quest": "act3_clock"
+        },
         {
           "type": "npc",
           "tag": "story_envoy",
@@ -719,7 +1046,306 @@
             }
           ]
         }
-      ]
+      ],
+      "requires_sequence": 8,
+      "_pacing": true,
+      "waypoints": [
+        {
+          "location": "city_docks",
+          "name": "The docks (rumours)"
+        },
+        {
+          "location": "city_market.board",
+          "name": "The east market's bill board"
+        },
+        {
+          "location": "city_backstreets",
+          "name": "The backstreets (rumours)"
+        },
+        {
+          "location": "ceremony_ground",
+          "name": "The Memorial square"
+        },
+        {
+          "location": "city.front",
+          "name": "The city gate"
+        }
+      ],
+      "every": {
+        "seconds": 3,
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "a3_overheard",
+                  "invert": true
+                },
+                {
+                  "type": "near_entity",
+                  "tag": "story_a3_market_envoy",
+                  "radius": 8
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_overheard",
+                "value": 1
+              },
+              {
+                "type": "set_var",
+                "name": "a3_heard.envoy",
+                "value": 1
+              },
+              {
+                "type": "add_var",
+                "name": "a3_rumours",
+                "amount": 1
+              },
+              {
+                "type": "trigger",
+                "id": "a3_rumour"
+              },
+              {
+                "type": "dialogue",
+                "target": "self",
+                "speaker": "Constable",
+                "lines": [
+                  {
+                    "text": "Two people by the stalls, talking low. Neither of them sees you.",
+                    "italic": true,
+                    "color": "gray"
+                  },
+                  "...the Memorial, then. Three days. You're sure it's him they want?"
+                ]
+              },
+              {
+                "type": "dialogue",
+                "target": "self",
+                "speaker": "A woman in a plain coat",
+                "lines": [
+                  "The courier was sure. The Churches have given the Memorial to the Evernight; I'm the one carrying it. Whoever's planning this has help inside the Chancellor's own house.",
+                  "Double the men on the square. And find me someone who isn't wearing a uniform."
+                ]
+              },
+              {
+                "type": "actionbar",
+                "target": "all",
+                "text": {
+                  "text": "She looks like she could use someone who isn't wearing a uniform.",
+                  "italic": true,
+                  "color": "gold"
+                }
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.evernight",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_evernight",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.evernight",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.storms",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_storms",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.storms",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.sun",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_sun",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.sun",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.earth",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_earth",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.earth",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "act3_side",
+                  "invert": true
+                },
+                {
+                  "type": "var",
+                  "name": "a3_rumours",
+                  "value": 2,
+                  "op": ">="
+                },
+                {
+                  "type": "var",
+                  "name": "a3_church_door.combat",
+                  "invert": true
+                },
+                {
+                  "type": "near",
+                  "location": "church_combat",
+                  "radius": 16
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_church_door.combat",
+                "value": 1
+              },
+              {
+                "type": "show_choice",
+                "choice": "a3_church_door"
+              }
+            ]
+          }
+        ]
+      }
     },
     "act3_market": {
       "chapter": "act3",
@@ -840,7 +1466,8 @@
           "type": "start_quest",
           "quest": "act3_advance6"
         }
-      ]
+      ],
+      "requires_sequence": 7
     },
     "act3_recipe_hunt": {
       "chapter": "act3",
@@ -853,7 +1480,8 @@
           "description": "Get the formula from Lysander Crane",
           "waypoint": "black_market.broker"
         }
-      ]
+      ],
+      "requires_sequence": 7
     },
     "a3_merchant": {
       "chapter": "act3",
@@ -1641,7 +2269,8 @@
           },
           "lore": [
             "Brown paper, red string. Exactly like the other one."
-          ]
+          ],
+          "custom_model_data": 731016
         },
         {
           "type": "spawn",
@@ -2257,7 +2886,8 @@
           "type": "start_quest",
           "quest": "act3_plan"
         }
-      ]
+      ],
+      "requires_sequence": 7
     },
     "act3_plan": {
       "chapter": "act3",
@@ -3462,12 +4092,11 @@
                   "italic": true,
                   "color": "gray"
                 },
-                "Your mother is being moved. Tonight, in fact. Somewhere distant - forbidden, some would say. For her safety.",
-                "She's safe. And soon you will see her. We keep our promises.",
+                "Hermes sends his regards. The circle has a chair with your name on it now. Figuratively. Mostly.",
                 {
-                  "text": "It's the first time Hester has answered a question without asking one.",
-                  "italic": true,
-                  "color": "gray"
+                  "text": "You ask about your mother. Hester pours tea, asks whether you take sugar, and talks about the weather until you leave.",
+                  "color": "gray",
+                  "italic": true
                 }
               ]
             },
@@ -3592,7 +4221,8 @@
               },
               "lore": [
                 "Given for the Memorial."
-              ]
+              ],
+              "custom_model_data": 731017
             },
             {
               "type": "if",
@@ -3613,15 +4243,21 @@
               ]
             },
             {
-              "type": "give_book",
+              "type": "dialogue",
               "target": "all",
-              "title": "The Sealed Village File",
-              "author": "Office of the Lord Chancellor",
-              "pages": [
-                "CORDON ORDER, signed: Office of the Lord Chancellor.\nNo entry to the valley. No questions to the survivors (one).",
-                "Visitor log, valley, three days before: one man, grey coat, eye signet - an Order operative, known.",
-                "Pages 4-9 removed.\n\nOn the back, in the Chancellor's hand: 'Her transfer route goes through the city. Someone here signed for her.'"
-              ]
+              "speaker": "You",
+              "lines": [
+                {
+                  "text": "In the confusion afterwards, nobody watches the Chancellor's satchel. I take the folder with my valley's name on it.",
+                  "color": "gray",
+                  "italic": true
+                }
+              ],
+              "_rev": "file_taken"
+            },
+            {
+              "type": "document",
+              "id": "the_sealed_village_file"
             },
             {
               "type": "set_var",
@@ -3705,14 +4341,8 @@
               ]
             },
             {
-              "type": "give_book",
-              "target": "all",
-              "title": "Two Files, One Name",
-              "author": "You",
-              "pages": [
-                "The Order wanted him dead for his files. The Church wanted him alive for his files.\n\nSame man. Same reason.",
-                "From the Chancellor's coat, in the confusion: a transfer slip. 'Patient, one. Route north-east. Escort: grey. Destination: [the land beyond the coast].'"
-              ]
+              "type": "document",
+              "id": "two_files_one_name"
             },
             {
               "type": "set_var",
@@ -3732,52 +4362,37 @@
           }
         },
         {
-          "type": "delay",
-          "ticks": 120,
-          "actions": [
+          "type": "if",
+          "_rev": "act3_next",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "order"
+          },
+          "then": [
             {
-              "type": "dialogue",
-              "target": "all",
-              "speaker": "You",
-              "lines": [
+              "type": "start_quest",
+              "quest": "act3_order_archive"
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "condition": {
+                "type": "var",
+                "name": "act3_side",
+                "value": "church"
+              },
+              "then": [
                 {
-                  "text": "Everyone who knows anything says the same thing, in different words, by the end of the week.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                {
-                  "text": "She's on the move. North, then east, then off the edge of every map you've seen - toward the Forsaken Land of the Gods.",
-                  "italic": true,
-                  "color": "gray"
-                },
-                {
-                  "text": "Time is short.",
-                  "italic": true,
-                  "color": "gray"
+                  "type": "start_quest",
+                  "quest": "act3_church_leave"
                 }
-              ]
-            },
-            {
-              "type": "set_var",
-              "name": "act3_complete",
-              "value": 1
-            },
-            {
-              "type": "trigger",
-              "id": "act3_over"
-            },
-            {
-              "type": "delay",
-              "ticks": 80,
-              "actions": [
+              ],
+              "else": [
                 {
-                  "type": "title",
-                  "title": {
-                    "text": "End of Act 3",
-                    "color": "gold"
-                  },
-                  "subtitle": "The Assassination",
-                  "stay": 100
+                  "type": "start_quest",
+                  "quest": "act3_close"
                 }
               ]
             }
@@ -3881,7 +4496,8 @@
           "seconds": 1,
           "hidden": true
         }
-      ]
+      ],
+      "requires_sequence": 8
     },
     "act3_bridge_church": {
       "_comment": "Starts Act 3 for worlds that finished Act 2 before Act 3 existed (or if the delayed start was lost).",
@@ -3924,7 +4540,8 @@
           "seconds": 1,
           "hidden": true
         }
-      ]
+      ],
+      "requires_sequence": 8
     },
     "act3_bridge_solo": {
       "_comment": "Starts Act 3 for worlds that finished Act 2 before Act 3 existed (or if the delayed start was lost).",
@@ -3967,7 +4584,8 @@
           "seconds": 1,
           "hidden": true
         }
-      ]
+      ],
+      "requires_sequence": 8
     }
   },
   "interactions": [
@@ -4027,32 +4645,198 @@
       ]
     },
     {
-      "id": "a3_mentor_assign",
+      "id": "a3_mentor_listening",
       "entity": {
         "tag": "story_mentor_{var:church}"
       },
-      "if": {
-        "type": "quest_active",
-        "quest": "act3_church_start"
-      },
+      "priority": 5,
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_assigned_once"
+        },
+        {
+          "type": "var",
+          "name": "a3_rumours",
+          "value": 4,
+          "op": "<"
+        }
+      ],
       "actions": [
         {
           "type": "dialogue",
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
+            "Anything? ...Then keep listening. The city always knows before we do."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_mentor_report",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "priority": 5,
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_rumours",
+          "value": 4,
+          "op": ">="
+        },
+        {
+          "type": "var",
+          "name": "a3_reported",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_reported",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "You",
+          "lines": [
             {
-              "text": "A body under a sheet on the chapel floor. A courier's satchel beside it, slit open.",
+              "text": "You lay it out piece by piece: the grey coat on the bridge, the scratched-out face, the rooftop keys, the steward measuring the stage, the valley file.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            {
+              "text": "A long silence. Then the chair creaks.",
               "italic": true,
               "color": "gray"
             },
-            "Found in the canal this morning. He was carrying this.",
+            "The Lord Chancellor. At the Memorial. And the Order behind it.",
+            "That's not a thing I can decide alone. I'll take it to the bishop tonight.",
+            "Come back in the morning. And sleep, if you can - you look like a candle at both ends."
+          ]
+        },
+        {
+          "type": "store_day",
+          "name": "a3_report_day"
+        },
+        {
+          "type": "delay",
+          "ticks": 3600,
+          "actions": [
             {
-              "text": "A torn letter: '...at the Memorial, when he takes the stage. Three days. The Order wants it clean.'",
-              "italic": true,
-              "color": "gray"
-            },
-            "Someone means to kill Lord Chancellor Harrow at the Founders' Memorial. We're going to stop it. You're going to stop it.",
+              "type": "set_var",
+              "name": "a3_report_waited",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "trigger",
+          "id": "a3_report"
+        }
+      ]
+    },
+    {
+      "id": "a3_mentor_waiting",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "priority": 5,
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_reported"
+        },
+        {
+          "type": "var",
+          "name": "a3_answer_ready",
+          "invert": true
+        },
+        {
+          "type": "not",
+          "condition": {
+            "type": "any",
+            "conditions": [
+              {
+                "type": "days_since",
+                "name": "a3_report_day",
+                "min": 1
+              },
+              {
+                "type": "var",
+                "name": "a3_report_waited"
+              }
+            ]
+          }
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "Not yet. The bishop doesn't hurry, even for Chancellors. Go and rest."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3_mentor_answer",
+      "entity": {
+        "tag": "story_mentor_{var:church}"
+      },
+      "priority": 5,
+      "if": [
+        {
+          "type": "quest_active",
+          "quest": "act3_church_start"
+        },
+        {
+          "type": "var",
+          "name": "a3_reported"
+        },
+        {
+          "type": "var",
+          "name": "a3_answer_ready",
+          "invert": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_var",
+          "name": "a3_answer_ready",
+          "value": 1
+        },
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "{var:mentor_name}",
+          "lines": [
+            "The bishop believes you. That doesn't happen often; enjoy it.",
+            "Lord Chancellor Harrow, at the Founders' Memorial, in three days. Someone means to kill him there, and the Order wants it clean. We're going to stop it. You're going to stop it.",
             "Here's your next formula. The ingredients are in the black market under Crane's pawnshop - the Church can't buy there, but you can. We'll treat each job as an official mission."
           ]
         },
@@ -4170,48 +4954,67 @@
           }
         },
         {
+          "type": "store_day",
+          "name": "act3_day0"
+        },
+        {
+          "type": "start_quest",
+          "quest": "act3_clock"
+        },
+        {
           "type": "trigger",
-          "id": "a3_assigned"
+          "id": "a3_church_answer"
         }
       ]
     },
     {
-      "id": "a3_envoy",
+      "id": "a3_mentor_assign",
       "entity": {
-        "tag": "story_envoy"
+        "tag": "story_mentor_{var:church}"
       },
       "if": [
         {
           "type": "quest_active",
-          "quest": "act3_solo_start"
+          "quest": "act3_church_start"
         },
         {
           "type": "var",
-          "name": "envoy_heard",
+          "name": "a3_assigned_once",
           "invert": true
         }
       ],
       "actions": [
         {
           "type": "set_var",
-          "name": "envoy_heard",
+          "name": "a3_assigned_once",
           "value": 1
         },
         {
           "type": "dialogue",
           "target": "self",
-          "speaker": "Envoy Mireille Cask",
+          "speaker": "{var:mentor_name}",
           "lines": [
-            "From the Church of the Evernight Goddess. We read the reports from your corner of the city - the marsh, the mill. You're careful. That's rare.",
-            "Someone will try to kill Lord Chancellor Harrow at the Founders' Memorial. We'd like you to help stop it. We'd give you a formula, and support.",
-            "Think about it. I'll know your answer."
+            {
+              "text": "A body under a sheet on the chapel floor. A courier's satchel beside it, slit open.",
+              "italic": true,
+              "color": "gray"
+            },
+            "Found in the canal this morning. One of ours - a courier, carrying something he wasn't supposed to have.",
+            {
+              "text": "What's left of a letter, the ink run by the water: '...when he takes the stage. The house will open the side door...'",
+              "italic": true,
+              "color": "gray"
+            },
+            "That's all the water left us. Someone is going to be killed, and this boy knew who, and by whom.",
+            "I want to know too. Don't ask like a Church agent - nobody talks to a badge. Listen. The docks pulled him out. The market talks. The backstreets talk louder."
           ]
         },
         {
           "type": "trigger",
-          "id": "a3_envoy_heard"
+          "id": "a3_assigned"
         }
-      ]
+      ],
+      "_pacing": true
     },
     {
       "id": "a3_contact",
@@ -4224,25 +5027,61 @@
       },
       "actions": [
         {
-          "type": "dialogue",
-          "target": "self",
-          "speaker": "Hester",
-          "lines": [
+          "type": "if",
+          "condition": {
+            "type": "var",
+            "name": "act3_side",
+            "value": "alone-church"
+          },
+          "then": [
             {
-              "text": "She's sitting at your desk, reading your notes. She doesn't apologise.",
-              "italic": true,
-              "color": "gray"
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Hester",
+              "lines": [
+                {
+                  "text": "She's sitting at your desk, reading your notes. She doesn't apologise.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "We sent you a letter. Grey wax. And you went to the Church instead.",
+                "That's allowed. People do. We'll see each other at the Memorial, then.",
+                {
+                  "text": "She leaves your door open on purpose.",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ]
             },
-            "We sent you a letter. Grey wax. You kept it - good.",
-            "The Chancellor dies at the Memorial. We'd prefer it was your hand. A formula, access, and answers about your mother afterwards. Real ones.",
-            "Or you could say no. People do. Will you?"
+            {
+              "type": "trigger",
+              "id": "a3_side_chosen"
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "target": "self",
+              "speaker": "Hester",
+              "lines": [
+                {
+                  "text": "She's sitting at your desk, reading your notes. She doesn't apologise.",
+                  "italic": true,
+                  "color": "gray"
+                },
+                "We sent you a letter. Grey wax. You kept it - good.",
+                "The Chancellor dies at the Memorial. We'd prefer it was your hand. A formula, access, and answers about your mother afterwards. Real ones.",
+                "Or you could say no. People do. Will you?"
+              ]
+            },
+            {
+              "type": "show_choice",
+              "choice": "a3_alone_choice"
+            }
           ]
-        },
-        {
-          "type": "show_choice",
-          "choice": "a3_alone_choice"
         }
-      ]
+      ],
+      "_pacing": true
     },
     {
       "id": "a3_crane_recipe",
@@ -4437,13 +5276,9 @@
           ]
         },
         {
-          "type": "give_book",
-          "target": "self",
-          "title": "Fennick's Ledger Page",
-          "author": "Fennick",
-          "pages": [
-            "Order, prepaid, grey tokens:\n- nightshade tincture, 6 jars\n- wax, council red\n- seal impressions, 3 (Chancellor's office)\n\nDeliver to: the bell-tower door, Memorial square."
-          ]
+          "type": "document",
+          "id": "fennick_s_ledger_page",
+          "target": "self"
         },
         {
           "type": "npc",
@@ -4605,7 +5440,8 @@
             "The Memorial square, in ink.",
             "A route marked from the council hall's side door to the stage -",
             "and a cross on the gatehouse roof."
-          ]
+          ],
+          "custom_model_data": 731019
         },
         {
           "type": "dialogue",
@@ -4699,13 +5535,9 @@
           ]
         },
         {
-          "type": "give_book",
-          "target": "self",
-          "title": "Letter in the Parcel",
-          "author": "Unsigned",
-          "pages": [
-            "When the bell rings twice, the candle goes out.\n\nUntil then: the roof, the collar, the cup. In that order, if the first two fail.\n\nBurn this."
-          ]
+          "type": "document",
+          "id": "letter_in_the_parcel",
+          "target": "self"
         },
         {
           "type": "trigger",
@@ -5080,7 +5912,7 @@
         },
         {
           "id": "church",
-          "text": "Take the Church's offer",
+          "text": "Refuse her - take what you know to the Church instead",
           "actions": [
             {
               "type": "set_var",
@@ -5115,7 +5947,7 @@
               "target": "self",
               "speaker": "Envoy Mireille Cask",
               "lines": [
-                "A note under your door, before dawn: the formula, and the word for Crane's doorman. 'Welcome, outsider.'"
+                "A note under your door, before dawn, in a neat hand: the formula, and the word for Crane's doorman. 'Our envoy heard you were asking around. Welcome, outsider. - M. Cask, Church of the Evernight Goddess.'"
               ]
             },
             {
@@ -5132,7 +5964,8 @@
               "type": "trigger",
               "id": "a3_side_chosen"
             }
-          ]
+          ],
+          "_pacing": true
         },
         {
           "id": "neither",
@@ -6362,5 +7195,58 @@
         }
       ]
     }
-  ]
+  ],
+  "documents": {
+    "the_sealed_village_file": {
+      "title": "The Sealed Village File",
+      "author": "Office of the Lord Chancellor",
+      "style": "file",
+      "pages": [
+        "CORDON ORDER, signed: Office of the Lord Chancellor.\nNo entry to the valley. No questions to the survivors (one).",
+        "Visitor log, valley, three days before: one man, grey coat, eye signet - an Order operative, known.",
+        "Pages 4-9 removed.\n\nOn the back, in the Chancellor's hand: 'Her transfer route goes through the city. Someone here signed for her.'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act4_complete"
+      }
+    },
+    "two_files_one_name": {
+      "title": "Two Files, One Name",
+      "author": "You",
+      "style": "file",
+      "pages": [
+        "The Order wanted him dead for his files. The Church wanted him alive for his files.\n\nSame man. Same reason.",
+        "From the Chancellor's coat, in the confusion: a transfer slip. 'Patient, one. Route north-east. Escort: grey. Destination: [the coast - and a word scratched out].'"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act4_complete"
+      }
+    },
+    "fennick_s_ledger_page": {
+      "title": "Fennick's Ledger Page",
+      "author": "Fennick",
+      "style": "ledger",
+      "pages": [
+        "Order, prepaid, grey tokens:\n- nightshade tincture, 6 jars\n- wax, council red\n- seal impressions, 3 (Chancellor's office)\n\nDeliver to: the bell-tower door, Memorial square."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "a3_merchant"
+      }
+    },
+    "letter_in_the_parcel": {
+      "title": "Letter in the Parcel",
+      "author": "Unsigned",
+      "style": "letter",
+      "pages": [
+        "When the bell rings twice, the candle goes out.\n\nUntil then: the roof, the collar, the cup. In that order, if the first two fail.\n\nBurn this."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act3_complete"
+      }
+    }
+  }
 }

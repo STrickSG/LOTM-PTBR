@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.mixin.EntityAccessor;
@@ -39,18 +40,19 @@ public class EvilDetectionAbility extends ToggleAbility {
         if(level.isClientSide) return;
         if(!(entity instanceof ServerPlayer player)) return;
 
-        List<LivingEntity> nearby = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.getEyePosition(), 50)
+        double range = range(entity);
+        List<LivingEntity> nearby = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.getEyePosition(), range)
                 .stream()
                 .filter(AbilityUtil::isUndeadOrEvil)
                 .toList();
 
         HashSet<LivingEntity> currentlyGlowing = glowingEntities.getOrDefault(player.getUUID(), new HashSet<>());
         currentlyGlowing.forEach(e -> {
-            if(e.distanceTo(entity) > 50) {
+            if(e.distanceTo(entity) > range) {
                 setGlowingForPlayer(e, player, false);
             }
         });
-        currentlyGlowing.removeIf(e -> e.distanceTo(entity) > 50 || !nearby.contains(e));
+        currentlyGlowing.removeIf(e -> e.distanceTo(entity) > range || !nearby.contains(e));
 
         HashSet<LivingEntity> newGlowing = new HashSet<>(currentlyGlowing);
         newGlowing.addAll(nearby);
@@ -60,6 +62,16 @@ public class EvilDetectionAbility extends ToggleAbility {
             }
         });
         glowingEntities.put(player.getUUID(), newGlowing);
+    }
+
+    public static double range(LivingEntity entity) {
+        return AbilityUtil.getSeqWithArt(entity, LOTMCraft.abilityHandler.getById("evil_detection_ability")) <= 4 ? 128 : 50;
+    }
+
+    public boolean ensureActive(Level level, LivingEntity entity) {
+        if (isActiveForEntity(entity)) return false;
+        onAbilityUse(level, entity);
+        return true;
     }
 
     @Override

@@ -25,8 +25,11 @@ import java.util.Set;
 
 public final class StoryAnchors {
 
-    public static final String NAMES = "forsaken_arrival, forsaken_court, chernobyl";
-    private static final Set<String> ALL = Set.of("forsaken_arrival", "forsaken_court", "chernobyl");
+    public static final String NAMES = "forsaken_arrival, forsaken_court, chernobyl, berserk_sea, isle_gap";
+    private static final Set<String> ALL = Set.of("forsaken_arrival", "forsaken_court", "chernobyl", "berserk_sea", "isle_gap");
+    private static final Set<String> OVERWORLD = Set.of("berserk_sea", "isle_gap");
+    private static final int SEA_RADIUS = 800;
+    private static final int GAP_RADIUS = CourtFrame.INNER + CourtFrame.LENGTH - 6;
     private static final int CHERNOBYL_SEARCH = 6000;
 
     private static final Map<String, ChernobylSites.Site> SITES = new HashMap<>();
@@ -39,10 +42,11 @@ public final class StoryAnchors {
     }
 
     public static String dimension(String anchor) {
-        return "lotmcraft:forsaken_land";
+        return OVERWORLD.contains(anchor) ? "minecraft:overworld" : "lotmcraft:forsaken_land";
     }
 
     public static @Nullable BlockPos position(MinecraftServer server, StoryDefinition story, ServerLevel level, StoryLocationSpec spec) {
+        if (OVERWORLD.contains(spec.anchor)) return seaPosition(server, story, level, spec);
         CourtFrame frame = ForsakenCourt.frame();
         BlockPos arrival = frame == null ? new BlockPos(0, 0, 0)
                 : new BlockPos(frame.worldX(-28, CourtFrame.WIDTH / 2), 0, frame.worldZ(-28, CourtFrame.WIDTH / 2));
@@ -68,6 +72,25 @@ public final class StoryAnchors {
             }
             default -> null;
         };
+    }
+
+    private static BlockPos seaPosition(MinecraftServer server, StoryDefinition story, ServerLevel level, StoryLocationSpec spec) {
+        int sea = level.getSeaLevel();
+        var isle = de.jakob.lotm.dimension.forsaken_land.isle.ForsakenIsle.state();
+        if (isle == null) {
+            BlockPos near = level.getSharedSpawnPos();
+            if (spec.near != null) {
+                GlobalPos g = StoryLocations.get(server, story, spec.near);
+                if (g != null) near = g.pos();
+            }
+            LOTMCraft.LOGGER.warn("[Story] Location '{}': this world has no Forsaken Isle; using a stand-in spot", spec.id);
+            return offset(new BlockPos(near.getX(), sea, near.getZ() + ("isle_gap".equals(spec.anchor) ? 1900 : 1700)), spec);
+        }
+        var geo = isle.geometry();
+        int radius = "berserk_sea".equals(spec.anchor) ? SEA_RADIUS : GAP_RADIUS;
+        int x = (int) Math.floor(geo.centerX() + geo.gapX() * radius);
+        int z = (int) Math.floor(geo.centerZ() + geo.gapZ() * radius);
+        return offset(new BlockPos(x, sea, z), spec);
     }
 
     private static BlockPos offset(BlockPos p, StoryLocationSpec spec) {

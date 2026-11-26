@@ -1,49 +1,35 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
+import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.entity.custom.ability_entities.sun_pathway.PureWhiteLightEntity;
 import de.jakob.lotm.entity.goals.NPCAI;
-import com.google.common.util.concurrent.AtomicDouble;
-import de.jakob.lotm.beyonders.abilities.core.Ability;
-import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
-import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
-import de.jakob.lotm.rendering.effectRendering.EffectParams;
-import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.AnimationUtil;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
 
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-public class PureWhiteLightAbility extends Ability {
+public class PureWhiteLightAbility extends SelectableAbility {
+
+    private static final int FORM = 0, SURGE = 1;
+    private static final double FORM_DISTANCE = 10;
+    private static final int TARGET_RANGE = 80;
+
     public PureWhiteLightAbility(String id) {
-        super(id, 6, "purification", "light_source", "light_strong", "light_weak", "purification_holy");
-        optimalDistance = 15.0f;
-        interactionRadius = 50;
-        postsUsedAbilityEventManually = true;
-        canBeShared = false;
-
-        hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(2, 4));
-
+        super(id, 4, "purification", "purification_holy", "light_strong", "light_source");
+        optimalDistance = 25f;
+        canBeCopied = false;
+        canBeReplicated = false;
+        baseDamage = 30f;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(6000f, 3000f));
-
-        baseDamage = 22f;
+        dynamicSpirituality = new LinkedList<>(List.of(9000f, 6000f));
     }
 
     @Override
@@ -53,48 +39,60 @@ public class PureWhiteLightAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 4000;
+        return 6000;
     }
 
     @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
-        if(!(level instanceof ServerLevel serverLevel)) {
+    protected String[] getAllAbilityNames() {
+        return new String[]{"ability.lotmcraft.pure_white_light.form", "ability.lotmcraft.pure_white_light.surge"};
+    }
+
+    private static boolean trueSun(int seq) { return seq <= 0; }
+
+    private List<PureWhiteLightEntity> masses(ServerLevel level, LivingEntity owner) {
+        List<PureWhiteLightEntity> out = new ArrayList<>();
+        level.getEntities(EntityTypeTest.forClass(PureWhiteLightEntity.class),
+                e -> e.mode() == PureWhiteLightEntity.MASS && owner.getUUID().equals(e.owner()), out);
+        return out;
+    }
+
+    @Override
+    protected void castSelectedAbility(Level level, LivingEntity entity, int selected) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        float damage = baseDamage * (float) multiplier(entity);
+        if (selected == SURGE) surge(serverLevel, entity, damage);
+        else form(serverLevel, entity, seq, damage);
+    }
+
+    private void form(ServerLevel level, LivingEntity entity, int seq, float damage) {
+        int max = trueSun(seq) ? 9 : 3;
+        if (masses(level, entity).size() >= max) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.pure_white_light.max_masses", max).withColor(0xffffff));
             return;
         }
+        Vec3 pos = entity.getEyePosition().add(entity.getLookAngle().normalize().scale(FORM_DISTANCE));
+        int lifetime = 20 * 60 * (trueSun(seq) ? 20 : 10);
+        level.addFreshEntity(PureWhiteLightEntity.mass(ModEntities.PURE_WHITE_LIGHT.get(), level, entity, pos, damage, lifetime));
+        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 4f, .6f);
+        level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 4f, .5f);
+    }
 
-        Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, baseDistance, 4);
-
-        level.playSound(null, targetLoc.x, targetLoc.y, targetLoc.z, SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 10.0f, 1.0f);
-
-        EffectManager.playEffect(EffectIds.PURE_WHITE_LIGHT, targetLoc.x, targetLoc.y, targetLoc.z, serverLevel, entity, EffectParams.ofDuration(90));
-
-        AtomicDouble radius = new AtomicDouble(2);
-
-        Vec3 finalTargetLoc = targetLoc;
-        ServerScheduler.scheduleForDuration(10, 1, 55, () -> {
-            if(BeyonderData.isGriefingEnabled(entity)) {
-                AbilityUtil.getBlocksInSphereRadius(serverLevel, finalTargetLoc, radius.get(), true, true, false).forEach(blockPos -> {
-                    if(serverLevel.getBlockState(blockPos).getDestroySpeed(serverLevel, blockPos) >= 0)
-                        serverLevel.setBlockAndUpdate(blockPos, Blocks.LIGHT.defaultBlockState());
-                });
-            }
-
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get(), ModDamageTypes.PURIFICATION, baseDamage * 0.34, finalTargetLoc, true, false, false, 10);
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get(), ModDamageTypes.LIGHT, baseDamage * 0.33, finalTargetLoc, true, false, false, 10);
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get(), ModDamageTypes.FAITH, baseDamage * 0.33, finalTargetLoc, true, false, false, 10);
-
-            radius.addAndGet(0.8);
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
-
-        ServerScheduler.scheduleDelayed(50, () -> {
-            NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, finalTargetLoc, entity, this, interactionFlags, interactionRadius, interactionCacheTicks));
-        }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
-
-        if(entity instanceof Player player) AnimationUtil.playOpenArmAnimation(player);
+    private void surge(ServerLevel level, LivingEntity entity, float damage) {
+        Vec3 target = AbilityUtil.getTargetLocation(entity, TARGET_RANGE, 3);
+        for (PureWhiteLightEntity mass : masses(level, entity)) {
+            if (mass.position().distanceTo(entity.position()) > 160) continue;
+            level.addFreshEntity(PureWhiteLightEntity.wave(ModEntities.PURE_WHITE_LIGHT.get(), level, entity, mass.position(), target, damage * 1.2f, 7f));
+        }
+        Vec3 from = entity.getEyePosition().add(entity.getLookAngle().normalize().scale(3));
+        level.addFreshEntity(PureWhiteLightEntity.wave(ModEntities.PURE_WHITE_LIGHT.get(), level, entity, from, target, damage * 1.2f, 6f));
+        level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 4f, .5f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2f, 1.6f);
     }
 
     @Override
-    public boolean shouldUseAbility(LivingEntity entity) {
-        return NPCAI.worthy(entity, NPCAI.castRange(entity)) && NPCAI.canSee(entity);
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.worthy(entity, NPCAI.castRange(entity)) || !NPCAI.canSee(entity)) return -1;
+        return level instanceof ServerLevel s && masses(s, entity).isEmpty() ? FORM : SURGE;
     }
 }

@@ -1,19 +1,19 @@
 {
   "carvers": {},
-  "downfall": 0.0,
+  "downfall": 0.6,
   "effects": {
-    "fog_color": 0,
-    "foliage_color": 3193600,
-    "grass_color": 4903237,
-    "mood_sound": {
-      "block_search_extent": 8,
-      "offset": 2.0,
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000
+    "fog_color": 13955026,
+    "foliage_color": 5424188,
+    "grass_color": 7329370,
+    "particle": {
+      "options": {
+        "type": "minecraft:spore_blossom_air"
+      },
+      "probability": 0.0025
     },
-    "sky_color": 13302422,
-    "water_color": 1793763,
-    "water_fog_color": 329011
+    "sky_color": 9228277,
+    "water_color": 4177865,
+    "water_fog_color": 1731440
   },
   "features": [],
   "has_precipitation": false,
@@ -28,5 +28,5 @@
     "water_ambient": [],
     "water_creature": []
   },
-  "temperature": 0.0
+  "temperature": 0.8
 }

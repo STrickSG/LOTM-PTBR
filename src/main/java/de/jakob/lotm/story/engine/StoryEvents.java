@@ -65,6 +65,12 @@ public final class StoryEvents {
     }
 
     @SubscribeEvent
+    public static void onEntityJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !event.loadedFromDisk()) return;
+        if (event.getEntity() instanceof de.jakob.lotm.story.npc.StoryNpcEntity npc) StoryLocations.syncName(npc);
+    }
+
+    @SubscribeEvent
     public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         StoryManager.onServerStopping(event.getServer());
     }

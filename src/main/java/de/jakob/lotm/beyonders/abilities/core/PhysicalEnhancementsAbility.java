@@ -402,7 +402,8 @@ public abstract class PhysicalEnhancementsAbility extends PassiveAbility {
 
         if (regenLevel <= 0) return;
 
-        if(entity.getData(ModAttachments.REGEN_DISABLER.get()).isDisabled()) return;
+        if(entity.getData(ModAttachments.REGEN_DISABLER.get()).isDisabled()
+                && !de.jakob.lotm.beyonders.abilities.mother.passives.NaturesEmbodimentAbility.has(entity)) return;
 
         if (reducedRegen.containsKey(entity.getUUID())) {
             long expiryTime = reducedRegen.get(entity.getUUID());

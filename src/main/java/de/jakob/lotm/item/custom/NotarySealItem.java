@@ -23,7 +23,7 @@ public class NotarySealItem extends Item {
         ItemStack s = player.getItemInHand(hand);
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             if (player.isShiftKeyDown()) NotaryAbilities.authenticate(sp);
-            else NotaryAbilities.openContractMenu(sp);
+            else NotaryAbilities.openContractMenu(sp, false);
         }
         return InteractionResultHolder.sidedSuccess(s, level.isClientSide());
     }

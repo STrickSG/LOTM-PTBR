@@ -30,7 +30,7 @@ public final class StoryNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar(LOTMCraft.MOD_ID).versioned("story-5");
+        var registrar = event.registrar(LOTMCraft.MOD_ID).versioned("story-6");
         registrar.playToClient(Sync.TYPE, Sync.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onSync(p.view())));
         registrar.playToClient(Dialogue.TYPE, Dialogue.STREAM_CODEC,
@@ -43,10 +43,15 @@ public final class StoryNetwork {
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onPrepare(p)));
         registrar.playToClient(History.TYPE, History.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onHistory(p.history())));
+        registrar.playToClient(ShowDocument.TYPE, ShowDocument.STREAM_CODEC,
+                (p, ctx) -> ctx.enqueueWork(() -> StoryClient.onShowDocument(p.document())));
         registrar.playToClient(Cutscene.TYPE, Cutscene.STREAM_CODEC,
                 (p, ctx) -> ctx.enqueueWork(() -> de.jakob.lotm.story.client.StoryCutscene.handle(p)));
         registrar.playToServer(Choose.TYPE, Choose.STREAM_CODEC, Choose::handle);
         registrar.playToServer(RequestHistory.TYPE, RequestHistory.STREAM_CODEC, RequestHistory::handle);
+        registrar.playToServer(DialogueRead.TYPE, DialogueRead.STREAM_CODEC, DialogueRead::handle);
+        registrar.playToServer(RecoverItems.TYPE, RecoverItems.STREAM_CODEC, RecoverItems::handle);
+        registrar.playToServer(CutsceneEnded.TYPE, CutsceneEnded.STREAM_CODEC, CutsceneEnded::handle);
     }
 
     public record Sync(StoryView view) implements CustomPacketPayload {
@@ -73,7 +78,8 @@ public final class StoryNetwork {
     }
 
     public record Toast(int kind, Component title, Component subtitle) implements CustomPacketPayload {
-        public static final int QUEST_STARTED = 0, QUEST_COMPLETED = 1, QUEST_FAILED = 2, CHAPTER = 3, STORY_END = 4, INFO = 5;
+        public static final int QUEST_STARTED = 0, QUEST_COMPLETED = 1, QUEST_FAILED = 2, CHAPTER = 3, STORY_END = 4, INFO = 5,
+                DOCUMENT = 6, KNOWLEDGE = 7;
         public static final Type<Toast> TYPE = new Type<>(id("story_toast"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Toast> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Toast::kind,
@@ -106,7 +112,8 @@ public final class StoryNetwork {
 
     public record Cutscene(int flags, double x, double y, double z, float speed) implements CustomPacketPayload {
         public static final int LOCK = 1, HIDE_HUD = 2, MUTE = 4, THIRD_PERSON = 8, WALK = 16, STOP = 32, LETTERBOX = 64,
-                FADE_OUT = 128, FADE_IN = 256, LOOK = 512, LOOK_CLEAR = 1024;
+                FADE_OUT = 128, FADE_IN = 256, LOOK = 512, LOOK_CLEAR = 1024,
+                UNTIL_DIALOGUE = 2048;
         public static final Type<Cutscene> TYPE = new Type<>(id("story_cutscene"));
         public static final StreamCodec<ByteBuf, Cutscene> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Cutscene::flags,
@@ -116,6 +123,39 @@ public final class StoryNetwork {
                 ByteBufCodecs.FLOAT, Cutscene::speed,
                 Cutscene::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record CutsceneEnded() implements CustomPacketPayload {
+        public static final CutsceneEnded INSTANCE = new CutsceneEnded();
+        public static final Type<CutsceneEnded> TYPE = new Type<>(id("story_cutscene_ended"));
+        public static final StreamCodec<ByteBuf, CutsceneEnded> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void handle(CutsceneEnded payload, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) de.jakob.lotm.story.engine.StoryCutsceneGuard.release(player);
+            });
+        }
+    }
+
+    public record RecoverItems() implements CustomPacketPayload {
+        public static final RecoverItems INSTANCE = new RecoverItems();
+        public static final Type<RecoverItems> TYPE = new Type<>(id("story_recover_items"));
+        public static final StreamCodec<ByteBuf, RecoverItems> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void handle(RecoverItems payload, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (!(context.player() instanceof ServerPlayer player)) return;
+                if (!de.jakob.lotm.story.engine.StoryManager.isEnabled(player.server)) return;
+                int n = de.jakob.lotm.story.engine.StoryItems.recover(player);
+                player.displayClientMessage(n > 0
+                        ? Component.translatable("story.lotmcraft.journal.recovered", n).withStyle(net.minecraft.ChatFormatting.GOLD)
+                        : Component.translatable("story.lotmcraft.journal.nothing_lost").withStyle(net.minecraft.ChatFormatting.GRAY), false);
+                if (n > 0) player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                        net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 0.8f);
+            });
+        }
     }
 
     public record RequestHistory() implements CustomPacketPayload {
@@ -128,6 +168,28 @@ public final class StoryNetwork {
             context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer player) {
                     player.connection.send(new History(de.jakob.lotm.story.engine.StoryLog.build(player)));
+                }
+            });
+        }
+    }
+
+    public record ShowDocument(StoryHistory.Document document) implements CustomPacketPayload {
+        public static final Type<ShowDocument> TYPE = new Type<>(id("story_show_document"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ShowDocument> STREAM_CODEC =
+                StoryHistory.DOCUMENT_CODEC.map(ShowDocument::new, ShowDocument::document);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record DialogueRead(int seen) implements CustomPacketPayload {
+        public static final Type<DialogueRead> TYPE = new Type<>(id("story_dialogue_read"));
+        public static final StreamCodec<ByteBuf, DialogueRead> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.map(DialogueRead::new, DialogueRead::seen);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void handle(DialogueRead payload, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    de.jakob.lotm.story.engine.StoryDialogueGrace.dialogueRead(player, payload.seen());
                 }
             });
         }

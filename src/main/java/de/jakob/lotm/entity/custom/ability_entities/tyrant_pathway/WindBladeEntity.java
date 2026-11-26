@@ -29,6 +29,7 @@ public class WindBladeEntity extends AbstractArrow {
     Vec3 lastPos = null;
 
     private int ticks = 0;
+    private boolean quiet;
     private int petrifiedTicks = 0;
 
     public WindBladeEntity(EntityType<? extends AbstractArrow> entityType, Level level) {
@@ -48,6 +49,10 @@ public class WindBladeEntity extends AbstractArrow {
         this.griefing = griefing;
         this.setOwner(owner);
         init();
+    }
+
+    public void setQuiet(boolean quiet) {
+        this.quiet = quiet;
     }
 
     private void init() {
@@ -77,7 +82,6 @@ public class WindBladeEntity extends AbstractArrow {
 
         if(lastPos != null) {
             ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CLOUD, lastPos, 1, .15, 1, .15, 0.02);
-            ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.EFFECT, lastPos, 4, .15, 1, .15, 0.02);
         }
 
         lastPos = position();
@@ -97,6 +101,7 @@ public class WindBladeEntity extends AbstractArrow {
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
         this.discard();
+        if (quiet) return;
         if(griefing) {
             level.explode(owner, result.getLocation().x, result.getLocation().y, result.getLocation().z, 1.75f, false, Level.ExplosionInteraction.MOB);
         }

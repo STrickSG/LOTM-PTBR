@@ -1,0 +1,17 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:dripstone_caves",
+    "minecraft:deep_dark"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:crystal_threadworm",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 3,
+      "category": "monster"
+    }
+  ]
+}

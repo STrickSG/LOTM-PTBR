@@ -125,7 +125,7 @@ public class KnowledgeRecipe extends CustomRecipe {
     private static boolean isMain(PotionRecipe recipe, ItemStack stack) {
         if (PotionRecipes.areSimilar(recipe.mainIngredient(), stack)) return true;
         BeyonderCharacteristicItem characteristic = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(recipe.potion().getPathway(), recipe.potion().getSequence());
-        return characteristic != null && PotionRecipes.areSimilar(stack, new ItemStack(characteristic));
+        return characteristic != null && stack != null && !stack.isEmpty() && stack.is(characteristic);
     }
 
     private static boolean covers(List<ItemStack> supplementaries, List<ItemStack> ingredients, int main) {

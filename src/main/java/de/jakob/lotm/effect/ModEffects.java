@@ -58,6 +58,60 @@ public class ModEffects {
 
     public static final Holder<MobEffect> INCREASED_INTELLIGENCE = MOB_EFFECTS.register("increased_intelligence",
             () -> new IncreasedIntelligenceEffect(MobEffectCategory.BENEFICIAL, 0xf58e40));
+    public static final Holder<MobEffect> VENOMOUS = MOB_EFFECTS.register("venomous",
+            () -> new MotherInfusionEffect(0x6fae3a));
+
+    public static final Holder<MobEffect> HARDENED = MOB_EFFECTS.register("hardened",
+            () -> new MotherInfusionEffect(0x6b5a3a)
+                    .addAttributeModifier(Attributes.ARMOR, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hardened_armor"), 6, AttributeModifier.Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.ARMOR_TOUGHNESS, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hardened_toughness"), 3, AttributeModifier.Operation.ADD_VALUE)
+                    .addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hardened_knockback"), 0.3, AttributeModifier.Operation.ADD_VALUE));
+
+    public static final Holder<MobEffect> BONE_PLATED = MOB_EFFECTS.register("bone_plated",
+            () -> new MotherInfusionEffect(0xe8e2c8)
+                    .addAttributeModifier(Attributes.ARMOR, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "bone_plated_armor"), 10, AttributeModifier.Operation.ADD_VALUE));
+
+    public static final Holder<MobEffect> VIGOR = MOB_EFFECTS.register("vigor",
+            () -> new MotherInfusionEffect(0xf2c84b)
+                    .addAttributeModifier(Attributes.MAX_HEALTH, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "vigor_health"), 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+
+    public static final Holder<MobEffect> EVIL_SPIRIT = MOB_EFFECTS.register("evil_spirit",
+            () -> new EvilSpiritEffect(0x5f8a6a));
+
+    public static final Holder<MobEffect> OVERGROWN = MOB_EFFECTS.register("overgrown",
+            () -> new OvergrownEffect(0x7fb342));
+
+    public static final Holder<MobEffect> GESTATION = MOB_EFFECTS.register("gestation",
+            () -> new GestationEffect(0xc98a8a));
+
+    public static final Holder<MobEffect> HYMN_OF_COURAGE = MOB_EFFECTS.register("hymn_of_courage",
+            () -> new HymnEffect(0xffc94a));
+
+    public static final Holder<MobEffect> HYMN_OF_RECOVERY = MOB_EFFECTS.register("hymn_of_recovery",
+            () -> new HymnEffect(0x9cff9c));
+
+    public static final Holder<MobEffect> BLACK_FLAME = MOB_EFFECTS.register("black_flame",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x2a1238));
+
+    public static final Holder<MobEffect> PLEASURE = MOB_EFFECTS.register("pleasure",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0xf27ac8));
+
+    public static final Holder<MobEffect> DISEASE = MOB_EFFECTS.register("disease",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x7d8c3a));
+
+    public static final Holder<MobEffect> PLAGUE = MOB_EFFECTS.register("plague",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x3d4a1c));
+
+    public static final Holder<MobEffect> PETRIFYING = MOB_EFFECTS.register("petrifying",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x8a8a84));
+
+    public static final Holder<MobEffect> FROST_SEALED = MOB_EFFECTS.register("frost_sealed",
+            () -> new DemonessEffect(MobEffectCategory.NEUTRAL, 0x9fd8ff));
+
+    public static final Holder<MobEffect> FEAR = MOB_EFFECTS.register("fear",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x3b1d4f)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "fear_speed"), -0.25f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.ATTACK_DAMAGE, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "fear_damage"), -0.3f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);

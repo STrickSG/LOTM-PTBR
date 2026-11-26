@@ -53,6 +53,38 @@ public final class JusticeEnforcement {
         strikes.keySet().removeIf(key -> key.startsWith(owner + ":h:"));
     }
 
+    public static double haloRadius(UUID owner) {
+        Halo halo = halos.get(owner);
+        return halo == null ? 0 : halo.radius();
+    }
+
+    public static boolean inHaloOf(UUID owner, LivingEntity entity) {
+        Halo halo = halos.get(owner);
+        if (halo == null || entity.level().getGameTime() > halo.end() || entity.level().dimension() != halo.dimension()) return false;
+        double dx = entity.getX() - halo.center().x, dz = entity.getZ() - halo.center().z;
+        return dx * dx + dz * dz <= halo.radius() * halo.radius();
+    }
+
+    public static int violations(UUID owner, UUID subject) {
+        int total = 0;
+        String prefix = owner.toString();
+        String id = subject.toString();
+        for (Map.Entry<String, Integer> e : strikes.entrySet()) {
+            if (e.getKey().startsWith(prefix) && e.getKey().contains(id)) total += e.getValue();
+        }
+        return total;
+    }
+
+    public static boolean justiceActive(UUID owner, long now) {
+        if (halos.containsKey(owner)) return true;
+        for (List<Edict> list : edicts.values()) for (Edict e : list) if (e.owner().equals(owner) && e.end() >= now) return true;
+        return false;
+    }
+
+    public static void penalizeFor(ServerPlayer owner, JusticePrinciple principle, LivingEntity subject) {
+        if (owner.getServer() != null) penalize(owner.getServer(), new Charge(owner.getUUID(), principle, false), subject);
+    }
+
     public static boolean inHalo(LivingEntity entity) {
         if (entity == null || halos.isEmpty()) return false;
         long now = entity.level().getGameTime();
@@ -153,6 +185,10 @@ public final class JusticeEnforcement {
 
         String key = charge.owner() + (charge.judgement() ? ":e:" : ":h:") + subject.getUUID() + ":" + charge.principle().id();
         int tier = strikes.merge(key, 1, Integer::sum) + (charge.judgement() ? 1 : 0);
+        if (BeyonderData.getSequence(owner) == 0) {
+            tier = charge.judgement() ? 3 : tier + 1;
+            if (!de.jakob.lotm.util.helper.AllyUtil.areAllies(owner, subject)) de.jakob.lotm.beyonders.abilities.sun.SunPurity.judgeEvil(subject);
+        }
 
         ServerLevel level = (ServerLevel) subject.level();
         ParticleUtil.spawnParticles(level, ParticleTypes.END_ROD, subject.getEyePosition(), 30, .4, .6, .4, .08);

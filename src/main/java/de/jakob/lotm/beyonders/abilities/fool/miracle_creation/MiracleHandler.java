@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.fool.miracle_creation;
 
+import net.minecraft.world.level.levelgen.Heightmap;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
@@ -14,9 +16,6 @@ import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.GiantLightnin
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.DarknessEffectPacket;
 import de.jakob.lotm.network.packets.toClient.HotGroundEffectPacket;
-import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.network.chat.Component;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -49,17 +48,7 @@ public class MiracleHandler {
 
 
     public static void performMiracle(String miracleId, ServerLevel level, LivingEntity caster) {
-        Vec3 pos = caster.position();
-        BlockPos blockPos = BlockPos.containing(pos);
-
-        double offsetX = pos.x - (blockPos.getX() + 0.5);
-        double offsetY = pos.y - (blockPos.getY() + 0.5) + .25;
-        double offsetZ = pos.z - (blockPos.getZ() + 0.5);
-
-        PacketHandler.sendToNearbyPlayers(
-                new PlayPhotonBlockEffectPacket("miracle_effect", blockPos, offsetX, offsetY, offsetZ, 1, null, -1, false, true, null),
-                (ServerLevel) level, pos, 128
-        );
+        FxHandler.play(level, "miracle_invoke", caster.position(), 1);
 
         switch (miracleId) {
             case "summon_village" -> summonStructure(level, caster, "village_plains", "minecraft");
@@ -97,7 +86,7 @@ public class MiracleHandler {
     private static void slowTime(ServerLevel level, LivingEntity caster) {
         Vec3 center = caster.position();
 
-        EffectManager.playEffect(EffectIds.MIRACLE, center.x, center.y, center.z, level);
+        FxHandler.play(level, "miracle_manifest", center, 1);
 
         float timeMultiplier = .2f;
         TimeChangeEntity timeChangeEntity = new TimeChangeEntity(ModEntities.TIME_CHANGE.get(), level, 20 * 6, caster.getUUID(), 30, timeMultiplier);
@@ -239,7 +228,7 @@ public class MiracleHandler {
     private static void reverseGravity(ServerLevel level, LivingEntity caster) {
         Vec3 centerPos = caster.position();
 
-        EffectManager.playEffect(EffectIds.MIRACLE, centerPos.x, centerPos.y, centerPos.z, level);
+        FxHandler.play(level, "miracle_manifest", centerPos, 1);
 
         HashSet<LivingEntity> affectedEntities = new HashSet<>();
 
@@ -279,7 +268,7 @@ public class MiracleHandler {
         float damage = ability.baseDamage * 7.5f;
         Vec3 targetPos = AbilityUtil.getTargetLocation(caster, ability.baseDistance, 2);
 
-        EffectManager.playEffect(EffectIds.MIRACLE, targetPos.x, targetPos.y, targetPos.z, level);
+        FxHandler.play(level, "miracle_manifest", targetPos, 1);
 
         VolcanoEntity volcano = new VolcanoEntity(level, targetPos, damage, caster);
         level.addFreshEntity(volcano);
@@ -337,7 +326,7 @@ public class MiracleHandler {
 
         Vec3 targetLoc = AbilityUtil.getTargetLocation(caster, ability.baseDistance, 3);
 
-        EffectManager.playEffect(EffectIds.MIRACLE, targetLoc.x, targetLoc.y, targetLoc.z, level);
+        FxHandler.play(level, "miracle_manifest", targetLoc, 1);
 
         MeteorEntity meteor = new MeteorEntity(level,
                 3.25f, damage, 4, caster, BeyonderData.isGriefingEnabled(caster),
@@ -391,7 +380,6 @@ public class MiracleHandler {
             return;
         }
 
-        EffectManager.playEffect(EffectIds.MIRACLE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, level);
 
         // Calculate the chunk range needed
         BoundingBox boundingBox = structureStart.getBoundingBox();
@@ -432,5 +420,8 @@ public class MiracleHandler {
         ChunkPos.rangeClosed(minChunk, maxChunk).forEach((chunkPos) -> {
             level.getChunk(chunkPos.x, chunkPos.z).setUnsaved(true);
         });
+
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+        FxHandler.play(level, "miracle_manifest", new Vec3(pos.getX() + 0.5, top, pos.getZ() + 0.5), 1);
     }
 }

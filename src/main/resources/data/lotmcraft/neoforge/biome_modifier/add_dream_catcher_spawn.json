@@ -1,0 +1,18 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:meadow",
+    "minecraft:sunflower_plains"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:dream_catcher",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 1,
+      "category": "monster"
+    }
+  ]
+}

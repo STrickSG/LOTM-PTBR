@@ -100,6 +100,8 @@ public class HolyLightSummoningAbility extends Ability {
                 AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 2.5* (int) multiplier(entity), ModDamageTypes.LIGHT, baseDamage, pos, true, false, true, 0);
             }
 
+            AbilityUtil.getNearbyEntities(null, (ServerLevel) level, pos, 2.5 * (int) multiplier(entity)).forEach(e -> SunPurity.purify(e, entity, 20 * 6));
+
             currentPos.set(pos.subtract(0, 2.5, 0));
         }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 

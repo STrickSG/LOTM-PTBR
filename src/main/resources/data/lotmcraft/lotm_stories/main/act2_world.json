@@ -201,7 +201,7 @@
           "tag": "story_order_hester",
           "name": {
             "text": "Lieutenant Hester",
-            "color": "gold"
+            "color": "#9B8AC4"
           },
           "yaw": 180,
           "npc": {
@@ -405,6 +405,16 @@
       "dz": 240,
       "lazy": true,
       "structure": "lotmcraft:story/travelers_camp",
+      "ground_level": 1,
+      "blend": true
+    },
+    "trial_ground": {
+      "_comment": "The Examiner's clearing: a ring of old stones a short walk east of the city (Trial of the Potion). Built by tools/story/build_trials.py.",
+      "relative_to": "city",
+      "dx": 170,
+      "dz": -45,
+      "lazy": true,
+      "structure": "lotmcraft:story/trial_ground",
       "ground_level": 1,
       "blend": true
     }

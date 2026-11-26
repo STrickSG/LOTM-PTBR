@@ -52,6 +52,8 @@ public class TsunamiAbility extends Ability {
 
         float damage = baseDamage;
         TsunamiEntity tsunami = new TsunamiEntity(level, position, direction, damage, BeyonderData.isGriefingEnabled(entity), entity);
+        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        tsunami.setSize(sequence >= 4 ? 1.0f : 1.0f + (4 - sequence) * 0.6f);
         level.addFreshEntity(tsunami);
     }
 

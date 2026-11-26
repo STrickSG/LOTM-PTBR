@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.death;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -29,10 +30,6 @@ public class DeathEnvoyAbility extends Ability {
     private static final int DURATION = 20 * 20;
     private static final int SPIRIT_CALLED_DURATION = 20 * 5;
 
-    private static final DustParticleOptions SOUL_DUST =
-            new DustParticleOptions(new Vector3f(0.15f, 0.85f, 0.75f), 1.8f);
-    private static final DustParticleOptions DARK_DUST =
-            new DustParticleOptions(new Vector3f(0.05f, 0.0f, 0.2f), 1.4f);
 
     public DeathEnvoyAbility(String id) {
         super(id, 10);
@@ -66,27 +63,15 @@ public class DeathEnvoyAbility extends Ability {
         level.playSound(null, entity.blockPosition(),
                 SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 2.5f, 0.7f);
 
-        ParticleUtil.spawnCircleParticles(serverLevel, SOUL_DUST,
-                center, RADIUS, 120);
-        ParticleUtil.spawnCircleParticles(serverLevel, DARK_DUST,
-                center, RADIUS * 0.6, 100);
-        ParticleUtil.spawnSphereParticles(serverLevel, ParticleTypes.SOUL,
-                center, RADIUS, 1000);
-
-        for (int i = 0; i < 60; i++) {
-            double ox = (random.nextDouble() - 0.5) * 2;
-            double oy = random.nextDouble() * 2;
-            double oz = (random.nextDouble() - 0.5) * 2;
-            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                    center.x + ox, center.y + oy, center.z + oz,
-                    1, 0, 0.05, 0, 0.02);
-        }
+        FxHandler.play(serverLevel, "death_envoy", entity.position(), 1);
 
         int casterSeq = BeyonderData.getSequence(entity);
 
         for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, center, RADIUS)) {
             int targetSeq = BeyonderData.getSequence(target);
             if (targetSeq - casterSeq <= -2) continue;
+
+            FxHandler.playAtFeet(serverLevel, "death_envoy_mark", target);
 
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
                     DURATION, 1, false, false, false));

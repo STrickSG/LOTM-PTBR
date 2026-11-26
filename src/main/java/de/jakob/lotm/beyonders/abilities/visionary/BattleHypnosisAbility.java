@@ -125,6 +125,7 @@ public class BattleHypnosisAbility extends SelectableAbility {
         UUID charmCasterUUID = CharmAbility.getCharmed().get(target.getUUID());
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
+        if (de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.blocks(entity, target, entitySeq)) return;
         BloodlineMindRotterAbility.onMindInvasion(entitySeq, entity, target);
         if (VisionaryHandler.shouldFailAndTrigger(entitySeq, entity, target, this)) {
             return;
@@ -155,6 +156,7 @@ public class BattleHypnosisAbility extends SelectableAbility {
 
             int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
             int targetSeq = BeyonderData.getSequence(target);
+            if (de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.resists(target, entitySeq)) continue;
             if (BeyonderData.getPathway(target).equals("visionary") && targetSeq < entitySeq) {
                 AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.dream_traversal.failed").withColor(0xFFff124d));
 

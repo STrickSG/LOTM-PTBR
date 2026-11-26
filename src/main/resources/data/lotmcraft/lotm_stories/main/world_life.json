@@ -607,7 +607,7 @@
     },
     "fl_road_silver": {
       "from": "weeping_forest",
-      "to": "silver_ward",
+      "to": "silver_gate_out",
       "style": "god_road"
     },
     "fl_road_palace": {
@@ -1123,7 +1123,8 @@
           },
           "lore": [
             "Patched three times. Still lucky."
-          ]
+          ],
+          "custom_model_data": 731027
         }
       ],
       "objectives": [
@@ -1197,7 +1198,8 @@
           },
           "lore": [
             "For Tamas. Come home."
-          ]
+          ],
+          "custom_model_data": 731028
         }
       ],
       "objectives": [
@@ -1284,7 +1286,8 @@
               "lock": true,
               "hide_hud": true,
               "mute_music": false,
-              "letterbox": true
+              "letterbox": true,
+              "until_dialogue": true
             },
             {
               "type": "camera",
@@ -1426,7 +1429,8 @@
           },
           "lore": [
             "Ferrow remembers."
-          ]
+          ],
+          "custom_model_data": 731029
         }
       ],
       "on_complete": [
@@ -1553,7 +1557,8 @@
           },
           "lore": [
             "Eight letters, finally all in one place."
-          ]
+          ],
+          "custom_model_data": 731030
         },
         {
           "type": "xp",
@@ -1917,7 +1922,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -2247,7 +2253,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -2301,13 +2308,8 @@
       ],
       "on_complete": [
         {
-          "type": "give_book",
-          "title": "Patrol Orders",
-          "author": "The Twilight Hermit Order",
-          "pages": [
-            "To all patrols: the vessel is in the palace. The ritual waits on the sleeper's turning.\n\nA light has been seen walking alone. Do not engage. Report.",
-            "(Below, in another hand:) We engaged."
-          ]
+          "type": "document",
+          "id": "patrol_orders"
         },
         {
           "type": "add_var",
@@ -2727,7 +2729,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -2769,18 +2772,12 @@
           ]
         },
         {
-          "type": "delay",
-          "ticks": 60,
-          "actions": [
-            {
-              "type": "show_choice",
-              "choice": "w_tamas"
-            }
-          ]
-        },
-        {
           "type": "trigger",
           "id": "w_candle_lit"
+        },
+        {
+          "type": "show_choice",
+          "choice": "w_tamas"
         }
       ]
     },
@@ -2913,7 +2910,8 @@
           "lock": true,
           "hide_hud": true,
           "mute_music": false,
-          "letterbox": true
+          "letterbox": true,
+          "until_dialogue": true
         },
         {
           "type": "camera",
@@ -2980,12 +2978,8 @@
       "priority": -2,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Unsent Letter (1 of 8)",
-          "author": "Aldo",
-          "pages": [
-            "Dear Ilse - the recruiter says the war pays three silver a week. I'll send most of it home. Don't let Mam sell the goat."
-          ]
+          "type": "document",
+          "id": "unsent_letter_1_of_8"
         },
         {
           "type": "add_var",
@@ -3036,12 +3030,8 @@
       "priority": -2,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Unsent Letter (2 of 8)",
-          "author": "Aldo",
-          "pages": [
-            "Ilse - we marched past a mill today and I thought of ours. I'm learning to read properly. This is my first letter I wrote myself."
-          ]
+          "type": "document",
+          "id": "unsent_letter_2_of_8"
         },
         {
           "type": "add_var",
@@ -3092,12 +3082,8 @@
       "priority": -2,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Unsent Letter (3 of 8)",
-          "author": "Aldo",
-          "pages": [
-            "Ilse, we're posted at a tower. It's cold. The captain says something lives in the valley to the west. The valley where the village is."
-          ]
+          "type": "document",
+          "id": "unsent_letter_3_of_8"
         },
         {
           "type": "add_var",
@@ -3148,12 +3134,8 @@
       "priority": -2,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Unsent Letter (4 of 8)",
-          "author": "Aldo",
-          "pages": [
-            "Ilse - they've told us to cordon the village. Nobody in, nobody out. There's smoke. Nobody will say what happened. I can't sleep."
-          ]
+          "type": "document",
+          "id": "unsent_letter_4_of_8"
         },
         {
           "type": "add_var",
@@ -3204,12 +3186,8 @@
       "priority": -2,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Unsent Letter (5 of 8)",
-          "author": "Aldo",
-          "pages": [
-            "Ilse. I saw a grey man come out of the smoke carrying a woman. She was singing. The captain told us to look away. I looked."
-          ]
+          "type": "document",
+          "id": "unsent_letter_5_of_8"
         },
         {
           "type": "add_var",
@@ -3260,12 +3238,8 @@
       "priority": -2,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Unsent Letter (6 of 8)",
-          "author": "Aldo",
-          "pages": [
-            "Ilse, I've left the army. I followed the grey men to the coast. They put her on a black ship. I'm sorry for the money. I'm sorry."
-          ]
+          "type": "document",
+          "id": "unsent_letter_6_of_8"
         },
         {
           "type": "add_var",
@@ -3316,12 +3290,8 @@
       "priority": -2,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Unsent Letter (7 of 8)",
-          "author": "Aldo",
-          "pages": [
-            "Ilse - if you ever get this - there's a survivor from the village. A youngster. Something follows them that isn't a person. Something kind."
-          ]
+          "type": "document",
+          "id": "unsent_letter_7_of_8"
         },
         {
           "type": "add_var",
@@ -3372,12 +3342,8 @@
       "priority": -2,
       "actions": [
         {
-          "type": "give_book",
-          "title": "Unsent Letter (8 of 8)",
-          "author": "Aldo",
-          "pages": [
-            "Ilse. I'm going home. I'm going to tell you all of it to your face, so I don't have to write it. Put the kettle on. - your brother, Aldo."
-          ]
+          "type": "document",
+          "id": "unsent_letter_8_of_8"
         },
         {
           "type": "add_var",
@@ -4577,22 +4543,14 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "From Hollowmere",
-              "author": "Ada Ashdown",
-              "pages": [
-                "Elias walks again. The grey stuff is gone from our floor. The baby laughs at nothing, the way babies do.\n\nWe light a candle for you every night. - Ada"
-              ]
+              "type": "document",
+              "id": "from_hollowmere"
             }
           ],
           "else": [
             {
-              "type": "give_book",
-              "title": "From Hollowmere",
-              "author": "Dr. Abel Quist",
-              "pages": [
-                "The growth has stopped spreading. The Ashdown child is well. I don't know what you did, or didn't do. I'm writing it down anyway. - Quist"
-              ]
+              "type": "document",
+              "id": "from_hollowmere_w_courier_talk"
             }
           ]
         },
@@ -4605,12 +4563,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "Unsigned",
-              "author": "-",
-              "pages": [
-                "Do you ever wonder why we keep asking you questions? Because the answers are always more interesting than the people who give them. Come home soon. - H."
-              ]
+              "type": "document",
+              "id": "unsigned_w_courier_talk"
             }
           ]
         },
@@ -4623,12 +4577,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "From the Church",
-              "author": "-",
-              "pages": [
-                "The Church prays for you, officially. I pray for you unofficially, which counts for more, I think. Come back. - {var:mentor_name}"
-              ]
+              "type": "document",
+              "id": "from_the_church"
             }
           ]
         },
@@ -4641,12 +4591,8 @@
           },
           "then": [
             {
-              "type": "give_book",
-              "title": "From the Pawnshop",
-              "author": "L. Crane",
-              "pages": [
-                "Your account is in arrears. I have, however, decided not to collect while you are doing something interesting. Don't die. It's bad for business. - C."
-              ]
+              "type": "document",
+              "id": "from_the_pawnshop"
             }
           ]
         },
@@ -5203,5 +5149,176 @@
       ],
       "decided_by": "self"
     }
-  ]
+  ],
+  "documents": {
+    "patrol_orders": {
+      "title": "Patrol Orders",
+      "author": "(unsigned - grey wax, an eye)",
+      "style": "official",
+      "pages": [
+        "To all patrols: the vessel is in the palace. The ritual waits on the sleeper's turning.\n\nA light has been seen walking alone. Do not engage. Report.",
+        "(Below, in another hand:) We engaged."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act6_complete"
+      }
+    },
+    "unsent_letter_1_of_8": {
+      "title": "Unsent Letter (1 of 8)",
+      "author": "Aldo",
+      "style": "letter",
+      "pages": [
+        "Dear Ilse - the recruiter says the war pays three silver a week. I'll send most of it home. Don't let Mam sell the goat."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_letters"
+      }
+    },
+    "unsent_letter_2_of_8": {
+      "title": "Unsent Letter (2 of 8)",
+      "author": "Aldo",
+      "style": "letter",
+      "pages": [
+        "Ilse - we marched past a mill today and I thought of ours. I'm learning to read properly. This is my first letter I wrote myself."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_letters"
+      }
+    },
+    "unsent_letter_3_of_8": {
+      "title": "Unsent Letter (3 of 8)",
+      "author": "Aldo",
+      "style": "letter",
+      "pages": [
+        "Ilse, we're posted at a tower. It's cold. The captain says something lives in the valley to the west. The valley where the village is."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_letters"
+      }
+    },
+    "unsent_letter_4_of_8": {
+      "title": "Unsent Letter (4 of 8)",
+      "author": "Aldo",
+      "style": "letter",
+      "pages": [
+        "Ilse - they've told us to cordon the village. Nobody in, nobody out. There's smoke. Nobody will say what happened. I can't sleep."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_letters"
+      }
+    },
+    "unsent_letter_5_of_8": {
+      "title": "Unsent Letter (5 of 8)",
+      "author": "Aldo",
+      "style": "letter",
+      "pages": [
+        "Ilse. I saw a grey man come out of the smoke carrying a woman. She was singing. The captain told us to look away. I looked."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_letters"
+      }
+    },
+    "unsent_letter_6_of_8": {
+      "title": "Unsent Letter (6 of 8)",
+      "author": "Aldo",
+      "style": "letter",
+      "pages": [
+        "Ilse, I've left the army. I followed the grey men to the coast. They put her on a black ship. I'm sorry for the money. I'm sorry."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_letters"
+      }
+    },
+    "unsent_letter_7_of_8": {
+      "title": "Unsent Letter (7 of 8)",
+      "author": "Aldo",
+      "style": "letter",
+      "pages": [
+        "Ilse - if you ever get this - there's a survivor from the village. A youngster. Something follows them that isn't a person. Something kind."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_letters"
+      }
+    },
+    "unsent_letter_8_of_8": {
+      "title": "Unsent Letter (8 of 8)",
+      "author": "Aldo",
+      "style": "letter",
+      "pages": [
+        "Ilse. I'm going home. I'm going to tell you all of it to your face, so I don't have to write it. Put the kettle on. - your brother, Aldo."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_letters"
+      }
+    },
+    "from_hollowmere": {
+      "title": "From Hollowmere",
+      "author": "Ada Ashdown",
+      "style": "letter",
+      "pages": [
+        "Elias walks again. The grey stuff is gone from our floor. The baby laughs at nothing, the way babies do.\n\nWe light a candle for you every night. - Ada"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "from_hollowmere_w_courier_talk": {
+      "title": "From Hollowmere",
+      "author": "Dr. Abel Quist",
+      "style": "letter",
+      "pages": [
+        "The growth has stopped spreading. The Ashdown child is well. I don't know what you did, or didn't do. I'm writing it down anyway. - Quist"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "unsigned_w_courier_talk": {
+      "title": "Unsigned",
+      "author": "-",
+      "style": "note",
+      "pages": [
+        "Do you ever wonder why we keep asking you questions? Because the answers are always more interesting than the people who give them. Come home soon. - H."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "from_the_church": {
+      "title": "From the Church",
+      "author": "-",
+      "style": "official",
+      "pages": [
+        "The Church prays for you, officially. I pray for you unofficially, which counts for more, I think. Come back. - {var:mentor_name}"
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    },
+    "from_the_pawnshop": {
+      "title": "From the Pawnshop",
+      "author": "L. Crane",
+      "style": "note",
+      "pages": [
+        "Your account is in arrears. I have, however, decided not to collect while you are doing something interesting. Don't die. It's bad for business. - C."
+      ],
+      "until": {
+        "type": "var",
+        "name": "act5_complete"
+      }
+    }
+  }
 }

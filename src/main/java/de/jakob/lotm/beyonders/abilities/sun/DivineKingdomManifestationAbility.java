@@ -55,7 +55,14 @@ public class DivineKingdomManifestationAbility extends Ability {
 
         SunKingdomEntity sunKingdomEntity = new SunKingdomEntity(ModEntities.SUN_KINGDOM.get(), level, 20 * 50, entity.getUUID(), BeyonderData.isGriefingEnabled(entity), baseDamage);
         sunKingdomEntity.setPos(entity.getX(), entity.getY() + .5, entity.getZ());
+        sunKingdomEntity.setYRot(entity.getYRot());
         serverLevel.addFreshEntity(sunKingdomEntity);
+
+        de.jakob.lotm.util.helper.FxHandler.play(serverLevel, "divine_kingdom_rise", entity.position().add(0, 0.05, 0), 1.0);
+        serverLevel.playSound(null, entity.blockPosition(), net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, net.minecraft.sounds.SoundSource.PLAYERS, 6f, 0.5f);
+        serverLevel.playSound(null, entity.blockPosition(), net.minecraft.sounds.SoundEvents.BELL_RESONATE, net.minecraft.sounds.SoundSource.PLAYERS, 4f, 0.6f);
+        serverLevel.playSound(null, entity.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.PLAYERS, 4f, 0.5f);
+        serverLevel.playSound(null, entity.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_EMERGE, net.minecraft.sounds.SoundSource.PLAYERS, 2f, 1.4f);
     }
 
     @Override

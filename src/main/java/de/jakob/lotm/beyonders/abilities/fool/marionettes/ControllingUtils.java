@@ -279,6 +279,8 @@ public class ControllingUtils {
     @SubscribeEvent
     public static void onDimensionChange(EntityTravelToDimensionEvent event) {
         if (!(event.getEntity() instanceof Player player) || !isControlling(player)) return;
+        if (de.jakob.lotm.beyonders.abilities.demoness.MirrorProjectionAbility.isProjecting(player)
+                && (event.getDimension().equals(ModDimensions.MIRROR_WORLD_DIMENSION_KEY) || player.level().dimension().equals(ModDimensions.MIRROR_WORLD_DIMENSION_KEY))) return;
         if (getManipulationDistance(BeyonderData.getSequence(player, false, true)) < 0 && BeyonderData.getPathway(player, true).equals("fool")) {
             if (event.getDimension().equals(Level.NETHER) ||
                     event.getDimension().equals(Level.END) ||
@@ -322,7 +324,8 @@ public class ControllingUtils {
         if(component.bodyDouble == null) return;
         if(component.bodyDouble.level() != player.level() || !component.bodyDouble.isAlive()) return;
 
-        int maxDistance = getManipulationDistance(BeyonderData.getSequence(player, false, true));
+        boolean projection = de.jakob.lotm.beyonders.abilities.demoness.MirrorProjectionAbility.isProjecting(player);
+        int maxDistance = projection ? de.jakob.lotm.beyonders.abilities.demoness.MirrorProjectionAbility.RANGE / 5 : getManipulationDistance(BeyonderData.getSequence(player, false, true));
         if (maxDistance < 0) return;
         if(player.distanceTo(component.bodyDouble) > maxDistance * 5) {
             cancel(player, 0, true, false);

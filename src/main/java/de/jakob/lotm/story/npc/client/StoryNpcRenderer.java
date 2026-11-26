@@ -81,7 +81,10 @@ public class StoryNpcRenderer extends LivingEntityRenderer<StoryNpcEntity, Story
 
     @Override
     protected boolean shouldShowName(StoryNpcEntity npc) {
-        return npc.hasCustomName() && npc.isCustomNameVisible();
+        if (!npc.hasCustomName() || !npc.isCustomNameVisible()) return false;
+        if (npc.nameThroughWalls()) return true;
+        var viewer = net.minecraft.client.Minecraft.getInstance().player;
+        return viewer == null || viewer.hasLineOfSight(npc);
     }
 
     private static Entity disguise(StoryNpcEntity npc) {

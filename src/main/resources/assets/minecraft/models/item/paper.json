@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/paper"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 731000
+      },
+      "model": "lotmcraft:item/story/letter_of_admission"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731001
+      },
+      "model": "lotmcraft:item/story/tilly_drawing"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731002
+      },
+      "model": "lotmcraft:item/story/paper_scrap"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731003
+      },
+      "model": "lotmcraft:item/story/calling_card"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731004
+      },
+      "model": "lotmcraft:item/story/grey_card"
+    }
+  ]
+}

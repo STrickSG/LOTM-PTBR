@@ -73,15 +73,16 @@ public class DimensionProvider {
                                     bootstrap.register(ModDimensions.WORLD_CREATION_BIOME_KEY,
                                             new Biome.BiomeBuilder()
                                                     .hasPrecipitation(false)
-                                                    .temperature(0.0f).downfall(0.0f)
+                                                    .temperature(0.8f).downfall(0.6f)
                                                     .specialEffects(new BiomeSpecialEffects.Builder()
-                                                            .skyColor(0xcafa96)
-                                                            .fogColor(0x000000)
-                                                            .waterColor(0x1b5ee3)
-                                                            .waterFogColor(0x050533)
-                                                            .grassColorOverride(0x4ad145)
-                                                            .foliageColorOverride(0x30BB00)
-                                                            .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
+                                                            .skyColor(0x8ccff5)
+                                                            .fogColor(0xd4efd2)
+                                                            .waterColor(0x3fbfc9)
+                                                            .waterFogColor(0x1a6b70)
+                                                            .grassColorOverride(0x6fd65a)
+                                                            .foliageColorOverride(0x52c43c)
+                                                            .ambientParticle(new net.minecraft.world.level.biome.AmbientParticleSettings(
+                                                                    net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR, 0.0025f))
                                                             .build())
                                                     .mobSpawnSettings(new MobSpawnSettings.Builder().build())
                                                     .generationSettings(new BiomeGenerationSettings.PlainBuilder().build())
@@ -551,7 +552,7 @@ public class DimensionProvider {
                                             new DimensionType.MonsterSettings(false, false, UniformInt.of(0, 0), 0)));
 
                                     bootstrap.register(ModDimensions.WORLD_CREATION_TYPE_KEY, new DimensionType(
-                                            OptionalLong.empty(), true, false, false, false,
+                                            OptionalLong.of(5500), true, false, false, false,
                                             1.0, true, false, -64, 384, 384,
                                             BlockTags.INFINIBURN_OVERWORLD,
                                             ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "nature"),

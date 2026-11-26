@@ -7,6 +7,11 @@ import de.jakob.lotm.entity.custom.ability_entities.TornadoEntity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
+import de.jakob.lotm.rendering.tyrant.StormFx;
+import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -48,7 +53,29 @@ public class TornadoRenderer extends EntityRenderer<TornadoEntity> {
         model.renderToBuffer(poseStack, vertexConsumer, light, OverlayTexture.NO_OVERLAY, color);
 
         poseStack.popPose();
+
+        if (entity.isStormHell() && !petrified) renderStormCeiling(entity, partialTicks, poseStack, buffer, ageInTicks, size);
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    }
+
+    private void renderStormCeiling(TornadoEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, float age, float size) {
+        double ex = Mth.lerp(partialTicks, entity.xOld, entity.getX());
+        double ey = Mth.lerp(partialTicks, entity.yOld, entity.getY());
+        double ez = Mth.lerp(partialTicks, entity.zOld, entity.getZ());
+        Vector3f cam = StormFx.camera(ex, ey, ez);
+        float y = 13.6f * size;
+        float radius = 10f * size;
+        float alpha = StormFx.smooth(0f, 40f, age);
+        poseStack.pushPose();
+        Matrix4f m = poseStack.last().pose();
+        StormFx.twoPass(buffer, (blend, add) -> StormFx.cloudDeck(blend, add, m, cam, y, radius, age, alpha, entity.getId() * 0.37f, 0.5f));
+        poseStack.popPose();
+    }
+
+    @Override
+    public boolean shouldRender(TornadoEntity entity, Frustum frustum, double camX, double camY, double camZ) {
+        if (entity.isStormHell()) return true;
+        return super.shouldRender(entity, frustum, camX, camY, camZ);
     }
 
     @Override

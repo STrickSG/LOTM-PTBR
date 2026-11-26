@@ -116,8 +116,9 @@ public abstract class SelectableAbility extends Ability {
 
     public String getSelectedAbility(LivingEntity entity) {
         int sequence = BeyonderData.getSequence(entity);
+        String[] names = getSequenceDependantAbilityNames(entity, sequence);
 
-        if(getSequenceDependantAbilityNames(entity, sequence).length == 0)
+        if(names.length == 0)
             return "";
 
         if(!selectedAbilities.containsKey(entity.getUUID())) {
@@ -126,21 +127,22 @@ public abstract class SelectableAbility extends Ability {
 
         int selectedAbility = selectedAbilities.get(entity.getUUID());
 
-        if(selectedAbility >= getSequenceDependantAbilityNames(entity, sequence).length) {
-            selectedAbility = getSequenceDependantAbilityNames(entity, sequence).length -1;
+        if(selectedAbility >= names.length) {
+            selectedAbility = names.length -1;
             selectedAbilities.put(entity.getUUID(), selectedAbility);
         }
 
         // Index into the same list the bounds were checked against; it isn't always a prefix of all names
-        return getSequenceDependantAbilityNames(entity, sequence)[selectedAbility];
+        return names[selectedAbility];
     }
 
     public void setSelectedAbility(ServerPlayer player, int selectedAbility) {
         int sequence = BeyonderData.getSequence(player);
-        if(getSequenceDependantAbilityNames(player, sequence).length == 0)
+        int count = getSequenceDependantAbilityNames(player, sequence).length;
+        if(count == 0)
             return;
 
-        if(selectedAbility < 0 || selectedAbility >= getSequenceDependantAbilityNames(player, sequence).length)
+        if(selectedAbility < 0 || selectedAbility >= count)
             return;
 
         selectedAbilities.put(player.getUUID(), selectedAbility);

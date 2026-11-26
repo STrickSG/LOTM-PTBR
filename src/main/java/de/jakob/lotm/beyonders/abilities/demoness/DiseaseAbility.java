@@ -1,37 +1,25 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.common.Affliction;
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.entity.goals.NPCAI;
-import de.jakob.lotm.beyonders.abilities.core.Ability;
-import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
-import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.particle.ModParticles;
-import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Map;
 
-public class DiseaseAbility extends Ability {
+public class DiseaseAbility extends ToggleAbility {
+
+    public static final String SLOT = "disease";
+
     public DiseaseAbility(String id) {
-        super(id, 120, "disease");
-        optimalDistance = 8.0f;
-
-        hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(10, 20, 25, 30, 35, 50));
-
-        hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(7500f, 2500f, 1450f, 1000f, 975f, 950f));
-
-        baseDamage = 1.3f;
+        super(id, "disease");
+        tickRate = 20;
+        optimalDistance = 12f;
+        interactionRadius = 30;
     }
 
     @Override
@@ -40,43 +28,33 @@ public class DiseaseAbility extends Ability {
     }
 
     @Override
-    public float getSpiritualityCost() {
-        return 600;
+    protected float getSpiritualityCost() {
+        return 35;
     }
 
     @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
-        if(level.isClientSide)
-            return;
+    public void start(Level level, LivingEntity entity) {
+        if (level.isClientSide) return;
+        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        Affliction.startCloud(SLOT, new Affliction.Cloud(entity, Affliction.Type.DISEASE, null, sequence, multiplier(entity),
+                30, 2.0, false, 0));
+        DemonessUtil.msg(entity, DemonessUtil.PLAGUE_COLOR, "ability.lotmcraft.disease.on");
+    }
 
-        ServerScheduler.scheduleForDuration(0, 20, (20 * 10), () -> {
-            if(entity.level().isClientSide)
-                return;
+    @Override
+    public void tick(Level level, LivingEntity entity) {
+        if (!level.isClientSide && Affliction.cloud(entity, SLOT) == null) start(level, entity);
+    }
 
-            // Disease is suppressed by purification, cleansing, life aura, or blooming interactions
-            Location currentLoc = new Location(entity.position(), entity.level());
-            int seq = AbilityUtil.getSeqWithArt(entity, this);
-            if(InteractionHandler.isInteractionPossible(currentLoc, "purification", seq) ||
-               InteractionHandler.isInteractionPossible(currentLoc, "cleansing", seq))
-                return;
-
-            boolean bloomingNearby = InteractionHandler.isInteractionPossible(currentLoc, "blooming", seq);
-            float damageMult = (bloomingNearby) ? 0.4f : 1f;
-
-            ParticleUtil.spawnParticles((ServerLevel) entity.level(), ModParticles.DISEASE.get(), entity.position(), 160, 30, 0.02);
-            AbilityUtil.addPotionEffectToNearbyEntities((ServerLevel) entity.level(), entity, 20*multiplier(entity), entity.position(), new MobEffectInstance(MobEffects.POISON, 20, 0, false, false, false));
-
-            AbilityUtil.damageNearbyEntities((ServerLevel) entity.level(), entity,
-                    20, baseDamage * damageMult,
-                    entity.position(), true, false,
-                    true, 0,
-                    ModDamageTypes.source(level, ModDamageTypes.PLAGUE, entity));
-
-        }, () -> clearArtifactScaling(entity), (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+    @Override
+    public void stop(Level level, LivingEntity entity) {
+        if (level.isClientSide) return;
+        Affliction.stopCloud(entity, SLOT);
+        DemonessUtil.msg(entity, DemonessUtil.PLAGUE_COLOR, "ability.lotmcraft.disease.off");
     }
 
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {
-        return NPCAI.within(entity, 18);
+        return NPCAI.within(entity, 20) && !isActiveForEntity(entity);
     }
 }

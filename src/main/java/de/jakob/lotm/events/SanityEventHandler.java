@@ -35,6 +35,10 @@ public class SanityEventHandler {
             return;
         }
 
+        if(!(entity instanceof Player) && !entity.hasData(ModAttachments.SANITY_COMPONENT) && !BeyonderData.isBeyonder(entity)) {
+            return;
+        }
+
         SanityComponent sanityComp = entity.getData(ModAttachments.SANITY_COMPONENT);
 
         boolean isBeyonder = BeyonderData.isBeyonder(entity);

@@ -22,6 +22,14 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class JusticeEvents {
 
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onPeaceShield(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer mentor && event.getSource().getEntity() instanceof LivingEntity attacker
+                && attacker != mentor && JusticeManager.onFirstHit(mentor, attacker)) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer attacker)) return;
@@ -35,6 +43,7 @@ public class JusticeEvents {
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         LivingEntity victim = event.getEntity();
         if (attacker == victim || event.getNewDamage() <= 0f) return;
+        JusticeManager.judgeBalance(attacker, victim);
         if (JusticeProvocation.registerHit(attacker, victim)) return;
         if (attacker instanceof ServerPlayer player) JusticeManager.onHarm(player, victim);
         JusticeEnforcement.onHarm(attacker, victim);

@@ -31,7 +31,8 @@ public class TsunamiRenderer extends EntityRenderer<TsunamiEntity> {
 
         poseStack.pushPose();
 
-        poseStack.scale(scale, scale, scale);
+        float size = scale * entity.getSize();
+        poseStack.scale(size, size, size);
         poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
 
         Vec3 direction = entity.getDirectionFacing();

@@ -1,106 +1,49 @@
 #version 150
 
+// Seen from inside a sun (Solar Envoy, the Sun, Sun Embodiment; also the Sun Kingdom shader).
+// Restrained on purpose: a warm grade, highlights blooming softly, golden light creeping in at the screen edges and a
+// faint heat shimmer there. The world stays readable; nothing blows out to white.
+
 uniform sampler2D DiffuseSampler;
+uniform vec2 OutSize;
+// PostChain passes Time as 0..1, wrapping every second: only use whole multiples of TAU so it loops seamlessly
 uniform float Time;
 
 in vec2 texCoord;
 
 out vec4 fragColor;
 
-// Noise function for subtle texture
-float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-}
-
-float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
-// Smooth bloom effect
-vec4 getBloom(vec2 uv) {
-    vec4 bloom = vec4(0.0);
-    float total = 0.0;
-
-    // Sample in a circular pattern
-    for(float angle = 0.0; angle < 6.28; angle += 0.4) {
-        for(float dist = 0.001; dist < 0.008; dist += 0.002) {
-            vec2 offset = vec2(cos(angle), sin(angle)) * dist;
-            bloom += texture(DiffuseSampler, uv + offset);
-            total += 1.0;
-        }
-    }
-
-    return bloom / total;
-}
-
-// God rays / light rays effect
-float godRays(vec2 uv, vec2 lightPos) {
-    vec2 delta = uv - lightPos;
-    float dist = length(delta);
-    float angle = atan(delta.y, delta.x);
-
-    // Radial rays
-    float rays = sin(angle * 12.0 + Time * 0.5) * 0.5 + 0.5;
-    rays *= smoothstep(0.6, 0.0, dist);
-
-    return rays;
-}
+const float TAU = 6.2831853;
 
 void main() {
     vec2 uv = texCoord;
-    vec2 center = vec2(0.5, 0.5);
+    vec2 fromCentre = uv - 0.5;
+    float edge = smoothstep(0.32, 0.78, length(fromCentre * vec2(OutSize.x / OutSize.y, 1.0)) * 1.05);
 
-    // Get original color
-    vec4 color = texture(DiffuseSampler, uv);
+    // heat shimmer, only towards the edges and only a pixel or two
+    vec2 px = 1.0 / OutSize;
+    vec2 wobble = vec2(sin(uv.y * 48.0 + Time * TAU * 2.0), cos(uv.x * 40.0 - Time * TAU * 3.0)) * px * 1.6 * edge;
+    vec3 colour = texture(DiffuseSampler, uv + wobble).rgb;
 
-    // Apply golden color grading
-    vec3 golden = vec3(1.3, 1.1, 0.7); // Warm golden tint
-    color.rgb *= golden;
-
-    // Increase overall brightness
-    color.rgb *= 1.2;
-
-    // Add bloom effect
-    vec4 bloom = getBloom(uv);
-    bloom.rgb *= vec3(1.4, 1.2, 0.8); // Golden bloom
-    color = mix(color, bloom, 0.25);
-
-    // God rays from center
-    float rays = godRays(uv, center);
-    color.rgb += vec3(1.0, 0.9, 0.6) * rays * 0.15;
-
-    // Inverse vignette (brighter at center)
-    float distFromCenter = length(uv - center);
-    float glow = 1.0 - smoothstep(0.0, 0.8, distFromCenter);
-    color.rgb += vec3(1.2, 1.0, 0.6) * glow * 0.2;
-
-    // Pulsing holy light
-    float pulse = sin(Time * 1.5) * 0.08 + 0.92;
-    color.rgb *= pulse;
-
-    // Add subtle golden particles/sparkles
-    float sparkle = noise(uv * 300.0 + Time * 2.0);
-    sparkle = smoothstep(0.95, 1.0, sparkle);
-    color.rgb += vec3(1.5, 1.3, 0.7) * sparkle * 0.4;
-
-    // Soft radial gradient
-    float radialGlow = 1.0 - (distFromCenter * 0.3);
-    color.rgb *= radialGlow;
-
-    // Warm highlights
-    float brightness = dot(color.rgb, vec3(0.299, 0.587, 0.114));
-    if(brightness > 0.8) {
-        color.rgb += vec3(0.3, 0.25, 0.1) * (brightness - 0.8);
+    // soft bloom of bright areas (only what is above 0.72 glows)
+    vec3 glow = vec3(0.0);
+    for (int i = 0; i < 12; i++) {
+        float a = float(i) * (TAU / 12.0);
+        vec2 dir = vec2(cos(a), sin(a)) * px;
+        glow += max(texture(DiffuseSampler, uv + dir * 5.0).rgb - 0.72, 0.0);
+        glow += max(texture(DiffuseSampler, uv + dir * 11.0).rgb - 0.72, 0.0) * 0.6;
     }
+    glow /= 12.0 * 1.6;
 
-    fragColor = vec4(color.rgb, 1.0);
+    // warm grade: a little gold in the midtones, cooler blues pulled down slightly
+    float lum = dot(colour, vec3(0.299, 0.587, 0.114));
+    vec3 graded = colour * vec3(1.05, 1.0, 0.9);
+    graded = mix(graded, lum * vec3(1.12, 0.98, 0.72), 0.1);
+    graded += glow * vec3(1.0, 0.82, 0.5) * 1.2;
+
+    // golden light at the rim of the view, breathing slowly
+    float breathe = 0.9 + 0.1 * sin(Time * TAU);
+    graded = mix(graded, graded + vec3(0.55, 0.38, 0.12) * 0.22, edge * breathe);
+
+    fragColor = vec4(clamp(graded, 0.0, 1.0), 1.0);
 }

@@ -46,11 +46,100 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import de.jakob.lotm.entity.custom.creatures.*;
 
 import java.util.function.Supplier;
 
 public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, LOTMCraft.MOD_ID);
+
+    public static final Supplier<EntityType<LavosSquidEntity>> LAVOS_SQUID =
+            ENTITY_TYPES.register("lavos_squid", () -> EntityType.Builder.<LavosSquidEntity>of(LavosSquidEntity::new, MobCategory.MONSTER)
+                    .sized(1.4f, 1.3f).clientTrackingRange(10).build("lavos_squid"));
+
+    public static final Supplier<EntityType<HornacisGoatEntity>> HORNACIS_GOAT =
+            ENTITY_TYPES.register("hornacis_goat", () -> EntityType.Builder.<HornacisGoatEntity>of(HornacisGoatEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.6f).clientTrackingRange(10).build("hornacis_goat"));
+
+    public static final Supplier<EntityType<FacelessHunterEntity>> FACELESS_HUNTER =
+            ENTITY_TYPES.register("faceless_hunter", () -> EntityType.Builder.<FacelessHunterEntity>of(FacelessHunterEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 1.0f).clientTrackingRange(10).build("faceless_hunter"));
+
+    public static final Supplier<EntityType<SpiritWorldPlundererEntity>> SPIRIT_WORLD_PLUNDERER =
+            ENTITY_TYPES.register("spirit_world_plunderer", () -> EntityType.Builder.<SpiritWorldPlundererEntity>of(SpiritWorldPlundererEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.6f).clientTrackingRange(10).build("spirit_world_plunderer"));
+
+    public static final Supplier<EntityType<ManhalFishEntity>> MANHAL_FISH =
+            ENTITY_TYPES.register("manhal_fish", () -> EntityType.Builder.<ManhalFishEntity>of(ManhalFishEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 0.9f).clientTrackingRange(10).build("manhal_fish"));
+
+    public static final Supplier<EntityType<RainbowSalamanderEntity>> RAINBOW_SALAMANDER =
+            ENTITY_TYPES.register("rainbow_salamander", () -> EntityType.Builder.<RainbowSalamanderEntity>of(RainbowSalamanderEntity::new, MobCategory.MONSTER)
+                    .sized(1.0f, 0.8f).clientTrackingRange(10).build("rainbow_salamander"));
+
+    public static final Supplier<EntityType<ElderTreeEntity>> ELDER_TREE =
+            ENTITY_TYPES.register("elder_tree", () -> EntityType.Builder.<ElderTreeEntity>of(ElderTreeEntity::new, MobCategory.MONSTER)
+                    .sized(1.4f, 2.4f).clientTrackingRange(10).build("elder_tree"));
+
+    public static final Supplier<EntityType<MirrorDragonEntity>> MIRROR_DRAGON =
+            ENTITY_TYPES.register("mirror_dragon", () -> EntityType.Builder.<MirrorDragonEntity>of(MirrorDragonEntity::new, MobCategory.MONSTER)
+                    .sized(1.2f, 1.8f).clientTrackingRange(10).build("mirror_dragon"));
+
+    public static final Supplier<EntityType<DreamCatcherEntity>> DREAM_CATCHER =
+            ENTITY_TYPES.register("dream_catcher", () -> EntityType.Builder.<DreamCatcherEntity>of(DreamCatcherEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.1f).clientTrackingRange(10).build("dream_catcher"));
+
+    public static final Supplier<EntityType<TreeMentorEntity>> TREE_MENTOR =
+            ENTITY_TYPES.register("tree_mentor", () -> EntityType.Builder.<TreeMentorEntity>of(TreeMentorEntity::new, MobCategory.MONSTER)
+                    .sized(1.2f, 2.6f).clientTrackingRange(10).build("tree_mentor"));
+
+    public static final Supplier<EntityType<BlackMosquitoEntity>> BLACK_MOSQUITO =
+            ENTITY_TYPES.register("black_mosquito", () -> EntityType.Builder.<BlackMosquitoEntity>of(BlackMosquitoEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 0.6f).clientTrackingRange(10).build("black_mosquito"));
+
+    public static final Supplier<EntityType<SphinxEntity>> SPHINX =
+            ENTITY_TYPES.register("sphinx", () -> EntityType.Builder.<SphinxEntity>of(SphinxEntity::new, MobCategory.MONSTER)
+                    .sized(1.0f, 1.7f).clientTrackingRange(10).build("sphinx"));
+
+    public static final Supplier<EntityType<LionmanEntity>> LIONMAN =
+            ENTITY_TYPES.register("lionman", () -> EntityType.Builder.<LionmanEntity>of(LionmanEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 2.0f).clientTrackingRange(10).build("lionman"));
+
+    public static final Supplier<EntityType<BewitchingSwarmEntity>> BEWITCHING_SWARM =
+            ENTITY_TYPES.register("bewitching_swarm", () -> EntityType.Builder.<BewitchingSwarmEntity>of(BewitchingSwarmEntity::new, MobCategory.MONSTER)
+                    .sized(1.2f, 0.8f).clientTrackingRange(10).build("bewitching_swarm"));
+
+    public static final Supplier<EntityType<CrystalThreadwormEntity>> CRYSTAL_THREADWORM =
+            ENTITY_TYPES.register("crystal_threadworm", () -> EntityType.Builder.<CrystalThreadwormEntity>of(CrystalThreadwormEntity::new, MobCategory.MONSTER)
+                    .sized(0.4f, 0.3f).clientTrackingRange(10).build("crystal_threadworm"));
+
+    public static final Supplier<EntityType<DreamMouseEntity>> DREAM_MOUSE =
+            ENTITY_TYPES.register("dream_mouse", () -> EntityType.Builder.<DreamMouseEntity>of(DreamMouseEntity::new, MobCategory.MONSTER)
+                    .sized(0.4f, 0.6f).clientTrackingRange(10).build("dream_mouse"));
+
+    public static final Supplier<EntityType<SoulSnatcherEntity>> SOUL_SNATCHER =
+            ENTITY_TYPES.register("soul_snatcher", () -> EntityType.Builder.<SoulSnatcherEntity>of(SoulSnatcherEntity::new, MobCategory.MONSTER)
+                    .sized(1.0f, 2.1f).clientTrackingRange(10).build("soul_snatcher"));
+
+    public static final Supplier<EntityType<PuppetInsectEntity>> PUPPET_INSECT =
+            ENTITY_TYPES.register("puppet_insect", () -> EntityType.Builder.<PuppetInsectEntity>of(PuppetInsectEntity::new, MobCategory.MONSTER)
+                    .sized(1.2f, 1.1f).clientTrackingRange(10).build("puppet_insect"));
+
+    public static final Supplier<EntityType<SpiritEaterEntity>> SPIRIT_EATER =
+            ENTITY_TYPES.register("spirit_eater", () -> EntityType.Builder.<SpiritEaterEntity>of(SpiritEaterEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.6f).clientTrackingRange(10).build("spirit_eater"));
+
+    public static final Supplier<EntityType<ShadowlessDemonicWolfEntity>> SHADOWLESS_DEMONIC_WOLF =
+            ENTITY_TYPES.register("shadowless_demonic_wolf", () -> EntityType.Builder.<ShadowlessDemonicWolfEntity>of(ShadowlessDemonicWolfEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.5f).clientTrackingRange(10).build("shadowless_demonic_wolf"));
+
+    public static final Supplier<EntityType<SiskunDemonWormEntity>> SISKUN_DEMON_WORM =
+            ENTITY_TYPES.register("siskun_demon_worm", () -> EntityType.Builder.<SiskunDemonWormEntity>of(SiskunDemonWormEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 0.6f).clientTrackingRange(10).build("siskun_demon_worm"));
+
+    public static final Supplier<EntityType<GoldenPhoenixEntity>> GOLDEN_PHOENIX =
+            ENTITY_TYPES.register("golden_phoenix", () -> EntityType.Builder.<GoldenPhoenixEntity>of(GoldenPhoenixEntity::new, MobCategory.MONSTER)
+                    .sized(1.8f, 1.8f).fireImmune().clientTrackingRange(10).build("golden_phoenix"));
 
     // Projectiles
 
@@ -127,6 +216,11 @@ public class ModEntities {
     public static final Supplier<EntityType<WindBladeEntity>> WIND_BLADE =
             ENTITY_TYPES.register("wind_blade", () -> EntityType.Builder.<WindBladeEntity>of(WindBladeEntity::new, MobCategory.MISC)
                     .sized(.75f, 2f).noSave().build("wind_blade"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.MirrorKingdomEntity>> MIRROR_KINGDOM =
+            ENTITY_TYPES.register("mirror_kingdom", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.MirrorKingdomEntity>of(
+                            de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.MirrorKingdomEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).noSave().clientTrackingRange(16).updateInterval(20).build("mirror_kingdom"));
 
     public static final Supplier<EntityType<ChaosVortexEntity>> CHAOS_VORTEX =
             ENTITY_TYPES.register("chaos_vortex", () -> EntityType.Builder.<ChaosVortexEntity>of(ChaosVortexEntity::new, MobCategory.MISC)
@@ -218,6 +312,16 @@ public class ModEntities {
                     .fireImmune()
                     .build("justice_sword"));
 
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.sun_pathway.PureWhiteLightEntity>> PURE_WHITE_LIGHT =
+            ENTITY_TYPES.register("pure_white_light", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.sun_pathway.PureWhiteLightEntity>of(
+                    de.jakob.lotm.entity.custom.ability_entities.sun_pathway.PureWhiteLightEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(16).updateInterval(1).build("pure_white_light"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.beyonders.abilities.sun.TrueSunEntity>> TRUE_SUN =
+            ENTITY_TYPES.register("true_sun", () -> EntityType.Builder.<de.jakob.lotm.beyonders.abilities.sun.TrueSunEntity>of(
+                    de.jakob.lotm.beyonders.abilities.sun.TrueSunEntity::new, MobCategory.MISC)
+                    .sized(4f, 4f).clientTrackingRange(32).build("true_sun"));
+
     public static final Supplier<EntityType<SunKingdomEntity>> SUN_KINGDOM =
             ENTITY_TYPES.register("sun_kingdom", () -> EntityType.Builder.<SunKingdomEntity>of(SunKingdomEntity::new, MobCategory.MISC)
                     .sized(1.5f, 4f).build("sun_kingdom"));
@@ -229,6 +333,19 @@ public class ModEntities {
                     .sized(1.5f, 4f).clientTrackingRange(256).updateInterval(1).noSummon().noSave().build("ancient_court"));
 
     // Ability Entities - Mother Pathway
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.mother.MotherGolemEntity>> MOTHER_GOLEM =
+            ENTITY_TYPES.register("mother_golem", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.mother.MotherGolemEntity>of(de.jakob.lotm.entity.custom.mother.MotherGolemEntity::new, MobCategory.MISC)
+                    .sized(1.4f, 2.7f).clientTrackingRange(10).build("mother_golem"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.mother.GolemBoulderEntity>> GOLEM_BOULDER =
+            ENTITY_TYPES.register("golem_boulder", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.mother.GolemBoulderEntity>of(de.jakob.lotm.entity.custom.mother.GolemBoulderEntity::new, MobCategory.MISC)
+                    .sized(0.9f, 0.9f).clientTrackingRange(8).updateInterval(1).build("golem_boulder"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.mother.MotherBroodEntity>> MOTHER_BROOD =
+            ENTITY_TYPES.register("mother_brood", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.mother.MotherBroodEntity>of(de.jakob.lotm.entity.custom.mother.MotherBroodEntity::new, MobCategory.MONSTER)
+                    .sized(0.4f, 0.3f).clientTrackingRange(8).build("mother_brood"));
+
 
     public static final Supplier<EntityType<CoffinEntity>> COFFIN =
             ENTITY_TYPES.register("coffin", () -> EntityType.Builder.<CoffinEntity>of(CoffinEntity::new, MobCategory.MISC)
@@ -487,6 +604,33 @@ public class ModEntities {
     public static final Supplier<EntityType<DeepSeaNagaEntity>> DEEP_SEA_NAGA =
             ENTITY_TYPES.register("deep_sea_naga", () -> EntityType.Builder.of(DeepSeaNagaEntity::new, MobCategory.MONSTER)
                     .sized(0.9f, 1.9f).clientTrackingRange(10).build("deep_sea_naga"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.forsaken_land.ShadowSwallowingPythonEntity>> SHADOW_SWALLOWING_PYTHON =
+            ENTITY_TYPES.register("shadow_swallowing_python", () -> EntityType.Builder.of(de.jakob.lotm.entity.custom.forsaken_land.ShadowSwallowingPythonEntity::new, MobCategory.MONSTER)
+                    .sized(1.0f, 0.6f).clientTrackingRange(10).build("shadow_swallowing_python"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.spirits.ThousandEyedEvilEntity>> THOUSAND_EYED_EVIL =
+            ENTITY_TYPES.register("thousand_eyed_evil", () -> EntityType.Builder.of(de.jakob.lotm.entity.custom.spirits.ThousandEyedEvilEntity::new, MobCategory.MONSTER)
+                    .sized(1.0f, 0.9f).clientTrackingRange(10).build("thousand_eyed_evil"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.treant.TreantEntity>> TREANT = treant("treant", de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.BASE);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.treant.TreantEntity>> TREANT_PRIEST = treant("treant_priest", de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.PRIEST);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.treant.TreantEntity>> MIST_TREANT = treant("mist_treant", de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.MIST);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.treant.TreantEntity>> FLAME_TREANT = treant("flame_treant", de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.FLAME);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.treant.TreantEntity>> DARK_TREANT = treant("dark_treant", de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.DARK);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.treant.TreantEntity>> TREANT_HIGH_PRIEST = treant("treant_high_priest", de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.HIGH_PRIEST);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.treant.TreantEntity>> ELDER_TREANT = treant("elder_treant", de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.ELDER);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.treant.TreantEntity>> TREANT_KING = treant("treant_king", de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.KING);
+
+    private static Supplier<EntityType<de.jakob.lotm.entity.custom.treant.TreantEntity>> treant(String name, de.jakob.lotm.entity.custom.treant.TreantEntity.Kind kind) {
+        return ENTITY_TYPES.register(name, () -> {
+            EntityType.Builder<de.jakob.lotm.entity.custom.treant.TreantEntity> builder = EntityType.Builder.<de.jakob.lotm.entity.custom.treant.TreantEntity>of(
+                    (type, level) -> new de.jakob.lotm.entity.custom.treant.TreantEntity(type, level, kind), MobCategory.MONSTER)
+                    .sized(1.6f, 4.2f).clientTrackingRange(12);
+            if (kind == de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.FLAME) builder.fireImmune();
+            return builder.build(name);
+        });
+    }
 
     public static final Supplier<EntityType<RabbitOfKnowledgeEntity>> RABBIT_OF_KNOWLEDGE =
             ENTITY_TYPES.register("rabbit_of_knowledge", () -> EntityType.Builder.of(RabbitOfKnowledgeEntity::new, MobCategory.MONSTER)

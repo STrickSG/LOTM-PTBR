@@ -181,7 +181,7 @@ public final class CineDirector {
             }
         }
 
-        mc.options.hideGui = true;
+        mc.options.hideGui = scene == null || !scene.gui;
         if (mc.screen != null) mc.setScreen(null);
         if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();
     }
@@ -706,6 +706,15 @@ public final class CineDirector {
             if (ability == null) throw new IllegalArgumentException("unknown ability " + e.cast);
             who.getData(ModAttachments.COOLDOWN_COMPONENT).removeAllCooldowns();
             AbilityCooldownComponent.syncToClient(who);
+            if (e.hold > 0) {
+                int needed = ability.getHoldTime(who, e.sub);
+                for (int k = 1; k <= e.hold; k++) {
+                    int tick = k;
+                    de.jakob.lotm.util.scheduling.ServerScheduler.scheduleDelayed(k - 1, () -> ability.onHolding(level, who, e.sub, tick, needed), level);
+                }
+                de.jakob.lotm.util.scheduling.ServerScheduler.scheduleDelayed(e.hold, () -> ability.onRelease(level, who, e.sub, e.hold, needed), level);
+                return;
+            }
             if (ability instanceof SelectableAbility selectable && e.sub >= 0) selectable.addSubAbilityOverride(who, e.sub);
             ability.useAbility(level, who, false, false, false, false);
         }

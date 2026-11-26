@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.error.handler;
 
 import de.jakob.lotm.beyonders.abilities.paragon.passives.AnalysisAbility;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MurphysLawAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
@@ -179,6 +180,7 @@ public class DeceitHandler {
         double failure = AbilityUtil.getSequenceFailureChance(casterSeq, targetSeq);
         if (LoopholeHandler.isLoopholeFound(target, caster)) failure *= 0.3;
         if ("error".equals(BeyonderData.getPathway(target)) && targetSeq < casterSeq) failure = 1;
+        failure = MurphysLawAbility.failureChance(target, failure);
         if (RANDOM.nextDouble() < failure) return false;
 
         DeceitConfig config = getConfig(caster);

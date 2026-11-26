@@ -1635,7 +1635,7 @@ public class PotionRecipes {
             }
             BeyonderCharacteristicItem characteristicItem = BeyonderCharacteristicItemHandler
                     .selectCharacteristicOfPathwayAndSequence(r.potion().getPathway(), r.potion().getSequence());
-            if (characteristicItem != null && areSimilar(main, new ItemStack(characteristicItem))) {
+            if (characteristicItem != null && main != null && !main.isEmpty() && main.is(characteristicItem)) {
                 return r.potion();
             }
         }

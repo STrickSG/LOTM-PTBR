@@ -55,6 +55,7 @@ public class WaterBoltEntity extends AbstractArrow {
     Double blocksPerTick = null;
 
     private int ticks = 0;
+    private boolean destructive;
     private EntityEffectExecutor executor;
 
     public WaterBoltEntity(EntityType<? extends AbstractArrow> entityType, Level level) {
@@ -91,6 +92,49 @@ public class WaterBoltEntity extends AbstractArrow {
 
     private void init() {
         this.setNoGravity(true);
+    }
+
+    public void setDestructive(boolean destructive) {
+        this.destructive = destructive;
+    }
+
+    private void burst(Vec3 hit) {
+        if (!destructive || !(level instanceof ServerLevel serverLevel)) return;
+        destructive = false;
+        Vec3 motion = getDeltaMovement();
+        Vec3 at = motion.lengthSqr() > 1.0E-6 ? hit.subtract(motion.normalize().scale(0.8)) : hit;
+        LivingEntity source = this.getOwner() instanceof LivingEntity livingOwner ? livingOwner : null;
+        FxHandler.play(serverLevel, "explosion", at, 2.2);
+        FxHandler.play(serverLevel, "water_bolt_hit", at, 3.0);
+        serverLevel.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), getSoundSource(), 3.0f, 0.7f);
+        serverLevel.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_SPLASH, getSoundSource(), 3.0f, 0.6f);
+        for (LivingEntity target : AbilityUtil.getNearbyEntities(source, serverLevel, at, 6)) {
+            target.hurt(source != null ? ModDamageTypes.source(level, ModDamageTypes.WATER, source) : ModDamageTypes.source(level, ModDamageTypes.WATER), (float) (damage * 1.6));
+            Vec3 push = target.position().subtract(at).normalize().scale(1.4);
+            target.setDeltaMovement(target.getDeltaMovement().add(push.x, 0.5, push.z));
+            target.hurtMarked = true;
+        }
+        if (griefing) {
+            for (BlockPos pos : AbilityUtil.getBlocksInSphereRadius(serverLevel, at, 3, true)) {
+                if (level.getBlockState(pos).getDestroySpeed(level, pos) < 0) continue;
+                level.setBlockAndUpdate(pos, random.nextInt(4) == 0 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
+            }
+        }
+        if (source == null) return;
+        int bolts = 18;
+        double golden = Math.PI * (3 - Math.sqrt(5));
+        for (int i = 0; i < bolts; i++) {
+            double y = 1 - (i + 0.5) * 2.0 / bolts;
+            double r = Math.sqrt(1 - y * y);
+            double theta = golden * i;
+            Vec3 direction = new Vec3(Math.cos(theta) * r, y * 0.6 + 0.15, Math.sin(theta) * r).normalize();
+            WaterBoltEntity bolt = new WaterBoltEntity(level, source, damage * 0.6, false, 0.6f);
+            bolt.setOwner(source);
+            Vec3 start = at.add(direction.scale(0.6));
+            bolt.setPos(start.x, start.y, start.z);
+            bolt.shoot(direction.x, direction.y, direction.z, 1.8f, 0);
+            level.addFreshEntity(bolt);
+        }
     }
 
     private final DustParticleOptions dust = new DustParticleOptions(new Vector3f(1.0f, .95f, .95f), 2.0f);
@@ -146,6 +190,7 @@ public class WaterBoltEntity extends AbstractArrow {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         splash(result.getLocation());
+        burst(result.getLocation());
         this.discard();
         if(!(result.getEntity() instanceof LivingEntity target) || result.getEntity() == owner)
             return;
@@ -161,6 +206,7 @@ public class WaterBoltEntity extends AbstractArrow {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         if (!level.isClientSide) splash(result.getLocation());
+        burst(result.getLocation());
         this.discard();
         if(griefing && level instanceof ServerLevel serverLevel) {
             List<BlockPos> waterBlocks = AbilityUtil.getBlocksInSphereRadius(serverLevel, result.getBlockPos().getCenter(), 2, true);

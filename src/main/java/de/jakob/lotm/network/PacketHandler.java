@@ -39,6 +39,28 @@ public class PacketHandler {
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
         registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.DemonessStatusPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.DemonessStatusPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.DemonessStatusPacket::handle);
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.EarthquakePacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.EarthquakePacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.EarthquakePacket::handle);
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.OpenPlagueCreatorPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.OpenPlagueCreatorPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.OpenPlagueCreatorPacket::handle);
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.SyncCustomPlaguesPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.SyncCustomPlaguesPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.SyncCustomPlaguesPacket::handle);
+
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.DeathTrialPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.DeathTrialPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.DeathTrialPacket::handle);
+
+        registrar.playToClient(
                 de.jakob.lotm.network.packets.toClient.AscensionVisualPacket.TYPE,
                 de.jakob.lotm.network.packets.toClient.AscensionVisualPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toClient.AscensionVisualPacket::handle);
@@ -122,6 +144,12 @@ public class PacketHandler {
                 RecognitionSyncPacket.TYPE,
                 RecognitionSyncPacket.STREAM_CODEC,
                 RecognitionSyncPacket::handle
+        );
+
+        registrar.playToClient(
+                EyeOfOrderGlowPacket.TYPE,
+                EyeOfOrderGlowPacket.STREAM_CODEC,
+                EyeOfOrderGlowPacket::handle
         );
 
 
@@ -392,6 +420,17 @@ public class PacketHandler {
                 OpenPassiveLuckMenuPacket::handle
         );
 
+        registrar.playToClient(
+                SyncRagePacket.TYPE,
+                SyncRagePacket.STREAM_CODEC,
+                SyncRagePacket::handle
+        );
+
+        registrar.playToClient(
+                LubricateZonePacket.TYPE,
+                LubricateZonePacket.STREAM_CODEC,
+                LubricateZonePacket::handle
+         );
         registrar.playToClient(
                 OpenLightConeWorldPacket.TYPE,
                 OpenLightConeWorldPacket.STREAM_CODEC,
@@ -846,6 +885,18 @@ public class PacketHandler {
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.LightTravelPayload.TYPE,
+                de.jakob.lotm.network.packets.toServer.LightTravelPayload.CODEC,
+                de.jakob.lotm.network.packets.toServer.LightTravelPayload::handle);
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.FrostStrugglePacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.FrostStrugglePacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.FrostStrugglePacket::handle);
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.CreatePlaguePacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.CreatePlaguePacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.CreatePlaguePacket::handle);
         registrar.playToServer(
                 de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket.TYPE,
                 de.jakob.lotm.network.packets.toServer.RequestCommandMenuPacket.STREAM_CODEC,

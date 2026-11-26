@@ -49,7 +49,15 @@ public final class SubstitutionHelper {
         return stock == 0 ? 3f : 1.2f;
     }
 
+    private static final Map<UUID, Long> LAST_SUBSTITUTION = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static boolean substitutedWithin(LivingEntity entity, int ticks) {
+        Long at = LAST_SUBSTITUTION.get(entity.getUUID());
+        return at != null && entity.level().getGameTime() - at <= ticks;
+    }
+
     public static void playSubstitution(ServerLevel level, LivingEntity entity, String fx, Vec3 oldPos, Vec3 newPos) {
+        LAST_SUBSTITUTION.put(entity.getUUID(), level.getGameTime());
         double scale = FxHandler.bodyScale(entity);
         FxHandler.play(level, fx, oldPos, scale);
         FxHandler.play(level, fx + "_arrive", newPos, scale);
@@ -60,5 +68,6 @@ public final class SubstitutionHelper {
         if (event.getEntity() instanceof Player) return;
         UUID uuid = event.getEntity().getUUID();
         NPC_CREATED.values().forEach(map -> map.remove(uuid));
+        LAST_SUBSTITUTION.remove(uuid);
     }
 }

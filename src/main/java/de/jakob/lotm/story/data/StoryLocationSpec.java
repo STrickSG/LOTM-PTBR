@@ -15,7 +15,8 @@ public final class StoryLocationSpec {
     public enum Mode { SPAWN, ABSOLUTE, RELATIVE, LOCATE, ANCHOR }
 
     public record EntitySpec(ResourceLocation entity, String at, double dx, double dy, double dz, String nbt,
-                             @Nullable String tag, StoryText name, boolean invulnerable, boolean noAi, float yaw) {}
+                             @Nullable String tag, StoryText name, boolean invulnerable, boolean noAi, float yaw,
+                             @Nullable StorySnap snap) {}
 
     public static final ResourceLocation NPC_TYPE = ResourceLocation.fromNamespaceAndPath("lotmcraft", "story_npc");
 
@@ -66,7 +67,7 @@ public final class StoryLocationSpec {
         else if ("spawn".equals(StoryJson.getString(json, "at", "spawn"))) mode = Mode.SPAWN;
         else if (de.jakob.lotm.story.engine.StoryAnchors.isAnchor(StoryJson.getString(json, "at", ""))) mode = Mode.ANCHOR;
         else throw new JsonParseException("Location '" + id + "' needs \"at\" (spawn, " + de.jakob.lotm.story.engine.StoryAnchors.NAMES
-                + "), x/z, \"relative_to\" or \"locate\"");
+                    + "), x/z, \"relative_to\" or \"locate\"");
 
         x = StoryJson.getDouble(json, "x", 0);
         hasY = json.has("y");
@@ -122,7 +123,7 @@ public final class StoryLocationSpec {
                     StoryJson.getDouble(e, "dx", 0), StoryJson.getDouble(e, "dy", 0), StoryJson.getDouble(e, "dz", 0),
                     nbt, StoryJson.getString(e, "tag", null), StoryText.parse(e.get("name")),
                     StoryJson.getBool(e, "invulnerable", true), StoryJson.getBool(e, "no_ai", !type.equals(NPC_TYPE)),
-                    StoryJson.getFloat(e, "yaw", 0)));
+                    StoryJson.getFloat(e, "yaw", 0), StorySnap.parse(e.get("snap"))));
         }
     }
 }

@@ -5,21 +5,17 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -51,8 +47,6 @@ public class NightDomainAbility extends Ability {
         return 1800;
     }
 
-    private final DustParticleOptions dust = new DustParticleOptions(new Vector3f(0, 0, 0), 5);
-
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
         if(!(level instanceof ServerLevel serverLevel)) {
@@ -61,7 +55,7 @@ public class NightDomainAbility extends Ability {
 
         Vec3 startPos = entity.position();
 
-        EffectManager.playEffect(EffectIds.NIGHT_DOMAIN, entity.position().x, entity.position().y, entity.position().z, serverLevel, entity);
+        UUID fxId = FxHandler.playCancellable(serverLevel, "night_domain", startPos, 1);
         float multiplier = multiplier(entity);
         final UUID[] taskIdHolder = new UUID[1];
         int seq = AbilityUtil.getSeqWithArt(entity, this);
@@ -71,7 +65,7 @@ public class NightDomainAbility extends Ability {
 
             // Night Domain is completely cancelled by light_strong if the caster is at least 1 sequence higher
             if(InteractionHandler.isInteractionPossibleStrictlyHigher(currentLoc, "light_strong", seq, 1)) {
-                EffectManager.cancelEffectsNear(startPos.x, startPos.y, startPos.z, 50, serverLevel);
+                FxHandler.cancel(serverLevel, fxId);
                 if(taskIdHolder[0] != null) ServerScheduler.cancel(taskIdHolder[0]);
                 return;
             }
@@ -79,7 +73,6 @@ public class NightDomainAbility extends Ability {
             // Night Domain is weakened by purification interactions
             boolean purified = InteractionHandler.isInteractionPossible(currentLoc, "purification", seq);
 
-            ParticleUtil.spawnParticles(serverLevel, dust, startPos, purified ? 30 : 80, 35, .25, 35, 0);
             if(!purified) {
                 AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, entity, 35, startPos, new MobEffectInstance(MobEffects.BLINDNESS, 20, 20, false, false, false));
                 AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, entity, 35, startPos, new MobEffectInstance(MobEffects.DARKNESS, 20, 20, false, false, false));
@@ -101,7 +94,10 @@ public class NightDomainAbility extends Ability {
             BeyonderData.addModifierWithTimeLimit(entity, "night_domain_buff", 1.2f, 2000);
 
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 2, 2, false, false, false));
-        }, () -> this.clearArtifactScaling(entity), serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(startPos, level)));
+        }, () -> {
+            FxHandler.cancel(serverLevel, fxId);
+            this.clearArtifactScaling(entity);
+        }, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(startPos, level)));
     }
 
     @Override

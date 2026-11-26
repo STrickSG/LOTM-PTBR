@@ -32,6 +32,7 @@ public class TendrilRenderer extends EntityRenderer<TendrilEntity> {
 
     private static final ResourceLocation VINE = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/tendril/vine.png");
     private static final ResourceLocation LEAF = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/fx/leaf.png");
+    private static final ResourceLocation HAIR = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/fx/hair_rope.png");
     private static final int SIDES = 6;
 
     public TendrilRenderer(EntityRendererProvider.Context context) {
@@ -53,6 +54,10 @@ public class TendrilRenderer extends EntityRenderer<TendrilEntity> {
         poseStack.translate(-origin.x, -origin.y, -origin.z);
         if (entity.getKind() == TendrilEntity.Kind.VINE) {
             renderVine(entity, path, grow, wither, poseStack, buffers);
+        } else if (entity.getKind() == TendrilEntity.Kind.HAIR) {
+            renderHair(entity, path, grow, wither, age, poseStack, buffers);
+        } else if (entity.getKind() == TendrilEntity.Kind.POISON || entity.getKind() == TendrilEntity.Kind.POISON_BLACK) {
+            renderPoison(entity, path, grow, wither, age, partialTick, poseStack, buffers, entity.getKind() == TendrilEntity.Kind.POISON_BLACK);
         } else {
             renderThread(entity, path, grow, wither, age, partialTick, poseStack, buffers);
         }
@@ -347,6 +352,91 @@ public class TendrilRenderer extends EntityRenderer<TendrilEntity> {
             colorVertex(consumer, matrix, tip.x + right.x + up.x, tip.y + right.y + up.y, tip.z + right.z + up.z, 240, 255, 255, a);
             colorVertex(consumer, matrix, tip.x - right.x + up.x, tip.y - right.y + up.y, tip.z - right.z + up.z, 240, 255, 255, a);
         }
+    }
+
+
+    private void renderPoison(TendrilEntity entity, List<Vec3> path, float grow, float wither, float age, float partialTick,
+                              PoseStack poseStack, MultiBufferSource buffers, boolean black) {
+        float visible = totalLength(path) * grow;
+        if (visible < .05f) return;
+        Trimmed trimmed = trim(path, visible);
+        float alpha = 1 - wither;
+        Matrix4f matrix = poseStack.last().pose();
+        Vec3 camera = entityRenderDispatcher.camera.getPosition();
+        float width = entity.getWidth();
+
+        if (black) {
+            VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+            ribbon(glow, matrix, trimmed, camera, width * 3.2f, 40, 90, 30, alpha * .22f, age);
+            VertexConsumer ink = buffers.getBuffer(RenderType.debugQuads());
+            ribbon(ink, matrix, trimmed, camera, width * 1.1f, 14, 20, 12, alpha * .95f, age);
+        } else {
+            VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+            ribbon(glow, matrix, trimmed, camera, width * 3f, 70, 170, 40, alpha * .32f, age);
+            ribbon(glow, matrix, trimmed, camera, width, 190, 255, 120, alpha * .95f, age);
+        }
+
+        if (grow < 1 || entity.isEndMoving(partialTick)) {
+            Vec3 tip = trimmed.points().getLast();
+            Quaternionf orientation = entityRenderDispatcher.cameraOrientation();
+            Vector3f right = new Vector3f(1, 0, 0).rotate(orientation).mul(width * 4.5f);
+            Vector3f up = new Vector3f(0, 1, 0).rotate(orientation).mul(width * 4.5f);
+            VertexConsumer bead = buffers.getBuffer(black ? RenderType.debugQuads() : RenderType.lightning());
+            int r = black ? 20 : 210, g = black ? 34 : 255, b = black ? 16 : 140, a = (int) (230 * alpha);
+            colorVertex(bead, matrix, tip.x - right.x - up.x, tip.y - right.y - up.y, tip.z - right.z - up.z, r, g, b, a);
+            colorVertex(bead, matrix, tip.x + right.x - up.x, tip.y + right.y - up.y, tip.z + right.z - up.z, r, g, b, a);
+            colorVertex(bead, matrix, tip.x + right.x + up.x, tip.y + right.y + up.y, tip.z + right.z + up.z, r, g, b, a);
+            colorVertex(bead, matrix, tip.x - right.x + up.x, tip.y - right.y + up.y, tip.z - right.z + up.z, r, g, b, a);
+        }
+    }
+
+    private void renderHair(TendrilEntity entity, List<Vec3> path, float grow, float wither, float age, PoseStack poseStack, MultiBufferSource buffers) {
+        float visible = totalLength(path) * grow * (1 - wither);
+        if (visible < .05f) return;
+        Trimmed trimmed = trim(path, visible);
+        List<Vec3> points = trimmed.points();
+        float[] lengths = trimmed.lengths();
+        int n = points.size();
+        if (n < 2) return;
+
+        Vec3 camera = entityRenderDispatcher.camera.getPosition();
+        PoseStack.Pose pose = poseStack.last();
+        float width = entity.getWidth();
+        Vec3[] offsets = new Vec3[n];
+        int[] light = new int[n];
+        for (int i = 0; i < n; i++) {
+            Vec3 p = points.get(i);
+            Vec3 across = tangent(points, i).cross(camera.subtract(p));
+            float along = lengths[i] / visible;
+            float taper = 1 - .55f * along * along;
+            float writhe = 1 + .18f * Mth.sin(lengths[i] * 4 - age * .35f);
+            offsets[i] = across.lengthSqr() < 1e-10 ? Vec3.ZERO : across.normalize().scale(width * taper * writhe);
+            light[i] = LevelRenderer.getLightColor(entity.level(), BlockPos.containing(p));
+        }
+
+        VertexConsumer hair = buffers.getBuffer(RenderType.entityTranslucent(HAIR));
+        for (int i = 0; i < n - 1; i++) {
+            Vec3 a = points.get(i);
+            Vec3 c = points.get(i + 1);
+            float v0 = lengths[i] * 1.4f;
+            float v1 = lengths[i + 1] * 1.4f;
+            hairVertex(hair, pose, a.subtract(offsets[i]), 0, v0, light[i]);
+            hairVertex(hair, pose, a.add(offsets[i]), 1, v0, light[i]);
+            hairVertex(hair, pose, c.add(offsets[i + 1]), 1, v1, light[i + 1]);
+            hairVertex(hair, pose, c.subtract(offsets[i + 1]), 0, v1, light[i + 1]);
+        }
+
+        VertexConsumer sheen = buffers.getBuffer(RenderType.lightning());
+        ribbon(sheen, pose.pose(), trimmed, camera, width * .45f, 70, 40, 140, .22f, age);
+    }
+
+    private static void hairVertex(VertexConsumer consumer, PoseStack.Pose pose, Vec3 p, float u, float v, int light) {
+        consumer.addVertex(pose, (float) p.x, (float) p.y, (float) p.z)
+                .setColor(255, 255, 255, 255)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(pose, 0, 1, 0);
     }
 
     private static void ribbon(VertexConsumer consumer, Matrix4f matrix, Trimmed trimmed, Vec3 camera, float width,

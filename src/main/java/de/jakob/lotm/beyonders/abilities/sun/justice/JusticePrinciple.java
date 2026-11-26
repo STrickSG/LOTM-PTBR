@@ -20,7 +20,8 @@ public enum JusticePrinciple {
     CLEARANCE,
     LOYALTY,
     SANCTUARY,
-    RADIANCE;
+    RADIANCE,
+    BALANCE;
 
     public String id() {
         return name().toLowerCase();
@@ -46,7 +47,9 @@ public enum JusticePrinciple {
         return switch (this) {
             case JUSTICE -> isPerson(victim) && isWeak(victim) && !JusticeManager.isEvil(victim);
             case PURIFICATION -> BeyonderData.isBeyonder(attacker) && BeyonderData.isEvilPathway(attacker);
-            case LOYALTY -> BeyonderData.isBeyonder(victim) && BeyonderData.getSequence(victim) <= 1 && !JusticeManager.isEvil(victim);
+            // Peace: only answer violence. Retaliation never reaches here (see JusticeProvocation), so any first
+            // strike against a person breaks it.
+            case PEACE -> isPerson(victim) || BeyonderData.isBeyonder(victim);
             case SANCTUARY -> victim instanceof AbstractVillager || victim instanceof IronGolem
                     || (victim instanceof OwnableEntity pet && pet.getOwner() != null && pet.getOwner() != attacker);
             case RADIANCE -> victim.hasEffect(MobEffects.BLINDNESS) || victim.hasEffect(MobEffects.DARKNESS);
@@ -55,7 +58,7 @@ public enum JusticePrinciple {
     }
 
     public boolean brokenByKill(LivingEntity attacker, LivingEntity victim) {
-        return this == PEACE && (victim instanceof Animal || victim instanceof AbstractFish || victim instanceof AbstractVillager);
+        return false;
     }
 
     public boolean brokenByState(LivingEntity entity) {

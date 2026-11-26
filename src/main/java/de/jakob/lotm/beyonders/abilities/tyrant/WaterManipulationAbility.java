@@ -13,6 +13,10 @@ import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.TsunamiEntity;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -42,7 +46,17 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class WaterManipulationAbility extends SelectableAbility {
-    private final HashSet<UUID> castingCorrosiveRain = new HashSet<>();
+    private static final int HEAL_RANGE = 16;
+    private static final int REGENERATION_TICKS = 20 * 4;
+    private static final int WAVE_LIGHTS = 4;
+    private static final double WAVE_LIGHT_RANGE = 16;
+    private static final double WAVE_LIGHT_SPREAD = 12;
+    private static final float WAVE_SIZE = 0.3f;
+    private static final Map<UUID, List<AqueousLight>> aqueousLights = new HashMap<>();
+
+    private record AqueousLight(BlockPos pos, Level level, long until) {
+    }
+
     private final HashSet<UUID> gettingSuffocated = new HashSet<>();
 
     public WaterManipulationAbility(String id) {
@@ -88,22 +102,99 @@ public class WaterManipulationAbility extends SelectableAbility {
                 "ability.lotmcraft.water_manipulation.suffocate",
                 "ability.lotmcraft.water_manipulation.disperse_water",
                 "ability.lotmcraft.water_manipulation.water_surge",
-                "ability.lotmcraft.water_manipulation.corrosive_rain",
+                "ability.lotmcraft.water_manipulation.heal",
+                "ability.lotmcraft.water_manipulation.wave",
         };
     }
 
     @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] names = getAllAbilityNames().clone();
+        if (sequence <= 3) names[0] = "ability.lotmcraft.water_manipulation.destructive_droplet";
+        return names;
+    }
+
+    private void destructiveDroplet(Level level, LivingEntity entity) {
+        if(level.isClientSide)
+            return;
+
+        Vec3 startPos = entity.getEyePosition().add(entity.getLookAngle().normalize().scale(1.2));
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
+
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, entity.getSoundSource(), 2.0f, 0.6f);
+
+        WaterBoltEntity droplet = new WaterBoltEntity(level, entity, baseDamage * 2, BeyonderData.isGriefingEnabled(entity), 0.4f);
+        droplet.setOwner(entity);
+        droplet.setDestructive(true);
+        droplet.setPos(startPos.x, startPos.y, startPos.z);
+        droplet.shoot(direction.x, direction.y, direction.z, 2.2f, 0);
+        level.addFreshEntity(droplet);
+    }
+
+    private void heal(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, HEAL_RANGE, 1.5f, false, true);
+        if (target == null || (!target.equals(entity) && !AllyUtil.areAllies(entity, target))) target = entity;
+        target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REGENERATION_TICKS, 0, false, true, true));
+        FxHandler.playOnBody(serverLevel, "healing", target);
+        serverLevel.playSound(null, target.blockPosition(), SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, entity.getSoundSource(), 1.0f, 1.2f);
+    }
+
+    private static List<BlockPos> activeLights(ServerLevel level, LivingEntity entity) {
+        List<AqueousLight> marks = aqueousLights.get(entity.getUUID());
+        if (marks == null) return new ArrayList<>();
+        long now = level.getGameTime();
+        marks.removeIf(mark -> mark.until < now || !mark.level.getBlockState(mark.pos).is(Blocks.LIGHT));
+        List<BlockPos> lights = new ArrayList<>();
+        for (AqueousLight mark : marks) {
+            if (mark.level == level && mark.pos.getCenter().distanceToSqr(entity.position()) <= WAVE_LIGHT_RANGE * WAVE_LIGHT_RANGE) lights.add(mark.pos);
+        }
+        lights.sort(Comparator.comparingDouble(pos -> pos.getCenter().distanceToSqr(entity.position())));
+        return lights;
+    }
+
+    private void wave(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        List<BlockPos> lights = activeLights(serverLevel, entity);
+        List<BlockPos> chosen = lights.size() >= WAVE_LIGHTS ? new ArrayList<>(lights.subList(0, WAVE_LIGHTS)) : lights;
+        boolean together = chosen.size() == WAVE_LIGHTS;
+        for (BlockPos first : chosen) {
+            for (BlockPos second : chosen) {
+                if (first.getCenter().distanceTo(second.getCenter()) > WAVE_LIGHT_SPREAD) together = false;
+            }
+        }
+        if (!together) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.water_manipulation.wave_lights", Math.min(lights.size(), WAVE_LIGHTS), WAVE_LIGHTS).withColor(0x456bd6));
+            return;
+        }
+        for (BlockPos light : chosen) {
+            serverLevel.setBlock(light, Blocks.AIR.defaultBlockState(), 3);
+            FxHandler.play(serverLevel, "water_bolt_hit", light.getCenter(), 1.5);
+        }
+        Vec3 look = entity.getLookAngle().multiply(1, 0, 1).normalize();
+        Vec3 start = entity.position().add(look.scale(3));
+        TsunamiEntity tsunami = new TsunamiEntity(serverLevel, start, look, baseDamage * 2, false, entity);
+        tsunami.setSize(WAVE_SIZE);
+        serverLevel.addFreshEntity(tsunami);
+        serverLevel.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_SPLASH, entity.getSoundSource(), 3f, 0.8f);
+    }
+
+    @Override
     public void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
-        if(!(entity instanceof Player) && (abilityIndex == 1 || abilityIndex == 3))
+        if(!(entity instanceof Player) && (abilityIndex == 1 || abilityIndex == 3 || abilityIndex == 5 || abilityIndex == 6))
             abilityIndex = 0;
 
         switch(abilityIndex) {
-            case 0 -> waterBolt(level, entity);
+            case 0 -> {
+                if (AbilityUtil.getSeqWithArt(entity, this) <= 3) destructiveDroplet(level, entity);
+                else waterBolt(level, entity);
+            }
             case 1 -> aqueousLight(level, entity);
             case 2 -> suffocate(level, entity);
             case 3 -> disperseWater(level, entity);
             case 4 -> waterSurge(level, entity);
-            case 5 -> corrosiveRain(level, entity);
+            case 5 -> heal(level, entity);
+            case 6 -> wave(level, entity);
         }
     }
 
@@ -181,7 +272,11 @@ public class WaterManipulationAbility extends SelectableAbility {
                 return;
             }
 
-            if(InteractionHandler.isInteractionPossible(new Location(target.getEyePosition(), level), "burning", 7, false) || !target.isAlive()) {
+            Location head = new Location(target.getEyePosition(), level);
+            boolean evaporated = InteractionHandler.isInteractionPossible(head, "burning", 7, false)
+                    || InteractionHandler.isInteractionPossible(head, "purification", 7, false)
+                    || target.isOnFire();
+            if(evaporated || target.isInWaterOrBubble() || !target.isAlive()) {
                 wasCancelled.set(true);
                 return;
             }
@@ -225,39 +320,6 @@ public class WaterManipulationAbility extends SelectableAbility {
         ServerScheduler.scheduleDelayed(17, () -> level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_SPLASH, entity.getSoundSource(), 2.0f, 0.6f), (ServerLevel) level);
     }
 
-    private void corrosiveRain(Level level, LivingEntity entity) {
-        if (level.isClientSide)
-            return;
-
-        if (castingCorrosiveRain.contains(entity.getUUID()))
-            return;
-
-        castingCorrosiveRain.add(entity.getUUID());
-
-        Vec3 startPos = AbilityUtil.getTargetLocation(entity, 15, 2);
-        Vec3 rainPos = startPos.add(0, 3, 0);
-
-        BlockPos blockPos = BlockPos.containing(startPos);
-
-        double offsetX = startPos.x - (blockPos.getX() + 0.5);
-        double offsetY = startPos.y - (blockPos.getY() + 0.5);
-        double offsetZ = startPos.z - (blockPos.getZ() + 0.5);
-
-        PacketHandler.sendToNearbyPlayers(
-                new PlayPhotonBlockEffectPacket("corrosive_rain", blockPos, offsetX, offsetY, offsetZ, 2, null, -1, false, true, null),
-                (ServerLevel) level, startPos, 128
-        );
-
-        ServerScheduler.scheduleForDuration(0, 4, 20 * 15, () -> {
-            level.playSound(null, rainPos.x, rainPos.y, rainPos.z, SoundEvents.WEATHER_RAIN, SoundSource.WEATHER, 2, 1);
-        }, () -> castingCorrosiveRain.remove(entity.getUUID()), (ServerLevel) level);
-
-        float damage = baseDamage/3;
-        ServerScheduler.scheduleForDuration(0, 10, 20 * 15, () -> {
-            AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 5, ModDamageTypes.WATER, damage, startPos, true, false, true, 0);
-        }, (ServerLevel) level);
-    }
-
     private void waterBolt(Level level, LivingEntity entity) {
         if(level.isClientSide)
             return;
@@ -288,6 +350,9 @@ public class WaterManipulationAbility extends SelectableAbility {
             ParticleUtil.spawnCircleParticlesForDuration((ServerLevel) level, ParticleTypes.END_ROD, targetBlock.getCenter(), eastFacing, .75, 20 * 20, 15, 7);
             ParticleUtil.spawnParticlesForDuration((ServerLevel) level, dustOptions2, targetBlock.getCenter(), 20 * 20, 10, 3, .9);
 
+            aqueousLights.computeIfAbsent(entity.getUUID(), k -> new ArrayList<>())
+                    .add(new AqueousLight(targetBlock.immutable(), level, level.getGameTime() + (long) (20 * 20 * multiplier(entity))));
+
             ServerScheduler.scheduleForDuration(0, 10, (int) (20 * 20 * multiplier(entity)), () -> {
                 AbilityUtil.getNearbyEntities(null, (ServerLevel) level, targetBlock.getCenter(), 3).forEach(e -> {
                     e.heal(.5f * multiplier(entity));
@@ -310,6 +375,6 @@ public class WaterManipulationAbility extends SelectableAbility {
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.attack(entity, 25)) return -1;
         if (NPCAI.within(entity, 5) && npcHasSub(entity, 4)) return 4;
-        return npcPick(entity, 0, 2, 5);
+        return npcPick(entity, 0, 2);
     }
 }

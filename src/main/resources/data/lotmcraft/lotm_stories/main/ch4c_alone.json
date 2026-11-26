@@ -930,13 +930,9 @@
           ]
         },
         {
-          "type": "give_book",
-          "target": "self",
-          "title": "Torn Letter",
-          "author": "Mother",
-          "pages": [
-            "...if this reaches you, then I was right, and I am sorry.\n\nDo not look for me in the village. Look where the river forgets its name.\n\nKeep the locket close. It keeps more than time."
-          ]
+          "type": "document",
+          "id": "torn_letter",
+          "target": "self"
         },
         {
           "type": "set_var",
@@ -2122,5 +2118,15 @@
         }
       ]
     }
-  ]
+  ],
+  "documents": {
+    "torn_letter": {
+      "title": "Torn Letter",
+      "author": "Mother",
+      "style": "note",
+      "pages": [
+        "...if this reaches you, then I was right, and I am sorry.\n\nDo not look for me in the village. Look where the river forgets its name.\n\nKeep the locket close. It keeps more than time."
+      ]
+    }
+  }
 }

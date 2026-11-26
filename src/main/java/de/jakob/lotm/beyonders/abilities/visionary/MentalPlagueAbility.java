@@ -247,6 +247,7 @@ public class MentalPlagueAbility extends SelectableAbility {
         var entity = event.getEntity();
         if(!(entity instanceof LivingEntity livingEntity)) return;
         if(!(livingEntity.level() instanceof ServerLevel level)) return;
+        if(!livingEntity.hasData(ModAttachments.MENTAL_PLAGUE.get())) return;
 
         var component = livingEntity.getData(ModAttachments.MENTAL_PLAGUE.get());
         if(!component.hasMentalPlague()) return;

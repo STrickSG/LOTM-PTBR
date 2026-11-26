@@ -103,7 +103,8 @@
           "lore": [
             "It smells of candle smoke.",
             "\"For luck. You'll need it.\""
-          ]
+          ],
+          "custom_model_data": 731008
         },
         {
           "type": "xp",
@@ -225,7 +226,8 @@
           "lore": [
             "A stick figure in a hood, sitting on a bench.",
             "Underneath: \"the man who watches the brook\"."
-          ]
+          ],
+          "custom_model_data": 731001
         },
         {
           "type": "give",
@@ -878,15 +880,9 @@
       },
       "actions": [
         {
-          "type": "give_book",
-          "target": "self",
-          "title": "The Lethe Chronicle",
-          "author": "B. Hollis (ed.)",
-          "pages": [
-            "Of the Lethe Run and its chapel.\n\nThe chapel was built over a spring the old people called the Forgetting Well. Those who drank there forgot their names, and were happier for it.",
-            "In the year of the long rain the brook rose and took the chapel. The singers who kept it went into the water singing, and some say they never stopped.",
-            "They called themselves the Ashen Choir. Their sign was a circle, crossed and cut, which they drew in ash."
-          ]
+          "type": "document",
+          "id": "the_lethe_chronicle",
+          "target": "self"
         },
         {
           "type": "set_var",
@@ -1092,5 +1088,21 @@
         }
       ]
     }
-  ]
+  ],
+  "documents": {
+    "the_lethe_chronicle": {
+      "title": "The Lethe Chronicle",
+      "author": "B. Hollis (ed.)",
+      "style": "book",
+      "pages": [
+        "Of the Lethe Run and its chapel.\n\nThe chapel was built over a spring the old people called the Forgetting Well. Those who drank there forgot their names, and were happier for it.",
+        "In the year of the long rain the brook rose and took the chapel. The singers who kept it went into the water singing, and some say they never stopped.",
+        "They called themselves the Ashen Choir. Their sign was a circle, crossed and cut, which they drew in ash."
+      ],
+      "until": {
+        "type": "quest_completed",
+        "quest": "side_book"
+      }
+    }
+  }
 }

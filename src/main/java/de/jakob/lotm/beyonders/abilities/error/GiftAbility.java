@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error;
 
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CopiedAbilityComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -14,8 +15,6 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionTransfer;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
@@ -124,7 +123,7 @@ public class GiftAbility extends SelectableAbility {
             return;
         }
         TwilightAging.setYears(target, targetYears - 10f);
-        EffectManager.playEffect(EffectIds.GIFTING_PARTICLES, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), player, entity);
+        playGiftFx(entity, target);
     }
     private void giftCorruption(Level level, LivingEntity entity) {
         if (!(entity instanceof ServerPlayer player)) return;
@@ -213,7 +212,7 @@ public class GiftAbility extends SelectableAbility {
             return;
         }
 
-        EffectManager.playEffect(EffectIds.GIFTING_PARTICLES, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), player, player);
+        playGiftFx(player, target);
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.gift.success", target.getName()).withColor(0x6d32a8));
     }
 
@@ -353,7 +352,7 @@ public class GiftAbility extends SelectableAbility {
             return;
         }
 
-        EffectManager.playEffect(EffectIds.GIFTING_PARTICLES, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), player, entity);
+        playGiftFx(entity, target);
 
         var targetLuck = target.getData(ModAttachments.LUCK_COMPONENT.get());
         AbilityUtil.setTargetLuck(entity, target,targetLuck.getLuck() + luck.getLuck());
@@ -391,7 +390,7 @@ public class GiftAbility extends SelectableAbility {
             return;
         }
 
-        EffectManager.playEffect(EffectIds.GIFTING_PARTICLES, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), player, entity);
+        playGiftFx(entity, target);
 
         float base = 0.25f;
         float actual = BeyonderData.getDigestionProgress(player) - base < 0 ? (base + (BeyonderData.getDigestionProgress(player) - base)) : base;
@@ -424,7 +423,7 @@ public class GiftAbility extends SelectableAbility {
             return;
         }
 
-        EffectManager.playEffect(EffectIds.GIFTING_PARTICLES, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), player, entity);
+        playGiftFx(entity, target);
 
         target.setHealth(target.getHealth() + healthToGift);
         entity.setHealth(currentHealth - healthToGift);
@@ -452,7 +451,7 @@ public class GiftAbility extends SelectableAbility {
             return;
         }
 
-        EffectManager.playEffect(EffectIds.GIFTING_PARTICLES, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), player, entity);
+        playGiftFx(entity, target);
 
         if(!isItemWithEffect(offHandItem)) {
             var capability = target.getCapability(Capabilities.ItemHandler.ENTITY);
@@ -534,5 +533,11 @@ public class GiftAbility extends SelectableAbility {
             }
         }
         return false;
+    }
+
+    private static void playGiftFx(LivingEntity giver, LivingEntity target) {
+        if (!(target.level() instanceof ServerLevel level)) return;
+        if (giver != target) FxHandler.playBeam(level, "gift_beam", giver.getEyePosition().subtract(0, 0.3, 0), FxHandler.chest(target));
+        FxHandler.playOnBody(level, "gift", target);
     }
 }

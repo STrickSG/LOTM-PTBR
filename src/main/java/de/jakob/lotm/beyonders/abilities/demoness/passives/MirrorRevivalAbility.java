@@ -47,10 +47,10 @@ public class MirrorRevivalAbility extends PassiveAbility {
 
     private static final DustParticleOptions dust = new DustParticleOptions(new Vector3f(143 / 255f, 52 / 255f, 235 / 255f), 2f);
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!(entity.level() instanceof ServerLevel serverLevel)) return;
+        if (event.isCanceled() || !(entity.level() instanceof ServerLevel serverLevel)) return;
         if (!PassiveAbilityHandler.getById("mirror_revival_ability").shouldApplyTo(entity)) return;
         if (event.getSource().is(ModDamageTypes.MIND)) return;
 

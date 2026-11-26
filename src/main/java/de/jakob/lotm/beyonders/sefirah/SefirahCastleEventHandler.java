@@ -132,8 +132,12 @@ public class SefirahCastleEventHandler {
         }
 
         // Disable griefing
-        if (entity instanceof Player player) {
+        if (entity instanceof Player player && BeyonderData.isGriefingEnabled(player)) {
             BeyonderData.setGriefingEnabled(player, false);
+        }
+
+        if (entity.tickCount % 20 != 0) {
+            return;
         }
 
         // Disable ability use

@@ -164,7 +164,9 @@ public final class StoryObjectives {
             if (ctx.player() != null) { order.remove(ctx.player()); order.add(0, ctx.player()); }
             for (ServerPlayer p : order) {
                 if (remaining <= 0) break;
-                remaining -= p.getInventory().clearOrCountMatchingItems(item, remaining, p.inventoryMenu.getCraftSlots());
+                int taken = p.getInventory().clearOrCountMatchingItems(item, remaining, p.inventoryMenu.getCraftSlots());
+                de.jakob.lotm.story.engine.StoryItems.forget(p, item, taken);
+                remaining -= taken;
             }
         }
         @Override protected Component defaultDescription() {
@@ -302,6 +304,7 @@ public final class StoryObjectives {
             max = StoryJson.getInt(json, "max", 9);
             pathway = StoryJson.getString(json, "pathway", null);
         }
+        @Override public boolean isSequenceGoal() { return true; }
         @Override public boolean isPolled() { return true; }
         @Override public int poll(ServerPlayer p, StoryContext ctx, QuestState s) {
             if (!BeyonderData.isBeyonder(p)) return 0;
@@ -319,6 +322,7 @@ public final class StoryObjectives {
             super(json);
             condition = StoryConditions.parse(json.has("condition") ? json.get("condition") : json.get("conditions"));
         }
+        @Override public boolean isPotionPrep() { return true; }
         @Override public boolean isPolled() { return true; }
         @Override public int poll(ServerPlayer p, StoryContext ctx, QuestState s) {
             return condition.test(ctx.withPlayer(p)) ? 1 : 0;
