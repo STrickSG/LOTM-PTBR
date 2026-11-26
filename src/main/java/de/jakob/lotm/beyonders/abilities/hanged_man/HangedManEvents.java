@@ -312,7 +312,10 @@ public final class HangedManEvents {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) GrazingHandler.recallAll(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            GrazingHandler.recallAll(player);
+            GrazingHandler.forget(player);
+        }
     }
 
     @SubscribeEvent
