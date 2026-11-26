@@ -139,6 +139,8 @@ public final class BodyPartDamageHandler {
         List<WoundData.BodyPart> parts = targeted != null ? targeted.parts() : route(player, event.getSource(), data);
         float perPart = event.getNewDamage() / parts.size();
         float maxHealth = player.getMaxHealth();
+        boolean torsoHit = parts.contains(WoundData.BodyPart.TORSO);
+        float torsoBefore = data.health(WoundData.BodyPart.TORSO);
         List<WoundData.Injury> rolled = new ArrayList<>();
         for (WoundData.BodyPart part : parts) {
             if (data.severed(part)) continue;
@@ -153,7 +155,13 @@ public final class BodyPartDamageHandler {
             wounds.clampHealth();
         });
         DiseaseHandler.onInjuries(player, rolled);
-        checkVitals(player, event.getSource(), targeted != null && targeted.destroys());
+        boolean torsoDestroyed = torsoHit && torsoBefore > 0f && Wounds.get(player).health(WoundData.BodyPart.TORSO) <= 0f;
+        if (torsoDestroyed && player.isDeadOrDying() && event.getNewDamage() >= maxHealth) {
+            WoundLimbs.combust(player, false);
+            return;
+        }
+        boolean oneHit = torsoDestroyed && perPart / (maxHealth * WoundData.BodyPart.TORSO.share) >= 1f;
+        checkVitals(player, event.getSource(), targeted != null && targeted.destroys(), oneHit);
     }
 
     private static boolean protectedPart(LivingEntity entity, WoundData.BodyPart part) {
@@ -163,15 +171,18 @@ public final class BodyPartDamageHandler {
         return false;
     }
 
-    private static void checkVitals(ServerPlayer player, DamageSource source, boolean destroys) {
+    private static void checkVitals(ServerPlayer player, DamageSource source, boolean destroys, boolean torsoOneHit) {
         if (player.isDeadOrDying()) return;
         WoundData data = Wounds.get(player);
         boolean head = data.health(WoundData.BodyPart.HEAD) <= 0f && !protectedPart(player, WoundData.BodyPart.HEAD);
         boolean torso = data.health(WoundData.BodyPart.TORSO) <= 0f && !protectedPart(player, WoundData.BodyPart.TORSO);
         boolean fatal = (advancedProtection(player) && !destroys) ? head && torso : head || torso;
         if (!fatal) return;
+        boolean explode = torsoOneHit && torso;
         ServerScheduler.scheduleDelayed(1, () -> {
-            if (player.isAlive()) player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
+            if (!player.isAlive()) return;
+            if (explode) WoundLimbs.combust(player);
+            else player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
         });
     }
 

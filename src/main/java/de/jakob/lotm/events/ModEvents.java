@@ -432,6 +432,7 @@ public class ModEvents {
         UniquenessCommand.register(event.getDispatcher());
         SefirotCommand.register(event.getDispatcher());
         ResetCapCommand.register(event.getDispatcher());
+        CombustCommand.register(event.getDispatcher());
         AllyCommand.register(event.getDispatcher());
         OpenPathwaySelectionCommand.register(event.getDispatcher());
         CopiedAbilitiesCommand.register(event.getDispatcher());

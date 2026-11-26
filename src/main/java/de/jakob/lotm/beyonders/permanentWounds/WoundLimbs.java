@@ -94,6 +94,41 @@ public final class WoundLimbs {
         return mask;
     }
 
+    public static void combust(ServerPlayer player) {
+        combust(player, true);
+    }
+
+    public static void combust(ServerPlayer player, boolean kill) {
+        ServerLevel level = player.serverLevel();
+        Wounds.update(player, wounds -> {
+            for (WoundData.BodyPart part : WoundData.BodyPart.values()) wounds.setHealth(part, 0f);
+        });
+        GONE.put(player.getUUID(), goneMask(player));
+        float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
+        Vec3 left = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw));
+        Vec3 base = player.position();
+        Vec3 center = base.add(0, 1.0, 0);
+        Vec3[] spots = {
+                base.add(0, 1.35, 0).add(left.scale(0.35)),
+                base.add(0, 1.35, 0).add(left.scale(-0.35)),
+                base.add(0, 0.5, 0).add(left.scale(0.12)),
+                base.add(0, 0.5, 0).add(left.scale(-0.12)),
+                player.getEyePosition(),
+                center
+        };
+        for (int part = 0; part < spots.length; part++) {
+            Vec3 out = spots[part].subtract(center);
+            Vec3 direction = out.lengthSqr() < 1.0E-4 ? Vec3.ZERO : out.normalize();
+            Vec3 velocity = direction.scale(0.45 + player.getRandom().nextDouble() * 0.3)
+                    .add((player.getRandom().nextDouble() - 0.5) * 0.4, 0.35 + player.getRandom().nextDouble() * 0.3, (player.getRandom().nextDouble() - 0.5) * 0.4);
+            level.addFreshEntity(new SeveredLimbEntity(level, player.getUUID(), part, spots[part], velocity, player.yBodyRot));
+        }
+        FxHandler.play(level, "limb_blood_burst", center, 2.0);
+        level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 1.4f);
+        level.playSound(null, center.x, center.y, center.z, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.PLAYERS, 1.5f, 0.6f);
+        if (kill) player.kill();
+    }
+
     private static void sever(ServerPlayer player, int index) {
         ServerLevel level = player.serverLevel();
         boolean head = index == 4;

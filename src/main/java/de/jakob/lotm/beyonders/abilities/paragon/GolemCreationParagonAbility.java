@@ -48,7 +48,8 @@ public class GolemCreationParagonAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.golem_creation.create",
                 "ability.lotmcraft.golem_creation.modify",
-                "ability.lotmcraft.golem_creation.shrink"
+                "ability.lotmcraft.golem_creation.shrink",
+                "ability.lotmcraft.golem_creation.control"
         };
     }
 
@@ -58,6 +59,10 @@ public class GolemCreationParagonAbility extends SelectableAbility {
         if (abilityIndex == 0) {
             player.openMenu(new SimpleMenuProvider((containerId, inventory, opener) -> new GolemCreationMenu(containerId, inventory),
                     Component.translatable("ability.lotmcraft.golem_creation.create")));
+            return;
+        }
+        if (abilityIndex == 3) {
+            GolemHandler.manage(player);
             return;
         }
         IronGolem golem = targetGolem(player);

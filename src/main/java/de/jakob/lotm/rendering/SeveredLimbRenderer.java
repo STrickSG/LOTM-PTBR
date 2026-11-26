@@ -37,6 +37,7 @@ public final class SeveredLimbRenderer {
         if (WoundLimbs.limbGone(player, WoundData.BodyPart.LEFT_LEG)) hide(model.leftLeg, model.leftPants);
         if (WoundLimbs.limbGone(player, WoundData.BodyPart.RIGHT_LEG)) hide(model.rightLeg, model.rightPants);
         if (WoundLimbs.limbGone(player, WoundData.BodyPart.HEAD)) hide(model.head, model.hat);
+        if (WoundLimbs.limbGone(player, WoundData.BodyPart.TORSO)) hide(model.body, model.jacket);
     }
 
     @SubscribeEvent
@@ -52,6 +53,8 @@ public final class SeveredLimbRenderer {
         model.rightPants.skipDraw = false;
         model.head.skipDraw = false;
         model.hat.skipDraw = false;
+        model.body.skipDraw = false;
+        model.jacket.skipDraw = false;
     }
 
     @SubscribeEvent
