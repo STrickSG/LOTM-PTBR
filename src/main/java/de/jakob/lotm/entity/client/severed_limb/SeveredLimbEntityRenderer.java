@@ -40,16 +40,12 @@ public class SeveredLimbEntityRenderer extends EntityRenderer<SeveredLimbEntity>
         return DefaultPlayerSkin.get(owner);
     }
 
-    @Override
-    public void render(SeveredLimbEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        PlayerSkin skin = skin(entity);
-        boolean thin = skin.model() == PlayerSkin.Model.SLIM;
-        PlayerModel<AbstractClientPlayer> model = thin ? slim : wide;
+    public static void drawPart(PlayerModel<AbstractClientPlayer> model, boolean thin, int part, PoseStack pose, VertexConsumer consumer, int light) {
         ModelPart limb;
         ModelPart layer;
-        float centerX;
+        float centerX = 0f;
         float centerY;
-        switch (entity.part()) {
+        switch (part) {
             case 0 -> {
                 limb = model.leftArm;
                 layer = model.leftSleeve;
@@ -65,33 +61,41 @@ public class SeveredLimbEntityRenderer extends EntityRenderer<SeveredLimbEntity>
             case 2 -> {
                 limb = model.leftLeg;
                 layer = model.leftPants;
-                centerX = 0f;
                 centerY = 6f;
             }
             case 4 -> {
                 limb = model.head;
                 layer = model.hat;
-                centerX = 0f;
                 centerY = -4f;
+            }
+            case 5 -> {
+                limb = model.body;
+                layer = model.jacket;
+                centerY = 6f;
             }
             default -> {
                 limb = model.rightLeg;
                 layer = model.rightPants;
-                centerX = 0f;
                 centerY = 6f;
             }
         }
-
         pose.pushPose();
-        pose.translate(0, entity.part() == 4 ? 0.25 : 0.15, 0);
+        pose.translate(-centerX / 16f, -centerY / 16f, 0);
+        render(limb, pose, consumer, light);
+        render(layer, pose, consumer, light);
+        pose.popPose();
+    }
+
+    @Override
+    public void render(SeveredLimbEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        PlayerSkin skin = skin(entity);
+        boolean thin = skin.model() == PlayerSkin.Model.SLIM;
+        pose.pushPose();
+        pose.translate(0, entity.part() >= 4 ? 0.25 : 0.15, 0);
         pose.mulPose(Axis.YP.rotationDegrees(180f - entity.getYRot()));
         pose.mulPose(Axis.XP.rotationDegrees(90f + Mth.lerp(partialTick, entity.tumbleO, entity.tumble)));
         pose.scale(-1f, -1f, 1f);
-        pose.translate(-centerX / 16f, -centerY / 16f, 0);
-
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucent(skin.texture()));
-        render(limb, pose, consumer, light);
-        render(layer, pose, consumer, light);
+        drawPart(thin ? slim : wide, thin, entity.part(), pose, buffers.getBuffer(RenderType.entityTranslucent(skin.texture())), light);
         pose.popPose();
         super.render(entity, yaw, partialTick, pose, buffers, light);
     }

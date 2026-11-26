@@ -1,5 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.paragon.handler;
 
+import java.util.ArrayList;
+import net.minecraft.ChatFormatting;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.gui.custom.marionettes.MarionetteMenuProvider;
+import de.jakob.lotm.gui.custom.marionettes.MarionetteMenu;
+import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.entity.custom.uniqueness.UniquenessEntity;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
@@ -137,6 +143,66 @@ public final class GolemHandler {
         AllyUtil.makeAllies(player, golem, false);
         level.sendParticles(ParticleTypes.WAX_ON, golem.getX(), golem.getY() + 1.4, golem.getZ(), 40, 0.6, 1, 0.6, 0.1);
         level.playSound(null, golem.blockPosition(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.PLAYERS, 1f, 0.8f);
+    }
+
+    private static final ResourceLocation ANCHOR = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "golem_anchor");
+
+    private static List<IronGolem> golems(ServerPlayer player) {
+        List<IronGolem> golems = new ArrayList<>();
+        for (ServerLevel level : player.server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (entity instanceof IronGolem golem && golem.isAlive() && player.getUUID().equals(owner(golem))) golems.add(golem);
+            }
+        }
+        return golems;
+    }
+
+    private static IronGolem find(ServerPlayer player, UUID id) {
+        for (ServerLevel level : player.server.getAllLevels()) {
+            if (level.getEntity(id) instanceof IronGolem golem && golem.isAlive() && player.getUUID().equals(owner(golem))) return golem;
+        }
+        return null;
+    }
+
+    private static boolean anchored(LivingEntity golem) {
+        AttributeInstance speed = golem.getAttribute(Attributes.MOVEMENT_SPEED);
+        return speed != null && speed.hasModifier(ANCHOR);
+    }
+
+    public static void manage(ServerPlayer player) {
+        List<MarionetteMenu.ServantRow> rows = new ArrayList<>();
+        for (IronGolem golem : golems(player)) {
+            String detail = Math.round(golem.getHealth()) + "/" + Math.round(golem.getMaxHealth()) + " HP  "
+                    + golem.level().dimension().location() + "  "
+                    + golem.blockPosition().getX() + " " + golem.blockPosition().getY() + " " + golem.blockPosition().getZ();
+            boolean beyonder = BeyonderData.isBeyonder(golem);
+            rows.add(new MarionetteMenu.ServantRow(golem.getUUID(), golem.getName().getString(), detail, beyonder,
+                    beyonder ? BeyonderData.getPathway(golem) : "", beyonder ? BeyonderData.getSequence(golem) : 10, anchored(golem)));
+        }
+        player.openMenu(MarionetteMenuProvider.golems(), buf -> MarionetteMenu.writeGolems(buf, rows));
+    }
+
+    public static void anchor(ServerPlayer player, UUID id) {
+        IronGolem golem = find(player, id);
+        AttributeInstance speed = golem == null ? null : golem.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        if (speed.hasModifier(ANCHOR)) {
+            speed.removeModifier(ANCHOR);
+            return;
+        }
+        speed.addPermanentModifier(new AttributeModifier(ANCHOR, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        golem.getNavigation().stop();
+    }
+
+    public static void possess(ServerPlayer player, UUID id) {
+        IronGolem golem = find(player, id);
+        if (golem == null) return;
+        if (golem.level() != player.level()) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.golem_creation.other_dimension").withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (ControllingUtils.isControlling(player)) ControllingUtils.cancel(player, 0, true, false);
+        ControllingUtils.startControlling(player, golem, false, true);
     }
 
     private static void addPermanent(AttributeInstance instance, ResourceLocation id, double amount) {

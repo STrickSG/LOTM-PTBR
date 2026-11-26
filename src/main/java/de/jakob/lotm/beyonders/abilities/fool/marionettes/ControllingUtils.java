@@ -240,6 +240,10 @@ public class ControllingUtils {
             AbilityWheelHelper.setSelectedAbility(player, component.getSelectedAbilityInWheel());
         }
 
+        PhysicalEnhancementsAbility.resetEnhancements(player.getUUID(), player, false);
+        PhysicalEnhancementsAbility.recalculateAllEnhancementsForEntity(player);
+        if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+
         component.getActiveToggles().forEach(toggle -> toggle.useAbility(level, player));
 
         component.reset();

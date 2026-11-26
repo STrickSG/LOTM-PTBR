@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightDispel;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.DoorToTheAbyssAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -200,7 +201,10 @@ public class TwilightAuthorityAbility extends SelectableAbility {
         ServerLevel level = player.serverLevel();
         if (auras.contains(id)) tickAura(level, player);
         Domain domain = domains.get(id);
-        if (domain != null) tickDomain(level, player, domain);
+        if (domain != null) {
+            tickDomain(level, player, domain);
+            if (player.tickCount % 20 == 0 && domain.dimension.equals(level.dimension())) TwilightDispel.dispel(level, player, domain.center, DOMAIN_RADIUS);
+        }
     }
 
     @SubscribeEvent

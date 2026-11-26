@@ -1,6 +1,7 @@
 package de.jakob.lotm.entity.custom;
 
 import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.item.custom.SeveredLimbItem;
 import com.mojang.authlib.properties.PropertyMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -83,12 +84,12 @@ public class SeveredLimbEntity extends Entity {
         }
         if (horizontalCollision) after = new Vec3(-after.x * 0.4, after.y, -after.z * 0.4);
         setDeltaMovement(after);
-        if (!level().isClientSide && tickCount > 20 * 30) discard();
+        if (!level().isClientSide && tickCount > 20 * 60 * 5) discard();
     }
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return part() == 4 ? EntityDimensions.fixed(0.5f, 0.5f) : super.getDimensions(pose);
+        return part() >= 4 ? EntityDimensions.fixed(0.5f, 0.5f) : super.getDimensions(pose);
     }
 
     @Override
@@ -99,19 +100,22 @@ public class SeveredLimbEntity extends Entity {
 
     @Override
     public boolean isPickable() {
-        return part() == 4 && !isRemoved();
+        return !isRemoved();
     }
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (part() != 4) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
-        ItemStack head = new ItemStack(Items.PLAYER_HEAD);
-        owner().ifPresent(id -> {
-            ServerPlayer online = level().getServer() == null ? null : level().getServer().getPlayerList().getPlayer(id);
+        UUID id = owner().orElse(getUUID());
+        ServerPlayer online = level().getServer() == null ? null : level().getServer().getPlayerList().getPlayer(id);
+        ItemStack head;
+        if (part() == 4) {
+            head = new ItemStack(Items.PLAYER_HEAD);
             head.set(DataComponents.PROFILE, online != null ? new ResolvableProfile(online.getGameProfile())
                     : new ResolvableProfile(Optional.empty(), Optional.of(id), new PropertyMap()));
-        });
+        } else {
+            head = SeveredLimbItem.create(id, online != null ? online.getGameProfile() : null, part());
+        }
         if (!player.getInventory().add(head)) player.drop(head, false);
         level().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 0.8f);
         discard();

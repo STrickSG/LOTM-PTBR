@@ -51,7 +51,7 @@ public abstract class SelectableAbility extends Ability {
             castedSubAbility.remove(entity.getUUID());
         }
 
-        if(selectedAbility >= getSequenceDependantAbilityNames(BeyonderData.getSequence(entity)).length) {
+        if(selectedAbility >= getSequenceDependantAbilityNames(entity, BeyonderData.getSequence(entity)).length) {
             return;
         }
 
@@ -68,7 +68,7 @@ public abstract class SelectableAbility extends Ability {
             return;
         }
 
-        if(subAbility >= getSequenceDependantAbilityNames(BeyonderData.getSequence(entity)).length) {
+        if(subAbility >= getSequenceDependantAbilityNames(entity, BeyonderData.getSequence(entity)).length) {
             return;
         }
 
@@ -98,7 +98,7 @@ public abstract class SelectableAbility extends Ability {
 
     public void nextAbility(LivingEntity entity) {
         int sequence = BeyonderData.getSequence(entity);
-        if(getSequenceDependantAbilityNames(sequence).length == 0)
+        if(getSequenceDependantAbilityNames(entity, sequence).length == 0)
             return;
 
         if(!selectedAbilities.containsKey(entity.getUUID())) {
@@ -107,7 +107,7 @@ public abstract class SelectableAbility extends Ability {
 
         int selectedAbility = selectedAbilities.get(entity.getUUID());
         selectedAbility++;
-        if(selectedAbility >= getSequenceDependantAbilityNames(sequence).length) {
+        if(selectedAbility >= getSequenceDependantAbilityNames(entity, sequence).length) {
             selectedAbility = 0;
         }
         selectedAbilities.put(entity.getUUID(), selectedAbility);
@@ -117,7 +117,7 @@ public abstract class SelectableAbility extends Ability {
     public String getSelectedAbility(LivingEntity entity) {
         int sequence = BeyonderData.getSequence(entity);
 
-        if(getSequenceDependantAbilityNames(sequence).length == 0)
+        if(getSequenceDependantAbilityNames(entity, sequence).length == 0)
             return "";
 
         if(!selectedAbilities.containsKey(entity.getUUID())) {
@@ -126,21 +126,21 @@ public abstract class SelectableAbility extends Ability {
 
         int selectedAbility = selectedAbilities.get(entity.getUUID());
 
-        if(selectedAbility >= getSequenceDependantAbilityNames(sequence).length) {
-            selectedAbility = getSequenceDependantAbilityNames(sequence).length -1;
+        if(selectedAbility >= getSequenceDependantAbilityNames(entity, sequence).length) {
+            selectedAbility = getSequenceDependantAbilityNames(entity, sequence).length -1;
             selectedAbilities.put(entity.getUUID(), selectedAbility);
         }
 
         // Index into the same list the bounds were checked against; it isn't always a prefix of all names
-        return getSequenceDependantAbilityNames(sequence)[selectedAbility];
+        return getSequenceDependantAbilityNames(entity, sequence)[selectedAbility];
     }
 
     public void setSelectedAbility(ServerPlayer player, int selectedAbility) {
         int sequence = BeyonderData.getSequence(player);
-        if(getSequenceDependantAbilityNames(sequence).length == 0)
+        if(getSequenceDependantAbilityNames(player, sequence).length == 0)
             return;
 
-        if(selectedAbility < 0 || selectedAbility >= getSequenceDependantAbilityNames(sequence).length)
+        if(selectedAbility < 0 || selectedAbility >= getSequenceDependantAbilityNames(player, sequence).length)
             return;
 
         selectedAbilities.put(player.getUUID(), selectedAbility);
@@ -150,7 +150,7 @@ public abstract class SelectableAbility extends Ability {
         // Same sequence as nextAbility() and the server's setSelectedAbility(), so both sides agree on the selection
         int sequence = BeyonderData.getSequence(entity);
 
-        if(getSequenceDependantAbilityNames(sequence).length == 0)
+        if(getSequenceDependantAbilityNames(entity, sequence).length == 0)
             return;
 
         if(!selectedAbilities.containsKey(entity.getUUID())) {
@@ -160,7 +160,7 @@ public abstract class SelectableAbility extends Ability {
         int selectedAbility = selectedAbilities.get(entity.getUUID());
         selectedAbility--;
         if(selectedAbility <= -1) {
-            selectedAbility = getSequenceDependantAbilityNames(sequence).length - 1;
+            selectedAbility = getSequenceDependantAbilityNames(entity, sequence).length - 1;
         }
         selectedAbilities.put(entity.getUUID(), selectedAbility);
         PacketHandler.sendToServer(new AbilitySelectionPacket(getId(), selectedAbility));

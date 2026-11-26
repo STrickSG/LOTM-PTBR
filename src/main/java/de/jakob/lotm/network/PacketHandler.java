@@ -1125,6 +1125,18 @@ public class PacketHandler {
         );
 
         registrar.playToServer(
+                DarknessBloodlineChoicePacket.TYPE,
+                DarknessBloodlineChoicePacket.STREAM_CODEC,
+                DarknessBloodlineChoicePacket::handle
+        );
+
+        registrar.playToClient(
+                OpenDarknessBloodlineChoicePacket.TYPE,
+                OpenDarknessBloodlineChoicePacket.STREAM_CODEC,
+                OpenDarknessBloodlineChoicePacket::handle
+        );
+
+        registrar.playToServer(
                 MythicalCreatureChoicePacket.TYPE,
                 MythicalCreatureChoicePacket.STREAM_CODEC,
                 MythicalCreatureChoicePacket::handle

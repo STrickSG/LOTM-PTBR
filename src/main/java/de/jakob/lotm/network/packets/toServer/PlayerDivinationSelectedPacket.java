@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.toServer;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.GolemHandler;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
@@ -76,6 +77,8 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
                 case FLICKER_REMOVE -> PositionFlickerAbility.remove(player, packet.selectedPlayerUuid);
                 case FLICKER_POSSESS -> PositionFlickerAbility.possess(player, packet.selectedPlayerUuid);
                 case FLICKER_ANCHOR -> PositionFlickerAbility.anchor(player, packet.selectedPlayerUuid);
+                case GOLEM_POSSESS -> GolemHandler.possess(player, packet.selectedPlayerUuid);
+                case GOLEM_ANCHOR -> GolemHandler.anchor(player, packet.selectedPlayerUuid);
             }
         });
     }

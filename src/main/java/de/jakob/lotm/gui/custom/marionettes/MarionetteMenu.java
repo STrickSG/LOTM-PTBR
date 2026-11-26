@@ -19,6 +19,7 @@ public class MarionetteMenu extends AbstractContainerMenu {
 
     private final boolean servants;
     private final boolean flickers;
+    private final boolean golems;
     private final List<Integer> entityIds;
     private final List<ServantRow> servantRows;
     private final List<LivingEntity> marionettes = new ArrayList<>();
@@ -28,6 +29,7 @@ public class MarionetteMenu extends AbstractContainerMenu {
         super(ModMenuTypes.MARIONETTE_MENU.get(), containerId);
         this.servants = buf.readBoolean();
         this.flickers = this.servants && buf.readBoolean();
+        this.golems = this.flickers && buf.readBoolean();
         if (this.servants) {
             this.entityIds = List.of();
             this.servantRows = readServants(buf);
@@ -57,6 +59,7 @@ public class MarionetteMenu extends AbstractContainerMenu {
         super(ModMenuTypes.MARIONETTE_MENU.get(), containerId);
         this.servants = false;
         this.flickers = false;
+        this.golems = false;
         this.entityIds = entityIds;
         this.servantRows = List.of();
 
@@ -74,12 +77,21 @@ public class MarionetteMenu extends AbstractContainerMenu {
     }
 
     public static void writeFlickers(RegistryFriendlyByteBuf buf, List<ServantRow> rows) {
-        writeRows(buf, rows, true);
+        writeRows(buf, rows, true, false);
+    }
+
+    public static void writeGolems(RegistryFriendlyByteBuf buf, List<ServantRow> rows) {
+        writeRows(buf, rows, true, true);
     }
 
     private static void writeRows(RegistryFriendlyByteBuf buf, List<ServantRow> rows, boolean flickers) {
+        writeRows(buf, rows, flickers, false);
+    }
+
+    private static void writeRows(RegistryFriendlyByteBuf buf, List<ServantRow> rows, boolean flickers, boolean golems) {
         buf.writeBoolean(true);
         buf.writeBoolean(flickers);
+        if (flickers) buf.writeBoolean(golems);
         buf.writeVarInt(rows.size());
         for (ServantRow row : rows) {
             buf.writeUUID(row.id());
@@ -117,6 +129,10 @@ public class MarionetteMenu extends AbstractContainerMenu {
 
     public boolean isFlickers() {
         return flickers;
+    }
+
+    public boolean isGolems() {
+        return golems;
     }
 
     public List<ServantRow> getServants() {
