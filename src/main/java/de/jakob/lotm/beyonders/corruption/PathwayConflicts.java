@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.corruption;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CorruptionComponent;
+import de.jakob.lotm.beyonders.corruption.effect.cosmos.CosmosVeil;
 import de.jakob.lotm.beyonders.corruption.handlers.CorruptionDeathHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
@@ -214,7 +215,9 @@ public final class PathwayConflicts {
         if (!BeyonderData.isBeyonder(player)) return;
         CorruptionComponent component = CorruptionManager.get(player);
         int sequence = BeyonderData.getSequence(player, false, true);
-        if (sequence > component.getLastSequence()) loseCharsAbove(player, component, sequence);     // de-sequenced
+        int last = component.getLastSequence();
+        if (sequence > last) loseCharsAbove(player, component, sequence);
+        if (sequence != last && CosmosVeil.holds(component)) CorruptionManager.sync(player);   // veil lifts or returns
         component.setLastSequence(sequence);
         if (sequence == 0 && component.releaseMajorLocks()) CorruptionManager.sync(player);          // Sequence 0: removable now
         if (!component.hasNonAdj()) return;

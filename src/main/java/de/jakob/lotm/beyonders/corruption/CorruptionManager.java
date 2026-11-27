@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectRegistry;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionModifiers;
+import de.jakob.lotm.beyonders.corruption.effect.cosmos.CosmosVeil;
 import de.jakob.lotm.beyonders.corruption.handlers.CorruptionDeathHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncCorruptionPacket;
@@ -145,17 +146,23 @@ public final class CorruptionManager {
     public static void forgetSpiritVision(UUID playerId) {SPIRIT_VISION_USERS.remove(playerId);}
     //sync
     public static void sync(LivingEntity target) {
+        if (!(target instanceof ServerPlayer player)) return;
         CorruptionComponent component = get(target);
+        Set<String> hidden = CosmosVeil.hidden(player, component);
         Map<String, Integer> permanent = new LinkedHashMap<>();
-        component.getPermanent().forEach((pathway, tier) -> permanent.put(pathway, tier.level()));
+        component.getPermanent().forEach((pathway, tier) -> {
+            if (!hidden.contains(pathway)) permanent.put(pathway, tier.level());
+        });
+        var temporary = new LinkedHashMap<>(component.getTemporaryView());
+        temporary.keySet().removeAll(hidden);
         String beneficial = PathwayPriorityResolver.getBeneficialPathway(target, component);
-        if (target instanceof ServerPlayer player)
-            PacketHandler.sendToPlayer(player, new SyncCorruptionPacket(
-                    permanent,
-                    new LinkedHashMap<>(component.getTemporaryView()),
-                    beneficial == null ? "" : beneficial,
-                    CorruptionImmunity.hasImmunity(player),
-                    SPIRIT_VISION_USERS.contains(player.getUUID()),
-                    component.nonAdjChars()));
+        if (beneficial != null && hidden.contains(beneficial)) beneficial = null;
+        PacketHandler.sendToPlayer(player, new SyncCorruptionPacket(
+                permanent,
+                temporary,
+                beneficial == null ? "" : beneficial,
+                CorruptionImmunity.hasImmunity(player),
+                SPIRIT_VISION_USERS.contains(player.getUUID()),
+                component.nonAdjChars()));
     }
 }
