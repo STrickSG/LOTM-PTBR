@@ -1,5 +1,10 @@
 package de.jakob.lotm.util;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.item.ItemEntity;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
@@ -39,6 +44,7 @@ public final class PlayableMythicalCreatures {
     public static final String KEPT_SEQUENCE = "lotmcraft_mythical_kept_sequence";
     private static final String SPAWN_POS = "lotmcraft_mythical_spawn";
     private static final String SPAWN_DIMENSION = "lotmcraft_mythical_spawn_dimension";
+    private static final String RESET = "lotmcraft_mythical_reset";
     private static final Map<UUID, String> PENDING = new ConcurrentHashMap<>();
 
     private PlayableMythicalCreatures() {
@@ -189,9 +195,47 @@ public final class PlayableMythicalCreatures {
         if (player.tickCount % 20 == 0) enforce(player);
     }
 
+    public static boolean reset(ServerPlayer player) {
+        if (!BeyonderMobData.playableMythicalCreatures() || !isMythical(player)) return false;
+        String pathway = BeyonderData.getPathway(player);
+        int sequence = BeyonderData.getSequence(player);
+        for (int current = sequence; current <= 4; current++) {
+            BeyonderCharacteristicItem characteristic = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathway, current);
+            if (characteristic == null) continue;
+            player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), new ItemStack(characteristic.asItem())));
+        }
+        ToggleAbility form = form();
+        if (form != null && form.isActiveForEntity(player)) form.forceCancel(player.serverLevel(), player);
+        BeyonderData.setBeyonder(player, "none", LOTMCraft.NON_BEYONDER_SEQ, true, true, false, true);
+        CorruptionManager.clearAll(player);
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.remove(KEY);
+        persisted.remove(SPAWN_POS);
+        persisted.remove(SPAWN_DIMENSION);
+        persisted.putBoolean(RESET, true);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+        player.getPersistentData().remove(KEPT_SEQUENCE);
+        player.getData(ModAttachments.BOOK_COMPONENT).setHasReceivedNewPlayerPerks(false);
+        player.kill();
+        return true;
+    }
+
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !isMythical(player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        if (persisted.getBoolean(RESET)) {
+            persisted.remove(RESET);
+            player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+            ServerLevel overworld = player.server.overworld();
+            BlockPos spawn = overworld.getSharedSpawnPos();
+            teleport(player, overworld, new BlockPos(spawn.getX(), surfaceY(overworld, spawn.getX(), spawn.getZ(), spawn.getY()), spawn.getZ()));
+            ServerScheduler.scheduleDelayed(10, () -> {
+                if (player.isAlive() && !BeyonderData.isBeyonder(player)) PathwaySelectionMenu.openWithAllPathways(player);
+            });
+            return;
+        }
+        if (!isMythical(player)) return;
         if (formLocked(player)) teleportToSpawn(player);
     }
 

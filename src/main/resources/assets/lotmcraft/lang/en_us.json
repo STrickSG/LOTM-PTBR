@@ -6789,5 +6789,8 @@
   "ability.lotmcraft.minor_concealment.appearance_on": "Your appearance is concealed",
   "ability.lotmcraft.minor_concealment.appearance_off": "Your appearance is revealed",
   "ability.lotmcraft.nightmare.world_no_space": "There is no room for your Nightmare World within the world border",
-  "ability.lotmcraft.pocket_dimension.no_space": "There is no room for your pocket dimension within the world border"
+  "ability.lotmcraft.pocket_dimension.no_space": "There is no room for your pocket dimension within the world border",
+  "lotmcraft.mythical_creature.reset_player_only": "Only a player can use this command.",
+  "lotmcraft.mythical_creature.reset_disabled": "Playable mythical creatures are disabled.",
+  "lotmcraft.mythical_creature.reset_not_mythical": "You are not a playable mythical creature."
 }
