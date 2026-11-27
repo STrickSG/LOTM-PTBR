@@ -174,7 +174,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     private boolean showActing = false;
 
-    private boolean showMissedActing = false;
     private boolean showAllies = false;
 
     private boolean showCorruption = false;
@@ -185,7 +184,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private final CharListTabPanel charListPanel = new CharListTabPanel();
     private float displayCorruption = 0f;
 
-    private enum SidePanel {ABILITIES, QUESTS, ACTING, MISSED, ALLIES, CORRUPTION,CHARLIST, WOUNDS}
+    private enum SidePanel {ABILITIES, QUESTS, ACTING, ALLIES, CORRUPTION, CHARLIST, WOUNDS}
 
     private enum Tab {
         ABILITY_WHEEL,
@@ -253,6 +252,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     private static final int ACTING_PANEL_WIDTH = 140;
     private static final int ACTING_PANEL_HEIGHT = 120;
+    private static final int MISSED_PANEL_HEIGHT = 110;
 
     private static final int ALLY_PANEL_WIDTH = 140;
     private static final int ALLY_PANEL_HEIGHT = 200;
@@ -700,7 +700,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             case ABILITIES -> showAbilities;
             case QUESTS -> showQuests;
             case ACTING -> showActing;
-            case MISSED -> showMissedActing;
             case ALLIES -> showAllies;
             case CORRUPTION -> showCorruption;
             case CHARLIST -> showCharList;
@@ -710,7 +709,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         showAbilities = false;
         showQuests = false;
         showActing = false;
-        showMissedActing = false;
         showAllies = false;
         showCorruption = false;
         showCharList = false;
@@ -722,7 +720,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 case ABILITIES -> showAbilities = true;
                 case QUESTS -> showQuests = true;
                 case ACTING -> showActing = true;
-                case MISSED -> showMissedActing = true;
                 case ALLIES -> showAllies = true;
                 case CORRUPTION -> showCorruption = true;
                 case CHARLIST -> showCharList = true;
@@ -756,11 +753,10 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         addSideTab("Abilities", ICON_ABILITIES, 10, showAbilities, b -> togglePanel(SidePanel.ABILITIES));
         addSideTab("Quests", ICON_QUESTS, 35, showQuests, b -> togglePanel(SidePanel.QUESTS));
         addSideTab("Acting", ICON_ACTING, 60, showActing, b -> togglePanel(SidePanel.ACTING));
-        addSideTab("Missed", ICON_MISSED, 85, showMissedActing, b -> togglePanel(SidePanel.MISSED));
-        addSideTab("Corruption", ICON_CORRUPTION, 110, showCorruption, b -> togglePanel(SidePanel.CORRUPTION));
-        addSideTab("Characteristics", ICON_CHARLIST, 135, showCharList, b -> togglePanel(SidePanel.CHARLIST));
+        addSideTab("Corruption", ICON_CORRUPTION, 85, showCorruption, b -> togglePanel(SidePanel.CORRUPTION));
+        addSideTab("Characteristics", ICON_CHARLIST, 110, showCharList, b -> togglePanel(SidePanel.CHARLIST));
         if (menu.getSequence() < 4) {
-            addSideTab("Honorific", ICON_HONORIFIC, 160, false, b -> openHonorificNamesMenu());
+            addSideTab("Honorific", ICON_HONORIFIC, 135, false, b -> openHonorificNamesMenu());
         }
 
         if (ClientUniquenessCache.hasUniqueness() && menu.getSequence() == 1) {
@@ -771,7 +767,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             }
             final boolean finalCanApotheosize = canApotheosize;
 
-            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 235, TAB_W, TAB_H,
+            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 210, TAB_W, TAB_H,
                     Component.literal("Apotheosis").withStyle(finalCanApotheosize ? ChatFormatting.GOLD : ChatFormatting.GRAY),
                     ICON_APOTHEOSIS,
                     button -> {
@@ -783,7 +779,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (isCreativeOp()) {
-            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 260, showAllAbilities,
+            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 235, showAllAbilities,
                     button -> {
                         showAllAbilities = !showAllAbilities;
                         initializeAbilities();
@@ -793,9 +789,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (ClientGameruleCache.isPermanentWoundsEnabled) {
-            addSideTab("Wounds", ICON_WOUNDS, 185, showWounds, b -> togglePanel(SidePanel.WOUNDS));
+            addSideTab("Wounds", ICON_WOUNDS, 160, showWounds, b -> togglePanel(SidePanel.WOUNDS));
         }
-        addSideTab("Allies", ICON_ALLIES, 210, showAllies, b -> togglePanel(SidePanel.ALLIES));
+        addSideTab("Allies", ICON_ALLIES, 185, showAllies, b -> togglePanel(SidePanel.ALLIES));
 
         if (showAbilities) {
             addAbilityButtons(baseLeftPos);
@@ -1086,10 +1082,11 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         // Side drawers are drawn here (not in render()) so that their buttons draw on top
         if (showQuests) renderQuestPanel(guiGraphics);
         if (showAbilities) renderAbilitiesPanel(guiGraphics, mouseX, mouseY);
-        if (showActing) renderActingPanel(guiGraphics);
+        if (showActing) {
+            renderActingPanel(guiGraphics);
+            renderMissedActingPanel(guiGraphics, this.topPos + ACTING_PANEL_HEIGHT + 5);
+        }
         if (showAllies) renderAlliesPanel(guiGraphics);
-        if (showMissedActing) renderMissedActingPanel(guiGraphics);
-
         RenderSystem.disableBlend();
     }
 
@@ -1502,11 +1499,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     // -------------------------------------------------------------- Missed acting drawer
 
-    private void renderMissedActingPanel(GuiGraphics guiGraphics) {
-        int baseLeftPos = this.leftPos;
-        int panelX = baseLeftPos + this.imageWidth + 5;
-        int panelY = this.topPos;
-        int panelHeight = ACTING_PANEL_HEIGHT + 40;
+    private void renderMissedActingPanel(GuiGraphics guiGraphics, int panelY) {
+        int panelX = this.leftPos + this.imageWidth + 5;
+        int panelHeight = MISSED_PANEL_HEIGHT;
 
         drawDrawer(guiGraphics, panelX, panelY, ACTING_PANEL_WIDTH, panelHeight);
         heading(guiGraphics, Component.literal("Missed Acting"), panelX + 5, panelY + 5);
