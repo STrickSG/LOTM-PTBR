@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness.passives;
 
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -45,6 +46,15 @@ public class DarknessRevivalAbility extends PassiveAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
+    }
+
+    @SubscribeEvent
+    public static void onDarknessDamage(LivingIncomingDamageEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide || !"darkness".equals(BeyonderData.getPathway(entity)) || BeyonderData.getSequence(entity) > 1) return;
+        boolean dark = event.getSource().is(ModDamageTypes.DARKNESS) || event.getSource().is(ModDamageTypes.FORSAKEN_DARKNESS)
+                || (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != entity && "darkness".equals(BeyonderData.getPathway(attacker)));
+        if (dark) event.setAmount(event.getAmount() * 0.5f);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

@@ -53,7 +53,7 @@ public class SefirahCastleEventHandler {
         luckRitualProgress.remove(playerUUID);
 
         // Check for pathway requirement
-        if(!BeyonderData.isBeyonder(event.getPlayer()) ||
+        if(!BeyonderData.isBeyonder(event.getPlayer()) || SefirahHandler.hasBorrowedForm(event.getPlayer()) ||
                 (!BeyonderData.getPathway(event.getPlayer()).equalsIgnoreCase("fool") &&
                         !BeyonderData.getPathway(event.getPlayer()).equalsIgnoreCase("door") &&
                         !BeyonderData.getPathway(event.getPlayer()).equalsIgnoreCase("error"))) {

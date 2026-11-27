@@ -1,5 +1,10 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.beyonders.abilities.darkness.handlers.NightmareWorld;
+import de.jakob.lotm.beyonders.abilities.darkness.handlers.NightmareState;
+import java.util.Arrays;
+import de.jakob.lotm.attachments.ModAttachments;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.Clearable;
@@ -116,7 +121,18 @@ public class NightmareAbility extends SelectableAbility {
                 //"ability.lotmcraft.nightmare.reshape",
                 "ability.lotmcraft.nightmare.restrict",
                 "ability.lotmcraft.nightmare.attack",
-                "ability.lotmcraft.nightmare.teleport"};
+                "ability.lotmcraft.nightmare.teleport",
+                "ability.lotmcraft.nightmare.state",
+                "ability.lotmcraft.nightmare.world_create",
+                "ability.lotmcraft.nightmare.world_enter",
+                "ability.lotmcraft.nightmare.world_drag",
+                "ability.lotmcraft.nightmare.world_release"};
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] names = getAllAbilityNames();
+        return sequence <= 3 ? names : Arrays.copyOf(names, 5);
     }
 
     @Override
@@ -127,6 +143,11 @@ public class NightmareAbility extends SelectableAbility {
             case 1 -> restrict(level, entity);
             case 2 -> attack(level, entity);
             case 3 -> teleport(level, entity);
+            case 4 -> { if (entity instanceof ServerPlayer player) NightmareState.toggle(player); }
+            case 5 -> { if (entity instanceof ServerPlayer player) NightmareWorld.create(player); }
+            case 6 -> { if (entity instanceof ServerPlayer player) NightmareWorld.enter(player); }
+            case 7 -> { if (entity instanceof ServerPlayer player) NightmareWorld.drag(player); }
+            case 8 -> { if (entity instanceof ServerPlayer player) NightmareWorld.release(player); }
         }
 
         if(abilityIndex != 2){
@@ -309,6 +330,10 @@ public class NightmareAbility extends SelectableAbility {
 
     }
 
+    public static boolean isDreaming(LivingEntity entity) {
+        return dreamOf(entity.getUUID()) != null;
+    }
+
     public static void stopNightmare(UUID uuid) {
         stopNightmare(uuid, null, null, 0f);
     }
@@ -416,6 +441,10 @@ public class NightmareAbility extends SelectableAbility {
             bar(caster, "You are already dreaming.");
             return;
         }
+        if (BeyonderData.getSequence(caster) >= 7 && !NightmareState.isActive(caster)) {
+            bar(caster, "You must enter the Nightmare State first.");
+            return;
+        }
 
         int seq = AbilityUtil.getSeqWithArt(caster, this);
         int reach = COPY_RADIUS + SEQUENCE_SCALE * Math.max(0, 7 - seq);
@@ -476,10 +505,21 @@ public class NightmareAbility extends SelectableAbility {
         int seconds = (int) Math.min(60f, 8 + (casterSpirit - strongest) / 150f);
         fill(source, anchor, maze, plot, reach, false);
 
-        Spot casterSpot = spot(caster);
+        NightmareState.Home home = NightmareState.release(caster);
+        Spot casterDream = spot(caster);
+        Spot casterSpot = home == null ? casterDream
+                : new Spot(home.dimension(), home.position().x, home.position().y, home.position().z, home.yRot(), home.xRot());
         remember(caster);
+        if (home != null) {
+            CompoundTag remembered = caster.getPersistentData().getCompound(RETURN_TAG);
+            remembered.putDouble("x", casterSpot.x);
+            remembered.putDouble("y", casterSpot.y);
+            remembered.putDouble("z", casterSpot.z);
+            remembered.putFloat("yrot", casterSpot.yRot);
+            remembered.putFloat("xrot", casterSpot.xRot);
+        }
         ParticleUtil.spawnParticles((ServerLevel) caster.level(), dustSmall, caster.position().add(0, 1, 0), 30, .3, .5, .3, 0);
-        UUID casterBody = leaveBody(caster, caster.getUUID());
+        UUID casterBody = leaveBody(caster, caster.getUUID(), new Vec3(casterSpot.x, casterSpot.y, casterSpot.z), casterSpot.yRot, casterSpot.xRot);
 
         List<Target> targets = new ArrayList<>();
         for (LivingEntity target : pulled) {
@@ -489,7 +529,7 @@ public class NightmareAbility extends SelectableAbility {
             targets.add(new Target(target.getUUID(), spot(target), body));
         }
 
-        place(caster, maze, new Vec3(casterSpot.x, casterSpot.y + yShift, casterSpot.z), casterSpot.yRot, casterSpot.xRot);
+        place(caster, maze, new Vec3(casterDream.x, casterDream.y + yShift, casterDream.z), casterDream.yRot, casterDream.xRot);
         for (int i = 0; i < pulled.size(); i++) {
             LivingEntity target = pulled.get(i);
             Spot at = targets.get(i).spot();
@@ -499,7 +539,7 @@ public class NightmareAbility extends SelectableAbility {
             }
         }
 
-        dreams.put(caster.getUUID(), new Dream(maze, casterSpot, plot, casterBody, targets, seq, reach, yShift));
+        dreams.put(caster.getUUID(), new Dream(maze, casterSpot, plot, casterBody, targets, seq, reach, yShift, casterDream));
         activeNightmaresServer.put(caster.getUUID(), new NightmareCenter(maze, centerPos, reach * reach));
         syncFog(maze.getServer(), caster.getUUID(), targets, true, centerPos, reach);
 
@@ -687,7 +727,7 @@ public class NightmareAbility extends SelectableAbility {
         if (entity == null) return false;
         if (!entity.isAlive() || entity.isRemoved()) return caster;
         if (entity.level() != maze) {
-            Spot back = dream.casterSpot;
+            Spot back = dream.casterDream;
             for (Target target : dream.targets) {
                 if (target.id.equals(id)) {
                     back = target.spot;
@@ -751,8 +791,12 @@ public class NightmareAbility extends SelectableAbility {
     }
 
     private static UUID leaveBody(LivingEntity entity, UUID session) {
+        return leaveBody(entity, session, entity.position(), entity.getYRot(), entity.getXRot());
+    }
+
+    private static UUID leaveBody(LivingEntity entity, UUID session, Vec3 at, float yRot, float xRot) {
         NightmareBodyEntity body = new NightmareBodyEntity(ModEntities.NIGHTMARE_BODY.get(), entity.level());
-        body.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
+        body.moveTo(at.x, at.y, at.z, yRot, xRot);
         body.yBodyRot = entity.yBodyRot;
         body.yHeadRot = entity.yHeadRot;
         body.setSession(session);
@@ -888,18 +932,47 @@ public class NightmareAbility extends SelectableAbility {
     @SubscribeEvent
     public static void onDreamDeath(LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!(entity instanceof ServerPlayer) || hasActiveNightmare(entity)) return;
+        if (entity.level().isClientSide || hasActiveNightmare(entity)) return;
         UUID caster = dreamOf(entity.getUUID());
         if (caster == null || event.getAmount() < entity.getHealth()) return;
-        if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker.getUUID().equals(caster)) return;
         event.setCanceled(true);
+        MinecraftServer server = entity.getServer();
+        UUID id = entity.getUUID();
+        DamageSource source = event.getSource();
         stopNightmare(caster);
+        LivingEntity woken = find(server, id);
+        if (woken == null || !woken.isAlive()) return;
+        woken.invulnerableTime = 0;
+        woken.hurt(source, Float.MAX_VALUE);
+        if (woken.isAlive()) woken.kill();
     }
 
     private record Spot(ResourceKey<Level> dimension, double x, double y, double z, float yRot, float xRot) {}
 
+    public static List<LivingEntity> dreamers(LivingEntity caster) {
+        Dream dream = dreams.get(caster.getUUID());
+        List<LivingEntity> found = new ArrayList<>();
+        if (dream == null) return found;
+        for (Target target : dream.targets) {
+            if (dream.maze.getEntity(target.id) instanceof LivingEntity living && living.isAlive()) found.add(living);
+        }
+        return found;
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (dreams.isEmpty() || event.getServer().getTickCount() % 20 != 0) return;
+        for (Dream dream : dreams.values()) {
+            if (dream.casterSeq > 3) continue;
+            for (Target target : dream.targets) {
+                if (!(dream.maze.getEntity(target.id) instanceof LivingEntity living) || !living.isAlive()) continue;
+                living.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference(0.01f * (4 - dream.casterSeq), living, BeyonderData.getSequence(living), dream.casterSeq);
+            }
+        }
+    }
+
     private record Target(UUID id, Spot spot, UUID body) {}
 
-    private record Dream(ServerLevel maze, Spot casterSpot, BlockPos plot, UUID casterBody, List<Target> targets, int casterSeq, int radius, int yShift) {}
+    private record Dream(ServerLevel maze, Spot casterSpot, BlockPos plot, UUID casterBody, List<Target> targets, int casterSeq, int radius, int yShift, Spot casterDream) {}
 
 }

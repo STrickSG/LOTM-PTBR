@@ -48,7 +48,7 @@ public class BroodHiveEventHandler {
         if(!breedingBlockNearby) return;
 
         // Check for pathway requirement
-        if(!BeyonderData.isBeyonder(serverPlayer) ||
+        if(!BeyonderData.isBeyonder(serverPlayer) || SefirahHandler.hasBorrowedForm(serverPlayer) ||
                 (!BeyonderData.getPathway(serverPlayer).equalsIgnoreCase("mother") &&
                         !BeyonderData.getPathway(serverPlayer).equalsIgnoreCase("moon"))) {
             AbilityUtil.sendActionBar(serverPlayer, Component.translatable("lotm.sefirot.brood_hive_reaction").withColor(BeyonderData.pathwayInfos.get("moon").color()));

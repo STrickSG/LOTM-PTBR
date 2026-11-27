@@ -1,5 +1,6 @@
 package de.jakob.lotm.attachments;
 
+import de.jakob.lotm.beyonders.abilities.darkness.handlers.NightmareWorld;
 import de.jakob.lotm.beyonders.abilities.paragon.EducationAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationHandler;
 import de.jakob.lotm.LOTMCraft;
@@ -48,6 +49,7 @@ public class SanityComponent {
     public void increaseSanityAndSync(float amount, LivingEntity entity, boolean restoresMind) {
         if (amount > 0) amount *= de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssMinorEffects.sanityGainMultiplier(entity);
         if (amount < 0) {
+            amount *= NightmareWorld.resistance(entity);
 
             var virtualPersonas = entity.getData(ModAttachments.VIRTUAL_PERSONAS.get());
             amount = virtualPersonas.block(amount);

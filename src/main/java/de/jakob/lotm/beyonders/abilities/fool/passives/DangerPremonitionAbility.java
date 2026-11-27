@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.fool.passives;
 
+import de.jakob.lotm.beyonders.abilities.darkness.passives.NocturnalityAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.beyonders.abilities.core.*;
@@ -40,7 +41,7 @@ public class DangerPremonitionAbility extends PassiveAbility {
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return Map.of("fool", 8);
+        return Map.of("fool", 8, "darkness", 9);
     }
 
     @Override
@@ -56,7 +57,8 @@ public class DangerPremonitionAbility extends PassiveAbility {
         int radius = 25 + (3 * (10 - BeyonderData.getSequence(serverPlayer)));
 
         if (!(level instanceof ServerLevel serverLevel)) return;
-        List<LivingEntity> possibleThreats = AbilityUtil.getNearbyEntities(serverPlayer, serverLevel, serverPlayer.position(), radius);
+        List<LivingEntity> possibleThreats = "darkness".equals(BeyonderData.getPathway(serverPlayer)) && !NocturnalityAbility.isNocturnal(serverPlayer)
+                ? List.of() : AbilityUtil.getNearbyEntities(serverPlayer, serverLevel, serverPlayer.position(), radius);
         for (LivingEntity threat : possibleThreats) {
             if (ConcealmentAbility.peaceful(threat)) continue;
 
