@@ -8,9 +8,6 @@ public final class CorruptionProviders {
     private CorruptionProviders() {}
 
     public static List<CorruptionEffectProvider> all(String pathway) {
-        List<CorruptionEffectProvider> result = new ArrayList<>();
-        CorruptionEffectProvider minor = CorruptionEffectRegistry.get(pathway);
-        if (minor != null) result.add(minor);
-        return result;
+        return new ArrayList<>(CorruptionEffectRegistry.getAll(pathway));
     }
 }
