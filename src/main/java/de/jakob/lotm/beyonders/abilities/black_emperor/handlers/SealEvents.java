@@ -1,7 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor.handlers;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.beyonders.abilities.black_emperor.EloquenceAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.BlackEmperorEloquenceAbility;
 import de.jakob.lotm.network.packets.toClient.SyncSealPayload;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.core.BlockPos;
@@ -159,7 +159,7 @@ public class SealEvents {
         RandomSource random = RandomSource.create();
         if(!BeyonderData.isBeyonder(target)) return true;
         double chance = random.nextDouble();
-        return (chance < EloquenceAbility.calculateMultiplier(BeyonderData.getSequence(entity), BeyonderData.getSequence(target)));
+        return (chance < BlackEmperorEloquenceAbility.calculateMultiplier(BeyonderData.getSequence(entity), BeyonderData.getSequence(target)));
     }
 
 

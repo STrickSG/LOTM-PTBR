@@ -606,7 +606,7 @@ public class AbilityHandler {
         abilities.add(new NationOfTheDeadAbility("nation_of_the_dead_ability"));
 
         // BLACK EMPEROR
-        abilities.add(new EloquenceAbility("eloquence_ability"));
+        abilities.add(new BlackEmperorEloquenceAbility("blackemperor_eloquence_ability"));
         abilities.add(new BribeAbility("briber_ability"));
         abilities.add(new DistortionAbility("distortion_ability"));
         abilities.add(new SealAbility("seal_ability"));

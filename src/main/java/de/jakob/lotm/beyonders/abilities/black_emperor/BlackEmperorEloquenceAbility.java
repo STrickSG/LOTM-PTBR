@@ -28,7 +28,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber
-public class EloquenceAbility extends ToggleAbility {
+public class BlackEmperorEloquenceAbility extends ToggleAbility {
 
     private static final RandomSource RANDOM = RandomSource.create();
 
@@ -51,7 +51,7 @@ public class EloquenceAbility extends ToggleAbility {
             "yield", "surrender", "obey", "let go"
     );
 
-    public EloquenceAbility(String id) {
+    public BlackEmperorEloquenceAbility(String id) {
         super(id);
         hasOptimalDistance = false;
         hasDynamicSpirituality = true;
