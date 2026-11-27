@@ -111,7 +111,7 @@ public class NightDomainAbility extends SelectableAbility {
             stopSurge(player);
             return;
         }
-        BeyonderData.reduceSpirituality(player, 40);
+        BeyonderData.reduceSpirituality(player, 120);
     }
 
     @SubscribeEvent
@@ -122,7 +122,7 @@ public class NightDomainAbility extends SelectableAbility {
             stopSurge(player);
             return;
         }
-        BeyonderData.reduceSpirituality(player, 150);
+        BeyonderData.reduceSpirituality(player, 1500);
         event.setCanceled(true);
         attacker.hurt(ModDamageTypes.source(player.level(), ModDamageTypes.DARKNESS, player), 8f);
         FxHandler.play(player.serverLevel(), "shadow_curse_pulse", player.position().add(0, 1, 0), 1.4);
