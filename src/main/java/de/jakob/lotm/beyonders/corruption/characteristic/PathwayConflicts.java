@@ -1,7 +1,9 @@
-package de.jakob.lotm.beyonders.corruption;
+package de.jakob.lotm.beyonders.corruption.characteristic;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CorruptionComponent;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
+import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.effect.cosmos.CosmosVeil;
 import de.jakob.lotm.beyonders.corruption.handlers.CorruptionDeathHandler;
 import de.jakob.lotm.util.BeyonderData;
@@ -26,9 +28,7 @@ public final class PathwayConflicts {
     public static boolean adjacent(String a, String b) {
         PathwayInfos info = BeyonderData.pathwayInfos.get(a);
 
-        return info != null
-                && info.neighboringPathways() != null
-                && Arrays.asList(info.neighboringPathways()).contains(b);
+        return info != null && info.neighboringPathways() != null && Arrays.asList(info.neighboringPathways()).contains(b);
     }
     //the journey
     public static String originalPathway(String[] history) {
@@ -217,9 +217,9 @@ public final class PathwayConflicts {
         int sequence = BeyonderData.getSequence(player, false, true);
         int last = component.getLastSequence();
         if (sequence > last) loseCharsAbove(player, component, sequence);
-        if (sequence != last && CosmosVeil.holds(component)) CorruptionManager.sync(player);   // veil lifts or returns
+        if (sequence != last && CosmosVeil.holds(component)) CorruptionManager.sync(player);
         component.setLastSequence(sequence);
-        if (sequence == 0 && component.releaseMajorLocks()) CorruptionManager.sync(player);          // Sequence 0: removable now
+        if (sequence == 0 && component.releaseMajorLocks()) CorruptionManager.sync(player);
         if (!component.hasNonAdj()) return;
         String now = BeyonderData.getPathway(player, true);
         boolean regressedPast = sequence > component.getAbsorbedAtSequence();

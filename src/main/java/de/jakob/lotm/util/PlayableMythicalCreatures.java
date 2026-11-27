@@ -11,7 +11,7 @@ import de.jakob.lotm.attachments.SanityComponent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
-import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
+import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
 import de.jakob.lotm.gui.custom.pathway_selection.PathwaySelectionMenu;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.OpenMythicalCreatureChoicePacket;

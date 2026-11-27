@@ -1,7 +1,7 @@
 package de.jakob.lotm.beyonders.potions;
 
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
-import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
+import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.util.BeyonderData;

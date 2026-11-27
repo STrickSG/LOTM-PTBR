@@ -5,7 +5,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
-import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
+import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.corruption.source.ArtifactCorruptionSource;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;

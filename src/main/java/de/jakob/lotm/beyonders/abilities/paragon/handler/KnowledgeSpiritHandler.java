@@ -2,7 +2,7 @@ package de.jakob.lotm.beyonders.abilities.paragon.handler;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
-import de.jakob.lotm.beyonders.corruption.CorruptionImmunity;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionImmunity;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.data.ModDataComponents;

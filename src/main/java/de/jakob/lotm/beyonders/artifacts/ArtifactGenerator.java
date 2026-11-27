@@ -3,7 +3,7 @@ package de.jakob.lotm.beyonders.artifacts;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeModifications;
-import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
+import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
 
 import java.util.ArrayList;
 import java.util.Comparator;

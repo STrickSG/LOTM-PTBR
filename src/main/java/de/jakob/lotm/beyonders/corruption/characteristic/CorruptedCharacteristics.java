@@ -3,10 +3,9 @@ package de.jakob.lotm.beyonders.corruption.characteristic;
 
 import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
-import de.jakob.lotm.beyonders.corruption.CorruptionImmunity;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionImmunity;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
-import de.jakob.lotm.beyonders.corruption.PathwayPriorityResolver;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactHandler;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactItem;
 import de.jakob.lotm.beyonders.corruption.handlers.CorruptionDeathHandler;

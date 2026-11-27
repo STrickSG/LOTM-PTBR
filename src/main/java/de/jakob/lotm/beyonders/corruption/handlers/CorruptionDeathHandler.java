@@ -1,7 +1,7 @@
 package de.jakob.lotm.beyonders.corruption.handlers;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.beyonders.corruption.CorruptionImmunity;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionImmunity;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.damage.ModDamageTypes;

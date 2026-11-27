@@ -59,7 +59,7 @@ public final class CosmosVeil {
     public static void forget(ServerPlayer player) {
         player.getPersistentData().remove(SEEN_KEY);
     }
-    
+
     private static Set<String> seen(ServerPlayer player, CorruptionComponent component) {
         CompoundTag data = player.getPersistentData();
         Set<String> seen = new HashSet<>();
