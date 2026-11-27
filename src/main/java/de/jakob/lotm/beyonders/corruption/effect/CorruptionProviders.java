@@ -11,8 +11,6 @@ public final class CorruptionProviders {
         List<CorruptionEffectProvider> result = new ArrayList<>();
         CorruptionEffectProvider minor = CorruptionEffectRegistry.get(pathway);
         if (minor != null) result.add(minor);
-        result.addAll(CorruptionNormalRegistry.get(pathway));
-        result.addAll(CorruptionMajorRegistry.get(pathway));
         return result;
     }
 }
