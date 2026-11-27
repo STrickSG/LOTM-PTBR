@@ -7,6 +7,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModifications;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.beyonders.abilities.justiciar.LawAbility;
 import de.jakob.lotm.entity.custom.ability_entities.ControlBodyDouble;
@@ -101,6 +102,8 @@ public class ControllingUtils {
         player.teleportTo(level, target.getX(), target.getY(), target.getZ(), target.getYRot(), target.getXRot());
 
         copyAttributesAndHealthFrom(target, player);
+        component.setSavedModifications(BodyModifications.installed(player));
+        BodyModifications.setInstalled(player, target.hasData(ModAttachments.BODY_MODIFICATIONS) ? BodyModifications.installed(target) : Set.of());
         if (target instanceof ServerPlayer controlledPlayer) {
             EntityControllingComponent targetComponent = controlledPlayer.getData(ModAttachments.ENTITY_CONTROLLING_COMPONENT);
             targetComponent.setControlled(true);
@@ -200,11 +203,13 @@ public class ControllingUtils {
                     if (killPreviousEntity) {controlled.hurt(controlled.damageSources().generic(), Float.MAX_VALUE);}
                 }
                 MaliceSeedAbility.cleanupTakeover(player);
+                if (component.getSavedModifications() != null) BodyModifications.setInstalled(controlled, BodyModifications.installed(player));
                 controlled.getData(ModAttachments.ABILITY_WHEEL_COMPONENT).copyFrom(player.getData(ModAttachments.ABILITY_WHEEL_COMPONENT));
                 AbilityBarHelper.setAbilities(controlled, player.getData(ModAttachments.ABILITY_BAR_COMPONENT).getAbilities());
             }
         }
 
+        restoreModifications(player, component);
         ShapeShiftingUtil.resetShape(player);
         BeyonderDataTickHandler.invalidateCache(player);
         PhysicalEnhancementsAbility.removeAllEnhancementsForEntity(player);
@@ -271,7 +276,15 @@ public class ControllingUtils {
         if(!controllingComponent.isControlling()) return;
 
         controllingComponent.restoreAttributesTo(player);
+        restoreModifications(player, controllingComponent);
         controllingComponent.setControlling(false);
+    }
+
+    private static void restoreModifications(ServerPlayer player, EntityControllingComponent component) {
+        Set<String> saved = component.getSavedModifications();
+        if (saved == null) return;
+        BodyModifications.setInstalled(player, saved);
+        component.setSavedModifications(null);
     }
 
     public record PathwayData(@NonNull String pathway, int sequence) {}
