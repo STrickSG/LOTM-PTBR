@@ -614,6 +614,7 @@ public class ModEvents {
         SefirotCommand.register(event.getDispatcher());
         ResetCapCommand.register(event.getDispatcher());
         CombustCommand.register(event.getDispatcher());
+        MythicalCreatureResetCommand.register(event.getDispatcher());
         AllyCommand.register(event.getDispatcher());
         OpenPathwaySelectionCommand.register(event.getDispatcher());
         CopiedAbilitiesCommand.register(event.getDispatcher());

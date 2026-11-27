@@ -2,7 +2,6 @@ package de.jakob.lotm.beyonders.abilities.common;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.permanentWounds.Wounds;
-import de.jakob.lotm.item.custom.MedicineItem;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -12,9 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
@@ -29,7 +25,7 @@ public class MedicalTreatmentAbility extends SelectableAbility {
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("mother", 8, "moon", 9));
+        return new HashMap<>(Map.of("mother", 8));
     }
 
     @Override
@@ -40,8 +36,7 @@ public class MedicalTreatmentAbility extends SelectableAbility {
     @Override
     protected String[] getAllAbilityNames() {
         return new String[]{
-                "ability.lotmcraft.medical_treatment.treat",
-                "ability.lotmcraft.medical_treatment.brew"
+                "ability.lotmcraft.medical_treatment.treat"
         };
     }
 
@@ -50,7 +45,6 @@ public class MedicalTreatmentAbility extends SelectableAbility {
         if (!(level instanceof ServerLevel serverLevel)) return;
         switch (abilityIndex) {
             case 0 -> treat(serverLevel, entity);
-            case 1 -> brew(entity);
         }
     }
 
@@ -62,7 +56,6 @@ public class MedicalTreatmentAbility extends SelectableAbility {
     private float physical(LivingEntity entity, int sequence) {
         return switch (pathway(entity)) {
             case "mother" -> 0.25f + Math.max(0, 8 - sequence) * 0.05f;
-            case "moon" -> 0.1f + Math.max(0, 9 - sequence) * 0.02f;
             default -> 0.2f;
         };
     }
@@ -70,7 +63,6 @@ public class MedicalTreatmentAbility extends SelectableAbility {
     private float disease(LivingEntity entity, int sequence) {
         return switch (pathway(entity)) {
             case "mother" -> Math.min(1f, 0.2f + Math.max(0, 8 - sequence) * 0.05f);
-            case "moon" -> Math.min(1f, 0.4f + Math.max(0, 9 - sequence) * 0.05f);
             default -> 0.2f;
         };
     }
@@ -101,23 +93,5 @@ public class MedicalTreatmentAbility extends SelectableAbility {
             level.playSound(null, target.blockPosition(), SoundEvents.BREWING_STAND_BREW, SoundSource.PLAYERS, 0.8f, 1.2f);
             AbilityUtil.sendActionBar(entity, Component.translatable(treated ? "ability.lotmcraft.medical_treatment.done" : "ability.lotmcraft.medical_treatment.nothing", target.getDisplayName()));
         }, level);
-    }
-
-    private void brew(LivingEntity entity) {
-        if (!(entity instanceof Player player)) return;
-        if (!"moon".equals(pathway(entity))) {
-            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.medical_treatment.apothecary_only"));
-            return;
-        }
-        int slot = player.getInventory().findSlotMatchingItem(new ItemStack(Items.GLASS_BOTTLE));
-        if (slot < 0) {
-            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.medical_treatment.no_bottle"));
-            return;
-        }
-        int sequence = AbilityUtil.getSeqWithArt(entity, this);
-        player.getInventory().getItem(slot).shrink(1);
-        ItemStack medicine = MedicineItem.create(physical(entity, sequence) * 0.8f, disease(entity, sequence) * 0.8f);
-        if (!player.getInventory().add(medicine)) player.drop(medicine, false);
-        entity.level().playSound(null, entity.blockPosition(), SoundEvents.BREWING_STAND_BREW, SoundSource.PLAYERS, 0.8f, 1f);
     }
 }

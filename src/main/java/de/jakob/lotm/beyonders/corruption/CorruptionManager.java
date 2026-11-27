@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.corruption;
 
+import de.jakob.lotm.beyonders.abilities.darkness.handlers.NightmareWorld;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -42,6 +43,7 @@ public final class CorruptionManager {
         }
         amount *= CorruptionModifiers.corruptionGainMultiplier(target);
         amount *= CorruptionResistance.multiplier(target);
+        amount *= NightmareWorld.resistance(target);
         if (amount <= 0f) return;
         CorruptionComponent component = get(target);
         for (String pathway : resolvePathways(target, source)) {

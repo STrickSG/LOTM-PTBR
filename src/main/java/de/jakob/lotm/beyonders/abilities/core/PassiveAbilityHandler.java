@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.beyonders.abilities.darkness.passives.HighSpiritualityDarknessAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.passives.AnalysisAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.passives.SpiritWorldMentorAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.passives.LearningAbility;
@@ -229,6 +230,7 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new SupernaturalResistanceAbility("supernatural_resistance_ability"));
         passiveAbilities.add(new WeaponMasteryAbility("weapon_mastery_ability"));
         passiveAbilities.add(new FadingLightAbility("fading_light_ability"));
+        passiveAbilities.add(new HighSpiritualityDarknessAbility("high_spirituality_darkness_ability"));
         passiveAbilities.add(new StrengthOfGiantsAbility("strength_of_giants_ability"));
         passiveAbilities.add(new IllusionImmunityAbility("illusion_immunity_ability"));
 

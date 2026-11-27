@@ -913,6 +913,10 @@ public class ClientHandler {
         ClientSacrificeCache.setRemainingTicks(totalTicks);
     }
 
+    public static void syncNightmareState(boolean active) {
+        NightmareStateOverlay.active = active;
+    }
+
     public static void syncCullAbility(boolean active, UUID playerUUID) {
         if (active) {
             CullOverlay.playersWithCullActivated.add(playerUUID);

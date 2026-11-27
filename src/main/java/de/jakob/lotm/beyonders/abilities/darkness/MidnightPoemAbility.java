@@ -116,11 +116,15 @@ public class MidnightPoemAbility extends SelectableAbility {
         }
     }
 
+    private static int area(LivingEntity entity, int radius) {
+        return BeyonderData.getSequence(entity) <= 3 ? radius * 8 : radius;
+    }
+
     private void fadingLight(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
         level.playSound(null, entity.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), entity.getSoundSource(), 1.0f, 0.8f);
         FadingLightAbility.grant(entity, 20 * 30);
-        for (LivingEntity ally : AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 15)) {
+        for (LivingEntity ally : AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), area(entity, 15))) {
             if (AllyUtil.areAllies(entity, ally)) FadingLightAbility.grant(ally, 20 * 30);
         }
         serverLevel.sendParticles(ParticleTypes.ASH, entity.getX(), entity.getY() + 1, entity.getZ(), 60, 3, 1, 3, 0.02);
@@ -155,7 +159,7 @@ public class MidnightPoemAbility extends SelectableAbility {
             return;
 
         level.playSound(null, entity.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), entity.getSoundSource(), 1.0f, 1.0f);
-        List<LivingEntity> targets = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.position(), 35 * (int)(Math.max(multiplier(entity)/20,1)));
+        List<LivingEntity> targets = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.position(), area(entity, 35 * (int)(Math.max(multiplier(entity)/20,1))));
 
         int duration = (20 * 2);
 
@@ -219,7 +223,7 @@ public class MidnightPoemAbility extends SelectableAbility {
         entity.getData(ModAttachments.SANITY_COMPONENT).increaseSanityAndSync(0.1f, entity);
         entity.removeEffect(ModEffects.LOOSING_CONTROL);
 
-        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), 10).forEach(e ->
+        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), area(entity, 10)).forEach(e ->
         {
             e.getData(ModAttachments.SANITY_COMPONENT).increaseSanityAndSync(0.1f, e);
             e.removeEffect(ModEffects.LOOSING_CONTROL);
@@ -243,7 +247,7 @@ public class MidnightPoemAbility extends SelectableAbility {
         ParticleUtil.spawnParticles((ServerLevel) level, ModParticles.CRIMSON_LEAF.get(), entity.position().subtract(0, .2, 0), 500, 7, .01, 7, 0.07);
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), 10).forEach(e ->
+        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), area(entity, 10)).forEach(e ->
         {
             float multiplier_target = multiplier(e);
             float multiplier = multiplier(entity);
@@ -292,7 +296,7 @@ public class MidnightPoemAbility extends SelectableAbility {
         ParticleUtil.spawnParticles((ServerLevel) level, ModParticles.CRIMSON_LEAF.get(), entity.position().subtract(0, .2, 0), 500, 7, .01, 7, 0.07);
 
         int seq = AbilityUtil.getSeqWithArt(entity, this);
-        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), 10 * (int) (Math.max(multiplier(entity)/10,1))).forEach(e ->
+        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), area(entity, 10 * (int) (Math.max(multiplier(entity)/10,1)))).forEach(e ->
         {
             Location currentLoc = new Location(entity.position(), serverLevel);
 

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.sefirah;
 
+import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -39,6 +40,10 @@ public class SefirahHandler {
 
     public static boolean claimSefirot(ServerPlayer player, String sefirot) {
         return claimSefirot(player, sefirot, false);
+    }
+
+    public static boolean hasBorrowedForm(ServerPlayer player) {
+        return ControllingUtils.isControlling(player) || player.getData(ModAttachments.DISCERNMENT_DATA.get()).isDiscerning();
     }
 
     public static boolean claimSefirot(ServerPlayer player, String sefirot, boolean playClaimEffect) {

@@ -1,5 +1,10 @@
 package de.jakob.lotm.util;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.item.ItemEntity;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
@@ -39,6 +44,7 @@ public final class PlayableMythicalCreatures {
     public static final String KEPT_SEQUENCE = "lotmcraft_mythical_kept_sequence";
     private static final String SPAWN_POS = "lotmcraft_mythical_spawn";
     private static final String SPAWN_DIMENSION = "lotmcraft_mythical_spawn_dimension";
+    private static final String RESET = "lotmcraft_mythical_reset";
     private static final Map<UUID, String> PENDING = new ConcurrentHashMap<>();
 
     private PlayableMythicalCreatures() {
@@ -139,19 +145,33 @@ public final class PlayableMythicalCreatures {
         if (!BeyonderMobData.savezoneActive(level)) return null;
         BlockPos spawn = level.getSharedSpawnPos();
         double radius = BeyonderMobData.savezoneRadius();
-        double angle;
-        double distance;
-        if (random) {
-            angle = player.getRandom().nextDouble() * Math.PI * 2;
-            distance = radius + 64 + player.getRandom().nextInt(512);
-        } else {
-            angle = Math.atan2(player.getZ() - (spawn.getZ() + 0.5), player.getX() - (spawn.getX() + 0.5));
-            distance = radius + 4;
+        double base = random ? player.getRandom().nextDouble() * Math.PI * 2
+                : Math.atan2(player.getZ() - (spawn.getZ() + 0.5), player.getX() - (spawn.getX() + 0.5));
+        for (int attempt = 0; attempt < 32; attempt++) {
+            double angle;
+            double distance;
+            if (random) {
+                angle = attempt == 0 ? base : player.getRandom().nextDouble() * Math.PI * 2;
+                distance = radius + 4 + player.getRandom().nextInt(Math.max(1, 572 >> (attempt / 4)));
+            } else {
+                int step = (attempt + 1) / 2;
+                angle = base + (attempt % 2 == 0 ? step : -step) * Math.PI / 16;
+                distance = radius + 4;
+            }
+            int x = Mth.floor(spawn.getX() + 0.5 + Math.cos(angle) * distance);
+            int z = Mth.floor(spawn.getZ() + 0.5 + Math.sin(angle) * distance);
+            if (level.getWorldBorder().isWithinBounds(x, z)) return new BlockPos(x, surfaceY(level, x, z, Mth.floor(player.getY())), z);
         }
-        int x = Mth.floor(spawn.getX() + 0.5 + Math.cos(angle) * distance);
-        int z = Mth.floor(spawn.getZ() + 0.5 + Math.sin(angle) * distance);
-        if (!level.getWorldBorder().isWithinBounds(x, z)) return null;
-        return new BlockPos(x, surfaceY(level, x, z, Mth.floor(player.getY())), z);
+        return null;
+    }
+
+    private static boolean outsideZone(ServerLevel level, BlockPos pos) {
+        if (!BeyonderMobData.savezoneActive(level)) return true;
+        BlockPos spawn = level.getSharedSpawnPos();
+        double dx = pos.getX() + 0.5 - (spawn.getX() + 0.5);
+        double dz = pos.getZ() + 0.5 - (spawn.getZ() + 0.5);
+        double radius = BeyonderMobData.savezoneRadius();
+        return dx * dx + dz * dz > radius * radius && level.getWorldBorder().isWithinBounds(pos);
     }
 
     private static void teleport(ServerPlayer player, ServerLevel level, BlockPos pos) {
@@ -166,6 +186,7 @@ public final class PlayableMythicalCreatures {
             ResourceLocation dimension = ResourceLocation.tryParse(persisted.getString(SPAWN_DIMENSION));
             level = dimension == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
             pos = BlockPos.of(persisted.getLong(SPAWN_POS));
+            if (level != null && !outsideZone(level, pos)) level = null;
         }
         if (level == null) {
             level = player.serverLevel();
@@ -189,9 +210,47 @@ public final class PlayableMythicalCreatures {
         if (player.tickCount % 20 == 0) enforce(player);
     }
 
+    public static boolean reset(ServerPlayer player) {
+        if (!BeyonderMobData.playableMythicalCreatures() || !isMythical(player)) return false;
+        String pathway = BeyonderData.getPathway(player);
+        int sequence = BeyonderData.getSequence(player);
+        for (int current = sequence; current <= 4; current++) {
+            BeyonderCharacteristicItem characteristic = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathway, current);
+            if (characteristic == null) continue;
+            player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), new ItemStack(characteristic.asItem())));
+        }
+        ToggleAbility form = form();
+        if (form != null && form.isActiveForEntity(player)) form.forceCancel(player.serverLevel(), player);
+        BeyonderData.setBeyonder(player, "none", LOTMCraft.NON_BEYONDER_SEQ, true, true, false, true);
+        CorruptionManager.clearAll(player);
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.remove(KEY);
+        persisted.remove(SPAWN_POS);
+        persisted.remove(SPAWN_DIMENSION);
+        persisted.putBoolean(RESET, true);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+        player.getPersistentData().remove(KEPT_SEQUENCE);
+        player.getData(ModAttachments.BOOK_COMPONENT).setHasReceivedNewPlayerPerks(false);
+        player.kill();
+        return true;
+    }
+
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !isMythical(player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        if (persisted.getBoolean(RESET)) {
+            persisted.remove(RESET);
+            player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+            ServerLevel overworld = player.server.overworld();
+            BlockPos spawn = overworld.getSharedSpawnPos();
+            teleport(player, overworld, new BlockPos(spawn.getX(), surfaceY(overworld, spawn.getX(), spawn.getZ(), spawn.getY()), spawn.getZ()));
+            ServerScheduler.scheduleDelayed(10, () -> {
+                if (player.isAlive() && !BeyonderData.isBeyonder(player)) PathwaySelectionMenu.openWithAllPathways(player);
+            });
+            return;
+        }
+        if (!isMythical(player)) return;
         if (formLocked(player)) teleportToSpawn(player);
     }
 

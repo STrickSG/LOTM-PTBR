@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.beyonders.abilities.darkness.handlers.ConcealmentSymbolisation;
 import com.google.common.util.concurrent.AtomicDouble;
 import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.LOTMCraft;
@@ -101,8 +102,15 @@ public class ConcealmentAbility extends SelectableAbility {
                 "ability.lotmcraft.concealment.conceal_secrets",
                 "ability.lotmcraft.concealment.reverse",
                 "ability.lotmcraft.concealment.presence_of_peace",
-                "ability.lotmcraft.concealment.possess_projection"
+                "ability.lotmcraft.concealment.possess_projection",
+                "ability.lotmcraft.concealment.symbolisation"
         };
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] names = getAllAbilityNames();
+        return sequence <= 0 ? names : Arrays.copyOf(names, names.length - 1);
     }
 
     @Override
@@ -116,6 +124,9 @@ public class ConcealmentAbility extends SelectableAbility {
             case 4 -> reverse(level, entity);
             case 5 -> presenceOfPeace(entity);
             case 6 -> possessProjection(entity);
+            case 7 -> {
+                if (entity instanceof ServerPlayer player && BeyonderData.getSequence(player) <= 0) ConcealmentSymbolisation.toggle(player);
+            }
         }
     }
 

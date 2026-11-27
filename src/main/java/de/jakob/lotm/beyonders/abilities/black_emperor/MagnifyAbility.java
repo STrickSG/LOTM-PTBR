@@ -259,7 +259,7 @@ public class MagnifyAbility extends SelectableAbility {
     public static boolean cantMagnify(LivingEntity entity, LivingEntity target) {
         if(!BeyonderData.isBeyonder(target)) return false;
         double chance = RANDOM.nextDouble();
-        return (!(chance < EloquenceAbility.calculateMultiplier(BeyonderData.getSequence(entity), BeyonderData.getSequence(target))));
+        return (!(chance < BlackEmperorEloquenceAbility.calculateMultiplier(BeyonderData.getSequence(entity), BeyonderData.getSequence(target))));
     }
 
     private void freezeInPlace(LivingEntity target) {

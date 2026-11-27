@@ -559,6 +559,12 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                SyncNightmareStatePacket.TYPE,
+                SyncNightmareStatePacket.STREAM_CODEC,
+                SyncNightmareStatePacket::handle
+        );
+
+        registrar.playToClient(
                 SyncDangerPremonitionAbilityPacket.TYPE,
                 SyncDangerPremonitionAbilityPacket.STREAM_CODEC,
                 SyncDangerPremonitionAbilityPacket::handle
