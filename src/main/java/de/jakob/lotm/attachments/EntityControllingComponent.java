@@ -7,6 +7,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,6 +46,7 @@ public class EntityControllingComponent implements INBTSerializable<CompoundTag>
     private UUID controllingPlayerUUID;
     private boolean controlled;
     private ArrayList<String> allowedAbilitiesWhileControlling = new ArrayList<>();
+    private Set<String> savedModifications;
 
 
 
@@ -184,6 +186,7 @@ public class EntityControllingComponent implements INBTSerializable<CompoundTag>
         bodyDouble = null;
         canUseOwnAbilities = true;
         savedWheel = null;
+        savedModifications = null;
     }
 
     private static class AttributeSnapshot {
@@ -204,6 +207,11 @@ public class EntityControllingComponent implements INBTSerializable<CompoundTag>
         tag.putBoolean("IsControlling", isControlling);
         tag.putDouble("SavedHealth", savedHealth);
         tag.put("SavedAttributes", writeAttributeSnapshots());
+        if (savedModifications != null) {
+            ListTag modifications = new ListTag();
+            for (String modification : savedModifications) modifications.add(StringTag.valueOf(modification));
+            tag.put("SavedModifications", modifications);
+        }
 
         return tag;
     }
@@ -213,6 +221,12 @@ public class EntityControllingComponent implements INBTSerializable<CompoundTag>
         isControlling = tag.getBoolean("IsControlling");
         savedHealth = tag.getDouble("SavedHealth");
         readAttributeSnapshots(tag.getList("SavedAttributes", CompoundTag.TAG_COMPOUND));
+        savedModifications = null;
+        if (tag.contains("SavedModifications")) {
+            savedModifications = new HashSet<>();
+            ListTag modifications = tag.getList("SavedModifications", CompoundTag.TAG_STRING);
+            for (int i = 0; i < modifications.size(); i++) savedModifications.add(modifications.getString(i));
+        }
     }
 
     private ListTag writeAttributeSnapshots() {
@@ -264,4 +278,6 @@ public class EntityControllingComponent implements INBTSerializable<CompoundTag>
     public ArrayList<String> getAllowedAbilitiesWhileControlling() {return allowedAbilitiesWhileControlling;}
     public void setAllowedAbilitiesWhileControlling(Collection<String> abilities) {this.allowedAbilitiesWhileControlling = new ArrayList<>(abilities);}
     public void clearAllowedAbilitiesWhileControlling() {this.allowedAbilitiesWhileControlling.clear();}
+    public Set<String> getSavedModifications() {return savedModifications;}
+    public void setSavedModifications(Set<String> modifications) {this.savedModifications = modifications == null ? null : new HashSet<>(modifications);}
 }
