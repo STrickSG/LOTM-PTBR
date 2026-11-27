@@ -6,6 +6,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.HistoricalVoidSummoningAbility;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
+import de.jakob.lotm.beyonders.corruption.effect.cosmos.CosmosVeil;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientCorruptionCache;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -15,12 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Collections;
-import java.util.Map;
+import java.util.*;
 
 public final class ForeignCharacteristics {
     public enum Result { EATEN, BLOCKED }
@@ -114,6 +110,7 @@ public final class ForeignCharacteristics {
         String original = PathwayConflicts.originalPathway(history);
         String current = BeyonderData.getPathway(player, true);
         String nonAdj = component.hasNonAdj() ? component.getNonAdjPathway() : "";
+        Set<String> hidden = CosmosVeil.hidden(player, component);
         Map<String, int[]> rows = new LinkedHashMap<>();
         for (Map.Entry<String, Integer> entry : component.adjChars().entrySet()) {
             int split = entry.getKey().lastIndexOf(':');
@@ -146,8 +143,11 @@ public final class ForeignCharacteristics {
         Map<String, Float> points = component.getPermanentPoints();
         if (!points.isEmpty()) {
             StringBuilder perm = new StringBuilder();
-            points.forEach((pathway, value) -> perm.append(perm.length() > 0 ? ", " : "").append(pathway).append(" ").append(Math.round(value)));
-            sb.append("--- Permanent corruption (100 per tier): ").append(perm).append("\n");
+            points.forEach((pathway, value) -> {
+                if (hidden.contains(pathway)) return;
+                perm.append(perm.length() > 0 ? ", " : "").append(pathway).append(" ").append(Math.round(value));
+            });
+            if (!perm.isEmpty()) sb.append("--- Permanent corruption (100 per tier): ").append(perm).append("\n");
         }
         return sb.toString();
     }

@@ -4,6 +4,7 @@ import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssMajorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssNormalEffects;
+import de.jakob.lotm.beyonders.corruption.effect.cosmos.CosmosMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.darkness.DarknessMajorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.darkness.DarknessMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.darkness.DarknessNormalEffects;
@@ -55,6 +56,7 @@ public final class CorruptionEffectRegistry {
     private static final Map<String, List<CorruptionEffectProvider>> PROVIDERS = new HashMap<>();
 
     static {
+        register(new CosmosMinorEffects());
         register(new DarknessMinorEffects());
         register(new DarknessNormalEffects());
         register(new DarknessMajorEffects());
