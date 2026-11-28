@@ -32,6 +32,7 @@ public class PacketHandler {
 
         registerClientPackets(registrar);
 
+        DangerPremonitionPacket.register(registrar);
     }
 
     private static void registerClientPackets(PayloadRegistrar registrar) {

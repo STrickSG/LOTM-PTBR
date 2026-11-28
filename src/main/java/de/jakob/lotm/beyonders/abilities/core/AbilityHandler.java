@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.beyonders.abilities.abyss.*;
+import de.jakob.lotm.beyonders.abilities.abyss.DangerPremonition.DangerPremonitionAbility;
 import de.jakob.lotm.beyonders.abilities.black_emperor.*;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.ColdBloodedSeedAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.DefilingSeedAbility;

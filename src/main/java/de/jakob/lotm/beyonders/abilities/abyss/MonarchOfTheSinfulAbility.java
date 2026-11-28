@@ -89,7 +89,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
     }
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("abyss", 2));
+        return new HashMap<>(Map.of("abyss", 1));
     }
     @Override
     protected float getSpiritualityCost() {
