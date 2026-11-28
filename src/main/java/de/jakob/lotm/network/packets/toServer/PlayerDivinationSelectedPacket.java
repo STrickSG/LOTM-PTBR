@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.toServer;
 
+import de.jakob.lotm.beyonders.abilities.abyss.CorruptingVoiceAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.GolemHandler;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.LOTMCraft;
@@ -166,6 +167,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             return;
         }
 
+
         int playerSequence = BeyonderData.getSequence(player);
         int targetSequence = BeyonderData.getSequence(targetPlayer);
 
@@ -206,6 +208,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
                 player.sendSystemMessage(Component.literal("§cDivination failed"));
                 return;
             }
+            CorruptingVoiceAbility.onDivination(player, targetPlayer);
             player.sendSystemMessage(Component.literal(String.format(
                     "§5You sense §d%s§5 to the §d%s§5",
                     targetPlayer.getGameProfile().getName(),
@@ -213,6 +216,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             )));
 
         } else if(divinationDifference < 10) {
+            CorruptingVoiceAbility.onDivination(player, targetPlayer);
             player.sendSystemMessage(Component.literal(String.format(
                     "§5You sense §d%s§5 to the §d%s§5, about §d%d blocks §5away...",
                     targetPlayer.getGameProfile().getName(),
@@ -221,6 +225,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             )));
         }
         else if (divinationDifference >= 10) {
+            CorruptingVoiceAbility.onDivination(player, targetPlayer);
             player.sendSystemMessage(Component.literal(String.format(
                     "§5You sense §d%s§5 to the §d%s§5 at cords §d%d, %d, %d§5, about §d%d blocks §5away...",
                     targetPlayer.getGameProfile().getName(),

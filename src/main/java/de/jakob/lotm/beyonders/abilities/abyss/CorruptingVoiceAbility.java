@@ -2,13 +2,22 @@ package de.jakob.lotm.beyonders.abilities.abyss;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
-import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.WordImmunityAbility;
+import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.corruption.source.AbilityCorruptionSource;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
+import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.playerMap.HonorificName;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -19,33 +28,56 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.joml.Vector3f;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class
-CorruptingVoiceAbility extends ToggleAbility {
+public class CorruptingVoiceAbility extends SelectableAbility {
 
-    private static final Random RANDOM = new Random();
-    private static final DustParticleOptions DARK_DUST = new DustParticleOptions(new Vector3f(0.15f, 0.0f, 0.25f), 1.8f);
-    private static final DustParticleOptions WHISPER_DUST = new DustParticleOptions(new Vector3f(0.45f, 0.05f, 0.6f), 1.2f);
-
-    private static final int CORRUPTING_VOICE_RANGE = 50;
+    //tuning
+    private static final int VOICE_AOE_RANGE = 50;
     private static final float BASE_DAMAGE_HEARTS = 2f;
     private static final float DAMAGE_PER_CHAR_HEARTS = 0.5f;
     private static final int MAX_CHAR_COUNT = 30;
+    private static final float CORRUPTION_AMOUNT = 50f;
 
-    private static final long CHAT_COOLDOWN_MS = 3000L;
-    private static final Map<UUID, Long> chatCooldowns = new ConcurrentHashMap<>();
+    private static final int ARM_TIMEOUT_TICKS = 20 * 120;
+
+    private static final int LINK_DIVINATIONS_NEEDED = 5;
+    private static final int LINK_NOTIFY_AT = 3;
+    private static final double NAME_LINK_RANGE = 1000.0;
+
+    private static final double MIN_ECHO_POWER = 0.05;
+
+    private static final int KEYWORD_SEQ = 2;
+    private static final int REQUIRED_SEQ = 3;
+
+    private static final Random RANDOM = new Random();
+    private static final DustParticleOptions DARK_DUST = new DustParticleOptions(new Vector3f(0.15f, 0.0f, 0.25f), 1.8f);
+
+    //state
+    private static final class Link {
+        int divinations;
+        boolean connected;
+    }
+    private static final Map<UUID, Map<UUID, Link>> LINKS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> ARMED = new ConcurrentHashMap<>();
+    private static final Map<UUID, UUID> ARMED_ECHO = new ConcurrentHashMap<>();
 
     public CorruptingVoiceAbility(String id) {
-        super(id, "corruption");
+        super(id, 60f);
         canBeUsedByNPC = false;
+        cannotBeStolen = false;
+        canBeCopied = false;
+        canBeShared = true;
+        canBeReplicated = true;
     }
 
     @Override
@@ -55,112 +87,151 @@ CorruptingVoiceAbility extends ToggleAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 0;
+        return 1000;
     }
 
     @Override
-    public void start(Level level, LivingEntity entity) {
-        if (level.isClientSide) return;
-
-        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.corrupting_voice.activated").withColor(0x3d005c));
-
-        ServerLevel serverLevel = (ServerLevel) level;
-        Vec3 pos = entity.getEyePosition();
-        for (int i = 0; i < 30; i++) {
-            double angle = RANDOM.nextDouble() * Math.PI * 2;
-            double radius = 0.5 + RANDOM.nextDouble() * 1.5;
-            double x = pos.x + Math.cos(angle) * radius;
-            double z = pos.z + Math.sin(angle) * radius;
-            ParticleUtil.spawnParticles(serverLevel, DARK_DUST, new Vec3(x, pos.y + RANDOM.nextDouble() * 0.5, z), 1, 0.1, 0.05);
-        }
-        ParticleUtil.spawnParticles(serverLevel, ParticleTypes.SMOKE, pos, 20, 0.4, 0.4, 0.4, 0.05);
+    protected String[] getAllAbilityNames() {
+        return new String[]{
+                "ability.lotmcraft.corrupting_voice.corrupting_voice",
+                "ability.lotmcraft.corrupting_voice.echo_of_corruption"
+        };
     }
-
     @Override
-    public void tick(Level level, LivingEntity entity) {
-        if (level.isClientSide) return;
-
-        ServerLevel serverLevel = (ServerLevel) level;
-        Vec3 pos = entity.getEyePosition();
-
-        for (int i = 0; i < 5; i++) {
-            double angle = RANDOM.nextDouble() * Math.PI * 2;
-            double radius = 0.3 + RANDOM.nextDouble();
-            double x = pos.x + Math.cos(angle) * radius;
-            double z = pos.z + Math.sin(angle) * radius;
-            double y = pos.y + (RANDOM.nextDouble() - 0.3) * 0.6;
-            ParticleUtil.spawnParticles(serverLevel, WHISPER_DUST, new Vec3(x, y, z), 1, 0.05, 0.02);
-        }
-
-        if (RANDOM.nextInt(4) == 0) {
-            ParticleUtil.spawnParticles(serverLevel, ParticleTypes.SMOKE, pos, 2, 0.3, 0.3, 0.3, 0.02);
+    protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
+        if (level.isClientSide || !(entity instanceof ServerPlayer player)) return;
+        switch (abilityIndex) {
+            case 0 -> armVoice(player);
+            case 1 -> armEcho(player);
         }
     }
 
-    @Override
-    public void stop(Level level, LivingEntity entity) {
-        if (level.isClientSide) return;
-        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.corrupting_voice.deactivated").withColor(0x9932cc));
+    //Corrupting Voice
+    private static void armVoice(ServerPlayer player) {
+        UUID id = player.getUUID();
+        if (ARMED_ECHO.containsKey(id)) {
+            AbilityUtil.sendActionBar(player, Component.literal("You already have an Echo transmission prepared.").withColor(0x9932cc));
+            return;
+        }
+        if (ARMED.containsKey(id)) {
+            AbilityUtil.sendActionBar(player, Component.literal("Your next message already carries the Corrupting Voice.").withColor(0x9932cc));
+            return;
+        }
+        ARMED.put(id, player.serverLevel().getGameTime());
+        AbilityUtil.sendActionBar(player, Component.literal("Your next message carries the Corrupting Voice.").withColor(0x3d005c));
+        ParticleUtil.spawnParticles(player.serverLevel(), ParticleTypes.SMOKE, player.getEyePosition(), 20, 0.4, 0.4, 0.4, 0.05);
     }
 
-    @SubscribeEvent(receiveCanceled = true)
-    public static void onChatMessage(ServerChatEvent event) {
+    @SubscribeEvent
+    public static void onChat(ServerChatEvent event) {
         ServerPlayer player = event.getPlayer();
-
-        LivingEntity speaker;
-        LivingEntity speakAsHost = MaliceSeedAbility.getSpeakAsHost(player.getUUID());
-
-        if (speakAsHost != null && speakAsHost.isAlive()) {
-            speaker = speakAsHost;
-        } else {
-            speaker = player;
-        }
-
-        if (!(player.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        if (LOTMCraft.abilityHandler == null) {
-            return;
-        }
-
-        CorruptingVoiceAbility ability = (CorruptingVoiceAbility) LOTMCraft.abilityHandler.getById("corrupting_voice_ability");
-        if (ability == null || !ability.isActiveForEntity(player)) {
-            return;
-        }
-
-        long now = System.currentTimeMillis();
-        Long lastUsed = chatCooldowns.get(player.getUUID());
-        if (lastUsed != null && now - lastUsed < CHAT_COOLDOWN_MS) {
-            long remainingMs = CHAT_COOLDOWN_MS - (now - lastUsed);
-            long remainingSecs = (long) Math.ceil(remainingMs / 1000.0);
-            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.corrupting_voice.cooldown")
-                    .append(Component.literal(String.format(" (%ds)", remainingSecs)))
-                    .withColor(0x9932cc));
-            return;
-        }
-        chatCooldowns.put(player.getUUID(), now);
-
+        if (!(player.level() instanceof ServerLevel level)) return;
         String message = event.getRawText();
-        int charCount = Math.min(message.length(), MAX_CHAR_COUNT);
-
-        // Damage = (base hearts + chars * hearts_per_char) * 2 (convert hearts to Minecraft damage units)
-        float damage = (BASE_DAMAGE_HEARTS + charCount * DAMAGE_PER_CHAR_HEARTS) * 2f;
-        Vec3 origin = speaker.position();
-        AbilityUtil.damageNearbyEntities(serverLevel, speaker, CORRUPTING_VOICE_RANGE, damage, origin, true, false);
-        AbilityUtil.getNearbyEntities(speaker, serverLevel, origin, CORRUPTING_VOICE_RANGE, false).stream().filter(target -> AbilityUtil.mayDamage(speaker, target)).filter(target -> !MaliceSeedAbility.isSpeakAsHost(player.getUUID(), target.getUUID())).forEach(target -> {applyRandomNegativeEffects(target);
-                    ParticleUtil.spawnParticles(serverLevel, DARK_DUST, target.getEyePosition(), 15, 0.4, 0.4, 0.4, 0.08);
-                    ParticleUtil.spawnParticles(serverLevel, ParticleTypes.SMOKE, target.getEyePosition(), 10, 0.3, 0.3, 0.3, 0.05);});
-        int heartsDealt = (int) (damage / 2f);
-        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.corrupting_voice.triggered").append(Component.literal(charCount + " chars — " + heartsDealt + " ♥")).withColor(0x6600cc));
+        checkNameConnection(player, message.toLowerCase());
+        UUID echoTargetId = ARMED_ECHO.remove(player.getUUID());
+        if (echoTargetId != null) {
+            event.setCanceled(true);
+            ServerPlayer target = Objects.requireNonNull(player.getServer()).getPlayerList().getPlayer(echoTargetId);
+            if (target == null || !target.isAlive() || !hasAbility(player)) {
+                AbilityUtil.sendActionBar(player, Component.literal("Echo transmission failed.").withColor(0x9932cc));
+                return;
+            }
+            target.sendSystemMessage(Component.literal("<" + player.getGameProfile().getName() + "> " + message));
+            echoVoice(player, target, message);
+            return;
+        }
+        // Normal Corrupting Voice.
+        Long armedAt = ARMED.remove(player.getUUID());
+        if (armedAt == null) return;
+        if (level.getGameTime() - armedAt > ARM_TIMEOUT_TICKS) return;
+        if (!hasAbility(player)) return;
+        event.setCanceled(true);
+        fireVoice(player, level, message);
     }
 
-    private static void applyRandomNegativeEffects(LivingEntity entity) {
+    private static void fireVoice(ServerPlayer player, ServerLevel level, String message) {
+        LivingEntity speakAsHost = MaliceSeedAbility.getSpeakAsHost(player.getUUID());
+        LivingEntity speaker = (speakAsHost != null && speakAsHost.isAlive()) ? speakAsHost : player;
+        int charCount = Math.min(message.length(), MAX_CHAR_COUNT);
+        float damage = (BASE_DAMAGE_HEARTS + charCount * DAMAGE_PER_CHAR_HEARTS) * 2f;
+        Map<String, Integer> keywords = BeyonderData.getSequence(player) <= KEYWORD_SEQ ? detectCorruptionKeywords(message) : Map.of();
+        Set<UUID> hit = new HashSet<>();
+        int total = 0;
+        Vec3 origin = speaker.position();
+        for (LivingEntity target : AbilityUtil.getNearbyEntities(speaker, level, origin, VOICE_AOE_RANGE, false)) {
+            if (target == speaker || !target.isAlive() || !AbilityUtil.mayDamage(speaker, target)) continue;
+            if (MaliceSeedAbility.isSpeakAsHost(player.getUUID(), target.getUUID())) continue;
+            hit.add(target.getUUID());
+            if (strike(speaker, target, damage, 1.0, keywords)) total++;
+        }
+        total += echoHits(player, speaker, damage, keywords, hit);
+        AbilityUtil.sendActionBar(player, Component.literal("Corrupting Voice: " + charCount + " chars, " + total + " struck").withColor(0x6600cc));
+    }
+
+    private static int echoHits(ServerPlayer player, LivingEntity speaker, float damage, Map<String, Integer> keywords, Set<UUID> alreadyHit) {
+        Map<UUID, Link> links = LINKS.get(player.getUUID());
+        MinecraftServer server = player.getServer();
+        if (links == null || server == null) return 0;
+
+        int count = 0;
+        for (Map.Entry<UUID, Link> e : links.entrySet()) {
+            if (!e.getValue().connected || alreadyHit.contains(e.getKey())) continue;
+            ServerPlayer target = server.getPlayerList().getPlayer(e.getKey());
+            if (target == null || !target.isAlive()) continue;
+            if (strike(speaker, target, damage, echoPower(speaker, target), keywords)) count++;
+        }
+        return count;
+    }
+    public static void echoVoice(ServerPlayer caster, LivingEntity target, String message) {
+        int charCount = Math.min(message.length(), MAX_CHAR_COUNT);
+        float damage = (BASE_DAMAGE_HEARTS + charCount * DAMAGE_PER_CHAR_HEARTS) * 2f;
+        Map<String, Integer> keywords = BeyonderData.getSequence(caster) <= KEYWORD_SEQ ? detectCorruptionKeywords(message) : Map.of();
+        strike(caster, target, damage, echoPower(caster, target), keywords);
+    }
+    private static boolean strike(LivingEntity caster, LivingEntity target, float damage, double power, Map<String, Integer> keywords) {
+        if (WordImmunityAbility.immuneToVoice(caster, target)) return false;
+
+        if (target.level() instanceof ServerLevel targetLevel) {
+            target.hurt(ModDamageTypes.source(targetLevel, ModDamageTypes.FILTH, caster), (float) (damage * power));
+            ParticleUtil.spawnParticles(targetLevel, DARK_DUST, target.getEyePosition(), 15, 0.4, 0.4, 0.4, 0.08);
+            ParticleUtil.spawnParticles(targetLevel, ParticleTypes.SMOKE, target.getEyePosition(), 10, 0.3, 0.3, 0.3, 0.05);
+        }
+        applyRandomNegativeEffects(target, power);
+        applyCorruption(caster, target, (float) (CORRUPTION_AMOUNT * power), keywords);
+        return true;
+    }
+    //corruption
+    private static void applyCorruption(LivingEntity caster, LivingEntity target, float amount, Map<String, Integer> keywords) {
+        int total = 0;
+        for (int count : keywords.values()) total += count;
+        if (total <= 0) {
+            AbilityCorruptionSource.currentPathway(caster, target, amount);
+            return;
+        }
+        for (Map.Entry<String, Integer> e : keywords.entrySet()) {
+            float share = amount * e.getValue() / total;
+            AbilityCorruptionSource.specificPathway(caster, target, share, e.getKey());
+        }
+    }
+    private static Map<String, Integer> detectCorruptionKeywords(String message) {
+        String lower = message.toLowerCase();
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String pathway : BeyonderData.pathways) {
+            int count = 0;
+            for (String word : HonorificName.getMustHaveWords(pathway)) {
+                Matcher m = Pattern.compile("(?<![a-z])" + Pattern.quote(word.toLowerCase()) + "(?![a-z])").matcher(lower);
+                if (m.find()) count++;
+            }
+            if (count > 0) counts.put(pathway, count);
+        }
+        return counts;
+    }
+    private static void applyRandomNegativeEffects(LivingEntity entity, double power) {
         for (int i = 0; i < 3; i++) {
             int effectChoice = RANDOM.nextInt(9);
             int amplifier = RANDOM.nextInt(5);
-            int duration = 20 * (10 + RANDOM.nextInt(21));
-
+            int duration = (int) (20 * (10 + RANDOM.nextInt(21)) * power);
+            if (duration < 20) continue;
             switch (effectChoice) {
                 case 0 -> entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, amplifier, false, false));
                 case 1 -> entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, amplifier, false, false));
@@ -173,5 +244,144 @@ CorruptingVoiceAbility extends ToggleAbility {
                 case 8 -> entity.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, duration, amplifier, false, false));
             }
         }
+    }
+    //reach and echo weakening
+    public static double detectionRange(LivingEntity caster, LivingEntity target) {
+        if (caster.level() == target.level() && BeyonderData.getSequence(caster) <= 0) {
+            return Double.POSITIVE_INFINITY;
+        }
+        //(Danger Premonition is on the abyss branch): once both branches are merged, replace with return DangerPremonitionAbility.getDetectionRange(caster, target);
+        return fallbackRange(caster, target);
+    }
+    private static double fallbackRange(LivingEntity caster, LivingEntity target) {
+        int diff = BeyonderData.getSequence(caster) - BeyonderData.getSequence(target);
+        return Math.clamp(60.0 * Math.pow(1.5, diff), 10.0, 1200.0);
+    }
+    private static double echoPower(LivingEntity caster, LivingEntity target) {
+        if (caster.level() != target.level()) return MIN_ECHO_POWER;
+        double range = detectionRange(caster, target);
+        if (Double.isInfinite(range)) return 1.0;
+
+        double distance = caster.distanceTo(target);
+        if (distance <= range) return 1.0;
+
+        double percentBeyond = (distance - range) / range * 100.0;
+        return Math.clamp(1.0 - percentBeyond / 100.0, MIN_ECHO_POWER, 1.0);
+    }
+    //Echo of Corruption
+    private static boolean hasAbility(LivingEntity entity) {
+        return "abyss".equals(BeyonderData.getPathway(entity)) && BeyonderData.getSequence(entity) <= REQUIRED_SEQ;
+    }
+    private static Link linkOf(UUID caster, UUID target) {
+        return LINKS.computeIfAbsent(caster, k -> new ConcurrentHashMap<>()).computeIfAbsent(target, k -> new Link());
+    }
+    public static void onDivination(LivingEntity diviner, LivingEntity divined) {
+        if (!(diviner instanceof ServerPlayer caster) || !(divined instanceof ServerPlayer target) || caster == target) return;
+        if (!hasAbility(caster)) return;
+
+        Link link = linkOf(caster.getUUID(), target.getUUID());
+        if (link.connected) return;
+        link.divinations++;
+        if (link.divinations == LINK_NOTIFY_AT) {
+            target.sendSystemMessage(Component.literal("Abyss gazes at you").withColor(0xA3070C));
+        }
+        if (link.divinations >= LINK_DIVINATIONS_NEEDED) {
+            connect(caster, target, link);
+        } else {
+            AbilityUtil.sendActionBar(caster, Component.literal("Echo of Corruption: " + link.divinations + "/" + LINK_DIVINATIONS_NEEDED).withColor(0x9932cc));
+            saveFor(caster);
+        }
+    }
+    private static void checkNameConnection(ServerPlayer speaker, String lowerMessage) {
+        MinecraftServer server = speaker.getServer();
+        if (server == null) return;
+        for (ServerPlayer caster : server.getPlayerList().getPlayers()) {
+            if (caster == speaker || !hasAbility(caster)) continue;
+            if (!lowerMessage.contains(caster.getGameProfile().getName().toLowerCase())) continue;
+            if (caster.level() != speaker.level() || caster.distanceTo(speaker) > NAME_LINK_RANGE) continue;
+
+            Link link = linkOf(caster.getUUID(), speaker.getUUID());
+            if (!link.connected) connect(caster, speaker, link);
+        }
+    }
+
+    private static void connect(ServerPlayer caster, ServerPlayer target, Link link) {
+        link.connected = true;
+        link.divinations = Math.max(link.divinations, LINK_DIVINATIONS_NEEDED);
+        AbilityUtil.sendActionBar(caster, Component.literal("Echo of Corruption: connected to " + target.getGameProfile().getName()).withColor(0x6600cc));
+        saveFor(caster);
+    }
+
+    private static void armEcho(ServerPlayer player) {
+        if (!hasAbility(player)) return;
+        Map<UUID, Link> links = LINKS.get(player.getUUID());
+        if (ARMED.containsKey(player.getUUID())) {
+            AbilityUtil.sendActionBar(player, Component.literal("Your Corrupting Voice is already prepared.").withColor(0x9932cc));
+            return;
+        }
+        if (links == null || links.isEmpty()) {
+            AbilityUtil.sendActionBar(player,
+                    Component.literal("You have no Echo connections.").withColor(0x9932cc));
+            return;
+        }
+        // Find the first available connected target.
+        for (Map.Entry<UUID, Link> entry : links.entrySet()) {
+            if (!entry.getValue().connected) continue;
+            ServerPlayer target = Objects.requireNonNull(player.getServer()).getPlayerList().getPlayer(entry.getKey());
+            if (target == null || !target.isAlive()) continue;
+            ARMED_ECHO.put(player.getUUID(), target.getUUID());
+            AbilityUtil.sendActionBar(player, Component.literal("Your next message will echo to " + target.getGameProfile().getName()).withColor(0x9932cc));
+            return;
+        }
+        AbilityUtil.sendActionBar(player, Component.literal("None of your Echo connections are online.").withColor(0x9932cc));
+    }
+    //persistence
+    private static final String NBT_ROOT = "lotm_voice_of_corruption";
+    private static void saveFor(ServerPlayer player) {
+        CompoundTag root = new CompoundTag();
+        ListTag list = new ListTag();
+        Map<UUID, Link> links = LINKS.get(player.getUUID());
+        if (links != null) {
+            for (Map.Entry<UUID, Link> e : links.entrySet()) {
+                CompoundTag t = new CompoundTag();
+                t.putUUID("target", e.getKey());
+                t.putInt("divinations", e.getValue().divinations);
+                t.putBoolean("connected", e.getValue().connected);
+                list.add(t);
+            }
+        }
+        root.put("links", list);
+        player.getPersistentData().put(NBT_ROOT, root);
+    }
+    private static void loadFor(ServerPlayer player) {
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(NBT_ROOT)) return;
+        ListTag list = data.getCompound(NBT_ROOT).getList("links", Tag.TAG_COMPOUND);
+        Map<UUID, Link> links = new ConcurrentHashMap<>();
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag t = list.getCompound(i);
+            Link link = new Link();
+            link.divinations = t.getInt("divinations");
+            link.connected = t.getBoolean("connected");
+            links.put(t.getUUID("target"), link);
+        }
+        LINKS.put(player.getUUID(), links);
+    }
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) loadFor(player);
+    }
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            saveFor(player);
+            LINKS.remove(player.getUUID());
+        }
+        ARMED_ECHO.remove(event.getEntity().getUUID());
+        ARMED.remove(event.getEntity().getUUID());
+    }
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) saveFor(player);
     }
 }
