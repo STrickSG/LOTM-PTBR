@@ -103,8 +103,14 @@ public class DarknessRevivalAbility extends PassiveAbility {
         rise(serverLevel, entity, entity.getMaxHealth());
     }
 
+    private static boolean darkHere(ServerLevel level, LivingEntity entity) {
+        BlockPos feet = entity.blockPosition();
+        return level.getMaxLocalRawBrightness(feet) < 7 && level.getMaxLocalRawBrightness(feet.above()) < 7;
+    }
+
     private static void rise(ServerLevel level, LivingEntity entity, float health) {
-        BlockPos spot = darkSpot(level);
+        boolean stay = BeyonderData.getSequence(entity) <= 1 && "darkness".equals(BeyonderData.getPathway(entity)) && darkHere(level, entity);
+        BlockPos spot = stay ? null : darkSpot(level);
         ReviveHelper.ReviveOptions options = ReviveHelper.ReviveOptions.create()
                 .blockedByAbsoluteDeath(true)
                 .blockedBySolace(true)

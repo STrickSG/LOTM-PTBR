@@ -1,5 +1,12 @@
 package de.jakob.lotm.util.helper;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.EventPriority;
+import de.jakob.lotm.beyonders.permanentWounds.Wounds;
+import de.jakob.lotm.beyonders.permanentWounds.WoundData;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.LawAbility;
 import de.jakob.lotm.gamerule.ModGameRules;
@@ -16,9 +23,15 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import java.util.ArrayList;
 import java.util.function.Consumer;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class ReviveHelper {
 
     private ReviveHelper() {}
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onRevived(LivingDeathEvent event) {
+        if (event.getEntity().getHealth() > 0f) event.setCanceled(true);
+    }
 
     public static void init() {}
 
@@ -87,6 +100,12 @@ public final class ReviveHelper {
         entity.hurtTime = 0;
         entity.invulnerableTime = 0;
         entity.setHealth(Math.max(1f, entity.getMaxHealth() * o.healthFraction));
+        if (entity.hasData(ModAttachments.WOUNDS)) {
+            Wounds.update(entity, wounds -> {
+                for (WoundData.BodyPart part : WoundData.BodyPart.values()) wounds.setHealth(part, Math.max(wounds.health(part), o.healthFraction));
+                wounds.clampHealth();
+            });
+        }
         if (o.clearFire) entity.clearFire();
         if (o.resetFall) entity.fallDistance = 0;
         if (o.restoreAir) entity.setAirSupply(entity.getMaxAirSupply());

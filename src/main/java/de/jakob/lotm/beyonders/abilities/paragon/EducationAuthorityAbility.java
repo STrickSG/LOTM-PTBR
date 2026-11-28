@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerPlayer;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.MathMaze;
 import de.jakob.lotm.LOTMCraft;
@@ -77,6 +78,10 @@ public class EducationAuthorityAbility extends SelectableAbility {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, TARGET_RANGE, 1.5f, true);
         if (target == null) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.civilization_authority.no_target").withStyle(ChatFormatting.RED));
+            return;
+        }
+        if ("door".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) < BeyonderData.getSequence(entity) + 2) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.education_authority.door_resists").withStyle(ChatFormatting.RED));
             return;
         }
         if (!(LOTMCraft.abilityHandler.getById("dream_maze_ability") instanceof DreamMazeAbility maze)) return;

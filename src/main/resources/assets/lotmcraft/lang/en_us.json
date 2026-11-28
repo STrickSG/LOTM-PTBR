@@ -6873,9 +6873,10 @@
   "lotmcraft.characteristic_passing.outcome.kill": "Kill opponent",
   "ability.lotmcraft.angel_authority.divine_artifact": "This artifact was made without a characteristic and cannot be shattered",
   "lotmcraft.math_maze.title": "The Mathematical Maze demands an answer",
-  "lotmcraft.math_maze.hint": "Solve all five to escape. You may use fractions, pi, e, ln(), sqrt(), ^",
-  "lotmcraft.math_maze.retry": "%s of %s were correct. The maze offers new integrals",
+  "lotmcraft.math_maze.hint": "Solve all five to escape. Use fractions, pi, e, ln, sqrt, arctan, ^",
+  "lotmcraft.math_maze.retry": "%s of %s were correct. The maze offers new problems",
   "lotmcraft.math_maze.answer": "Answer",
   "lotmcraft.math_maze.submit": "Submit",
-  "lotmcraft.math_maze.door_locked": "The doors will not open until you solve the integrals"
+  "lotmcraft.math_maze.door_locked": "The doors will not open until you solve the problems",
+  "ability.lotmcraft.education_authority.door_resists": "This Door Beyonder is too close to your Sequence to be trapped in the maze"
 }

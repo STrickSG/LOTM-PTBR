@@ -297,6 +297,7 @@ public class BeyonderEventHandler {
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if (player.getHealth() > 0f) return;
 
             VirtualPersonaComponent personaComponent = player.getData(ModAttachments.VIRTUAL_PERSONAS);
             personaComponent.onDeath((ServerLevel) player.level(), player.getName().getString());
@@ -338,9 +339,12 @@ public class BeyonderEventHandler {
                 return;
             }
 
+            SacrificeRevertComponent revert = player.getData(ModAttachments.SACRIFICE_REVERT_COMPONENT);
+            int actualSequence = BeyonderData.getSequence(player, false, true);
+            if (!revert.isActive() && data.sequence() != actualSequence) data = StoredData.builder.copyFrom(data).sequence(actualSequence).build();
+
             StoredData regressed = data.regressSeq(false);
 
-            SacrificeRevertComponent revert = player.getData(ModAttachments.SACRIFICE_REVERT_COMPONENT);
             if (revert.isActive()) {
                 int originalSeq = revert.getRevertToSequence();
                 // Store the original sequence so onPlayerDrops drops the right characteristic

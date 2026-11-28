@@ -1,5 +1,6 @@
 package de.jakob.lotm.effect;
 
+import de.jakob.lotm.beyonders.artifacts.ArtifactDurability;
 import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
 import de.jakob.lotm.damage.ModDamageTypes;
 import net.minecraft.world.effect.MobEffect;
@@ -18,6 +19,7 @@ public class PurificationEffect extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
         if (livingEntity.level().isClientSide) return true;
+        ArtifactDurability.purify(livingEntity, 1 + amplifier);
         if (SunPurity.isHostile(livingEntity)) {
             livingEntity.hurt(ModDamageTypes.source(livingEntity.level(), ModDamageTypes.PURIFICATION), (amplifier + 1) * 2.5f);
             SunPurity.drainDigestion(livingEntity, DIGESTION_DRAIN * (amplifier + 1));

@@ -1,5 +1,12 @@
 package de.jakob.lotm.beyonders.artifacts;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.UUID;
+import java.util.Map;
+import java.util.List;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
@@ -113,6 +120,32 @@ public final class ArtifactDurability {
         for (EquipmentSlot slot : HELD_AND_WORN) {
             ItemStack stack = player.getItemBySlot(slot);
             if (tracked(stack)) strain(player, stack, amount);
+        }
+    }
+
+    private static final Map<UUID, Long> LAST_PURIFIED = new ConcurrentHashMap<>();
+
+    public static void purify(LivingEntity entity, int amount) {
+        if (!(entity instanceof ServerPlayer player)) return;
+        long now = player.level().getGameTime();
+        Long last = LAST_PURIFIED.get(player.getUUID());
+        if (last != null && now - last < 20 && now >= last) return;
+        LAST_PURIFIED.put(player.getUUID(), now);
+        for (EquipmentSlot slot : HELD_AND_WORN) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (tracked(stack)) strain(player, stack, amount);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAbilityUsed(AbilityUsedEvent event) {
+        List<String> flags = event.getInteractionFlags();
+        if (flags == null || (!flags.contains("purification") && !flags.contains("purification_holy"))) return;
+        double radius = Math.max(1, event.getInteractionRadius());
+        Vec3 center = event.getPosition();
+        for (ServerPlayer player : event.getLevel().getEntitiesOfClass(ServerPlayer.class, new AABB(center, center).inflate(radius))) {
+            if (player == event.getEntity() || player.position().distanceTo(center) > radius) continue;
+            purify(player, 2);
         }
     }
 
