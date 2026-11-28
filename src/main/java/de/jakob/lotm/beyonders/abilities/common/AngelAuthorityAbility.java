@@ -133,6 +133,10 @@ public class AngelAuthorityAbility extends SelectableAbility {
                 AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.angel_authority.temporary_artifact").withStyle(ChatFormatting.RED));
                 return;
             }
+            if (handStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean("DivineManufactured")) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.angel_authority.divine_artifact").withStyle(ChatFormatting.RED));
+                return;
+            }
 
             selectedCharacteristic = BeyonderCharacteristicItemHandler.
                     selectCharacteristicOfPathwayAndSequence(data.pathway(), data.sequence());

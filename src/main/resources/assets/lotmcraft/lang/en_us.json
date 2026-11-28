@@ -6870,5 +6870,6 @@
   "lotmcraft.characteristic_passing.maze": "Round 5: Maze",
   "lotmcraft.characteristic_passing.maze_hint": "Reach the green exit with WASD or the arrow keys before time runs out",
   "lotmcraft.characteristic_passing.charge_expired": "The characteristic stack you offered has faded",
-  "lotmcraft.characteristic_passing.outcome.kill": "Kill opponent"
+  "lotmcraft.characteristic_passing.outcome.kill": "Kill opponent",
+  "ability.lotmcraft.angel_authority.divine_artifact": "This artifact was made without a characteristic and cannot be shattered"
 }

@@ -1,5 +1,7 @@
 package de.jakob.lotm.gui.custom.manufacturing;
 
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
 import de.jakob.lotm.beyonders.artifacts.ArtifactForging;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeModifications;
 import de.jakob.lotm.beyonders.abilities.paragon.DivineManufacturingAbility;
@@ -164,6 +166,7 @@ public class ArtifactDesignMenu extends ManufacturingMenu {
 
     private ItemStack create() {
         ItemStack artifact = ArtifactDesigns.build(new SealedArtifactData(pathway, sequence, chosenAbilities(), chosenNegatives()));
+        CustomData.update(DataComponents.CUSTOM_DATA, artifact, tag -> tag.putBoolean("DivineManufactured", true));
         pathway = null;
         sequence = -1;
         negativesConfirmed = false;
