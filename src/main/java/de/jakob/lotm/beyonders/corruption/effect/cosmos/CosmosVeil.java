@@ -22,7 +22,6 @@ public final class CosmosVeil {
 
     private CosmosVeil() {}
 
-    /** Give someone Cosmos (what your command should call). */
     public static void grant(ServerPlayer player) {
         CorruptionManager.setPermanentTier(player, PATHWAY, CorruptionTier.MINOR);
     }
@@ -35,17 +34,15 @@ public final class CosmosVeil {
         return BeyonderData.isBeyonder(player) && BeyonderData.getSequence(player, false, true) <= REVEAL_SEQUENCE;
     }
 
-    /** True while the full veil (Cosmos held, below Sequence 2) is hiding other corruption from this player. */
     public static boolean veiled(ServerPlayer player, CorruptionComponent component) {
         return holds(component) && !revealed(player);
     }
 
-    /** Pathways that must not be sent to this player right now (empty once the veil lifts). */
     public static Set<String> hidden(ServerPlayer player, CorruptionComponent component) {
         if (revealed(player)) return Set.of();
         if (!holds(component)) {
-            forget(player);                 // Cosmos is gone: a future one starts fresh
-            return Set.of(PATHWAY);         // but progress towards it stays secret
+            forget(player);
+            return Set.of(PATHWAY);
         }
         Set<String> seen = seen(player, component);
         Set<String> hidden = new HashSet<>();
@@ -59,12 +56,10 @@ public final class CosmosVeil {
         return hidden(player, CorruptionManager.get(player)).contains(pathway);
     }
 
-    /** Forget what the player could see (called when Cosmos is lost). */
     public static void forget(ServerPlayer player) {
         player.getPersistentData().remove(SEEN_KEY);
     }
 
-    /** What the player could already see when the veil first fell. Taken once, the first time it is needed. */
     private static Set<String> seen(ServerPlayer player, CorruptionComponent component) {
         CompoundTag data = player.getPersistentData();
         Set<String> seen = new HashSet<>();

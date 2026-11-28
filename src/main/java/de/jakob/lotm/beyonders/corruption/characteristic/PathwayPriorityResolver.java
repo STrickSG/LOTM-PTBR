@@ -1,7 +1,9 @@
-package de.jakob.lotm.beyonders.corruption;
+package de.jakob.lotm.beyonders.corruption.characteristic;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CorruptionComponent;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
+import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;

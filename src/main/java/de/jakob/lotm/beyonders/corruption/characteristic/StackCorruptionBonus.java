@@ -1,4 +1,4 @@
-package de.jakob.lotm.beyonders.corruption;
+package de.jakob.lotm.beyonders.corruption.characteristic;
 
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.world.entity.LivingEntity;

@@ -5,7 +5,6 @@ import de.jakob.lotm.attachments.HistoricalVoidComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.HistoricalVoidSummoningAbility;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
-import de.jakob.lotm.beyonders.corruption.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.effect.cosmos.CosmosVeil;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientCorruptionCache;

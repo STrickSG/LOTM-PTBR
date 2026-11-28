@@ -2,7 +2,7 @@ package de.jakob.lotm.beyonders.corruption.source;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CorruptionComponent;
-import de.jakob.lotm.beyonders.corruption.CorruptionImmunity;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionImmunity;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionResistance;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;

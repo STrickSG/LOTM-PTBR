@@ -1,5 +1,5 @@
 
-package de.jakob.lotm.beyonders.corruption;
+package de.jakob.lotm.beyonders.corruption.source;
 
 public final class CorruptionSequenceScaling {
     private static final float NONE = 0f;

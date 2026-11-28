@@ -16,7 +16,6 @@ public abstract class CorruptionReductionAbility extends Ability {
         this.targetPathway = targetPathway;
         this.amount = amount;
     }
-    /** Override to pick the pathway dynamically, e.g. the caster's current pathway. */
     @Nullable
     protected String resolveTargetPathway(ServerPlayer player) {
         return targetPathway;
