@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.ParagonVfx;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.artifacts.ArtifactInfluenceHandler;
 import de.jakob.lotm.beyonders.artifacts.NegativeEffect;
@@ -70,6 +71,7 @@ public class AppraisalAbility extends Ability {
             return;
         }
         appraise(player, stack);
+        ParagonVfx.hologram(player, stack);
         level.playSound(null, player.blockPosition(), SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 1f, 1.2f);
     }
 

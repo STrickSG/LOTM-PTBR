@@ -14,7 +14,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DivineManufacturingAbility extends Ability {
-    public static final int MAX_DIVINE_SEQUENCE = 4;
 
     public DivineManufacturingAbility(String id) {
         super(id, 1f);

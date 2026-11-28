@@ -14,6 +14,8 @@ public final class ErrorClientFlags {
 
     public static volatile boolean decryptionActive = false;
 
+    public static volatile boolean controllerActive = false;
+
     public static volatile boolean observationFocusActive = false;
     public static volatile boolean treasureHunterActive = false;
 

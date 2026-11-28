@@ -29,13 +29,9 @@ import java.util.Set;
 public class BodyModificationMenu extends ManufacturingMenu {
     private static final int BASE_GOLEM_MODIFICATIONS = 2;
     private static final int ADVANCED_GOLEM_MODIFICATIONS = 4;
-    private static final int ADVANCED_SEQUENCE = 3;
     private static final int MASTER_GOLEM_MODIFICATIONS = 6;
-    private static final int MASTER_SEQUENCE = 2;
     private static final int ANGEL_GOLEM_MODIFICATIONS = 8;
-    private static final int ANGEL_SEQUENCE = 1;
     private static final int GOD_GOLEM_MODIFICATIONS = 10;
-    private static final int GOD_SEQUENCE = 0;
     private static final double GOLEM_RANGE = 8;
     private static final int MAX_STACK = 5;
 
@@ -81,10 +77,10 @@ public class BodyModificationMenu extends ManufacturingMenu {
     }
 
     private int golemLimit() {
-        if (sequence() <= GOD_SEQUENCE) return GOD_GOLEM_MODIFICATIONS;
-        if (sequence() <= ANGEL_SEQUENCE) return ANGEL_GOLEM_MODIFICATIONS;
-        if (sequence() <= MASTER_SEQUENCE) return MASTER_GOLEM_MODIFICATIONS;
-        return sequence() <= ADVANCED_SEQUENCE ? ADVANCED_GOLEM_MODIFICATIONS : BASE_GOLEM_MODIFICATIONS;
+        if (sequence() <= 0) return GOD_GOLEM_MODIFICATIONS;
+        if (sequence() <= 1) return ANGEL_GOLEM_MODIFICATIONS;
+        if (sequence() <= 2) return MASTER_GOLEM_MODIFICATIONS;
+        return sequence() <= 3 ? ADVANCED_GOLEM_MODIFICATIONS : BASE_GOLEM_MODIFICATIONS;
     }
 
     @Override

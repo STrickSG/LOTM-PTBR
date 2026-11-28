@@ -109,7 +109,7 @@ public class ArtifactDesignMenu extends ManufacturingMenu {
         }
         if (sequence < 0) {
             int highest = Math.max(ownSequence(), BeyonderData.getHighestImplementedSequence(pathway));
-            if (divine) highest = Math.max(highest, DivineManufacturingAbility.MAX_DIVINE_SEQUENCE);
+            if (divine) highest = Math.max(highest, 4);
             for (int candidate = 9; candidate >= highest; candidate--) add(options, costs, "Q:" + candidate, "sequence:" + candidate);
             return;
         }

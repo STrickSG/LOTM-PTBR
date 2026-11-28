@@ -34,7 +34,7 @@ public class KnowledgeParagonAbility extends Ability {
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
         if (level.isClientSide() || !(entity instanceof ServerPlayer player)) return;
-        player.openMenu(new SimpleMenuProvider((containerId, inventory, opener) -> new KnowledgeCraftingMenu(containerId, inventory, opener),
+        player.openMenu(new SimpleMenuProvider((containerId, inventory, opener) -> new KnowledgeCraftingMenu(containerId, inventory),
                 Component.translatable("ability.lotmcraft.knowledge.crafting")));
     }
 }

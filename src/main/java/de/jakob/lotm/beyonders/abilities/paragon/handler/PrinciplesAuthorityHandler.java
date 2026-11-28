@@ -7,9 +7,6 @@ import de.jakob.lotm.beyonders.abilities.paragon.InformationTransformationAbilit
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.StoneGolemEntity;
 import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -106,16 +103,6 @@ public final class PrinciplesAuthorityHandler {
         return find(entity, Principle.ELECTROMAGNETIC) != null;
     }
 
-    private static ParticleOptions particle(Principle principle) {
-        return switch (principle) {
-            case NEGATE_GRAVITY -> ParticleTypes.END_ROD;
-            case INCREASE_GRAVITY -> ParticleTypes.SQUID_INK;
-            case THIRD_LAW -> ParticleTypes.ENCHANTED_HIT;
-            case ELECTROMAGNETIC -> ParticleTypes.ELECTRIC_SPARK;
-            case ENHANCE_REALITY -> ParticleTypes.WAX_OFF;
-        };
-    }
-
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
@@ -172,7 +159,6 @@ public final class PrinciplesAuthorityHandler {
                 default -> {
                 }
             }
-            if (now % 10 == 0) ParticleUtil.spawnCircleParticles(level, particle(field.principle()), field.center().add(0, 0.2, 0), field.radius(), 48);
         }
         for (Entity entity : WEIGHTLESS) {
             if (!weightless.contains(entity) && entity.level() == level) entity.setNoGravity(false);

@@ -19,6 +19,7 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -30,12 +31,14 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
     private final int textureHeight;
     private final boolean center;
     private final List<Cube> cubes;
+    private final Map<String, float[]> textureSizes;
 
-    private DawnWeaponGeometry(int textureWidth, int textureHeight, boolean center, List<Cube> cubes) {
+    private DawnWeaponGeometry(int textureWidth, int textureHeight, boolean center, List<Cube> cubes, Map<String, float[]> textureSizes) {
         this.textureWidth = textureWidth;
         this.textureHeight = textureHeight;
         this.center = center;
         this.cubes = cubes;
+        this.textureSizes = textureSizes;
     }
 
     private static DawnWeaponGeometry read(JsonObject json, JsonDeserializationContext context) {
@@ -58,13 +61,24 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
             for (String name : faceJson.keySet()) {
                 Direction direction = Direction.byName(name);
                 if (direction == null) continue;
-                var uvJson = faceJson.getAsJsonObject(name).getAsJsonArray("uv");
-                faces.add(new Face(direction, new float[]{uvJson.get(0).getAsFloat(), uvJson.get(1).getAsFloat(), uvJson.get(2).getAsFloat(), uvJson.get(3).getAsFloat()}));
+                JsonObject face = faceJson.getAsJsonObject(name);
+                var uvJson = face.getAsJsonArray("uv");
+                String texture = face.has("texture") ? face.get("texture").getAsString() : "weapon";
+                int uvRotation = face.has("rotation") ? face.get("rotation").getAsInt() : 0;
+                faces.add(new Face(direction, new float[]{uvJson.get(0).getAsFloat(), uvJson.get(1).getAsFloat(), uvJson.get(2).getAsFloat(), uvJson.get(3).getAsFloat()}, texture, uvRotation));
             }
             cubes.add(new Cube(from, to, origin, rotation, faces));
         }
         boolean center = !json.has("center") || json.get("center").getAsBoolean();
-        return new DawnWeaponGeometry(width, height, center, cubes);
+        Map<String, float[]> textureSizes = new HashMap<>();
+        if (json.has("texture_sizes")) {
+            JsonObject sizes = json.getAsJsonObject("texture_sizes");
+            for (String key : sizes.keySet()) {
+                var size = sizes.getAsJsonArray(key);
+                textureSizes.put(key, new float[]{size.get(0).getAsFloat(), size.get(1).getAsFloat()});
+            }
+        }
+        return new DawnWeaponGeometry(width, height, center, cubes, textureSizes);
     }
 
     private static float[] vec(JsonObject json, String key) {
@@ -74,7 +88,8 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
 
     @Override
     public BakedModel bake(IGeometryBakingContext context, net.minecraft.client.resources.model.ModelBaker baker, Function<net.minecraft.client.resources.model.Material, TextureAtlasSprite> spriteGetter, net.minecraft.client.resources.model.ModelState modelState, ItemOverrides overrides) {
-        TextureAtlasSprite sprite = spriteGetter.apply(context.getMaterial("weapon"));
+        Map<String, TextureAtlasSprite> sprites = new HashMap<>();
+        TextureAtlasSprite particle = spriteGetter.apply(context.getMaterial(context.hasMaterial("particle") ? "particle" : "weapon"));
         List<Vector3f> corners = new ArrayList<>();
         for (Cube cube : cubes) {
             for (int i = 0; i < 8; i++) corners.add(rotate(cube.corner(i), cube.origin, cube.rotation));
@@ -97,6 +112,8 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
         List<BakedQuad> quads = new ArrayList<>();
         for (Cube cube : cubes) {
             for (Face face : cube.faces) {
+                TextureAtlasSprite sprite = sprites.computeIfAbsent(face.texture, key -> spriteGetter.apply(context.getMaterial(key)));
+                float[] size = textureSizes.getOrDefault(face.texture, new float[]{textureWidth, textureHeight});
                 int[] data = new int[32];
                 Vector3f normal = rotate(new Vector3f(face.direction.getStepX(), face.direction.getStepY(), face.direction.getStepZ()), new float[]{0, 0, 0}, cube.rotation);
                 for (int vertex = 0; vertex < 4; vertex++) {
@@ -104,15 +121,16 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
                     float[] box = cube.box();
                     Vector3f point = rotate(new Vector3f(box[info.xFace], box[info.yFace], box[info.zFace]), cube.origin, cube.rotation);
                     point.set((point.x - shiftX) / 16.0F, (point.y - shiftY) / 16.0F, (point.z - shiftZ) / 16.0F);
-                    float u = (vertex == 0 || vertex == 1) ? face.uv[0] : face.uv[2];
-                    float v = (vertex == 0 || vertex == 3) ? face.uv[1] : face.uv[3];
+                    int shifted = (vertex + face.uvRotation / 90) % 4;
+                    float u = (shifted == 0 || shifted == 1) ? face.uv[0] : face.uv[2];
+                    float v = (shifted == 0 || shifted == 3) ? face.uv[1] : face.uv[3];
                     int index = vertex * 8;
                     data[index] = Float.floatToRawIntBits(point.x);
                     data[index + 1] = Float.floatToRawIntBits(point.y);
                     data[index + 2] = Float.floatToRawIntBits(point.z);
                     data[index + 3] = -1;
-                    data[index + 4] = Float.floatToRawIntBits(sprite.getU(u / textureWidth));
-                    data[index + 5] = Float.floatToRawIntBits(sprite.getV(v / textureHeight));
+                    data[index + 4] = Float.floatToRawIntBits(sprite.getU(u / size[0]));
+                    data[index + 5] = Float.floatToRawIntBits(sprite.getV(v / size[1]));
                 }
                 quads.add(new BakedQuad(data, -1, Direction.getNearest(normal.x, normal.y, normal.z), sprite, true, false));
             }
@@ -121,7 +139,7 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
         for (Direction direction : Direction.values()) culled.put(direction, List.of());
         ResourceLocation renderType = context.getRenderTypeHint();
         RenderTypeGroup renderTypes = renderType == null ? RenderTypeGroup.EMPTY : context.getRenderType(renderType);
-        return new SimpleBakedModel(List.copyOf(quads), culled, false, false, true, sprite, context.getTransforms(), ItemOverrides.EMPTY, renderTypes);
+        return new SimpleBakedModel(List.copyOf(quads), culled, false, false, true, particle, context.getTransforms(), ItemOverrides.EMPTY, renderTypes);
     }
 
     private static Vector3f rotate(Vector3f point, float[] origin, float[] rotation) {
@@ -153,6 +171,6 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
         }
     }
 
-    private record Face(Direction direction, float[] uv) {
+    private record Face(Direction direction, float[] uv, String texture, int uvRotation) {
     }
 }

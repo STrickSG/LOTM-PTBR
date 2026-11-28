@@ -156,7 +156,6 @@ public class TwilightSwordAbility extends ToggleAbility {
                 .build();
         ItemStack sword = ArsenalOfDawnAbility.create(ModItems.TWILIGHT_SWORD.get(), ArsenalOfDawnAbility.TWILIGHT_SWORD, modifiers);
         sword.set(DataComponents.ITEM_NAME, Component.translatable("item.lotmcraft.twilight_sword").withColor(TwilightAging.TWILIGHT_TEXT));
-        sword.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         return sword;
     }
 

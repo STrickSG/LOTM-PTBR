@@ -1,5 +1,9 @@
 package de.jakob.lotm.network.packets.handlers;
 
+import de.jakob.lotm.network.packets.toClient.ItemHologramPacket;
+import de.jakob.lotm.network.packets.toClient.ParagonVfxPacket;
+import de.jakob.lotm.rendering.paragon.HologramManager;
+import de.jakob.lotm.rendering.paragon.VfxManager;
 import de.jakob.lotm.gui.custom.math_maze.MathMazeReopener;
 import de.jakob.lotm.gui.custom.characteristic_passing.MythicalRebirthScreen;
 import de.jakob.lotm.gui.custom.characteristic_passing.CharacteristicDuelScreen;
@@ -171,6 +175,14 @@ public class ClientHandler {
 
     public static void openMathMaze(List<String> problems, int correct) {
         MathMazeReopener.show(problems, correct);
+    }
+
+    public static void onParagonVfx(ParagonVfxPacket packet) {
+        VfxManager.spawn(packet);
+    }
+
+    public static void onItemHologram(ItemHologramPacket packet) {
+        HologramManager.spawn(packet);
     }
 
     public static void openArtifactForging(long seed, float threshold) {

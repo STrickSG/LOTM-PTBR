@@ -47,6 +47,7 @@ public class EnvironmentControllerAbility extends ToggleAbility {
     public void start(Level level, LivingEntity entity) {
         if (level.isClientSide) {
             ErrorClientFlags.decryptionActive = true;
+            ErrorClientFlags.controllerActive = true;
             entity.playSound(SoundEvents.BEACON_ACTIVATE, 1, 1.4f);
             return;
         }
@@ -85,6 +86,7 @@ public class EnvironmentControllerAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         if (level.isClientSide) {
             ErrorClientFlags.decryptionActive = false;
+            ErrorClientFlags.controllerActive = false;
             return;
         }
         if (entity instanceof ServerPlayer player) {

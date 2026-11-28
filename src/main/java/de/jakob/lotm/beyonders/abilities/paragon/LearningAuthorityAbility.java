@@ -1,11 +1,12 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import de.jakob.lotm.network.packets.toClient.ParagonVfxPacket;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.ParagonVfx;
 import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -45,7 +46,7 @@ public class LearningAuthorityAbility extends Ability {
         UUID id = target.getUUID();
         DivinationAbility.DIVINATION_IMMUNE.add(id);
         ServerScheduler.scheduleDelayed(DURATION, () -> DivinationAbility.DIVINATION_IMMUNE.remove(id), serverLevel);
-        serverLevel.sendParticles(ParticleTypes.ENCHANT, target.getX(), target.getEyeY(), target.getZ(), 60, 0.4, 0.6, 0.4, 0.6);
+        ParagonVfx.self(ParagonVfxPacket.LEARNING, target);
         serverLevel.playSound(null, target.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 0.6f);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.learning_authority.applied", target.getDisplayName()).withStyle(ChatFormatting.GOLD));
     }

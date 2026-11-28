@@ -52,7 +52,6 @@ public final class GolemHandler {
     private static final double ASSIST_RANGE = 32;
     private static final double UNIQUENESS_RANGE = 16;
     private static final int ARMY_SIZE = 5;
-    private static final int ARMY_SEQUENCE = 3;
     private static final ResourceLocation ENHANCED_HEALTH = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "golem_enhanced_health");
     private static final ResourceLocation ENHANCED_DAMAGE = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "golem_enhanced_damage");
 
@@ -128,9 +127,9 @@ public final class GolemHandler {
         }
         if (tier.id().equals("army")) {
             List<String> pathways = BeyonderData.implementedPathways.stream().distinct()
-                    .filter(pathway -> !pathway.equals("paragon") && BeyonderData.getHighestImplementedSequence(pathway) <= ARMY_SEQUENCE).toList();
+                    .filter(pathway -> !pathway.equals("paragon") && BeyonderData.getHighestImplementedSequence(pathway) <= 3).toList();
             if (!pathways.isEmpty()) {
-                BeyonderData.setBeyonder(golem, pathways.get(level.random.nextInt(pathways.size())), ARMY_SEQUENCE, true, true, true, false);
+                BeyonderData.setBeyonder(golem, pathways.get(level.random.nextInt(pathways.size())), 3, true, true, true, false);
                 golem.goalSelector.addGoal(4, new AbilityUseGoal(golem));
                 golem.setHealth(golem.getMaxHealth());
             }

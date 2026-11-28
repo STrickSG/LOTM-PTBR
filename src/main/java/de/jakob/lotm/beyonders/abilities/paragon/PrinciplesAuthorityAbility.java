@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import de.jakob.lotm.network.packets.toClient.ParagonVfxPacket;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.ParagonVfx;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.PrinciplesAuthorityHandler;
 import net.minecraft.server.level.ServerLevel;
@@ -45,6 +47,13 @@ public class PrinciplesAuthorityAbility extends SelectableAbility {
         PrinciplesAuthorityHandler.Principle[] principles = PrinciplesAuthorityHandler.Principle.values();
         if (abilityIndex < 0 || abilityIndex >= principles.length) return;
         PrinciplesAuthorityHandler.create(serverLevel, entity, principles[abilityIndex]);
+        switch (principles[abilityIndex]) {
+            case NEGATE_GRAVITY -> ParagonVfx.zone(serverLevel, ParagonVfxPacket.NGRAV, entity.position(), entity.getYRot());
+            case INCREASE_GRAVITY -> ParagonVfx.zone(serverLevel, ParagonVfxPacket.INGRAV, entity.position(), entity.getYRot());
+            case THIRD_LAW -> ParagonVfx.zone(serverLevel, ParagonVfxPacket.DISTORT_LAW, entity.position(), entity.getYRot());
+            case ELECTROMAGNETIC -> ParagonVfx.zone(serverLevel, ParagonVfxPacket.DISTORT_E, entity.position(), entity.getYRot());
+            case ENHANCE_REALITY -> ParagonVfx.enhanceReality(serverLevel, entity);
+        }
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2f, 0.6f);
     }
 }

@@ -1,5 +1,6 @@
 package de.jakob.lotm;
 
+import de.jakob.lotm.gui.custom.knowledge_crafting.KnowledgeCraftingScreen;
 import de.jakob.lotm.entity.client.severed_limb.SeveredLimbEntityRenderer;
 import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
 import de.jakob.lotm.gui.custom.manufacturing.ArtifactSummonMenu;
@@ -548,6 +549,7 @@ public class LOTMCraft
             event.register(ModMenuTypes.ARTIFACT_SUMMON_MENU.get(), ManufacturingScreen<ArtifactSummonMenu>::new);
             event.register(ModMenuTypes.MODIFY_KNOWLEDGE_MENU.get(), ManufacturingScreen<ModifyKnowledgeMenu>::new);
             event.register(ModMenuTypes.DIVINE_MANUFACTURING_MENU.get(), ManufacturingScreen<ArtifactDesignMenu>::new);
+            event.register(ModMenuTypes.KNOWLEDGE_CRAFTING_MENU.get(), KnowledgeCraftingScreen::new);
         }
 
         @SubscribeEvent

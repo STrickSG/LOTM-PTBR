@@ -1,12 +1,15 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.effect.MobEffects;
+import de.jakob.lotm.network.packets.toClient.ParagonVfxPacket;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.ParagonVfx;
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
 import net.minecraft.world.phys.Vec3;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.StorytellingHandler;
 import java.util.Arrays;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -22,7 +25,6 @@ import de.jakob.lotm.util.helper.ParticleUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -35,7 +37,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,27 +45,18 @@ import java.util.Map;
 
 public class CivilizationAuthorityAbility extends SelectableAbility {
     private static final int TARGET_RANGE = 30;
-    private static final int TEMPLE_HALF = 3;
-    private static final int TEMPLE_HEIGHT = 5;
-    private static final int TEMPLE_TICKS = 20 * 60;
     private static final int WALL_HALF_WIDTH = 7;
     private static final int WALL_HEIGHT = 8;
     private static final int WALL_DISTANCE = 4;
     private static final int WALL_TICKS = 20 * 20;
     private static final int WALL_PARTICLE_INTERVAL = 3;
-    private static final DustParticleOptions WALL_DUST = new DustParticleOptions(new Vector3f(0.03f, 0.02f, 0.05f), 3f);
     private static final double MEDICAL_RADIUS = 15;
-    private static final int GOD_SEQUENCE = 0;
     private static final int BASE_SUBABILITIES = 7;
     private static final int FALL_RANGE = 60;
     private static final int FALL_DELAY = 40;
     private static final float FALL_POWER = 14f;
     private static final double FALL_RADIUS = 18;
     private static final float FALL_DAMAGE = 120f;
-    private static final BlockState[] TEMPLE_BLOCKS = {
-            Blocks.COBBLESTONE.defaultBlockState(), Blocks.MOSSY_COBBLESTONE.defaultBlockState(),
-            Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), Blocks.CRACKED_STONE_BRICKS.defaultBlockState()
-    };
 
     public CivilizationAuthorityAbility(String id) {
         super(id, 3f);
@@ -101,7 +93,7 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
     @Override
     public String[] getSequenceDependantAbilityNames(int sequence) {
         String[] names = getAllAbilityNames();
-        return sequence <= GOD_SEQUENCE ? names : Arrays.copyOf(names, BASE_SUBABILITIES);
+        return sequence <= 0 ? names : Arrays.copyOf(names, BASE_SUBABILITIES);
     }
 
     @Override
@@ -116,7 +108,7 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
             case 5 -> transport(entity);
             case 6 -> {
                 CivilizationHandler.createFailureZone(serverLevel, entity);
-                ParticleUtil.spawnCircleParticles(serverLevel, ParticleTypes.REVERSE_PORTAL, entity.position().add(0, 0.2, 0), 30, 120);
+                ParagonVfx.point(serverLevel, ParagonVfxPacket.TRANSPORT, entity.position(), entity.getYRot());
                 serverLevel.playSound(null, entity.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 2f, 0.6f);
             }
             case 7 -> fall(serverLevel, entity);
@@ -128,10 +120,9 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
 
     private void fall(ServerLevel level, LivingEntity entity) {
         Vec3 target = AbilityUtil.getTargetLocation(entity, FALL_RANGE, 2f);
-        EffectManager.playEffect(EffectIds.MIRACLE, target.x, target.y, target.z, level);
+        ParagonVfx.point(level, ParagonVfxPacket.FALL, target, entity.getYRot());
         level.playSound(null, BlockPos.containing(target), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 3f, 0.5f);
         level.playSound(null, BlockPos.containing(target), SoundEvents.VILLAGER_CELEBRATE, SoundSource.PLAYERS, 3f, 0.8f);
-        ParticleUtil.spawnSphereParticles(level, ParticleTypes.HAPPY_VILLAGER, target, 10, 200);
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
         ServerScheduler.scheduleDelayed(FALL_DELAY, () -> {
             level.explode(entity, target.x, target.y, target.z, FALL_POWER, griefing,
@@ -139,8 +130,6 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
             for (LivingEntity victim : AbilityUtil.getNearbyEntities(entity, level, target, FALL_RADIUS)) {
                 victim.hurt(ModDamageTypes.source(level, ModDamageTypes.IMPACT, entity), FALL_DAMAGE);
             }
-            ParticleUtil.spawnSphereParticles(level, ParticleTypes.EXPLOSION_EMITTER, target, 6, 30);
-            ParticleUtil.spawnSphereParticles(level, ParticleTypes.LARGE_SMOKE, target, FALL_RADIUS, 300);
         }, level);
     }
 
@@ -151,19 +140,21 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
             return;
         }
         BlockPos center = target.blockPosition();
-        target.teleportTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
-        for (int x = -TEMPLE_HALF; x <= TEMPLE_HALF; x++) {
-            for (int z = -TEMPLE_HALF; z <= TEMPLE_HALF; z++) {
-                for (int y = -1; y <= TEMPLE_HEIGHT; y++) {
-                    boolean shell = y == -1 || y == TEMPLE_HEIGHT || Math.abs(x) == TEMPLE_HALF || Math.abs(z) == TEMPLE_HALF;
-                    if (!shell) continue;
-                    boolean corner = Math.abs(x) == TEMPLE_HALF && Math.abs(z) == TEMPLE_HALF;
-                    BlockState state = corner ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : TEMPLE_BLOCKS[level.getRandom().nextInt(TEMPLE_BLOCKS.length)];
-                    CivilizationHandler.placeTemporary(level, center.offset(x, y, z), state, TEMPLE_TICKS);
-                }
-            }
-        }
+        ParagonVfx.targeted(level, ParagonVfxPacket.SEAL, entity, target);
         level.playSound(null, center, SoundEvents.STONE_PLACE, SoundSource.PLAYERS, 2f, 0.6f);
+        int duration = BeyonderData.getSequence(entity) > BeyonderData.getSequence(target) ? 20 : 20 * 5;
+        BeyonderData.addModifierWithTimeLimit(target, "sealed", .6, duration);
+        AbilityUtil.sealAllTargetAbilities(entity, target, "sealed", duration);
+        boolean freezeAi = !(target instanceof Player) && !BeyonderData.isBeyonder(target) && target instanceof Mob;
+        if (freezeAi) ((Mob) target).setNoAi(true);
+        ServerScheduler.scheduleForDuration(0, 4, duration, () -> {
+            if (!target.isAlive()) return;
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 100, false, false, false));
+            target.setDeltaMovement(Vec3.ZERO);
+            target.hurtMarked = true;
+        }, () -> {
+            if (freezeAi) ((Mob) target).setNoAi(false);
+        }, level);
     }
 
     private void fortify(ServerLevel level, LivingEntity entity) {
@@ -177,13 +168,12 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
                 if (CivilizationHandler.placeTemporary(level, pos, Blocks.BARRIER.defaultBlockState(), WALL_TICKS)) wall.add(pos);
             }
         }
+        ParagonVfx.fortress(level, Vec3.atBottomCenterOf(base), entity.getYRot());
         level.playSound(null, base, SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.6f, 1.6f);
         level.playSound(null, base, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 2f, 0.6f);
         ServerScheduler.scheduleForDuration(0, WALL_PARTICLE_INTERVAL, WALL_TICKS, () -> {
             for (BlockPos pos : wall) {
                 Vec3 center = pos.getCenter();
-                level.sendParticles(WALL_DUST, center.x, center.y, center.z, 2, 0.4, 0.4, 0.4, 0);
-                if (level.getRandom().nextInt(4) == 0) level.sendParticles(ParticleTypes.SQUID_INK, center.x, center.y, center.z, 1, 0.3, 0.3, 0.3, 0.01);
                 for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, level, center, 1f)) {
                     if (AllyUtil.areAllies(entity, target)) continue;
                     Vec3 knockback = target.position().subtract(center).normalize().add(0, .2, 0).scale(1.4f);

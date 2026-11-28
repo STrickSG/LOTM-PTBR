@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.ParagonVfx;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.gui.custom.manufacturing.KnowledgeSpiritMenu;
@@ -50,6 +51,7 @@ public class KnowledgeSpiritAbility extends SelectableAbility {
                     AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.knowledge_spirit.no_book").withStyle(ChatFormatting.RED));
                     return;
                 }
+                ParagonVfx.corruptTome(player);
                 player.openMenu(new SimpleMenuProvider((containerId, inventory, opener) -> new KnowledgeSpiritMenu(containerId, inventory),
                         Component.translatable("ability.lotmcraft.knowledge_spirit.corrupt_tome")));
             }

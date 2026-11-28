@@ -1,5 +1,7 @@
 package de.jakob.lotm.gui;
 
+import net.minecraft.world.flag.FeatureFlags;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeCraftingMenu;
 import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
 import de.jakob.lotm.gui.custom.manufacturing.ArtifactSummonMenu;
 import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignMenu;
@@ -155,6 +157,9 @@ public class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<BodyModificationMenu>> BODY_MODIFICATION_MENU =
             MENU_TYPES.register("body_modification_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new BodyModificationMenu(id, inventory, buf != null && buf.readableBytes() > 0 ? buf.readVarInt() : -1)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<KnowledgeCraftingMenu>> KNOWLEDGE_CRAFTING_MENU =
+            MENU_TYPES.register("knowledge_crafting_menu", () -> new MenuType<>(KnowledgeCraftingMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public static final DeferredHolder<MenuType<?>, MenuType<GolemCreationMenu>> GOLEM_CREATION_MENU =
             MENU_TYPES.register("golem_creation_menu", () -> IMenuTypeExtension.create((id, inventory, buf) -> new GolemCreationMenu(id, inventory)));

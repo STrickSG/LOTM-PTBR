@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import de.jakob.lotm.network.packets.toClient.ParagonVfxPacket;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.ParagonVfx;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerPlayer;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.MathMaze;
@@ -10,7 +12,6 @@ import de.jakob.lotm.beyonders.abilities.visionary.DreamMazeAbility;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -67,7 +68,7 @@ public class EducationAuthorityAbility extends SelectableAbility {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, TARGET_RANGE, 1.5f, true, true);
         if (target == null) target = entity;
         target.addEffect(new MobEffectInstance(ModEffects.INCREASED_INTELLIGENCE, INTELLIGENCE_DURATION, 0, false, false, false));
-        level.sendParticles(ParticleTypes.ENCHANT, target.getX(), target.getEyeY(), target.getZ(), 60, 0.4, 0.5, 0.4, 1);
+        ParagonVfx.self(ParagonVfxPacket.INT, target);
         level.playSound(null, target.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1.2f);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.education_authority.intelligence_granted", target.getDisplayName()).withStyle(ChatFormatting.GOLD));
         if (target != entity) AbilityUtil.sendActionBar(target, Component.translatable("ability.lotmcraft.education_authority.intelligence_received").withStyle(ChatFormatting.GOLD));
@@ -87,7 +88,7 @@ public class EducationAuthorityAbility extends SelectableAbility {
         if (!(LOTMCraft.abilityHandler.getById("dream_maze_ability") instanceof DreamMazeAbility maze)) return;
         DreamMazeData data = DreamMazeData.get(level.getServer());
         if (data.isOccupant(target.getUUID())) return;
-        level.sendParticles(ParticleTypes.ENCHANT, target.getX(), target.getEyeY(), target.getZ(), 80, 0.5, 0.8, 0.5, 1);
+        ParagonVfx.targeted(level, ParagonVfxPacket.MAZE, entity, target);
         maze.sendIntoDreamMaze(target, entity.getUUID(), level, data);
         if (target instanceof ServerPlayer player) MathMaze.trap(player);
     }

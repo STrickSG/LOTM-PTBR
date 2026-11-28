@@ -1,11 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.ParagonVfx;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -34,7 +34,6 @@ public class LifeExtractionAbility extends SelectableAbility {
     private static final int LIFETIME = 25;
     private static final double HIT_RADIUS = 0.9;
     private static final double AREA_RADIUS = 8;
-    private static final int AREA_SEQUENCE = 3;
     private static final float ABSORB_FRACTION = 0.25f;
     private static final float DAMAGE_PER_GEM = 3f;
     private static final DustParticleOptions LIFE = new DustParticleOptions(new Vector3f(0.3f, 0.95f, 0.45f), 1.1f);
@@ -68,7 +67,7 @@ public class LifeExtractionAbility extends SelectableAbility {
     @Override
     public String[] getSequenceDependantAbilityNames(int sequence) {
         String[] names = getAllAbilityNames();
-        return sequence <= AREA_SEQUENCE ? names : Arrays.copyOf(names, 2);
+        return sequence <= 3 ? names : Arrays.copyOf(names, 2);
     }
 
     private static boolean isWood(BlockState state) {
@@ -81,7 +80,7 @@ public class LifeExtractionAbility extends SelectableAbility {
         if (!(level instanceof ServerLevel serverLevel)) return;
         boolean absorb = abilityIndex % 2 == 0;
         if (abilityIndex >= 2) {
-            if (BeyonderData.getSequence(entity) > AREA_SEQUENCE && !(entity instanceof Player player && player.isCreative())) return;
+            if (BeyonderData.getSequence(entity) > 3 && !(entity instanceof Player player && player.isCreative())) return;
             castArea(serverLevel, entity, absorb);
             return;
         }
@@ -91,12 +90,13 @@ public class LifeExtractionAbility extends SelectableAbility {
         Vec3[] position = {entity.getEyePosition().add(direction.scale(0.8))};
         boolean[] done = {false};
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.SCULK_CLICKING, SoundSource.PLAYERS, 1f, 1.4f);
+        if (absorb) ParagonVfx.absorb(serverLevel, entity, 40);
 
         ServerScheduler.scheduleForDuration(0, 1, LIFETIME, () -> {
             if (done[0]) return;
             for (double travelled = 0; travelled < SPEED; travelled += 0.5) {
                 Vec3 point = position[0].add(direction.scale(travelled));
-                serverLevel.sendParticles(LIFE, point.x, point.y, point.z, 2, 0.05, 0.05, 0.05, 0);
+                if (!absorb) serverLevel.sendParticles(LIFE, point.x, point.y, point.z, 2, 0.05, 0.05, 0.05, 0);
                 BlockPos pos = BlockPos.containing(point);
                 BlockState state = serverLevel.getBlockState(pos);
                 if (isWood(state)) {
@@ -114,6 +114,7 @@ public class LifeExtractionAbility extends SelectableAbility {
                         other -> other != entity && other.isAlive() && other.getBoundingBox().inflate(HIT_RADIUS / 2).contains(point)
                                 && !(other instanceof Player player && (player.isCreative() || player.isSpectator())) && AbilityUtil.mayTarget(entity, other));
                 if (hits.isEmpty()) continue;
+                if (!absorb) ParagonVfx.absorbLife(serverLevel, entity, List.of(hits.getFirst()));
                 drain(serverLevel, entity, List.of(hits.getFirst()), damage, absorb);
                 done[0] = true;
                 return;
@@ -124,11 +125,9 @@ public class LifeExtractionAbility extends SelectableAbility {
 
     private void castArea(ServerLevel level, LivingEntity entity, boolean absorb) {
         level.playSound(null, entity.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 1f, 1.6f);
-        ParticleUtil.spawnSphereParticles(level, LIFE, entity.position().add(0, 1, 0), AREA_RADIUS, 120);
         List<LivingEntity> targets = AbilityUtil.getNearbyEntities(entity, level, entity.position(), AREA_RADIUS);
-        for (LivingEntity target : targets) {
-            ParticleUtil.drawParticleLine(level, LIFE, target.position().add(0, target.getBbHeight() / 2, 0), entity.position().add(0, 1, 0), 0.4, 1);
-        }
+        if (absorb) ParagonVfx.absorbLife(level, entity, targets);
+        else ParagonVfx.crystalLife(level, entity);
         drain(level, entity, targets, baseDamage, absorb);
     }
 

@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import de.jakob.lotm.network.packets.toClient.ParagonVfxPacket;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.ParagonVfx;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.artifacts.ArtifactInfluenceHandler;
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionImmunity;
@@ -14,10 +16,8 @@ import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -140,8 +140,7 @@ public class RealityKnowledgeAbility extends SelectableAbility {
                 destroyed++;
             }
         }
-        ParticleUtil.spawnSphereParticles(level, ParticleTypes.ENCHANT, entity.position(), DESTRUCTION_RADIUS, 600);
-        ParticleUtil.spawnSphereParticles(level, ParticleTypes.END_ROD, entity.position(), DESTRUCTION_RADIUS, 200);
+        ParagonVfx.zone(level, ParagonVfxPacket.DIST_INF, entity.position(), entity.getYRot());
         level.playSound(null, entity.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3f, 0.5f);
     }
 
@@ -158,8 +157,7 @@ public class RealityKnowledgeAbility extends SelectableAbility {
                 CorruptionManager.setPermanentTier(player, pathway, CorruptionTier.MAJOR);
             }
         }
-        ParticleUtil.drawParticleLine(level, ParticleTypes.SCULK_SOUL, entity.getEyePosition(), target.getEyePosition(), 0.4, 2);
-        level.sendParticles(ParticleTypes.SCULK_SOUL, target.getX(), target.getEyeY(), target.getZ(), 40, 0.4, 0.5, 0.4, 0.05);
+        ParagonVfx.targeted(level, ParagonVfxPacket.COR_KNOW, entity, target);
         level.playSound(null, target.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 2f, 0.6f);
     }
 }

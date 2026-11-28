@@ -1230,6 +1230,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                ParagonVfxPacket.TYPE,
+                ParagonVfxPacket.STREAM_CODEC,
+                ParagonVfxPacket::handle
+        );
+
+        registrar.playToClient(
+                ItemHologramPacket.TYPE,
+                ItemHologramPacket.STREAM_CODEC,
+                ItemHologramPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenArtifactForgingPacket.TYPE,
                 OpenArtifactForgingPacket.STREAM_CODEC,
                 OpenArtifactForgingPacket::handle

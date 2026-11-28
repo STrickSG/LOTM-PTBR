@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.paragon.handler;
 
+import net.minecraft.world.phys.Vec3;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionImmunity;
@@ -96,7 +97,7 @@ public final class KnowledgeSpiritHandler {
         LivingEntity target = AbilityUtil.getTargetEntity(caster, TARGET_RANGE, 1.5f, true, true);
         if (target == null) target = caster;
         target.getPersistentData().putUUID(INFECT_KEY, caster.getUUID());
-        caster.serverLevel().sendParticles(ParticleTypes.SOUL, target.getX(), target.getEyeY(), target.getZ(), 15, 0.3, 0.4, 0.3, 0.01);
+        ParagonVfx.hiddenFunnel(caster.serverLevel(), caster);
         caster.level().playSound(null, target.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1f, 1.2f);
         AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.knowledge_spirit.infected", target.getDisplayName()).withStyle(ChatFormatting.GOLD));
     }
@@ -135,6 +136,10 @@ public final class KnowledgeSpiritHandler {
                 label = Component.literal(readable(key));
             }
         }
+        BlockPos looked = AbilityUtil.getTargetBlock(caster, TARGET_RANGE);
+        if (target != null) ParagonVfx.hiddenOnEntity(level, caster, target);
+        else if (!level.getBlockState(looked).isAir()) ParagonVfx.hiddenOnBlock(level, caster, Vec3.atCenterOf(looked).add(0, 0.5, 0), new Vec3(0, 1, 0));
+        else ParagonVfx.hiddenAbsorb(level, caster);
         int sequence = BeyonderData.isBeyonder(caster) ? BeyonderData.getSequence(caster, false, true) : 9;
         PENDING.put(caster.getUUID(), new Pending(kind, key, sequence));
         PendingTeleportRequests.arm(caster, TeleportUse.FALSE_INFORMATION, Double.POSITIVE_INFINITY, 20 * 60);
@@ -157,6 +162,7 @@ public final class KnowledgeSpiritHandler {
         FALSE_INFO.removeIf(info -> info.kind().equals(pending.kind()) && info.key().equals(pending.key()));
         FALSE_INFO.add(new FalseInfo(pending.kind(), pending.key(), caster.getUUID(), pos.getX(), pos.getZ(), pending.casterSequence(),
                 caster.serverLevel().getGameTime() + FALSE_DURATION));
+        ParagonVfx.hiddenAbsorb(caster.serverLevel(), caster);
         caster.level().playSound(null, caster.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 0.7f);
         AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.knowledge_spirit.false_planted").withStyle(ChatFormatting.GOLD));
     }

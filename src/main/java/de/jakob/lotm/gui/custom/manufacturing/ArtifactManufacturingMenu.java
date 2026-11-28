@@ -36,7 +36,6 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
     private static final float COST_PER_SEQUENCE = 100f;
     private static final int[] NEGATIVES_PER_GRADE = {4, 3, 2, 1};
     private static final int[] ABILITY_LIMIT = {3, 2, 2, 1};
-    private static final int MAX_STRONGER_SEQUENCES = 2;
     private static final String SEED_KEY = "lotm_manufacturing_seed";
     private static final long OPTION_SALT = 0x9E3779B97F4A7C15L;
     private static final long STAGE_SALT = 0x5DEECE66DL;
@@ -79,7 +78,7 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
     private boolean tooStrong(BeyonderCharacteristicItem characteristic) {
         if (player.isCreative()) return false;
         int sequence = BeyonderData.isBeyonder(player) ? BeyonderData.getSequence(player, false, true) : 10;
-        return sequence - characteristic.getSequence() >= MAX_STRONGER_SEQUENCES;
+        return sequence - characteristic.getSequence() >= 2;
     }
 
     private boolean choosesFreely(BeyonderCharacteristicItem characteristic) {

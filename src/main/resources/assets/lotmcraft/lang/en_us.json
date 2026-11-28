@@ -6878,5 +6878,7 @@
   "lotmcraft.math_maze.answer": "Answer",
   "lotmcraft.math_maze.submit": "Submit",
   "lotmcraft.math_maze.door_locked": "The doors will not open until you solve the problems",
-  "ability.lotmcraft.education_authority.door_resists": "This Door Beyonder is too close to your Sequence to be trapped in the maze"
+  "ability.lotmcraft.education_authority.door_resists": "This Door Beyonder is too close to your Sequence to be trapped in the maze",
+  "gui.lotmcraft.remove_all": "Remove all",
+  "gui.lotmcraft.controller": "Controller"
 }
