@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.artifacts;
 
+import net.minecraft.world.entity.player.Inventory;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.attachments.DoorAuthorityData;
@@ -369,7 +370,6 @@ public class SealedArtifactItem extends Item {
         if (player.tickCount % 20 == 0) ArtifactDurability.regen(stack, level.getGameTime());
 
         boolean generated = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED, false);
-        boolean failed = stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED_FAILED, false);
         if (generated) return;
 
         String baseType = stack.get(ModDataComponents.SEALED_ARTIFACT_BASE_TYPE);
@@ -378,8 +378,33 @@ public class SealedArtifactItem extends Item {
 
         if(baseType == null || sequence == null || path == null) return;
 
+        if (ArtifactForging.active(player)) return;
+        ArtifactForging.start(player, 0.9f, success -> resolve(stack, player, !success));
+    }
+
+    private static int slotOf(ServerPlayer player, ItemStack stack) {
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i) == stack) return i;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack candidate = inventory.getItem(i);
+            if (ItemStack.isSameItemSameComponents(candidate, stack) && !candidate.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED, false)) return i;
+        }
+        return -1;
+    }
+
+    private void resolve(ItemStack original, ServerPlayer player, boolean failed) {
+        int slot = slotOf(player, original);
+        if (slot < 0) return;
+        ItemStack stack = player.getInventory().getItem(slot);
+        if (stack.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED, false)) return;
+        ServerLevel level = player.serverLevel();
+        Integer sequence = stack.get(ModDataComponents.SEALED_ARTIFACT_GENERATED_SEQ);
+        String path = stack.get(ModDataComponents.SEALED_ARTIFACT_GENERATED_PATH);
+        if (sequence == null || path == null) return;
+
         if(!failed){
-            SealedArtifactData data = SealedArtifactHandler.createForStack(path, sequence, stack, CorruptedCharacteristics.isCorrupted(stack) ? 1 : 0);
+            SealedArtifactData data = stack.has(ModDataComponents.SEALED_ARTIFACT_DATA) ? stack.get(ModDataComponents.SEALED_ARTIFACT_DATA)
+                    : SealedArtifactHandler.createForStack(path, sequence, stack, CorruptedCharacteristics.isCorrupted(stack) ? 1 : 0);
 
             stack.set(ModDataComponents.SEALED_ARTIFACT_DATA, data);
             if (!stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.artifactName(stack));
@@ -393,7 +418,7 @@ public class SealedArtifactItem extends Item {
             level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_PLACE, player.getSoundSource(), 1.0f, 1.0f);
             player.closeContainer();
             Vec3 explosionPos = player.position().add(0, player.getBbHeight() / 2, 0);
-            ServerScheduler.scheduleDelayed(10, () -> EffectManager.playEffect(EffectIds.ARTIFACT_EXPLOSION, explosionPos.x, explosionPos.y, explosionPos.z, (ServerLevel) level));
+            ServerScheduler.scheduleDelayed(10, () -> EffectManager.playEffect(EffectIds.ARTIFACT_EXPLOSION, explosionPos.x, explosionPos.y, explosionPos.z, level));
             player.setDeltaMovement(new Vec3(level.random.nextDouble(), .65, level.random.nextDouble()).normalize());
             player.hurtMarked = true;
             player.getInventory().setItem(slot, newStack);

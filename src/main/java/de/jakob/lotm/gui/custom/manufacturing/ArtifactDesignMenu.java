@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.manufacturing;
 
+import de.jakob.lotm.beyonders.artifacts.ArtifactForging;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeModifications;
 import de.jakob.lotm.beyonders.abilities.paragon.DivineManufacturingAbility;
 import de.jakob.lotm.LOTMCraft;
@@ -150,7 +151,7 @@ public class ArtifactDesignMenu extends ManufacturingMenu {
         }
         else if (action.equals("confirm_backlash")) negativesConfirmed = true;
         else if (action.equals("save")) save(player);
-        else if (action.equals("create")) return create();
+        else if (action.equals("create") && !ArtifactForging.active(player)) ArtifactForging.forge(player, create(), ItemStack.EMPTY);
         return ItemStack.EMPTY;
     }
 

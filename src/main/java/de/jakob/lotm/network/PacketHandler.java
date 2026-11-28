@@ -1206,6 +1206,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenArtifactForgingPacket.TYPE,
+                OpenArtifactForgingPacket.STREAM_CODEC,
+                OpenArtifactForgingPacket::handle
+        );
+
+        registrar.playToServer(
+                ArtifactForgingResultPacket.TYPE,
+                ArtifactForgingResultPacket.STREAM_CODEC,
+                ArtifactForgingResultPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenSpatialCageScreenPacket.TYPE,
                 OpenSpatialCageScreenPacket.STREAM_CODEC,
                 OpenSpatialCageScreenPacket::handle

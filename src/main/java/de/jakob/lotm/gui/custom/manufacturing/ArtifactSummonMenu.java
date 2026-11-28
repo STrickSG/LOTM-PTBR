@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.manufacturing;
 
+import de.jakob.lotm.beyonders.artifacts.ArtifactForging;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.ArtifactDesigns;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.gui.ModMenuTypes;
@@ -39,8 +40,8 @@ public class ArtifactSummonMenu extends ManufacturingMenu {
     @Override
     protected ItemStack craft(ServerPlayer player, int option) {
         List<ItemStack> designs = ArtifactDesigns.get(player);
-        if (option < 0 || option >= designs.size()) return ItemStack.EMPTY;
-        player.closeContainer();
-        return ArtifactDesigns.manufacture(player.serverLevel(), designs.get(option));
+        if (option < 0 || option >= designs.size() || ArtifactForging.active(player)) return ItemStack.EMPTY;
+        ArtifactForging.forge(player, ArtifactDesigns.manufacture(player.serverLevel(), designs.get(option)), ItemStack.EMPTY);
+        return ItemStack.EMPTY;
     }
 }

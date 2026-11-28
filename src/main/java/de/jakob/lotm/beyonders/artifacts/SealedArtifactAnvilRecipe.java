@@ -91,11 +91,9 @@ public class SealedArtifactAnvilRecipe {
 
         // A Cryptologist with active Decryption already sees what the artifact will become before forging it
         if(!level.isClientSide
-                && !result.getOrDefault(ModDataComponents.SEALED_ARTIFACT_GENERATED_FAILED, false)
                 && AppraisalPassiveAbility.foresees(event.getPlayer(), characteristic.getSequence())) {
             result.set(ModDataComponents.SEALED_ARTIFACT_DATA,
                     SealedArtifactHandler.createForStack(characteristic.getPathway(), characteristic.getSequence(), result, CorruptedCharacteristics.isCorrupted(right) ? 1 : 0));
-            result.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
             result.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
         }
 

@@ -322,10 +322,12 @@ public class RequiemAbility extends SelectableAbility {
     private void soothSouls(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
         int duration = 20 * 90;
-        List<LivingEntity> targets = AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 16).stream()
-                .filter(target -> (SpiritHandler.isCapturableSpirit(target) || AbilityUtil.isUndead(target)) && target.getHealth() <= target.getMaxHealth() * 0.3f)
+        List<LivingEntity> souls = AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 16).stream()
+                .filter(target -> SpiritHandler.isCapturableSpirit(target) || AbilityUtil.isUndead(target))
                 .toList();
+        List<LivingEntity> targets = souls.stream().filter(target -> target.getHealth() <= target.getMaxHealth() * 0.3f).toList();
         if (targets.isEmpty()) {
+            AbilityUtil.sendActionBar(entity, Component.translatable(souls.isEmpty() ? "ability.lotmcraft.requiem.souls_none" : "ability.lotmcraft.requiem.souls_health").withColor(0xFF3300b5));
             refund(entity);
             return;
         }

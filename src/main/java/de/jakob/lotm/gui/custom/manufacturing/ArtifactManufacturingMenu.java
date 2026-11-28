@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.manufacturing;
 
+import de.jakob.lotm.beyonders.artifacts.ArtifactForging;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeModifications;
 import de.jakob.lotm.beyonders.abilities.paragon.DivineManufacturingAbility;
 import de.jakob.lotm.LOTMCraft;
@@ -255,6 +256,7 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
     }
 
     private ItemStack finish(BeyonderCharacteristicItem characteristic, List<Ability> abilities, List<NegativeEffect> negatives) {
+        if (!(player instanceof ServerPlayer crafter) || ArtifactForging.active(crafter)) return ItemStack.EMPTY;
         if (DivineManufacturingAbility.divine(player)) negatives = List.of();
         SealedArtifactData data = new SealedArtifactData(characteristic.getPathway(), characteristic.getSequence(), abilities, negatives);
         resetChoice();
@@ -280,8 +282,10 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
             if (until != null) artifact.set(ModDataComponents.SEALED_UNTIL, until);
         }
         CorruptedCharacteristics.copy(ingredient(), artifact);
+        ItemStack refund = ingredient().copyWithCount(1);
         main().shrink(1);
         ingredient().shrink(1);
-        return artifact;
+        ArtifactForging.forge(crafter, artifact, refund);
+        return ItemStack.EMPTY;
     }
 }
