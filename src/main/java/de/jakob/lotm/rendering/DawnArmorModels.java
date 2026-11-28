@@ -25,8 +25,10 @@ import java.util.Set;
 
 public final class DawnArmorModels {
     public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/models/armor/dawn_armor.png");
+    public static final ResourceLocation GLOW_TEXTURE = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/models/armor/dawn_armor_glow.png");
     public static final ResourceLocation MODEL = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "models/armor/dawn_armor.json");
     public static final ResourceLocation SILVER_TEXTURE = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/models/armor/silver_armor.png");
+    public static final ResourceLocation SILVER_GLOW_TEXTURE = null;
     public static final ResourceLocation SILVER_MODEL = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "models/armor/silver_armor.json");
     private static final Map<ResourceLocation, Map<String, List<Quad>>> models = new HashMap<>();
     private static final Set<ResourceLocation> failed = new HashSet<>();

@@ -42,7 +42,16 @@ public class PlantControllingAbility extends SelectableAbility {
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(3500f, 1500f, 1000f, 700f, 500f, 300f, 240f, 195f));
 
-        baseDamage = 5;
+        baseDamage = 15;
+    }
+
+    private static final float[] LASH_DAMAGE = {120f, 90f, 70f, 55f, 40f, 30f, 22f, 15f, 15f, 15f};
+
+    static int ensnareTicks(int casterSeq, LivingEntity target) {
+        int targetSeq = BeyonderData.isBeyonder(target) ? BeyonderData.getSequence(target) : 9;
+        float base = 3f + Math.max(0, 7 - casterSeq);
+        float factor = Math.max(0.25f, Math.min(3f, 1f + 0.25f * (targetSeq - casterSeq)));
+        return Math.round(base * factor * 20);
     }
 
     @Override
@@ -76,7 +85,8 @@ public class PlantControllingAbility extends SelectableAbility {
             return;
         }
 
-        int duration = 20 * 2;
+        int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
+        int duration = ensnareTicks(entitySeq, targetEntity);
 
         // vines break out of the ground around the target, arc over and coil up its body
         List<TendrilEntity> vines = new ArrayList<>();
@@ -96,8 +106,6 @@ public class PlantControllingAbility extends SelectableAbility {
 
         boundEntities.add(targetEntity.getUUID());
         FxHandler.play((ServerLevel) level, "plant_ensnare", targetEntity.position().add(0, .05, 0), Math.max(1, targetEntity.getBbWidth() / .6));
-
-        int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
 
         if(!BeyonderData.isBeyonder(targetEntity) || BeyonderData.getSequence(targetEntity) - 1 > entitySeq) {
             if(targetEntity instanceof Mob) {
@@ -175,6 +183,8 @@ public class PlantControllingAbility extends SelectableAbility {
         Vec3 root = groundBelow(level, entity.position().add(look.scale(1.2)).add(side.scale(random.nextBoolean() ? random.nextDouble(1, 2.5) : -random.nextDouble(1, 2.5))).add(0, 1, 0));
 
         int reach = 5;
+        // baseDamage is restored right after the cast, so read the damage now rather than when the lash lands
+        float damage = LASH_DAMAGE[MotherUtil.clampSeq(AbilityUtil.getSeqWithArt(entity, this))] * multiplier(entity);
         TendrilEntity.spawn((ServerLevel) level, TendrilEntity.Kind.VINE, root, null, end, reach, reach + 14, 8, 0, .12f);
         FxHandler.play((ServerLevel) level, "plant_root", root, 1);
 
@@ -184,7 +194,7 @@ public class PlantControllingAbility extends SelectableAbility {
             FxHandler.play((ServerLevel) level, "plant_lash", end, 1);
             level.playSound(null, end.x, end.y, end.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.2f, .7f);
             if(targetEntity != null && targetEntity.isAlive())
-                targetEntity.hurt(ModDamageTypes.source(level, ModDamageTypes.NATURE_WRATH, entity), baseDamage);
+                targetEntity.hurt(ModDamageTypes.source(level, ModDamageTypes.NATURE_WRATH, entity), damage);
         });
     }
 

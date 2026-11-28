@@ -1,5 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -112,6 +116,8 @@ public class LightConcealmentAbility extends Ability {
         Vec3 exit = ring(exitPosition(player.serverLevel(), state.light()), state.index(), state.count());
         player.connection.teleport(exit.x, exit.y, exit.z, player.getYRot(), player.getXRot());
         player.resetFallDistance();
+        EffectManager.playEffect(EffectIds.DAWN_STEP, exit.x, exit.y, exit.z, player.serverLevel(), null, false,
+                EffectParams.directionWithParams(20, exit.x, exit.y, exit.z, exit.x, exit.y, exit.z, 1));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, player.getSoundSource(), 1f, 1.4f);
     }
 
@@ -161,7 +167,9 @@ public class LightConcealmentAbility extends Ability {
     private static void hide(ServerLevel level, ServerPlayer player, BlockPos light) {
         if (hidden.containsKey(player.getUUID())) return;
         hidden.put(player.getUUID(), new Hidden(level, light, 0, 1));
-        level.sendParticles(ParticleTypes.FLASH, player.getX(), player.getY() + 1, player.getZ(), 1, 0, 0, 0, 0);
+        Vec3 into = Vec3.atBottomCenterOf(light);
+        EffectManager.playEffect(EffectIds.DAWN_STEP, player.getX(), player.getY(), player.getZ(), level, null, false,
+                EffectParams.directionWithParams(24, player.getX(), player.getY(), player.getZ(), into.x, into.y, into.z, 0));
         for (AttributeInstance attribute : new AttributeInstance[]{player.getAttribute(Attributes.MOVEMENT_SPEED), player.getAttribute(Attributes.JUMP_STRENGTH)}) {
             if (attribute == null) continue;
             attribute.removeModifier(HIDDEN_ID);

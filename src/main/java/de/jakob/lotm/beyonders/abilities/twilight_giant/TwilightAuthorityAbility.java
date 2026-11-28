@@ -1,6 +1,10 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightDispel;
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.DoorToTheAbyssAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -133,6 +137,9 @@ public class TwilightAuthorityAbility extends SelectableAbility {
             return;
         }
         auras.add(player.getUUID());
+        if (player.level() instanceof ServerLevel level) {
+            EffectManager.playEffect(EffectIds.TWILIGHT_AURA, player.getX(), player.getY(), player.getZ(), level, EffectParams.of(30, player.getId()));
+        }
         bar(player, "ability.lotmcraft.twilight_authority.aura_started");
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 1.4f, 0.5f);
     }
@@ -314,9 +321,10 @@ public class TwilightAuthorityAbility extends SelectableAbility {
     }
 
     private static void tickAura(ServerLevel level, ServerPlayer player) {
-        if (player.tickCount % 5 == 0) {
-            level.sendParticles(TwilightAging.TWILIGHT_DUST, player.getX(), player.getY(1.0), player.getZ(), 8, 0.6, 0.8, 0.6, 0.02);
-            paintDecay(level, player);
+        if (player.tickCount % 5 == 0) paintDecay(level, player);
+        // keep-alive: TwilightAuraEffect lets the newest copy take over
+        if (player.tickCount % 20 == 0) {
+            EffectManager.playEffect(EffectIds.TWILIGHT_AURA, player.getX(), player.getY(), player.getZ(), level, EffectParams.of(30, player.getId()));
         }
         if (player.tickCount % 20 != 0) return;
         if (!pay(player, AURA_UPKEEP)) {

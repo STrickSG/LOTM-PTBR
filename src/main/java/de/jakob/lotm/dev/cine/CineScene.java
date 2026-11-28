@@ -15,6 +15,10 @@ public class CineScene {
     public int crf = 14;
     public boolean throttle = true;
     public boolean gui;
+    /** keep screens (story dialogue) open instead of closing every screen each tick */
+    public boolean screens;
+    /** with gui: only these HUD layers are drawn (e.g. "minecraft:boss_overlay"); null = all */
+    public List<String> hud;
 
     public boolean quit;
     public Scan scan;
@@ -51,6 +55,8 @@ public class CineScene {
         public boolean fly;
         public boolean hidden;
         public boolean snap = true;
+        /** texture for the caster's skin during this scene (e.g. "lotmcraft:textures/entity/npc/victorian_3.png") */
+        public String skin;
     }
 
     public static class Actor {
@@ -83,6 +89,19 @@ public class CineScene {
         public boolean swing;
         public String target;
         public int hold;
+        /** client side: open the story dialogue panel with these pages */
+        public Dialogue dialogue;
+        /** client side: story cutscene letterbox bars on (true) or off (false) */
+        public Boolean letterbox;
+        /** client side: close the open screen */
+        public boolean closeScreen;
+    }
+
+    public static class Dialogue {
+        public String speaker = "";
+        public List<String> lines = new ArrayList<>();
+        /** non-empty: the last line asks a story choice with these answers */
+        public List<String> options = new ArrayList<>();
     }
 
     public static class Cam {

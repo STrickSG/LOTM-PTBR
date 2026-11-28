@@ -84,11 +84,6 @@ public class PacketHandler {
                 })
         );
         registrar.playToClient(
-                DarknessSwordSurgeVisualPayload.TYPE,
-                DarknessSwordSurgeVisualPayload.STREAM_CODEC,
-                DarknessSwordSurgeVisualPayload::handle
-        );
-        registrar.playToClient(
                 de.jakob.lotm.network.packets.toClient.HangedManSensePayload.TYPE,
                 de.jakob.lotm.network.packets.toClient.HangedManSensePayload.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toClient.HangedManSensePayload::handle
@@ -716,6 +711,12 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.OpenMotherFormScreenPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.OpenMotherFormScreenPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.OpenMotherFormScreenPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenShapeShiftingScreenPacket.TYPE,
                 OpenShapeShiftingScreenPacket.STREAM_CODEC,
                 OpenShapeShiftingScreenPacket::handle
@@ -915,11 +916,6 @@ public class PacketHandler {
                 de.jakob.lotm.network.packets.toServer.CohortActionPacket.TYPE,
                 de.jakob.lotm.network.packets.toServer.CohortActionPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toServer.CohortActionPacket::handle);
-        registrar.playToServer(
-                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.TYPE,
-                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.STREAM_CODEC,
-                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload::handle
-        );
 
 
         registrar.playToServer(
@@ -1373,6 +1369,11 @@ public class PacketHandler {
                 WanderingSelectedPacket.STREAM_CODEC,
                 WanderingSelectedPacket::handle
         );
+
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.MotherFormSelectedPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.MotherFormSelectedPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.MotherFormSelectedPacket::handle);
 
         registrar.playToServer(
                 ShapeShiftingSelectedPacket.TYPE,

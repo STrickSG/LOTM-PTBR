@@ -89,7 +89,7 @@ public class BoneSwordsOfDarknessEffect extends ActiveEffect {
     public static void fire(int entityId) {
         BoneSwordsOfDarknessEffect fx = LIVE.get(entityId);
         if (fx == null || fx.endTick >= 0 || fx.fireTick >= 0) return;
-        if (fx.chargeStart < 0) fx.chargeStart = fx.currentTick - SwordOfDarknessTiming.CHARGE_TICKS;
+        if (fx.chargeStart < 0) fx.chargeStart = fx.currentTick - 30;
         fx.fireTick = fx.currentTick;
         fx.burstAtSwords();
     }
@@ -520,7 +520,7 @@ public class BoneSwordsOfDarknessEffect extends ActiveEffect {
             if (glowPass) softRibbon(glow, m, base, top, 0.1f * intensity, 0.02f, camRight, camUp, 0.7f, 0.65f, 1f, 0.4f * intensity * flick, light);
         }
 
-        if (e == Minecraft.getInstance().player && c >= SwordOfDarknessTiming.CHARGE_TICKS && since < 0) {
+        if (e == Minecraft.getInstance().player && c >= 30 && since < 0) {
             var hit = e.pick(SwordOfDarknessTiming.SLASH_RANGE, partial, false);
             Vec3 at = hit.getLocation();
             float pulse = 0.25f + 0.1f * Mth.sin(tick * 0.4f);

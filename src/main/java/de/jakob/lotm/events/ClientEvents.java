@@ -217,8 +217,7 @@ public class ClientEvents {
             event.setBlue(0.84f);
             return;
         }
-        if (mc.player != null && mc.player.level().dimension().equals(ModDimensions.DREAM_MAZE_DIMENSION_KEY)
-                && (NightmareAbility.hasActiveNightmare(mc.player) || NightmareAbility.isAffectedByNightmare(mc.player))) {
+        if (mc.player != null && NightmareAbility.hasActiveNightmare(mc.player)) {
             int color = 0xFFff2b4f; // ARGB (0xAARRGGBB)
 
             float r = ((color >> 16) & 0xFF) / 255f;

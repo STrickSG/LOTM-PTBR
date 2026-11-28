@@ -107,11 +107,15 @@ public class SeedCatalyzationAbility extends SelectableAbility {
 
     private void burst(ServerLevel level, LivingEntity entity) {
         ItemStack held = entity.getMainHandItem();
-        List<ItemStack> harvest = harvestOf(level, entity, held);
+        List<ItemStack> harvest = new ArrayList<>(harvestOf(level, entity, held));
         if (harvest.isEmpty()) {
             MotherUtil.warn(entity, "ability.lotmcraft.seed_catalyzation.no_seed");
             return;
         }
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        int rolls = 4 + Math.max(0, 7 - seq) * 3;
+        for (int i = 1; i < rolls; i++) harvest.addAll(harvestOf(level, entity, held));
+        harvest = merge(harvest);
         if (!(entity instanceof Player player) || !player.getAbilities().instabuild) held.shrink(1);
 
         Vec3 hand = entity.getEyePosition().add(entity.getLookAngle().scale(0.7)).subtract(0, 0.35, 0);
@@ -126,6 +130,23 @@ public class SeedCatalyzationAbility extends SelectableAbility {
                 mob.spawnAtLocation(stack);
             }
         }
+    }
+
+    private static List<ItemStack> merge(List<ItemStack> stacks) {
+        List<ItemStack> merged = new ArrayList<>();
+        outer:
+        for (ItemStack stack : stacks) {
+            for (ItemStack existing : merged) {
+                if (ItemStack.isSameItemSameComponents(existing, stack) && existing.getCount() < existing.getMaxStackSize()) {
+                    int move = Math.min(stack.getCount(), existing.getMaxStackSize() - existing.getCount());
+                    existing.grow(move);
+                    stack.shrink(move);
+                    if (stack.isEmpty()) continue outer;
+                }
+            }
+            merged.add(stack.copy());
+        }
+        return merged;
     }
 
     private static List<ItemStack> harvestOf(ServerLevel level, LivingEntity entity, ItemStack seed) {

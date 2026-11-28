@@ -4,11 +4,12 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -32,7 +33,7 @@ public class LightOfDawnAbility extends Ability {
     private static final int LIGHT_SPACING = 9;
     private static final int DEBUFF_AMPLIFIER = 1;
     private static final int DEBUFF_REFRESH = 40;
-    private static final DustParticleOptions DAWN_DUST = new DustParticleOptions(new Vector3f(1f, 0.97f, 0.9f), 2.5f);
+    private static final DustParticleOptions DAWN_DUST = new DustParticleOptions(new Vector3f(1f, 0.9f, 0.68f), 0.9f);
 
     public LightOfDawnAbility(String id) {
         super(id, 35, "purification", "light_source", "light_strong");
@@ -63,19 +64,12 @@ public class LightOfDawnAbility extends Ability {
         List<BlockPos> lights = placeLights(serverLevel, entity.blockPosition());
 
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 3f, 1.4f);
-        ParticleUtil.spawnParticles(serverLevel, ParticleTypes.FLASH, center.add(0, 1, 0), 1, 0, 0);
-        for (int ring = 1; ring <= 5; ring++) {
-            double radius = RADIUS * ring / 5.0;
-            ServerScheduler.scheduleDelayed(ring * 2, () -> {
-                ParticleUtil.spawnCircleParticles(serverLevel, ParticleTypes.END_ROD, center.add(0, 1, 0), radius, (int) (radius * 6));
-                ParticleUtil.spawnCircleParticles(serverLevel, DAWN_DUST, center.add(0, 1.5, 0), radius, (int) (radius * 4));
-            }, serverLevel);
-        }
+        EffectManager.playEffect(EffectIds.LIGHT_OF_DAWN, center.x, center.y, center.z, serverLevel, EffectParams.of(DURATION, RADIUS));
 
         ServerScheduler.scheduleForDuration(0, 20, DURATION, () -> {
-            ParticleUtil.spawnParticles(serverLevel, ParticleTypes.END_ROD, center.add(0, 6, 0), 60, RADIUS / 2.0, 4, RADIUS / 2.0, 0.01);
             for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, center, RADIUS)) {
                 if (!ArsenalOfDawnAbility.isEvil(target)) continue;
+                serverLevel.sendParticles(DAWN_DUST, target.getX(), target.getY(0.6), target.getZ(), 3, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0);
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, DEBUFF_REFRESH, DEBUFF_AMPLIFIER, false, true, true));
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DEBUFF_REFRESH, DEBUFF_AMPLIFIER, false, true, true));
             }

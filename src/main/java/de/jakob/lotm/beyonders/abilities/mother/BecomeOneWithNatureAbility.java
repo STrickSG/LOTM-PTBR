@@ -29,11 +29,21 @@ public class BecomeOneWithNatureAbility extends EarthTravelToggle {
 
     @Override
     protected boolean canBegin(Player player) {
-        if (!EarthTravel.anchored(player.level(), player.getBoundingBox())) {
+        if (!isNatureRealm(player.level())) {
+            MotherUtil.warn(player, "ability.lotmcraft.become_one_with_nature_ability.wrong_world");
+            return false;
+        }
+        if (!EarthTravel.nearLand(player.level(), player.getBoundingBox(), EarthTravel.NATURE_HOVER)) {
             MotherUtil.warn(player, "ability.lotmcraft.become_one_with_nature_ability.no_ground");
             return false;
         }
         return true;
+    }
+
+    public static boolean isNatureRealm(net.minecraft.world.level.Level level) {
+        var id = level.dimension().location();
+        return level.dimension() == net.minecraft.world.level.Level.OVERWORLD
+                || (id.getNamespace().equals(de.jakob.lotm.LOTMCraft.MOD_ID) && id.getPath().equals("nature"));
     }
 
     @Override

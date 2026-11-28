@@ -62,8 +62,9 @@ public class CreativeSlotMixin {
             return;
         }
 
-        if (slot >= 0 && slot < player.getInventory().items.size()) {
-            player.getInventory().items.set(slot, stack.copy());
+        // Menu slot ids, not inventory indices: 5-8 armor, 9-35 main inventory, 45 offhand.
+        if (slot >= 1 && slot <= 45) {
+            player.inventoryMenu.getSlot(slot).set(stack.copy());
             player.getInventory().setChanged();
         }
 

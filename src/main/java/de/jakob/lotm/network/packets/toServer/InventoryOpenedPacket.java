@@ -30,6 +30,9 @@ public record InventoryOpenedPacket() implements CustomPacketPayload {
     public static void handle(InventoryOpenedPacket packet, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) ctx.player();
+            // Creative opens an InventoryScreen before swapping to the creative screen, so this packet also
+            // fires there; sweeping then deleted items the player had just taken from the creative tabs.
+            if (player.isCreative() || player.isSpectator()) return;
             Inventory inv = player.getInventory();
 
             for (int i = 0; i < inv.getContainerSize(); i++) {

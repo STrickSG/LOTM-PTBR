@@ -23,18 +23,26 @@ public record ResetClientEffectsPacket() implements CustomPacketPayload {
     }
 
     public static void handle(ResetClientEffectsPacket payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            ClientBeyonderCache.clearCache();
-            AbilityWheelClientData.clearCache();
-            StatusPanelRenderer.clearCache();
-            CullOverlay.clearCache();
-            DecryptionOverlayRenderer.clearCache();
-            ReplicationOverlayRenderer.clearCache();
-            EyeOfDeathOverlayRenderer.clearCache();
-            MarionettePanelRenderer.clearCache();
-            SpectatingOverlayRenderer.clearCache();
-            SpiritVisionOverlayRenderer.clearCache();
-            TelepathyOverlayRenderer.clearCache();
-        });
+        context.enqueueWork(ResetClientEffectsPacket::resetClientState);
+    }
+
+    /**
+     * Clears every client-side ability cache. Also runs on disconnect (see ClientSessionReset), because the
+     * server's logout reset packet never arrives once the connection is closing, which left passive icons
+     * from one world showing in the next.
+     */
+    public static void resetClientState() {
+        de.jakob.lotm.beyonders.abilities.core.ToggleAbility.clearClientCache();
+        ClientBeyonderCache.clearCache();
+        AbilityWheelClientData.clearCache();
+        StatusPanelRenderer.clearCache();
+        CullOverlay.clearCache();
+        DecryptionOverlayRenderer.clearCache();
+        ReplicationOverlayRenderer.clearCache();
+        EyeOfDeathOverlayRenderer.clearCache();
+        MarionettePanelRenderer.clearCache();
+        SpectatingOverlayRenderer.clearCache();
+        SpiritVisionOverlayRenderer.clearCache();
+        TelepathyOverlayRenderer.clearCache();
     }
 }

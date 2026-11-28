@@ -9,6 +9,7 @@ import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightAging;
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.BeyonderData;
@@ -35,7 +36,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class HealingAbility extends SelectableAbility {
-    private static final int SURGERY = 0, SUTURE = 1, TRAUMA = 2;
+    private static final int SURGERY = 0, SUTURE = 1, TRAUMA = 2, RUPTURE = 3;
     private static final double SURGERY_REACH = 3.5;
     private static final ResourceLocation ROOTED = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "doctor_operating");
 
@@ -69,7 +70,8 @@ public class HealingAbility extends SelectableAbility {
 
     @Override
     protected String[] getAllAbilityNames() {
-        return new String[]{"ability.lotmcraft.healing.surgical_mastery", "ability.lotmcraft.healing.soul_suture", "ability.lotmcraft.healing.trauma_treatment"};
+        return new String[]{"ability.lotmcraft.healing.surgical_mastery", "ability.lotmcraft.healing.soul_suture", "ability.lotmcraft.healing.trauma_treatment",
+                "ability.lotmcraft.healing.soul_rupture"};
     }
 
     @Override
@@ -77,6 +79,7 @@ public class HealingAbility extends SelectableAbility {
         if (!(level instanceof ServerLevel serverLevel)) return;
         switch (abilityIndex) {
             case TRAUMA -> traumaTreatment(serverLevel, entity);
+            case RUPTURE -> soulRupture(serverLevel, entity);
             case SURGERY, SUTURE -> {
                 treat(serverLevel, entity, entity, abilityIndex, AbilityUtil.getSeqWithArt(entity, this));
                 if (abilityIndex == SUTURE) suture(serverLevel, entity, entity, AbilityUtil.getSeqWithArt(entity, this), true);
@@ -106,6 +109,26 @@ public class HealingAbility extends SelectableAbility {
         level.playSound(null, patient.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.4f);
         level.playSound(null, patient.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.5f, 1.8f);
     }
+
+    private void soulRupture(ServerLevel level, LivingEntity entity) {
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        int reach = 12 + Math.max(0, 8 - seq) * 3;
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, reach, 1.5f);
+        if (target == null) {
+            MotherUtil.warn(entity, "ability.lotmcraft.healing.no_soul");
+            return;
+        }
+        float damage = RUPTURE_DAMAGE[MotherUtil.clampSeq(seq)];
+        target.hurt(ModDamageTypes.source(level, ModDamageTypes.SOUL_BASED, entity), damage);
+        int targetSeq = BeyonderData.isBeyonder(target) ? BeyonderData.getSequence(target) : 9;
+        target.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference(0.04f + Math.max(0, 8 - seq) * 0.01f, target, seq, targetSeq);
+        MotherUtil.addVisibleEffect(target, new MobEffectInstance(MobEffects.CONFUSION, 60, 0, false, false, true));
+        FxHandler.playOnBody(level, "soul_suture", target);
+        level.playSound(null, target.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.6f, 0.7f);
+        level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 1.2f, 0.6f);
+    }
+
+    private static final float[] RUPTURE_DAMAGE = {72f, 58f, 46f, 36f, 28f, 20f, 15f, 11f, 8f, 8f};
 
     @Override
     public void onHolding(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
@@ -221,7 +244,8 @@ public class HealingAbility extends SelectableAbility {
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (NPCAI.health(entity) < (NPCAI.hasTarget(entity) ? 0.55f : 0.9f)) return npcFirst(entity, TRAUMA, SURGERY);
-        return NPCAI.hasHarmfulEffect(entity) ? npcFirst(entity, SUTURE) : -1;
+        if (NPCAI.hasHarmfulEffect(entity)) return npcFirst(entity, SUTURE);
+        return NPCAI.attack(entity, NPCAI.castRange(entity)) ? npcFirst(entity, RUPTURE) : -1;
     }
 
     @Override

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.mother;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.FxHandler;
@@ -91,12 +92,11 @@ public class CreatureCommandingAbility extends SelectableAbility {
             return;
         }
 
-        float ratio = target.getHealth() / entity.getMaxHealth();
-        boolean success = ratio < 0.25f || (ratio < 0.5f && level.getRandom().nextBoolean());
-        if (!success) {
+        float chance = claimChance(seq, target);
+        if (level.getRandom().nextFloat() >= chance) {
             FxHandler.playOnBody(level, "claim_fail", target);
             level.playSound(null, target.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1f, 0.7f);
-            MotherUtil.warn(entity, ratio >= 0.5f ? "ability.lotmcraft.creature_commanding.too_strong" : "ability.lotmcraft.creature_commanding.resisted");
+            MotherUtil.warn(entity, chance <= 0 ? "ability.lotmcraft.creature_commanding.too_strong" : "ability.lotmcraft.creature_commanding.resisted");
             return;
         }
 
@@ -118,9 +118,8 @@ public class CreatureCommandingAbility extends SelectableAbility {
         int seized = 0;
         for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, level, entity.position(), radius, false, true)) {
             if (refusal(target, entity) != null || SubordinateUtils.isSubordinate(target)) continue;
-            float ratio = target.getHealth() / entity.getMaxHealth();
-            float chance = Math.max(0.1f, Math.min(0.95f, 1.05f - ratio));
-            if (level.getRandom().nextFloat() > chance) {
+            float chance = claimChance(seq, target);
+            if (level.getRandom().nextFloat() >= chance) {
                 FxHandler.playOnBody(level, "claim_fail", target);
                 continue;
             }
@@ -138,6 +137,25 @@ public class CreatureCommandingAbility extends SelectableAbility {
             }, level, () -> AbilityUtil.getTimeInArea(target, new Location(target.position(), level)));
         }
         MotherUtil.msg(entity, "ability.lotmcraft.creature_commanding.force_result", seized, duration / 20);
+    }
+
+    static int creatureSequence(LivingEntity target) {
+        if (BeyonderData.isBeyonder(target)) return BeyonderData.getSequence(target);
+        float health = target.getMaxHealth();
+        if (health <= 40) return 9;
+        if (health <= 120) return 8;
+        if (health <= 250) return 7;
+        if (health <= 500) return 6;
+        return 5;
+    }
+
+    static float claimChance(int seq, LivingEntity target) {
+        int gap = creatureSequence(target) - seq;
+        if (gap >= 3) return 1f;
+        if (gap == 2) return 0.75f;
+        if (gap == 1) return 0.5f;
+        if (gap == 0) return 0.2f;
+        return 0f;
     }
 
     private void refundFor(LivingEntity entity) {

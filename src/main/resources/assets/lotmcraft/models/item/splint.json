@@ -1,5 +1,5 @@
 {
-  "loader": "lotmcraft:dawn_weapon",
+  "loader": "lotmcraft:cube_item",
   "center": false,
   "textures": {
     "particle": "lotmcraft:item/splint_0",

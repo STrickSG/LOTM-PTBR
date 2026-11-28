@@ -1,5 +1,6 @@
 package de.jakob.lotm.util.mixin;
 
+import de.jakob.lotm.beyonders.abilities.darkness.NightmareAbility;
 import de.jakob.lotm.beyonders.permanentWounds.MentalIllnessHandler;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -16,5 +17,6 @@ public abstract class HallucinationVisibilityMixin {
     private void lotm$hideHallucination(ServerPlayer player, CallbackInfoReturnable<Boolean> cir) {
         UUID owner = MentalIllnessHandler.hallucinationOwner((Entity) (Object) this);
         if (owner != null && !owner.equals(player.getUUID())) cir.setReturnValue(false);
+        else if (NightmareAbility.hiddenFrom((Entity) (Object) this, player)) cir.setReturnValue(false);
     }
 }
