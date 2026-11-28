@@ -28,8 +28,9 @@ public class DawnSpearTridentRenderer extends ThrownTridentRenderer {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 90.0F));
-        poseStack.translate(0.0, -1.03, 0.0);
-        poseStack.scale(0.7F, 0.7F, 0.7F);
+        // model: grip pivot at the origin, tip along +y (tools/fx/dawn_weapons.py); tip leads ~0.7 blocks ahead
+        poseStack.translate(0.0, -0.9, 0.0);
+        poseStack.scale(0.42F, 0.42F, 0.42F);
         Minecraft.getInstance().getItemRenderer().renderStatic(weapon, ItemDisplayContext.NONE, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
         poseStack.popPose();
     }

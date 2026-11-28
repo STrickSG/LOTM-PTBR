@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ArsenalOfDawnAbility;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -22,19 +23,23 @@ public class DawnArmorLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
     public void render(PoseStack pose, MultiBufferSource buffer, int light, AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTick, float age, float yaw, float pitch) {
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0.0F);
-        draw(pose, buffer, light, overlay, model, player, DawnArmorModels.TEXTURE, DawnArmorModels.MODEL,
+        draw(pose, buffer, light, overlay, model, player, DawnArmorModels.TEXTURE, DawnArmorModels.GLOW_TEXTURE, DawnArmorModels.MODEL,
                 ArsenalOfDawnAbility.HELMET, ArsenalOfDawnAbility.CHESTPLATE, ArsenalOfDawnAbility.LEGGINGS, ArsenalOfDawnAbility.BOOTS);
-        draw(pose, buffer, light, overlay, model, player, DawnArmorModels.SILVER_TEXTURE, DawnArmorModels.SILVER_MODEL,
+        draw(pose, buffer, light, overlay, model, player, DawnArmorModels.SILVER_TEXTURE, DawnArmorModels.SILVER_GLOW_TEXTURE, DawnArmorModels.SILVER_MODEL,
                 ArsenalOfDawnAbility.SILVER_HELMET, ArsenalOfDawnAbility.SILVER_CHESTPLATE, ArsenalOfDawnAbility.SILVER_LEGGINGS, ArsenalOfDawnAbility.SILVER_BOOTS);
     }
 
-    private static void draw(PoseStack pose, MultiBufferSource buffer, int light, int overlay, PlayerModel<AbstractClientPlayer> model, AbstractClientPlayer player, ResourceLocation texture, ResourceLocation mesh, String helmetKind, String chestKind, String legsKind, String bootsKind) {
+    private static void draw(PoseStack pose, MultiBufferSource buffer, int light, int overlay, PlayerModel<AbstractClientPlayer> model, AbstractClientPlayer player, ResourceLocation texture, ResourceLocation glow, ResourceLocation mesh, String helmetKind, String chestKind, String legsKind, String bootsKind) {
         boolean helmet = ArsenalOfDawnAbility.is(player.getItemBySlot(EquipmentSlot.HEAD), helmetKind);
         boolean chest = ArsenalOfDawnAbility.is(player.getItemBySlot(EquipmentSlot.CHEST), chestKind);
         boolean legs = ArsenalOfDawnAbility.is(player.getItemBySlot(EquipmentSlot.LEGS), legsKind);
         boolean boots = ArsenalOfDawnAbility.is(player.getItemBySlot(EquipmentSlot.FEET), bootsKind);
         if (!helmet && !chest && !legs && !boots) return;
-        VertexConsumer consumer = buffer.getBuffer(RenderType.armorCutoutNoCull(texture));
+        pieces(pose, buffer.getBuffer(RenderType.armorCutoutNoCull(texture)), light, overlay, model, mesh, helmet, chest, legs, boots);
+        if (glow != null) pieces(pose, buffer.getBuffer(RenderType.eyes(glow)), LightTexture.FULL_BRIGHT, overlay, model, mesh, helmet, chest, legs, boots);
+    }
+
+    private static void pieces(PoseStack pose, VertexConsumer consumer, int light, int overlay, PlayerModel<AbstractClientPlayer> model, ResourceLocation mesh, boolean helmet, boolean chest, boolean legs, boolean boots) {
         if (helmet) DawnArmorModels.render(pose, consumer, light, overlay, model.head, mesh, "head");
         if (chest) {
             DawnArmorModels.render(pose, consumer, light, overlay, model.body, mesh, "body");

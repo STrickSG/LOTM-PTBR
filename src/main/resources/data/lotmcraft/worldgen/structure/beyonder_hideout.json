@@ -19,6 +19,6 @@
   "below_terrain_adaptation": "none",
   "biomes": "#lotmcraft:has_structure/uniqueness_temple_biomes",
   "step": "surface_structures",
-  "liquid_settings": "apply_waterlogging",
+  "liquid_settings": "ignore_waterlogging",
   "spawn_overrides": {}
 }

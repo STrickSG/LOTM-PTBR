@@ -363,7 +363,6 @@ public class AbilityHandler {
         abilities.add(new GolemCreationAbility("golem_creation_ability"));
         abilities.add(new AnimalTransformationAbility(AnimalTransformationAbility.ID));
         abilities.add(new LifeAuraAbility("life_aura_ability"));
-        abilities.add(new MutationCreationAbility("mutation_creation_ability"));
         abilities.add(new ArtificialLifeCreationAbility("artificial_life_creation_ability"));
         abilities.add(new CreatureCommandingAbility("creature_commanding_ability"));
         abilities.add(new LifeDeprivationAbility("life_deprivation_ability"));

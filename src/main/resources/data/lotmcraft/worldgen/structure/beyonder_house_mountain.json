@@ -11,6 +11,6 @@
   "project_start_to_heightmap": "MOTION_BLOCKING_NO_LEAVES",
   "ground_level": 6,
   "terrain_adaptation": "beard_box",
-  "liquid_settings": "apply_waterlogging",
+  "liquid_settings": "ignore_waterlogging",
   "spawn_overrides": {}
 }

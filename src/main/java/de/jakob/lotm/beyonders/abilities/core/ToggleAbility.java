@@ -136,6 +136,15 @@ public abstract class ToggleAbility extends Ability {
 
     }
 
+    public static void clearClientCache() {
+        activeAbilitiesClientCache.clear();
+    }
+
+    /** Server stop: the integrated server's JVM outlives the world, so toggles must not leak into the next one. */
+    public static void clearServerState() {
+        activeAbilities.clear();
+    }
+
     public static Set<ToggleAbility> getActiveAbilitiesForEntity(LivingEntity entity) {
         if(!activeAbilities.containsKey(entity.getUUID())) {
             return Collections.emptySet();

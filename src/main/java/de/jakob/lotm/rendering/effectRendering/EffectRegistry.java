@@ -113,5 +113,10 @@ public class EffectRegistry {
         register(EffectIds.STORM_CLOUD, StormCloudEffect::new, 20 * 12);
         register(EffectIds.WATER_SURGE, WaterSurgeEffect::new, 20 * 15);
         register(EffectIds.AQUATIC_MORPH, AquaticMorphEffect::new, AquaticMorphEffect.DURATION);
+        register(EffectIds.LIGHT_OF_DAWN, LightOfDawnEffect::new, 20 * 30);
+        register(EffectIds.DAWN_STEP, DawnStepEffect::new, 24);
+        register(EffectIds.TWILIGHT_RING, TwilightRingEffect::new, 30);
+        register(EffectIds.TWILIGHT_FLARE, TwilightFlareEffect::new, 30);
+        register(EffectIds.TWILIGHT_AURA, TwilightAuraEffect::new, 30);
     }
 }

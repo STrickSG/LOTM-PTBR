@@ -14,6 +14,6 @@
   "require_dry_land": true,
   "max_terrain_height_difference": 4,
   "max_ocean_distance": 32,
-  "liquid_settings": "apply_waterlogging",
+  "liquid_settings": "ignore_waterlogging",
   "spawn_overrides": {}
 }

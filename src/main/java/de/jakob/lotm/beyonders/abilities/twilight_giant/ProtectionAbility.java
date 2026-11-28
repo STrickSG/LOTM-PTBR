@@ -49,20 +49,19 @@ import java.util.UUID;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class ProtectionAbility extends ToggleAbility {
 
-    private static final double HALF_WIDTH = 3.0D;
-    private static final double BACK_DEPTH = 8.0D;
-    private static final double FRONT_RANGE = 10.0D;
-    private static final double WALL_HEIGHT = 4.0D;
+    private static final double HALF_WIDTH = ProtectionBarrierEntity.WALL_HALF_WIDTH;
+    private static final double BACK_DEPTH = ProtectionBarrierEntity.WALL_BACK;
+    private static final double FRONT_RANGE = ProtectionBarrierEntity.WALL_FRONT;
+    private static final double WALL_HEIGHT = ProtectionBarrierEntity.WALL_HEIGHT;
     private static final double MIN_FRONT_DISTANCE = 1.0D;
     private static final double MOVE_DECAY_PER_BLOCK = 0.05D;
     private static final double ABILITY_DECAY = 0.2D;
-    private static final double PARTICLE_SPACING = 0.8D;
     private static final double DOME_BASE_RADIUS = 15.0D;
     private static final double DOME_RADIUS_PER_SEQUENCE = 5.0D;
     private static final double DOME_MAX_RADIUS = 25.0D;
     private static final double DOME_SCAN_MARGIN = 10.0D;
     private static final double DOME_PUSH = 1.0D;
-    private static final double VISUAL_SINK = 5.0D;
+    private static final double VISUAL_SINK = ProtectionBarrierEntity.DOME_SINK;
     private static final float STRONGER_CURSE_BLOCK_CHANCE = 0.5f;
     private static final double CURSE_TARGET_RANGE = 30.0D;
     private static final int NEW_ENTITY_TICKS = 20;
@@ -111,7 +110,9 @@ public class ProtectionAbility extends ToggleAbility {
             if (level instanceof ServerLevel serverLevel && created.breakIfOverlapping(serverLevel)) return;
             if (level instanceof ServerLevel serverLevel) created.attachVisual(serverLevel);
         } else {
-            guards.put(entity.getUUID(), new Wall(entity, forward, new Vec3(-forward.z, 0, forward.x)));
+            Wall wall = new Wall(entity, forward, new Vec3(-forward.z, 0, forward.x));
+            guards.put(entity.getUUID(), wall);
+            if (level instanceof ServerLevel serverLevel) wall.attachVisual(serverLevel, entity.getYRot());
         }
         level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 1.5f, 1.3f);
         if (radius > 0) bar(entity, "ability.lotmcraft.protection.dome_active", (int) radius);
@@ -133,6 +134,7 @@ public class ProtectionAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         Guard guard = guards.remove(entity.getUUID());
         if (guard instanceof Dome dome && level instanceof ServerLevel serverLevel) dome.discardVisual(serverLevel);
+        if (guard instanceof Wall wall) wall.discardVisual();
         level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_DEACTIVATE, entity.getSoundSource(), 1.5f, 1.3f);
         bar(entity, "ability.lotmcraft.protection.ended");
     }
@@ -240,6 +242,7 @@ public class ProtectionAbility extends ToggleAbility {
         private final Vec3 right;
         private Vec3 lastPosition;
         private double strength = 1;
+        private ProtectionBarrierEntity visual;
 
         private Wall(LivingEntity entity, Vec3 forward, Vec3 right) {
             this.entity = entity;
@@ -257,8 +260,25 @@ public class ProtectionAbility extends ToggleAbility {
                 if (instance != null) instance.cancel(level, entity);
                 return;
             }
-            drawWalls(level);
+            if (visual != null) {
+                visual.setPos(position.x, position.y, position.z);
+                visual.setStrength((float) strength);
+            }
             trapAttackers(level);
+        }
+
+        private void attachVisual(ServerLevel level, float yaw) {
+            ProtectionBarrierEntity barrier = ModEntities.PROTECTION_BARRIER.get().create(level);
+            if (barrier == null) return;
+            barrier.setWalls(entity, yaw);
+            barrier.moveTo(entity.getX(), entity.getY(), entity.getZ(), 0.0F, 0.0F);
+            level.addFreshEntity(barrier);
+            visual = barrier;
+        }
+
+        private void discardVisual() {
+            if (visual != null) visual.close();
+            visual = null;
         }
 
         private void weaken() {
@@ -275,20 +295,6 @@ public class ProtectionAbility extends ToggleAbility {
         private boolean isBehind(Vec3 point) {
             Axes axes = axes(point);
             return axes.forward <= 0 && axes.forward >= -BACK_DEPTH && Math.abs(axes.side) <= HALF_WIDTH && Math.abs(axes.y) <= WALL_HEIGHT;
-        }
-
-        private void drawWalls(ServerLevel level) {
-            Vec3 origin = entity.position();
-            for (int side = -1; side <= 1; side += 2) {
-                for (double f = -BACK_DEPTH; f <= FRONT_RANGE; f += PARTICLE_SPACING) {
-                    for (double y = 0; y <= WALL_HEIGHT; y += PARTICLE_SPACING) {
-                        Vec3 pos = origin.add(forward.scale(f)).add(right.scale(side * HALF_WIDTH)).add(0, y, 0);
-                        level.sendParticles(DAWN_DUST, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
-                    }
-                }
-                Vec3 top = origin.add(right.scale(side * HALF_WIDTH)).add(0, WALL_HEIGHT, 0);
-                level.sendParticles(ParticleTypes.END_ROD, top.x, top.y, top.z, 3, 0.2, 0.2, 0.2, 0.01);
-            }
         }
 
         private void trapAttackers(ServerLevel level) {
@@ -439,7 +445,8 @@ public class ProtectionAbility extends ToggleAbility {
             if (instance == null || guards.get(entity.getUUID()) != this) return;
             instance.cancel(level, entity);
             level.playSound(null, BlockPos.containing(center), SoundEvents.GLASS_BREAK, entity.getSoundSource(), 2f, 0.6f);
-            level.sendParticles(ParticleTypes.END_ROD, center.x, center.y + 1, center.z, 80, radius / 3, 2, radius / 3, 0.1);
+            level.sendParticles(ParticleTypes.END_ROD, center.x, center.y + 1, center.z, 40, radius / 3, 2, radius / 3, 0.1);
+            level.sendParticles(DAWN_DUST, center.x, center.y + 2, center.z, 60, radius / 2.5, 3, radius / 2.5, 0);
             bar(entity, "ability.lotmcraft.protection.shattered");
         }
 
@@ -467,7 +474,7 @@ public class ProtectionAbility extends ToggleAbility {
             }
             entity.setDeltaMovement(Vec3.ZERO);
             entity.hurtMarked = true;
-            level.sendParticles(ParticleTypes.END_ROD, target.x, target.y + 1, target.z, 12, 0.4, 0.8, 0.4, 0.02);
+            level.sendParticles(DAWN_DUST, target.x, target.y + 1, target.z, 10, 0.35, 0.7, 0.35, 0);
         }
 
         private boolean isInside(Vec3 point) {

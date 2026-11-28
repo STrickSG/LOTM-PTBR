@@ -47,6 +47,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -97,6 +98,8 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
     private static final double BOW_RANGE = 48.0D;
     private static final int BOW_DAMAGE = 22;
     private static final int BOW_EVIL_MULTIPLIER = 2;
+    /** minecraft:item/bow override -> lotmcraft:item/dawn_bow (+ pulling frames). */
+    private static final int BOW_MODEL = 735001;
 
     public static final String HELMET = "helmet";
     public static final String CHESTPLATE = "chestplate";
@@ -190,7 +193,7 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
         ItemStack weapon = switch (selectedAbility) {
             case 1 -> spear();
             case 2 -> weapon(ModItems.DAWN_SWORD.get(), SWORD, 5.5, -2.4, ItemAttributeModifiers.builder());
-            case 3 -> create(Items.BOW, BOW, ItemAttributeModifiers.EMPTY);
+            case 3 -> bow();
             default -> weapon(ModItems.DAWN_AXE.get(), AXE, 8.0, -3.05, ItemAttributeModifiers.builder());
         };
         CustomData.update(DataComponents.CUSTOM_DATA, weapon, tag -> tag.putString(CREATOR_TAG, player.getUUID().toString()));
@@ -205,6 +208,12 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
 
         ParticleUtil.spawnParticles(serverLevel, ParticleTypes.END_ROD, player.position().add(0, 1.2, 0), 30, 0.4, 0.6, 0.4, 0.04);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, player.getSoundSource(), 0.7f, 1.8f);
+    }
+
+    private static ItemStack bow() {
+        ItemStack bow = create(Items.BOW, BOW, ItemAttributeModifiers.EMPTY);
+        bow.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(BOW_MODEL));
+        return bow;
     }
 
     private static ItemStack spear() {

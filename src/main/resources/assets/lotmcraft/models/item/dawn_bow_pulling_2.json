@@ -1,0 +1,6 @@
+{
+  "parent": "lotmcraft:item/dawn_bow",
+  "textures": {
+    "layer0": "lotmcraft:item/dawn_bow_pulling_2"
+  }
+}

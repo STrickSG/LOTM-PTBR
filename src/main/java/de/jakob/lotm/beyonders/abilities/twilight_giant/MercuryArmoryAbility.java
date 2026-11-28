@@ -50,7 +50,7 @@ public class MercuryArmoryAbility extends SelectableAbility {
     private static final int STRUGGLE_PER_SEQUENCE = 4;
     private static final int DAMAGE_INTERVAL = 20;
     private static final int DAMAGE = 16;
-    private static final int PARTICLE_POINTS = 10;
+    private static final int PARTICLE_POINTS = 4;
     private static final Set<String> SPEECH_ABILITIES = Set.of(
             "SirenSongAbility", "HolySongAbility", "LanguageOfFoulnessAbility",
             "CorruptingVoiceAbility", "CommandingOrdersAbility", "MidnightPoemAbility");
@@ -179,7 +179,7 @@ public class MercuryArmoryAbility extends SelectableAbility {
         caster.setDeltaMovement(Vec3.ZERO);
         if (caster.tickCount % 20 == 0) caster.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 40, 0, false, false));
         ServerLevel level = caster.serverLevel();
-        if (caster.tickCount % 2 == 0) spawnCoating(level, target, caster.tickCount);
+        if (caster.tickCount % 4 == 0) spawnCoating(level, target, caster.tickCount);   // the film itself is MercuryCoatRenderer
         if (!coat.suffocating) return;
 
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, coat.severe ? 9 : 2, false, false));

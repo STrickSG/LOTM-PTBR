@@ -5,7 +5,6 @@ import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.FxHandler;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -20,7 +19,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -137,9 +135,6 @@ public class EvilSpiritTransformationAbility extends SelectableAbility {
         link.putInt("seq", seq);
         link.putString("makerName", entity.getName().getString());
         CustomData.update(DataComponents.CUSTOM_DATA, held, tag -> tag.put(OFFERING, link));
-        held.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-        held.set(DataComponents.LORE, new ItemLore(List.of(
-                Component.translatable("item.lotmcraft.spirit_offering.lore").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.ITALIC))));
 
         FxHandler.play(level, "food_link", entity.getEyePosition().add(entity.getLookAngle().scale(0.7)).subtract(0, 0.4, 0), 1);
         level.playSound(null, entity.blockPosition(), SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1.2f, 0.7f);

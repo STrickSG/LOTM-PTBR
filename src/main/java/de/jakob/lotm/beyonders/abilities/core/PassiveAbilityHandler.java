@@ -95,6 +95,8 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PhysicalEnhancementsMotherAbility("physical_enhancements_mother_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.mother.passives.FarmingProficiencyAbility("farming_proficiency_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.mother.passives.InsectCommandingAbility("insect_commanding_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.mother.passives.PoisonousBodyAbility("poisonous_body_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.mother.passives.MutationPassiveAbility("mutation_creation_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.mother.passives.NaturesEmbodimentAbility("natures_embodiment_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.PhysicalEnhancementsHangedManAbility("physical_enhancements_hanged_man_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.RitualisticMagicAbility("ritualistic_magic_ability"));

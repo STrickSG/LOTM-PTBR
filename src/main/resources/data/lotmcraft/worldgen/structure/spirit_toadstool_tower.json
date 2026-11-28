@@ -18,7 +18,7 @@
 
   "terrain_adaptation": "none",
 
-  "liquid_settings": "apply_waterlogging",
+  "liquid_settings": "ignore_waterlogging",
 
   "spawn_overrides": {}
 }

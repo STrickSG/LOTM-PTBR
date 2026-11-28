@@ -72,6 +72,25 @@ public final class EarthTravel {
         return !forEachBlock(level, box.inflate(1.0), (pos, state) -> state.isAir() || !state.getFluidState().isEmpty());
     }
 
+    public static final int NATURE_HOVER = 20;
+
+    public static boolean nearLand(Level level, AABB box, int range) {
+        if (anchored(level, box)) return true;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        int minY = Mth.floor(box.minY);
+        for (double x : new double[]{box.minX, (box.minX + box.maxX) / 2, box.maxX}) {
+            for (double z : new double[]{box.minZ, (box.minZ + box.maxZ) / 2, box.maxZ}) {
+                for (int dy = 1; dy <= range; dy++) {
+                    cursor.set(Mth.floor(x), minY - dy, Mth.floor(z));
+                    if (cursor.getY() < level.getMinBuildHeight()) break;
+                    BlockState state = level.getBlockState(cursor);
+                    if (!state.isAir() && state.getFluidState().isEmpty()) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private interface BlockTest {
         boolean test(BlockPos pos, BlockState state);
     }
@@ -141,7 +160,7 @@ public final class EarthTravel {
 
     private static boolean allowed(Mode mode, Level level, AABB box) {
         if (mode == Mode.UNDERGROUND) return submergedInSoil(level, box);
-        return clear(mode, level, box) && anchored(level, box);
+        return clear(mode, level, box) && nearLand(level, box, NATURE_HOVER);
     }
 
     public static boolean canBurrow(Player player) {
