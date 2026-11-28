@@ -14,17 +14,24 @@ import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
+import de.jakob.lotm.story.client.StoryClient;
+import de.jakob.lotm.story.client.StoryCutscene;
+import de.jakob.lotm.story.client.StoryDialogueScreen;
+import de.jakob.lotm.story.network.StoryView;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -51,6 +58,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.lwjgl.opengl.GL11;
@@ -75,6 +83,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
@@ -115,6 +124,11 @@ public final class CineDirector {
 
     private static Method cameraSetPosition;
     private static Field nextTickTime;
+    private static final int CHOICE_TOKEN = 7001;
+    private static Supplier<PlayerSkin> ownSkin;
+    private static volatile long dialogueOpenedAt = -1;
+    private static long buttonsShownFake = -1;
+    private static Field dialoguePageStart, dialogueOpened, dialogueButtonsShown, dialogueButtonsAt;
 
     private CineDirector() {
     }
@@ -182,7 +196,8 @@ public final class CineDirector {
         }
 
         mc.options.hideGui = scene == null || !scene.gui;
-        if (mc.screen != null) mc.setScreen(null);
+        mc.getToasts().clear(); // advancement / recipe toasts are not part of any shot
+        if (mc.screen != null && (scene == null || !scene.screens || phase == Phase.IDLE)) mc.setScreen(null);
         if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();
     }
 
@@ -254,6 +269,7 @@ public final class CineDirector {
         }
         Files.deleteIfExists(statusFile(mc, parsed));
 
+        applySkin(mc, parsed.caster.skin);
         scene = parsed;
         origin = null;
         setupDone = false;
@@ -312,6 +328,7 @@ public final class CineDirector {
 
         try {
             if (current == Phase.RUN) {
+                syncDialogueClock(mc);
                 if (frame >= prerollFrames) capture(mc);
                 frame++;
                 if (frame >= prerollFrames + captureFrames) {
@@ -381,6 +398,10 @@ public final class CineDirector {
         MinecraftServer server = mc.getSingleplayerServer();
         server.execute(() -> clearStage(server));
         clearTasks("de.jakob.lotm.util.scheduling.ClientScheduler");
+        mc.setScreen(null);
+        dialogueOpenedAt = -1;
+        StoryCutscene.apply(false, false, false, false, false);
+        StoryClient.onSync(StoryView.DISABLED);
         mc.particleEngine.setLevel(mc.level);
         Files.writeString(statusFile(mc, s), "ok origin=" + o[0] + "," + o[1] + "," + o[2] + " frames=" + captureFrames);
         log("finished " + s.name);
@@ -428,6 +449,13 @@ public final class CineDirector {
         event.setYaw(yaw);
         event.setPitch(pitch);
         event.setRoll(roll);
+    }
+
+    @SubscribeEvent
+    public static void onGuiLayer(RenderGuiLayerEvent.Pre event) {
+        CineScene s = scene;
+        if (!ENABLED || s == null || s.hud == null || phase == Phase.IDLE) return;
+        if (!s.hud.contains(event.getName().toString())) event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -700,6 +728,9 @@ public final class CineDirector {
         }
         if (e.swing) who.swing(InteractionHand.MAIN_HAND, true);
         if (e.command != null) command(server, player, e.command);
+        if (e.dialogue != null || e.letterbox != null || e.closeScreen) {
+            Minecraft.getInstance().execute(() -> playClient(e));
+        }
 
         if (e.cast != null) {
             Ability ability = LOTMCraft.abilityHandler.getById(e.cast);
@@ -717,6 +748,79 @@ public final class CineDirector {
             }
             if (ability instanceof SelectableAbility selectable && e.sub >= 0) selectable.addSubAbilityOverride(who, e.sub);
             ability.useAbility(level, who, false, false, false, false);
+        }
+    }
+
+    /** null = the account's own skin. */
+    @SuppressWarnings("unchecked")
+    private static void applySkin(Minecraft mc, String texture) {
+        try {
+            PlayerInfo info = mc.getConnection() == null || mc.player == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
+            if (info == null) return;
+            Field lookup = PlayerInfo.class.getDeclaredField("skinLookup");
+            lookup.setAccessible(true);
+            if (ownSkin == null) ownSkin = (Supplier<PlayerSkin>) lookup.get(info);
+            if (texture == null) {
+                lookup.set(info, ownSkin);
+            } else {
+                PlayerSkin skin = new PlayerSkin(ResourceLocation.parse(texture), null, null, null, PlayerSkin.Model.WIDE, true);
+                lookup.set(info, (Supplier<PlayerSkin>) () -> skin);
+            }
+        } catch (ReflectiveOperationException e) {
+            LOGGER.warn("[cine] could not set the caster skin", e);
+        }
+    }
+
+    private static void playClient(CineScene.Event e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (e.closeScreen) {
+            mc.setScreen(null);
+            dialogueOpenedAt = -1;
+        }
+        if (e.letterbox != null) StoryCutscene.apply(e.letterbox, true, false, false, e.letterbox);
+        if (e.dialogue != null) {
+            StoryDialogueScreen screen = new StoryDialogueScreen();
+            Component speaker = Component.literal(e.dialogue.speaker);
+            List<Component> lines = e.dialogue.lines.stream().<Component>map(Component::literal).toList();
+            if (e.dialogue.options.isEmpty()) {
+                screen.addPages(speaker, lines);
+            } else {
+                List<StoryView.OptionView> options = new ArrayList<>();
+                for (int i = 0; i < e.dialogue.options.size(); i++) options.add(new StoryView.OptionView(i, Component.literal(e.dialogue.options.get(i)), true));
+                StoryView.ChoiceView choice = new StoryView.ChoiceView(CHOICE_TOKEN, speaker, lines, options);
+                StoryClient.onSync(new StoryView(true, Component.empty(), Component.empty(), Component.empty(), false,
+                        List.of(), List.of(), List.of(choice), List.of(), List.of(), List.of()));
+                screen.addChoice(CHOICE_TOKEN);
+            }
+            mc.setScreen(screen);
+            dialogueOpenedAt = Util.getMillis();
+            buttonsShownFake = -1;
+        }
+    }
+
+    /**
+     * The dialogue panel types its text by wall-clock time, but a take runs on the harness clock (slower or faster than
+     * real time). Pin the panel's clock to the take so the typing speed in the footage is the one players see.
+     */
+    private static void syncDialogueClock(Minecraft mc) throws ReflectiveOperationException {
+        if (dialogueOpenedAt < 0 || !(mc.screen instanceof StoryDialogueScreen screen)) return;
+        if (dialoguePageStart == null) {
+            dialoguePageStart = StoryDialogueScreen.class.getDeclaredField("pageStart");
+            dialoguePageStart.setAccessible(true);
+            dialogueOpened = StoryDialogueScreen.class.getDeclaredField("openedAt");
+            dialogueOpened.setAccessible(true);
+            dialogueButtonsShown = StoryDialogueScreen.class.getDeclaredField("buttonsShown");
+            dialogueButtonsShown.setAccessible(true);
+            dialogueButtonsAt = StoryDialogueScreen.class.getDeclaredField("buttonsShownAt");
+            dialogueButtonsAt.setAccessible(true);
+        }
+        long real = System.currentTimeMillis(), fake = Util.getMillis();
+        long start = real - (fake - dialogueOpenedAt);
+        dialoguePageStart.setLong(screen, start);
+        dialogueOpened.setLong(screen, start);
+        if (dialogueButtonsShown.getBoolean(screen)) {
+            if (buttonsShownFake < 0) buttonsShownFake = fake;
+            dialogueButtonsAt.setLong(screen, real - (fake - buttonsShownFake));
         }
     }
 

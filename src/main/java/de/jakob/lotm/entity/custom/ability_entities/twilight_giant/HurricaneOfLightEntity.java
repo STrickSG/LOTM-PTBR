@@ -1,22 +1,14 @@
 package de.jakob.lotm.entity.custom.ability_entities.twilight_giant;
 
-import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
-import com.lowdragmc.photon.client.fx.FX;
-import com.lowdragmc.photon.client.fx.FXHelper;
-import com.lowdragmc.photon.client.fx.FXRuntime;
-import de.jakob.lotm.LOTMCraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.ConcurrentModificationException;
 
 public class HurricaneOfLightEntity extends TwilightVisualEntity {
     public static final float HEIGHT = 10.0F;
@@ -31,10 +23,6 @@ public class HurricaneOfLightEntity extends TwilightVisualEntity {
             SynchedEntityData.defineId(HurricaneOfLightEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TWILIGHT =
             SynchedEntityData.defineId(HurricaneOfLightEntity.class, EntityDataSerializers.BOOLEAN);
-
-    private EntityEffectExecutor executor;
-    private boolean executorTwilight;
-    private float executorRadius;
 
     public HurricaneOfLightEntity(EntityType<? extends HurricaneOfLightEntity> type, Level level) {
         super(type, level);
@@ -105,42 +93,11 @@ public class HurricaneOfLightEntity extends TwilightVisualEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
-            tickEffect();
-        } else if (owner() == null && this.age > 2 && !releasing()) {
+        if (!this.level().isClientSide && owner() == null && this.age > 2 && !releasing()) {
             release();
         }
         if (releasing() && this.age >= this.entityData.get(RELEASE_AGE) + FADE_TICKS + (this.level().isClientSide ? 8 : 0)) {
             discard();
-        }
-    }
-
-    private void tickEffect() {
-        if (releasing()) {
-            if (executor != null) {
-                FXRuntime runtime = executor.getRuntime();
-                if (runtime != null) runtime.destroy(false);
-                executor = null;
-            }
-            return;
-        }
-        boolean twilight = twilight();
-        float radius = radius();
-        if (executor != null && executorTwilight == twilight && Math.abs(executorRadius - radius) < 0.01F) return;
-        if (executor != null && executor.getRuntime() != null) executor.getRuntime().destroy(true);
-        FX fx = FXHelper.getFX(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID,
-                twilight ? "hurricane_of_light_twilight" : "hurricane_of_light"));
-        if (fx == null) return;
-        executor = new EntityEffectExecutor(fx, level(), this, EntityEffectExecutor.AutoRotate.NONE);
-        executor.setForcedDeath(true);
-        executor.setOffset(0, -getEyeHeight(), 0);
-        float scale = Math.max(0.4F, radius / AUTHORED_RADIUS);
-        executor.setScale(scale, scale, scale);
-        executorTwilight = twilight;
-        executorRadius = radius;
-        try {
-            executor.start();
-        } catch (ConcurrentModificationException ignored) {
         }
     }
 

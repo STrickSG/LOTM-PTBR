@@ -2,7 +2,10 @@ package de.jakob.lotm.beyonders.abilities.mother.handler;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.mother.passives.MutationPassiveAbility;
+import de.jakob.lotm.beyonders.abilities.mother.passives.PoisonousBodyAbility;
 import de.jakob.lotm.beyonders.abilities.mother.AnimalTransformationAbility;
 import de.jakob.lotm.beyonders.abilities.mother.DeathAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.mother.EvilSpiritTransformationAbility;
@@ -74,7 +77,11 @@ public final class MotherPathwayEvents {
         if (attacker.hasEffect(ModEffects.VENOMOUS))
             target.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1), attacker);
 
-        if (attacker instanceof Player && event.getSource().getDirectEntity() == attacker) return;
+        boolean melee = event.getSource().getDirectEntity() == attacker;
+        if (melee && !(attacker instanceof Player) && PoisonousBodyAbility.has(target)) PoisonousBodyAbility.poison(target, attacker);
+        if (attacker instanceof Player && melee) return;
+        if (melee && PoisonousBodyAbility.has(attacker)) PoisonousBodyAbility.poison(attacker, target);
+        if (MutationPassiveAbility.has(attacker)) MutationPassiveAbility.mutate(level, attacker, target);
         castTrial(level, attacker, target);
     }
 
@@ -82,7 +89,11 @@ public final class MotherPathwayEvents {
     public static void onMeleeSwing(AttackEntityEvent event) {
         if (event.isCanceled() || !(event.getEntity().level() instanceof ServerLevel level) || !(event.getTarget() instanceof LivingEntity target)) return;
         if (target == event.getEntity() || !target.isAlive() || target.isInvulnerable()) return;
-        castTrial(level, event.getEntity(), target);
+        Player player = event.getEntity();
+        if (PoisonousBodyAbility.has(player)) PoisonousBodyAbility.poison(player, target);
+        if (PoisonousBodyAbility.has(target)) PoisonousBodyAbility.poison(target, player);
+        if (MutationPassiveAbility.has(player)) MutationPassiveAbility.mutate(level, player, target);
+        castTrial(level, player, target);
     }
 
     private static void castTrial(ServerLevel level, LivingEntity attacker, LivingEntity target) {
@@ -110,11 +121,11 @@ public final class MotherPathwayEvents {
             return;
         }
 
-        if (source instanceof Player bear && event.getSource().is(DamageTypes.PLAYER_ATTACK) && AnimalTransformationAbility.isBear(bear)) {
+        if (source instanceof Player bear && event.getSource().is(DamageTypes.PLAYER_ATTACK) && AnimalTransformationAbility.hasClaws(bear)) {
             float strength = Math.max(0.2f, bear.getAttackStrengthScale(0.5f));
             event.setAmount(AnimalTransformationAbility.clawDamage(bear) * strength);
         }
-        if (AnimalTransformationAbility.isBear(target) && !event.getSource().is(DamageTypeTags.BYPASSES_RESISTANCE))
+        if (AnimalTransformationAbility.hasClaws(target) && !event.getSource().is(DamageTypeTags.BYPASSES_RESISTANCE))
             event.setAmount(event.getAmount() * 0.75f);
     }
 
@@ -189,7 +200,7 @@ public final class MotherPathwayEvents {
     }
 
     private static boolean handsBound(Player player) {
-        return AnimalTransformationAbility.isBear(player) || EarthTravel.isTravelling(player);
+        return AnimalTransformationAbility.isTransformed(player) || EarthTravel.isTravelling(player);
     }
 
     @SubscribeEvent
@@ -217,14 +228,18 @@ public final class MotherPathwayEvents {
         if (EarthTravel.isTravelling(event.getEntity())) event.setCanceled(true);
     }
 
-    /** The bear shape is saved with the player but its toggle is not: after a crash, drop a stale bear form. */
-    @SubscribeEvent
+    /** The animal shape is saved with the player but its toggle is not: after a crash or relog, drop a stale form. */
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !AnimalTransformationAbility.isBear(player)) return;
-        Ability bear = LOTMCraft.abilityHandler.getById(AnimalTransformationAbility.ID);
-        if (bear instanceof ToggleAbility toggle && toggle.isActiveForEntity(player)) return;
-        var component = player.getData(de.jakob.lotm.attachments.ModAttachments.TRANSFORMATION_COMPONENT);
-        component.setTransformedAndSync(false, player);
-        component.setTransformationIndexAndSync(0, player);
+        if (event.getEntity() instanceof ServerPlayer player) AnimalTransformationAbility.dropStaleForm(player);
+    }
+
+    @SubscribeEvent
+    public static void onAbilityUse(AbilityUseEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide || event.getAbility() == null || AnimalTransformationAbility.ID.equals(event.getAbility().getId())) return;
+        if (!AnimalTransformationAbility.isTransformed(entity)) return;
+        event.setCanceled(true);
+        MotherUtil.warn(entity, "ability.lotmcraft.animal_transformation.no_abilities");
     }
 }

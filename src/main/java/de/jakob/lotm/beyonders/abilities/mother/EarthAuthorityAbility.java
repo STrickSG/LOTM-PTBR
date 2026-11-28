@@ -35,8 +35,8 @@ public class EarthAuthorityAbility extends SelectableAbility {
     private static final int TREMBLE = 0, SPLIT = 1, PASSAGE = 2;
     private static final int QUAKE_TICKS = 20 * 8;
     private static final double QUAKE_RADIUS = 70;
-    private static final int SPLIT_LENGTH = 200, SPLIT_HALF_WIDTH = 2;
-    private static final int PASSAGE_RANGE = 120, PASSAGE_RADIUS = 8;
+    private static final int SPLIT_LENGTH = 200, SPLIT_HALF_WIDTH = 10;
+    private static final int PASSAGE_RANGE = 120, PASSAGE_RADIUS = 20;
 
     public EarthAuthorityAbility(String id) {
         super(id, 20);
@@ -229,7 +229,7 @@ public class EarthAuthorityAbility extends SelectableAbility {
             return;
         }
 
-        FxHandler.play(level, "earth_split", start.add(0, 0.05, 0), 1.6, FxHandler.yawTowards(forward));
+        FxHandler.play(level, "earth_split", start.add(0, 0.05, 0), 1.6 * (SPLIT_HALF_WIDTH + 1) / 3.0, FxHandler.yawTowards(forward));
         level.playSound(null, entity.blockPosition(), SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 4f, 0.6f);
         for (ServerPlayer player : level.players()) {
             if (player.position().distanceTo(start) < 64)
@@ -240,13 +240,16 @@ public class EarthAuthorityAbility extends SelectableAbility {
             Vec3 p = slices.get(i);
             int index = i;
             ServerScheduler.scheduleDelayed(i / 3, () -> {
-                if (index % 6 == 0) FxHandler.play(level, "earth_rupture", new Vec3(p.x, floorY, p.z), 1.6);
+                if (index % 6 == 0) FxHandler.play(level, "earth_rupture", new Vec3(p.x, floorY, p.z), 1.6 * (SPLIT_HALF_WIDTH + 1) / 3.0);
                 if (index % 2 == 0) {
                     double w = (SPLIT_HALF_WIDTH + 1) * (random.nextBoolean() ? 1 : -1);
+                    BlockPos farWall = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(p.add(side.scale(-w))));
+                    if (index % 4 == 0) hurlRock(level, farWall, random, 0.9);
                     BlockPos wall = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(p.add(side.scale(w))));
                     hurlRock(level, wall, random, 0.9);
                 }
-                for (int w = -SPLIT_HALF_WIDTH; w <= SPLIT_HALF_WIDTH; w++) {
+                // half steps so a diagonal cut leaves no pillars standing
+                for (double w = -SPLIT_HALF_WIDTH; w <= SPLIT_HALF_WIDTH; w += 0.5) {
                     BlockPos column = BlockPos.containing(p.add(side.scale(w)));
                     int top = Math.max(floorY + 3, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).getY());
                     for (int y = floorY; y <= top; y++) {
@@ -271,14 +274,15 @@ public class EarthAuthorityAbility extends SelectableAbility {
         int topY = center.getY() + 2;
         int bottomY = level.getMinBuildHeight();
 
-        FxHandler.play(level, "hell_passage", Vec3.atBottomCenterOf(center).add(0, 0.05, 0), 2);
+        FxHandler.play(level, "hell_passage", Vec3.atBottomCenterOf(center).add(0, 0.05, 0), 2.0 * radius / 8);
         level.playSound(null, center, SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 4f, 0.3f);
         level.playSound(null, center, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4f, 0.5f);
         for (ServerPlayer player : level.players()) {
             if (player.position().distanceTo(Vec3.atCenterOf(center)) < 80) PacketHandler.sendToPlayer(player, new CameraShakePacket(2.5f, 60));
         }
-        for (int i = 0; i < 18; i++) {
-            double a = i * Mth.TWO_PI / 18 + random.nextDouble() * 0.3;
+        int rocks = 18 * radius / 8;
+        for (int i = 0; i < rocks; i++) {
+            double a = i * Mth.TWO_PI / rocks + random.nextDouble() * 0.3;
             BlockPos rim = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     BlockPos.containing(center.getX() + 0.5 + Math.cos(a) * (radius + 1.5), 0, center.getZ() + 0.5 + Math.sin(a) * (radius + 1.5)));
             hurlRock(level, rim, random, 1.1);

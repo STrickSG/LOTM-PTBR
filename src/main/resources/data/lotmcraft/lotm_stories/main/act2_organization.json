@@ -2911,7 +2911,7 @@
         },
         {
           "type": "var",
-          "name": "relic_taken",
+          "name": "vance_relic_taken",
           "invert": true
         }
       ],
@@ -2947,7 +2947,7 @@
         },
         {
           "type": "var",
-          "name": "relic_taken"
+          "name": "vance_relic_taken"
         }
       ],
       "actions": [
@@ -3879,7 +3879,7 @@
             },
             {
               "type": "set_var",
-              "name": "relic_taken",
+              "name": "vance_relic_taken",
               "value": 1
             },
             {
@@ -3929,7 +3929,7 @@
             },
             {
               "type": "set_var",
-              "name": "relic_taken",
+              "name": "vance_relic_taken",
               "value": 1
             },
             {
@@ -3988,7 +3988,7 @@
             },
             {
               "type": "set_var",
-              "name": "relic_taken",
+              "name": "vance_relic_taken",
               "value": 1
             },
             {

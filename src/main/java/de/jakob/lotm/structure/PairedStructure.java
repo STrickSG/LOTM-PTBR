@@ -7,7 +7,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
@@ -23,6 +33,7 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Optional;
 
 public class PairedStructure extends Structure {
@@ -179,6 +190,47 @@ public class PairedStructure extends Structure {
         belowStub.ifPresent(below -> below.getPiecesBuilder().build().pieces().forEach(pieces::addPiece));
 
         return Optional.of(new GenerationStub(position, Either.right(pieces)));
+    }
+
+    /**
+     * The below-ground piece sits at aquifer depth. Aquifer water next to its openings gets marked for
+     * post-processing and would later flow in and flood the whole room, so seal its shell: every fluid
+     * touching the piece from outside becomes stone, and every opening in its top face gets a stone cap.
+     */
+    @Override
+    public void afterPlace(@NotNull WorldGenLevel level, @NotNull StructureManager structureManager,
+                           @NotNull ChunkGenerator chunkGenerator, @NotNull RandomSource random,
+                           @NotNull BoundingBox chunkBox, @NotNull ChunkPos chunkPos, @NotNull PiecesContainer pieces) {
+        List<StructurePiece> list = pieces.pieces();
+        if (list.size() < 2) return;
+        int aboveMinY = list.get(0).getBoundingBox().minY();
+        BlockPos.MutableBlockPos outside = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos inside = new BlockPos.MutableBlockPos();
+        for (int i = 1; i < list.size(); i++) {
+            BoundingBox box = list.get(i).getBoundingBox();
+            if (box.maxY() >= aboveMinY) continue;
+            for (int x = box.minX() - 1; x <= box.maxX() + 1; x++) {
+                for (int z = box.minZ() - 1; z <= box.maxZ() + 1; z++) {
+                    for (int y = box.minY() - 1; y <= box.maxY() + 1; y++) {
+                        boolean shell = x < box.minX() || x > box.maxX() || z < box.minZ() || z > box.maxZ()
+                                || y < box.minY() || y > box.maxY();
+                        if (!shell) continue;
+                        outside.set(x, y, z);
+                        if (!chunkBox.isInside(outside)) continue;
+                        BlockState state = level.getBlockState(outside);
+                        boolean seal = !state.getFluidState().isEmpty();
+                        if (!seal && y == box.maxY() + 1 && x >= box.minX() && x <= box.maxX()
+                                && z >= box.minZ() && z <= box.maxZ() && !state.isSolid()) {
+                            inside.setWithOffset(outside, Direction.DOWN);
+                            seal = !level.getBlockState(inside).isSolid();
+                        }
+                        if (seal) {
+                            level.setBlock(outside, y < 0 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @Override

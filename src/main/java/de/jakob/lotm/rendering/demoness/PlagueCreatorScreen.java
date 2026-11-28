@@ -18,6 +18,8 @@ public class PlagueCreatorScreen extends Screen {
     private static final int ROW = 18;
     private static final int PANEL_WIDTH = 260;
     private static final int ACCENT = 0xFF9DB04A;
+    /** Name box sits at top+22..38, the points line at top+44, stat rows start below it. */
+    private static final int STATS_Y = 58;
 
     private final int budget;
     private final int slotsLeft;
@@ -37,21 +39,21 @@ public class PlagueCreatorScreen extends Screen {
     @Override
     protected void init() {
         int rows = CustomPlague.Stat.values().length;
-        int height = 70 + rows * ROW + 40;
+        int height = STATS_Y + 34 + rows * ROW;
         left = (width - PANEL_WIDTH) / 2;
         top = Math.max(8, (this.height - height) / 2);
-        name = new EditBox(font, left + 10, top + 26, PANEL_WIDTH - 20, 16, Component.translatable("gui.lotmcraft.plague_creator.name"));
+        name = new EditBox(font, left + 10, top + 22, PANEL_WIDTH - 20, 16, Component.translatable("gui.lotmcraft.plague_creator.name"));
         name.setMaxLength(CustomPlague.MAX_NAME);
         name.setHint(Component.translatable("gui.lotmcraft.plague_creator.name_hint"));
         addRenderableWidget(name);
         setInitialFocus(name);
 
         for (CustomPlague.Stat stat : CustomPlague.Stat.values()) {
-            int y = top + 52 + stat.ordinal() * ROW;
+            int y = top + STATS_Y + stat.ordinal() * ROW;
             addRenderableWidget(Button.builder(Component.literal("-"), b -> change(stat, -1)).bounds(left + PANEL_WIDTH - 70, y, 16, 14).build());
             addRenderableWidget(Button.builder(Component.literal("+"), b -> change(stat, 1)).bounds(left + PANEL_WIDTH - 26, y, 16, 14).build());
         }
-        int buttonsY = top + 58 + rows * ROW;
+        int buttonsY = top + STATS_Y + 6 + rows * ROW;
         create = addRenderableWidget(Button.builder(Component.translatable("gui.lotmcraft.plague_creator.create"), b -> submit())
                 .bounds(left + 10, buttonsY, PANEL_WIDTH / 2 - 15, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), b -> onClose())
@@ -82,7 +84,7 @@ public class PlagueCreatorScreen extends Screen {
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        int bottom = top + 86 + CustomPlague.Stat.values().length * ROW;
+        int bottom = top + STATS_Y + 34 + CustomPlague.Stat.values().length * ROW;
         graphics.fill(left - 2, top - 2, left + PANEL_WIDTH + 2, bottom + 2, 0xE0101408);
         graphics.fill(left, top, left + PANEL_WIDTH, bottom, 0xF01A2010);
         graphics.fill(left, top, left + PANEL_WIDTH, top + 1, ACCENT);
@@ -94,9 +96,9 @@ public class PlagueCreatorScreen extends Screen {
         graphics.drawCenteredString(font, title, left + PANEL_WIDTH / 2, top + 8, ACCENT);
         int spent = CustomPlague.cost(values);
         graphics.drawString(font, Component.translatable("gui.lotmcraft.plague_creator.budget", budget - spent, budget, slotsLeft),
-                left + 10, top + 44 - font.lineHeight + 2, 0xFFB8C28A, false);
+                left + 10, top + 44, 0xFFB8C28A, false);
         for (CustomPlague.Stat stat : CustomPlague.Stat.values()) {
-            int y = top + 52 + stat.ordinal() * ROW;
+            int y = top + STATS_Y + stat.ordinal() * ROW;
             graphics.drawString(font, Component.translatable(stat.key()), left + 10, y + 3, 0xFFDDE5C0, false);
             String value = String.valueOf(values[stat.ordinal()]);
             graphics.drawCenteredString(font, value, left + PANEL_WIDTH - 40, y + 3, values[stat.ordinal()] > stat.min ? ACCENT : 0xFF8A9070);

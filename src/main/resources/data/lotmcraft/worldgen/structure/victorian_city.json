@@ -14,6 +14,6 @@
   "foundation_depth": 8,
   "terrain_adaptation": "beard_box",
   "max_terrain_height_difference": 12,
-  "liquid_settings": "apply_waterlogging",
+  "liquid_settings": "ignore_waterlogging",
   "spawn_overrides": {}
 }

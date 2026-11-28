@@ -76,6 +76,9 @@ public class LifeAuthorityAbility extends SelectableAbility {
         target.addEffect(new MobEffectInstance(MobEffects.POISON, ticks, 2), caster);
         target.addEffect(new MobEffectInstance(MobEffects.WITHER, ticks, 1), caster);
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 1), caster);
+        int targetSeq = BeyonderData.isBeyonder(target) ? BeyonderData.getSequence(target) : 9;
+        target.getData(de.jakob.lotm.attachments.ModAttachments.SANITY_COMPONENT)
+                .decreaseSanityWithSequenceDifference(god ? 0.15f : 0.35f, target, BeyonderData.getSequence(caster), targetSeq);
         FxHandler.playOnBody(level, "mutate_bloom", target);
         for (int i = 0; i < 4; i++) {
             double angle = i * Math.PI / 2 + random.nextDouble(-.4, .4);

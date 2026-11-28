@@ -54,6 +54,8 @@ public final class DeathTrial {
     public static boolean start(ServerLevel level, LivingEntity caster, LivingEntity target, Kind kind, int casterSeq) {
         if (target == caster || !target.isAlive() || target.isRemoved() || isOnTrial(target)) return false;
         if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return false;
+        // Only Death Authority can put a true god on trial.
+        if (kind != Kind.AUTHORITY && BeyonderData.isBeyonder(target) && BeyonderData.getSequence(target) <= 0) return false;
 
         long now = level.getGameTime();
         BUSY_UNTIL.put(target.getUUID(), now + ROLL_TICKS + RECOVERY_TICKS);
@@ -63,6 +65,7 @@ public final class DeathTrial {
         int firstRoll = 1 + RANDOM.nextInt(6);
         int roll = MurphysLawAbility.applies(target) ? 6 : destabilized ? Math.min(firstRoll, 1 + RANDOM.nextInt(6)) : firstRoll;
         boolean shielded = !destabilized && isShielded(target, kind, casterSeq);
+        float potency = destabilized ? 1f : potency(target, casterSeq);
 
         DeathTrialPacket packet = new DeathTrialPacket(target.getId(), target.getDisplayName().getString(), kind.ordinal(), roll + (shielded ? 10 : 0), ROLL_TICKS);
         if (caster instanceof ServerPlayer casterPlayer) PacketHandler.sendToPlayer(casterPlayer, packet);
@@ -77,7 +80,7 @@ public final class DeathTrial {
         }
         if (caster instanceof ServerPlayer viewer) FxHandler.playAtHeadFor(viewer, kind == Kind.LOSING_CONTROL ? "trial_mark_madness" : "trial_mark", target);
 
-        ServerScheduler.scheduleDelayed(ROLL_TICKS, () -> resolve(level, caster, target, kind, roll, shielded), level,
+        ServerScheduler.scheduleDelayed(ROLL_TICKS, () -> resolve(level, caster, target, kind, roll, shielded, potency), level,
                 () -> AbilityUtil.getTimeInArea(target, new Location(target.position(), level)));
         return true;
     }
@@ -85,14 +88,21 @@ public final class DeathTrial {
     private static boolean isShielded(LivingEntity target, Kind kind, int casterSeq) {
         if (!BeyonderData.isBeyonder(target)) return false;
         int targetSeq = BeyonderData.getSequence(target);
-        return kind == Kind.AUTHORITY ? targetSeq <= 0 : AbilityUtil.isTargetSignificantlyStronger(casterSeq, targetSeq);
+        return kind == Kind.AUTHORITY ? targetSeq <= 0 : targetSeq < casterSeq || AbilityUtil.isTargetSignificantlyStronger(casterSeq, targetSeq);
     }
 
-    private static void resolve(ServerLevel level, LivingEntity caster, LivingEntity target, Kind kind, int roll, boolean shielded) {
+    private static float potency(LivingEntity target, int casterSeq) {
+        if (!BeyonderData.isBeyonder(target)) return 1f;
+        int gap = BeyonderData.getSequence(target) - casterSeq;
+        if (gap >= 0) return 1f;
+        return gap == -1 ? 0.5f : gap == -2 ? 0.25f : 0.1f;
+    }
+
+    private static void resolve(ServerLevel level, LivingEntity caster, LivingEntity target, Kind kind, int roll, boolean shielded, float potency) {
         if (!target.isAlive() || target.isRemoved() || target.level() != level) return;
 
         if (kind == Kind.LOSING_CONTROL) {
-            resolveSanity(level, caster, target, roll, shielded);
+            resolveSanity(level, caster, target, roll, shielded, potency);
             return;
         }
 
@@ -102,7 +112,7 @@ public final class DeathTrial {
             return;
         }
 
-        float taken = dies ? 0.8f : (kind == Kind.AUTHORITY ? 0f : LIFE_TAKEN[roll]);
+        float taken = (dies ? 0.8f : (kind == Kind.AUTHORITY ? 0f : LIFE_TAKEN[roll])) * potency;
         if (taken <= 0) {
             spared(level, target);
             return;
@@ -130,12 +140,12 @@ public final class DeathTrial {
         level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.2f, 1.3f);
     }
 
-    private static void resolveSanity(ServerLevel level, LivingEntity caster, LivingEntity target, int roll, boolean shielded) {
+    private static void resolveSanity(ServerLevel level, LivingEntity caster, LivingEntity target, int roll, boolean shielded, float potency) {
         if (roll == 6) {
             spared(level, target);
             return;
         }
-        float taken = roll == 1 && shielded ? 0.8f : LIFE_TAKEN[roll];
+        float taken = (roll == 1 && shielded ? 0.8f : LIFE_TAKEN[roll]) * potency;
         SanityComponent sanity = target.getData(ModAttachments.SANITY_COMPONENT);
         sanity.setSanityAndSync(sanity.getSanity() * (1f - taken), target);
         if (roll <= 3) {

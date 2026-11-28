@@ -5,6 +5,15 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.ability_entities.BigMoonEntity;
+import de.jakob.lotm.entity.custom.ability_entities.BigSunEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.Blocks;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.GiantLightningEntity;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.FireEffectPacket;
@@ -54,7 +63,9 @@ public class WrathOfNatureAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.wrath_of_nature.lightning",
                 "ability.lotmcraft.wrath_of_nature.fire",
-                "ability.lotmcraft.wrath_of_nature.moon"
+                "ability.lotmcraft.wrath_of_nature.moon",
+                "ability.lotmcraft.wrath_of_nature.sun",
+                "ability.lotmcraft.wrath_of_nature.ice"
         };
     }
 
@@ -64,6 +75,75 @@ public class WrathOfNatureAbility extends SelectableAbility {
             case 0 -> lightning(level, entity);
             case 1 -> fire(level, entity);
             case 2 -> moon(level, entity);
+            case 3 -> sun(level, entity);
+            case 4 -> ice(level, entity);
+        }
+    }
+
+    private void sun(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (!serverLevel.getEntitiesOfClass(BigSunEntity.class, entity.getBoundingBox().inflate(100)).isEmpty()) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.wrath_of_nature.sun_on_cooldown").withColor(0xF44336));
+            return;
+        }
+        Vec3 targetPos = AbilityUtil.getTargetLocation(entity, baseDistance, 1.5f, true);
+        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, targetPos, entity, this, new String[]{"burning"}, 25, 20 * 15));
+        BigSunEntity sun = new BigSunEntity(serverLevel, baseDamage * 3, BeyonderData.isGriefingEnabled(entity), entity.getUUID(), 20 * 15);
+        sun.setPos(targetPos.x, targetPos.y + 25, targetPos.z);
+        serverLevel.addFreshEntity(sun);
+    }
+
+    private void ice(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        Vec3 center = entity.position();
+        double radius = 40;
+        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, center, entity, this, new String[]{"freezing"}, (int) radius, 20 * 8));
+        float damage = baseDamage * 3;
+        serverLevel.playSound(null, entity.blockPosition(), SoundEvents.POWDER_SNOW_STEP, SoundSource.PLAYERS, 3f, 0.4f);
+        serverLevel.playSound(null, entity.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.8f, 0.5f);
+
+        ServerScheduler.scheduleForDuration(0, 10, 20 * 6, () -> {
+            for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, center, radius)) {
+                target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + 60));
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 4, false, false, true), entity);
+                target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 40, 2, false, false, true), entity);
+                target.clearFire();
+                target.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.NATURE_WRATH, entity), damage);
+            }
+            RandomSource random = serverLevel.getRandom();
+            for (int i = 0; i < 60; i++) {
+                double angle = random.nextDouble() * Math.PI * 2, dist = Math.sqrt(random.nextDouble()) * radius;
+                serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, center.x + Math.cos(angle) * dist, center.y + 1 + random.nextDouble() * 8,
+                        center.z + Math.sin(angle) * dist, 1, 0.2, 0.2, 0.2, 0.02);
+            }
+        }, serverLevel);
+
+        if (!BeyonderData.isGriefingEnabled(entity)) return;
+        int reach = (int) (radius * 0.75);
+        BlockPos origin = BlockPos.containing(center);
+        List<BlockPos> columns = new ArrayList<>();
+        for (int dx = -reach; dx <= reach; dx++)
+            for (int dz = -reach; dz <= reach; dz++)
+                if (dx * dx + dz * dz <= reach * reach) columns.add(origin.offset(dx, 0, dz));
+        columns.sort(Comparator.comparingDouble(pos -> pos.distSqr(origin)));
+        int waves = 20, perWave = Math.max(1, (int) Math.ceil(columns.size() / (double) waves));
+        for (int w = 0; w < waves; w++) {
+            int from = w * perWave, to = Math.min(columns.size(), from + perWave);
+            if (from >= to) break;
+            List<BlockPos> wave = columns.subList(from, to);
+            ServerScheduler.scheduleDelayed(w, () -> {
+                for (BlockPos column : wave) {
+                    BlockPos top = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
+                    if (Math.abs(top.getY() - origin.getY()) > 12) continue;
+                    BlockPos below = top.below();
+                    BlockState ground = serverLevel.getBlockState(below);
+                    if (ground.is(Blocks.WATER) && ground.getFluidState().isSource()) {
+                        serverLevel.setBlockAndUpdate(below, Blocks.ICE.defaultBlockState());
+                    } else if (serverLevel.getBlockState(top).isAir() && Blocks.SNOW.defaultBlockState().canSurvive(serverLevel, top)) {
+                        serverLevel.setBlockAndUpdate(top, Blocks.SNOW.defaultBlockState());
+                    }
+                }
+            }, serverLevel);
         }
     }
 
@@ -179,6 +259,6 @@ public class WrathOfNatureAbility extends SelectableAbility {
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
         if (!NPCAI.worthy(entity)) return npcFirst(entity, 0);
-        return npcPick(entity, 0, 1, 2);
+        return npcPick(entity, 0, 1, 2, 3, 4);
     }
 }

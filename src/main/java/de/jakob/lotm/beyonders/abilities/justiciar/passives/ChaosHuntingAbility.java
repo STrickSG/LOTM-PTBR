@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ChaosHuntingAbility extends PassiveAbility {
 
-    private static final Map<UUID, Set<Entity>> TRACKED = new ConcurrentHashMap<>();
+    public static final Map<UUID, Set<Entity>> TRACKED = new ConcurrentHashMap<>();
 
     private static final int SCAN_RADIUS = 50;
 

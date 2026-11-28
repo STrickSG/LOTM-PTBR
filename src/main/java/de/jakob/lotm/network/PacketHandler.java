@@ -716,6 +716,12 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.OpenMotherFormScreenPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.OpenMotherFormScreenPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.OpenMotherFormScreenPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenShapeShiftingScreenPacket.TYPE,
                 OpenShapeShiftingScreenPacket.STREAM_CODEC,
                 OpenShapeShiftingScreenPacket::handle
@@ -1361,6 +1367,11 @@ public class PacketHandler {
                 WanderingSelectedPacket.STREAM_CODEC,
                 WanderingSelectedPacket::handle
         );
+
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.MotherFormSelectedPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.MotherFormSelectedPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.MotherFormSelectedPacket::handle);
 
         registrar.playToServer(
                 ShapeShiftingSelectedPacket.TYPE,

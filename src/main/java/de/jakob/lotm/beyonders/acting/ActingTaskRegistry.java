@@ -277,7 +277,7 @@ public class ActingTaskRegistry {
 
         register("mother", 4, new EventActingTask("brew_potion", 0.15f, 20 * 20));
         register("mother", 4, new EventActingTask("smelt_item", 0.05f, 20 * 10));
-        register("mother", 4, new EventActingTask("use_mutation_creation_ability", 0.2f, 20 * 20));
+        register("mother", 4, new EventActingTask("use_creature_commanding_ability", 0.2f, 20 * 20));
         register("mother", 4, new EventActingTask("use_brewing_stand", 0.08f, 20 * 10));
         register("mother", 4, new EventActingTask("use_enchanting_table", 0.05f, 20 * 10));
         register("mother", 4, new EventActingTask("craft_golden_tool", 0.04f, 20 * 20));

@@ -71,4 +71,9 @@ public final class EffectIds {
     public static final int STORM_CLOUD = 65;
     public static final int WATER_SURGE = 66;
     public static final int AQUATIC_MORPH = 67;
+    public static final int LIGHT_OF_DAWN = 68;
+    public static final int DAWN_STEP = 69;
+    public static final int TWILIGHT_RING = 70;
+    public static final int TWILIGHT_FLARE = 71;
+    public static final int TWILIGHT_AURA = 72;
 }

@@ -843,6 +843,10 @@ public class ClientHandler {
         Minecraft.getInstance().setScreen(new BiomeSelectionGui(packet.biomeIds()));
     }
 
+    public static void handleMotherFormScreenPacket(de.jakob.lotm.network.packets.toClient.OpenMotherFormScreenPacket packet) {
+        Minecraft.getInstance().setScreen(new de.jakob.lotm.gui.custom.selection_gui.MotherFormSelectionGui(packet.forms()));
+    }
+
     public static void handleShapeShiftingScreenPacket(OpenShapeShiftingScreenPacket packet) {
         Minecraft.getInstance().setScreen(new ShapeShiftingSelectionGui(packet.entityTypes()));
     }

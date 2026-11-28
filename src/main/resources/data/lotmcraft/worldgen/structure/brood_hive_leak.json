@@ -10,6 +10,6 @@
     "min_inclusive": { "absolute": -45 },
     "max_inclusive": { "absolute": -5 }
   },
-  "liquid_settings": "apply_waterlogging",
+  "liquid_settings": "ignore_waterlogging",
   "spawn_overrides": {}
 }
