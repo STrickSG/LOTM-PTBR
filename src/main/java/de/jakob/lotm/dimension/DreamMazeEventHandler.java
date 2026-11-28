@@ -1,5 +1,6 @@
 package de.jakob.lotm.dimension;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.MathMaze;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DreamMazeData;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -62,6 +63,7 @@ public class DreamMazeEventHandler {
 
         // user has no time limit
         if (casterUUID.equals(player.getUUID())) return;
+        if (MathMaze.trapped(player)) return;
 
         int ticks = entryTicks.getOrDefault(player.getUUID(), 0) + 1;
         entryTicks.put(player.getUUID(), ticks);

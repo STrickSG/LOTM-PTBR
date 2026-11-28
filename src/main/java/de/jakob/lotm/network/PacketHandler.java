@@ -1218,6 +1218,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                MathMazePacket.TYPE,
+                MathMazePacket.STREAM_CODEC,
+                MathMazePacket::handle
+        );
+
+        registrar.playToServer(
+                MathMazeAnswerPacket.TYPE,
+                MathMazeAnswerPacket.STREAM_CODEC,
+                MathMazeAnswerPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenArtifactForgingPacket.TYPE,
                 OpenArtifactForgingPacket.STREAM_CODEC,
                 OpenArtifactForgingPacket::handle

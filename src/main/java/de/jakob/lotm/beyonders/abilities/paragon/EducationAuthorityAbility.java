@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
+import net.minecraft.server.level.ServerPlayer;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.MathMaze;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DreamMazeData;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -82,5 +84,6 @@ public class EducationAuthorityAbility extends SelectableAbility {
         if (data.isOccupant(target.getUUID())) return;
         level.sendParticles(ParticleTypes.ENCHANT, target.getX(), target.getEyeY(), target.getZ(), 80, 0.5, 0.8, 0.5, 1);
         maze.sendIntoDreamMaze(target, entity.getUUID(), level, data);
+        if (target instanceof ServerPlayer player) MathMaze.trap(player);
     }
 }

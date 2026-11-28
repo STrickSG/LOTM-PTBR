@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.visionary;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.MathMaze;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DreamMazeData;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -335,6 +336,11 @@ public class DreamMazeAbility extends SelectableAbility {
         BlockState state = serverLevel.getBlockState(event.getPos());
         if (!state.is(Blocks.OAK_DOOR)) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (MathMaze.trapped(player)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("lotmcraft.math_maze.door_locked").withColor(0xFFE05050));
+            event.setCanceled(true);
+            return;
+        }
 
         BlockPos doorPos = state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER
                 ? event.getPos().below() : event.getPos();
