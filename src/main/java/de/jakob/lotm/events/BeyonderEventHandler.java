@@ -497,6 +497,8 @@ public class BeyonderEventHandler {
             PacketHandler.syncBeyonderDataToPlayer(sp);
         }
 
+        if (PlayableMythicalCreatures.isMythical(victim) && victimSeq >= 4 && BeyonderData.getCurrentCharStack(victim) <= 0) return;
+
         // If digestion is fully drained, 1% chance per hit to regress victim and reward attacker
         if (newDigestion <= 0f && new Random().nextFloat() < 0.01f) {
             // Capture pathway before regression changes it — the dropped characteristic belongs to the old pathway/seq

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.corruption.effect.sun;
 
+import de.jakob.lotm.util.PlayableMythicalCreatures;
 import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
@@ -54,6 +55,7 @@ public class SunMajorEffects implements CorruptionEffectProvider {
         }
         Integer sequence = ExtraCharacteristics.pick(player);
         if (sequence == null) {
+            if (PlayableMythicalCreatures.isMythical(player) && BeyonderData.getSequence(player, false, true) >= 4) return;
             if (deSequence(player, target)) AbilityUtil.sendActionBar(player, Component.literal("The sun purifies you, and you fall a Sequence.").withColor(0xffad33));
             return;
         }

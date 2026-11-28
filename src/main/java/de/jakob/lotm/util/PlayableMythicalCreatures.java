@@ -1,5 +1,8 @@
 package de.jakob.lotm.util;
 
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.item.ItemEntity;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -45,6 +48,7 @@ public final class PlayableMythicalCreatures {
     private static final String SPAWN_POS = "lotmcraft_mythical_spawn";
     private static final String SPAWN_DIMENSION = "lotmcraft_mythical_spawn_dimension";
     private static final String RESET = "lotmcraft_mythical_reset";
+    private static final String FREE = "lotmcraft_mythical_free";
     private static final Map<UUID, String> PENDING = new ConcurrentHashMap<>();
 
     private PlayableMythicalCreatures() {
@@ -77,13 +81,17 @@ public final class PlayableMythicalCreatures {
     }
 
     private static boolean become(ServerPlayer player, String pathway) {
+        CompoundTag fresh = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        fresh.remove(FREE);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, fresh);
         BeyonderData.setBeyonder(player, pathway, 4);
         if (!pathway.equals(BeyonderData.getPathway(player)) || BeyonderData.getSequence(player) != 4) return false;
         BeyonderData.setDigestionProgress(player, 0f);
         giveForeignCharacteristic(player, pathway);
         player.getData(ModAttachments.BOOK_COMPONENT).setHasReceivedNewPlayerPerks(true);
         setMythical(player);
-        teleportToSpawn(player);
+        sendHome(player);
+        anchorRespawn(player);
         enforce(player);
         return true;
     }
@@ -116,6 +124,33 @@ public final class PlayableMythicalCreatures {
         return isMythical(entity) && BeyonderData.getSequence(entity) > 2;
     }
 
+    private static boolean restricted(LivingEntity entity) {
+        return formLocked(entity) && !free(entity);
+    }
+
+    private static boolean free(LivingEntity entity) {
+        return entity instanceof Player player && player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getBoolean(FREE);
+    }
+
+    public static boolean rebirth(ServerPlayer player, String pathway, int sequence) {
+        ToggleAbility form = form();
+        if (form != null && form.isActiveForEntity(player)) form.forceCancel(player.serverLevel(), player);
+        CorruptionManager.clearAll(player);
+        BeyonderData.setBeyonder(player, pathway, sequence);
+        if (!pathway.equals(BeyonderData.getPathway(player)) || BeyonderData.getSequence(player) != sequence) return false;
+        BeyonderData.setDigestionProgress(player, 0f);
+        player.getData(ModAttachments.BOOK_COMPONENT).setHasReceivedNewPlayerPerks(true);
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.putBoolean(KEY, true);
+        persisted.putBoolean(FREE, true);
+        persisted.remove(SPAWN_POS);
+        persisted.remove(SPAWN_DIMENSION);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+        if (BeyonderData.implementedPathways.contains(pathway)) CorruptionManager.setPermanentTier(player, pathway, CorruptionTier.NORMAL);
+        CorruptionManager.sync(player);
+        return true;
+    }
+
     private static void enforce(ServerPlayer player) {
         String pathway = BeyonderData.getPathway(player);
         if (BeyonderData.implementedPathways.contains(pathway) && !CorruptionManager.get(player).getTier(pathway).isAbove(CorruptionTier.MINOR)) {
@@ -128,85 +163,192 @@ public final class PlayableMythicalCreatures {
         ToggleAbility form = form();
         if (form != null && formLocked(player) && player.isAlive() && !form.isActiveForEntity(player)) {
             form.onAbilityUse(player.serverLevel(), player);
+            ServerScheduler.scheduleDelayed(2, () -> {
+                if (player.isAlive() && !player.hasDisconnected()) unstick(player);
+            });
         }
+
+        if (restricted(player)) anchorRespawn(player);
     }
 
-    private static int surfaceY(ServerLevel level, int x, int z, int fallback) {
-        level.getChunk(x >> 4, z >> 4);
-        if (!level.dimensionType().hasCeiling()) return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        for (int y = Math.min(fallback, level.getMaxBuildHeight() - 2); y > level.getMinBuildHeight(); y--) {
-            BlockPos pos = new BlockPos(x, y, z);
-            if (level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir() && level.getBlockState(pos.below()).isSolid()) return y;
-        }
-        return fallback;
+    private record Home(ServerLevel level, int x, int z) {
     }
 
-    private static BlockPos outside(ServerLevel level, ServerPlayer player, boolean random) {
-        if (!BeyonderMobData.savezoneActive(level)) return null;
+    private static double distance(ServerLevel level, double x, double z) {
         BlockPos spawn = level.getSharedSpawnPos();
-        double radius = BeyonderMobData.savezoneRadius();
-        double base = random ? player.getRandom().nextDouble() * Math.PI * 2
-                : Math.atan2(player.getZ() - (spawn.getZ() + 0.5), player.getX() - (spawn.getX() + 0.5));
-        for (int attempt = 0; attempt < 32; attempt++) {
-            double angle;
-            double distance;
-            if (random) {
-                angle = attempt == 0 ? base : player.getRandom().nextDouble() * Math.PI * 2;
-                distance = radius + 4 + player.getRandom().nextInt(Math.max(1, 572 >> (attempt / 4)));
-            } else {
-                int step = (attempt + 1) / 2;
-                angle = base + (attempt % 2 == 0 ? step : -step) * Math.PI / 16;
-                distance = radius + 4;
+        double dx = x - (spawn.getX() + 0.5);
+        double dz = z - (spawn.getZ() + 0.5);
+        return Math.max(Math.abs(dx), Math.abs(dz));
+    }
+
+    private static boolean insideZone(ServerLevel level, double x, double z) {
+        return BeyonderMobData.savezoneActive(level) && distance(level, x, z) <= BeyonderMobData.savezoneRadius();
+    }
+
+    private static boolean homeValid(ServerLevel level, int x, int z) {
+        if (!level.getWorldBorder().isWithinBounds(x, z)) return false;
+        return !BeyonderMobData.savezoneActive(level) || distance(level, x + 0.5, z + 0.5) >= BeyonderMobData.savezoneRadius() + 500;
+    }
+
+    private static boolean loadAround(ServerLevel level, AABB box, boolean loadedOnly) {
+        for (int cx = Mth.floor(box.minX) >> 4; cx <= Mth.floor(box.maxX) >> 4; cx++) {
+            for (int cz = Mth.floor(box.minZ) >> 4; cz <= Mth.floor(box.maxZ) >> 4; cz++) {
+                if (loadedOnly && !level.hasChunk(cx, cz)) return false;
+                level.getChunk(cx, cz);
             }
-            int x = Mth.floor(spawn.getX() + 0.5 + Math.cos(angle) * distance);
-            int z = Mth.floor(spawn.getZ() + 0.5 + Math.sin(angle) * distance);
-            if (level.getWorldBorder().isWithinBounds(x, z)) return new BlockPos(x, surfaceY(level, x, z, Mth.floor(player.getY())), z);
+        }
+        return true;
+    }
+
+    private static Vec3 stand(ServerLevel level, ServerPlayer player, int x, int z) {
+        return stand(level, player, x, z, false);
+    }
+
+    private static Vec3 stand(ServerLevel level, ServerPlayer player, int x, int z, boolean loadedOnly) {
+        if (!level.getWorldBorder().isWithinBounds(x, z)) return null;
+        EntityDimensions dimensions = player.getDimensions(player.getPose());
+        if (!loadAround(level, dimensions.makeBoundingBox(x + 0.5, 0, z + 0.5), loadedOnly)) return null;
+        int top = level.getMaxBuildHeight() - 2;
+        int y = Integer.MIN_VALUE;
+        if (level.dimensionType().hasCeiling()) {
+            for (int scan = Math.min(top, 120); scan > level.getMinBuildHeight(); scan--) {
+                BlockPos pos = new BlockPos(x, scan, z);
+                if (level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir() && level.getBlockState(pos.below()).isSolid()) {
+                    y = scan;
+                    break;
+                }
+            }
+        }
+        else y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        if (y <= level.getMinBuildHeight()) return null;
+        BlockPos ground = new BlockPos(x, y - 1, z);
+        if (!level.getFluidState(ground).isEmpty() || !level.getFluidState(ground.above()).isEmpty()) return null;
+        for (int lift = 0; lift <= 24 && y + lift < top; lift++) {
+            AABB box = dimensions.makeBoundingBox(x + 0.5, y + lift, z + 0.5);
+            if (level.noCollision(player, box) && !level.containsAnyLiquid(box)) return new Vec3(x + 0.5, y + lift, z + 0.5);
         }
         return null;
     }
 
-    private static boolean outsideZone(ServerLevel level, BlockPos pos) {
-        if (!BeyonderMobData.savezoneActive(level)) return true;
+    private static void teleport(ServerPlayer player, ServerLevel level, Vec3 target) {
+        player.teleportTo(level, target.x, target.y, target.z, player.getYRot(), player.getXRot());
+        player.setDeltaMovement(Vec3.ZERO);
+        player.hurtMarked = true;
+    }
+
+    private static void unstick(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        for (int lift = 0; lift <= 24; lift++) {
+            AABB box = player.getBoundingBox().move(0, lift, 0);
+            if (!level.noCollision(player, box)) continue;
+            if (lift > 0) player.teleportTo(level, player.getX(), player.getY() + lift, player.getZ(), player.getYRot(), player.getXRot());
+            return;
+        }
+    }
+
+    private static Vec3 edge(ServerLevel level, ServerPlayer player) {
         BlockPos spawn = level.getSharedSpawnPos();
-        double dx = pos.getX() + 0.5 - (spawn.getX() + 0.5);
-        double dz = pos.getZ() + 0.5 - (spawn.getZ() + 0.5);
         double radius = BeyonderMobData.savezoneRadius();
-        return dx * dx + dz * dz > radius * radius && level.getWorldBorder().isWithinBounds(pos);
+        double dx = player.getX() - (spawn.getX() + 0.5);
+        double dz = player.getZ() - (spawn.getZ() + 0.5);
+        boolean alongX = Math.abs(dx) >= Math.abs(dz);
+        double side = Math.signum(alongX ? dx : dz);
+        if (side == 0) side = player.getRandom().nextBoolean() ? 1 : -1;
+        double along = alongX ? dz : dx;
+        for (boolean loadedOnly : new boolean[]{true, false}) {
+            for (double ring : new double[]{radius + 16, radius + 64}) {
+                for (int attempt = 0; attempt < 32; attempt++) {
+                    int step = (attempt + 1) / 2;
+                    double offset = Mth.clamp(along + (attempt % 2 == 0 ? step : -step) * 16, -ring, ring);
+                    double outward = side * ring;
+                    int x = Mth.floor(spawn.getX() + 0.5 + (alongX ? outward : offset));
+                    int z = Mth.floor(spawn.getZ() + 0.5 + (alongX ? offset : outward));
+                    Vec3 target = stand(level, player, x, z, loadedOnly);
+                    if (target != null) return target;
+                }
+            }
+        }
+        return null;
     }
 
-    private static void teleport(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        player.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), player.getXRot());
-    }
-
-    private static void teleportToSpawn(ServerPlayer player) {
+    private static Home home(ServerPlayer player) {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
-        ServerLevel level = null;
-        BlockPos pos = null;
         if (persisted.contains(SPAWN_POS)) {
             ResourceLocation dimension = ResourceLocation.tryParse(persisted.getString(SPAWN_DIMENSION));
-            level = dimension == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
-            pos = BlockPos.of(persisted.getLong(SPAWN_POS));
-            if (level != null && !outsideZone(level, pos)) level = null;
+            ServerLevel level = dimension == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
+            BlockPos pos = BlockPos.of(persisted.getLong(SPAWN_POS));
+            if (level != null && homeValid(level, pos.getX(), pos.getZ())) return new Home(level, pos.getX(), pos.getZ());
         }
-        if (level == null) {
-            level = player.serverLevel();
-            pos = outside(level, player, true);
-            if (pos == null) return;
-            persisted.putLong(SPAWN_POS, pos.asLong());
+        ServerLevel level = BeyonderMobData.savezoneActive(player.serverLevel()) ? player.serverLevel() : player.server.overworld();
+        if (!BeyonderMobData.savezoneActive(level)) return null;
+        BlockPos spawn = level.getSharedSpawnPos();
+        double radius = BeyonderMobData.savezoneRadius();
+        for (int attempt = 0; attempt < 48; attempt++) {
+            double distance = radius + 500 + player.getRandom().nextInt(500);
+            double outward = player.getRandom().nextBoolean() ? distance : -distance;
+            double along = (player.getRandom().nextDouble() * 2 - 1) * distance;
+            boolean alongX = player.getRandom().nextBoolean();
+            int x = Mth.floor(spawn.getX() + 0.5 + (alongX ? outward : along));
+            int z = Mth.floor(spawn.getZ() + 0.5 + (alongX ? along : outward));
+            if (!homeValid(level, x, z) || stand(level, player, x, z) == null) continue;
+            persisted.putLong(SPAWN_POS, new BlockPos(x, 0, z).asLong());
             persisted.putString(SPAWN_DIMENSION, level.dimension().location().toString());
             player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+            return new Home(level, x, z);
         }
-        teleport(player, level, new BlockPos(pos.getX(), surfaceY(level, pos.getX(), pos.getZ(), pos.getY()), pos.getZ()));
+        return null;
+    }
+
+    private static void forgetHome(ServerPlayer player) {
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.remove(SPAWN_POS);
+        persisted.remove(SPAWN_DIMENSION);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+    }
+
+    private static boolean sendHome(ServerPlayer player) {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            Home home = home(player);
+            if (home == null) return false;
+            Vec3 target = stand(home.level(), player, home.x(), home.z());
+            if (target != null) {
+                teleport(player, home.level(), target);
+                return true;
+            }
+            forgetHome(player);
+        }
+        return false;
+    }
+
+    private static void eject(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        Vec3 target = edge(level, player);
+        if (target != null) teleport(player, level, target);
+        else if (!sendHome(player)) {
+            LOTMCraft.LOGGER.warn("Mythical creature {} could not be moved out of the safe zone at {}", player.getGameProfile().getName(), player.blockPosition());
+        }
+        AbilityUtil.sendActionBar(player, Component.translatable("lotmcraft.mythical_creature.savezone_blocked").withColor(0xFF5555));
+    }
+
+    private static void anchorRespawn(ServerPlayer player) {
+        BlockPos current = player.getRespawnPosition();
+        ServerLevel respawnLevel = player.server.getLevel(player.getRespawnDimension());
+        if (current != null && respawnLevel != null) {
+            boolean valid = player.isRespawnForced() ? homeValid(respawnLevel, current.getX(), current.getZ())
+                    : !insideZone(respawnLevel, current.getX() + 0.5, current.getZ() + 0.5);
+            if (valid) return;
+        }
+        Home home = home(player);
+        if (home == null) return;
+        Vec3 target = stand(home.level(), player, home.x(), home.z());
+        if (target == null) return;
+        player.setRespawnPosition(home.level().dimension(), BlockPos.containing(target), player.getYRot(), true, false);
     }
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !isMythical(player)) return;
-        if (formLocked(player) && BeyonderMobData.insideSavezone(player)) {
-            BlockPos edge = outside(player.serverLevel(), player, false);
-            if (edge != null) teleport(player, player.serverLevel(), edge);
-            AbilityUtil.sendActionBar(player, Component.translatable("lotmcraft.mythical_creature.savezone_blocked").withColor(0xFF5555));
-        }
+        if (player.tickCount % 5 == 0 && player.isAlive() && restricted(player) && insideZone(player.serverLevel(), player.getX(), player.getZ())) eject(player);
         if (player.tickCount % 20 == 0) enforce(player);
     }
 
@@ -225,6 +367,7 @@ public final class PlayableMythicalCreatures {
         CorruptionManager.clearAll(player);
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         persisted.remove(KEY);
+        persisted.remove(FREE);
         persisted.remove(SPAWN_POS);
         persisted.remove(SPAWN_DIMENSION);
         persisted.putBoolean(RESET, true);
@@ -244,14 +387,20 @@ public final class PlayableMythicalCreatures {
             player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
             ServerLevel overworld = player.server.overworld();
             BlockPos spawn = overworld.getSharedSpawnPos();
-            teleport(player, overworld, new BlockPos(spawn.getX(), surfaceY(overworld, spawn.getX(), spawn.getZ(), spawn.getY()), spawn.getZ()));
+            Vec3 target = stand(overworld, player, spawn.getX(), spawn.getZ());
+            teleport(player, overworld, target != null ? target : Vec3.atBottomCenterOf(overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, spawn)));
             ServerScheduler.scheduleDelayed(10, () -> {
                 if (player.isAlive() && !BeyonderData.isBeyonder(player)) PathwaySelectionMenu.openWithAllPathways(player);
             });
             return;
         }
         if (!isMythical(player)) return;
-        if (formLocked(player)) teleportToSpawn(player);
+        for (int delay : new int[]{1, 20}) {
+            ServerScheduler.scheduleDelayed(delay, () -> {
+                if (!player.isAlive() || player.hasDisconnected() || !restricted(player) || !insideZone(player.serverLevel(), player.getX(), player.getZ())) return;
+                if (!sendHome(player)) eject(player);
+            });
+        }
     }
 
     @SubscribeEvent

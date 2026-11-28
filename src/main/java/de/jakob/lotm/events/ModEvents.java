@@ -615,6 +615,7 @@ public class ModEvents {
         ResetCapCommand.register(event.getDispatcher());
         CombustCommand.register(event.getDispatcher());
         MythicalCreatureResetCommand.register(event.getDispatcher());
+        PassCharacteristicCommand.register(event.getDispatcher());
         AllyCommand.register(event.getDispatcher());
         OpenPathwaySelectionCommand.register(event.getDispatcher());
         CopiedAbilitiesCommand.register(event.getDispatcher());

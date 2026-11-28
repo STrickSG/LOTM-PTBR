@@ -89,6 +89,15 @@ public class Config
 
     static {
         BUILDER.pop();
+        BUILDER.push("characteristic_passing");
+    }
+
+    public static final ModConfigSpec.BooleanValue ENABLE_CHARACTERISTIC_PASSING = BUILDER
+            .comment("Lets a player look at another player and use /lotm_pass_characteristic to duel in minigames, share a blessing and pass on a characteristic stack.")
+            .define("enable_characteristic_passing", false);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

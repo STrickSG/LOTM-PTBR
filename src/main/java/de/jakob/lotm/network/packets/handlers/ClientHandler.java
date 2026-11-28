@@ -1,5 +1,7 @@
 package de.jakob.lotm.network.packets.handlers;
 
+import de.jakob.lotm.gui.custom.characteristic_passing.MythicalRebirthScreen;
+import de.jakob.lotm.gui.custom.characteristic_passing.CharacteristicDuelScreen;
 import de.jakob.lotm.gui.custom.darkness_bloodline.DarknessBloodlineChoiceScreen;
 import de.jakob.lotm.gui.custom.mythical_creature.MythicalCreatureChoiceScreen;
 import de.jakob.lotm.gui.custom.artifact_forging.ArtifactForgingScreen;
@@ -149,6 +151,21 @@ public class ClientHandler {
 
     public static void openMythicalCreatureChoice(String pathway) {
         Minecraft.getInstance().setScreen(new MythicalCreatureChoiceScreen(pathway));
+    }
+
+    public static void onCharacteristicPassing(CompoundTag data) {
+        Minecraft minecraft = Minecraft.getInstance();
+        switch (data.getString("kind")) {
+            case "start" -> minecraft.setScreen(new CharacteristicDuelScreen(data.getLong("seed"), data.getString("opponent")));
+            case "rebirth" -> minecraft.setScreen(new MythicalRebirthScreen(data.getUUID("giver"), data.getString("giverName"), data.getString("pathway"), data.getInt("sequence")));
+            case "end" -> {
+                if (minecraft.screen instanceof CharacteristicDuelScreen duel) duel.end();
+                if (minecraft.player != null) minecraft.player.displayClientMessage(Component.translatable(data.getString("message")), false);
+            }
+            default -> {
+                if (minecraft.screen instanceof CharacteristicDuelScreen duel) duel.receive(data);
+            }
+        }
     }
 
     public static void openArtifactForging(long seed, float threshold) {

@@ -1,5 +1,6 @@
 package de.jakob.lotm.util;
 
+import net.minecraft.world.entity.MobSpawnType;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
@@ -147,13 +148,14 @@ public final class BeyonderMobData {
 
     @SubscribeEvent
     public static void onSpawn(FinalizeSpawnEvent event) {
-        beyonderMobConfig.apply(event.getEntity());
+        MobSpawnType type = event.getSpawnType();
+        beyonderMobConfig.apply(event.getEntity(), type != MobSpawnType.MOB_SUMMONED && type != MobSpawnType.EVENT);
     }
 
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) return;
-        if (!event.loadedFromDisk()) beyonderMobConfig.apply(mob);
+        if (!event.loadedFromDisk()) beyonderMobConfig.apply(mob, false);
         if (mob instanceof BeyonderNPCEntity || !mob.getPersistentData().getBoolean("lotmcraft_beyonder_mob_rolled") || !BeyonderData.isBeyonder(mob)) return;
         allowBeyonderAbilities(mob);
         if (mob.getPersistentData().getBoolean(AGGRO)) aggro(mob);
@@ -232,10 +234,10 @@ public final class BeyonderMobData {
         chance.computeIfAbsent(id, key -> new ArrayList<>()).add(new Variant(pathway, sequence, percent));
     }
 
-    private void apply(Mob mob) {
+    private void apply(Mob mob, boolean savezone) {
         if (mob.level().isClientSide() || mob instanceof BeyonderNPCEntity || BeyonderData.isBeyonder(mob)) return;
         if (mob.getPersistentData().getBoolean("lotmcraft_beyonder_mob_rolled")) return;
-        if (outsideSavezone(mob) && assignSavezone(mob)) return;
+        if (savezone && outsideSavezone(mob) && assignSavezone(mob)) return;
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         if (!fixed.containsKey(id) && !chance.containsKey(id)) return;
         mob.getPersistentData().putBoolean("lotmcraft_beyonder_mob_rolled", true);
@@ -293,7 +295,7 @@ public final class BeyonderMobData {
         double dx = entity.getX() - (spawn.getX() + 0.5);
         double dz = entity.getZ() - (spawn.getZ() + 0.5);
         double radius = SAVEZONE_RADIUS.get();
-        return dx * dx + dz * dz > radius * radius ? Zone.OUT : Zone.IN;
+        return Math.max(Math.abs(dx), Math.abs(dz)) > radius ? Zone.OUT : Zone.IN;
     }
 
     private static void showLeave(ServerPlayer player) {

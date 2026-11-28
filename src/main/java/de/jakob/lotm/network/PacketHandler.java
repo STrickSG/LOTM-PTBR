@@ -1206,6 +1206,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                CharacteristicPassingPacket.TYPE,
+                CharacteristicPassingPacket.STREAM_CODEC,
+                CharacteristicPassingPacket::handle
+        );
+
+        registrar.playToServer(
+                CharacteristicPassingActionPacket.TYPE,
+                CharacteristicPassingActionPacket.STREAM_CODEC,
+                CharacteristicPassingActionPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenArtifactForgingPacket.TYPE,
                 OpenArtifactForgingPacket.STREAM_CODEC,
                 OpenArtifactForgingPacket::handle
