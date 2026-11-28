@@ -1,6 +1,6 @@
 package de.jakob.lotm.network.packets.handlers;
 
-import de.jakob.lotm.gui.custom.math_maze.MathMazeScreen;
+import de.jakob.lotm.gui.custom.math_maze.MathMazeReopener;
 import de.jakob.lotm.gui.custom.characteristic_passing.MythicalRebirthScreen;
 import de.jakob.lotm.gui.custom.characteristic_passing.CharacteristicDuelScreen;
 import de.jakob.lotm.gui.custom.darkness_bloodline.DarknessBloodlineChoiceScreen;
@@ -170,12 +170,7 @@ public class ClientHandler {
     }
 
     public static void openMathMaze(List<String> problems, int correct) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (problems.isEmpty()) {
-            if (minecraft.screen instanceof MathMazeScreen) minecraft.setScreen(null);
-            return;
-        }
-        minecraft.setScreen(new MathMazeScreen(problems, correct));
+        MathMazeReopener.show(problems, correct);
     }
 
     public static void openArtifactForging(long seed, float threshold) {

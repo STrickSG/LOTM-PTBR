@@ -68,7 +68,7 @@ public final class MathMaze {
             if (answer.length() > 64) continue;
             Double value = evaluate(answer);
             double expected = problems.get(i).answer();
-            if (value != null && Math.abs(value - expected) <= 0.001 * Math.max(1, Math.abs(expected))) correct++;
+            if (value != null && Math.abs(value - expected) <= 0.01 * Math.max(1, Math.abs(expected))) correct++;
         }
         if (correct < problems.size()) {
             send(player, correct);
@@ -319,7 +319,7 @@ public final class MathMaze {
 
     public static Double evaluate(String input) {
         try {
-            Parser parser = new Parser(input.toLowerCase().replace(" ", "").replace(",", ".").replace("π", "pi").replace("−", "-"));
+            Parser parser = new Parser(input.toLowerCase().replace(" ", "").replace(",", ".").replace("π", "pi").replace("−", "-").replace("√", "sqrt").replace("·", "*").replace("×", "*"));
             double value = parser.expression();
             if (parser.position != parser.text.length() || Double.isNaN(value) || Double.isInfinite(value)) return null;
             return value;
@@ -334,6 +334,10 @@ public final class MathMaze {
 
         private Parser(String text) {
             this.text = text;
+        }
+
+        private static boolean startsPrimary(char character) {
+            return Character.isDigit(character) || character == '.' || character == '(' || Character.isLetter(character);
         }
 
         private boolean eat(char character) {
@@ -358,6 +362,7 @@ public final class MathMaze {
             while (true) {
                 if (eat('*')) value *= factor();
                 else if (eat('/')) value /= factor();
+                else if (position < text.length() && startsPrimary(text.charAt(position))) value *= factor();
                 else return value;
             }
         }
