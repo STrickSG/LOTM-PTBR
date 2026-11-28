@@ -27,6 +27,10 @@ public class ConcealmentWorldEventHandler {
             return;
         }
 
+        if (entity.tickCount % 20 != 0) {
+            return;
+        }
+
         if(!BeyonderData.isBeyonder(entity)) {
             entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 10, false, false, false));
             return;

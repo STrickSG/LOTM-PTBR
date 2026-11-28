@@ -1,20 +1,18 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
-import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.particle.ModParticles;
-import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.helper.VectorUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -23,14 +21,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class NatureSpellsAbility extends SelectableAbility {
+    private static final double SWAMP_RADIUS = 20;
+    private static final int WRATH_TICKS = 20 * 5;
     private final HashSet<UUID> castingSwamp = new HashSet<>();
-    private final HashSet<UUID> castingChildOfOak = new HashSet<>();
     private final HashSet<UUID> affectedByNatureWrath = new HashSet<>();
 
     public NatureSpellsAbility(String id) {
@@ -66,181 +63,115 @@ public class NatureSpellsAbility extends SelectableAbility {
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
-        if(!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        switch(abilityIndex) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        switch (abilityIndex) {
             case 0 -> swamp(serverLevel, entity);
-            case 1 -> childOfOak(serverLevel, entity);
+            case 1 -> {
+                ChildOfOakAbility oak = ChildOfOakAbility.get();
+                if (oak != null) oak.toggle(serverLevel, entity);
+            }
             case 2 -> naturesWrath(serverLevel, entity);
         }
-    }
-
-    private final DustParticleOptions brownDust = new DustParticleOptions(new Vector3f(82 / 255f, 56 / 255f, 33 / 255f), 6f);
-    private final DustParticleOptions brownDustSmall = new DustParticleOptions(new Vector3f(82 / 255f, 56 / 255f, 33 / 255f), 1.5f);
-    private final DustParticleOptions greenDustSmall = new DustParticleOptions(new Vector3f(73 / 255f, 110 / 255f, 82 / 255f), 1.5f);
-    private final DustParticleOptions plantDust = new DustParticleOptions(new Vector3f(33 / 255f, 163 / 255f, 52 / 255f), .7f);
-
-
-    private void naturesWrath(ServerLevel serverLevel, LivingEntity entity) {
-        LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
-        if(target == null) {
-            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.nature_spells.natures_wrath.no_target").withColor(0x496e52));
-            return;
-        }
-
-        if(affectedByNatureWrath.contains(target.getUUID())) {
-            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.nature_spells.natures_wrath.already_affected").withColor(0x496e52));
-            return;
-        }
-
-        affectedByNatureWrath.add(entity.getUUID());
-
-        double multiplier = multiplier(entity);
-        int duration = 20 * 5;
-
-        ServerScheduler.scheduleForDuration(0, 2, duration, () -> {
-            if(target.isDeadOrDying()) {
-                affectedByNatureWrath.remove(target.getUUID());
-                return;
-            }
-
-            ParticleUtil.spawnParticles(serverLevel, ParticleTypes.COMPOSTER, target.position().add(0, entity.getEyeHeight() / 2, 0), 10, .2, entity.getEyeHeight() / 2, .2, 0);
-            ParticleUtil.spawnParticles(serverLevel, brownDustSmall, target.position().add(0, entity.getEyeHeight() / 2, 0), 10, .2, entity.getEyeHeight() / 2, .2, 0);
-            ParticleUtil.spawnParticles(serverLevel, greenDustSmall, target.position().add(0, entity.getEyeHeight() / 2, 0), 10, .2, entity.getEyeHeight() / 2, .2, 0);
-
-            if(random.nextInt(20) == 0) {
-                target.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.NATURE_WRATH, entity), baseDamage);
-            }
-
-            if(random.nextInt(25) == 0) {
-                for(int i = 0; i < 5; i++) {
-                    Vec3 entityPos = target.position();
-                    BlockPos pos = BlockPos.containing(target.position().add(0, .75, 0));
-                    BlockState state = serverLevel.getBlockState(pos);
-                    if(state.getCollisionShape(serverLevel, pos).isEmpty()) {
-                        target.teleportTo(entityPos.x, entityPos.y - .32, entityPos.z);
-                    }
-                }
-            }
-
-            if(random.nextInt(30) == 0) {
-                Vec3 targetLoc = entity.position().add(0, .5, 0);
-                Vec3 startPos = entity.position().add((random.nextDouble() - .5) * 9, 0, (random.nextDouble() - .5) * 9);
-
-                float distance = (float) targetLoc.distanceTo(startPos);
-                float bezierSteps = .15f / distance;
-
-                List<Vec3> points = VectorUtil.createBezierCurve(startPos, targetLoc, bezierSteps, 5.5f, 5);
-
-                ServerScheduler.scheduleForDuration(0, 0, 30, () -> {
-                    for (Vec3 point : points) {
-                        ParticleUtil.spawnParticles((ServerLevel) serverLevel, plantDust, point, 1, 0, 0);
-                    }
-                });
-
-                serverLevel.playSound(null, entity, Blocks.GRASS_BLOCK.getSoundType(Blocks.GRASS_BLOCK.defaultBlockState(), serverLevel, BlockPos.containing(entity.position().x, entity.position().y, entity.position().z), null).getBreakSound(), SoundSource.BLOCKS, 5,1);
-                LivingEntity targetEntity = AbilityUtil.getTargetEntity(entity, 16, 2);
-                if(targetEntity == null)
-                    return;
-
-                targetEntity.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.NATURE_WRATH, entity), baseDamage);
-            }
-        }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position().add(0, target.getEyeHeight() / 2, 0), serverLevel)));
-    }
-
-    private void childOfOak(ServerLevel serverLevel, LivingEntity entity) {
-        if (castingChildOfOak.remove(entity.getUUID())) {
-            return;
-        }
-
-        castingChildOfOak.add(entity.getUUID());
-        AtomicBoolean finished = new AtomicBoolean(false);
-
-        ServerScheduler.scheduleUntil(serverLevel, () -> {
-            if(entity.isDeadOrDying()) {
-                castingChildOfOak.remove(entity.getUUID());
-            }
-
-            if(!castingChildOfOak.contains(entity.getUUID())) {
-                finished.set(true);
-                return;
-            }
-
-            ParticleUtil.spawnParticles(serverLevel, brownDustSmall, entity.position().add(0, entity.getEyeHeight() / 2, 0), 10, .2, entity.getEyeHeight() / 2, .2, 0);
-            ParticleUtil.spawnParticles(serverLevel, greenDustSmall, entity.position().add(0, entity.getEyeHeight() / 2, 0), 10, .2, entity.getEyeHeight() / 2, .2, 0);
-
-            BeyonderData.addModifierWithTimeLimit(entity, "child_of_oak", 1.1f, 1500);
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, false, false, false));
-
-        }, 5, () -> castingChildOfOak.remove(entity.getUUID()), finished);
     }
 
     private void swamp(ServerLevel level, LivingEntity entity) {
         UUID uuid = entity.getUUID();
         if (castingSwamp.contains(uuid)) return;
-
-        Vec3 startLoc = entity.position().add(0, 0.25, 0);
-
-        List<BlockPos> blocks = AbilityUtil.getBlocksInSphereRadius(level, startLoc, 20, true, true, true);
-
-        blocks.removeIf(b -> level.getBlockState(b).isAir());
-
-        // Limit size
-        if (blocks.size() > 2000) {
-            Collections.shuffle(blocks);
-            blocks = blocks.subList(0, 2000);
-        }
-
-        List<Vec3> positions = blocks.stream()
-                .map(b -> Vec3.atCenterOf(b).add(0, 0.75, 0))
-                .toList();
-
         castingSwamp.add(uuid);
 
-        final int[] tick = {0};
+        Vec3 center = entity.position();
         int duration = 20 * 5;
+        FxHandler.play(level, "nature_swamp", center.add(0, 0.06, 0), SWAMP_RADIUS / 10);
+        level.playSound(null, entity.blockPosition(), SoundEvents.MUD_BREAK, SoundSource.PLAYERS, 2f, 0.5f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.PLAYERS, 1.6f, 0.5f);
 
-        ServerScheduler.scheduleForDuration(0, 2, duration, () -> {
+        int[] tick = {0};
+        ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
             tick[0]++;
-
-            // particles
-            for (Vec3 pos : positions) {
-                if (random.nextFloat() > 0.1667f) continue;
-
-                if (random.nextBoolean()) {
-                    ParticleUtil.spawnParticles(level, brownDust, pos, 1, .16);
-                } else {
-                    ParticleUtil.spawnParticles(level, ModParticles.EARTHQUAKE.get(), pos, 1, .16);
-                }
+            if (tick[0] % 4 == 0) level.playSound(null, BlockPos.containing(center), SoundEvents.MUD_STEP, SoundSource.PLAYERS, 1.4f, 0.5f);
+            for (LivingEntity e : AbilityUtil.getNearbyEntities(entity, level, center, SWAMP_RADIUS)) {
+                BlockState state = level.getBlockState(BlockPos.containing(e.getX(), e.getY() + 0.75, e.getZ()));
+                if (state.isAir()) e.setDeltaMovement(e.getDeltaMovement().x * 0.5, -0.1, e.getDeltaMovement().z * 0.5);
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false, false));
+                e.addEffect(new MobEffectInstance(MobEffects.JUMP, 40, 250, false, false, false));
+                e.hurtMarked = true;
             }
+        }, () -> castingSwamp.remove(uuid), level, () -> AbilityUtil.getTimeInArea(entity, new Location(center, level)));
+    }
 
-            // entities (every 5 ticks)
-            if (tick[0] % 5 == 0) {
-                for (LivingEntity e : AbilityUtil.getNearbyEntities(entity, level, startLoc, 35)) {
-                    BlockPos pos = BlockPos.containing(e.getX(), e.getY() + 0.75, e.getZ());
-                    BlockState state = level.getBlockState(pos);
+    private void naturesWrath(ServerLevel level, LivingEntity entity) {
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
+        if (target == null) {
+            MotherUtil.warn(entity, "ability.lotmcraft.nature_spells.natures_wrath.no_target");
+            return;
+        }
+        if (!affectedByNatureWrath.add(target.getUUID())) {
+            MotherUtil.warn(entity, "ability.lotmcraft.nature_spells.natures_wrath.already_affected");
+            return;
+        }
 
-                    if (state.isAir()) {
-                        e.setDeltaMovement(e.getDeltaMovement().x, -0.1, e.getDeltaMovement().z);
-                    }
+        float damage = baseDamage;
+        UUID wrathFx = FxHandler.playAtFeet(level, "natures_wrath", target, Math.max(1, target.getBbWidth() / 0.6));
+        level.playSound(null, target.blockPosition(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1.8f, 0.5f);
+        level.playSound(null, target.blockPosition(), SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.PLAYERS, 1.6f, 0.6f);
 
-                    e.addEffect(new MobEffectInstance(
-                            MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false, false
-                    ));
-                }
+        for (int i = 0; i < 4; i++) {
+            double angle = i * Math.PI / 2 + random.nextDouble(-.4, .4);
+            Vec3 root = groundBelow(level, target.position().add(Math.cos(angle) * 1.6, 1, Math.sin(angle) * 1.6));
+            TendrilEntity.spawn(level, TendrilEntity.Kind.VINE, root, target, root, random.nextInt(8, 14), WRATH_TICKS + 10, 10,
+                    (float) random.nextDouble(1.0, 1.6), (float) random.nextDouble(.06, .085));
+        }
+
+        int[] tick = {0};
+        ServerScheduler.scheduleForDuration(0, 2, WRATH_TICKS, () -> {
+            tick[0]++;
+            if (!target.isAlive()) return;
+            if (random.nextInt(8) == 0) {
+                BlockPos pos = BlockPos.containing(target.position().add(0, .75, 0));
+                if (level.getBlockState(pos).getCollisionShape(level, pos).isEmpty())
+                    target.teleportTo(target.getX(), target.getY() - .25, target.getZ());
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3, false, false, false), entity);
             }
+            if (tick[0] % 6 == 0) lash(level, entity, target, damage);
+        }, () -> {
+            affectedByNatureWrath.remove(target.getUUID());
+            FxHandler.cancelOnEntity(level, wrathFx);
+        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position(), level)));
+    }
 
-        }, () -> castingSwamp.remove(uuid), level, () -> AbilityUtil.getTimeInArea(entity,
-                new Location(entity.position().add(0, entity.getEyeHeight() / 2, 0), level)
-        ));
+    private void lash(ServerLevel level, LivingEntity caster, LivingEntity target, float damage) {
+        double angle = random.nextDouble() * Math.PI * 2;
+        double distance = random.nextDouble(2, 3.5);
+        Vec3 root = groundBelow(level, target.position().add(Math.cos(angle) * distance, 1, Math.sin(angle) * distance));
+        Vec3 hit = target.position().add(0, target.getBbHeight() * .6, 0);
+        int reach = 4;
+        TendrilEntity.spawn(level, TendrilEntity.Kind.VINE, root, null, hit, reach, reach + 10, 6, 0, .1f);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(root).below())),
+                root.x, root.y + .1, root.z, 8, .25, .05, .25, .05);
+        ServerScheduler.scheduleDelayed(reach, () -> {
+            if (!target.isAlive()) return;
+            FxHandler.play(level, "plant_lash", hit, 1);
+            level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1f, .6f);
+            target.hurt(ModDamageTypes.source(level, ModDamageTypes.NATURE_WRATH, caster), damage);
+        }, level, () -> AbilityUtil.getTimeInArea(caster, new Location(hit, level)));
+    }
 
+    private static Vec3 groundBelow(Level level, Vec3 pos) {
+        BlockPos.MutableBlockPos cursor = BlockPos.containing(pos).mutable();
+        for (int i = 0; i < 6; i++) {
+            BlockPos below = cursor.below();
+            if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty() && level.getBlockState(cursor).getCollisionShape(level, cursor).isEmpty())
+                return new Vec3(pos.x, cursor.getY(), pos.z);
+            cursor.move(0, -1, 0);
+        }
+        return pos.subtract(0, 1.5, 0);
     }
 
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.attack(entity, 16)) return -1;
-        return npcPick(entity, 0, 1, 2);
+        ChildOfOakAbility oak = ChildOfOakAbility.get();
+        if (oak != null && !oak.isActiveForEntity(entity)) return npcPick(entity, 0, 1, 2);
+        return npcPick(entity, 0, 2);
     }
 }

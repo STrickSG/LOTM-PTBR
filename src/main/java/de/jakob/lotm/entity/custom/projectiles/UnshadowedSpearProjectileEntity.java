@@ -7,6 +7,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.helper.ParticleUtil;
@@ -122,27 +123,32 @@ public class UnshadowedSpearProjectileEntity extends AbstractArrow {
     protected void onHitEntity(EntityHitResult result) {
         if(isDiscarded) return;
         this.remove();
-        if(!(result.getEntity() instanceof LivingEntity))
+        if(!(result.getEntity() instanceof LivingEntity target))
             return;
-        LivingEntity target = (LivingEntity) result.getEntity();
-        level.explode(owner, target.position().x, target.position().y, target.position().z, 3.5f, false, Level.ExplosionInteraction.NONE);
-        // check if the owner exists before - to not crash
-        if (this.getOwner() instanceof LivingEntity livingOwner) {
+        LivingEntity livingOwner = this.getOwner() instanceof LivingEntity l ? l : null;
+        if (livingOwner != null) {
             target.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHT, livingOwner), (float) damage);
+            SunPurity.purify(target, livingOwner, 20 * 5);
         } else {
             target.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHT), (float) damage);
         }
+        burst(target.position());
         postAbilityUsedEvent(target.position());
     }
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
         if(isDiscarded) return;
+        burst(result.getLocation());
         postAbilityUsedEvent(result.getLocation());
         this.remove();
     }
 
-
+    private void burst(net.minecraft.world.phys.Vec3 pos) {
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel && this.getOwner() instanceof LivingEntity livingOwner) {
+            de.jakob.lotm.beyonders.abilities.sun.UnshadowedSpearAbility.sunBurst(serverLevel, livingOwner, pos, (float) damage);
+        }
+    }
 
     @Override
     protected @NotNull ItemStack getDefaultPickupItem() {

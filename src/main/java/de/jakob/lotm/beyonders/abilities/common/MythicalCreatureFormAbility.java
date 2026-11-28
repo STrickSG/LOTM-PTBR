@@ -48,13 +48,13 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
             "wheel_of_fortune", 0.37f);
     private static final ResourceLocation FORM_MOBILITY = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mythical_creature_form_mobility");
 
-    private static double formScale(String form) {
+    public static double formScale(String form) {
         Float height = FORM_HEIGHTS.get(form);
         if (height == null) return 1.9;
         return Math.min(2.9, Math.max(1.0, height / 1.8)) - 1.0;
     }
 
-    private static void addMobility(LivingEntity entity, String form) {
+    public static void addMobility(LivingEntity entity, String form) {
         Float height = FORM_HEIGHTS.get(form);
         if (height == null) return;
         float step = Math.max(0.6f, height * 0.25f);
@@ -71,7 +71,7 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
         }
     }
 
-    private static void removeMobility(LivingEntity entity) {
+    public static void removeMobility(LivingEntity entity) {
         AttributeInstance stepAttribute = entity.getAttribute(Attributes.STEP_HEIGHT);
         if (stepAttribute != null) stepAttribute.removeModifier(FORM_MOBILITY);
         AttributeInstance jumpAttribute = entity.getAttribute(Attributes.JUMP_STRENGTH);
@@ -126,6 +126,12 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
                         doPathRelatedEffect(BeyonderData.getPathway(entity), level, entity, e);
                     }
         });
+
+        if ("sun".equals(BeyonderData.getPathway(entity)) && entity.tickCount % 10 < tickRate) {
+            de.jakob.lotm.beyonders.abilities.sun.SolarRadiance.pulse(serverLevel, entity, entity.getBoundingBox().getCenter(),
+                    de.jakob.lotm.beyonders.abilities.sun.SolarRadiance.Tier.forSequence(seq), seq, 1f,
+                    !de.jakob.lotm.beyonders.abilities.sun.SunbirdRestraintAbility.isRestrained(entity));
+        }
 
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
         if (!transformationComponent.isTransformed() || transformationComponent.getTransformationIndex() != TransformationComponent.TransformationType.MYTHICAL_CREATURE.getIndex()) {

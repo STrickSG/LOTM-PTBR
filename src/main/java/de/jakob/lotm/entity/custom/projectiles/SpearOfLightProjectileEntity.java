@@ -136,10 +136,7 @@ public class SpearOfLightProjectileEntity extends AbstractArrow {
 
         Vec3 targetPos = target.position();
         postAbilityUsedEvent(targetPos);
-
-        ServerScheduler.scheduleForDuration(0, 4, 20 * 8, () -> {
-            ParticleUtil.spawnSphereParticles(serverLevel, ParticleTypes.END_ROD, targetPos, 3.5f, 100);
-        });
+        impact(serverLevel, targetPos);
     }
 
     @Override
@@ -152,6 +149,7 @@ public class SpearOfLightProjectileEntity extends AbstractArrow {
         }
 
         postAbilityUsedEvent(result.getLocation());
+        impact(serverLevel, result.getLocation());
 
         if(griefing) {
             AbilityUtil.getBlocksInSphereRadius(serverLevel, result.getLocation(), 7, true, true, false).forEach(blockPos -> {
@@ -163,6 +161,12 @@ public class SpearOfLightProjectileEntity extends AbstractArrow {
     }
 
 
+
+    private void impact(ServerLevel serverLevel, Vec3 pos) {
+        if (!(owner instanceof LivingEntity livingOwner)) return;
+        de.jakob.lotm.beyonders.abilities.sun.UnshadowedSpearAbility.sunBurst(serverLevel, livingOwner, pos, (float) damage, 12, "spear_of_light_burst");
+        de.jakob.lotm.beyonders.abilities.sun.SpearOfLightAbility.openStillZone(serverLevel, livingOwner, pos);
+    }
 
     @Override
     protected @NotNull ItemStack getDefaultPickupItem() {

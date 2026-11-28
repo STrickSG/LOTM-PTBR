@@ -1,0 +1,21 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:flower_forest",
+    "minecraft:taiga",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:dark_forest",
+    "minecraft:windswept_forest"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:treant",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

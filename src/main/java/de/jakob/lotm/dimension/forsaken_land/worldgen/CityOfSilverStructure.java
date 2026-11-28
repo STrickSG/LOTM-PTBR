@@ -34,8 +34,7 @@ public class CityOfSilverStructure extends Structure {
     public static final int TILE = 48;
     public static final int TILES = 4;
     public static final int SIZE = TILE * TILES;
-    /** Template layer of the streets; the two layers below are the template's own foundation. */
-    public static final int STREET_LAYER = 2;
+    public static final int STREET_LAYER = 16;
     /** Embankment around the walls that blends the plateau into the moor. */
     public static final int MARGIN = 12;
     /** Height of the tallest spire above the streets, plus some air. */

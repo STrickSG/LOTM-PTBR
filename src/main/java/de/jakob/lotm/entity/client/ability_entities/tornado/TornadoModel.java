@@ -175,6 +175,19 @@ public class TornadoModel<T extends Entity> extends EntityModel<T> {
 		for (ModelPart p : shell) p.render(poseStack, vc, packedLight, packedOverlay, color);
 	}
 
+	public void renderFunnel(PoseStack poseStack, VertexConsumer vc, int packedLight, int packedOverlay, int color, boolean withCore, boolean withShell) {
+		if (withCore) for (ModelPart p : core) p.render(poseStack, vc, packedLight, packedOverlay, color);
+		if (withShell) for (ModelPart p : shell) p.render(poseStack, vc, packedLight, packedOverlay, color);
+	}
+
+	public static float funnelRadius(float yUp) {
+		return radiusAt(yUp);
+	}
+
+	public static float totalHeight() {
+		return TOTAL_H;
+	}
+
 	public ModelPart root() {
 		return this.root;
 	}

@@ -23,7 +23,7 @@ import org.joml.Vector3f;
  */
 public class TendrilEntity extends Entity {
 
-    public enum Kind { VINE, THREAD, HAIR }
+    public enum Kind { VINE, THREAD, HAIR, POISON, POISON_BLACK }
 
     private static final EntityDataAccessor<Vector3f> END = SynchedEntityData.defineId(TendrilEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(TendrilEntity.class, EntityDataSerializers.INT);

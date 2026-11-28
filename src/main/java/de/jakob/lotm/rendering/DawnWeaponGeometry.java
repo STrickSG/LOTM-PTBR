@@ -25,6 +25,8 @@ import java.util.function.Function;
 
 public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeometry> {
     public static final IGeometryLoader<DawnWeaponGeometry> LOADER = DawnWeaponGeometry::read;
+    /** Baked lightmap (block 15, sky 15); NeoForge keeps the brighter of baked and world light. */
+    private static final int FULL_BRIGHT = 0x00F000F0;
 
     private final int textureWidth;
     private final int textureHeight;
@@ -61,7 +63,8 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
                 var uvJson = faceJson.getAsJsonObject(name).getAsJsonArray("uv");
                 faces.add(new Face(direction, new float[]{uvJson.get(0).getAsFloat(), uvJson.get(1).getAsFloat(), uvJson.get(2).getAsFloat(), uvJson.get(3).getAsFloat()}));
             }
-            cubes.add(new Cube(from, to, origin, rotation, faces));
+            boolean emissive = cube.has("emissive") && cube.get("emissive").getAsBoolean();
+            cubes.add(new Cube(from, to, origin, rotation, faces, emissive));
         }
         boolean center = !json.has("center") || json.get("center").getAsBoolean();
         return new DawnWeaponGeometry(width, height, center, cubes);
@@ -113,8 +116,9 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
                     data[index + 3] = -1;
                     data[index + 4] = Float.floatToRawIntBits(sprite.getU(u / textureWidth));
                     data[index + 5] = Float.floatToRawIntBits(sprite.getV(v / textureHeight));
+                    if (cube.emissive) data[index + 6] = FULL_BRIGHT;
                 }
-                quads.add(new BakedQuad(data, -1, Direction.getNearest(normal.x, normal.y, normal.z), sprite, true, false));
+                quads.add(new BakedQuad(data, -1, Direction.getNearest(normal.x, normal.y, normal.z), sprite, !cube.emissive, false));
             }
         }
         Map<Direction, List<BakedQuad>> culled = new EnumMap<>(Direction.class);
@@ -132,7 +136,7 @@ public final class DawnWeaponGeometry implements IUnbakedGeometry<DawnWeaponGeom
         return vector.add(origin[0], origin[1], origin[2]);
     }
 
-    private record Cube(float[] from, float[] to, float[] origin, float[] rotation, List<Face> faces) {
+    private record Cube(float[] from, float[] to, float[] origin, float[] rotation, List<Face> faces, boolean emissive) {
         private float[] box() {
             float[] box = new float[6];
             box[Direction.WEST.get3DDataValue()] = Math.min(from[0], to[0]);

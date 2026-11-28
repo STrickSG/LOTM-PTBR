@@ -13,7 +13,6 @@ import de.jakob.lotm.entity.client.ability_entities.death_pathway.underworld_gat
 import de.jakob.lotm.entity.client.ability_entities.door_pathway.travelers_door.TravelersDoorModel;
 import de.jakob.lotm.entity.client.ability_entities.meteor.MeteorModel;
 import de.jakob.lotm.entity.client.ability_entities.mother_pathway.blooming_area.BloomingAreaModel;
-import de.jakob.lotm.entity.client.ability_entities.mother_pathway.coffin.CoffinModel;
 import de.jakob.lotm.entity.client.ability_entities.red_priest_pathway.fire_plate.FirePlateModel;
 import de.jakob.lotm.entity.client.beyonder_npc.TradeIndicatorModel;
 import de.jakob.lotm.entity.client.spirits.headless_bride.HeadlessBrideModel;
@@ -149,7 +148,6 @@ public class ModEvents {
         event.registerLayerDefinition(VolcanoModel.LAYER_LOCATION, VolcanoModel::createBodyLayer);
         event.registerLayerDefinition(SpearOfDestructionProjectileModel.LAYER_LOCATION, SpearOfDestructionProjectileModel::createBodyLayer);
         event.registerLayerDefinition(HighSequenceDoorsModel.LAYER_LOCATION, HighSequenceDoorsModel::createBodyLayer);
-        event.registerLayerDefinition(CoffinModel.LAYER_LOCATION, CoffinModel::createBodyLayer);
         event.registerLayerDefinition(MisfortuneWordsModel.LAYER_LOCATION, MisfortuneWordsModel::createBodyLayer);
         event.registerLayerDefinition(BloomingAreaModel.LAYER_LOCATION, BloomingAreaModel::createBodyLayer);
         event.registerLayerDefinition(DesolateAreaModel.LAYER_LOCATION, DesolateAreaModel::createBodyLayer);
@@ -184,6 +182,11 @@ public class ModEvents {
         event.registerLayerDefinition(MonsterBirdModel.LAYER_LOCATION, MonsterBirdModel::createBodyLayer);
         event.registerLayerDefinition(HeadlessBrideModel.LAYER_LOCATION, HeadlessBrideModel::createBodyLayer);
 
+        for (String id : de.jakob.lotm.entity.custom.animated.BbMobs.MODEL_IDS) {
+            event.registerLayerDefinition(de.jakob.lotm.entity.client.animated.BbModelData.layerLocation(id),
+                    de.jakob.lotm.entity.client.animated.BbModelData.layerSupplier(id));
+        }
+
         // Mythical Creature Forms
         event.registerLayerDefinition(TyrantMythicalCreatureModel.LAYER_LOCATION, TyrantMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(DoorMythicalCreatureModel.LAYER_LOCATION, DoorMythicalCreatureModel::createBodyLayer);
@@ -201,7 +204,6 @@ public class ModEvents {
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.LAVOS_SQUID.get(), LavosSquidEntity.createAttributes().build());
         event.put(ModEntities.HORNACIS_GOAT.get(), HornacisGoatEntity.createAttributes().build());
-        event.put(ModEntities.MIST_TREANT.get(), MistTreantEntity.createAttributes().build());
         event.put(ModEntities.FACELESS_HUNTER.get(), FacelessHunterEntity.createAttributes().build());
         event.put(ModEntities.SPIRIT_WORLD_PLUNDERER.get(), SpiritWorldPlundererEntity.createAttributes().build());
         event.put(ModEntities.MANHAL_FISH.get(), ManhalFishEntity.createAttributes().build());
@@ -259,6 +261,7 @@ public class ModEvents {
         event.put(ModEntities.SWAMP_GIANT.get(), SwampGiantEntity.createAttributes().build());
         event.put(ModEntities.MONSTER_BIRD.get(), MonsterBirdEntity.createAttributes().build());
         event.put(ModEntities.DEEP_SEA_NAGA.get(), DeepSeaNagaEntity.createAttributes().build());
+        de.jakob.lotm.entity.custom.animated.BbMobs.registerAttributes(event);
     }
 
     @SubscribeEvent
@@ -288,13 +291,6 @@ public class ModEvents {
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 BeyonderCreatureEntity::checkNeutralSpawnRules,
-                RegisterSpawnPlacementsEvent.Operation.REPLACE
-        );
-        event.register(
-                ModEntities.MIST_TREANT.get(),
-                SpawnPlacementTypes.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                BeyonderCreatureEntity::checkHostileSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
         event.register(
@@ -588,6 +584,7 @@ public class ModEvents {
         event.register(ModEntities.DEEP_SEA_NAGA.get(), SpawnPlacementTypes.IN_WATER,
                 Heightmap.Types.OCEAN_FLOOR, DeepSeaNagaEntity::checkNagaSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        de.jakob.lotm.entity.custom.animated.BbMobs.registerSpawnPlacements(event);
     }
 
     @SubscribeEvent

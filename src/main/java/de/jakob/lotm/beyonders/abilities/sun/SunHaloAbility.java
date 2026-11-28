@@ -29,7 +29,11 @@ public class SunHaloAbility extends ToggleAbility {
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(40f, 35f, 30f, 25f, 20f, 15f, 10f, 5f));
+
     }
+
+    public static final double RADIUS = 20;
+    private static final int PURIFY_TICKS = 40;
 
     @Override
     protected float getSpiritualityCost() {
@@ -62,11 +66,14 @@ public class SunHaloAbility extends ToggleAbility {
         entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20, 0, false, false, false));
         entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20, 1, false, false, false));
         entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 0, false, false, false));
+        SunPurity.purify(entity, entity, PURIFY_TICKS);
+        SunPurity.grantMorale(entity, 20, 1);
 
-        AbilityUtil.getNearbyEntities(null, (ServerLevel) level, entity.getEyePosition(), 20).forEach(e -> {
+        AbilityUtil.getNearbyEntities(null, (ServerLevel) level, entity.getEyePosition(), RADIUS).forEach(e -> {
             if(AllyUtil.areAllies(entity, e) && entity != e) {
                 e.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20, 0, false, false, false));
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20, 1, false, false, false));
+                SunPurity.purify(e, entity, PURIFY_TICKS);
             }
         });
     }

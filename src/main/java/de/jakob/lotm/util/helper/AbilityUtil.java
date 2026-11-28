@@ -6,6 +6,7 @@ import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.error.DeceitAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.SoothsayerMythic;
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MurphysLawAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
@@ -187,7 +188,7 @@ public class AbilityUtil {
         if (caster != null && BeyonderData.isBeyonder(caster)) casterSeq = Math.max(0, casterSeq - de.jakob.lotm.beyonders.abilities.hanged_man.SelfProclamationAbility.sequenceBonus(caster));
         int opponentSeq = BeyonderData.getSequence(opponent);
 
-        return getSequenceFailureChance(casterSeq, opponentSeq);
+        return MurphysLawAbility.failureChance(opponent, getSequenceFailureChance(casterSeq, opponentSeq));
     }
 
     public static double getSequenceFailureChance(int casterSeq, int opponentSeq){
@@ -1036,7 +1037,7 @@ public class AbilityUtil {
                             effect.isAmbient(),
                             effect.isVisible(),
                             effect.showIcon()
-                    ));
+                    ), entity);
                 }
             }
         }
@@ -1343,10 +1344,7 @@ public class AbilityUtil {
     }
 
     public static boolean isUndeadOrEvil(LivingEntity entity) {
-        if(BeyonderData.isEvilPathway(entity))
-            return true;
-
-        return entity.getType().is(EntityTypeTags.UNDEAD);
+        return de.jakob.lotm.beyonders.abilities.sun.SunPurity.isEvil(entity);
     }
 
     public static void setArtifactScaling(LivingEntity entity, String path, int seq){

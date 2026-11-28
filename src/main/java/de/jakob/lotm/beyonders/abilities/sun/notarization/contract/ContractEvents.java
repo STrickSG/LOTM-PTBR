@@ -41,4 +41,12 @@ public final class ContractEvents {
     }
 
     @SubscribeEvent public static void onStopped(ServerStoppedEvent e) { ContractManager.reset(); }
+
+    @SubscribeEvent public static void onChat(net.neoforged.neoforge.event.ServerChatEvent e) {
+        if (e.getRawText().trim().equalsIgnoreCase("dissolve")) ContractManager.onChat(e.getPlayer(), "dissolve");
+    }
+
+    @SubscribeEvent public static void onClone(PlayerEvent.Clone e) {
+        if (e.isWasDeath() && e.getEntity() instanceof ServerPlayer p) ContractManager.onTrueDeath(p);
+    }
 }

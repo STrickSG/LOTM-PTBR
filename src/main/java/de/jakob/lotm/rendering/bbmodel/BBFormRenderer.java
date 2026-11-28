@@ -11,18 +11,25 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class BBFormRenderer {
-    private record Form(String model, float yaw, String idle, String move, String fly, String attack) {
+    private record Form(String model, float scale, float yaw, String idle, String move, String fly, String attack) {
+    }
+
+    public record Frame(float width, float minY, float maxY, float reach) {
+        public float height() {
+            return maxY - minY;
+        }
     }
 
     private static final Map<String, Form> FORMS = Map.of(
-            "darkness", new Form("darkness", 180f, "idle", "walk", null, "attack"),
-            "death", new Form("death", 0f, "idle", "walk", "fly", "attack"),
-            "demoness", new Form("demoness", 0f, "invitation_idle", "catwalk", null, "serpent_surge"),
-            "error", new Form("error", 0f, "idle", "walk", null, "attack"),
-            "fool", new Form("fool", 0f, "idle", "walk", null, "attack"),
-            "sun", new Form("sun", 0f, "hover", "fly", null, "dive_strike"),
-            "visionary", new Form("visionary", 0f, "idle", "walk", "fly", "bite"),
-            "wheel_of_fortune", new Form("wheel_of_fortune", 0f, "idle", "walk", null, "attack"));
+            "darkness", new Form("darkness", 2.0f, 180f, "idle", "walk", null, "attack"),
+            "death", new Form("death", 1.5f, 0f, "idle", "walk", "fly", "attack"),
+            "demoness", new Form("demoness", 2.0f, 0f, "invitation_idle", "catwalk", null, "serpent_surge"),
+            "error", new Form("error", 2.0f, 0f, "idle", "walk", null, "attack"),
+            "fool", new Form("fool", 3.5f, 0f, "idle", "walk", null, "attack"),
+            "sun", new Form("sun", 1.6f, 0f, "hover", "fly", null, "dive_strike"),
+            "visionary", new Form("visionary", 0.5f, 0f, "idle", "walk", "fly", "bite"),
+            "wheel_of_fortune", new Form("wheel_of_fortune", 2.5f, 0f, "idle", "walk", null, "attack"));
+    private static final Map<String, Frame> FRAMES = new HashMap<>();
     private static final Map<Integer, float[]> STATES = new HashMap<>();
     private static final float BLEND_SPEED = 0.1f;
 
@@ -33,10 +40,21 @@ public final class BBFormRenderer {
         return FORMS.containsKey(id);
     }
 
-    public static float cameraDistance(String id) {
+    public static float relativeScale(String id) {
         Form form = FORMS.get(id);
-        if (form == null) return -1f;
-        return Mth.clamp(BBModel.get(form.model()).size() * 0.9f, 4f, 30f);
+        return form == null ? 1f : form.scale() / 2f;
+    }
+
+    public static Frame frame(String id) {
+        Form form = FORMS.get(id);
+        if (form == null) return null;
+        return FRAMES.computeIfAbsent(id, key -> {
+            BBModel model = BBModel.get(form.model());
+            float s = form.scale();
+            return new Frame((model.boundsMax(0) - model.boundsMin(0)) * s,
+                    model.boundsMin(1) * s, model.boundsMax(1) * s,
+                    Math.max(-model.boundsMin(2), model.boundsMax(2)) * s);
+        });
     }
 
     public static void render(String id, PoseStack poseStack, MultiBufferSource buffers, int light, LivingEntity entity, float partialTick) {
@@ -69,6 +87,7 @@ public final class BBFormRenderer {
 
         poseStack.pushPose();
         float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+        poseStack.scale(form.scale(), form.scale(), form.scale());
         poseStack.mulPose(Axis.YP.rotationDegrees(180f - yaw + form.yaw()));
         model.render(poseStack, buffers, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();

@@ -103,5 +103,20 @@ public class EffectRegistry {
         register(EffectIds.MARIONETTE_THREADS, MarionetteThreadsEffect::new, 20 * 6);
         register(EffectIds.BONE_SWORDS_OF_DARKNESS, BoneSwordsOfDarknessEffect::new, 100);
         register(EffectIds.DARKNESS_WORLD_CUT, DarknessWorldCutEffect::new, 100);
+        register(EffectIds.MIRROR_SHATTER, MirrorShatterEffect::new, MirrorShatterEffect.DURATION);
+        register(EffectIds.DESTABILIZE, DestabilizeEffect::new, DestabilizeEffect.DURATION);
+        register(EffectIds.WHIRLPOOL, WhirlpoolEffect::new, 20 * 10);
+        register(EffectIds.OCEAN_OF_LIGHTNING, OceanOfLightningEffect::new, 20 * 20);
+        register(EffectIds.LIGHTNING_DISCHARGE, LightningDischargeEffect::new, LightningDischargeEffect.DURATION);
+        register(EffectIds.MATTER_BOMB, MatterBombEffect::new, 36);
+        register(EffectIds.ELECTROMAGNETIC_STORM, ElectromagneticStormEffect::new, 20 * 15);
+        register(EffectIds.STORM_CLOUD, StormCloudEffect::new, 20 * 12);
+        register(EffectIds.WATER_SURGE, WaterSurgeEffect::new, 20 * 15);
+        register(EffectIds.AQUATIC_MORPH, AquaticMorphEffect::new, AquaticMorphEffect.DURATION);
+        register(EffectIds.LIGHT_OF_DAWN, LightOfDawnEffect::new, 20 * 30);
+        register(EffectIds.DAWN_STEP, DawnStepEffect::new, 24);
+        register(EffectIds.TWILIGHT_RING, TwilightRingEffect::new, 30);
+        register(EffectIds.TWILIGHT_FLARE, TwilightFlareEffect::new, 30);
+        register(EffectIds.TWILIGHT_AURA, TwilightAuraEffect::new, 30);
     }
 }

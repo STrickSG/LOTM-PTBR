@@ -261,6 +261,107 @@ public class ModItems {
         return ingredients.getLast();
     }
 
+    public static final java.util.List<net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem>> SPAWN_EGGS = new java.util.ArrayList<>();
+
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> TREANT_SPAWN_EGG =
+            spawnEgg("treant", de.jakob.lotm.entity.ModEntities.TREANT, 0x5B4226, 0x5E8C2F);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> TREANT_PRIEST_SPAWN_EGG =
+            spawnEgg("treant_priest", de.jakob.lotm.entity.ModEntities.TREANT_PRIEST, 0x5B4226, 0xE8E0B0);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> MIST_TREANT_SPAWN_EGG =
+            spawnEgg("mist_treant", de.jakob.lotm.entity.ModEntities.MIST_TREANT, 0x5B4226, 0xC9D3D8);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FLAME_TREANT_SPAWN_EGG =
+            spawnEgg("flame_treant", de.jakob.lotm.entity.ModEntities.FLAME_TREANT, 0x4A2A1A, 0xE0461C);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DARK_TREANT_SPAWN_EGG =
+            spawnEgg("dark_treant", de.jakob.lotm.entity.ModEntities.DARK_TREANT, 0x2B2119, 0x3C2A4D);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> TREANT_HIGH_PRIEST_SPAWN_EGG =
+            spawnEgg("treant_high_priest", de.jakob.lotm.entity.ModEntities.TREANT_HIGH_PRIEST, 0x5B4226, 0xE6C34A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ELDER_TREANT_SPAWN_EGG =
+            spawnEgg("elder_treant", de.jakob.lotm.entity.ModEntities.ELDER_TREANT, 0x6E6455, 0x3F5A2A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> TREANT_KING_SPAWN_EGG =
+            spawnEgg("treant_king", de.jakob.lotm.entity.ModEntities.TREANT_KING, 0x5B4226, 0x8E5BB5);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> THOUSAND_EYED_EVIL_SPAWN_EGG =
+            spawnEgg("thousand_eyed_evil", de.jakob.lotm.entity.ModEntities.THOUSAND_EYED_EVIL, 0x2A1F33, 0xD9C84A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SHADOW_SWALLOWING_PYTHON_SPAWN_EGG =
+            spawnEgg("shadow_swallowing_python", de.jakob.lotm.entity.ModEntities.SHADOW_SWALLOWING_PYTHON, 0x141418, 0x4B3B6B);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_DERVISH_SPAWN_EGG =
+            spawnEgg("spirit_dervish", de.jakob.lotm.entity.ModEntities.SPIRIT_DERVISH_ENTITY, 0xC8B27A, 0x7A3B2E);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_BUBBLES_SPAWN_EGG =
+            spawnEgg("spirit_bubbles", de.jakob.lotm.entity.ModEntities.SPIRIT_BUBBLES_ENTITY, 0x9ED8F0, 0xF2F7FA);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_BLUE_WIZARD_SPAWN_EGG =
+            spawnEgg("spirit_blue_wizard", de.jakob.lotm.entity.ModEntities.SPIRIT_BLUE_WIZARD, 0x2B4FA8, 0xC9D6FF);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_TRANSLUCENT_WIZARD_SPAWN_EGG =
+            spawnEgg("spirit_translucent_wizard", de.jakob.lotm.entity.ModEntities.SPIRIT_TRANSLUCENT_WIZARD, 0xB8C4CC, 0x6E7F8C);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_GHOST_SPAWN_EGG =
+            spawnEgg("spirit_ghost", de.jakob.lotm.entity.ModEntities.SPIRIT_GHOST, 0xE6EEF2, 0x9AA8B0);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_BIZARRO_BANE_SPAWN_EGG =
+            spawnEgg("spirit_bizarro_bane", de.jakob.lotm.entity.ModEntities.SPIRIT_BIZARRO_BANE, 0x4A7A3A, 0xB33A3A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_BANE_SPAWN_EGG =
+            spawnEgg("spirit_bane", de.jakob.lotm.entity.ModEntities.SPIRIT_BANE, 0x3A2A44, 0xA33A3A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_MALMOUTH_SPAWN_EGG =
+            spawnEgg("spirit_malmouth", de.jakob.lotm.entity.ModEntities.SPIRIT_MALMOUTH, 0x7A4A5A, 0xE8C8B8);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ABSCESSED_HAND_SPAWN_EGG =
+            spawnEgg("abscessed_hand", de.jakob.lotm.entity.ModEntities.ABSCESSED_HAND, 0xB08A7A, 0x8C9A3A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> MURLOC_SPAWN_EGG =
+            spawnEgg("murloc", de.jakob.lotm.entity.ModEntities.MURLOC, 0x3E8A6E, 0xD9A85A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> RABBIT_OF_KNOWLEDGE_SPAWN_EGG =
+            spawnEgg("rabbit_of_knowledge", de.jakob.lotm.entity.ModEntities.RABBIT_OF_KNOWLEDGE, 0xE8E2D4, 0x6A4AA8);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GRIM_REAPER_SPAWN_EGG =
+            spawnEgg("grim_reaper", de.jakob.lotm.entity.ModEntities.GRIM_REAPER, 0x1A1A1E, 0xB8B8B8);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ASMANN_SPAWN_EGG =
+            spawnEgg("asmann", de.jakob.lotm.entity.ModEntities.ASMANN, 0x2E5A7A, 0x9FD3E0);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> KNOWLEDGE_DEMON_SPAWN_EGG =
+            spawnEgg("knowledge_demon", de.jakob.lotm.entity.ModEntities.KNOWLEDGE_DEMON, 0x3A1F4A, 0xE0C060);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> HEADLESS_BRIDE_SPAWN_EGG =
+            spawnEgg("headless_bride", de.jakob.lotm.entity.ModEntities.HEADLESS_BRIDE, 0xF0EDE8, 0x8A1A2A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> STONE_GOLEM_SPAWN_EGG =
+            spawnEgg("stone_golem", de.jakob.lotm.entity.ModEntities.STONE_GOLEM, 0x7A7A78, 0x4F4F4C);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SHADOW_LURKER_SPAWN_EGG =
+            spawnEgg("shadow_lurker", de.jakob.lotm.entity.ModEntities.SHADOW_LURKER, 0x101014, 0x5A5070);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DEGENERATE_SPAWN_EGG =
+            spawnEgg("degenerate", de.jakob.lotm.entity.ModEntities.DEGENERATE, 0x6A6450, 0x8A3A2A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DEGENERATED_BEAST_SPAWN_EGG =
+            spawnEgg("degenerated_beast", de.jakob.lotm.entity.ModEntities.DEGENERATED_BEAST, 0x5A4A3A, 0x9A7A4A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SIX_WINGED_GARGOYLE_SPAWN_EGG =
+            spawnEgg("six_winged_gargoyle", de.jakob.lotm.entity.ModEntities.SIX_WINGED_GARGOYLE, 0x5E605C, 0x9A9C96);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> STORM_REMNANT_SPAWN_EGG =
+            spawnEgg("storm_remnant", de.jakob.lotm.entity.ModEntities.STORM_REMNANT, 0x3A4A5E, 0xCFE6FF);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ANCIENT_WRAITH_SPAWN_EGG =
+            spawnEgg("ancient_wraith", de.jakob.lotm.entity.ModEntities.ANCIENT_WRAITH, 0x4A5048, 0xA8C0A0);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> BLACK_HUNTING_GIANT_LIZARD_SPAWN_EGG =
+            spawnEgg("black_hunting_giant_lizard", de.jakob.lotm.entity.ModEntities.BLACK_HUNTING_GIANT_LIZARD, 0x18181A, 0x5A6A3A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SWAMP_GIANT_SPAWN_EGG =
+            spawnEgg("swamp_giant", de.jakob.lotm.entity.ModEntities.SWAMP_GIANT, 0x4D5A3E, 0x2D3526);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> MONSTER_BIRD_SPAWN_EGG =
+            spawnEgg("monster_bird", de.jakob.lotm.entity.ModEntities.MONSTER_BIRD, 0x121214, 0x8A2A2A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DEEP_SEA_NAGA_SPAWN_EGG =
+            spawnEgg("deep_sea_naga", de.jakob.lotm.entity.ModEntities.DEEP_SEA_NAGA, 0x1B3A4A, 0x5AA0A8);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> BEYONDER_NPC_SPAWN_EGG =
+            spawnEgg("beyonder_npc", de.jakob.lotm.entity.ModEntities.BEYONDER_NPC, 0x2A2A2E, 0xB89A5A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FORS_WALL_SPAWN_EGG =
+            spawnEgg("fors_wall", de.jakob.lotm.entity.ModEntities.FORS_WALL, 0x3A2E4A, 0xD8C8A8);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FIRE_RAVEN_SPAWN_EGG =
+            spawnEgg("fire_raven", de.jakob.lotm.entity.ModEntities.FIRE_RAVEN, 0x2A1A14, 0xF07020);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SHADOW_HOUND_SPAWN_EGG =
+            spawnEgg("shadow_hound", de.jakob.lotm.entity.ModEntities.SHADOW_HOUND, 0x161618, 0x6A6A80);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SHADOW_RAVEN_SPAWN_EGG =
+            spawnEgg("shadow_raven", de.jakob.lotm.entity.ModEntities.SHADOW_RAVEN, 0x161618, 0x40405A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SHADOW_STALKER_SPAWN_EGG =
+            spawnEgg("shadow_stalker", de.jakob.lotm.entity.ModEntities.SHADOW_STALKER, 0x0E0E10, 0x7A3A8A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FLESH_SERVANT_SPAWN_EGG =
+            spawnEgg("flesh_servant", de.jakob.lotm.entity.ModEntities.FLESH_SERVANT, 0xA85A5A, 0x5A1E1E);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DEPRAVED_SHADOW_SPAWN_EGG =
+            spawnEgg("depraved_shadow", de.jakob.lotm.entity.ModEntities.DEPRAVED_SHADOW, 0x1A121E, 0x8A2A4A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DAMAGE_TRACKER_SPAWN_EGG =
+            spawnEgg("damage_tracker", de.jakob.lotm.entity.ModEntities.DAMAGE_TRACKER, 0xC8A878, 0xB03030);
+
+    private static <T extends net.minecraft.world.entity.Mob> net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> spawnEgg(
+            String entity, java.util.function.Supplier<net.minecraft.world.entity.EntityType<T>> type, int base, int spots) {
+        net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> egg = ITEMS.register(entity + "_spawn_egg",
+                () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(type, base, spots, new Item.Properties()));
+        SPAWN_EGGS.add(egg);
+        return egg;
+    }
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }

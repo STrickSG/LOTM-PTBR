@@ -7,7 +7,6 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
-import de.jakob.lotm.beyonders.abilities.sun.HolyOathAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.network.PacketHandler;
@@ -125,9 +124,7 @@ public class HorrorAuraAbility extends ToggleAbility {
             int targetSeq = BeyonderData.getSequence(target);
             if ("darkness".equals(BeyonderData.getPathway(target)) && targetSeq <= casterSeq) continue;
             boolean hasMorale = InteractionHandler.isInteractionPossibleForEntity(targetLoc, "morale_boost", seq, target);
-            if (!hasMorale) {
-                hasMorale = ToggleAbility.getActiveAbilitiesForEntity(target).stream().anyMatch(a -> a instanceof HolyOathAbility) && targetSeq <= seq;
-            }
+            if (!hasMorale) hasMorale = de.jakob.lotm.beyonders.abilities.sun.SunPurity.hasMorale(target, seq);
             if (hasMorale) continue;
 
             seen.add(target.getUUID());

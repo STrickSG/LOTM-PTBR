@@ -68,6 +68,8 @@ public class AbilityHandler {
 
         // SUN PATHWAY
         abilities.add(new HolySongAbility("holy_song_ability"));
+        abilities.add(new HolySongToggleAbility(HolySongToggleAbility.COURAGE_ID, true));
+        abilities.add(new HolySongToggleAbility(HolySongToggleAbility.RECOVER_ID, false));
         abilities.add(new EvilDetectionAbility("evil_detection_ability"));
         abilities.add(new SunSpellsAbility("sun_spells_ability"));
         abilities.add(new HolyLightAbility("holy_light_ability"));
@@ -78,15 +80,19 @@ public class AbilityHandler {
         abilities.add(new HolyLightSummoningAbility("holy_light_summoning_ability"));
         abilities.add(new HolyWaterAbility("holy_water_ability"));
         abilities.add(new NotarizationAbility("notarization_ability"));
+        abilities.add(new HolyContractAbility("holy_contract_ability"));
         abilities.add(new GodSaysItsEffectiveAbility("notary_buff_ability"));
         abilities.add(new GodSaysItsNotEffectiveAbility("notary_debuff_ability"));
         abilities.add(new LightOfHolinessAbility("light_of_holiness_ability"));
         abilities.add(new PurificationHaloAbility("purification_halo_ability"));
+        abilities.add(new SolarOathAbility("solar_oath_ability"));
+        abilities.add(new PraiseTheSunAbility("praise_the_sun_ability"));
         abilities.add(new FlaringSunAbility("flaring_sun_ability"));
         abilities.add(new HolyEyeAbility("holy_eye_ability"));
         abilities.add(new UnshadowedSpearAbility("unshadowed_spear_ability"));
         abilities.add(new UnshadowedDomainAbility("unshadowed_domain_ability"));
         abilities.add(new HolyEquipmentAbility("holy_equipment_ability"));
+        abilities.add(new PurificationAbility("purification_ability"));
         abilities.add(new WallOfLightAbility("wall_of_light_ability"));
         abilities.add(new SwordOfJusticeAbility("sword_of_justice_ability"));
         abilities.add(new SetOfPrinciplesAbility("set_of_principles_ability"));
@@ -94,6 +100,17 @@ public class AbilityHandler {
         abilities.add(new JusticeHaloAbility("justice_halo_ability"));
         abilities.add(new SpearOfLightAbility("spear_of_light_ability"));
         abilities.add(new SolarEnvoyAbility("solar_envoy_ability"));
+        abilities.add(new SunAbility("sun_ability"));
+        abilities.add(new SunEmbodimentAbility("sun_embodiment_ability"));
+        abilities.add(new SunBlinkAbility("sun_blink_ability"));
+        abilities.add(new LightTravelAbility("light_travel_ability"));
+        abilities.add(new SunbirdRestraintAbility("sunbird_restraint_ability"));
+        abilities.add(new ServantOfFaithAbility("servant_of_faith_ability"));
+        abilities.add(new IncarnationOfOrderAbility("incarnation_of_order_ability"));
+        abilities.add(new SunCreationAbility("sun_creation_ability", false));
+        abilities.add(new SunCreationAbility("true_sun_creation_ability", true));
+        abilities.add(new SunHolinessAuthorityAbility("sun_holiness_authority_ability"));
+        abilities.add(new SupernovaAbility("supernova_ability"));
         abilities.add(new WingsOfLightAbility("wings_of_light_ability"));
         abilities.add(new PureWhiteLightAbility("pure_white_light_ability"));
         abilities.add(new DivineKingdomManifestationAbility("divine_kingdom_manifestation_ability"));
@@ -262,6 +279,24 @@ public class AbilityHandler {
         abilities.add(new StructuralCollapseAbility("structural_collapse_ability"));
         abilities.add(new ApocalypseAbility("apocalypse_ability"));
         abilities.add(new ChaosAuthorityAbility("chaos_authority_ability"));
+        abilities.add(new InstigativeNatureAbility(InstigativeNatureAbility.ID));
+        abilities.add(new EnvelopWeaponAbility("envelop_weapon_ability"));
+        abilities.add(new FrostManipulationAbility("frost_manipulation_ability"));
+        abilities.add(new MirrorHideoutAbility(MirrorHideoutAbility.ID));
+        abilities.add(new BlackFlameCleanseAbility("black_flame_cleanse_ability"));
+        abilities.add(new MirrorAreaAbility("mirror_area_ability"));
+        abilities.add(new PlagueToggleAbility(PlagueToggleAbility.ID));
+        abilities.add(new MirrorProjectionAbility("mirror_projection_ability"));
+        abilities.add(new MirrorMazeAbility("mirror_maze_ability"));
+        abilities.add(new MirrorWorldManipulationAbility("mirror_world_manipulation_ability"));
+        abilities.add(new MirrorEyesAbility("mirror_eyes_ability"));
+        abilities.add(new CurseOfDestinyAbility("curse_of_destiny_ability"));
+        abilities.add(new LeaveAWordToggleAbility(LeaveAWordToggleAbility.ID));
+        abilities.add(new MirrorEntitySummoningAbility("mirror_entity_summoning_ability"));
+        abilities.add(new PlagueAuthorityAbility("plague_authority_ability"));
+        abilities.add(new StillnessAndStagnationAbility("stillness_and_stagnation_ability"));
+        abilities.add(new MirrorWorldOwnerAbility("mirror_world_owner_ability"));
+        abilities.add(new FuseToggleAbility(FuseToggleAbility.ID));
 
         abilities.add(new AuraSensingAbility("aura_sensing_ability"));
         abilities.add(new ListeningAbility("listening_ability"));
@@ -321,24 +356,38 @@ public class AbilityHandler {
         abilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.grazing.SoulArtAbility("soul_art_levitation_bullet", de.jakob.lotm.beyonders.abilities.hanged_man.grazing.SoulArtAbility.Art.LEVITATION_BULLET, 6f));
 
         // MOTHER PATHWAY
-        abilities.add(new PlantNurturingAbility("plant_nurturing_ability"));
         abilities.add(new HealingAbility("healing_ability"));
+        abilities.add(new GivingLifeAbility("giving_life_ability"));
         abilities.add(new CleansingAbility("cleanse_ability"));
+        abilities.add(new SeedCatalyzationAbility("seed_catalyzation_ability"));
         abilities.add(new PlantControllingAbility("plant_controlling_ability"));
         abilities.add(new PoisonCreationAbility("poison_creation_ability"));
         abilities.add(new CrossbreedingAbility("crossbreeding_ability"));
         abilities.add(new NatureSpellsAbility("nature_spells_ability"));
+        abilities.add(new ChildOfOakAbility(ChildOfOakAbility.ID));
         abilities.add(new UndergroundTravelAbility("underground_travel_ability"));
-        abilities.add(new LifeAuraAbility("life_aura_ability"));
-        abilities.add(new MutationCreationAbility("mutation_creation_ability"));
         abilities.add(new GolemCreationAbility("golem_creation_ability"));
+        abilities.add(new AnimalTransformationAbility(AnimalTransformationAbility.ID));
+        abilities.add(new LifeAuraAbility("life_aura_ability"));
+        abilities.add(new ArtificialLifeCreationAbility("artificial_life_creation_ability"));
+        abilities.add(new CreatureCommandingAbility("creature_commanding_ability"));
         abilities.add(new LifeDeprivationAbility("life_deprivation_ability"));
+        abilities.add(new TrialToggleAbility(TrialToggleAbility.DEATH_ID, de.jakob.lotm.beyonders.abilities.mother.trial.DeathTrial.Kind.DEATH));
+        abilities.add(new TrialToggleAbility(TrialToggleAbility.MADNESS_ID, de.jakob.lotm.beyonders.abilities.mother.trial.DeathTrial.Kind.LOSING_CONTROL));
+        abilities.add(new EvilSpiritTransformationAbility("evil_spirit_transformation_ability"));
         abilities.add(new MaternalEmbraceAbility("maternal_embrace_ability"));
         abilities.add(new ReturnToEarthAbility("return_to_earth_ability"));
         abilities.add(new AreaDesolationAbility("area_desolation_ability"));
         abilities.add(new BloomingAreaAbility("blooming_area_ability"));
+        abilities.add(new ReshapingEnvironmentAbility("reshaping_environment_ability"));
+        abilities.add(new BecomeOneWithNatureAbility("become_one_with_nature_ability"));
         abilities.add(new WorldCreationAbility("world_creation_ability"));
         abilities.add(new WrathOfNatureAbility("wrath_of_nature_ability"));
+        abilities.add(new MotherAuthorityAbility("mother_authority_ability"));
+        abilities.add(new EarthAuthorityAbility("earth_authority_ability"));
+        abilities.add(new NaturesDomainAbility("natures_domain_ability"));
+        abilities.add(new DeathAuthorityAbility(DeathAuthorityAbility.ID));
+        abilities.add(new LifeAuthorityAbility("life_authority_ability"));
 
         // DOOR PATHWAY
         abilities.add(new DoorOpeningAbility("door_opening_ability"));
@@ -423,6 +472,7 @@ public class AbilityHandler {
         abilities.add(new ShatterFateAbility("shatter_fate_ability"));
         abilities.add(new DisorderFateAbility("disorder_fate_ability"));
         abilities.add(new FateKeeperAbility("fate_keeper_ability"));
+        abilities.add(new MurphysLawAbility("murphys_law_ability"));
         abilities.add(new WordsOfMisfortuneAbility("words_of_misfortune_ability"));
         abilities.add(new ConnectionOfFateAbility("connection_of_fate_ability"));
         abilities.add(new FateAbility("fate_ability"));

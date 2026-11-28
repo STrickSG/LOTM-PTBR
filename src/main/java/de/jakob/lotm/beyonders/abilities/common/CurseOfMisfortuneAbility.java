@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.common;
 
+import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MurphysLawAbility;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
@@ -77,6 +78,7 @@ public class CurseOfMisfortuneAbility extends Ability {
         int targetSeq = BeyonderData.getSequence(target);
 
         double failureChance = AbilityUtil.getSequenceFailureChance(entitySeq, targetSeq);
+        failureChance = MurphysLawAbility.failureChance(target, failureChance);
 
         if (ThreadLocalRandom.current().nextDouble() < failureChance) {
             AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.curse_of_misfortune.resisted").withColor(0xFFc0f6fc));

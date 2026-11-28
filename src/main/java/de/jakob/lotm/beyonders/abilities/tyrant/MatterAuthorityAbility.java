@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -99,14 +102,16 @@ public class MatterAuthorityAbility extends SelectableAbility {
         BlockParticleOption particle = new BlockParticleOption(ParticleTypes.BLOCK, block);
 
         level.playSound(null, entity.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3f, 1.4f);
+        Vec3 start = position[0], end = start.add(direction.scale(BOMB_SPEED * BOMB_TICKS));
+        EffectManager.playEffect(EffectIds.MATTER_BOMB, start.x, start.y, start.z, level, null, false,
+                EffectParams.directionWithParams(BOMB_TICKS, start.x, start.y, start.z, end.x, end.y, end.z, net.minecraft.world.level.block.Block.getId(block)));
 
         ServerScheduler.scheduleForDuration(0, 1, BOMB_TICKS, () -> {
             Vec3 from = position[0];
             Vec3 to = from.add(direction.scale(BOMB_SPEED));
             for (double d = 0; d <= BOMB_SPEED; d += 0.5) {
                 Vec3 point = from.add(direction.scale(d));
-                level.sendParticles(particle, point.x, point.y, point.z, 3, 0.2, 0.2, 0.2, 0.1);
-                level.sendParticles(TRAIL, point.x, point.y, point.z, 1, 0.05, 0.05, 0.05, 0);
+                if (d % 1.0 == 0) level.sendParticles(particle, point.x, point.y, point.z, 1, 0.3, 0.3, 0.3, 0.1);
                 if (griefing) {
                     for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(point.add(-1.2, -1.2, -1.2)), BlockPos.containing(point.add(1.2, 1.2, 1.2)))) {
                         BlockState state = level.getBlockState(pos);
@@ -122,7 +127,6 @@ public class MatterAuthorityAbility extends SelectableAbility {
                     FxHandler.play(level, "explosion", target.position().add(0, target.getBbHeight() / 2, 0), 1.2);
                 }
             }
-            level.sendParticles(ParticleTypes.EXPLOSION, to.x, to.y, to.z, 1, 0, 0, 0, 0);
             level.playSound(null, BlockPos.containing(to), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.5f, 1.6f);
             position[0] = to;
         }, () -> FxHandler.play(level, "explosion", position[0], 2), level);

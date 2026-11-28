@@ -1,65 +1,47 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
-import de.jakob.lotm.util.helper.FxHandler;
-import de.jakob.lotm.entity.goals.NPCAI;
-import com.google.common.util.concurrent.AtomicDouble;
-import de.jakob.lotm.beyonders.abilities.core.Ability;
-import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.RingEffectManager;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 
-import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-public class PurificationHaloAbility extends Ability {
+public class PurificationHaloAbility extends SolarAuraAbility {
+
     public PurificationHaloAbility(String id) {
-        super(id, 9, "purification", "light_weak");
-        optimalDistance = 5.0f;
-        interactionRadius = 15;
-
-        hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(5, 6, 7, 8, 8, 9));
-
-        hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1300f, 830f, 550f, 550f, 475f));
-
-        baseDamage = 2f;
+        super(id);
     }
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("sun", 5));
+        return Map.of("sun", 5);
     }
 
     @Override
     protected float getSpiritualityCost() {
-        return 120;
+        return 20;
+    }
+
+    @Override protected SunCombat.State state() { return SunCombat.State.PURIFICATION_HALO; }
+
+    @Override
+    protected List<Buff> selfBuffs() {
+        return List.of(new Buff(MobEffects.DAMAGE_BOOST, 1), new Buff(MobEffects.MOVEMENT_SPEED, 2),
+                new Buff(MobEffects.DAMAGE_RESISTANCE, 0), new Buff(MobEffects.HEALTH_BOOST, 6),
+                new Buff(MobEffects.REGENERATION, 1), new Buff(MobEffects.NIGHT_VISION, 0));
     }
 
     @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
-        if(level.isClientSide)
-            return;
-
-        level.playSound(null, entity.position().x, entity.position().y, entity.position().z, SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 3.0f, 1.0f);
-
-        FxHandler.play((ServerLevel) level, "purification_halo", entity.getEyePosition().subtract(0, .4, 0), 1);
-        AtomicDouble radius = new AtomicDouble(.5);
-        ServerScheduler.scheduleForDuration(0, 2, 20 * 5, () -> {
-            AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, radius.get() - .25, radius.get() + .25, baseDamage, entity.position(), true, false, true, 0, ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity));
-            radius.addAndGet(.25f);
-        });
+    protected List<Buff> allyBuffs() {
+        return List.of(new Buff(MobEffects.DAMAGE_BOOST, 1), new Buff(MobEffects.MOVEMENT_SPEED, 1));
     }
+
+    @Override protected double radius() { return 15; }
 
     @Override
-    public boolean shouldUseAbility(LivingEntity entity) {
-        return NPCAI.within(entity, 10);
+    protected float fieldDamage(LivingEntity caster) {
+        return 1.5f * (float) multiplier(caster);
     }
+
+    @Override protected String[] auraFx() { return new String[]{"sun_halo", "holy_oath", "purification_halo_field"}; }
 }

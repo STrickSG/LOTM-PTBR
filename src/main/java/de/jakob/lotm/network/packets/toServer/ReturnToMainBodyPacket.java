@@ -27,6 +27,11 @@ public record ReturnToMainBodyPacket() implements CustomPacketPayload {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer serverPlayer) {
                 MaliceSeedAbility.endSpeakAs(serverPlayer);
+                de.jakob.lotm.beyonders.abilities.demoness.MirrorHideoutAbility.leave(serverPlayer);
+                if (de.jakob.lotm.beyonders.abilities.demoness.MirrorProjectionAbility.isProjecting(serverPlayer)) {
+                    de.jakob.lotm.beyonders.abilities.demoness.MirrorProjectionAbility.end(serverPlayer);
+                    return;
+                }
                 if(ControllingUtils.isControlling(serverPlayer)) {
                     ControllingUtils.cancel(serverPlayer, 0, true, false);
                 }

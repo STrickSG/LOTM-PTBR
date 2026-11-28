@@ -75,7 +75,7 @@ public class LightningArrowAbility extends PassiveAbility {
 
     @SubscribeEvent
     public static void onArrowHit(ProjectileImpactEvent event) {
-        if(!(event.getProjectile() instanceof AbstractArrow arrow))
+        if(!(event.getProjectile() instanceof AbstractArrow arrow) || arrow instanceof WindBladeEntity)
             return;
 
         if (!(arrow.getOwner() instanceof Player player))

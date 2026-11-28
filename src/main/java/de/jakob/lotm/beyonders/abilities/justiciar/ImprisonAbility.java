@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ImprisonAbility extends Ability {
 
     public static final Set<UUID> IMPRISONED = ConcurrentHashMap.newKeySet();
-    private static final Map<UUID, UUID[]> IMPRISON_DATA = new ConcurrentHashMap<>();
+    public static final Map<UUID, UUID[]> IMPRISON_DATA = new ConcurrentHashMap<>();
 
     private static final DustParticleOptions DUST_GOLD = new DustParticleOptions(new Vector3f(1.0f, 0.75f, 0.0f), 1.3f);
     private static final DustParticleOptions DUST_PALE = new DustParticleOptions(new Vector3f(1.0f, 0.95f, 0.6f), 0.8f);

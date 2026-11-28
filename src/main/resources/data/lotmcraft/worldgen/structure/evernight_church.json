@@ -12,6 +12,6 @@
   "ground_level": 0,
   "terrain_adaptation": "beard_box",
   "max_terrain_height_difference": 8,
-  "liquid_settings": "apply_waterlogging",
+  "liquid_settings": "ignore_waterlogging",
   "spawn_overrides": {}
 }

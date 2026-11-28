@@ -133,6 +133,7 @@ public class ConvergenceEvent {
 
         level.addFreshEntity(entity);
         entity.setTarget(player);
+        de.jakob.lotm.beyonders.abilities.sun.passives.IntuitionAbility.onConvergence(player);
 
         data.setConvergenceTimer(0);
     }

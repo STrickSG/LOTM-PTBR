@@ -218,6 +218,7 @@ public class ManipulationAbility extends SelectableAbility {
         }
 
         int casterSeq = AbilityUtil.getSeqWithArt(entity, this);
+        if(de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.blocks(entity, target, casterSeq)) return;
         if(VisionaryHandler.shouldFailAndTrigger(casterSeq, entity, target, this)){
             return;
         }

@@ -38,6 +38,7 @@ public class TornadoEntity extends Entity {
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Optional<UUID>> CASTER_UUID = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Optional<UUID>> TARGET_UUID = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Boolean> STORM_HELL = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.BOOLEAN);
     
     private final List<CirclingBlock> circlingBlocks = new ArrayList<>();
     private int blockPickupCooldown = 0;
@@ -94,6 +95,15 @@ public class TornadoEntity extends Entity {
         builder.define(DAMAGE, 4.0f);
         builder.define(CASTER_UUID, Optional.empty());
         builder.define(TARGET_UUID, Optional.empty());
+        builder.define(STORM_HELL, false);
+    }
+
+    public void setStormHell(boolean value) {
+        this.entityData.set(STORM_HELL, value);
+    }
+
+    public boolean isStormHell() {
+        return this.entityData.get(STORM_HELL);
     }
 
     public void setEnvisioned(boolean value){isEnvisioned = value;}

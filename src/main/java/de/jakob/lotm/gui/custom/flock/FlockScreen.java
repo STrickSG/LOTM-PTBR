@@ -244,7 +244,7 @@ public class FlockScreen extends Screen {
             g.drawString(font, (gridScroll + 1) + "/" + (rows - GRID_ROWS + 1), x + 120, y + 14, FlockStyle.DIM, false);
         }
         int by = y + H - 28 - 26;
-        FlockStyle.button(g, font, x, by, 68, 16, Component.translatable("gui.lotmcraft.flock.bind_confirm"), mouseX, mouseY, !chosen.isEmpty());
+        FlockStyle.button(g, font, x, by, 68, 16, Component.translatable("gui.lotmcraft.flock.bind_confirm"), mouseX, mouseY, !chosen.isEmpty() || powers.isEmpty());
         FlockStyle.button(g, font, x + 74, by, 68, 16, Component.translatable("gui.lotmcraft.flock.back"), mouseX, mouseY, true);
         if (hovered != null) tooltip(g, hovered, mouseX, mouseY);
     }
@@ -298,7 +298,7 @@ public class FlockScreen extends Screen {
                     return true;
                 }
             }
-            if (FlockStyle.inside(mouseX, mouseY, rx, by, 68, 16) && !chosen.isEmpty()) {
+            if (FlockStyle.inside(mouseX, mouseY, rx, by, 68, 16) && (!chosen.isEmpty() || powers.isEmpty())) {
                 PacketHandler.sendToServer(new FlockActionPayload(FlockActionPayload.BIND, Optional.of(soul.id()), List.copyOf(chosen)));
                 chosen.clear();
                 binding = false;

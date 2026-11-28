@@ -831,7 +831,13 @@ public class ConcealmentAbility extends SelectableAbility {
         }
     }
 
+    private static boolean syncedEmpty = false;
+
     private static void syncVeils(MinecraftServer server) {
+        if (veils.isEmpty() && concealedOthers.isEmpty()) {
+            if (syncedEmpty) return;
+            syncedEmpty = true;
+        } else syncedEmpty = false;
         List<Integer> bare = bareIds(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ArrayList<Double> packed = new ArrayList<>();

@@ -102,6 +102,10 @@ public abstract class PassiveAbility {
         return false;
     }
 
+    public void invalidateCache(LivingEntity entity) {
+        cached.remove(entity.getUUID());
+    }
+
     public ResourceLocation getTexture() {
         return ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/abilities/passive/" + id + ".png");
     }

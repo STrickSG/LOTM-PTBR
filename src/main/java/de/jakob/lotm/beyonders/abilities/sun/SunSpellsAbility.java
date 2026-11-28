@@ -36,6 +36,10 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import de.jakob.lotm.util.BeyonderData;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class SunSpellsAbility extends SelectableAbility {
@@ -147,6 +151,15 @@ public class SunSpellsAbility extends SelectableAbility {
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, targetLoc, entity, this, interactionFlags, 10, 20 * 12));
     }
 
+    private static final int BLESSING_TICKS = 20 * 30;
+    private static final Map<UUID, Blessing> BLESSED = new HashMap<>();
+    private record Blessing(int casterSeq, long until) {}
+
+    public static boolean isBlessed(LivingEntity entity) {
+        Blessing b = BLESSED.get(entity.getUUID());
+        return b != null && b.until >= entity.level().getGameTime();
+    }
+
     private void blessing(Level level, LivingEntity entity) {
         LivingEntity targetEntity = AbilityUtil.getTargetEntity(entity, 6, 2, false, true);
         if(targetEntity == null) {
@@ -155,15 +168,48 @@ public class SunSpellsAbility extends SelectableAbility {
 
         level.playSound(null, BlockPos.containing(targetEntity.position()), SoundEvents.BEACON_ACTIVATE, entity.getSoundSource(), 1, 1);
         targetEntity.getTags().add("light_supplicant_blessing");
+        BLESSED.put(targetEntity.getUUID(), new Blessing(AbilityUtil.getSeqWithArt(entity, this), level.getGameTime() + BLESSING_TICKS));
+        SunPurity.grantMorale(targetEntity, BLESSING_TICKS, 0);
+        targetEntity.removeEffect(MobEffects.BLINDNESS);
         FxHandler.playOnBody((ServerLevel) level, "sun_blessing", targetEntity);
         level.playSound(null, BlockPos.containing(targetEntity.position()), SoundEvents.AMETHYST_BLOCK_CHIME, entity.getSoundSource(), 2, 1.2f);
 
         LivingEntity finalTargetEntity = targetEntity;
-        ServerScheduler.scheduleDelayed(20 * 30, () -> {
-            if(!finalTargetEntity.isAlive()) return;
+        ServerScheduler.scheduleDelayed(BLESSING_TICKS, () -> {
+            if(!finalTargetEntity.isAlive() || isBlessed(finalTargetEntity)) return;
             FxHandler.playOnBody((ServerLevel) level, "sun_blessing_end", finalTargetEntity);
             finalTargetEntity.getTags().remove("light_supplicant_blessing");
+            BLESSED.remove(finalTargetEntity.getUUID());
         });
+    }
+
+    @SubscribeEvent
+    public static void onEffectApplicable(MobEffectEvent.Applicable event) {
+        Blessing blessing = BLESSED.get(event.getEntity().getUUID());
+        if (blessing == null || blessing.until < event.getEntity().level().getGameTime()) return;
+        var effect = event.getEffectInstance().getEffect();
+        if (effect.is(MobEffects.BLINDNESS)) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            return;
+        }
+        if (effect.is(MobEffects.MOVEMENT_SLOWDOWN) && event.getEffectSource() instanceof LivingEntity source && BeyonderData.isBeyonder(source)) {
+            String pathway = BeyonderData.getPathway(source);
+            if ((pathway.equals("tyrant") || pathway.equals("demoness")) && blessing.casterSeq <= BeyonderData.getSequence(source)) {
+                event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (BLESSED.isEmpty()) return;
+        long now = event.getServer().overworld().getGameTime();
+        BLESSED.entrySet().removeIf(e -> e.getValue().until < now);
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            for (UUID id : BLESSED.keySet()) {
+                if (level.getEntity(id) instanceof LivingEntity blessed && blessed.getTicksFrozen() > 0) blessed.setTicksFrozen(0);
+            }
+        }
     }
 
     private void nightVision(Level level, LivingEntity entity) {

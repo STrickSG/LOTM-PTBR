@@ -16,30 +16,29 @@ public class MirrorWorldDimensionEffects {
     public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
         event.register(
                 ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "mirror_world"),
-                new ConcealmentWorldEffects()
+                new MirrorWorldEffects()
         );
     }
     
-    public static class ConcealmentWorldEffects extends DimensionSpecialEffects {
-        public ConcealmentWorldEffects() {
+    public static class MirrorWorldEffects extends DimensionSpecialEffects {
+        public MirrorWorldEffects() {
             super(
-                    Float.NaN, // Cloud height (NaN = no clouds)
-                    true, // Has sky effects
-                    SkyType.NONE, // No sky rendering (no sun, moon, stars)
-                    false, // Not bright enough to force bright lighting
-                    false  // Not dark enough to force darkness
+                    Float.NaN,
+                    true,
+                    SkyType.NONE,
+                    false,
+                    false
             );
         }
 
         @Override
         public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
-            // Return a constant fog color, unaffected by brightness
-            return new Vec3(0.5, 0.5, 0.5); // Gray fog
+            return new Vec3(0.035, 0.02, 0.055);
         }
 
         @Override
         public boolean isFoggyAt(int x, int y) {
-            return true; // No fog
+            return true;
         }
     }
 }

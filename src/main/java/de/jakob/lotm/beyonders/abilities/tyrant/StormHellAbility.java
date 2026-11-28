@@ -66,6 +66,7 @@ public class StormHellAbility extends ToggleAbility {
         tornado.setRise(RISE_TICKS);
         tornado.setFollowCursor(entity instanceof Player);
         tornado.setSevering(true);
+        tornado.setStormHell(true);
         tornado.setMaxLifeTicks(Integer.MAX_VALUE);
         level.addFreshEntity(tornado);
 

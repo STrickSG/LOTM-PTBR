@@ -1,0 +1,19 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "lotmcraft:forsaken_plains",
+    "lotmcraft:withered_forest",
+    "lotmcraft:shadowed_highlands",
+    "lotmcraft:degenerate_mire",
+    "lotmcraft:ashen_barrens"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:thousand_eyed_evil",
+      "weight": 2,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

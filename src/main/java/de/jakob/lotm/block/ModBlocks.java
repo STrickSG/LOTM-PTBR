@@ -116,6 +116,56 @@ public class ModBlocks {
                     .dynamicShape()
                     .isRedstoneConductor((s, l, p) -> false)));
 
+    public static final DeferredBlock<Block> NATURES_DOMAIN_WHEAT = BLOCKS.register("natures_domain_wheat",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_YELLOW)
+                    .strength(50.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .noLootTable()
+                    .sound(SoundType.GRASS)
+                    .pushReaction(PushReaction.BLOCK)));
+
+    public static final DeferredBlock<Block> NATURES_DOMAIN_MUSHROOM = BLOCKS.register("natures_domain_mushroom",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(50.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .noLootTable()
+                    .sound(SoundType.WOOD)
+                    .pushReaction(PushReaction.BLOCK)));
+
+    public static final DeferredBlock<Block> NATURES_DOMAIN_LEAVES = BLOCKS.register("natures_domain_leaves",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .strength(50.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .noLootTable()
+                    .noOcclusion()
+                    .isViewBlocking((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .sound(SoundType.AZALEA_LEAVES)
+                    .pushReaction(PushReaction.BLOCK)));
+
+    public static final DeferredBlock<BlackFireBlock> BLACK_FIRE = BLOCKS.register("black_fire",
+            () -> new BlackFireBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .replaceable()
+                    .noCollission()
+                    .instabreak()
+                    .lightLevel(state -> 6)
+                    .sound(SoundType.WOOL)
+                    .noLootTable()
+                    .pushReaction(PushReaction.DESTROY)));
+
+    public static final DeferredBlock<Block> MIRROR_DARKNESS = BLOCKS.register("mirror_darkness",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(30.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .noLootTable()
+                    .sound(SoundType.GLASS)
+                    .pushReaction(PushReaction.BLOCK)));
+
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);
         registerBlockItem(name, toReturn);

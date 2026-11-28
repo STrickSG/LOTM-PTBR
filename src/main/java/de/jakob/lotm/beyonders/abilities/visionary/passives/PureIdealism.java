@@ -58,7 +58,7 @@ public class PureIdealism extends PassiveAbility {
 
     @SubscribeEvent
     public static void multiplierClean(EntityTickEvent.Post event) {
-        if (event.getEntity() instanceof LivingEntity entity) {
+        if (event.getEntity() instanceof LivingEntity entity && entity.hasData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT)) {
 
             MultiplierModifierComponent component = entity.getData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT);
 

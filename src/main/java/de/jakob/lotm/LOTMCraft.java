@@ -252,6 +252,7 @@ public class LOTMCraft
         ModVillagers.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModFilth.register(modEventBus);
+        de.jakob.lotm.beyonders.abilities.sun.holy_water.ModHolyWater.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModStructures.register(modEventBus);
         ModDataComponents.register(modEventBus);
@@ -293,6 +294,9 @@ public class LOTMCraft
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == net.minecraft.world.item.CreativeModeTabs.SPAWN_EGGS) {
+            de.jakob.lotm.item.ModItems.SPAWN_EGGS.forEach(event::accept);
+        }
     }
 
     @SubscribeEvent
@@ -355,6 +359,8 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.GIANT_LIGHTNING.get(), GiantLightningRenderer::new);
             EntityRenderers.register(ModEntities.ELECTROMAGNETIC_TORNADO.get(), ElectromagneticTornadoRenderer::new);
             EntityRenderers.register(ModEntities.SUN_KINGDOM.get(), SunKingdomEntityRenderer::new);
+            EntityRenderers.register(ModEntities.PURE_WHITE_LIGHT.get(), de.jakob.lotm.entity.client.PureWhiteLightRenderer::new);
+            EntityRenderers.register(ModEntities.TRUE_SUN.get(), de.jakob.lotm.entity.client.TrueSunRenderer::new);
             EntityRenderers.register(ModEntities.DEATH_DIVINE_KINGDOM.get(), DeathDivineKingdomEntityRenderer::new);
             EntityRenderers.register(ModEntities.DISTORTION_FIELD.get(), DistortionFieldRenderer::new);
             EntityRenderers.register(ModEntities.DIMENSION_SIGHT.get(), DimensionSightRenderer::new);
@@ -368,6 +374,9 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.MISFORTUNE_WORDS.get(), MisfortuneWordsRenderer::new);
             EntityRenderers.register(ModEntities.FORTUNE_WORDS.get(), FortuneWordsRenderer::new);
             EntityRenderers.register(ModEntities.BLOOMING_AREA.get(), BloomingAreaRenderer::new);
+            EntityRenderers.register(ModEntities.MOTHER_GOLEM.get(), de.jakob.lotm.entity.client.mother.MotherGolemRenderer::new);
+            EntityRenderers.register(ModEntities.GOLEM_BOULDER.get(), de.jakob.lotm.entity.client.mother.GolemBoulderRenderer::new);
+            EntityRenderers.register(ModEntities.MOTHER_BROOD.get(), de.jakob.lotm.entity.client.mother.MotherBroodRenderer::new);
             EntityRenderers.register(ModEntities.DESOLATE_AREA.get(), DesolateAreaRenderer::new);
             EntityRenderers.register(ModEntities.CYCLE_OF_FATE.get(), CycleOfFateRenderer::new);
             EntityRenderers.register(ModEntities.NATURE_RETURN_PORTAL.get(), ReturnFromNaturelRenderer::new);
@@ -382,6 +391,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.UNDERWORLD_GATE.get(), UnderworldGateRenderer::new);
             EntityRenderers.register(ModEntities.PLANET.get(), PlanetRenderer::new);
             EntityRenderers.register(ModEntities.CHAOS_VORTEX.get(), ChaosVortextRenderer::new);
+            EntityRenderers.register(ModEntities.MIRROR_KINGDOM.get(), de.jakob.lotm.rendering.demoness.MirrorKingdomRenderer::new);
             EntityRenderers.register(ModEntities.CONTROL_BODY_DOUBLE.get(), ControlBodyDoubleRenderer::new);
             EntityRenderers.register(ModEntities.NIGHTMARE_BODY.get(), NightmareBodyRenderer::new);
             EntityRenderers.register(ModEntities.RABBIT_OF_KNOWLEDGE.get(), RabbitOfKnowledgeRenderer::new);
@@ -414,10 +424,16 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.BLACK_HUNTING_GIANT_LIZARD.get(), de.jakob.lotm.entity.client.forsaken_land.BlackHuntingGiantLizardRenderer::new);
             EntityRenderers.register(ModEntities.SWAMP_GIANT.get(), de.jakob.lotm.entity.client.forsaken_land.SwampGiantRenderer::new);
             EntityRenderers.register(ModEntities.MONSTER_BIRD.get(), de.jakob.lotm.entity.client.forsaken_land.MonsterBirdRenderer::new);
+            EntityRenderers.register(ModEntities.SHADOW_SWALLOWING_PYTHON.get(), de.jakob.lotm.entity.client.animated.BbMobRenderer.of("shadow_swallowing_python", 0.6f));
+            EntityRenderers.register(ModEntities.THOUSAND_EYED_EVIL.get(), de.jakob.lotm.entity.client.animated.BbMobRenderer.of("thousand_eyed_evil", 0.6f));
+            var treants = de.jakob.lotm.entity.custom.animated.BbMobs.treants();
+            for (int i = 0; i < treants.size(); i++) {
+                EntityRenderers.register(treants.get(i).get(), de.jakob.lotm.entity.client.animated.BbMobRenderer.of(
+                        de.jakob.lotm.entity.custom.animated.BbMobs.TREANT_KINDS[i].modelId, 1.1f));
+            }
             EntityRenderers.register(ModEntities.DEEP_SEA_NAGA.get(), context -> new BBCreatureRenderer<>(context, "deep_sea_naga", 0f, 0.5f));
             EntityRenderers.register(ModEntities.LAVOS_SQUID.get(), context -> new BBCreatureRenderer<>(context, "lavos_squid", 0.0f, 0.7f));
             EntityRenderers.register(ModEntities.HORNACIS_GOAT.get(), context -> new BBCreatureRenderer<>(context, "hornacis_goat", 180.0f, 0.4f));
-            EntityRenderers.register(ModEntities.MIST_TREANT.get(), context -> new BBCreatureRenderer<>(context, "mist_treant", 180.0f, 0.6f));
             EntityRenderers.register(ModEntities.FACELESS_HUNTER.get(), context -> new BBCreatureRenderer<>(context, "faceless_hunter", 0.0f, 0.45f));
             EntityRenderers.register(ModEntities.SPIRIT_WORLD_PLUNDERER.get(), context -> new BBCreatureRenderer<>(context, "spirit_world_plunderer", 0.0f, 0.4f));
             EntityRenderers.register(ModEntities.MANHAL_FISH.get(), context -> new BBCreatureRenderer<>(context, "manhal_fish", 0.0f, 0.45f));
@@ -501,6 +517,7 @@ public class LOTMCraft
             event.register(ModMenuTypes.PATHWAY_SELECTION.get(), PathwaySelectionScreen::new);
             event.register(ModMenuTypes.INGREDIENT_ENCYCLOPEDIA.get(), IngredientEncyclopediaScreen::new);
             event.register(ModMenuTypes.CONTRACT.get(), ContractScreen::new);
+            event.register(ModMenuTypes.LIGHT_TRAVEL.get(), de.jakob.lotm.gui.custom.sun.LightTravelScreen::new);
             event.register(ModMenuTypes.CONFIRM_CONTRACT.get(), ConfirmScreen::new);
             event.register(ModMenuTypes.JUSTICE_PRINCIPLES.get(), JusticePrincipleScreen::new);
             event.register(ModMenuTypes.MALICE_SEED_MENU.get(), MaliceSeedScreen::new);

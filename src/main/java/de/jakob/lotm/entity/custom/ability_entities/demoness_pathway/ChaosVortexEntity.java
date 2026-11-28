@@ -1,21 +1,16 @@
 package de.jakob.lotm.entity.custom.ability_entities.demoness_pathway;
 
-import com.lowdragmc.photon.client.fx.EntityEffectExecutor;
-import com.lowdragmc.photon.client.fx.FX;
-import com.lowdragmc.photon.client.fx.FXHelper;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.block.ModBlocks;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.events.custom.TargetEntityEvent;
 import de.jakob.lotm.events.custom.TargetLocationEvent;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
-import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -24,11 +19,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -37,6 +31,8 @@ import java.util.Map;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class ChaosVortexEntity extends Entity {
+
+    private static final EntityDataAccessor<Integer> LIFETIME = SynchedEntityData.defineId(ChaosVortexEntity.class, EntityDataSerializers.INT);
 
     private int strength = 5;
     private int lifetime = 20 * 5;
@@ -58,6 +54,7 @@ public class ChaosVortexEntity extends Entity {
         super(ModEntities.CHAOS_VORTEX.get(), level);
         this.strength = strength;
         this.lifetime = lifetime;
+        this.entityData.set(LIFETIME, lifetime);
         this.setPos(pos);
     }
 
@@ -95,25 +92,8 @@ public class ChaosVortexEntity extends Entity {
 
             Vec3 dir = direction != null ? direction : getViewVector(1.0F);
             affectedBlocks = AbilityUtil.getBlocksInCone(level(), position(), dir.normalize().scale(65), 8, 50, false);
-            return;
         }
 
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "chaos_vortex");
-        FX fx = FXHelper.getFX(id);
-
-        EntityEffectExecutor executor = new EntityEffectExecutor(fx, level(), this, EntityEffectExecutor.AutoRotate.NONE);
-        executor.setScale(4, 4, 4);
-
-        Vec3 clientDir = getViewVector(1.0F); // always valid, synced via yRot/xRot
-
-        Vector3f offsetDir = new Vector3f((float) clientDir.scale(-5).x, -2, (float) clientDir.scale(-5).z);
-        executor.setOffset(offsetDir);
-
-        Vector3f dirVec = new Vector3f((float) clientDir.x, (float) clientDir.y, (float) clientDir.z).normalize();
-        Quaternionf rot = new Quaternionf().rotationTo(new Vector3f(0, 1, 0), dirVec);
-        executor.setRotation(rot);
-
-        executor.start();
     }
 
     @Override
@@ -234,7 +214,16 @@ public class ChaosVortexEntity extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(LIFETIME, 20 * 5);
+    }
 
+    public int getLifetime() {
+        return entityData.get(LIFETIME);
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(20);
     }
 
     @Override

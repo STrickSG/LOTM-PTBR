@@ -1,5 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightAging;
@@ -46,7 +50,6 @@ public class BasicTwilightAuthorityAbility extends SelectableAbility {
     private static final double GRATEFUL_BASE_RADIUS = 50.0D;
     private static final double GRATEFUL_RADIUS_PER_SEQUENCE = 25.0D;
     private static final double GRATEFUL_MAX_RADIUS = 100.0D;
-    private static final int GRATEFUL_RING_POINTS = 48;
     private static final int IMBUE_TICKS = 20 * 60;
     private static final float IMBUE_YEARS = 10f;
     private static final int IMBUE_CHECK_INTERVAL = 100;
@@ -98,9 +101,9 @@ public class BasicTwilightAuthorityAbility extends SelectableAbility {
     public void onHolding(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
         if (subIndex != 0) return;
         float fraction = ticks / (float) holdTime;
-        int count = 2 + (int) (fraction * 12);
-        level.sendParticles(TwilightAging.TWILIGHT_DUST, entity.getX(), entity.getY(0.5), entity.getZ(), count, 0.4, 0.9, 0.4, 0.03 + fraction * 0.1);
-        level.sendParticles(TwilightAging.ASH_DUST, entity.getX(), entity.getY(0.8), entity.getZ(), count, 0.3, 0.6, 0.3, 0.06);
+        int count = 1 + (int) (fraction * 5);
+        level.sendParticles(TwilightAging.TWILIGHT_DUST, entity.getX(), entity.getY(0.5), entity.getZ(), count, 0.35, 0.8, 0.35, 0.02 + fraction * 0.05);
+        if (ticks % 3 == 0) level.sendParticles(TwilightAging.ASH_DUST, entity.getX(), entity.getY(0.8), entity.getZ(), count, 0.3, 0.6, 0.3, 0.04);
     }
 
     private static void toggleGratefulDead(ServerPlayer player) {
@@ -124,7 +127,9 @@ public class BasicTwilightAuthorityAbility extends SelectableAbility {
         CustomData.update(DataComponents.CUSTOM_DATA, weapon, tag -> tag.putLong(IMBUE_TAG, until));
         weapon.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         imbuers.add(player.getUUID());
-        level.sendParticles(TwilightAging.TWILIGHT_DUST, player.getX(), player.getY(1.0), player.getZ(), 30, 0.5, 0.5, 0.5, 0.05);
+        Vec3 hand = player.position().add(0, player.getBbHeight() * 0.55, 0).add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(0.45));
+        EffectManager.playEffect(EffectIds.TWILIGHT_FLARE, hand.x, hand.y, hand.z, level, EffectParams.of(16, 1));
+        level.sendParticles(TwilightAging.TWILIGHT_DUST, hand.x, hand.y, hand.z, 8, 0.2, 0.2, 0.2, 0.02);
         level.playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, player.getSoundSource(), 1.5f, 0.6f);
         bar(player, "ability.lotmcraft.basic_twilight_authority.imbued");
     }
@@ -143,8 +148,8 @@ public class BasicTwilightAuthorityAbility extends SelectableAbility {
     }
 
     private static void reborn(ServerLevel level, ServerPlayer player) {
-        level.sendParticles(TwilightAging.TWILIGHT_DUST, player.getX(), player.getY(0.5), player.getZ(), 120, 0.6, 1.0, 0.6, 0.2);
-        level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(0.5), player.getZ(), 60, 0.5, 1.0, 0.5, 0.1);
+        EffectManager.playEffect(EffectIds.TWILIGHT_FLARE, player.getX(), player.getY(), player.getZ(), level, EffectParams.of(30, 0));
+        level.sendParticles(TwilightAging.TWILIGHT_DUST, player.getX(), player.getY(0.5), player.getZ(), 24, 0.5, 0.9, 0.5, 0.08);
         level.playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, player.getSoundSource(), 1.5f, 0.8f);
 
         player.removeAllEffects();
@@ -165,7 +170,7 @@ public class BasicTwilightAuthorityAbility extends SelectableAbility {
             player.teleportTo(spiritWorld, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), player.getXRot());
         }
         ServerLevel current = player.serverLevel();
-        current.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(0.5), player.getZ(), 80, 0.5, 1.0, 0.5, 0.15);
+        EffectManager.playEffect(EffectIds.TWILIGHT_FLARE, player.getX(), player.getY(), player.getZ(), current, EffectParams.of(30, 0));
         current.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 1.5f, 0.8f);
         bar(player, "ability.lotmcraft.basic_twilight_authority.reborn_done");
     }
@@ -183,13 +188,8 @@ public class BasicTwilightAuthorityAbility extends SelectableAbility {
         for (LivingEntity target : AbilityUtil.getNearbyEntities(player, level, player.position(), radius)) {
             if (AbilityUtil.mayDamage(player, target)) TwilightAging.age(level, target, player, GRATEFUL_YEARS);
         }
-        double phase = player.tickCount * 0.05;
-        for (int i = 0; i < GRATEFUL_RING_POINTS; i++) {
-            double angle = phase + i * Math.PI * 2 / GRATEFUL_RING_POINTS;
-            Vec3 point = player.position().add(Math.cos(angle) * radius, 1, Math.sin(angle) * radius);
-            level.sendParticles(TwilightAging.TWILIGHT_DUST, point.x, point.y, point.z, 1, 0.2, 0.5, 0.2, 0);
-        }
-        level.sendParticles(TwilightAging.ASH_DUST, player.getX(), player.getY(0.5), player.getZ(), 40, radius / 3, 2, radius / 3, 0.02);
+        EffectManager.playEffect(EffectIds.TWILIGHT_RING, player.getX(), player.getY(), player.getZ(), level, EffectParams.of(30, (float) radius));
+        level.sendParticles(TwilightAging.ASH_DUST, player.getX(), player.getY(0.5), player.getZ(), 14, radius / 3, 2, radius / 3, 0.02);
     }
 
     private static double gratefulRadius(LivingEntity entity) {

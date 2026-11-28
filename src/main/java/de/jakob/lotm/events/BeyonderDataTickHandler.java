@@ -29,6 +29,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -207,7 +208,7 @@ public class BeyonderDataTickHandler {
             if(disabler.isDisabled())
                 amount /= 2;
 
-            BeyonderData.incrementSpirituality(player, amount);
+            BeyonderData.incrementSpirituality(player, amount, player.tickCount % 10 == 0);
 
             // Slowly digest potion
             if(player.tickCount % 20 == 0) {
@@ -220,6 +221,11 @@ public class BeyonderDataTickHandler {
     public static void onPlayerClone(PlayerEvent.Clone event) {
         PhysicalEnhancementsAbility.resetEnhancements(event.getEntity().getUUID(), event.getEntity(), true);
         invalidateCache(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onEntityLeave(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof LivingEntity living && !(living instanceof Player)) invalidateCache(living);
     }
 
     private static void tickPassiveAbilities(LivingEntity entity) {
@@ -250,6 +256,7 @@ public class BeyonderDataTickHandler {
     public static void disableRegen(LivingDamageEvent.Pre event) {
         var entity = event.getEntity();
         if(!BeyonderData.isBeyonder(entity)) return;
+        if(de.jakob.lotm.beyonders.abilities.mother.passives.NaturesEmbodimentAbility.has(entity)) return;
 
         int duration = 10;
 

@@ -61,4 +61,19 @@ public final class EffectIds {
     public static final int MARIONETTE_THREADS = 55;
     public static final int BONE_SWORDS_OF_DARKNESS = 56;
     public static final int DARKNESS_WORLD_CUT = 57;
+    public static final int MIRROR_SHATTER = 58;
+    public static final int DESTABILIZE = 59;
+    public static final int WHIRLPOOL = 60;
+    public static final int OCEAN_OF_LIGHTNING = 61;
+    public static final int LIGHTNING_DISCHARGE = 62;
+    public static final int MATTER_BOMB = 63;
+    public static final int ELECTROMAGNETIC_STORM = 64;
+    public static final int STORM_CLOUD = 65;
+    public static final int WATER_SURGE = 66;
+    public static final int AQUATIC_MORPH = 67;
+    public static final int LIGHT_OF_DAWN = 68;
+    public static final int DAWN_STEP = 69;
+    public static final int TWILIGHT_RING = 70;
+    public static final int TWILIGHT_FLARE = 71;
+    public static final int TWILIGHT_AURA = 72;
 }

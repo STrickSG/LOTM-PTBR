@@ -11,6 +11,8 @@
     "SignConcealMixin",
     "PlayerPhantomMixin",
     "EntityPhantomMixin",
+    "EarthTravelPlayerMixin",
+    "LivingEntityJumpAccessor",
     "RandomStateAccessor",
     "MultiNoiseBiomeSourceMixin",
     "StructureTemplateAccessor",
@@ -31,7 +33,9 @@
     "IsleDuskSkyMixin",
     "SpectatorFocusPauseMixin",
     "CreateWorldGameTabMixin",
-    "EyeOfOrderGlowMixin"
+    "EyeOfOrderGlowMixin",
+    "EarthSenseGlowMixin",
+    "EvilSpiritRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

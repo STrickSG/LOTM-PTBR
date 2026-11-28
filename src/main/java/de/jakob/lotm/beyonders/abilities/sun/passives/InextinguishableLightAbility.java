@@ -30,6 +30,7 @@ import java.util.UUID;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class InextinguishableLightAbility extends PassiveAbility {
     private static final int COOLDOWN_TICKS = 20 * 60 * 30;
+    private static final int SUNLIT_COOLDOWN_TICKS = 20 * 60 * 10;
     private static final int MIN_DISTANCE = 200;
     private static final int MAX_DISTANCE = 500;
 
@@ -104,7 +105,16 @@ public class InextinguishableLightAbility extends PassiveAbility {
             return false;
         }
 
-        return elapsed < COOLDOWN_TICKS;
+        return elapsed < (inSunlight(entity) ? SUNLIT_COOLDOWN_TICKS : COOLDOWN_TICKS);
+    }
+
+    private static boolean inSunlight(LivingEntity entity) {
+        if (!(entity.level() instanceof ServerLevel level)) return false;
+        if (level.isDay()) return true;
+        for (de.jakob.lotm.beyonders.abilities.sun.EternalDaytimeData.Domain d : de.jakob.lotm.beyonders.abilities.sun.EternalDaytimeData.get(level.getServer()).getDomains()) {
+            if (d.contains(level, entity.position())) return true;
+        }
+        return de.jakob.lotm.beyonders.abilities.sun.TrueSunEntity.nearTrueSun(entity);
     }
 
     private static Vec3 findEscapePosition(ServerLevel level, LivingEntity entity) {

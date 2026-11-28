@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "lotmcraft:natures_domain_wheat",
+    "lotmcraft:natures_domain_mushroom",
+    "lotmcraft:natures_domain_leaves"
+  ]
+}

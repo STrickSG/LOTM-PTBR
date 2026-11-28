@@ -164,7 +164,12 @@ public class CycleOfFateAbility extends SelectableAbility {
     }
 
     public static void removeOwned(ServerPlayer player) {
-        loops.remove(player.getUUID());
+        int removed = endLoops(player);
+        AbilityUtil.sendActionBar(player, Component.translatable(removed > 0 ? "ability.lotmcraft.cycle_of_fate.removed" : "ability.lotmcraft.cycle_of_fate.no_cycle").withColor(0xFFc0f6fc));
+    }
+
+    public static int endLoops(ServerPlayer player) {
+        boolean hadLoops = loops.remove(player.getUUID()) != null;
         int removed = 0;
         for (ServerLevel level : player.server.getAllLevels()) {
             for (CycleOfFateEntity cycle : List.copyOf(cycles(level, player.getUUID()))) {
@@ -172,8 +177,8 @@ public class CycleOfFateAbility extends SelectableAbility {
                 removed++;
             }
         }
-        AbilityUtil.sendActionBar(player, Component.translatable(removed > 0 ? "ability.lotmcraft.cycle_of_fate.removed" : "ability.lotmcraft.cycle_of_fate.no_cycle").withColor(0xFFc0f6fc));
-        CycleOfFateEntity.sync(player.server);
+        if (removed > 0 || hadLoops) CycleOfFateEntity.sync(player.server);
+        return removed + (hadLoops ? 1 : 0);
     }
 
     private static void drop(UUID owner, UUID itemId) {

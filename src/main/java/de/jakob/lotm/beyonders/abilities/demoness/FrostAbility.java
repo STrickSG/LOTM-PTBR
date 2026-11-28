@@ -10,7 +10,6 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.entity.custom.projectiles.FrostSpearProjectileEntity;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -33,7 +32,6 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-//TODO: Add snow/ice when griefing is enabled
 public class FrostAbility extends SelectableAbility {
 
     public FrostAbility(String id) {
@@ -66,7 +64,6 @@ public class FrostAbility extends SelectableAbility {
     protected String[] getAllAbilityNames() {
         return new String[]{
                 "ability.lotmcraft.frost.shoot",
-                "ability.lotmcraft.frost.spear",
                 "ability.lotmcraft.frost.freeze_area"
         };
     }
@@ -75,8 +72,7 @@ public class FrostAbility extends SelectableAbility {
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         switch (abilityIndex) {
             case 0 -> shoot(level, entity);
-            case 1 -> spear(level, entity);
-            case 2 -> freezeArea(level, entity);
+            case 1 -> freezeArea(level, entity);
         }
     }
 
@@ -147,22 +143,6 @@ public class FrostAbility extends SelectableAbility {
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, startPos, entity, this, interactionFlags, 20, 20 * 3));
     }
 
-    private void spear(Level level, LivingEntity entity) {
-        if (level.isClientSide)
-            return;
-
-        Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));
-        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
-
-        level.playSound(null, startPos.x, startPos.y, startPos.z, Blocks.ICE.getSoundType(Blocks.ICE.defaultBlockState(), level, BlockPos.containing(startPos.x, startPos.y, startPos.z), null).getBreakSound(), entity.getSoundSource(), 1.0f, 1.0f);
-
-        FrostSpearProjectileEntity spear = new FrostSpearProjectileEntity(level, entity, baseDamage, BeyonderData.isGriefingEnabled(entity));
-        spear.setPos(startPos.x, startPos.y, startPos.z); // Set initial position
-        spear.shoot(direction.x, direction.y, direction.z, 2f * multiplier(entity), 0);
-        level.addFreshEntity(spear);
-    }
-
-
     private void shoot(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel))
             return;
@@ -199,7 +179,7 @@ public class FrostAbility extends SelectableAbility {
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.hasTarget(entity)) return -1;
-        if (NPCAI.within(entity, 6) && npcHasSub(entity, 2)) return 2;
-        return NPCAI.attack(entity, 40) ? npcPick(entity, 0, 1) : -1;
+        if (NPCAI.within(entity, 6) && npcHasSub(entity, 1)) return 1;
+        return NPCAI.attack(entity, 40) ? npcFirst(entity, 0) : -1;
     }
 }

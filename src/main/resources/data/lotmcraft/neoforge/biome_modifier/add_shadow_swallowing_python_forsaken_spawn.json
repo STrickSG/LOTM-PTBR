@@ -1,0 +1,18 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": [
+    "lotmcraft:forsaken_plains",
+    "lotmcraft:withered_forest",
+    "lotmcraft:shadowed_highlands",
+    "lotmcraft:degenerate_mire"
+  ],
+  "spawners": [
+    {
+      "type": "lotmcraft:shadow_swallowing_python",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

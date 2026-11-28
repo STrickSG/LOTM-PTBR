@@ -65,6 +65,9 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<ContractMenu>> CONTRACT =
             MENU_TYPES.register("contract", () -> IMenuTypeExtension.create(ContractMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<de.jakob.lotm.gui.custom.sun.LightTravelMenu>> LIGHT_TRAVEL =
+            MENU_TYPES.register("light_travel", () -> IMenuTypeExtension.create(de.jakob.lotm.gui.custom.sun.LightTravelMenu::new));
+
     public static final DeferredHolder<MenuType<?>, MenuType<ConfirmMenu>> CONFIRM_CONTRACT =
             MENU_TYPES.register("confirm_contract", () -> IMenuTypeExtension.create(ConfirmMenu::new));
 

@@ -1,50 +1,32 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
-import de.jakob.lotm.entity.goals.NPCAI;
-import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.sun.justice.JusticeEnforcement;
 import de.jakob.lotm.beyonders.abilities.sun.justice.JusticeManager;
-import de.jakob.lotm.network.PacketHandler;
-import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
-import de.jakob.lotm.util.data.Location;
+import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
-public class JusticeHaloAbility extends Ability {
-    private static final Vec3 UP = new Vec3(0, 1, 0);
+public class JusticeHaloAbility extends ToggleAbility {
     private static final double BASE_RADIUS = 28;
-    private static final int BASE_DURATION = 20 * 45;
-    private static final double HALO_HEIGHT = 36;
+    private static final double SUN_RADIUS = 100;
+    private static final long REFRESH_TICKS = 40;
 
-    private final DustParticleOptions haloDust = new DustParticleOptions(new Vector3f(1f, 0.78f, 0.18f), 3f);
-    private final DustParticleOptions groundDust = new DustParticleOptions(new Vector3f(1f, 0.85f, 0.35f), 1.6f);
+    private final Map<UUID, UUID> fx = new HashMap<>();
 
     public JusticeHaloAbility(String id) {
-        super(id, 90, "light_source", "purification", "light_strong");
-        optimalDistance = 6.0f;
-
-        hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(60, 75, 90, 120));
-
-        hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1800f, 1200f, 900f));
+        super(id, "light_source", "purification", "light_strong");
+        hasOptimalDistance = false;
+        tickRate = 10;
     }
 
     @Override
@@ -54,29 +36,38 @@ public class JusticeHaloAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 900;
+        return 0;
+    }
+
+    public static double radius(LivingEntity entity) {
+        if (AbilityUtil.getSeqWithArt(entity, de.jakob.lotm.LOTMCraft.abilityHandler.getById("justice_halo_ability")) == 0) return SUN_RADIUS;
+        return entity instanceof ServerPlayer player ? BASE_RADIUS * JusticeManager.scale(player) : BASE_RADIUS;
     }
 
     @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
-        if (level.isClientSide || !(entity instanceof ServerPlayer player)) return;
-        ServerLevel serverLevel = (ServerLevel) level;
+    public void start(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
+        refresh(serverLevel, player);
+        fx.put(player.getUUID(), FxHandler.playOnEntity(serverLevel, "justice_halo", player, 9.5, radius(player) >= SUN_RADIUS ? 8 : 4));
+        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 2f, .7f);
+    }
 
-        double scale = JusticeManager.scale(player);
-        double radius = BASE_RADIUS * scale;
-        int duration = (int) (BASE_DURATION * scale);
-        Vec3 center = player.position();
+    @Override
+    public void tick(Level level, LivingEntity entity) {
+        if (level instanceof ServerLevel serverLevel && entity instanceof ServerPlayer player) refresh(serverLevel, player);
+    }
 
-        JusticeEnforcement.startHalo(player, serverLevel, center, radius, duration);
-        level.playSound(null, BlockPos.containing(center), SoundEvents.BEACON_ACTIVATE, player.getSoundSource(), 2f, .7f);
+    private void refresh(ServerLevel level, ServerPlayer player) {
+        JusticeEnforcement.startHalo(player, level, player.position(), radius(player), REFRESH_TICKS);
+    }
 
-        PacketHandler.sendToNearbyPlayers(new PlayPhotonBlockEffectPacket(
-                "justice_halo", BlockPos.containing(center), 0, 11, 0, 4, null, -1, false, true, null
-        ), serverLevel, center, 256);
-
-        ServerScheduler.scheduleDelayed(duration, () -> {
-            JusticeEnforcement.endHalo(player.getUUID());
-        }, serverLevel, () -> AbilityUtil.getTimeInArea(player, new Location(center, level)));
+    @Override
+    public void stop(Level level, LivingEntity entity) {
+        JusticeEnforcement.endHalo(entity.getUUID());
+        if (level instanceof ServerLevel serverLevel) {
+            UUID id = fx.remove(entity.getUUID());
+            if (id != null) FxHandler.cancelOnEntity(serverLevel, id);
+        }
     }
 
     @Override

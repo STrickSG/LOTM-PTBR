@@ -14,7 +14,10 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.minecraft.tags.DamageTypeTags;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -37,16 +40,36 @@ public final class StoryDialogueGrace {
     private static final Map<UUID, Integer> sent = new HashMap<>();
     private static final Map<UUID, Integer> readingSince = new HashMap<>();
     private static final Set<UUID> held = new HashSet<>();
+    private static final Set<UUID> sheltered = new HashSet<>();
+    /** A hit taken or dealt this recently means the player was already in combat; no shelter then. */
+    private static final int COMBAT_WINDOW = 20 * 8;
 
     private StoryDialogueGrace() {}
 
     public static void dialogueSent(ServerPlayer player) {
         sent.merge(player.getUUID(), 1, Integer::sum);
-        readingSince.putIfAbsent(player.getUUID(), player.server.getTickCount());
+        if (readingSince.putIfAbsent(player.getUUID(), player.server.getTickCount()) == null) {
+            if (inCombat(player)) sheltered.remove(player.getUUID());
+            else sheltered.add(player.getUUID());
+        }
+    }
+
+    private static boolean inCombat(ServerPlayer player) {
+        int now = player.tickCount;
+        boolean hurt = player.getLastHurtByMob() != null && now - player.getLastHurtByMobTimestamp() < COMBAT_WINDOW;
+        boolean hit = player.getLastHurtMob() != null && now - player.getLastHurtMobTimestamp() < COMBAT_WINDOW;
+        return hurt || hit;
+    }
+
+    public static boolean isSheltered(ServerPlayer player) {
+        return sheltered.contains(player.getUUID()) && isReading(player);
     }
 
     public static void dialogueRead(ServerPlayer player, int seen) {
-        if (seen >= sent.getOrDefault(player.getUUID(), 0)) readingSince.remove(player.getUUID());
+        if (seen >= sent.getOrDefault(player.getUUID(), 0)) {
+            readingSince.remove(player.getUUID());
+            sheltered.remove(player.getUUID());
+        }
     }
 
     public static boolean isReading(ServerPlayer player) {
@@ -78,6 +101,13 @@ public final class StoryDialogueGrace {
             if (p.isAlive() && !p.isSpectator() && isReading(p)) readers.add(p);
         }
         for (ServerPlayer reader : readers) {
+            if (isSheltered(reader)) {
+                for (Mob mob : reader.serverLevel().getEntitiesOfClass(Mob.class, reader.getBoundingBox().inflate(RANGE),
+                        m -> m.getTarget() == reader)) {
+                    mob.setTarget(null);
+                    mob.getNavigation().stop();
+                }
+            }
             for (Mob mob : reader.serverLevel().getEntitiesOfClass(Mob.class, reader.getBoundingBox().inflate(RANGE),
                     StoryDialogueGrace::isStoryFoe)) {
                 if (held.contains(mob.getUUID())) continue;
@@ -123,14 +153,33 @@ public final class StoryDialogueGrace {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !isReading(player)) return;
         Entity attacker = event.getSource().getEntity();
+        // Fighting back (abilities still work with the screen open) ends the shelter.
+        if (attacker instanceof ServerPlayer source && source != event.getEntity() && sheltered.contains(source.getUUID())) {
+            sheltered.remove(source.getUUID());
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player) || !isReading(player)) return;
+        if (isSheltered(player)) {
+            if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
+            return;
+        }
         if (attacker instanceof LivingEntity && isStoryFoe(attacker)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onKnockback(LivingKnockBackEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && isSheltered(player)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onTarget(LivingChangeTargetEvent event) {
+        if (event.getNewAboutToBeSetTarget() instanceof ServerPlayer player && isSheltered(player)) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         sent.remove(event.getEntity().getUUID());
         readingSince.remove(event.getEntity().getUUID());
+        sheltered.remove(event.getEntity().getUUID());
     }
 }

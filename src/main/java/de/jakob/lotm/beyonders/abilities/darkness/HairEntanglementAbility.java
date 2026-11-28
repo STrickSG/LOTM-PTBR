@@ -112,7 +112,8 @@ public class HairEntanglementAbility extends Ability {
                 ServerScheduler.scheduleDelayed(duration, () -> ((Mob) targetEntity).setNoAi(false));
             }
             if(BeyonderData.isBeyonder(targetEntity)) {
-                boolean hasMorale = InteractionHandler.isInteractionPossibleForEntity(eLoc, "morale_boost", targetSeq, targetEntity);
+                boolean hasMorale = InteractionHandler.isInteractionPossibleForEntity(eLoc, "morale_boost", targetSeq, targetEntity)
+                        || de.jakob.lotm.beyonders.abilities.sun.SunPurity.hasMorale(targetEntity, BeyonderData.getSequence(entity));
                 int durationmorale = hasMorale? 20*2:20*3;
 
                 BeyonderData.addModifierWithTimeLimit(targetEntity, "hair_entanglement_multiplier_reduction", 0.8f, durationmorale);

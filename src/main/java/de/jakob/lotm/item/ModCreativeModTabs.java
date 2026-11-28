@@ -49,6 +49,7 @@ public class ModCreativeModTabs {
                         output.accept(ModItems.CITY_MAP);
                         output.accept(ModBlocks.RITUALISTIC_TABLE);
                         output.accept(ModItems.MYSTERIOUS_SILVER_PLATE);
+                        ModItems.SPAWN_EGGS.forEach(output::accept);
                     })
                     .build());
 

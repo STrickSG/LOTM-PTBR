@@ -3,6 +3,9 @@ package de.jakob.lotm.beyonders.abilities.demoness;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
+import de.jakob.lotm.beyonders.abilities.demoness.common.PetrifyStacks;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -12,6 +15,7 @@ import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -68,7 +72,8 @@ public class ThreadManipulationAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.threads.binding",
                 "ability.lotmcraft.threads.cocoon",
-                "ability.lotmcraft.threads.shoot"
+                "ability.lotmcraft.threads.shoot",
+                "ability.lotmcraft.threads.scatter"
         };
     }
 
@@ -81,6 +86,7 @@ public class ThreadManipulationAbility extends SelectableAbility {
             case 0 -> binding((ServerLevel) level, entity);
             case 1 -> cocoon((ServerLevel) level, entity);
             case 2 -> shoot((ServerLevel) level, entity);
+            case 3 -> scatter((ServerLevel) level, entity);
         }
     }
 
@@ -168,6 +174,7 @@ public class ThreadManipulationAbility extends SelectableAbility {
         AtomicReference<Vec3> currentPos = new AtomicReference<>(startPos);
 
         AtomicBoolean hasHit = new AtomicBoolean(false);
+        int sequence = AbilityUtil.getSeqWithArt(entity, this);
 
         // the thread stays tied to where it was spun while its tip flies on
         TendrilEntity thread = TendrilEntity.spawn(level, TendrilEntity.Kind.THREAD, startPos, null, startPos, 1, 20 * 20 + THREAD_FADE, THREAD_FADE, 0, .026f);
@@ -183,6 +190,9 @@ public class ThreadManipulationAbility extends SelectableAbility {
             if(AbilityUtil.damageNearbyEntities(level, entity, 2.5f, ModDamageTypes.THREAD, baseDamage, pos, true, false, true,0)) {
                 hasHit.set(true);
                 AbilityUtil.addPotionEffectToNearbyEntities(level, entity, 2.5, pos, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 8, 4, false, false, false));
+                if (sequence <= 4) {
+                    for (LivingEntity hit : AbilityUtil.getNearbyEntities(entity, level, pos, 2.5)) PetrifyStacks.add(entity, hit, sequence, 1f);
+                }
                 thread.moveEnd(pos);
                 thread.release();
                 FxHandler.play(level, "thread_shot_hit", pos, 1);
@@ -314,6 +324,7 @@ public class ThreadManipulationAbility extends SelectableAbility {
             targetEntity.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 20, 10, false, false, false));
             targetEntity.setDeltaMovement(new Vec3(0, 0, 0));
             targetEntity.hurtMarked = true;
+            if (entitySeq <= 4) PetrifyStacks.add(entity, targetEntity, entitySeq, 0.15f);
 
             loc.setLevel(targetEntity.level());
             loc.setPosition(targetEntity.position());
@@ -326,6 +337,76 @@ public class ThreadManipulationAbility extends SelectableAbility {
         ServerScheduler.scheduleDelayed(duration, () -> boundEntities.remove(targetEntity.getUUID()));
     }
 
+    private void scatter(ServerLevel level, LivingEntity entity) {
+        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        Vec3 center = AbilityUtil.getTargetLocation(entity, 32, 1.4f);
+        double radius = Math.min(16, 9 + (6 - Math.min(6, sequence)) * 1.5);
+        int duration = 20 * (45 + (6 - Math.min(6, sequence)) * 10);
+        List<Vec3[]> strands = new ArrayList<>();
+        List<TendrilEntity> threads = new ArrayList<>();
+        for (int i = 0; i < 22; i++) {
+            Vec3 a = webPoint(level, center, radius);
+            Vec3 b = webPoint(level, center, radius);
+            if (a.distanceTo(b) < 3) continue;
+            strands.add(new Vec3[]{a, b});
+            int reach = threadReach(a, b);
+            threads.add(TendrilEntity.spawn(level, TendrilEntity.Kind.THREAD, a, null, b, reach, duration + THREAD_FADE, THREAD_FADE, 0, .014f));
+        }
+        level.playSound(null, BlockPos.containing(center), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.4f, 0.6f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 1f, 0.7f);
+        DemonessUtil.msg(entity, "ability.lotmcraft.threads.scattered");
+
+        Map<UUID, Long> reported = new HashMap<>();
+        ServerScheduler.scheduleForDuration(0, 2, duration, () -> {
+            if (!entity.isAlive()) return;
+            for (LivingEntity victim : AbilityUtil.getNearbyEntities(entity, level, center, radius + 2)) {
+                Vec3 body = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
+                boolean touching = false;
+                for (Vec3[] strand : strands) {
+                    if (distanceToSegment(body, strand[0], strand[1]) < victim.getBbWidth() * 0.5 + victim.getBbHeight() * 0.35) {
+                        touching = true;
+                        break;
+                    }
+                }
+                if (!touching) continue;
+                victim.makeStuckInBlock(Blocks.COBWEB.defaultBlockState(), new Vec3(0.25, 0.05, 0.25));
+                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 5, false, false, false));
+                if (sequence <= 4) PetrifyStacks.add(entity, victim, sequence, 0.08f);
+                long now = level.getGameTime();
+                Long last = reported.get(victim.getUUID());
+                if (last == null || now - last > 60) {
+                    reported.put(victim.getUUID(), now);
+                    level.sendParticles(ParticleTypes.WHITE_ASH, body.x, body.y, body.z, 8, 0.3, 0.4, 0.3, 0.01);
+                    if (entity instanceof ServerPlayer player) {
+                        DemonessUtil.msg(player, "ability.lotmcraft.threads.touched", victim.getName(), victim.getBlockX(), victim.getBlockY(), victim.getBlockZ());
+                        SubordinateUtils.highlightFor(victim, player, 60);
+                        player.playNotifySound(SoundEvents.WOOL_HIT, SoundSource.PLAYERS, 0.8f, 1.6f);
+                    }
+                }
+            }
+        }, () -> {
+            threads.forEach(TendrilEntity::release);
+            clearArtifactScaling(entity);
+        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(center, level)));
+    }
+
+    private Vec3 webPoint(ServerLevel level, Vec3 center, double radius) {
+        double a = random.nextDouble() * Math.PI * 2, r = Math.sqrt(random.nextDouble()) * radius;
+        BlockPos column = BlockPos.containing(center.x + Math.cos(a) * r, center.y + 3, center.z + Math.sin(a) * r);
+        int down = 0;
+        while (down < 8 && level.getBlockState(column.below()).getCollisionShape(level, column.below()).isEmpty()) {
+            column = column.below();
+            down++;
+        }
+        return Vec3.atBottomCenterOf(column).add(0, 0.3 + random.nextDouble() * 1.9, 0);
+    }
+
+    private static double distanceToSegment(Vec3 point, Vec3 a, Vec3 b) {
+        Vec3 ab = b.subtract(a);
+        double t = Mth.clamp(point.subtract(a).dot(ab) / Math.max(1.0e-6, ab.lengthSqr()), 0, 1);
+        return point.distanceTo(a.add(ab.scale(t)));
+    }
+
     /** Ticks a thread takes to shoot from its anchor to the target. */
     private static int threadReach(Vec3 from, Vec3 to) {
         return Mth.clamp((int) (from.distanceTo(to) / 1.6), 4, 14);
@@ -336,6 +417,7 @@ public class ThreadManipulationAbility extends SelectableAbility {
         if (!NPCAI.hasTarget(entity)) return -1;
         if (NPCAI.inDanger(entity) && npcHasSub(entity, 1)) return 1;
         if (!NPCAI.attack(entity, 20)) return -1;
+        if (NPCAI.enemiesNear(entity, 14) >= 3 && npcHasSub(entity, 3) && random.nextInt(3) == 0) return 3;
         return NPCAI.targetHas(entity, MobEffects.MOVEMENT_SLOWDOWN) ? npcFirst(entity, 2, 0) : npcPick(entity, 0, 2);
     }
 

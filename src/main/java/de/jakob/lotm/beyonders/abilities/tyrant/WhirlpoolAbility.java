@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.rendering.effectRendering.EffectIds;
+import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -89,20 +92,13 @@ public class WhirlpoolAbility extends Ability {
 
         Vec3 whirl = center;
         float damage = baseDamage;
-        FxHandler.play(serverLevel, "water_surge", whirl, 2.5);
+        EffectManager.playEffect(EffectIds.WHIRLPOOL, whirl.x, whirl.y, whirl.z, serverLevel, EffectParams.of(DURATION, (float) (RADIUS * 0.6)));
         serverLevel.playSound(null, BlockPos.containing(whirl), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, SoundSource.PLAYERS, 4f, 0.5f);
 
         int[] tick = {0};
         ServerScheduler.scheduleForDuration(0, 2, DURATION, () -> {
             tick[0] += 2;
-            double angle = tick[0] * 0.25;
-            for (int arm = 0; arm < 4; arm++) {
-                for (double r = 1; r < RADIUS * 0.6; r += 1.5) {
-                    double a = angle + arm * Math.PI / 2 + r * 0.35;
-                    serverLevel.sendParticles(ParticleTypes.SPLASH, whirl.x + Math.cos(a) * r, whirl.y, whirl.z + Math.sin(a) * r, 2, 0.1, 0.05, 0.1, 0);
-                }
-            }
-            serverLevel.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, whirl.x, whirl.y - 1.5, whirl.z, 12, CORE_RADIUS * 0.5, 1, CORE_RADIUS * 0.5, 0.05);
+            if (tick[0] % 4 == 0) serverLevel.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, whirl.x, whirl.y - 1.5, whirl.z, 4, CORE_RADIUS * 0.4, 1, CORE_RADIUS * 0.4, 0.05);
             if (tick[0] % 20 == 0) serverLevel.playSound(null, BlockPos.containing(whirl), SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, SoundSource.PLAYERS, 3f, 0.6f);
 
             for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, whirl, RADIUS)) {

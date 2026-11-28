@@ -101,7 +101,7 @@ public class SpaceTimeStormAbility extends SelectableAbility {
                     else                     level.setBlockAndUpdate(b, ModBlocks.VOID.get().defaultBlockState());
                 });
             }
-        }, null, level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+        }, () -> EffectManager.cancelEffect(effectId, level), level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
     }
 
     private void castAOEStorm(ServerLevel serverLevel, LivingEntity entity) {

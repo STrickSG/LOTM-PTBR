@@ -107,6 +107,10 @@ public class TwilightDomeRenderer extends EntityRenderer<TwilightDomeEntity> {
         float uy = cosE * size;
         float uz = -sinE * Mth.sin(lon) * size;
         int color = argb(fadeIn, 1.0F, Mth.lerp(p, 0.95F, 0.45F), Mth.lerp(p, 0.75F, 0.15F));
+        // wide sunset glow first (drawn slightly further out so the disc stays on top), then the sun
+        float halo = 3.2F;
+        int haloColor = argb(fadeIn * Mth.lerp(p, 0.35F, 0.55F), 1.0F, Mth.lerp(p, 0.7F, 0.35F), Mth.lerp(p, 0.45F, 0.12F));
+        quad(c, pose, cx * 1.01F, cy * 1.01F, cz * 1.01F, rx * halo, 0, rz * halo, ux * halo * 0.75F, uy * halo * 0.75F, uz * halo * 0.75F, haloColor);
         quad(c, pose, cx, cy, cz, rx, 0, rz, ux, uy, uz, color);
     }
 

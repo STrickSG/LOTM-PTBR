@@ -292,6 +292,28 @@ public class TimeHandler {
         giftedTime.remove(owner);
     }
 
+    public static int dispelNear(ServerLevel level, Vec3 center, double radius, @org.jetbrains.annotations.Nullable UUID exempt) {
+        int dispelled = 0;
+        for (StoneClock clock : new ArrayList<>(clocks)) {
+            if (clock.level != level || clock.owner.equals(exempt) || clock.pos.distanceTo(center) > radius) continue;
+            FxHandler.cancel(clock.level, clock.effectId);
+            clocks.remove(clock);
+            dispelled++;
+        }
+        for (Recording recording : new ArrayList<>(recordings)) {
+            if (recording.level != level || recording.owner.equals(exempt) || recording.center.distanceTo(center) > radius) continue;
+            FxHandler.cancel(recording.level, recording.effectId);
+            recordings.remove(recording);
+            dispelled++;
+        }
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, net.minecraft.world.phys.AABB.ofSize(center, radius * 2, radius * 2, radius * 2))) {
+            if (entity.getUUID().equals(exempt)) continue;
+            if (stolenTime.remove(entity.getUUID()) != null) dispelled++;
+            if (giftedTime.remove(entity.getUUID()) != null) dispelled++;
+        }
+        return dispelled;
+    }
+
     public static void notifyGift(ServerPlayer player, LivingEntity target, boolean restored) {
         player.level().playSound(null, target.blockPosition(), restored ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 1.4f);
     }

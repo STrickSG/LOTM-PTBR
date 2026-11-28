@@ -3,6 +3,7 @@ package de.jakob.lotm.util.helper;
 import de.jakob.lotm.attachments.AllyComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.MonarchOfTheSinfulAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.InstigativeNatureAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ProxyAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ServantsAbility;
 import de.jakob.lotm.network.PacketHandler;
@@ -127,6 +128,7 @@ public class AllyUtil {
         if (courtOverride != null) return courtOverride;
 
         if(AbilityUtil.ignoreAllies.containsKey(entity1.getUUID())) return false;
+        if(InstigativeNatureAbility.severed(entity1.getUUID(), entity2.getUUID())) return false;
 
         AllyComponent comp1 = entity1.getData(ModAttachments.ALLY_COMPONENT.get());
         return comp1.isAlly(entity2.getUUID());
@@ -144,6 +146,7 @@ public class AllyUtil {
         if (courtOverride != null) return courtOverride;
 
         if(AbilityUtil.ignoreAllies.containsKey(entity.getUUID())) return false;
+        if(InstigativeNatureAbility.severed(entity.getUUID(), allyUUID)) return false;
 
         AllyComponent comp = entity.getData(ModAttachments.ALLY_COMPONENT.get());
         return comp.isAlly(allyUUID);
