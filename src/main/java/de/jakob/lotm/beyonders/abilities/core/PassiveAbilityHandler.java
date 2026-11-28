@@ -187,7 +187,7 @@ public class PassiveAbilityHandler {
 
         // Demoness
         passiveAbilities.add(new FeatherFallAbility("feather_fall_ability"));
-        passiveAbilities.add(new MirrorRevivalAbility("mirror_revival_ability"));
+        //passiveAbilities.add(new MirrorRevivalAbility("mirror_revival_ability"));
 
         // Tyrant
         passiveAbilities.add(new LightningArrowAbility("lightning_arrow_ability"));
