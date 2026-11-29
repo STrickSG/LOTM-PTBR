@@ -11,7 +11,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.Entity;
 import java.util.UUID;
 import java.util.ArrayList;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
@@ -24,7 +23,9 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.VectorUtil;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import org.joml.Vector3f;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -118,19 +119,29 @@ public class FrostManipulationAbility extends SelectableAbility {
     }
 
     private static final List<IceWall> WALLS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final DustParticleOptions ICE = new DustParticleOptions(new Vector3f(0.65f, 0.88f, 1f), 1.4f);
 
     private void wall(ServerLevel level, LivingEntity entity) {
         int sequence = AbilityUtil.getSeqWithArt(entity, this);
         double radius = 4 + (5 - Math.min(5, sequence)) / 2;
         Vec3 center = entity.position();
         int duration = 20 * (10 + (5 - Math.min(5, sequence)) * 2);
-        UUID fx = FxHandler.playCancellable(level, "ice_wall", center, radius / 4.0);
-        WALLS.add(new IceWall(entity.getUUID(), level, center, radius, level.getGameTime() + duration));
+        IceWall wall = new IceWall(entity.getUUID(), level, center, radius, level.getGameTime() + duration);
+        WALLS.add(wall);
         level.playSound(null, BlockPos.containing(center), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 1.5f, 0.6f);
-        ServerScheduler.scheduleDelayed(duration, () -> {
-            FxHandler.cancel(level, fx);
-            level.playSound(null, BlockPos.containing(center), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.2f, 0.8f);
-        });
+        drawWall(wall);
+    }
+
+    private static void drawWall(IceWall wall) {
+        int columns = Math.max(20, (int) (wall.radius * 8));
+        for (int i = 0; i < columns; i++) {
+            double angle = (Math.PI * 2 * i) / columns;
+            double x = wall.center.x + Math.cos(angle) * wall.radius;
+            double z = wall.center.z + Math.sin(angle) * wall.radius;
+            for (double y = 0; y <= 3.2; y += 0.8) {
+                wall.level.sendParticles(ICE, x, wall.center.y + y, z, 1, 0.04, 0.06, 0.04, 0);
+            }
+        }
     }
 
     private static boolean friendly(IceWall wall, Entity other) {
@@ -149,8 +160,10 @@ public class FrostManipulationAbility extends SelectableAbility {
         for (IceWall wall : WALLS) {
             if (wall.level.getGameTime() >= wall.until) {
                 WALLS.remove(wall);
+                wall.level.playSound(null, BlockPos.containing(wall.center), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.2f, 0.8f);
                 continue;
             }
+            if ((wall.level.getGameTime() & 1) == 0) drawWall(wall);
             for (Projectile projectile : wall.level.getEntitiesOfClass(Projectile.class, new AABB(wall.center, wall.center).inflate(wall.radius + 2))) {
                 if (friendly(wall, projectile.getOwner())) continue;
                 Vec3 next = projectile.position().add(projectile.getDeltaMovement());

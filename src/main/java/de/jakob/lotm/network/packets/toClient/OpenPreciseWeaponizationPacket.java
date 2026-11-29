@@ -1,9 +1,8 @@
 package de.jakob.lotm.network.packets.toClient;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.gui.custom.red_priest.PreciseWeaponizationScreen;
+import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -23,6 +22,8 @@ public record OpenPreciseWeaponizationPacket() implements CustomPacketPayload {
     }
 
     public static void handle(OpenPreciseWeaponizationPacket packet, IPayloadContext context) {
-        context.enqueueWork(() -> Minecraft.getInstance().setScreen(new PreciseWeaponizationScreen()));
+        context.enqueueWork(() -> {
+            if (context.flow().isClientbound()) ClientHandler.openPreciseWeaponization();
+        });
     }
 }
