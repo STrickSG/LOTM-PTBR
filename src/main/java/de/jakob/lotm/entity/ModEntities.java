@@ -1,5 +1,6 @@
 package de.jakob.lotm.entity;
 
+import de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.DemonessSnakeEntity;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
 import de.jakob.lotm.entity.custom.*;
@@ -782,6 +783,12 @@ public class ModEntities {
                     .noSave()
                     .noSummon()
                     .build("control_body_double"));
+
+    public static final Supplier<EntityType<DemonessSnakeEntity>> DEMONESS_SNAKE =
+            ENTITY_TYPES.register("demoness_snake", () -> EntityType.Builder.<DemonessSnakeEntity>of(DemonessSnakeEntity::new, MobCategory.MISC)
+                    .sized(0.4F, 0.3F)
+                    .noSave()
+                    .build("demoness_snake"));
 
     public static final Supplier<EntityType<NightmareBodyEntity>> NIGHTMARE_BODY =
             ENTITY_TYPES.register("nightmare_body", () -> EntityType.Builder.<NightmareBodyEntity>of(NightmareBodyEntity::new, MobCategory.MISC)

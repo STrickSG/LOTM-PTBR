@@ -1,5 +1,6 @@
 package de.jakob.lotm.events;
 
+import de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.DemonessSnakeEntity;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TeamComponent;
@@ -235,6 +236,7 @@ public class ModEvents {
         event.put(ModEntities.DAMAGE_TRACKER.get(), DamageTrackerEntity.createAttributes().build());
         event.put(ModEntities.CONTROL_BODY_DOUBLE.get(), ControlBodyDouble.createAttributes().build());
         event.put(ModEntities.NIGHTMARE_BODY.get(), NightmareBodyEntity.createAttributes().build());
+        event.put(ModEntities.DEMONESS_SNAKE.get(), DemonessSnakeEntity.createAttributes().build());
         event.put(ModEntities.MURLOC.get(), MurlocEntity.createAttributes().build());
         event.put(ModEntities.RABBIT_OF_KNOWLEDGE.get(), RabbitOfKnowledgeEntity.createAttributes().build());
 

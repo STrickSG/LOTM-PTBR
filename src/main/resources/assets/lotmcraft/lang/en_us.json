@@ -7065,5 +7065,6 @@
   "ability.lotmcraft.shadow_concealment.too_bright": "It is too bright for the shadows to hide you",
   "ability.lotmcraft.threads.burst": "Thread Burst",
   "ability.lotmcraft.threads.soft_burst": "Soft Thread Burst",
-  "ability.lotmcraft.threads.burst_spread": "%s threads burst out around you"
+  "ability.lotmcraft.threads.burst_spread": "%s threads burst out around you",
+  "entity.lotmcraft.demoness_snake": "Serpent"
 }
