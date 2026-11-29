@@ -6,6 +6,7 @@ import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,6 +23,9 @@ public class MaliceAuthorityAbility extends PassiveAbility {
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 2));}
     @Override
     public void tick(Level level, LivingEntity entity) {
+        //No fear part of their authority is fear itself
+        MobEffectInstance Fear = entity.getEffect(ModEffects.FEAR);
+        if (Fear != null) {entity.removeEffect(ModEffects.FEAR);}
     }
     @SubscribeEvent
     public static void onEntityDamage(LivingDamageEvent.Pre event) {
@@ -49,4 +53,5 @@ public class MaliceAuthorityAbility extends PassiveAbility {
         PassiveAbility ability = PassiveAbilityHandler.getById("malice_authority_ability");
         return ability != null && ability.shouldApplyTo(entity);
     }
+
 }

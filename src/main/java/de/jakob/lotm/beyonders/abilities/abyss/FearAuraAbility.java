@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss;
 
+import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
@@ -48,7 +49,7 @@ public class FearAuraAbility extends ToggleAbility {
 
     private static final int LOOK_RANGE = 10;
     private static final float SANITY_PER_CHECK = 0.06168f;
-    private static final int NAUSEA_TICKS = 100;
+    private static final int FEAR_TICKS = 100;
 
     private record Affect(int delay, long expireAt) {}
 
@@ -136,9 +137,8 @@ public class FearAuraAbility extends ToggleAbility {
             }
             boolean looking = AbilityUtil.getTargetEntity(e, LOOK_RANGE, 5f, true) == entity;
             if (looking) {
-                e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, NAUSEA_TICKS, 5, false, false, false));
-                e.getData(ModAttachments.SANITY_COMPONENT.get()).decreaseSanityWithSequenceDifference(
-                        SANITY_PER_CHECK * multiplier(entity), e, targetSeq, casterSeq);
+                e.addEffect(new MobEffectInstance(ModEffects.FEAR, FEAR_TICKS, 5, false, false, false));
+                e.getData(ModAttachments.SANITY_COMPONENT.get()).decreaseSanityWithSequenceDifference(SANITY_PER_CHECK * multiplier(entity), e, targetSeq, casterSeq);
             }
         }
 
