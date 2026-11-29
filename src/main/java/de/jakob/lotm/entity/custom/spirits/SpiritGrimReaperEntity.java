@@ -124,7 +124,7 @@ public class SpiritGrimReaperEntity extends Monster {
     public @NotNull ResourceKey<LootTable> getDefaultLootTable() {
         return ResourceKey.create(
                 Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "entities/spirit_grim_reaper")
+                ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "entities/grim_reaper")
         );
     }
 
@@ -267,4 +267,4 @@ public class SpiritGrimReaperEntity extends Monster {
             spirit.soulPulseCooldown = SOUL_PULSE_COOLDOWN;
         }
     }
-}
+}

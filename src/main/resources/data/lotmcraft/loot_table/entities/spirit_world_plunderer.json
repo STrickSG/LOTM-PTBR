@@ -33,17 +33,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:spirit_world_plunderer_dust",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_world_plunderer_true_soul",
-          "weight": 1
+          "name": "lotmcraft:spirit_world_plunderer_dust"
         }
       ],
       "conditions": [
@@ -52,7 +45,25 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.087
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_world_plunderer_true_soul"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.067
         }
       ]
     }

@@ -33,12 +33,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:matured_manhal_fish_eyeball",
-          "weight": 1
+          "name": "lotmcraft:matured_manhal_fish_eyeball"
         }
       ],
       "conditions": [
@@ -47,7 +45,7 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.5
         }
       ]
     }

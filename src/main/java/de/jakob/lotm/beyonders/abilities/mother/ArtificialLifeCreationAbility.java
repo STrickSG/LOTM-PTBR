@@ -169,7 +169,7 @@ public class ArtificialLifeCreationAbility extends SelectableAbility {
             return false;
         }
         Vec3 at = spawnPoint(entity);
-        BeyonderNPCEntity human = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false, BeyonderNPCEntity.getRandomBeyonderSkin(), "none", -1, false, false);
+        BeyonderNPCEntity human = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false, BeyonderNPCEntity.RANDOM_SKIN, "none", -1, false, false);
         human.moveTo(at.x, at.y, at.z, entity.getYRot() + 180, 0);
 
         CompoundTag tag = new CompoundTag();

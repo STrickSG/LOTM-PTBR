@@ -6,28 +6,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:farsman_rabbit_spinal_fluid",
-          "weight": 36
-        },
+          "name": "lotmcraft:farsman_rabbit_spinal_fluid"
+        }
+      ],
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "lotmcraft:silver_four_leaf_clover",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ancient_logbook",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:astronomical_geographical_and_folkloric_knowledge_of_three_galaxies",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:flower_of_good_fortune",
-          "weight": 10
+          "condition": "minecraft:random_chance",
+          "chance": 0.43
         }
       ]
     },
@@ -36,34 +21,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:farsman_rabbit_spinal_fluid",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:silver_four_leaf_clover",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ancient_logbook",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:astronomical_geographical_and_folkloric_knowledge_of_three_galaxies",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:flower_of_good_fortune",
-          "weight": 10
+          "name": "lotmcraft:silver_four_leaf_clover"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.5
+          "chance": 0.42
         }
       ]
     },
@@ -72,36 +36,46 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:farsman_rabbit_spinal_fluid",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:silver_four_leaf_clover",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ancient_logbook",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:astronomical_geographical_and_folkloric_knowledge_of_three_galaxies",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:flower_of_good_fortune",
-          "weight": 10
+          "name": "lotmcraft:ancient_logbook"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.25
+          "chance": 0.16
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:astronomical_geographical_and_folkloric_knowledge_of_three_galaxies"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.065
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flower_of_good_fortune"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.028
         }
       ]
     }
-  ]
+  ],
+  "random_sequence": "lotmcraft:entities/rabbit_of_knowledge"
 }

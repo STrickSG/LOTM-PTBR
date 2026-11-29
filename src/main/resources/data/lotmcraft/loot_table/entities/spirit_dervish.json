@@ -6,58 +6,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:blue_shadow_falcon_crystalline_feathers",
-          "weight": 21
-        },
+          "name": "lotmcraft:dragon_eyed_condor_eyeball"
+        }
+      ],
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blue_shadow_falcon_feathers",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dragon_eyed_condor_eyeball",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_pact_bird_feather",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dawn_rooster_blood",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dawn_rooster_red_comb",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:king_of_dawn_roosters_red_comb",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:king_of_dawn_roosters_blood",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:heart_of_a_blue_spotted_firebird",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:crystal_core_of_the_calamity_phoenix",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:golden_phoenix_eyes",
-          "weight": 10
+          "condition": "minecraft:random_chance",
+          "chance": 0.26
         }
       ]
     },
@@ -66,64 +21,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:blue_shadow_falcon_crystalline_feathers",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blue_shadow_falcon_feathers",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dragon_eyed_condor_eyeball",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_pact_bird_feather",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dawn_rooster_blood",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dawn_rooster_red_comb",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:king_of_dawn_roosters_red_comb",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:king_of_dawn_roosters_blood",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:heart_of_a_blue_spotted_firebird",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:crystal_core_of_the_calamity_phoenix",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:golden_phoenix_eyes",
-          "weight": 10
+          "name": "lotmcraft:dawn_rooster_red_comb"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.5
+          "chance": 0.16
         }
       ]
     },
@@ -132,66 +36,106 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:blue_shadow_falcon_crystalline_feathers",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blue_shadow_falcon_feathers",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dragon_eyed_condor_eyeball",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_pact_bird_feather",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dawn_rooster_blood",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dawn_rooster_red_comb",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:king_of_dawn_roosters_red_comb",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:king_of_dawn_roosters_blood",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:heart_of_a_blue_spotted_firebird",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:crystal_core_of_the_calamity_phoenix",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:golden_phoenix_eyes",
-          "weight": 10
+          "name": "lotmcraft:spirit_pact_bird_feather"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.25
+          "chance": 0.09
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dawn_rooster_blood"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.065
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:blue_shadow_falcon_feathers"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:blue_shadow_falcon_crystalline_feathers"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.052
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:crystal_core_of_the_calamity_phoenix"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.052
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:heart_of_a_blue_spotted_firebird"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.029
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:king_of_dawn_roosters_red_comb"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.029
         }
       ]
     }
-  ]
+  ],
+  "random_sequence": "lotmcraft:entities/spirit_dervish"
 }

@@ -33,22 +33,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:soul_bewitching_insect_colony_adult_insect",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_bewitching_insect_colony_larvae",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_bewitching_insect_colony_mucus",
-          "weight": 1
+          "name": "lotmcraft:soul_bewitching_insect_colony_larvae"
         }
       ],
       "conditions": [
@@ -57,7 +45,43 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.36
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:soul_bewitching_insect_colony_adult_insect"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.22
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:soul_bewitching_insect_colony_mucus"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.28
         }
       ]
     }

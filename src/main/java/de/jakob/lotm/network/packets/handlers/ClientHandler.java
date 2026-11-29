@@ -1035,7 +1035,9 @@ public class ClientHandler {
 
         executor.start();
 
-        activeEffects.put(packet.effectUUID(), executor);
+        // a start skipped as a duplicate (allowMulti=false) must not replace the running executor under the same id,
+        // or cancelling that id would no longer reach the live effect
+        if (executor.getRuntime() != null) activeEffects.put(packet.effectUUID(), executor);
     }
 
 

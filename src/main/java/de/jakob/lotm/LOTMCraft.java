@@ -535,6 +535,7 @@ public class LOTMCraft
         @SubscribeEvent
         public static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(ModBlockEntities.RITUALISTIC_TABLE_BE.get(), RitualisticTableBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.BREWING_BLOCK_BE.get(), de.jakob.lotm.block.entity.renderer.BrewingCauldronBlockEntityRenderer::new);
             event.registerEntityRenderer(ModEntities.BRIBE_PROJECTILE.get(),
                     ThrownItemRenderer::new);
         }

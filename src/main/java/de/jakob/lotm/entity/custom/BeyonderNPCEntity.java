@@ -17,6 +17,7 @@ import de.jakob.lotm.util.Config;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.attachments.MarionetteComponent;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.MarionetteUtils;
+import de.jakob.lotm.rewards.ContestRewards;
 import de.jakob.lotm.util.shapeShifting.PlayerSkinData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -105,7 +106,7 @@ public class BeyonderNPCEntity extends PathfinderMob {
     }
 
     public BeyonderNPCEntity(EntityType<? extends PathfinderMob> entityType, Level level, boolean hostile) {
-        this(entityType, level, hostile, getRandomBeyonderSkin());
+        this(entityType, level, hostile, RANDOM_SKIN);
     }
 
     public BeyonderNPCEntity(EntityType<? extends PathfinderMob> entityType, Level level, boolean hostile, String skinName) {
@@ -113,7 +114,7 @@ public class BeyonderNPCEntity extends PathfinderMob {
     }
 
     public BeyonderNPCEntity(EntityType<? extends PathfinderMob> entityType, Level level, boolean hostile, String pathway, int sequence) {
-        this(entityType, level, hostile, getRandomBeyonderSkin(), pathway, sequence, null, false);
+        this(entityType, level, hostile, RANDOM_SKIN, pathway, sequence, null, false);
     }
 
     public BeyonderNPCEntity(EntityType<? extends PathfinderMob> entityType, Level level, boolean hostile,
@@ -146,7 +147,18 @@ public class BeyonderNPCEntity extends PathfinderMob {
         this._hasQuest = _hasQuest;
         this._hasTrade = _hasTades;
 
+        // resolved once the pathway is known: contest reward skins can be tied to a pathway
+        if (RANDOM_SKIN.equals(skinName)) {
+            String contestSkin = level.isClientSide ? null : ContestRewards.rollNpcSkin(this.getRandom(), this._pathway);
+            this.setSkinName(contestSkin != null ? contestSkin : getRandomBeyonderSkin());
+        }
     }
+
+    /**
+     * Pass as skin name to get a random generic skin, with a small chance of a contest reward skin that fits the
+     * NPC's pathway (see {@link ContestRewards}).
+     */
+    public static final String RANDOM_SKIN = "?random";
 
     public static String getRandomBeyonderSkin() {
         return SKINS[new Random().nextInt(SKINS.length)];

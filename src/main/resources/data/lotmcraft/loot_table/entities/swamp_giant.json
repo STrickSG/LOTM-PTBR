@@ -96,17 +96,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:swamp_giant_blood",
-          "weight": 5
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:swamp_giant_palms",
-          "weight": 1
+          "name": "lotmcraft:swamp_giant_blood"
         }
       ],
       "conditions": [
@@ -115,7 +108,25 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.6
+          "chance": 0.19
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:swamp_giant_palms"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.042
         }
       ]
     }

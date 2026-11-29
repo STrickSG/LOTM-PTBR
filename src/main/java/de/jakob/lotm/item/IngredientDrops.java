@@ -67,8 +67,6 @@ public class IngredientDrops {
     private static final BlockCheck IN_SPIRIT_WORLD = (l, p, s) ->
             l.dimension().equals(SPIRIT_WORLD_DIM) || l.getBiome(p).is(SPIRIT_WORLD_PATCH);
 
-    private static boolean isNight(Level l) { long t = l.getDayTime() % 24000L; return t >= 13000L && t < 23000L; }
-
     @FunctionalInterface
     private interface MobCheck { boolean test(LivingEntity victim, Player killer); }
 
@@ -83,38 +81,33 @@ public class IngredientDrops {
                 && sl.structureManager().getStructureWithPieceAt(v.blockPosition(), StructureTags.MINESHAFT).isValid();
     }
 
+    // Vanilla stand-ins only. Ingredients that now have their own creature (crystal threadworm, dream-eating rat,
+    // rainbow salamander, thousand-faced hunter, soul-bewitching insect colony, spirit eater, shadowless demonic wolf)
+    // drop from that creature's loot table instead. Chances scale with the ingredient's sequence.
     private static final List<MobDrop> MOB_DROPS = List.of(
         mb(EntityType.WITHER_SKELETON, "imprisoned_soul",                   0.12f, (v, k) -> true),
-        m (EntityType.WITHER_SKELETON, "cloth_wrapped_persons_crystal",     0.025f),
-        mc(EntityType.SKELETON,        "trapped_ghost_residue_powder",      0.02f,
+        m (EntityType.WITHER_SKELETON, "cloth_wrapped_persons_crystal",     0.10f),
+        mc(EntityType.SKELETON,        "trapped_ghost_residue_powder",      0.03f,
                 (v, k) -> v.level().getBiome(v.blockPosition()).is(Biomes.SOUL_SAND_VALLEY)),
-        mb(EntityType.WOLF,            "shadowless_demonic_wolf_blood",     0.35f, (v, k) -> isNight(v.level())),
         m (EntityType.EVOKER,          "death_calling_crows_eyeball",       0.20f),
         m (EntityType.VEX,             "cloaked_specter_attachment",        0.07f),
-        m (EntityType.PHANTOM,         "black_feather_of_monster_bird",     0.05f),
+        m (EntityType.PHANTOM,         "black_feather_of_monster_bird",     0.12f),
         mc(EntityType.CAVE_SPIDER,     "black_widow_spider_silk_gland",     0.05f, (v, k) -> inMineshaft(v)),
-        m (EntityType.RAVAGER,         "spirit_eater_stomach_pouch",        0.20f),
-        m (EntityType.ENDERMITE,       "crystal_threadworm",                0.12f),
         m (EntityType.PIGLIN_BRUTE,    "heart_of_a_magma_titan",            0.20f),
-        m (EntityType.HOGLIN,          "land_rhinoceros_core_horn_crystal", 0.10f),
-        m (EntityType.AXOLOTL,         "rainbow_salamander_pituitary_gland",0.15f),
+        m (EntityType.HOGLIN,          "land_rhinoceros_core_horn_crystal", 0.12f),
         mc(EntityType.MAGMA_CUBE,      "fire_salamander_gland",             0.08f, (v, k) -> v instanceof Slime s && s.getSize() >= 2),
         m (EntityType.STRIDER,         "magma_elf_core",                    0.10f),
-        m (EntityType.BLAZE,           "candle_devourer_core",              0.04f),
+        m (EntityType.BLAZE,           "candle_devourer_core",              0.15f),
         m (EntityType.PILLAGER,        "dream_eating_raven_heart",          0.08f),
         m (EntityType.VINDICATOR,      "dream_eating_raven_heart",          0.08f),
-        m (EntityType.SILVERFISH,      "dream_eating_rat_heart",            0.04f),
-        mc(EntityType.SLIME,           "mutated_pituitary_gland_of_a_thousand_faced_hunter", 0.08f,
-                (v, k) -> v instanceof Slime s && s.getSize() >= 4),
-        m (EntityType.ZOMBIE_VILLAGER, "human_skined_shadow_characteristic",0.08f),
+        m (EntityType.ZOMBIE_VILLAGER, "human_skined_shadow_characteristic",0.04f),
         m (EntityType.POLAR_BEAR,      "silver_war_bear_right_palm",        0.25f),
-        m (EntityType.BEE,             "soul_bewitching_insect_colony_adult_insect", 0.08f),
         m (EntityType.VINDICATOR,      "seal_of_a_corrupt_magistrate",      0.06f),
         m (EntityType.RAVAGER,         "bell_of_a_broken_law",              0.06f),
-        m (EntityType.HUSK,            "broken_crown_of_a_fallen_noble",    0.05f),
-        m (EntityType.WITCH,           "scorched_grimoire_of_a_frenzied_mage", 0.05f),
-        m (EntityType.WITHER_SKELETON, "withering_entropy_crystal",         0.02f),
-        m (EntityType.WARDEN,          "abolition_edict",                   0.10f)
+        m (EntityType.HUSK,            "broken_crown_of_a_fallen_noble",    0.015f),
+        m (EntityType.WITCH,           "scorched_grimoire_of_a_frenzied_mage", 0.01f),
+        m (EntityType.WITHER_SKELETON, "withering_entropy_crystal",         0.005f),
+        m (EntityType.WARDEN,          "abolition_edict",                   0.05f)
     );
 
     @SubscribeEvent
@@ -265,13 +258,11 @@ public class IngredientDrops {
     }
 
     private static final List<LootDrop> LOOT_DROPS = List.of(
-        // chests (chance is per chest)
         ld("cursed_artifacts_of_an_ancient_wraith", 0.25f, "chests/woodland_mansion"),
         ld("tree_of_elders_fruit",                  0.20f, "chests/woodland_mansion"),
         ld("hornacis_gray_mountain_goat_horn",      0.12f, "chests/pillager_outpost"),
         ld("divine_blessed_crystal",                0.20f, "chests/ancient_city", "chests/ancient_city_ice_box"),
         ld("sphinx_brain",                          0.25f, "chests/desert_pyramid"),
-        // suspicious sand / gravel (chance is per brushed block)
         ld("ancient_wraith_artifact",               0.10f, "archaeology/trail_ruins_common"),
         ld("ancient_wraith_artifact",               0.25f, "archaeology/trail_ruins_rare"),
         ld("mummy_ashes",                           0.20f, "archaeology/desert_pyramid", "archaeology/desert_well"),
@@ -292,4 +283,4 @@ public class IngredientDrops {
                     .build());
         }
     }
-}
+}

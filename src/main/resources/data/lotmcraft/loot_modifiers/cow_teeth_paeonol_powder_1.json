@@ -24,8 +24,8 @@
     },
     {
       "condition": "minecraft:random_chance",
-      "chance": 0.05
+      "chance": 0.005
     }
   ],
   "table": "lotmcraft:ingredients/cow_teeth_paeonol_powder"
-}
+}

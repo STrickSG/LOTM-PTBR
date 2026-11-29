@@ -6,103 +6,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:used_almanac",
-          "weight": 1
-        },
+          "name": "lotmcraft:source_of_mad_dreams"
+        }
+      ],
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "lotmcraft:real_ancient_historical_records",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:false_history_believed_to_be_true",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:diary_pages_over_22_years_old",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:star_chart_drawn_with_spirit_blood",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:self_designed_cipher",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:fog_of_history",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mind_illusion_crystal",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mind_dragon_blood_adult",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mind_dragon_blood_elderly",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mirror_dragon_blood",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mirror_dragon_eyes",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_catcher_heart",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:source_of_mad_dreams",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_eating_rat_blood",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_eating_rat_heart",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_eating_raven_heart",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:sphinx_blood",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:sphinx_brain",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:drop_of_tears",
-          "weight": 1
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
         }
       ]
     },
@@ -111,109 +21,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:used_almanac",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:real_ancient_historical_records",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:false_history_believed_to_be_true",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:diary_pages_over_22_years_old",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:star_chart_drawn_with_spirit_blood",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:self_designed_cipher",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:fog_of_history",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mind_illusion_crystal",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mind_dragon_blood_adult",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mind_dragon_blood_elderly",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mirror_dragon_blood",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mirror_dragon_eyes",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_catcher_heart",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:source_of_mad_dreams",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_eating_rat_blood",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_eating_rat_heart",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_eating_raven_heart",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:sphinx_blood",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:sphinx_brain",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:drop_of_tears",
-          "weight": 1
+          "name": "lotmcraft:mind_dragon_blood_adult"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.5
+          "chance": 0.13
         }
       ]
     },
@@ -222,111 +36,196 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:used_almanac",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:real_ancient_historical_records",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:false_history_believed_to_be_true",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:diary_pages_over_22_years_old",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:star_chart_drawn_with_spirit_blood",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:self_designed_cipher",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:fog_of_history",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mind_illusion_crystal",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mind_dragon_blood_adult",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mind_dragon_blood_elderly",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mirror_dragon_blood",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:mirror_dragon_eyes",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_catcher_heart",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:source_of_mad_dreams",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_eating_rat_blood",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_eating_rat_heart",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dream_eating_raven_heart",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:sphinx_blood",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:sphinx_brain",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:drop_of_tears",
-          "weight": 1
+          "name": "lotmcraft:mind_illusion_crystal"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.25
+          "chance": 0.13
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:star_chart_drawn_with_spirit_blood"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.13
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:real_ancient_historical_records"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.047
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:false_history_believed_to_be_true"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.047
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:drop_of_tears"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.047
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mind_dragon_blood_elderly"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.023
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fog_of_history"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.023
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:used_almanac"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.023
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:self_designed_cipher"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.0097
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:diary_pages_over_22_years_old"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.11
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sphinx_blood"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.17
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sphinx_brain"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.13
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dream_eating_raven_heart"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.13
         }
       ]
     }
-  ]
+  ],
+  "random_sequence": "lotmcraft:entities/knowledge_demon"
 }

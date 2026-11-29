@@ -70,7 +70,7 @@ public class MotherAuthorityAbility extends Ability {
 
         if (pathway != null) {
             BeyonderNPCEntity beyonder = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), serverLevel, false,
-                    BeyonderNPCEntity.getRandomBeyonderSkin(), pathway, sequence, false, false);
+                    BeyonderNPCEntity.RANDOM_SKIN, pathway, sequence, false, false);
             beyonder.moveTo(at.x, at.y, at.z, entity.getYRot() + 180, 0);
             serverLevel.addFreshEntity(beyonder);
             AllyUtil.makeAllies(entity, beyonder, false);

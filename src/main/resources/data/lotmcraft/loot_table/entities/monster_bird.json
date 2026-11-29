@@ -34,12 +34,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:black_feather_of_monster_bird",
-          "weight": 1
+          "name": "lotmcraft:black_feather_of_monster_bird"
         }
       ],
       "conditions": [
@@ -48,7 +46,7 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.3
+          "chance": 0.5
         }
       ]
     }

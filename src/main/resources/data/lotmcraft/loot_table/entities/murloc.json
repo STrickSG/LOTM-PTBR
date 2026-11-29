@@ -6,53 +6,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:abyss_demonic_fish_blood",
-          "weight": 36
-        },
+          "name": "lotmcraft:murloc_bladder"
+        }
+      ],
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sea_marlin_blood",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sea_naga_hair_strand",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:goat_horned_blackfish_blood",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:matured_manhal_fish_eyeball",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:murloc_bladder",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:siren_vocal_sac",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:octopus_eyeballs",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:lavos_squid_blood",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:lavos_squid_crystallized_blood",
-          "weight": 15
+          "condition": "minecraft:random_chance",
+          "chance": 0.56
         }
       ]
     },
@@ -61,59 +21,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:abyss_demonic_fish_blood",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sea_marlin_blood",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sea_naga_hair_strand",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:goat_horned_blackfish_blood",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:matured_manhal_fish_eyeball",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:murloc_bladder",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:siren_vocal_sac",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:octopus_eyeballs",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:lavos_squid_blood",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:lavos_squid_crystallized_blood",
-          "weight": 15
+          "name": "lotmcraft:deep_sea_marlin_blood"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.5
+          "chance": 0.43
         }
       ]
     },
@@ -122,61 +36,76 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:abyss_demonic_fish_blood",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sea_marlin_blood",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sea_naga_hair_strand",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:goat_horned_blackfish_blood",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:matured_manhal_fish_eyeball",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:murloc_bladder",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:siren_vocal_sac",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:octopus_eyeballs",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:lavos_squid_blood",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:lavos_squid_crystallized_blood",
-          "weight": 15
+          "name": "lotmcraft:goat_horned_blackfish_blood"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.25
+          "chance": 0.36
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:abyss_demonic_fish_blood"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.26
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:octopus_eyeballs"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.24
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:siren_vocal_sac"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.062
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deep_sea_naga_hair_strand"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.084
         }
       ]
     }
-  ]
+  ],
+  "random_sequence": "lotmcraft:entities/murloc"
 }
