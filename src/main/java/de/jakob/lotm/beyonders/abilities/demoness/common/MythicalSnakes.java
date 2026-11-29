@@ -54,7 +54,7 @@ public final class MythicalSnakes {
             snake.moveTo(spot.x, spot.y, spot.z, (float) Math.toDegrees(angle), 0);
             snake.setOwner(demoness);
             if (!level.addFreshEntity(snake)) break;
-            BeyonderData.setBeyonder(snake, "demoness", 2);
+            BeyonderData.setBeyonder(snake, "demoness", BeyonderData.getSequence(demoness) + 2);
             AllyUtil.makeAllies(demoness, snake, false);
             level.sendParticles(ParticleTypes.SQUID_INK, spot.x, spot.y + 0.2, spot.z, 4, 0.2, 0.1, 0.2, 0.01);
             snakes.add(snake);
