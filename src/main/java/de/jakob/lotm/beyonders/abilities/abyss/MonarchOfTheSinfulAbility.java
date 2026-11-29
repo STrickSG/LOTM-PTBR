@@ -42,7 +42,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
     public static final int WILD_CAST_INTERVAL = 40;
     public static final int ALLY_DISABLED_TICKS = 20 * 7;
     public static final double COURT_RING_RADIUS = 4.0;
-    public static final int COURT_SUMMON_DELAY = 20 * 5;
+    public static final int COURT_SUMMON_DELAY = 20 * 20;
     public enum Punishment {
         LOSS_OF_CONTROL("Loss of Control", "Their mind slips out of their grasp.", 3f),
         WILD_CASTING("Wild Casting", "Their abilities fire off at random.", 4f),
@@ -77,6 +77,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
     private static final Map<UUID, Long> ALLY_DISABLED = new ConcurrentHashMap<>();
     private static final Map<UUID, WildCast> WILD_CASTING = new ConcurrentHashMap<>();
     private static final Map<UUID, PendingSummon> PENDING_SUMMONS = new ConcurrentHashMap<>();
+    private static final String COURT_SEAL_CAUSE = "monarch_of_the_sinful";
 
     public MonarchOfTheSinfulAbility(String id) {
         super(id, 20f, "corruption");
@@ -135,30 +136,28 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         return out;
     }
     // summon the court
-    public static void summonCourt(ServerPlayer caster, Collection<UUID> targetIds, int casterSeq) {
+    public static void summonCourt(ServerPlayer caster, Collection<String> names, int casterSeq) {
         if (!(caster.level() instanceof ServerLevel level)) return;
         MinecraftServer server = level.getServer();
         List<ServerPlayer> valid = new ArrayList<>();
-        for (UUID id : targetIds) {
-            ServerPlayer t = server.getPlayerList().getPlayer(id);
-            if (t != null && isCandidate(caster, t, casterSeq) && !SUMMONED.containsKey(t.getUUID())) valid.add(t);
+        for (String name : names) {
+            ServerPlayer t = server.getPlayerList().getPlayerByName(name);
+            if (t != null && isCandidate(caster, t, casterSeq)
+                    && !SUMMONED.containsKey(t.getUUID())
+                    && !PENDING_SUMMONS.containsKey(t.getUUID())
+                    && !valid.contains(t)) valid.add(t);
         }
         if (valid.isEmpty()) {
-            AbilityUtil.sendActionBar(caster, Component.literal("No one answered your summons.").withColor(COLOR));
+            AbilityUtil.sendActionBar(caster, Component.literal("No one answered your invitation.").withColor(COLOR));
             return;
         }
+        long summonAt = level.getGameTime() + COURT_SUMMON_DELAY;
+        int seconds = COURT_SUMMON_DELAY / 20;
         for (ServerPlayer t : valid) {
-            PENDING_SUMMONS.put(t.getUUID(), new PendingSummon(
-                    caster.getUUID(),
-                    t.level().dimension(),
-                    t.position(),
-                    t.getYRot(),
-                    t.getXRot(),
-                    level.getGameTime() + COURT_SUMMON_DELAY
-            ));
-            t.sendSystemMessage(Component.literal("You have been summoned to court. You have 5 seconds before being brought to the court.").withColor(COLOR));
+            PENDING_SUMMONS.put(t.getUUID(), new PendingSummon(caster.getUUID(), t.level().dimension(), t.position(), t.getYRot(), t.getXRot(), summonAt));
+            t.sendSystemMessage(Component.literal(caster.getName().getString() + " has invited you to their court. You will be brought before them in " + seconds + " seconds, and your abilities will be sealed.").withColor(COLOR));
         }
-        AbilityUtil.sendActionBar(caster, Component.literal(valid.size() + " sinner(s) kneel before your court.").withColor(COLOR));
+        AbilityUtil.sendActionBar(caster, Component.literal(valid.size() + " of " + names.size() + " guest(s) answered your invitation. They arrive in " + seconds + " seconds.").withColor(COLOR));
     }
     public static boolean hasActiveCourt(UUID caster) {
         return SUMMONED.values().stream().anyMatch(s -> s.caster().equals(caster));
@@ -202,23 +201,19 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         ServerPlayer t = server.getPlayerList().getPlayer(targetId);
         if (t == null) return;
         BeyonderData.removeModifier(t, "sealed");
+        t.getData(de.jakob.lotm.attachments.ModAttachments.DISABLED_ABILITIES_COMPONENT).enableAbilityUsage(COURT_SEAL_CAUSE);
         if (!t.isAlive()) return;
         ServerLevel dest = server.getLevel(s.dimension());
         if (dest != null) {
-            t.teleportTo(dest,
-                    s.origin().x,
-                    s.origin().y,
-                    s.origin().z,
-                    s.yRot(),
-                    s.xRot());
+            t.teleportTo(dest, s.origin().x, s.origin().y, s.origin().z, s.yRot(), s.xRot());
         }
         t.sendSystemMessage(Component.literal("The court is dismissed.").withColor(COLOR));
     }
     //punish the court
-    public static void punish(ServerPlayer caster, UUID targetId, Punishment punishment, int casterSeq) {
+    public static void punish(ServerPlayer caster, String targetName, Punishment punishment, int casterSeq) {
         if (!(caster.level() instanceof ServerLevel level)) return;
         MinecraftServer server = level.getServer();
-        ServerPlayer target = server.getPlayerList().getPlayer(targetId);
+        ServerPlayer target = server.getPlayerList().getPlayerByName(targetName);
         if (target == null || !isCandidate(caster, target, casterSeq)) {
             AbilityUtil.sendActionBar(caster, Component.literal("That sinner is beyond your reach.").withColor(COLOR));
             return;
@@ -236,8 +231,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         ServerLevel targetLevel = target.serverLevel();
         targetLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY() + 1, target.getZ(), 40, 0.5, 0.9, 0.5, 0.03);
         target.sendSystemMessage(Component.literal(caster.getName().getString() + " punishes you: " + punishment.title + ".").withColor(COLOR));
-        AbilityUtil.sendActionBar(caster, Component.literal(punishment.title + " inflicted on "
-                + target.getName().getString() + ".").withColor(COLOR));
+        AbilityUtil.sendActionBar(caster, Component.literal(punishment.title + " inflicted on " + target.getName().getString() + ".").withColor(COLOR));
     }
     private static final Set<String> WILD_CAST_EXCLUDED = Set.of(
             "cogitation_ability",
@@ -272,7 +266,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
     //ticking & cleanup
     @SubscribeEvent
     public static void onCourtServerTick(ServerTickEvent.Post event) {
-        if (SUMMONED.isEmpty() && ALLY_DISABLED.isEmpty() && WILD_CASTING.isEmpty()) return;
+        if (SUMMONED.isEmpty() && ALLY_DISABLED.isEmpty() && WILD_CASTING.isEmpty() && PENDING_SUMMONS.isEmpty()) return;
         MinecraftServer server = event.getServer();
         long now = server.overworld().getGameTime();
         for (var entry : SUMMONED.entrySet()) {
@@ -318,7 +312,9 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
                     pending.xRot(),
                     end
             ));
-            BeyonderData.addModifier(target, "sealed", 0.6);
+            int remainingTicks = (int) Math.max(1, end - now);
+            BeyonderData.addModifierWithTimeLimit(target, "sealed", 0.6, remainingTicks);
+            AbilityUtil.sealAllTargetAbilities(caster, target, COURT_SEAL_CAUSE, remainingTicks);
             double angle = SUMMONED.values().stream().filter(s -> s.caster().equals(caster.getUUID())).count() * Mth.TWO_PI / Math.max(1, SUMMONED.size());
             Vec3 spot = caster.position().add(Math.cos(angle) * COURT_RING_RADIUS, 0, Math.sin(angle) * COURT_RING_RADIUS);
             if (!level.noCollision(target.getDimensions(target.getPose()).makeBoundingBox(spot))) {
