@@ -3,6 +3,7 @@ package de.jakob.lotm.dimension.abyss;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssalAwakeningAbility;
+import de.jakob.lotm.beyonders.corruption.source.AbilityCorruptionSource;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.resources.ResourceKey;
@@ -18,6 +19,7 @@ public class AbyssEntityEffects {
     private static final int ABYSS_SAFE_SEQUENCE = 5;
     private static final int OTHER_SAFE_SEQUENCE = 2;
     private static final float SANITY_DAMAGE = 0.005f;
+    private static final float CORRUPTION = 0.01f;
     private static  final int AWAKENED_MULT = 5;
     
     //The Abyss itself counts as a sequence 0 source.
@@ -32,6 +34,8 @@ public class AbyssEntityEffects {
         // Awakened: everyone drains except a seq 0 abyss, and the drain is doubled
         if (awakened ? isAbyss(player) : isProtected(player)) return;
         float damage = awakened ? SANITY_DAMAGE * AWAKENED_MULT : SANITY_DAMAGE;
+        float corruption = awakened ? CORRUPTION * AWAKENED_MULT : CORRUPTION;
+        AbilityCorruptionSource.environmental(player, corruption, "abyss", ABYSS_SOURCE_SEQUENCE);
         player.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference(damage, player, ABYSS_SOURCE_SEQUENCE, BeyonderData.getSequence(player));
     }
     private static boolean isAbyss(ServerPlayer player) {

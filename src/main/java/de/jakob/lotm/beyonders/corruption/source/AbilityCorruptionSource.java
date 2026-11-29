@@ -26,4 +26,8 @@ public record AbilityCorruptionSource(float baseAmount, CorruptionTarget targetM
         OptionalInt casterSeq = BeyonderData.isBeyonder(caster) ? OptionalInt.of(BeyonderData.getSequence(caster, false, true)) : OptionalInt.empty();
         CorruptionManager.applyCorruption(target, new AbilityCorruptionSource(baseAmount, mode, specificPathway, BeyonderData.getPathway(caster, true), casterSeq),true);
     }
+    public static void environmental(LivingEntity target, float baseAmount, String sourcePathway, int sourceSequence) {
+        if (target.level().isClientSide()) return;
+        CorruptionManager.applyCorruption(target, new AbilityCorruptionSource(baseAmount, CorruptionTarget.ALL_PATHWAYS, null, sourcePathway, OptionalInt.of(sourceSequence)), true);
+    }
 }

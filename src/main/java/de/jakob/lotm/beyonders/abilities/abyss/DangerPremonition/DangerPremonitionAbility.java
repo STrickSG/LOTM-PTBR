@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.abyss.DangerPremonition;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.abyss.CorruptingVoiceAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbility.Bloodline;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
@@ -102,6 +103,8 @@ public class DangerPremonitionAbility extends ToggleAbility {
     private static final class Profile {
         double progress;
         int stage;
+        Vec3 directionPos;
+        String directionDim = "";
         String name = "";
         String pathway = "";
         int sequence = -1;
@@ -198,9 +201,11 @@ public class DangerPremonitionAbility extends ToggleAbility {
                 continue;
             }
             refreshStatic(profile, target);
+            if (profile.directionPos == null) snapshotDirection(profile, target);   // <- add (old saves, stages 0-3)
             int interval = coordIntervalMinutes(profile.stage);
             if (interval >= 0 && gameTime - profile.lastSlowUpdateTick >= (long) interval * TICKS_PER_MINUTE) {
                 profile.lastKnownPos = target.position();
+                snapshotDirection(profile, target);                                  // <- add
                 profile.allies = profile.stage >= 6 ? alliesOf(server, target) : List.of();
                 profile.anchors = profile.stage >= 7 ? anchorsOf(target) : List.of();
                 profile.lastSlowUpdateTick = gameTime;
@@ -213,7 +218,9 @@ public class DangerPremonitionAbility extends ToggleAbility {
         int diff = seqOf(observer) - seqOf(target); // > 0 => target is stronger
         Profile profile = profileOf(observer.getUUID(), target.getUUID());
         if (profile != null) {
-            addProgress(observer, profile, gain, diff);
+            int before = profile.stage;
+            addProgress(observer, profile, gain, diff, bloodlineStartFactor(target));
+            if (profile.stage > before) snapshotDirection(profile, target);
             return;
         }
         Pending pending = pendingOf(observer.getUUID(), target.getUUID());
@@ -221,14 +228,15 @@ public class DangerPremonitionAbility extends ToggleAbility {
         if (pending.progress >= startRequired(diff, target)) {
             Profile created = new Profile();
             refreshStatic(created, target);
+            snapshotDirection(created, target);
             PROFILES.computeIfAbsent(observer.getUUID(), k -> new ConcurrentHashMap<>()).put(target.getUUID(), created);
             Map<UUID, Pending> m = PENDING.get(observer.getUUID());
             if (m != null) m.remove(target.getUUID());
             AbilityUtil.sendActionBar(observer, Component.literal("Danger Premonition: an investigation has begun."));
         }
     }
-    private static void addProgress(ServerPlayer observer, Profile profile, double amount, int seqDiff) {
-        profile.progress += amount / (1.0 + SEQ_DIFF_SLOWDOWN * Math.abs(seqDiff));
+    private static void addProgress(ServerPlayer observer, Profile profile, double amount, int seqDiff, double bloodlineFactor) {
+        profile.progress += amount / (1.0 + SEQ_DIFF_SLOWDOWN * Math.abs(seqDiff)) / bloodlineFactor;
         int newStage = stageFor(profile.progress);
         if (newStage > profile.stage) {
             profile.stage = newStage;
@@ -300,7 +308,10 @@ public class DangerPremonitionAbility extends ToggleAbility {
         p.pathway = BeyonderData.getPathway(target);
         p.sequence = seqOf(target);
     }
-
+    private static void snapshotDirection(Profile p, ServerPlayer target) {
+        p.directionPos = target.position();
+        p.directionDim = target.level().dimension().location().toString();
+    }
     private static List<String> alliesOf(MinecraftServer server, ServerPlayer target) {
         List<String> out = new ArrayList<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -415,8 +426,8 @@ public class DangerPremonitionAbility extends ToggleAbility {
 
         deliverEcho(observer, target, message);
     }
-    private static void deliverEcho(ServerPlayer observer, ServerPlayer target, String ignoredMessage) {
-        // CorruptingVoiceAbility.echoVoice(observer, target, message);
+    private static void deliverEcho(ServerPlayer observer, ServerPlayer target, String Message) {
+        CorruptingVoiceAbility.echoVoice(observer, target, Message);
         AbilityUtil.sendActionBar(observer, Component.literal("Echo of Corruption sent to " + target.getGameProfile().getName()));
     }
     //profile screen
@@ -449,8 +460,8 @@ public class DangerPremonitionAbility extends ToggleAbility {
     private static ProfileEntry buildEntry(ServerPlayer observer, ServerPlayer target, UUID targetId, Profile p, long now) {
         int s = p.stage;
         String direction = "?";
-        if (target != null && target.level() == observer.level()) {
-            Vec3 dir = target.position().subtract(observer.position());
+        if (p.directionPos != null && p.directionDim.equals(observer.level().dimension().location().toString())) {
+            Vec3 dir = p.directionPos.subtract(observer.position());
             direction = angleToCompass(Math.toDegrees(Math.atan2(-dir.x, dir.z)), observer.getYRot());
         }
         float stageFraction = 1f;

@@ -29,7 +29,8 @@ public class MaliceAuthorityAbility extends PassiveAbility {
     }
     @SubscribeEvent
     public static void onEntityDamage(LivingDamageEvent.Pre event) {
-        if (!event.getSource().is(ModDamageTypes.LOOSING_CONTROL) || !event.getSource().is(ModDamageTypes.HORROR) || !event.getSource().is(ModDamageTypes.TORTURE) || !event.getSource().is(ModDamageTypes.AWE)) return;
+        var src = event.getSource();
+        if (!(src.is(ModDamageTypes.LOOSING_CONTROL) || src.is(ModDamageTypes.HORROR) || src.is(ModDamageTypes.TORTURE) || src.is(ModDamageTypes.AWE))) return;
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide()) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity caster)) return;

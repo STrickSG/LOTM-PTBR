@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness.common;
 
+import de.jakob.lotm.beyonders.abilities.abyss.passives.MaliceAuthorityAbility;
 import de.jakob.lotm.network.packets.toClient.RigidLockPacket;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.LOTMCraft;
@@ -119,6 +120,7 @@ public final class CharmStacks {
 
     public static Result charm(LivingEntity caster, LivingEntity target, int casterSeq, boolean rollSubordinate, boolean countUse) {
         if (!(target.level() instanceof ServerLevel level)) return Result.SLID_OFF;
+        if (MaliceAuthorityAbility.isActiveFor(target)) return Result.TOO_STRONG;
         if (DemonessUtil.outclasses(casterSeq, target)) return Result.TOO_STRONG;
 
         long now = level.getGameTime();
@@ -156,6 +158,7 @@ public final class CharmStacks {
     }
 
     private static boolean canBeEnthralled(LivingEntity target, int casterSeq) {
+        if (MaliceAuthorityAbility.isActiveFor(target)) return false;
         if (target instanceof Player || target instanceof EnderDragon || target instanceof WitherBoss) return false;
         if (SubordinateUtils.isSubordinate(target)) return false;
         return !BeyonderData.isBeyonder(target) || BeyonderData.getSequence(target) >= casterSeq;
@@ -178,6 +181,7 @@ public final class CharmStacks {
     }
 
     public static void cursePleasure(LivingEntity target, int ticks) {
+        if (MaliceAuthorityAbility.isActiveFor(target)) return;
         NEXT_ABILITY_FAILS.put(target.getUUID(), target.level().getGameTime() + ticks);
     }
 
