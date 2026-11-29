@@ -146,7 +146,8 @@ public final class NightmareWorld {
         if (old != null) shape(maze, old, true);
         List<BlockPos> taken = new ArrayList<>();
         for (Isle other : data.isles.values()) taken.add(new BlockPos(other.x(), TOP, other.z()));
-        BlockPos spot = BorderSlots.free(maze, TOP, 256, radius, taken);
+        // negative quadrant: Dream Maze builds its mazes on a grid from (0, 0) towards positive x/z in the same dimension
+        BlockPos spot = BorderSlots.free(maze, TOP, 256, radius, taken, -100000, -100000);
         data.setDirty();
         if (spot == null) return null;
         Isle isle = new Isle(spot.getX(), spot.getZ(), radius);

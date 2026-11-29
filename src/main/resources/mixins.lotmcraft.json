@@ -16,8 +16,6 @@
     "EarthTravelPlayerMixin",
     "LivingEntityJumpAccessor",
     "RandomStateAccessor",
-    "LivingEntityRendererFregoliMixin",
-    "AbstractClientPlayerFregoliMixin",
     "MultiNoiseBiomeSourceMixin",
     "StructureTemplateAccessor",
     "ChernobylCarverMixin",
@@ -46,7 +44,8 @@
     "CreateWorldGameTabMixin",
     "ForgottenItemScreenMixin",
     "ForgottenItemHotbarMixin",
-    "CreateWorldGameTabMixin",
+    "LivingEntityRendererFregoliMixin",
+    "AbstractClientPlayerFregoliMixin",
     "EyeOfOrderGlowMixin",
     "EarthSenseGlowMixin",
     "EvilSpiritRenderMixin"

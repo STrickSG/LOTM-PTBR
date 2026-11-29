@@ -104,6 +104,24 @@ public final class CorruptionManager {
         }
         if (changed) sync(player);
     }
+    /**
+     * Runs on respawn after a real death. Tiers are copied on death and only leave the player when they are moved onto a dropped
+     * characteristic, so without this a COMPLETE tier (or one above what the regressed Sequence survives) would outlive the death
+     * and kill the player again. Death has paid for COMPLETE, so it falls to MAJOR, then everything is capped to the survivable tier.
+     */
+    public static void afterDeath(ServerPlayer player) {
+        CorruptionComponent component = get(player);
+        boolean changed = false;
+        for (Map.Entry<String, CorruptionTier> entry : new ArrayList<>(component.getPermanent().entrySet())) {
+            if (entry.getValue() == CorruptionTier.COMPLETE) {
+                component.setTier(entry.getKey(), CorruptionTier.MAJOR);
+                CorruptionEffectRegistry.onTierChanged(player, entry.getKey(), CorruptionTier.MAJOR);
+                changed = true;
+            }
+        }
+        enforceSurvivableTiers(player);
+        if (changed) sync(player);
+    }
     //admin/reset helpers
     public static void clearAll(ServerPlayer player) {
         get(player).clearAll();

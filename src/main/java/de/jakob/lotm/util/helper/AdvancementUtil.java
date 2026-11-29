@@ -27,7 +27,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
@@ -43,6 +45,7 @@ import static de.jakob.lotm.util.BeyonderData.*;
 public class AdvancementUtil {
 
     private static final HashMap<UUID, BeyonderPotion> activeAdvancements = new HashMap<>();
+    private static final HashMap<UUID, ItemStack> drunkPotions = new HashMap<>();
 
     private static final Map<UUID, Long> environmentImmunity = new ConcurrentHashMap<>();
     private static final int IMMUNITY_GRACE_TICKS = 100;
@@ -85,8 +88,9 @@ public class AdvancementUtil {
 
         BeyonderPotion potion = activeAdvancements.get(player.getUUID());
         sendAscension(player, potion.getPathway(), potion.getSequence(), 0, AscensionVisualPacket.CANCEL);
-        if (!player.getInventory().add(potion.getDefaultInstance()))
-            player.drop(potion.getDefaultInstance(), false);
+        ItemStack refund = takeDrunkPotion(player.getUUID(), potion);
+        if (!player.getInventory().add(refund))
+            player.drop(refund, false);
         activeAdvancements.remove(player.getUUID());
 
         int index = player.getInventory().findSlotMatchingItem(PotionItemHandler.EMPTY_BOTTLE.get().getDefaultInstance());
@@ -94,6 +98,10 @@ public class AdvancementUtil {
     }
 
     public static void advance(LivingEntity entity, String pathway, int sequence) {
+        advance(entity, pathway, sequence, null);
+    }
+
+    public static void advance(LivingEntity entity, String pathway, int sequence, @Nullable ItemStack drunkStack) {
         if(playerMap == null) return;
 
         if (entity instanceof Player player && ControllingUtils.isControlling(player)) {
@@ -109,31 +117,20 @@ public class AdvancementUtil {
         // Checked before registering the advancement: a stale entry would hand the potion back on logout
         if (isWeakerPotionOfOwnPathway(entity, pathway, sequence)) return;
 
-        // Corruption rules for potions, also before registering: a potion needs FULL digestion, and a NON-adjacent potion never
-        // switches you, it is taken in like a char of that Sequence (PathwayConflicts.onPotion).
+        // Corruption rules for potions, also before registering: a NON-adjacent potion never switches you, it is taken in
+        // like a char of that Sequence (PathwayConflicts.onPotion). Digestion only affects the failure chance, as before.
         PathwayConflicts.Outcome potionOutcome = PathwayConflicts.Outcome.SAME_PATHWAY;
 
         if (entity instanceof ServerPlayer serverPlayer && isBeyonder(entity)) {
             potionOutcome = PathwayConflicts.onPotion(serverPlayer, pathway, sequence);
-
-            switch (potionOutcome) {
-                case DIGESTION_REQUIRED -> {
-                    refundPotion(serverPlayer, pathway, sequence);
-                    AbilityUtil.sendActionBar(serverPlayer,
-                            Component.literal("You must be fully digested.").withColor(0xa3a3ff));
-                    return;
-                }
-
-                case FATAL -> {
-                    return;
-                }
-                default -> {
-                }
-            }
+            if (potionOutcome == PathwayConflicts.Outcome.FATAL) return;
         }
 
         if (entity instanceof Player player) {
             activeAdvancements.put(player.getUUID(), PotionItemHandler.selectPotionOfPathwayAndSequence(null, pathway, sequence));
+            // the stack actually drunk keeps its components (corruption stamp, story marker), which a default instance would lose
+            if (drunkStack != null && !drunkStack.isEmpty()) drunkPotions.put(player.getUUID(), drunkStack.copyWithCount(1));
+            else drunkPotions.remove(player.getUUID());
         }
 
         float sanity = entity.getData(ModAttachments.SANITY_COMPONENT).getSanity();
@@ -164,13 +161,17 @@ public class AdvancementUtil {
         executeAdvancement(entity, pathway, sequence, failureChance, null);
     }
 
-    /** Hands the potion back (and takes the empty bottle) when it was refused, as onPlayerLeave does. */
-    private static void refundPotion(Player player, String pathway, int sequence) {
-        BeyonderPotion potion = PotionItemHandler.selectPotionOfPathwayAndSequence(null, pathway, sequence);
-        if (potion == null) return;
-        if (!player.getInventory().add(potion.getDefaultInstance())) player.drop(potion.getDefaultInstance(), false);
-        int index = player.getInventory().findSlotMatchingItem(PotionItemHandler.EMPTY_BOTTLE.get().getDefaultInstance());
-        if (index != -1) player.getInventory().removeItem(index, 1);
+    /** The drunk potion stack of a running advancement, or a default instance when it is unknown. Removes the entry. */
+    private static ItemStack takeDrunkPotion(UUID id, @Nullable BeyonderPotion potion) {
+        ItemStack stack = drunkPotions.remove(id);
+        if (stack != null) return stack;
+        return potion == null ? ItemStack.EMPTY : potion.getDefaultInstance();
+    }
+
+    /** Takes in the corruption a brewed potion carries (stamped by BrewingCauldronBlockEntity) once the advancement succeeds. */
+    private static void absorbPotionCorruption(LivingEntity entity, @Nullable BeyonderPotion potion) {
+        ItemStack drunk = takeDrunkPotion(entity.getUUID(), potion);
+        if (entity instanceof ServerPlayer serverPlayer && !drunk.isEmpty()) CorruptedCharacteristics.absorb(serverPlayer, drunk);
     }
 
     /** Corruption makes advancing harder: +5% failure per permanent tier level, added across all pathways. */
@@ -279,9 +280,13 @@ public class AdvancementUtil {
 
         ServerScheduler.scheduleDelayed(finalDuration, () -> {
             if (!activeAdvancements.containsKey(entity.getUUID())) return;
-            activeAdvancements.remove(entity.getUUID());
-            if (entity.isDeadOrDying()) return;
+            BeyonderPotion potion = activeAdvancements.remove(entity.getUUID());
+            if (entity.isDeadOrDying()) {
+                drunkPotions.remove(entity.getUUID());
+                return;
+            }
             BeyonderData.addCharStack(entity, sequence);
+            absorbPotionCorruption(entity, potion);
             sendAscension(entity, finalPathway, finalSequence, finalDuration, AscensionVisualPacket.SUCCESS);
             sendThirdPersonPacket(entity);
         });
@@ -326,21 +331,19 @@ public class AdvancementUtil {
         ServerScheduler.scheduleDelayed(finalDuration, () -> {
             if (!activeAdvancements.containsKey(entity.getUUID())) return;
             BeyonderPotion potion = activeAdvancements.remove(entity.getUUID());
-            if (entity.isDeadOrDying()) return; // died mid-advancement; don't apply the sequence-up
-            if (onSuccessPreSet != null) onSuccessPreSet.run();
-
-            if (entity instanceof ServerPlayer serverPlayer) {
-                var corruption = CorruptionManager.get(serverPlayer);
+            if (entity.isDeadOrDying()) { // died mid-advancement; don't apply the sequence-up
+                drunkPotions.remove(entity.getUUID());
+                return;
             }
+            if (onSuccessPreSet != null) onSuccessPreSet.run();
 
             setBeyonder(entity, finalPathway, finalSequence);
 
             if (entity instanceof ServerPlayer serverPlayer) {
-                var corruption = CorruptionManager.get(serverPlayer);
                 if (onSuccessPostSet != null) onSuccessPostSet.run();
                 PathwayConflicts.updateNonAdjacentOrigin(serverPlayer);
             }
-            if (entity instanceof ServerPlayer serverPlayer && potion != null) CorruptedCharacteristics.absorb(serverPlayer, potion.getDefaultInstance());
+            absorbPotionCorruption(entity, potion);
             sendAscension(entity, finalPathway, finalSequence, finalDuration, AscensionVisualPacket.SUCCESS);
             sendThirdPersonPacket(entity);
 
@@ -380,6 +383,7 @@ public class AdvancementUtil {
         ServerScheduler.scheduleDelayed(deathTime, () -> {
             if (!activeAdvancements.containsKey(entity.getUUID())) return;
             activeAdvancements.remove(entity.getUUID());
+            drunkPotions.remove(entity.getUUID());
             sendAscension(entity, pathway, sequence, duration, AscensionVisualPacket.FAILURE);
             if (!entity.isDeadOrDying())
                 entity.hurt(ModDamageTypes.source(entity.level(), ModDamageTypes.LOOSING_CONTROL), Float.MAX_VALUE);

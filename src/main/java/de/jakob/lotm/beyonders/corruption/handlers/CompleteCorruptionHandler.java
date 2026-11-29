@@ -7,7 +7,9 @@ import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -52,6 +54,12 @@ public final class CompleteCorruptionHandler {
         for (Map.Entry<String, CorruptionTier> entry : component.getPermanent().entrySet()) if (entry.getValue() == CorruptionTier.COMPLETE) return entry.getKey();
         return null;
     }
+    /** A death of any cause ends the countdown; otherwise the old deadline would carry over into the next life. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) doomAt.remove(player.getUUID());
+    }
+
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         doomAt.remove(event.getEntity().getUUID());

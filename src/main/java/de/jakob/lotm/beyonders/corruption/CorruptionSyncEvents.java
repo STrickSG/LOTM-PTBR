@@ -15,6 +15,7 @@ public class CorruptionSyncEvents {
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if (!event.isEndConquered()) CorruptionManager.afterDeath(player);
             CorruptionManager.sync(player);
         }
     }

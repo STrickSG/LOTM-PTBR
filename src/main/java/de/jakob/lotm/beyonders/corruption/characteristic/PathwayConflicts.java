@@ -104,13 +104,10 @@ public final class PathwayConflicts {
     public static Outcome onPotion(ServerPlayer player, String potionPathway, int potionSequence) {
         String own = BeyonderData.getPathway(player, true);
         int ownSequence = BeyonderData.getSequence(player, false, true);
-        float digestion = BeyonderData.getDigestionProgress(player);
         if (!BeyonderData.isBeyonder(player)) {
             return Outcome.SAME_PATHWAY;
         }
-        if (digestion < 1.0f) {
-            return Outcome.DIGESTION_REQUIRED;
-        }
+        // Digestion is not a gate for potions: low digestion only raises the failure chance (AdvancementUtil.calculateFailureChance)
         if (potionPathway.equals(own)) {
             return Outcome.SAME_PATHWAY;
         }

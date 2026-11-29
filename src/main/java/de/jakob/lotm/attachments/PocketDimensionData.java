@@ -39,7 +39,7 @@ public class PocketDimensionData extends SavedData {
             // Create a new pocket dimension location in The End
             // Place them far from 0,0,0 and space them out
             playerPocketLocations.remove(playerUUID);
-            BlockPos newLocation = BorderSlots.free(level, 128, SPACING, 22, playerPocketLocations.values());
+            BlockPos newLocation = BorderSlots.free(level, 128, SPACING, 22, playerPocketLocations.values(), 10000, 10000);
             if (newLocation == null) return null;
             playerPocketLocations.put(playerUUID, newLocation);
             visitedPlayers.remove(playerUUID);
