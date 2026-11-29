@@ -1,16 +1,22 @@
 package de.jakob.lotm.attachments;
 
+import io.netty.buffer.ByteBuf;
+import java.util.List;
+import com.mojang.serialization.Codec;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import de.jakob.lotm.beyonders.permanentWounds.WoundData;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -34,6 +40,69 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+
+    public static final Supplier<AttachmentType<List<ItemStack>>> ARTIFACT_DESIGNS = ATTACHMENT_TYPES.register("artifact_designs",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<WoundData>> WOUNDS = ATTACHMENT_TYPES.register("wounds",
+            () -> AttachmentType.builder(WoundData::new)
+                    .serialize(WoundData.CODEC)
+                    .sync(WoundData.STREAM_CODEC)
+                    .build());
+
+    public static final Supplier<AttachmentType<Set<String>>> BODY_MODIFICATIONS = ATTACHMENT_TYPES.register("body_modifications",
+            () -> AttachmentType.<Set<String>>builder(() -> new HashSet<>())
+                    .serialize(Codec.STRING.listOf().xmap(l -> (Set<String>) new HashSet<>(l), s -> List.copyOf(s)))
+                    .sync(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.<ByteBuf, String, Set<String>>collection(HashSet::new)))
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<String>> DARKNESS_BLOODLINE = ATTACHMENT_TYPES.register("darkness_bloodline",
+            () -> AttachmentType.builder(() -> "")
+                    .serialize(Codec.STRING)
+                    .sync(ByteBufCodecs.STRING_UTF8)
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<String>> GOLEM_DISGUISE = ATTACHMENT_TYPES.register("golem_disguise",
+            () -> AttachmentType.builder(() -> "")
+                    .serialize(Codec.STRING)
+                    .sync(ByteBufCodecs.STRING_UTF8)
+                    .build());
+
+    public static final Supplier<AttachmentType<CompoundTag>> CIVILIZATION_ANCHOR = ATTACHMENT_TYPES.register("civilization_anchor",
+            () -> AttachmentType.builder(() -> new CompoundTag())
+                    .serialize(CompoundTag.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<List<ItemStack>>> RETURNING_ARTIFACTS = ATTACHMENT_TYPES.register("returning_artifacts",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<List<ItemStack>>> INSTALLED_ARTIFACTS = ATTACHMENT_TYPES.register("installed_artifacts",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<List<String>>> INSTALLED_ABILITIES = ATTACHMENT_TYPES.register("installed_abilities",
+            () -> AttachmentType.<List<String>>builder(() -> List.of())
+                    .serialize(Codec.STRING.listOf())
+                    .sync(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()))
+                    .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<ItemStack>> INSTALLED_ARTIFACT = ATTACHMENT_TYPES.register("installed_artifact",
+            () -> AttachmentType.builder(() -> ItemStack.EMPTY)
+                    .serialize(ItemStack.OPTIONAL_CODEC)
+                    .copyOnDeath()
+                    .build());
 
     public static final Supplier<AttachmentType<Set<ResourceLocation>>> INSIDE_NOW = ATTACHMENT_TYPES.register("inside_now",
             () -> AttachmentType.<Set<ResourceLocation>>builder(() -> new HashSet<>()).build());
@@ -136,6 +205,14 @@ public class ModAttachments {
             ATTACHMENT_TYPES.register("book_component", () ->
                     AttachmentType.builder(NewPlayerComponent::new)
                             .serialize(NewPlayerComponent.SERIALIZER)
+                            .copyOnDeath()
+                            .build()
+            );
+
+    public static final Supplier<AttachmentType<CosmeticRewardComponent>> COSMETIC_REWARD_COMPONENT =
+            ATTACHMENT_TYPES.register("cosmetic_reward_component", () ->
+                    AttachmentType.builder(CosmeticRewardComponent::new)
+                            .serialize(CosmeticRewardComponent.SERIALIZER)
                             .copyOnDeath()
                             .build()
             );
@@ -365,6 +442,12 @@ public class ModAttachments {
                             .copyOnDeath()
                             .build()
     );
+    public static final Supplier<AttachmentType<CorruptionComponent>> CORRUPTION_COMPONENT =
+            ATTACHMENT_TYPES.register("corruption_component", () ->
+                    AttachmentType.builder(CorruptionComponent::new)
+                            .serialize(CorruptionComponent.SERIALIZER)
+                            .copyOnDeath()
+                            .build());
 
 
 

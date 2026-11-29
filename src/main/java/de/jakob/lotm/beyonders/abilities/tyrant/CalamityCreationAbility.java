@@ -199,7 +199,7 @@ public class CalamityCreationAbility extends SelectableAbility {
 
         PacketHandler.sendToNearbyPlayers(new PlayPhotonBlockEffectPacket("snow_storm", BlockPos.containing(startPos), 0, 0, 0, 2, null, -1, false, true, null), serverLevel, startPos, 256);
 
-        ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 30), () -> {
+        java.util.UUID snowTask = ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 30), () -> {
             // Damage and Effects
             AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WATER ,damage/2, startPos, true, false);
             AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WIND ,damage/2, startPos, true, false);
@@ -232,6 +232,7 @@ public class CalamityCreationAbility extends SelectableAbility {
                 }
             }
         }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+        de.jakob.lotm.beyonders.abilities.red_priest.weather.WeatherControl.register(entity, serverLevel, startPos, 60 * multiplier(entity), 20 * 30, snowTask, null);
     }
 
     private void createDrought(ServerLevel serverLevel, LivingEntity entity) {
@@ -261,7 +262,7 @@ public class CalamityCreationAbility extends SelectableAbility {
         UUID droughtFx = FxHandler.playCancellable(serverLevel, "drought", startPos, Math.clamp(multiplier, .75, 2));
         AtomicInteger pulses = new AtomicInteger();
 
-        ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 30), () -> {
+        java.util.UUID droughtTask = ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 30), () -> {
             // Damage and Effects
             AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.FIRE ,damage/2, startPos, true, false);
             AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WIND ,damage/2, startPos, true, false);
@@ -315,6 +316,10 @@ public class CalamityCreationAbility extends SelectableAbility {
             FxHandler.cancel(serverLevel, droughtFx);
             FxHandler.play(serverLevel, "drought_end", startPos, Math.clamp(multiplier, .75, 2));
         }, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+        de.jakob.lotm.beyonders.abilities.red_priest.weather.WeatherControl.register(entity, serverLevel, startPos, 90 * multiplier, 20 * 30, droughtTask, () -> {
+            FxHandler.cancel(serverLevel, droughtFx);
+            FxHandler.play(serverLevel, "drought_end", startPos, Math.clamp(multiplier, .75, 2));
+        });
     }
 
     private void createTornados(ServerLevel serverLevel, LivingEntity entity) {

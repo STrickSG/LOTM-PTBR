@@ -1,5 +1,12 @@
 package de.jakob.lotm;
 
+import de.jakob.lotm.entity.client.ability_entities.demoness_pathway.DemonessSnakeRenderer;
+import de.jakob.lotm.gui.custom.knowledge_crafting.KnowledgeCraftingScreen;
+import de.jakob.lotm.entity.client.severed_limb.SeveredLimbEntityRenderer;
+import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactSummonMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignMenu;
+import de.jakob.lotm.gui.custom.manufacturing.IngredientSummonMenu;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.enums.PlayState;
@@ -173,6 +180,12 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactManufacturingMenu;
+import de.jakob.lotm.gui.custom.manufacturing.BodyModificationMenu;
+import de.jakob.lotm.gui.custom.manufacturing.GolemCreationMenu;
+import de.jakob.lotm.gui.custom.manufacturing.KnowledgeSpiritMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ManufacturingScreen;
+import de.jakob.lotm.gui.custom.manufacturing.MythicalManufacturingMenu;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -181,6 +194,10 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import de.jakob.lotm.block.entity.renderer.ArtifactBlockEntityRenderer;
+import de.jakob.lotm.block.entity.renderer.SealingCaseBlockEntityRenderer;
+import de.jakob.lotm.gui.custom.manufacturing.BodyModificationScreen;
+import de.jakob.lotm.block.entity.renderer.ClockworkGateRenderer;
 import de.jakob.lotm.entity.client.creatures.BBCreatureRenderer;
 
 @Mod(LOTMCraft.MOD_ID)
@@ -257,6 +274,7 @@ public class LOTMCraft
         ModStructures.register(modEventBus);
         ModDataComponents.register(modEventBus);
         KnowledgeRecipe.SERIALIZERS.register(modEventBus);
+        de.jakob.lotm.item.custom.FigurineInfusionRecipe.SERIALIZERS.register(modEventBus);
         PotionRecipeItemHandler.registerRecipes(modEventBus);
         BeyonderCharacteristicItemHandler.registerCharacteristics(modEventBus);
         ModAttachments.register(modEventBus);
@@ -291,6 +309,8 @@ public class LOTMCraft
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
+        // Boss definitions are server logic; registering them in client setup left dedicated servers without any.
+        event.enqueueWork(BossRegistry::registerBosses);
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -317,6 +337,7 @@ public class LOTMCraft
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             EntityRenderers.register(ModEntities.FLAMING_SPEAR.get(), FlamingSpearProjectileRenderer::new);
+            EntityRenderers.register(ModEntities.SEVERED_LIMB.get(), SeveredLimbEntityRenderer::new);
             EntityRenderers.register(ModEntities.FIRE_PLATE.get(), FirePlateRenderer::new);
             EntityRenderers.register(ModEntities.SILVER_RAPIER.get(), SilverRapierRenderer::new);
             EntityRenderers.register(ModEntities.TWILIGHT_DOME.get(), TwilightDomeRenderer::new);
@@ -348,6 +369,8 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.SPACE_COLLAPSE.get(), SpaceCollapseRenderer::new);
             EntityRenderers.register(ModEntities.BLACK_HOLE.get(), BlackHoleRenderer::new);
             EntityRenderers.register(ModEntities.WAR_BANNER.get(), WarBannerRenderer::new);
+            EntityRenderers.register(ModEntities.HUNTER_TRAP.get(), de.jakob.lotm.entity.client.ability_entities.red_priest_pathway.HunterTrapRenderer::new);
+            EntityRenderers.register(ModEntities.THROWN_WEAPON.get(), de.jakob.lotm.entity.client.ability_entities.red_priest_pathway.ThrownWeaponRenderer::new);
             EntityRenderers.register(ModEntities.MYSTICAL_DOOR.get(), MysticalDoorRenderer::new);
             EntityRenderers.register(ModEntities.METEOR.get(), MeteorRenderer::new);
             EntityRenderers.register(ModEntities.JUDGMENT_SWORD.get(), JudgmentSwordRenderer::new);
@@ -394,6 +417,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.MIRROR_KINGDOM.get(), de.jakob.lotm.rendering.demoness.MirrorKingdomRenderer::new);
             EntityRenderers.register(ModEntities.CONTROL_BODY_DOUBLE.get(), ControlBodyDoubleRenderer::new);
             EntityRenderers.register(ModEntities.NIGHTMARE_BODY.get(), NightmareBodyRenderer::new);
+            EntityRenderers.register(ModEntities.DEMONESS_SNAKE.get(), DemonessSnakeRenderer::new);
             EntityRenderers.register(ModEntities.RABBIT_OF_KNOWLEDGE.get(), RabbitOfKnowledgeRenderer::new);
             EntityRenderers.register(ModEntities.FORS_WALL.get(), BeyonderNPCRenderer::new);
             EntityRenderers.register(ModEntities.ABYSS_GATE.get(), AbyssDoorRenderer::new);
@@ -431,6 +455,11 @@ public class LOTMCraft
                 EntityRenderers.register(treants.get(i).get(), de.jakob.lotm.entity.client.animated.BbMobRenderer.of(
                         de.jakob.lotm.entity.custom.animated.BbMobs.TREANT_KINDS[i].modelId, 1.1f));
             }
+            var lights = de.jakob.lotm.entity.custom.animated.BbMobs.sevenLights();
+            for (int i = 0; i < lights.size(); i++) {
+                EntityRenderers.register(lights.get(i).get(), de.jakob.lotm.entity.client.animated.SevenLightRenderer.of(
+                        de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.values()[i].id));
+            }
             EntityRenderers.register(ModEntities.DEEP_SEA_NAGA.get(), context -> new BBCreatureRenderer<>(context, "deep_sea_naga", 0f, 0.5f));
             EntityRenderers.register(ModEntities.LAVOS_SQUID.get(), context -> new BBCreatureRenderer<>(context, "lavos_squid", 0.0f, 0.7f));
             EntityRenderers.register(ModEntities.HORNACIS_GOAT.get(), context -> new BBCreatureRenderer<>(context, "hornacis_goat", 180.0f, 0.4f));
@@ -464,8 +493,6 @@ public class LOTMCraft
                                 (controller, state, animSetter) -> PlayState.STOP
                         )
                 );
-
-                BossRegistry.registerBosses();
             });
         }
 
@@ -522,11 +549,26 @@ public class LOTMCraft
             event.register(ModMenuTypes.JUSTICE_PRINCIPLES.get(), JusticePrincipleScreen::new);
             event.register(ModMenuTypes.MALICE_SEED_MENU.get(), MaliceSeedScreen::new);
             event.register(ModMenuTypes.CONCEALED_BUNDLE_MENU.get(), ConcealedBundleScreen::new);
+            event.register(ModMenuTypes.ARTIFACT_MANUFACTURING_MENU.get(), ManufacturingScreen<ArtifactManufacturingMenu>::new);
+            event.register(ModMenuTypes.MYTHICAL_MANUFACTURING_MENU.get(), ManufacturingScreen<MythicalManufacturingMenu>::new);
+            event.register(ModMenuTypes.BODY_MODIFICATION_MENU.get(), BodyModificationScreen::new);
+            event.register(ModMenuTypes.GOLEM_CREATION_MENU.get(), ManufacturingScreen<GolemCreationMenu>::new);
+            event.register(ModMenuTypes.KNOWLEDGE_SPIRIT_MENU.get(), ManufacturingScreen<KnowledgeSpiritMenu>::new);
+            event.register(ModMenuTypes.INGREDIENT_SUMMON_MENU.get(), ManufacturingScreen<IngredientSummonMenu>::new);
+            event.register(ModMenuTypes.ARTIFACT_DESIGN_MENU.get(), ManufacturingScreen<ArtifactDesignMenu>::new);
+            event.register(ModMenuTypes.ARTIFACT_SUMMON_MENU.get(), ManufacturingScreen<ArtifactSummonMenu>::new);
+            event.register(ModMenuTypes.MODIFY_KNOWLEDGE_MENU.get(), ManufacturingScreen<ModifyKnowledgeMenu>::new);
+            event.register(ModMenuTypes.DIVINE_MANUFACTURING_MENU.get(), ManufacturingScreen<ArtifactDesignMenu>::new);
+            event.register(ModMenuTypes.KNOWLEDGE_CRAFTING_MENU.get(), KnowledgeCraftingScreen::new);
         }
 
         @SubscribeEvent
         public static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(ModBlockEntities.RITUALISTIC_TABLE_BE.get(), RitualisticTableBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.ARTIFACT_BLOCK_BE.get(), ArtifactBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.SEALING_CASE_BE.get(), SealingCaseBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.ARTIFACT_GATE_BE.get(), ClockworkGateRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.BREWING_BLOCK_BE.get(), de.jakob.lotm.block.entity.renderer.BrewingCauldronBlockEntityRenderer::new);
             event.registerEntityRenderer(ModEntities.BRIBE_PROJECTILE.get(),
                     ThrownItemRenderer::new);
         }

@@ -136,6 +136,36 @@ public final class Affliction {
     }
 
     @Nullable
+    public static boolean rigid(LivingEntity target) {
+        State state = STATES.get(target.getUUID());
+        return state != null && state.type == Type.RIGIDITY && state.stacks >= 10;
+    }
+
+    @SubscribeEvent
+    public static void onRigidAttack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
+        if (rigid(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onRigidUseItem(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem event) {
+        if (rigid(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onRigidUseBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (rigid(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onRigidBreak(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
+        if (rigid(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onRigidInteract(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (rigid(event.getEntity())) event.setCanceled(true);
+    }
+
     public static Type typeOf(LivingEntity target) {
         State state = STATES.get(target.getUUID());
         return state == null ? null : state.type;
@@ -160,6 +190,7 @@ public final class Affliction {
 
     private static void expose(LivingEntity target, Cloud cloud, long now) {
         if (!cloud.affectsUndead && AbilityUtil.isUndead(target)) return;
+        if (cloud.type == Type.DISEASE && DemonessUtil.isDemoness(target, 5) && target.getRandom().nextFloat() < 0.5f) return;
         State state = STATES.computeIfAbsent(target.getUUID(), k -> new State(target));
         if (state.type != null && state.type != cloud.type) state.stacks = Math.max(1, state.stacks / 2);
         int gain = cloud.custom != null ? Math.max(1, cloud.custom.get(CustomPlague.Stat.VIRULENCE) / 2) : 1;
@@ -214,6 +245,23 @@ public final class Affliction {
             for (LivingEntity target : AbilityUtil.getNearbyEntities(caster, level, center, cloud.radius)) {
                 if (InteractionHandler.isInteractionPossible(new Location(target.position(), level), "blooming", cloud.sequence)
                         && level.random.nextBoolean()) continue;
+                if (cloud.type == Type.DISEASE && DemonicDisease.usesWounds(target)) {
+                    DemonicDisease.infect((net.minecraft.server.level.ServerPlayer) target, caster);
+                    continue;
+                }
+                if (cloud.custom != null && DemonicDisease.usesWounds(target)) {
+                    float chance = 0.04f * cloud.custom.get(CustomPlague.Stat.VIRULENCE);
+                    for (CustomPlague.Stat stat : CustomPlague.Stat.values()) {
+                        if (stat.wound() && cloud.custom.get(stat) > 0) {
+                            de.jakob.lotm.beyonders.permanentWounds.DiseaseHandler.infect(target, stat.disease,
+                                    de.jakob.lotm.beyonders.permanentWounds.WoundData.Severity.MODERATE, chance);
+                        }
+                    }
+                }
+                if (cloud.type == Type.FLESH && DemonicDisease.usesWounds(target)) {
+                    DemonicDisease.infectRot((net.minecraft.server.level.ServerPlayer) target);
+                    continue;
+                }
                 expose(target, cloud, now);
             }
         }
@@ -260,6 +308,11 @@ public final class Affliction {
                 }
             }
             Location location = new Location(target.position(), level);
+            if (DemonicDisease.burnedAway(target)) {
+                iterator.remove();
+                clearEffects(target);
+                continue;
+            }
             if (target.hasEffect(ModEffects.PURIFICATION) || InteractionHandler.isInteractionPossible(location, "purification", state.sequence)
                     || InteractionHandler.isInteractionPossible(location, "cleansing", state.sequence)) {
                 iterator.remove();
@@ -286,6 +339,10 @@ public final class Affliction {
                 if (s >= 11) convulse(target, level);
             }
             case SAPPING -> {
+                if (s >= 8 && target instanceof net.minecraft.server.level.ServerPlayer player && level.getGameTime() % 200 == 0 && DemonicDisease.usesWounds(player)) {
+                    de.jakob.lotm.beyonders.permanentWounds.Wounds.inflict(player, de.jakob.lotm.beyonders.permanentWounds.WoundData.Injury.create("organ_puncture", null,
+                            de.jakob.lotm.beyonders.permanentWounds.WoundData.Organ.values()[level.random.nextInt(6)], de.jakob.lotm.beyonders.permanentWounds.WoundData.Severity.MINOR));
+                }
                 effect(target, MobEffects.WEAKNESS, Math.min(4, s / 3));
                 effect(target, MobEffects.MOVEMENT_SLOWDOWN, Math.min(4, s / 3));
                 effect(target, MobEffects.DIG_SLOWDOWN, Math.min(3, s / 4));
@@ -294,13 +351,16 @@ public final class Affliction {
                 hurt(target, level, caster, 0.15f * s * state.power * 0.5f);
             }
             case RIGIDITY -> {
-                if (state.moved > 0.2) hurt(target, level, caster, (float) (state.moved * s * 0.12 * state.power));
                 state.moved = 0;
-                target.removeEffect(MobEffects.DAMAGE_RESISTANCE);
-                target.removeEffect(MobEffects.FIRE_RESISTANCE);
-                target.removeEffect(MobEffects.ABSORPTION);
-                modifier(target, Attributes.ARMOR, ROT_ARMOR, -Math.min(0.9, s * 0.06));
-                modifier(target, Attributes.ARMOR_TOUGHNESS, ROT_TOUGHNESS, -Math.min(0.9, s * 0.06));
+                effect(target, MobEffects.MOVEMENT_SLOWDOWN, Math.min(6, s / 2));
+                effect(target, MobEffects.DIG_SLOWDOWN, Math.min(4, s / 3));
+                if (s >= 10) {
+                    target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+                    target.hurtMarked = true;
+                    if (target instanceof net.minecraft.server.level.ServerPlayer player) {
+                        de.jakob.lotm.network.PacketHandler.sendToPlayer(player, new de.jakob.lotm.network.packets.toClient.RigidLockPacket(30));
+                    }
+                }
             }
             case FLESH -> {
                 hurt(target, level, caster, (0.8f + s * 0.55f) * state.power);

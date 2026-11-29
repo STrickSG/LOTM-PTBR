@@ -8,6 +8,7 @@ import de.jakob.lotm.attachments.SanityComponent;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightAging;
 
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
@@ -65,7 +66,7 @@ public class SpiritualBaptismAbility extends SelectableAbility {
         if(!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-
+        CorruptionManager.resetMeter(entity);
         performBaptism(entity, entity, serverLevel);
     }
 
@@ -79,7 +80,7 @@ public class SpiritualBaptismAbility extends SelectableAbility {
         if(target == null) {
             target = entity;
         }
-
+        CorruptionManager.resetMeter(target);
         performBaptism(entity, target, serverLevel);
     }
 

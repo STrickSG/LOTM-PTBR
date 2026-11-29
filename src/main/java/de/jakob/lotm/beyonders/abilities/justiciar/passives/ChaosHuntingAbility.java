@@ -1,7 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.justiciar.passives;
 
+import de.jakob.lotm.beyonders.abilities.darkness.bloodline.DarknessBloodline;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
-import de.jakob.lotm.beyonders.abilities.red_priest.CullAbility;
+import de.jakob.lotm.beyonders.abilities.common.SpiritVisionAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,11 @@ public class ChaosHuntingAbility extends PassiveAbility {
     public static final Map<UUID, Set<Entity>> TRACKED = new ConcurrentHashMap<>();
 
     private static final int SCAN_RADIUS = 50;
+
+    @Override
+    public boolean shouldApplyTo(LivingEntity entity) {
+        return super.shouldApplyTo(entity) || DarknessBloodline.has(entity, "justiciar");
+    }
 
     public ChaosHuntingAbility(String id) {
         super(id);
@@ -56,7 +62,7 @@ public class ChaosHuntingAbility extends PassiveAbility {
 
             if (higherRank || disasterPathway) {
                 newTargets.add(candidate);
-                CullAbility.setGlowingForPlayer(candidate, player, true);
+                SpiritVisionAbility.setGlowingForPlayer(candidate, player, true);
             }
         }
 
@@ -64,7 +70,7 @@ public class ChaosHuntingAbility extends PassiveAbility {
         Set<Entity> previous = TRACKED.getOrDefault(player.getUUID(), Collections.emptySet());
         for (Entity old : previous) {
             if (!newTargets.contains(old)) {
-                CullAbility.setGlowingForPlayer(old, player, false);
+                SpiritVisionAbility.setGlowingForPlayer(old, player, false);
             }
         }
 
@@ -76,6 +82,6 @@ public class ChaosHuntingAbility extends PassiveAbility {
         if (!(entity instanceof ServerPlayer player)) return;
         Set<Entity> tracked = TRACKED.remove(player.getUUID());
         if (tracked == null) return;
-        tracked.forEach(e -> CullAbility.setGlowingForPlayer(e, player, false));
+        tracked.forEach(e -> SpiritVisionAbility.setGlowingForPlayer(e, player, false));
     }
 }

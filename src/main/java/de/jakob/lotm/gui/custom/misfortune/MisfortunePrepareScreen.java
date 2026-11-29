@@ -130,8 +130,10 @@ public class MisfortunePrepareScreen extends Screen {
             together = !together;
             rebuildWidgets();
         }).accent(FortuneGui.CYAN_DIM).fullTextTooltip());
+        int highest = MisfortuneGiftingAbility.togetherCeiling(bits, MisfortuneGiftingAbility.joinLines(gifts, choices));
+        line = Math.min(line, highest);
         addRenderableWidget(new FortuneButton(left + third + 4, y, third, 18, Component.translatable("gui.lotmcraft.misfortune_gift.line", line), b -> {
-            line = MisfortuneGiftingAbility.nextShared(line);
+            line = MisfortuneGiftingAbility.nextShared(line, highest);
             rebuildWidgets();
         }).accent(FortuneGui.MISFORTUNE).fullTextTooltip());
         addRenderableWidget(new FortuneButton(left + INNER - third, y, third, 18, Component.translatable("gui.lotmcraft.misfortune_gift.save"), b -> {

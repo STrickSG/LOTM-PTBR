@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error.handler;
 
+import de.jakob.lotm.beyonders.abilities.paragon.passives.AnalysisAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MurphysLawAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -168,7 +169,7 @@ public class DeceitHandler {
     }
 
     public static boolean apply(ServerPlayer caster, LivingEntity target, Collection<DeceitType> types, int casterSeq) {
-        if (types.isEmpty() || target == caster) return false;
+        if (types.isEmpty() || target == caster || AnalysisAbility.immune(target)) return false;
         ServerLevel level = caster.serverLevel();
         int targetSeq = ErrorUtil.seqOf(target);
 
@@ -265,6 +266,7 @@ public class DeceitHandler {
 
     @Nullable
     public static ActiveDeceit getDeceit(LivingEntity target, DeceitType type) {
+        if (AnalysisAbility.immune(target)) return null;
         List<ActiveDeceit> list = active.get(target.getUUID());
         if (list == null) return null;
         long now = target.level().getGameTime();

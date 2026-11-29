@@ -712,7 +712,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         say(owner, "The Devil departs. It will report back in " + p.mission.timerLabel() + ".", 0x9932CC);
     }
     private static BeyonderNPCEntity createDevil(ServerLevel level, int seq, Vec3 pos, UUID ownerId) {
-        BeyonderNPCEntity devil = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false, getRandomBeyonderSkin(), "abyss", seq, false, false);
+        BeyonderNPCEntity devil = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false, BeyonderNPCEntity.RANDOM_SKIN, "abyss", seq, false, false);
         devil.setPos(pos);
         devil.getPersistentData().putBoolean(DEVIL_TAG, true);
         devil.getPersistentData().putUUID("DevilProjectionOwner", ownerId);

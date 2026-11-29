@@ -1,5 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.player.Player;
+import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.beyonders.abilities.twilight_giant.passives.FadingLightAbility;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -64,8 +68,8 @@ public class MidnightPoemAbility extends SelectableAbility {
                 "ability.lotmcraft.midnight_poem.wilt",
                 "ability.lotmcraft.midnight_poem.agitate",
                 "ability.lotmcraft.midnight_poem.console",
-                "ability.lotmcraft.midnight_poem.pacify"
-
+                "ability.lotmcraft.midnight_poem.pacify",
+                "ability.lotmcraft.midnight_poem.fading_light"
         };
     }
 
@@ -77,8 +81,15 @@ public class MidnightPoemAbility extends SelectableAbility {
                     "ability.lotmcraft.midnight_poem.wilt",
                     "ability.lotmcraft.midnight_poem.agitate",
                     "ability.lotmcraft.midnight_poem.console",
+                    "ability.lotmcraft.midnight_poem.fading_light",
             };
-            case 6,5 -> new String[] {
+            case 5 -> new String[] {
+                    "ability.lotmcraft.midnight_poem.lullaby",
+                    "ability.lotmcraft.midnight_poem.wilt",
+                    "ability.lotmcraft.midnight_poem.agitate",
+                    "ability.lotmcraft.midnight_poem.fading_light",
+            };
+            case 6 -> new String[] {
                     "ability.lotmcraft.midnight_poem.lullaby",
                     "ability.lotmcraft.midnight_poem.wilt",
                     "ability.lotmcraft.midnight_poem.agitate",
@@ -93,14 +104,30 @@ public class MidnightPoemAbility extends SelectableAbility {
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
-        switch (abilityIndex) {
-            case 0 -> lullaby(level, entity);
-            case 1 -> wilt(level, entity);
-            case 2 -> agitate(level,entity);
-            case 3 -> console(level,entity);
-            case 4 -> pacify(level,entity);
-
+        String[] names = entity instanceof Player ? getSequenceDependantAbilityNames(BeyonderData.getSequence(entity)) : getAllAbilityNames();
+        if (abilityIndex < 0 || abilityIndex >= names.length) return;
+        switch (names[abilityIndex].substring(names[abilityIndex].lastIndexOf('.') + 1)) {
+            case "lullaby" -> lullaby(level, entity);
+            case "wilt" -> wilt(level, entity);
+            case "agitate" -> agitate(level,entity);
+            case "console" -> console(level,entity);
+            case "pacify" -> pacify(level,entity);
+            case "fading_light" -> fadingLight(level, entity);
         }
+    }
+
+    private static int area(LivingEntity entity, int radius) {
+        return BeyonderData.getSequence(entity) <= 3 ? radius * 8 : radius;
+    }
+
+    private void fadingLight(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        level.playSound(null, entity.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), entity.getSoundSource(), 1.0f, 0.8f);
+        FadingLightAbility.grant(entity, 20 * 30);
+        for (LivingEntity ally : AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), area(entity, 15))) {
+            if (AllyUtil.areAllies(entity, ally)) FadingLightAbility.grant(ally, 20 * 30);
+        }
+        serverLevel.sendParticles(ParticleTypes.ASH, entity.getX(), entity.getY() + 1, entity.getZ(), 60, 3, 1, 3, 0.02);
     }
 
     private void wilt(Level level, LivingEntity entity) {
@@ -132,7 +159,7 @@ public class MidnightPoemAbility extends SelectableAbility {
             return;
 
         level.playSound(null, entity.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), entity.getSoundSource(), 1.0f, 1.0f);
-        List<LivingEntity> targets = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.position(), 35 * (int)(Math.max(multiplier(entity)/20,1)));
+        List<LivingEntity> targets = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.position(), area(entity, 35 * (int)(Math.max(multiplier(entity)/20,1))));
 
         int duration = (20 * 2);
 
@@ -196,7 +223,7 @@ public class MidnightPoemAbility extends SelectableAbility {
         entity.getData(ModAttachments.SANITY_COMPONENT).increaseSanityAndSync(0.1f, entity);
         entity.removeEffect(ModEffects.LOOSING_CONTROL);
 
-        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), 10).forEach(e ->
+        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), area(entity, 10)).forEach(e ->
         {
             e.getData(ModAttachments.SANITY_COMPONENT).increaseSanityAndSync(0.1f, e);
             e.removeEffect(ModEffects.LOOSING_CONTROL);
@@ -220,7 +247,7 @@ public class MidnightPoemAbility extends SelectableAbility {
         ParticleUtil.spawnParticles((ServerLevel) level, ModParticles.CRIMSON_LEAF.get(), entity.position().subtract(0, .2, 0), 500, 7, .01, 7, 0.07);
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), 10).forEach(e ->
+        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), area(entity, 10)).forEach(e ->
         {
             float multiplier_target = multiplier(e);
             float multiplier = multiplier(entity);
@@ -269,7 +296,7 @@ public class MidnightPoemAbility extends SelectableAbility {
         ParticleUtil.spawnParticles((ServerLevel) level, ModParticles.CRIMSON_LEAF.get(), entity.position().subtract(0, .2, 0), 500, 7, .01, 7, 0.07);
 
         int seq = AbilityUtil.getSeqWithArt(entity, this);
-        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), 10 * (int) (Math.max(multiplier(entity)/10,1))).forEach(e ->
+        AbilityUtil.getNearbyEntities(entity, serverLevel, entity.getEyePosition(), area(entity, 10 * (int) (Math.max(multiplier(entity)/10,1)))).forEach(e ->
         {
             Location currentLoc = new Location(entity.position(), serverLevel);
 

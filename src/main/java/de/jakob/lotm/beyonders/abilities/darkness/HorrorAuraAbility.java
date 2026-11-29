@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import java.util.List;
+import java.util.ArrayList;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -112,14 +114,18 @@ public class HorrorAuraAbility extends ToggleAbility {
         int seq = AbilityUtil.getSeqWithArt(entity, this);
         int casterSeq = BeyonderData.getSequence(entity);
         Location loc = new Location(entity.position(), serverLevel);
-        if (InteractionHandler.isInteractionPossible(loc, "purification", seq)) {
+        if (casterSeq != 0 && InteractionHandler.isInteractionPossible(loc, "purification", seq)) {
             ParticleUtil.spawnSphereParticles(serverLevel, ParticleTypes.END_ROD, entity.getEyePosition().subtract(0, .5, 0), 1, 30);
             return;
         }
 
         Map<UUID, Integer> stares = staring.computeIfAbsent(entity.getUUID(), id -> new HashMap<>());
         Set<UUID> seen = new HashSet<>();
-        for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), RADIUS)) {
+        List<LivingEntity> victims = new ArrayList<>(AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), casterSeq == 0 ? 60 : RADIUS));
+        if (casterSeq <= 3 && NightmareAbility.hasActiveNightmare(entity)) {
+            for (LivingEntity dreamer : NightmareAbility.dreamers(entity)) if (!victims.contains(dreamer)) victims.add(dreamer);
+        }
+        for (LivingEntity target : victims) {
             Location targetLoc = new Location(target.position(), serverLevel);
             int targetSeq = BeyonderData.getSequence(target);
             if ("darkness".equals(BeyonderData.getPathway(target)) && targetSeq <= casterSeq) continue;
@@ -146,6 +152,9 @@ public class HorrorAuraAbility extends ToggleAbility {
             BeyonderData.addModifier(target, "horror_aura", .6);
             //target.hurt(ModDamageTypes.source(level, ModDamageTypes.HORROR, entity), baseDamage);
 
+            if (casterSeq == 0 && !looking) {
+                target.getData(ModAttachments.SANITY_COMPONENT.get()).decreaseSanityWithSequenceDifference(sanityAmount(seq) * 0.2f, target, targetSeq, seq);
+            }
             if (!looking) continue;
             target.getData(ModAttachments.SANITY_COMPONENT.get()).decreaseSanityWithSequenceDifference(
                     sanityAmount(seq) * (1f + seconds * 0.35f), target, targetSeq, seq);

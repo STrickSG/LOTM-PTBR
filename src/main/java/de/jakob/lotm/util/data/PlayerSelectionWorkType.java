@@ -8,5 +8,7 @@ public enum PlayerSelectionWorkType {
     DIMENSION_SIGHT,
     FLICKER_REMOVE,
     FLICKER_POSSESS,
-    FLICKER_ANCHOR
+    FLICKER_ANCHOR,
+    GOLEM_POSSESS,
+    GOLEM_ANCHOR
 }

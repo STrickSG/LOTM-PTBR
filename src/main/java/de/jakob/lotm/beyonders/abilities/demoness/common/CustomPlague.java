@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness.common;
 
+import de.jakob.lotm.beyonders.permanentWounds.DiseaseType;
 import net.minecraft.nbt.CompoundTag;
 
 import java.util.Arrays;
@@ -22,20 +23,37 @@ public record CustomPlague(String name, int[] values) {
         ARMOR_ROT(0, 3, 2),
         VIRULENCE(1, 5, 1),
         RADIUS(1, 5, 1),
-        DURATION(1, 5, 1);
+        DURATION(1, 5, 1),
+        INFECTION(0, 1, 2, DiseaseType.INFECTION),
+        TETANUS(0, 1, 2, DiseaseType.TETANUS),
+        COMMON_COLD(0, 1, 1, DiseaseType.COMMON_COLD),
+        PNEUMONIA(0, 1, 3, DiseaseType.PNEUMONIA),
+        FEVER(0, 1, 2, DiseaseType.FEVER),
+        DYSENTERY(0, 1, 2, DiseaseType.DYSENTERY),
+        BLACK_PLAGUE(0, 1, 5, DiseaseType.BLACK_PLAGUE);
 
         public final int min;
         public final int max;
         public final int cost;
+        public final DiseaseType disease;
 
         Stat(int min, int max, int cost) {
+            this(min, max, cost, null);
+        }
+
+        Stat(int min, int max, int cost, DiseaseType disease) {
             this.min = min;
             this.max = max;
             this.cost = cost;
+            this.disease = disease;
+        }
+
+        public boolean wound() {
+            return disease != null;
         }
 
         public String key() {
-            return "gui.lotmcraft.plague_creator.stat." + name().toLowerCase();
+            return wound() ? "gui.lotmcraft.wounds.disease." + disease.id() : "gui.lotmcraft.plague_creator.stat." + name().toLowerCase();
         }
     }
 
@@ -52,7 +70,7 @@ public record CustomPlague(String name, int[] values) {
         return total;
     }
 
-    public static CustomPlague validated(String name, List<Integer> raw) {
+    public static CustomPlague validated(String name, List<Integer> raw, boolean wounds) {
         String trimmed = name == null ? "" : name.strip();
         if (trimmed.isEmpty()) return null;
         if (trimmed.length() > MAX_NAME) trimmed = trimmed.substring(0, MAX_NAME);
@@ -61,7 +79,7 @@ public record CustomPlague(String name, int[] values) {
         int[] values = new int[Stat.values().length];
         for (Stat stat : Stat.values()) {
             int v = stat.ordinal() < raw.size() ? raw.get(stat.ordinal()) : stat.min;
-            values[stat.ordinal()] = Math.max(stat.min, Math.min(stat.max, v));
+            values[stat.ordinal()] = stat.wound() && !wounds ? stat.min : Math.max(stat.min, Math.min(stat.max, v));
         }
         if (cost(values) > BUDGET) return null;
         return new CustomPlague(trimmed, values);

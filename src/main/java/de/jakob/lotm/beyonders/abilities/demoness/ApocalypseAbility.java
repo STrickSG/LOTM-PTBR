@@ -1,7 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionDamageBonus;
 import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
 import de.jakob.lotm.beyonders.abilities.demoness.common.Catastrophe;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -69,7 +71,7 @@ public class ApocalypseAbility extends Ability {
         for (ServerPlayer player : serverLevel.players()) {
             if (player.position().distanceTo(loc) < reach * 1.5) PacketHandler.sendToPlayer(player, new CameraShakePacket(player == entity ? 0.6f : 1.6f, 30));
         }
-
+        CorruptionStatus.apocalypse(entity, 30);
         int ended = Catastrophe.endDurations(serverLevel, entity, loc, reach);
         Map<UUID, Float> doom = new HashMap<>();
         int disrupted = 0;
@@ -78,7 +80,7 @@ public class ApocalypseAbility extends Ability {
             doom.put(target.getUUID(), 1f + 0.4f * marks);
             Catastrophe.disruptFate(entity, target, FATE_SEAL_TICKS);
             disrupted++;
-            if (Catastrophe.recentlyLostControl(target)) Catastrophe.deepenLosingControl(entity, target, 2f);
+            if (Catastrophe.recentlyLostControl(target) || CorruptionDamageBonus.isCorrupted(target)) Catastrophe.deepenLosingControl(entity, target, 2f);
             if (marks > 0) FxHandler.playOnBody(serverLevel, "chaos_vortex", target);
         }
         DemonessUtil.msg(entity, "ability.lotmcraft.apocalypse.ended", ended, disrupted);

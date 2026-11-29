@@ -2,6 +2,7 @@ package de.jakob.lotm.entity.client.beyonder_npc;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
+import de.jakob.lotm.rewards.ContestRewards;
 import de.jakob.lotm.util.shapeShifting.PlayerSkinData;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -27,10 +28,11 @@ public class BeyonderNPCRenderer extends MobRenderer<BeyonderNPCEntity, PlayerMo
 
     @Override
     public void render(BeyonderNPCEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        // switch the active model based on the cached skin data
-        entity.getTargetPlayerUUID().ifPresent(uuid -> {
-            this.model = PlayerSkinData.isSlimModel(uuid) ? slimModel : wideModel;
-        });
+        // switch the active model every frame (the renderer is shared, so it must not keep the last NPC's choice)
+        boolean slim = entity.getTargetPlayerUUID()
+                .map(PlayerSkinData::isSlimModel)
+                .orElseGet(() -> ContestRewards.isSlimSkin(entity.getSkinName()));
+        this.model = slim ? slimModel : wideModel;
 
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }

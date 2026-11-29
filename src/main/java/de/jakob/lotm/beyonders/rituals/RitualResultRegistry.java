@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.rituals;
 
+import de.jakob.lotm.beyonders.rituals.impl.RitualGiveItem;
 import de.jakob.lotm.beyonders.rituals.impl.*;
 
 import javax.annotation.Nullable;
@@ -16,6 +17,7 @@ public final class RitualResultRegistry {
         register("summon_entity", new RitualMagicSummonEntity());
         register("open_portal", new RitualMagicOpenPortal());
         register("higher_sequence_recipe", new RitualHigherSequenceRecipe());
+        register("give_item", new RitualGiveItem());
     }
 
     private RitualResultRegistry() {}

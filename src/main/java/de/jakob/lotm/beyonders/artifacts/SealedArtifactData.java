@@ -17,8 +17,24 @@ public record SealedArtifactData(
         String pathway,
         int sequence,
         List<Ability> abilities,
-        List<NegativeEffect> negativeEffect
+        List<NegativeEffect> negativeEffect,
+        String abilityType
 ) {
+
+    public SealedArtifactData(String pathway, int sequence, List<Ability> abilities, List<NegativeEffect> negativeEffect) {
+        this(pathway, sequence, abilities, negativeEffect, inferType(abilities).name());
+    }
+
+    private static ArtifactAbilityType inferType(List<Ability> abilities) {
+        for (Ability ability : abilities) {
+            if (ability != null) return ability.getArtifactType();
+        }
+        return ArtifactAbilityType.ITEM;
+    }
+
+    public ArtifactAbilityType type() {
+        return ArtifactAbilityType.parse(abilityType);
+    }
 
     public static final Codec<SealedArtifactData> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
@@ -49,7 +65,10 @@ public record SealedArtifactData(
                     Codec.list(NegativeEffect.CODEC)
                             .fieldOf("negative_effect")
                             .orElseGet(() -> NegativeEffect.createDefault()) // Fallback to default
-                            .forGetter(SealedArtifactData::negativeEffect)
-            ).apply(instance, SealedArtifactData::new)
+                            .forGetter(SealedArtifactData::negativeEffect),
+                    Codec.STRING.optionalFieldOf("ability_type", "").forGetter(SealedArtifactData::abilityType)
+            ).apply(instance, (pathway, sequence, abilities, negatives, type) -> type.isEmpty()
+                    ? new SealedArtifactData(pathway, sequence, abilities, negatives)
+                    : new SealedArtifactData(pathway, sequence, abilities, negatives, type))
     );
 }

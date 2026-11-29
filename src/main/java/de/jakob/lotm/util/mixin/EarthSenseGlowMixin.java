@@ -14,5 +14,6 @@ public abstract class EarthSenseGlowMixin {
     @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
     private void lotm$earthSense(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if (EarthTravelClient.senseColor(entity) != null) cir.setReturnValue(true);
+        else if (de.jakob.lotm.rendering.red_priest.RedPriestClient.glowColor(entity) != null) cir.setReturnValue(true);
     }
 }

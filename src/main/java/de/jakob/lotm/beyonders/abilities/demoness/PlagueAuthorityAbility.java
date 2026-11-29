@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.beyonders.permanentWounds.Wounds;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.common.Affliction;
@@ -101,7 +102,7 @@ public class PlagueAuthorityAbility extends SelectableAbility {
             DemonessUtil.msg(player, DemonessUtil.PLAGUE_COLOR, "ability.lotmcraft.plague_authority.full");
             return;
         }
-        PacketHandler.sendToPlayer(player, new OpenPlagueCreatorPacket(CustomPlague.BUDGET, left));
+        PacketHandler.sendToPlayer(player, new OpenPlagueCreatorPacket(CustomPlague.BUDGET, left, Wounds.enabled(player.level())));
     }
 
     private void mindPlague(ServerLevel level, ServerPlayer player) {
@@ -128,7 +129,7 @@ public class PlagueAuthorityAbility extends SelectableAbility {
         if (!(LOTMCraft.abilityHandler.getById("plague_authority_ability") instanceof PlagueAuthorityAbility ability) || !ability.hasAbility(player, false)) return;
         List<CustomPlague> plagues = readPlagues(player);
         if (plagues.size() >= CustomPlague.MAX_PLAGUES) return;
-        CustomPlague plague = CustomPlague.validated(name, values);
+        CustomPlague plague = CustomPlague.validated(name, values, Wounds.enabled(player.level()));
         if (plague == null) {
             DemonessUtil.msg(player, DemonessUtil.PLAGUE_COLOR, "ability.lotmcraft.plague_authority.invalid");
             return;

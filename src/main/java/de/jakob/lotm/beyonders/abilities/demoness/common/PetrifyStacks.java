@@ -64,6 +64,13 @@ public final class PetrifyStacks {
     private PetrifyStacks() {
     }
 
+    public static float regenFactor(LivingEntity target) {
+        State state = STATES.get(target.getUUID());
+        if (state == null || state.caster == null || !(target.level() instanceof net.minecraft.server.level.ServerLevel level)) return 1f;
+        if (!(level.getEntity(state.caster) instanceof LivingEntity caster) || !DemonessUtil.isDemoness(caster, 0)) return 1f;
+        return Math.max(0f, 1f - state.progress / MAX_STACKS);
+    }
+
     public static int stacks(LivingEntity target) {
         State state = STATES.get(target.getUUID());
         return state == null ? 0 : (int) state.progress;
@@ -183,7 +190,12 @@ public final class PetrifyStacks {
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        State state = STATES.remove(event.getEntity().getUUID());
-        if (state != null) unlock(event.getEntity());
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide) return;
+        STATES.remove(entity.getUUID());
+        unlock(entity);
+        entity.removeEffect(ModEffects.PETRIFYING);
+        entity.removeEffect(ModEffects.PETRIFICATION);
+        if (DemonessStatus.has(entity, DemonessStatus.Kind.PETRIFY)) DemonessStatus.clear(entity, DemonessStatus.Kind.PETRIFY);
     }
 }

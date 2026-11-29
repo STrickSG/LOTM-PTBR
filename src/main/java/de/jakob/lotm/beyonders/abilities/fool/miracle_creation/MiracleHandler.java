@@ -17,6 +17,7 @@ import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.DarknessEffectPacket;
 import de.jakob.lotm.network.packets.toClient.HotGroundEffectPacket;
 import de.jakob.lotm.util.BeyonderData;
+import net.minecraft.network.chat.Component;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
@@ -336,6 +337,10 @@ public class MiracleHandler {
     }
 
     private static void summonStructure(ServerLevel level, LivingEntity caster, String structureName, String namespace) {
+        if (!BeyonderData.isGriefingEnabled(caster)) {
+            AbilityUtil.sendActionBar(caster, Component.translatable("lotm.griefing_required").withColor(0xFF5555));
+            return;
+        }
         BlockPos pos = caster.blockPosition();
 
         // Get the structure from registry

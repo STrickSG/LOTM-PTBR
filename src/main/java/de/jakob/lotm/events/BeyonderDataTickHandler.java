@@ -1,5 +1,7 @@
 package de.jakob.lotm.events;
 
+import de.jakob.lotm.beyonders.abilities.demoness.common.PetrifyStacks;
+import de.jakob.lotm.beyonders.permanentWounds.Wounds;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
@@ -119,7 +121,8 @@ public class BeyonderDataTickHandler {
             }
         }
 
-        if(entity.hasData(ModAttachments.SANITY_COMPONENT.get()) && entity.getData(ModAttachments.SANITY_COMPONENT.get()).getSanity() == 0.0f){
+        if(entity.hasData(ModAttachments.SANITY_COMPONENT.get()) && entity.getData(ModAttachments.SANITY_COMPONENT.get()).getSanity() == 0.0f
+                && !(entity instanceof Player && Wounds.enabled(entity.level()))){
             entity.kill();
         }
 
@@ -207,6 +210,7 @@ public class BeyonderDataTickHandler {
             var disabler = player.getData(ModAttachments.REGEN_DISABLER.get());
             if(disabler.isDisabled())
                 amount /= 2;
+            amount *= PetrifyStacks.regenFactor(player);
 
             BeyonderData.incrementSpirituality(player, amount, player.tickCount % 10 == 0);
 

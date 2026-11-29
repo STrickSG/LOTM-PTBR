@@ -86,8 +86,8 @@ public final class DemonessClientState {
         return clientTicks;
     }
 
-    public static void openPlagueCreator(int budget, int slotsLeft) {
-        Minecraft.getInstance().setScreen(new PlagueCreatorScreen(budget, slotsLeft));
+    public static void openPlagueCreator(int budget, int slotsLeft, boolean wounds) {
+        Minecraft.getInstance().setScreen(new PlagueCreatorScreen(budget, slotsLeft, wounds));
     }
 
     @SubscribeEvent

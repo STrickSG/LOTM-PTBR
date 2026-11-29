@@ -282,6 +282,42 @@ public class PotionItemHandler {
 
 
 
+    public static DeferredItem<Item> SAVANT = ITEMS.registerItem("savant_potion", properties ->
+                    new BeyonderPotion(properties, 9, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> ARCHEOLOGIST = ITEMS.registerItem("archeologist_potion", properties ->
+                    new BeyonderPotion(properties, 8, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> APPRAISER = ITEMS.registerItem("appraiser_potion", properties ->
+                    new BeyonderPotion(properties, 7, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> ARTISAN = ITEMS.registerItem("artisan_potion", properties ->
+                    new BeyonderPotion(properties, 6, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> ASTRONOMER = ITEMS.registerItem("astronomer_potion", properties ->
+                    new BeyonderPotion(properties, 5, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> ALCHEMIST = ITEMS.registerItem("alchemist_potion", properties ->
+                    new BeyonderPotion(properties, 4, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> ARCANE_SCHOLAR = ITEMS.registerItem("arcane_scholar_potion", properties ->
+                    new BeyonderPotion(properties, 3, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> KNOWLEDGE_MASTER = ITEMS.registerItem("knowledge_master_potion", properties ->
+                    new BeyonderPotion(properties, 2, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> ILLUMINATOR = ITEMS.registerItem("illuminator_potion", properties ->
+                    new BeyonderPotion(properties, 1, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
     public static DeferredItem<Item> ARBITER = ITEMS.registerItem("arbiter_potion", properties ->
                     new BeyonderPotion(properties, 9, "justiciar"),
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
@@ -616,6 +652,43 @@ public class PotionItemHandler {
 
     public static DeferredItem<Item> PRINCE_OF_ABOLITION_POTION = ITEMS.registerItem("prince_of_abolition_potion", properties ->
                     new BeyonderPotion(properties, 1, "black_emperor"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+
+    public static DeferredItem<Item> SECRETS_SUPPLICANT_POTION = ITEMS.registerItem("secrets_supplicant_potion", properties ->
+                    new BeyonderPotion(properties, 9, "hanged_man"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> LISTENER_POTION = ITEMS.registerItem("listener_potion", properties ->
+                    new BeyonderPotion(properties, 8, "hanged_man"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> SHADOW_ASCETIC_POTION = ITEMS.registerItem("shadow_ascetic_potion", properties ->
+                    new BeyonderPotion(properties, 7, "hanged_man"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> ROSE_BISHOP_POTION = ITEMS.registerItem("rose_bishop_potion", properties ->
+                    new BeyonderPotion(properties, 6, "hanged_man"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> SHEPHERD_POTION = ITEMS.registerItem("shepherd_potion", properties ->
+                    new BeyonderPotion(properties, 5, "hanged_man"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> BLACK_KNIGHT_POTION = ITEMS.registerItem("black_knight_potion", properties ->
+                    new BeyonderPotion(properties, 4, "hanged_man"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> TRINITY_TEMPLAR_POTION = ITEMS.registerItem("trinity_templar_potion", properties ->
+                    new BeyonderPotion(properties, 3, "hanged_man"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> PROFANE_PRESBYTER_POTION = ITEMS.registerItem("profane_presbyter_potion", properties ->
+                    new BeyonderPotion(properties, 2, "hanged_man"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> DARK_ANGEL_POTION = ITEMS.registerItem("dark_angel_potion", properties ->
+                    new BeyonderPotion(properties, 1, "hanged_man"),
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
 

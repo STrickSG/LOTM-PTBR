@@ -1,5 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.beyonders.abilities.demoness.common.CharmStacks;
+import java.util.HashMap;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.ClipContext;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.attachments.AbilityCooldownComponent;
+import de.jakob.lotm.beyonders.abilities.demoness.common.ThreadNetwork;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -42,6 +50,9 @@ public class ThreadManipulationAbility extends SelectableAbility {
     private static final float THREAD_WIDTH = .018f;
     private static final int COCOON_FADE = 10;
     private static final HashSet<UUID> inCocoon = new HashSet<>();
+    private static final double THREAD_RANGE = 16;
+    private static final int STRAND_LIFE = 20 * 120;
+    private static final HashMap<UUID, Long> lastBarrage = new HashMap<>();
 
     public ThreadManipulationAbility(String id) {
         super(id, 1.5f);
@@ -55,6 +66,8 @@ public class ThreadManipulationAbility extends SelectableAbility {
         dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 750f, 360f, 280f, 200f, 150f));
 
         baseDamage = 7f;
+        isHoldable(1, 2);
+        hideHoldBar(2);
     }
 
     @Override
@@ -73,8 +86,17 @@ public class ThreadManipulationAbility extends SelectableAbility {
                 "ability.lotmcraft.threads.binding",
                 "ability.lotmcraft.threads.cocoon",
                 "ability.lotmcraft.threads.shoot",
-                "ability.lotmcraft.threads.scatter"
+                "ability.lotmcraft.threads.scatter",
+                "ability.lotmcraft.threads.soft",
+                "ability.lotmcraft.threads.burst",
+                "ability.lotmcraft.threads.soft_burst"
         };
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] all = getAllAbilityNames();
+        return sequence <= 4 ? all : sequence <= 5 ? java.util.Arrays.copyOf(all, 5) : java.util.Arrays.copyOf(all, 4);
     }
 
     @Override
@@ -86,7 +108,10 @@ public class ThreadManipulationAbility extends SelectableAbility {
             case 0 -> binding((ServerLevel) level, entity);
             case 1 -> cocoon((ServerLevel) level, entity);
             case 2 -> shoot((ServerLevel) level, entity);
-            case 3 -> scatter((ServerLevel) level, entity);
+            case 3 -> spin((ServerLevel) level, entity, false);
+            case 4 -> spin((ServerLevel) level, entity, true);
+            case 5 -> burst((ServerLevel) level, entity, false);
+            case 6 -> burst((ServerLevel) level, entity, true);
         }
     }
 
@@ -98,7 +123,9 @@ public class ThreadManipulationAbility extends SelectableAbility {
 
         inCocoon.add(entity.getUUID());
 
-        int duration = 20 * 5;
+        int used = ThreadNetwork.consume(entity, 5, THREAD_RANGE);
+        int duration = (int) (20 * 5 * (used == 0 ? 0.6 : 1 + used * 0.2));
+        int resistance = used == 0 ? 2 : Math.min(4, 2 + used / 2);
         Location loc = new Location(entity.position(), level);
 
         // strands are spun from all around and woven into a shell, half of them winding up and half down
@@ -152,7 +179,7 @@ public class ThreadManipulationAbility extends SelectableAbility {
             }
 
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 10, false, false, false));
-            entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 2, false, false, false));
+            entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, resistance, false, false, false));
             entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 2, 2, false, false, false));
             entity.setDeltaMovement(new Vec3(0, 0, 0));
             entity.hurtMarked = true;
@@ -256,6 +283,10 @@ public class ThreadManipulationAbility extends SelectableAbility {
         if(AbilityUtil.isTargetSignificantlyWeaker(entitySeq, targetEntitySeq)) {
             duration = 20 * 15;
         }
+        ThreadNetwork.Used threadsUsed = ThreadNetwork.consumeDetailed(entity, 5, THREAD_RANGE);
+        int used = threadsUsed.total();
+        duration = (int) (duration * (used == 0 ? 0.6 : 1 + used * 0.2));
+        for (int i = 0; i < threadsUsed.soft(); i++) CharmStacks.charm(entity, targetEntity, entitySeq, false, false);
 
         if(!BeyonderData.isBeyonder(targetEntity) || BeyonderData.getSequence(targetEntity) - 1 > AbilityUtil.getSeqWithArt(entity, this)) {
             if(targetEntity instanceof Mob) {
@@ -337,57 +368,55 @@ public class ThreadManipulationAbility extends SelectableAbility {
         ServerScheduler.scheduleDelayed(duration, () -> boundEntities.remove(targetEntity.getUUID()));
     }
 
-    private void scatter(ServerLevel level, LivingEntity entity) {
+    private void burst(ServerLevel level, LivingEntity entity, boolean soft) {
+        Vec3 start = entity.position().add(0, entity.getBbHeight() * 0.6, 0);
         int sequence = AbilityUtil.getSeqWithArt(entity, this);
-        Vec3 center = AbilityUtil.getTargetLocation(entity, 32, 1.4f);
-        double radius = Math.min(16, 9 + (6 - Math.min(6, sequence)) * 1.5);
-        int duration = 20 * (45 + (6 - Math.min(6, sequence)) * 10);
-        List<Vec3[]> strands = new ArrayList<>();
-        List<TendrilEntity> threads = new ArrayList<>();
-        for (int i = 0; i < 22; i++) {
-            Vec3 a = webPoint(level, center, radius);
-            Vec3 b = webPoint(level, center, radius);
-            if (a.distanceTo(b) < 3) continue;
-            strands.add(new Vec3[]{a, b});
-            int reach = threadReach(a, b);
-            threads.add(TendrilEntity.spawn(level, TendrilEntity.Kind.THREAD, a, null, b, reach, duration + THREAD_FADE, THREAD_FADE, 0, .014f));
+        int placed = 0;
+        for (int i = 0; i < 16; i++) {
+            double yaw = i * Math.PI * 2 / 16 + random.nextDouble(-0.15, 0.15);
+            double pitch = random.nextDouble(-0.35, 0.5);
+            Vec3 direction = new Vec3(Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch));
+            BlockHitResult hit = level.clip(new ClipContext(start, start.add(direction.scale(24)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+            if (hit.getType() != HitResult.Type.BLOCK) continue;
+            Vec3 end = hit.getLocation();
+            TendrilEntity strand = TendrilEntity.spawn(level, TendrilEntity.Kind.THREAD, start, null, end, threadReach(start, end), STRAND_LIFE + THREAD_FADE, THREAD_FADE, 0, .014f);
+            ThreadNetwork.place(entity, level, start, end, strand, STRAND_LIFE, soft, sequence);
+            placed++;
         }
-        level.playSound(null, BlockPos.containing(center), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.4f, 0.6f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.4f, 0.6f);
         level.playSound(null, entity.blockPosition(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 1f, 0.7f);
-        DemonessUtil.msg(entity, "ability.lotmcraft.threads.scattered");
+        DemonessUtil.msg(entity, "ability.lotmcraft.threads.burst_spread", placed);
+        clearArtifactScaling(entity);
+    }
 
-        Map<UUID, Long> reported = new HashMap<>();
-        ServerScheduler.scheduleForDuration(0, 2, duration, () -> {
-            if (!entity.isAlive()) return;
-            for (LivingEntity victim : AbilityUtil.getNearbyEntities(entity, level, center, radius + 2)) {
-                Vec3 body = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
-                boolean touching = false;
-                for (Vec3[] strand : strands) {
-                    if (distanceToSegment(body, strand[0], strand[1]) < victim.getBbWidth() * 0.5 + victim.getBbHeight() * 0.35) {
-                        touching = true;
-                        break;
-                    }
-                }
-                if (!touching) continue;
-                victim.makeStuckInBlock(Blocks.COBWEB.defaultBlockState(), new Vec3(0.25, 0.05, 0.25));
-                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 5, false, false, false));
-                if (sequence <= 4) PetrifyStacks.add(entity, victim, sequence, 0.08f);
-                long now = level.getGameTime();
-                Long last = reported.get(victim.getUUID());
-                if (last == null || now - last > 60) {
-                    reported.put(victim.getUUID(), now);
-                    level.sendParticles(ParticleTypes.WHITE_ASH, body.x, body.y, body.z, 8, 0.3, 0.4, 0.3, 0.01);
-                    if (entity instanceof ServerPlayer player) {
-                        DemonessUtil.msg(player, "ability.lotmcraft.threads.touched", victim.getName(), victim.getBlockX(), victim.getBlockY(), victim.getBlockZ());
-                        SubordinateUtils.highlightFor(victim, player, 60);
-                        player.playNotifySound(SoundEvents.WOOL_HIT, SoundSource.PLAYERS, 0.8f, 1.6f);
-                    }
-                }
-            }
-        }, () -> {
-            threads.forEach(TendrilEntity::release);
-            clearArtifactScaling(entity);
-        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(center, level)));
+    private void spin(ServerLevel level, LivingEntity entity, boolean soft) {
+        Vec3 eye = entity.getEyePosition();
+        Vec3 look = entity.getLookAngle().normalize();
+        BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(look.scale(32)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+        if (hit.getType() != HitResult.Type.BLOCK) {
+            DemonessUtil.msg(entity, "ability.lotmcraft.threads.no_anchor");
+            return;
+        }
+        Vec3 start = VectorUtil.getRelativePosition(eye.add(look), look, 0, -.35, -.25);
+        Vec3 end = hit.getLocation();
+        int reach = threadReach(start, end);
+        TendrilEntity strand = TendrilEntity.spawn(level, TendrilEntity.Kind.THREAD, start, null, end, reach, STRAND_LIFE + THREAD_FADE, THREAD_FADE, 0, .014f);
+        ThreadNetwork.place(entity, level, start, end, strand, STRAND_LIFE, soft, AbilityUtil.getSeqWithArt(entity, this));
+        level.playSound(null, entity.blockPosition(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.8f, 1.3f);
+        AbilityCooldownComponent cooldowns = entity.getData(ModAttachments.COOLDOWN_COMPONENT);
+        cooldowns.setCooldown(getId(), 10);
+        AbilityCooldownComponent.syncToClient(entity);
+        clearArtifactScaling(entity);
+    }
+
+    @Override
+    public void onHolding(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
+        if (subIndex != 2) return;
+        long now = level.getGameTime();
+        Long last = lastBarrage.get(entity.getUUID());
+        if (last != null && now - last < 4) return;
+        lastBarrage.put(entity.getUUID(), now);
+        if (ThreadNetwork.consume(entity, 1, THREAD_RANGE) == 1) shoot(level, entity);
     }
 
     private Vec3 webPoint(ServerLevel level, Vec3 center, double radius) {

@@ -73,7 +73,7 @@ public class DistortionAbility extends Ability {
         RandomSource random = RandomSource.create();
         if(!BeyonderData.isBeyonder(target)) return true;
         double chance = random.nextDouble();
-        return (chance < EloquenceAbility.calculateMultiplier(BeyonderData.getSequence(entity), BeyonderData.getSequence(target)));
+        return (chance < BlackEmperorEloquenceAbility.calculateMultiplier(BeyonderData.getSequence(entity), BeyonderData.getSequence(target)));
     }
     private void attemptMovementDistort(ServerPlayer distorter, LivingEntity target) {
         if (target == distorter) return;

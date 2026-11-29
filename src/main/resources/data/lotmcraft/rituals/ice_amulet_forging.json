@@ -1,0 +1,49 @@
+{
+  "id": "lotmcraft:ice_amulet_forging",
+  "discovered_from": "lotmcraft:witchs_mirror_grimoire",
+  "candle": "minecraft:light_blue_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:packed_ice",
+      "count": 4
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 4
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Demoness of the frozen mirror",
+      "Beauty that turns every gaze to ice",
+      "Open the way behind the glass."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 4
+  },
+  "particle_color": {
+    "r": 0.6,
+    "g": 0.85,
+    "b": 1.0
+  },
+  "book_color": "AQUA",
+  "duration_ticks": 250,
+  "failure_chance": 0.1,
+  "backlash": {
+    "type": "frost",
+    "power": 4
+  },
+  "result": {
+    "type": "give_item",
+    "params": {
+      "item": "lotmcraft:ice_amulet",
+      "pathway": "demoness",
+      "max_sequence": 4
+    }
+  }
+}

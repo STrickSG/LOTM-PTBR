@@ -4,6 +4,7 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionInfliction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.ability_entities.MeteorEntity;
 import de.jakob.lotm.network.PacketHandler;
@@ -150,6 +151,7 @@ public class FlamesOfTheAbyssAbility extends SelectableAbility {
                         AbilityUtil.damageNearbyEntities(serverLevel, entity, 9, damage, pos, true, false, ModDamageTypes.source(level, ModDamageTypes.ABYSS, entity));
                         AbilityUtil.getNearbyEntities(entity, serverLevel, pos, 1.5)
                                 .forEach(e -> {
+                                    CorruptionInfliction.hit(entity, e, 3f);
                                     e.addEffect(new MobEffectInstance(MobEffects.POISON, 20 * 20, 4));
                                     e.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * 6, 1));
                                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 10, 3));

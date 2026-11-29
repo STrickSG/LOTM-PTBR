@@ -3,6 +3,8 @@ package de.jakob.lotm.beyonders.abilities.red_priest;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.attachments.SanityComponent;
+import net.minecraft.network.chat.Component;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -66,6 +68,7 @@ public class ProvokingAbility extends Ability {
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, (int) (20 * 6* multiplier(entity)), 1, false, false, false));
                 e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int) (20 * 6* multiplier(entity)), 1, false, false, false));
                 e.hurt(ModDamageTypes.source(level, ModDamageTypes.PROVOCATION, entity), baseDamage);
+                attackSanity(entity, e);
             });
 
             if(entity instanceof ServerPlayer player){
@@ -87,6 +90,19 @@ public class ProvokingAbility extends Ability {
             entity.playSound(SoundEvents.WOLF_GROWL, 1.0f, 1);
         }
     }
+
+    private void attackSanity(LivingEntity caster, LivingEntity target) {
+        SanityComponent sanity = target.getData(ModAttachments.SANITY_COMPONENT);
+        if (sanity.getSanity() >= SANITY_THRESHOLD) return;
+        int casterSeq = AbilityUtil.getSeqWithArt(caster, this);
+        sanity.decreaseSanityWithSequenceDifference(SANITY_DAMAGE * multiplier(caster), target, casterSeq, BeyonderData.getSequence(target));
+        if (target instanceof ServerPlayer player) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.provoking_ability.mind_frays").withColor(0xFFc0392b));
+        }
+    }
+
+    private static final float SANITY_THRESHOLD = 0.4f;
+    private static final float SANITY_DAMAGE = 0.05f;
 
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {

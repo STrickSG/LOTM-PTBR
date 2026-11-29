@@ -6,23 +6,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:blood_speckled_black_mosquito",
-          "weight": 45
-        },
+          "name": "lotmcraft:red_chestnut_flower"
+        }
+      ],
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "lotmcraft:red_chestnut_flower",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_grained_walnut",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:poplar_tree_leaf_powder",
-          "weight": 45
+          "condition": "minecraft:random_chance",
+          "chance": 0.35
         }
       ]
     },
@@ -31,29 +21,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:blood_speckled_black_mosquito",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:red_chestnut_flower",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_grained_walnut",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:poplar_tree_leaf_powder",
-          "weight": 45
+          "name": "lotmcraft:deep_grained_walnut"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.5
+          "chance": 0.35
         }
       ]
     },
@@ -62,31 +36,31 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:blood_speckled_black_mosquito",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:red_chestnut_flower",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_grained_walnut",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:poplar_tree_leaf_powder",
-          "weight": 45
+          "name": "lotmcraft:poplar_tree_leaf_powder"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.25
+          "chance": 0.35
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:blood_speckled_black_mosquito"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.16
         }
       ]
     }
-  ]
+  ],
+  "random_sequence": "lotmcraft:entities/spirit_bubbles"
 }

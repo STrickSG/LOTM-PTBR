@@ -82,6 +82,17 @@ public class EnvelopWeaponAbility extends SelectableAbility {
 
     private void enchant(ServerLevel level, LivingEntity entity) {
         ItemStack weapon = entity.getItemInHand(InteractionHand.MAIN_HAND);
+        if (weapon.isEmpty() && HairFightingAbility.active(entity)) {
+            int sequence = AbilityUtil.getSeqWithArt(entity, this);
+            CompoundTag tag = new CompoundTag();
+            tag.putInt("hits", HITS);
+            tag.putInt("seq", sequence);
+            tag.putFloat("power", baseDamage * 0.5f);
+            entity.getPersistentData().put(TAG, tag);
+            level.playSound(null, entity.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.9f, 0.5f);
+            DemonessUtil.msg(entity, DemonessUtil.FLAME_COLOR, "ability.lotmcraft.envelop_weapon.enchanted", HITS);
+            return;
+        }
         if (weapon.isEmpty()) {
             DemonessUtil.msg(entity, DemonessUtil.FLAME_COLOR, "ability.lotmcraft.envelop_weapon.no_weapon");
             return;
@@ -155,6 +166,19 @@ public class EnvelopWeaponAbility extends SelectableAbility {
     private static void strike(LivingEntity attacker, LivingEntity victim) {
         ItemStack weapon = attacker.getItemInHand(InteractionHand.MAIN_HAND);
         CustomData data = weapon.get(DataComponents.CUSTOM_DATA);
+        if ((data == null || !data.contains(TAG)) && weapon.isEmpty() && HairFightingAbility.active(attacker) && attacker.getPersistentData().contains(TAG)) {
+            CompoundTag hair = attacker.getPersistentData().getCompound(TAG);
+            BlackFlame.ignite(victim, attacker, 20 * 8, hair.getFloat("power"), hair.getInt("seq"));
+            int left = hair.getInt("hits") - 1;
+            if (left <= 0) {
+                attacker.getPersistentData().remove(TAG);
+                DemonessUtil.msg(attacker, DemonessUtil.FLAME_COLOR, "ability.lotmcraft.envelop_weapon.faded");
+            } else {
+                hair.putInt("hits", left);
+                DemonessUtil.msg(attacker, DemonessUtil.FLAME_COLOR, "ability.lotmcraft.envelop_weapon.hits_left", left);
+            }
+            return;
+        }
         if (data == null || !data.contains(TAG)) return;
         CompoundTag tag = data.copyTag().getCompound(TAG);
         BlackFlame.ignite(victim, attacker, 20 * 8, tag.getFloat("power"), tag.getInt("seq"));

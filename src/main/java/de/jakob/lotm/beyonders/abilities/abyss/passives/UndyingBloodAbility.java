@@ -214,7 +214,7 @@ public class UndyingBloodAbility extends PassiveAbility {
                 syncIfChanged(player);
                 return;
             }
-            if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+            if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(ModDamageTypes.LOOSING_CONTROL)) return;
             float cost = reviveCost(source);
             float current = blood(player);
             if (current < cost) return;

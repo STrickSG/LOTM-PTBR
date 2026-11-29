@@ -1,5 +1,11 @@
 package de.jakob.lotm.network;
 
+import de.jakob.lotm.network.packets.toClient.OpenMirrorViewScreenPacket;
+import de.jakob.lotm.network.packets.toServer.MirrorViewSelectedPacket;
+import de.jakob.lotm.network.packets.toClient.RigidLockPacket;
+import de.jakob.lotm.network.packets.toClient.CharmPullPacket;
+import de.jakob.lotm.network.packets.toServer.RenameArtifactDesignPacket;
+import de.jakob.lotm.network.packets.toClient.OpenArtifactDesignNamePacket;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.evil.CourtNetwork;
 import de.jakob.lotm.network.packets.toServer.CreateContractPayload;
@@ -18,6 +24,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import de.jakob.lotm.network.packets.toClient.SyncWoundsGamerulePacket;
+import de.jakob.lotm.network.packets.toClient.OpenWoundInspectionPacket;
 
 public class PacketHandler {
 
@@ -80,11 +88,6 @@ public class PacketHandler {
                 (payload, context) -> context.enqueueWork(() -> {
                     de.jakob.lotm.network.packets.handlers.ClientHandler.handleSealSync(payload);
                 })
-        );
-        registrar.playToClient(
-                DarknessSwordSurgeVisualPayload.TYPE,
-                DarknessSwordSurgeVisualPayload.STREAM_CODEC,
-                DarknessSwordSurgeVisualPayload::handle
         );
         registrar.playToClient(
                 de.jakob.lotm.network.packets.toClient.HangedManSensePayload.TYPE,
@@ -478,9 +481,33 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenArtifactDesignNamePacket.TYPE,
+                OpenArtifactDesignNamePacket.STREAM_CODEC,
+                OpenArtifactDesignNamePacket::handle
+        );
+
+        registrar.playToServer(
+                RenameArtifactDesignPacket.TYPE,
+                RenameArtifactDesignPacket.STREAM_CODEC,
+                RenameArtifactDesignPacket::handle
+        );
+
+        registrar.playToClient(
                 OpenDivinationMisleadScreenPacket.TYPE,
                 OpenDivinationMisleadScreenPacket.STREAM_CODEC,
                 OpenDivinationMisleadScreenPacket::handle
+        );
+
+        registrar.playToClient(
+                RigidLockPacket.TYPE,
+                RigidLockPacket.STREAM_CODEC,
+                RigidLockPacket::handle
+        );
+
+        registrar.playToClient(
+                CharmPullPacket.TYPE,
+                CharmPullPacket.STREAM_CODEC,
+                CharmPullPacket::handle
         );
 
         registrar.playToClient(
@@ -514,6 +541,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                OpenWoundInspectionPacket.TYPE,
+                OpenWoundInspectionPacket.STREAM_CODEC,
+                OpenWoundInspectionPacket::handle
+        );
+
+        registrar.playToClient(
+                SyncWoundsGamerulePacket.TYPE,
+                SyncWoundsGamerulePacket.STREAM_CODEC,
+                SyncWoundsGamerulePacket::handle
+        );
+
+        registrar.playToClient(
                 SyncGriefingGamerulePacket.TYPE,
                 SyncGriefingGamerulePacket.STREAM_CODEC,
                 SyncGriefingGamerulePacket::handle
@@ -527,9 +566,30 @@ public class PacketHandler {
 
 
         registrar.playToClient(
-                SyncCullAbilityPacket.TYPE,
-                SyncCullAbilityPacket.STREAM_CODEC,
-                SyncCullAbilityPacket::handle
+                de.jakob.lotm.network.packets.toClient.RedPriestMarkPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.RedPriestMarkPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.RedPriestMarkPacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.FogOfWarZonePacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.FogOfWarZonePacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.FogOfWarZonePacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.OpenPreciseWeaponizationPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.OpenPreciseWeaponizationPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.OpenPreciseWeaponizationPacket::handle
+        );
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.PreciseWeaponizationPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.PreciseWeaponizationPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.PreciseWeaponizationPacket::handle
+        );
+
+        registrar.playToClient(
+                SyncNightmareStatePacket.TYPE,
+                SyncNightmareStatePacket.STREAM_CODEC,
+                SyncNightmareStatePacket::handle
         );
 
         registrar.playToClient(
@@ -843,6 +903,16 @@ public class PacketHandler {
                 DevilWorshipNetwork.OpenSummonScreen::handle
         );
         registrar.playToClient(
+                SyncManufacturingOptionsPacket.TYPE,
+                SyncManufacturingOptionsPacket.STREAM_CODEC,
+                SyncManufacturingOptionsPacket::handle
+        );
+        registrar.playToClient(
+                SyncCorruptionPacket.TYPE,
+                SyncCorruptionPacket.STREAM_CODEC,
+                SyncCorruptionPacket::handle
+        );
+        registrar.playToClient(
                 FearAuraDelayPacket.TYPE,
                 FearAuraDelayPacket.STREAM_CODEC,
                 FearAuraDelayPacket::handle
@@ -857,7 +927,11 @@ public class PacketHandler {
                 CourtNetwork.OpenScreen.STREAM_CODEC,
                 CourtNetwork.OpenScreen::handle
         );
-
+        registrar.playToClient(
+                SyncControlsInversionPacket.TYPE,
+                SyncControlsInversionPacket.STREAM_CODEC,
+                SyncControlsInversionPacket::handle
+        );
     }
 
     private static void registerServerPackets(PayloadRegistrar registrar) {
@@ -885,11 +959,6 @@ public class PacketHandler {
                 de.jakob.lotm.network.packets.toServer.CohortActionPacket.TYPE,
                 de.jakob.lotm.network.packets.toServer.CohortActionPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toServer.CohortActionPacket::handle);
-        registrar.playToServer(
-                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.TYPE,
-                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload.STREAM_CODEC,
-                de.jakob.lotm.network.packets.toServer.DarknessSwordSurgePayload::handle
-        );
 
 
         registrar.playToServer(
@@ -1151,6 +1220,78 @@ public class PacketHandler {
                 RemoveSpatialCagePacket::handle
         );
 
+        registrar.playToServer(
+                DarknessBloodlineChoicePacket.TYPE,
+                DarknessBloodlineChoicePacket.STREAM_CODEC,
+                DarknessBloodlineChoicePacket::handle
+        );
+
+        registrar.playToClient(
+                OpenDarknessBloodlineChoicePacket.TYPE,
+                OpenDarknessBloodlineChoicePacket.STREAM_CODEC,
+                OpenDarknessBloodlineChoicePacket::handle
+        );
+
+        registrar.playToServer(
+                MythicalCreatureChoicePacket.TYPE,
+                MythicalCreatureChoicePacket.STREAM_CODEC,
+                MythicalCreatureChoicePacket::handle
+        );
+
+        registrar.playToClient(
+                OpenMythicalCreatureChoicePacket.TYPE,
+                OpenMythicalCreatureChoicePacket.STREAM_CODEC,
+                OpenMythicalCreatureChoicePacket::handle
+        );
+
+        registrar.playToClient(
+                CharacteristicPassingPacket.TYPE,
+                CharacteristicPassingPacket.STREAM_CODEC,
+                CharacteristicPassingPacket::handle
+        );
+
+        registrar.playToServer(
+                CharacteristicPassingActionPacket.TYPE,
+                CharacteristicPassingActionPacket.STREAM_CODEC,
+                CharacteristicPassingActionPacket::handle
+        );
+
+        registrar.playToClient(
+                MathMazePacket.TYPE,
+                MathMazePacket.STREAM_CODEC,
+                MathMazePacket::handle
+        );
+
+        registrar.playToServer(
+                MathMazeAnswerPacket.TYPE,
+                MathMazeAnswerPacket.STREAM_CODEC,
+                MathMazeAnswerPacket::handle
+        );
+
+        registrar.playToClient(
+                ParagonVfxPacket.TYPE,
+                ParagonVfxPacket.STREAM_CODEC,
+                ParagonVfxPacket::handle
+        );
+
+        registrar.playToClient(
+                ItemHologramPacket.TYPE,
+                ItemHologramPacket.STREAM_CODEC,
+                ItemHologramPacket::handle
+        );
+
+        registrar.playToClient(
+                OpenArtifactForgingPacket.TYPE,
+                OpenArtifactForgingPacket.STREAM_CODEC,
+                OpenArtifactForgingPacket::handle
+        );
+
+        registrar.playToServer(
+                ArtifactForgingResultPacket.TYPE,
+                ArtifactForgingResultPacket.STREAM_CODEC,
+                ArtifactForgingResultPacket::handle
+        );
+
         registrar.playToClient(
                 OpenSpatialCageScreenPacket.TYPE,
                 OpenSpatialCageScreenPacket.STREAM_CODEC,
@@ -1260,6 +1401,16 @@ public class PacketHandler {
                 StructureDivinationSelectedPacket.TYPE,
                 StructureDivinationSelectedPacket.STREAM_CODEC,
                 StructureDivinationSelectedPacket::handle);
+
+        registrar.playToServer(
+                MirrorViewSelectedPacket.TYPE,
+                MirrorViewSelectedPacket.STREAM_CODEC,
+                MirrorViewSelectedPacket::handle);
+
+        registrar.playToClient(
+                OpenMirrorViewScreenPacket.TYPE,
+                OpenMirrorViewScreenPacket.STREAM_CODEC,
+                OpenMirrorViewScreenPacket::handle);
 
         registrar.playToServer(
                 BiomeDivinationSelectedPacket.TYPE,
@@ -1441,6 +1592,11 @@ public class PacketHandler {
                 CourtNetwork.Action.TYPE,
                 CourtNetwork.Action.STREAM_CODEC,
                 CourtNetwork.Action::handle
+        );
+        registrar.playToServer(
+                RequestCorruptionPacket.TYPE,
+                RequestCorruptionPacket.STREAM_CODEC,
+                RequestCorruptionPacket::handle
         );
     }
 

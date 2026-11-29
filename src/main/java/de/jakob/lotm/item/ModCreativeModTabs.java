@@ -29,6 +29,7 @@ public class ModCreativeModTabs {
                         output.accept(ModItems.FOOL_Card.get());
                         output.accept(ModItems.CRYSTAL_BALL.get());
                         output.accept(ModItems.CANE.get());
+                        output.accept(ModItems.METALLIC_FIGURINE.get());
                         //output.accept(ModItems.MYSTICAL_RING.get());
                         output.accept(ModItems.GUIDING_BOOK.get());
                         output.accept(ModItems.INGREDIENT_ENCYCLOPEDIA.get());
@@ -49,6 +50,20 @@ public class ModCreativeModTabs {
                         output.accept(ModItems.CITY_MAP);
                         output.accept(ModBlocks.RITUALISTIC_TABLE);
                         output.accept(ModItems.MYSTERIOUS_SILVER_PLATE);
+                        output.accept(ModBlocks.SEALING_CASE);
+                        output.accept(ModBlocks.ARTIFACT_GATE);
+                        output.accept(ModBlocks.ARTIFACT_GATE_EVERNIGHT);
+                        output.accept(ModBlocks.ARTIFACT_GATE_STEAM);
+                        output.accept(ModBlocks.ARTIFACT_GATE_SUN);
+                        output.accept(ModBlocks.ARTIFACT_GATE_CLOCKWORK);
+                        output.accept(ModItems.BLOOD_LANCET);
+                        output.accept(ModItems.BANDAGE);
+                        output.accept(ModItems.SPLINT);
+                        output.accept(ModItems.BURN_SALVE);
+                        output.accept(ModItems.COLD_COMPRESS);
+                        output.accept(ModItems.SURGICAL_KIT);
+                        output.accept(ModItems.BLANK_CHARM);
+                        output.accept(ModItems.SPIRITUALITY_GEM);
                         ModItems.SPAWN_EGGS.forEach(output::accept);
                     })
                     .build());

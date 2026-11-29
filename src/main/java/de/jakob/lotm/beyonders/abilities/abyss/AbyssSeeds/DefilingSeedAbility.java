@@ -339,8 +339,7 @@ public class DefilingSeedAbility extends SelectableAbility {
     @SubscribeEvent
     public static void onAbilityUsed(AbilityUsedEvent event) {growBy(event.getEntity(), Desire.DESPAIR, DESPAIR_GROWTH_PER_ABILITY);}
     private static void growBy(LivingEntity host, Desire desire, float amount) {
-        if (host == null || !host.isAlive() || host.isRemoved()) return;
-        if (!(host.level() instanceof ServerLevel level)) return;
+        if (host == null || !(host.level() instanceof ServerLevel level)) return;
         MinecraftServer server = level.getServer();
         UUID identity = MaliceSeedAbility.getMaliceIdentity(host);
         if (identity == null) return;

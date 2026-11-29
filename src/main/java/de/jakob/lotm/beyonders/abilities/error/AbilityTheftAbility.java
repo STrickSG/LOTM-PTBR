@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.error;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.TheftHandler;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionTransfer;
 import de.jakob.lotm.events.ProhibitionHandler;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.CopiedAbilityHelper;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
@@ -50,6 +52,7 @@ public class AbilityTheftAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.ability_theft_ability.theft",
                 "ability.lotmcraft.ability_theft_ability.use_stolen",
+                "ability.lotmcraft.ability_theft_ability.steal_corruption",
         };
     }
 
@@ -86,7 +89,24 @@ public class AbilityTheftAbility extends SelectableAbility {
 
         TheftHandler.performAbilityTheft(level, entity, target, random, false, this);
     }
+    private void stealCorruption(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer caster)) return;
+        if (ProhibitionHandler.IsInTheftZone(entity.position(), serverLevel, AbilityUtil.getSeqWithArt(entity, this))) return;
 
+        boolean stolen;
+        ItemStack offHand = caster.getOffhandItem();
+        if (!offHand.isEmpty() && de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics.isCorrupted(offHand)) {
+            stolen = CorruptionTransfer.steal(caster, offHand);
+        } else {
+            LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2, true);
+            if (!(target instanceof ServerPlayer targetPlayer)) {
+                AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.ability_theft.no_target").withColor(0x6d32a8));
+                return;
+            }
+            stolen = CorruptionTransfer.steal(caster, targetPlayer);
+        }
+        AbilityUtil.sendActionBar(entity, Component.literal(stolen ? "You take the corruption into yourself." : "The corruption slips away.").withColor(0x6d32a8));
+    }
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         return NPCAI.attack(entity, NPCAI.castRange(entity)) && NPCAI.targetIsBeyonder(entity) ? 0 : -1;

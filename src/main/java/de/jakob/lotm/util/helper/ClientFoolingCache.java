@@ -2,6 +2,7 @@ package de.jakob.lotm.util.helper;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.effect.ModEffects;
+import de.jakob.lotm.util.ClientCorruptionCache;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -22,7 +23,7 @@ public class ClientFoolingCache {
     @SubscribeEvent
     public static void onMovementInputUpdate(MovementInputUpdateEvent event) {
         if (!(event.getEntity() instanceof LocalPlayer player)) return;
-        if (!player.hasEffect(ModEffects.FOOLING)) return;
+        if (!player.hasEffect(ModEffects.FOOLING) || !ClientCorruptionCache.isControlsInverted()) return;
 
         Input input = event.getInput();
 

@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBlo
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionInfliction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
@@ -186,7 +187,7 @@ public class LanguageOfFoulnessAbility extends SelectableAbility {
         target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, dur, 1, false, false, false));
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, dur, 1, false, false, false));
         target.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, dur, random.nextInt(3), false, false, false));
-        //apply the real Corruption effect once it exists
+        CorruptionInfliction.hit(entity, target, 6f * foulness(entity));
     }
 
     // Confusion: short stun (movement + abilities)

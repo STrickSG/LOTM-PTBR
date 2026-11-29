@@ -1,5 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraft.world.entity.projectile.Projectile;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -153,12 +156,23 @@ public class PetrificationAbility extends SelectableAbility {
             }
             for (Entity other : AbilityUtil.getAllNearbyEntities(entity, level, center, radius[0])) {
                 if (other instanceof LivingEntity living) PetrifyStacks.add(entity, living, sequence, 0.3f);
+                else if (other instanceof Projectile projectile && projectile.getOwner() instanceof LivingEntity shooter
+                        && AbilityUtil.isTargetSignificantlyStronger(sequence, BeyonderData.getSequence(shooter))) {
+                    continue;
+                }
                 else if (!other.getTags().contains("petrified")) {
                     other.addTag("petrified");
                     PacketHandler.sendToAllPlayersInSameLevel(new AddEntityTagPacket("petrified", other.getId()), level);
                 }
             }
         }, () -> clearArtifactScaling(entity), level, () -> AbilityUtil.getTimeInArea(entity, new Location(center, level)));
+    }
+
+    @SubscribeEvent
+    public static void onMythicalGaze(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 5 != 0 || !DemonessUtil.isDemoness(player, 3) || !CharmAbility.mythical(player)) return;
+        LivingEntity target = AbilityUtil.getTargetEntity(player, 40, 1.2f, true);
+        if (target != null) PetrifyStacks.add(player, target, BeyonderData.getSequence(player), 0.32f);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -171,11 +185,6 @@ public class PetrificationAbility extends SelectableAbility {
             return;
         }
         PetrifyStacks.add(event.getEntity(), target, state.sequence, 1.4f);
-    }
-
-    @SubscribeEvent
-    public static void onLivingDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity().hasEffect(ModEffects.PETRIFICATION)) event.setCanceled(true);
     }
 
     @SubscribeEvent

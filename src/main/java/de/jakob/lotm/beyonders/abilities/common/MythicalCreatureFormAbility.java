@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.common;
 
+import net.minecraft.network.chat.Component;
+import de.jakob.lotm.util.PlayableMythicalCreatures;
 import net.minecraft.sounds.SoundEvents;
 
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -97,7 +99,7 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
         }
 
         int seq = BeyonderData.getSequence(entity);
-        if(seq > 2){
+        if(seq > 2 && !PlayableMythicalCreatures.isMythical(entity)){
             var sanity = entity.getData(ModAttachments.SANITY_COMPONENT.get());
             sanity.setSanityAndSync(Math.max(0.0f, sanity.getSanity() - (seq == 4 ? 0.03f : 0.01f)), entity);
         }
@@ -138,6 +140,15 @@ public class MythicalCreatureFormAbility extends ToggleAbility {
             cancel((ServerLevel) level, entity);
             return;
         }
+    }
+
+    @Override
+    public void onAbilityUse(Level level, LivingEntity entity) {
+        if(!level.isClientSide && isActiveForEntity(entity) && PlayableMythicalCreatures.formLocked(entity)) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("lotmcraft.mythical_creature.form_locked").withColor(0xFF5555));
+            return;
+        }
+        super.onAbilityUse(level, entity);
     }
 
     @Override

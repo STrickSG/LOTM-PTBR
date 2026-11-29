@@ -12,6 +12,7 @@ import de.jakob.lotm.beyonders.abilities.error.handler.TheftHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightAging;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionTransfer;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -82,7 +83,8 @@ public class GiftAbility extends SelectableAbility {
                 "ability.lotmcraft.gift_ability.health",
                 "ability.lotmcraft.gift_ability.digestion",
                 "ability.lotmcraft.gift_ability.luck",
-                "ability.lotmcraft.gift_ability.age"
+                "ability.lotmcraft.gift_ability.age",
+                "ability.lotmcraft.gift_ability.corruption",
         };
     }
 
@@ -103,6 +105,7 @@ public class GiftAbility extends SelectableAbility {
             case 3 -> giftDigestion(level, entity);
             case 4 -> giftLuck(level, entity);
             case 5 -> giftAge(level, entity);
+            case 6 -> giftCorruption(level, entity);
         }
     }
 
@@ -121,6 +124,13 @@ public class GiftAbility extends SelectableAbility {
         }
         TwilightAging.setYears(target, targetYears - 10f);
         playGiftFx(entity, target);
+    }
+    private void giftCorruption(Level level, LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return;
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2, true, true);
+        if (!(target instanceof ServerPlayer targetPlayer)) { AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.gift.no_target").withColor(0x6d32a8)); return; }
+        boolean gifted = CorruptionTransfer.gift(player, targetPlayer);
+        AbilityUtil.sendActionBar(entity, Component.translatable(gifted ? "ability.lotmcraft.gift.success" : "ability.lotmcraft.gift.failed", target.getName()).withColor(0x6d32a8));
     }
 
     private void openGiftingMenu(Level level, LivingEntity entity) {

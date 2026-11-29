@@ -1,0 +1,35 @@
+package de.jakob.lotm.beyonders.corruption.effect.error;
+
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.corruption.CorruptionTier;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectProvider;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffects;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+
+// Kleptomania: you cannot let go of items. Anything you try to drop goes straight back into your inventory.
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
+public class MinorErrorCorruptionEffects implements CorruptionEffectProvider {
+
+    @Override public String getPathway() { return "error"; }
+    @Override public void tick(ServerPlayer player, CorruptionTier tier) { }
+    @SubscribeEvent
+    public static void onToss(ItemTossEvent event) {
+        if (!(event.getPlayer() instanceof ServerPlayer player) || !CorruptionEffects.has(player, "error")) return;
+        ItemStack stack = event.getEntity().getItem().copy();
+        player.getInventory().add(stack);
+        if (stack.isEmpty()) {
+            event.setCanceled(true);
+            player.inventoryMenu.sendAllDataToRemote();
+            player.displayClientMessage(Component.literal("You can't bring yourself to let go.")
+                    .withStyle(ChatFormatting.DARK_PURPLE), true);
+        } else {
+            event.getEntity().setItem(stack);
+        }
+    }
+}

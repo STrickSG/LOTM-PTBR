@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness.common;
 
+import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.effect.ModEffects;
@@ -200,7 +202,12 @@ public final class FrostSeal {
 
     @SubscribeEvent
     public static void onAbilityUse(AbilityUseEvent event) {
-        if (isSealed(event.getEntity())) event.setCanceled(true);
+        if (!isSealed(event.getEntity())) return;
+        Ability ability = event.getAbility();
+        if ("black_flame_cleanse_ability".equals(ability.getId())) return;
+        if ("thread_manipulation_ability".equals(ability.getId()) && ability instanceof SelectableAbility threads
+                && threads.getSelectedAbilityIndex(event.getEntity().getUUID()) == 1) return;
+        event.setCanceled(true);
     }
 
     @SubscribeEvent

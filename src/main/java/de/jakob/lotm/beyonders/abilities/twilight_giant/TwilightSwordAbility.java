@@ -132,18 +132,6 @@ public class TwilightSwordAbility extends ToggleAbility {
         tick(level, entity);
     }
 
-    private static void drain(LivingEntity target) {
-        if (target.level().isClientSide()) return;
-        float amount = switch (BeyonderData.getSequence(target)) {
-            case 0 -> 3000f;
-            case 1 -> 2000f;
-            case 2 -> 1000f;
-            default -> 0f;
-        };
-        if (amount <= 0f) return;
-        BeyonderData.reduceSpirituality(target, amount);
-    }
-
     private static double swordDamage(LivingEntity entity) {
         return switch (BeyonderData.getSequence(entity)) {
             case 1 -> SWORD_DAMAGE_S1;
@@ -168,7 +156,6 @@ public class TwilightSwordAbility extends ToggleAbility {
                 .build();
         ItemStack sword = ArsenalOfDawnAbility.create(ModItems.TWILIGHT_SWORD.get(), ArsenalOfDawnAbility.TWILIGHT_SWORD, modifiers);
         sword.set(DataComponents.ITEM_NAME, Component.translatable("item.lotmcraft.twilight_sword").withColor(TwilightAging.TWILIGHT_TEXT));
-        sword.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         return sword;
     }
 
@@ -186,7 +173,6 @@ public class TwilightSwordAbility extends ToggleAbility {
         target.invulnerableTime = 0;
         if (event.getEntity() instanceof ServerPlayer player) {
             TwilightAuthorityAbility.onSwordLeftClick(player, target);
-            drain(player);
         }
     }
 
@@ -260,7 +246,6 @@ public class TwilightSwordAbility extends ToggleAbility {
     private static void pierce(ServerLevel level, LivingEntity attacker, LivingEntity target, float damage) {
         if (!AbilityUtil.mayDamage(attacker, target)) return;
         if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return;
-        drain(attacker);
         target.invulnerableTime = 0;
         DamageSource source = ModDamageTypes.source(level, ModDamageTypes.PHYSICAL_BASED, attacker);
         target.hurt(source, damage);

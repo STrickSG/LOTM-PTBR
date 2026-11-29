@@ -518,7 +518,7 @@ public class DisorderAbility extends SelectableAbility {
         if(!entity.getPersistentData().getBoolean(DOMAIN_TAG)) return false;
         if(!BeyonderData.isBeyonder(target)) return true;
         double chance = random.nextDouble();
-        return (chance < EloquenceAbility.calculateMultiplier(BeyonderData.getSequence(entity), BeyonderData.getSequence(target)));
+        return (chance < BlackEmperorEloquenceAbility.calculateMultiplier(BeyonderData.getSequence(entity), BeyonderData.getSequence(target)));
     }
 
 

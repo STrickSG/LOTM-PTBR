@@ -55,6 +55,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.joml.Vector3f;
+import de.jakob.lotm.network.packets.toClient.SyncWoundsGamerulePacket;
 
 import java.util.Random;
 
@@ -113,6 +114,7 @@ public class PlayerEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new SyncGriefingGamerulePacket(player.level().getGameRules().getBoolean(ModGameRules.ALLOW_GRIEFING)));
             PacketHandler.sendToPlayer(player, new SyncPreLoadGamerulePacket(player.level().getGameRules().getBoolean(ModGameRules.PRE_LOAD_EFFECTS)));
+            PacketHandler.sendToPlayer(player, new SyncWoundsGamerulePacket(player.level().getGameRules().getBoolean(ModGameRules.PERMANENT_WOUNDS)));
 
             if(player instanceof ServerPlayer serverPlayer) {
                 AllyUtil.syncAllyData(serverPlayer);

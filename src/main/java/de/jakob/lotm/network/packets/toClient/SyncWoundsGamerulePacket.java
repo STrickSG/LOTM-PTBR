@@ -1,0 +1,30 @@
+package de.jakob.lotm.network.packets.toClient;
+
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.gamerule.ClientGameruleCache;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+public record SyncWoundsGamerulePacket(boolean enabled) implements CustomPacketPayload {
+    public static final Type<SyncWoundsGamerulePacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "sync_wounds_gamerule_state"));
+
+    public static final StreamCodec<FriendlyByteBuf, SyncWoundsGamerulePacket> STREAM_CODEC =
+            StreamCodec.composite(
+                    ByteBufCodecs.BOOL, SyncWoundsGamerulePacket::enabled,
+                    SyncWoundsGamerulePacket::new
+            );
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(SyncWoundsGamerulePacket packet, IPayloadContext context) {
+        context.enqueueWork(() -> ClientGameruleCache.isPermanentWoundsEnabled = packet.enabled());
+    }
+}

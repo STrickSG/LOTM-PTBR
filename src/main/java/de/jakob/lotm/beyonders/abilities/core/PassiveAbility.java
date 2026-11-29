@@ -92,6 +92,10 @@ public abstract class PassiveAbility {
                 }
             }
         }
+        if (BeyonderData.hasNonAdjAbility(entity, getRequirements())) {
+            cached.put(entity.getUUID(), true);
+            return true;
+        }
 
         if (GrazingHandler.grantsPassive(entity, this)) {
             cached.put(entity.getUUID(), true);

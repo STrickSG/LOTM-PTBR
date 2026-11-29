@@ -12,11 +12,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -25,8 +28,16 @@ public class BrewingCauldronBlock extends BaseEntityBlock {
 
     public static final MapCodec<BrewingCauldronBlock> CODEC = simpleCodec(BrewingCauldronBlock::new);
 
+    public static final BooleanProperty BREWING = BooleanProperty.create("brewing");
+
     public BrewingCauldronBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(BREWING, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(BREWING);
     }
 
     @Override
@@ -79,7 +90,7 @@ public class BrewingCauldronBlock extends BaseEntityBlock {
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         if(level.isClientSide)
-            return null;
+            return createTickerHelper(blockEntityType, ModBlockEntities.BREWING_BLOCK_BE.get(), (l, blockPos, blockState, blockEntity) -> blockEntity.clientTick(l, blockPos, blockState));
 
         return createTickerHelper(blockEntityType, ModBlockEntities.BREWING_BLOCK_BE.get(), (l, blockPos, blockState, blockEntity) -> blockEntity.tick(l, blockPos, blockState));
     }

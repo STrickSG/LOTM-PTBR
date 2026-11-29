@@ -1,5 +1,10 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.util.scheduling.ServerScheduler;
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.core.BlockPos;
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessConcealment;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -9,7 +14,6 @@ import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.DisplayShadowParticlesPacket;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,16 +30,16 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class ShadowConcealmentAbility extends Ability {
+public class ShadowConcealmentAbility extends ToggleAbility {
     public static final HashSet<UUID> invisiblePlayers = new HashSet<>();
 
     public ShadowConcealmentAbility(String id) {
-        super(id, 45);
+        super(id);
         hasOptimalDistance = false;
         autoClear = false;
+        tickRate = 20;
     }
 
     @Override
@@ -45,42 +49,57 @@ public class ShadowConcealmentAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 13;
+        return 3;
     }
-
-    private final DustParticleOptions dust = new DustParticleOptions(
-            new Vector3f(0, 0, 0),
-            2
-    );
 
     @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
-        if(!level.isClientSide) {
-
-            // make invisible
-            invisiblePlayers.add(entity.getUUID());
-            entity.setInvisible(true);
-            entity.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20 * 20, 20, false, false, false));
-
-            if(entity instanceof ServerPlayer player)
-                PacketHandler.sendToPlayer(player, new DisplayShadowParticlesPacket(20 * 20));
-
-            //make visible again
-            AtomicReference<UUID> taskIdRef = new AtomicReference<>();
-            UUID taskId = ServerScheduler.scheduleForDuration(0, 10, 20 * 20, () -> {
-                if(InteractionHandler.isInteractionPossible(new Location(entity.position(), entity.level()), "light_source", AbilityUtil.getSeqWithArt(entity, this))) {
-                    entity.setInvisible(false);
-                    entity.removeEffect(MobEffects.INVISIBILITY);
-                    ServerScheduler.cancel(taskIdRef.get());
-                }
-            }, () -> {
-                invisiblePlayers.remove(entity.getUUID());
-                clearArtifactScaling(entity);
-                }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
-            taskIdRef.set(taskId);
+    public void start(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (lit(serverLevel, entity)) {
+            DemonessUtil.msg(entity, "ability.lotmcraft.shadow_concealment.too_bright");
+            ServerScheduler.scheduleDelayed(1, () -> forceCancel(serverLevel, entity));
+            return;
         }
+        // make invisible
+        invisiblePlayers.add(entity.getUUID());
+        DemonessConcealment.enter(entity);
+        conceal(entity);
     }
 
+    @Override
+    public void tick(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (lit(serverLevel, entity) || InteractionHandler.isInteractionPossible(new Location(entity.position(), level), "light_source", AbilityUtil.getSeqWithArt(entity, this))) {
+            DemonessUtil.msg(entity, "ability.lotmcraft.shadow_concealment.too_bright");
+            cancel(serverLevel, entity);
+            return;
+        }
+        conceal(entity);
+    }
+
+    @Override
+    public void stop(Level level, LivingEntity entity) {
+        if (level.isClientSide) return;
+        //make visible again
+        invisiblePlayers.remove(entity.getUUID());
+        if (!InvisibilityAbility.invisiblePlayers.contains(entity.getUUID())) {
+            entity.setInvisible(false);
+            entity.removeEffect(MobEffects.INVISIBILITY);
+        }
+        DemonessConcealment.leave(entity);
+        clearArtifactScaling(entity);
+    }
+
+    private static boolean lit(ServerLevel level, LivingEntity entity) {
+        BlockPos pos = BlockPos.containing(entity.getEyePosition());
+        if (level.getBrightness(LightLayer.BLOCK, pos) >= 11) return true;
+        return level.isDay() && !level.isRaining() && level.getBrightness(LightLayer.SKY, pos) >= 12;
+    }
+
+    private static void conceal(LivingEntity entity) {
+        entity.setInvisible(true);
+        entity.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 40, 20, false, false, false));
+    }
 
     @SubscribeEvent
     public static void onLivingTarget(LivingChangeTargetEvent event) {
@@ -96,7 +115,7 @@ public class ShadowConcealmentAbility extends Ability {
 
             // Spirit Vision, Spectating, or Cull can see through concealment
             ToggleAbility spiritVision = (ToggleAbility) LOTMCraft.abilityHandler.getById("spirit_vision_ability");
-            if(spiritVision != null && spiritVision.isActiveForEntity(attacker)) {
+            if(spiritVision != null && spiritVision.isActiveForEntity(attacker) && DemonessConcealment.seesThrough(attacker, invisible)) {
                 return;
             }
             Ability spectating = LOTMCraft.abilityHandler.getById("spectating_ability");

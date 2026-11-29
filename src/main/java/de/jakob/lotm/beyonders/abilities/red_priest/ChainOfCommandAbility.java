@@ -56,7 +56,7 @@ public class ChainOfCommandAbility extends SelectableAbility {
         instance = this;
 
         canBeUsedByNPC = false;
-
+        canBeUsedInCharm = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(3, 4, 4, 5, 5));
 

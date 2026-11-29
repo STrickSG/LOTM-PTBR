@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.abyss.passives;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
+import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -28,12 +29,17 @@ public class WordImmunityAbility extends PassiveAbility {
         return new HashMap<>(Map.of("abyss", 3));
     }
 
+    public static boolean immuneToVoice(LivingEntity caster, LivingEntity target) {
+        if (!IMMUNE_ENTITIES.contains(target)) return false;
+        WordImmunityAbility ability = (WordImmunityAbility) PassiveAbilityHandler.getById("word_immunity_abyss_ability");
+        if (ability == null || !ability.shouldApplyTo(target)) return false;
+        return BeyonderData.getSequence(caster) >= BeyonderData.getSequence(target);
+    }
+
     @Override
     public void tick(Level level, LivingEntity entity) {
         IMMUNE_ENTITIES.removeIf(e -> !this.shouldApplyTo(e));
         IMMUNE_ENTITIES.add(entity);
-
-        // Actively remove nausea and blindness as a fallback
         if (entity.hasEffect(MobEffects.CONFUSION)) {
             entity.removeEffect(MobEffects.CONFUSION);
         }
@@ -47,13 +53,11 @@ public class WordImmunityAbility extends PassiveAbility {
         if (!IMMUNE_ENTITIES.contains(event.getEntity())) {
             return;
         }
-
         WordImmunityAbility ability = (WordImmunityAbility) PassiveAbilityHandler.getById("word_immunity_abyss_ability");
         if (!ability.shouldApplyTo(event.getEntity())) {
             IMMUNE_ENTITIES.remove(event.getEntity());
             return;
         }
-
         var effectHolder = event.getEffectInstance().getEffect();
         if (effectHolder == MobEffects.CONFUSION || effectHolder == MobEffects.BLINDNESS) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);

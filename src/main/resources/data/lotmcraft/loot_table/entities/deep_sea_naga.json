@@ -54,12 +54,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:deep_sea_naga_hair_strand",
-          "weight": 1
+          "name": "lotmcraft:deep_sea_naga_hair_strand"
         }
       ],
       "conditions": [
@@ -68,7 +66,7 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.23
         }
       ]
     }

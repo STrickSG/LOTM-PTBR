@@ -65,17 +65,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:shadowless_demonic_wolf_blood",
-          "weight": 5
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:shadowless_demonic_wolf_heart",
-          "weight": 1
+          "name": "lotmcraft:shadowless_demonic_wolf_blood"
         }
       ],
       "conditions": [
@@ -84,7 +77,25 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.3
+          "chance": 0.27
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:another_blood"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.27
         }
       ]
     }

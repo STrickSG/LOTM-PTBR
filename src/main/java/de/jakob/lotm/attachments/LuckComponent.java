@@ -55,6 +55,12 @@ public class LuckComponent implements INBTSerializable<CompoundTag> {
     private boolean foodSaved;
     private int savedFood;
     private float savedSat;
+    private boolean fatesIre;
+
+    private int scaleGain(int amount) {
+        if (!fatesIre || amount == 0) return amount;
+        return amount > 0 ? Math.round(amount * 0.5f) : Math.round(amount * 1.5f);
+    }
 
     public int getLuck() {
         return luck;
@@ -66,11 +72,15 @@ public class LuckComponent implements INBTSerializable<CompoundTag> {
     }
 
     public void addLuck(int amount) {
+        amount = scaleGain(amount);
         this.luck += amount;
         clampHard();
     }
 
+    public void setFatesIre(boolean on) { fatesIre = on; }
+
     public void addLuckWithMax(int amount, int max) {
+        amount = scaleGain(amount);
         if (amount >= 0 && this.luck + amount > max) {
             this.luck = max;
         } else {
@@ -80,6 +90,7 @@ public class LuckComponent implements INBTSerializable<CompoundTag> {
     }
 
     public void addLuckWithMin(int amount, int min) {
+        amount = scaleGain(amount);
         if (amount < 0 && this.luck + amount < min) {
             this.luck = min;
         } else {

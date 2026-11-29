@@ -1,5 +1,12 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.attachments.TransformationComponent;
+import de.jakob.lotm.beyonders.abilities.demoness.common.Enthrallment;
+import net.minecraft.world.phys.Vec3;
+import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.network.packets.toClient.CharmPullPacket;
+import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.MarionetteComponent;
@@ -38,17 +45,16 @@ import java.util.Map;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class CharmAbility extends Ability {
+public class CharmAbility extends ToggleAbility {
 
     private static final HashMap<UUID, UUID> charmed = new HashMap<>();
 
+    private static final double RANGE = 24;
+
     public CharmAbility(String id) {
-        super(id, 2, "charm");
-        optimalDistance = 8.0f;
-        hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 2, 2, 2));
-        hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 750f, 360f, 280f, 200f, 150f, 100f, 40f, 40f));
+        super(id, "charm");
+        tickRate = 20;
+        hasOptimalDistance = false;
     }
 
     @Override
@@ -58,7 +64,7 @@ public class CharmAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 40;
+        return 5;
     }
 
     public static HashMap<UUID, UUID> getCharmed() {
@@ -78,64 +84,64 @@ public class CharmAbility extends Ability {
         }
     }
 
-    @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
-        if (!(level instanceof ServerLevel serverLevel)) return;
-        LivingEntity target = AbilityUtil.getTargetEntity(entity, 15, 1.5f);
-        if (target == null) {
-            DemonessUtil.msg(entity, DemonessUtil.CHARM_COLOR, "ability.lotmcraft.charm.no_target");
-            return;
-        }
-        int sequence = AbilityUtil.getSeqWithArt(entity, this);
-        if (VisionaryHandler.shouldFailAndTrigger(sequence, entity, target, this)) return;
-        if (de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.blocks(entity, target, sequence)) return;
+    public static int cap(int sequence) {
+        return switch (sequence) {
+            case 6 -> 3;
+            case 5 -> 4;
+            case 4 -> 5;
+            case 3 -> 6;
+            case 2 -> 7;
+            case 1 -> 8;
+            default -> sequence <= 0 ? 10 : 2;
+        };
+    }
 
-        CharmStacks.Result result = CharmStacks.charm(entity, target, sequence, true, true);
-        switch (result) {
-            case TOO_STRONG -> DemonessUtil.msg(entity, DemonessUtil.CHARM_COLOR, "ability.lotmcraft.charm.too_strong");
-            case SLID_OFF -> {
-                DemonessUtil.msg(entity, DemonessUtil.CHARM_COLOR, "ability.lotmcraft.charm.slid_off", Math.round(CharmStacks.failureChance(target, sequence) * 100));
-                serverLevel.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.8f, 0.6f);
-                serverLevel.sendParticles(ParticleTypes.SMOKE, target.getX(), target.getEyeY() + 0.3, target.getZ(), 6, 0.2, 0.1, 0.2, 0.01);
+    public static boolean mythical(LivingEntity entity) {
+        TransformationComponent transformation = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
+        return transformation.isTransformed() && transformation.getTransformationIndex() == TransformationComponent.TransformationType.MYTHICAL_CREATURE.getIndex();
+    }
+
+    private static boolean looksAt(LivingEntity viewer, LivingEntity demoness, double threshold) {
+        Vec3 toDemoness = demoness.getEyePosition().subtract(viewer.getEyePosition());
+        double distance = toDemoness.length();
+        if (distance < 1.0E-3) return false;
+        return viewer.getLookAngle().dot(toDemoness.scale(1 / distance)) > threshold && viewer.hasLineOfSight(demoness);
+    }
+
+    @Override
+    public void start(Level level, LivingEntity entity) {
+        if (level.isClientSide) return;
+        DemonessUtil.msg(entity, DemonessUtil.CHARM_COLOR, "ability.lotmcraft.charm.aura_on");
+    }
+
+    @Override
+    public void tick(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        boolean shadowed = sequence <= 4 && ShadowConcealmentAbility.invisiblePlayers.contains(entity.getUUID()) && !InvisibilityAbility.invisiblePlayers.contains(entity.getUUID());
+        if (entity.isInvisible() && !shadowed) return;
+        int cap = cap(sequence) + (mythical(entity) ? 2 : 0);
+        for (LivingEntity viewer : serverLevel.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(RANGE),
+                living -> living != entity && living.isAlive() && !living.isSpectator() && living.distanceTo(entity) <= RANGE)) {
+            if (AllyUtil.areAllies(entity, viewer)) continue;
+            if ((looksAt(viewer, entity, 0.95) || shadowed && viewer.distanceTo(entity) <= 6) && CharmStacks.stacks(viewer) < cap) {
+                if (level.random.nextDouble() >= AbilityUtil.getSequenceResistanceFactor(sequence, BeyonderData.getSequence(viewer))
+                        && CharmStacks.charm(entity, viewer, sequence, false, false) == CharmStacks.Result.CHARMED) {
+                    getCharmed().put(viewer.getUUID(), entity.getUUID());
+                }
             }
-            case ENTHRALLED -> {
-                charmed.remove(target.getUUID());
-                DemonessUtil.msg(entity, DemonessUtil.CHARM_COLOR, "ability.lotmcraft.charm.enthralled", target.getName());
-            }
-            case CHARMED -> {
-                int stacks = CharmStacks.stacks(target);
-                charmed.put(target.getUUID(), entity.getUUID());
-                if (sequence <= 3) CharmStacks.cursePleasure(target, 20 * 20);
-                overpowerControl(serverLevel, entity, target, sequence, stacks);
-                DemonessUtil.msg(entity, DemonessUtil.CHARM_COLOR, "ability.lotmcraft.charm.stacks", target.getName(), stacks, stacks * 10);
-                if (target instanceof ServerPlayer victim) DemonessUtil.msg(victim, DemonessUtil.CHARM_COLOR, "ability.lotmcraft.charm.felt", stacks);
-            }
+            Enthrallment.tryEnthrall(entity, viewer, sequence, cap);
+            int stacks = CharmStacks.stacks(viewer);
+            if (stacks <= 0 || !(viewer instanceof ServerPlayer player) || !looksAt(viewer, entity, 0)) continue;
+            boolean lock = AbilityUtil.isTargetSignificantlyWeaker(sequence, BeyonderData.getSequence(viewer));
+            PacketHandler.sendToPlayer(player, new CharmPullPacket(entity.getId(), stacks / (float) CharmStacks.MAX_STACKS, lock));
         }
     }
 
-    private static void overpowerControl(ServerLevel level, LivingEntity caster, LivingEntity target, int sequence, int stacks) {
-        if (target instanceof Mob mob && stacks >= 3) mob.setTarget(null);
-        DisabledAbilitiesComponent disabled = target.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT);
-        if (disabled.isAbilityUsageDisabled() && (!BeyonderData.isBeyonder(target) || sequence <= BeyonderData.getSequence(target))) {
-            disabled.enableAbilityUsage("battle_hypnosis_disable_beyonder_powers");
-            disabled.enableAbilityUsage("battle_hypnosis_freeze");
-            target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-        }
-        if (stacks < 5) return;
-        if (target instanceof BeyonderNPCEntity npc && npc.isPuppetWarrior() && SubordinateUtils.isSubordinate(target)) {
-            SubordinateUtils.release(target);
-        }
-        MarionetteComponent marionette = target.getData(ModAttachments.MARIONETTE_COMPONENT.get());
-        String controllerId = marionette.getControllerUUID();
-        if (marionette.isMarionette() && controllerId != null && !controllerId.isEmpty()) {
-            Entity controller = level.getEntity(UUID.fromString(controllerId));
-            int controllerSeq = controller instanceof LivingEntity living ? BeyonderData.getSequence(living) : LOTMCraft.NON_BEYONDER_SEQ;
-            if (sequence < controllerSeq) {
-                marionette.setMarionette(false);
-                marionette.setControllerUUID("");
-                target.kill();
-            }
-        }
+    @Override
+    public void stop(Level level, LivingEntity entity) {
+        if (level.isClientSide) return;
+        DemonessUtil.msg(entity, DemonessUtil.CHARM_COLOR, "ability.lotmcraft.charm.aura_off");
     }
 
     @SubscribeEvent
