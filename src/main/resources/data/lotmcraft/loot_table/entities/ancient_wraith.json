@@ -51,32 +51,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:dust_of_ancient_wraiths",
-          "weight": 5
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ancient_wraith_dust",
-          "weight": 5
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:remnant_spirituality_of_ancient_wraiths",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ancient_wraith_artifact",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cursed_artifacts_of_an_ancient_wraith",
-          "weight": 1
+          "name": "lotmcraft:ancient_wraith_artifact"
         }
       ],
       "conditions": [
@@ -85,7 +63,79 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.18
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cursed_artifacts_of_an_ancient_wraith"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.18
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dust_of_ancient_wraiths"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ancient_wraith_dust"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:remnant_spirituality_of_ancient_wraiths"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.13
         }
       ]
     }

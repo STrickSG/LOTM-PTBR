@@ -6,88 +6,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:ancient_wraith_artifact",
-          "weight": 21
-        },
+          "name": "lotmcraft:ankh_gate_ashes"
+        }
+      ],
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ancient_wraith_dust",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cursed_artifacts_of_an_ancient_wraith",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dust_of_ancient_wraiths",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:remnant_spirituality_of_ancient_wraiths",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:crystal_core_of_thousand_armed_wraith",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_world_wraiths_who_died_due_to_the_advancer_deceit",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:trapped_ghost_residue_powder",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:imprisoned_soul",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cloaked_specter_attachment",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cloaked_specter_residual_powder",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snatcher_blood",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snatcher_postmortem_crystal",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_of_depraved_breath",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:de_spiritualized_depraved_breath",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_world_plunderer_dust",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ankh_gate_ashes",
-          "weight": 10
+          "condition": "minecraft:random_chance",
+          "chance": 0.46
         }
       ]
     },
@@ -96,94 +21,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:ancient_wraith_artifact",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ancient_wraith_dust",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cursed_artifacts_of_an_ancient_wraith",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dust_of_ancient_wraiths",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:remnant_spirituality_of_ancient_wraiths",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:crystal_core_of_thousand_armed_wraith",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_world_wraiths_who_died_due_to_the_advancer_deceit",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:trapped_ghost_residue_powder",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:imprisoned_soul",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cloaked_specter_attachment",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cloaked_specter_residual_powder",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snatcher_blood",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snatcher_postmortem_crystal",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_of_depraved_breath",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:de_spiritualized_depraved_breath",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_world_plunderer_dust",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ankh_gate_ashes",
-          "weight": 10
+          "name": "lotmcraft:cloaked_specter_residual_powder"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.5
+          "chance": 0.46
         }
       ]
     },
@@ -192,96 +36,151 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:ancient_wraith_artifact",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ancient_wraith_dust",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cursed_artifacts_of_an_ancient_wraith",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:dust_of_ancient_wraiths",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:remnant_spirituality_of_ancient_wraiths",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:crystal_core_of_thousand_armed_wraith",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_world_wraiths_who_died_due_to_the_advancer_deceit",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:trapped_ghost_residue_powder",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:imprisoned_soul",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cloaked_specter_attachment",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:cloaked_specter_residual_powder",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snatcher_blood",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snatcher_postmortem_crystal",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_of_depraved_breath",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:de_spiritualized_depraved_breath",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:spirit_world_plunderer_dust",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:ankh_gate_ashes",
-          "weight": 10
+          "name": "lotmcraft:de_spiritualized_depraved_breath"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.25
+          "chance": 0.37
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cloaked_specter_attachment"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:imprisoned_soul"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.073
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:trapped_ghost_residue_powder"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.073
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:crystal_core_of_thousand_armed_wraith"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.056
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_of_depraved_breath"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.056
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_world_wraiths_who_died_due_to_the_advancer_deceit"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.04
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:remnant_spirituality_of_ancient_wraiths"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.042
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dust_of_ancient_wraiths"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.033
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ancient_wraith_dust"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.033
         }
       ]
     }
-  ]
+  ],
+  "random_sequence": "lotmcraft:entities/spirit_ghost"
 }

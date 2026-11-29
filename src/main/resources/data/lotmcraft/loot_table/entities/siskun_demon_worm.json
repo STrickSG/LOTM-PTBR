@@ -33,17 +33,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:siskun_demon_worm",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:siskun_demon_worm_nest",
-          "weight": 1
+          "name": "lotmcraft:siskun_demon_worm_nest"
         }
       ],
       "conditions": [
@@ -52,7 +45,25 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.65
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:siskun_demon_worm"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.083
         }
       ]
     }

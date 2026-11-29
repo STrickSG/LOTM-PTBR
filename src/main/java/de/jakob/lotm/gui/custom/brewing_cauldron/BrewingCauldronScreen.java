@@ -3,6 +3,9 @@ package de.jakob.lotm.gui.custom.brewing_cauldron;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.block.entity.BrewingCauldronBlockEntity;
+import net.minecraft.world.item.ItemStack;
+import java.util.ArrayList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -156,8 +159,13 @@ public class BrewingCauldronScreen extends AbstractContainerScreen<BrewingCauldr
         int frameB = (frameA + 1) % LIQ_FRAMES;
         float frac = phase - (float) Math.floor(phase);
 
+        int tint = liquidTint(pt);
+        float tr = ((tint >> 16) & 0xFF) / 255f, tg = ((tint >> 8) & 0xFF) / 255f, tb = (tint & 0xFF) / 255f;
+        float mix = 0.45f * Math.max(brewV, outputReadyTint());
         float dim = Mth.lerp(brewV, 0.62f, 1.0f);
-        float r = dim, gr = dim * 0.96f, b = dim;
+        float r = dim * Mth.lerp(mix, 1f, 0.35f + 0.65f * tr);
+        float gr = dim * 0.96f * Mth.lerp(mix, 1f, 0.35f + 0.65f * tg);
+        float b = dim * Mth.lerp(mix, 1f, 0.35f + 0.65f * tb);
         int px = x + LIQ_X, py = y + LIQ_Y;
         int texH = LIQ_H * LIQ_FRAMES;
 
@@ -166,10 +174,33 @@ public class BrewingCauldronScreen extends AbstractContainerScreen<BrewingCauldr
             draw(g, LIQUID, px, py, 0, frameB * LIQ_H, LIQ_W, LIQ_H, LIQ_W, texH, r, gr, b, frac, false);
         }
 
-        if (brewV > 0.02f) {
-            float a = 0.55f * brewV * (0.85f + 0.15f * Mth.sin(anim * 0.25f));
-            draw(g, LIQUID, px, py, 0, frameA * LIQ_H, LIQ_W, LIQ_H, LIQ_W, texH, 0.75f, 0.35f, 1.0f, a, true);
+        float glowV = Math.max(brewV, outputReadyTint() * 0.6f);
+        if (glowV > 0.02f) {
+            float a = 0.55f * glowV * (0.85f + 0.15f * Mth.sin(anim * 0.25f));
+            float gr2 = Mth.lerp(0.5f, tr, 1f), gg2 = Mth.lerp(0.5f, tg, 1f), gb2 = Mth.lerp(0.5f, tb, 1f);
+            draw(g, LIQUID, px, py, 0, frameA * LIQ_H, LIQ_W, LIQ_H, LIQ_W, texH, gr2, gg2, gb2, a, true);
         }
+    }
+
+    private int liquidTint(float pt) {
+        BrewingCauldronBlockEntity be = menu.blockEntity;
+        if (be == null || be.getVisualPotion() == null) return DEFAULT_TINT;
+        if (hasItem(S_OUTPUT) && !menu.isCrafting()) return be.getPotionColor();
+        float p = Mth.clamp(Mth.lerp(pt, progressO, progress) * 1.3f, 0f, 1f);
+        return lerpColor(DEFAULT_TINT, be.getPotionColor(), p);
+    }
+
+    private static final int DEFAULT_TINT = 0xBF59FF;
+
+    private static int lerpColor(int from, int to, float t) {
+        int r = (int) Mth.lerp(t, (from >> 16) & 0xFF, (to >> 16) & 0xFF);
+        int g = (int) Mth.lerp(t, (from >> 8) & 0xFF, (to >> 8) & 0xFF);
+        int b = (int) Mth.lerp(t, from & 0xFF, to & 0xFF);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    private float outputReadyTint() {
+        return hasItem(S_OUTPUT) && menu.blockEntity != null && menu.blockEntity.getVisualPotion() != null ? 1f : 0f;
     }
 
     private void renderRecipeGhost(GuiGraphics g, int x, int y, float anim) {
@@ -383,8 +414,39 @@ public class BrewingCauldronScreen extends AbstractContainerScreen<BrewingCauldr
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+        renderBrewOverlays(g, partialTick);
         this.renderTooltip(g, mouseX, mouseY);
         renderBrewTooltip(g, mouseX, mouseY);
+    }
+
+    private void renderBrewOverlays(GuiGraphics g, float pt) {
+        float brewV = Mth.lerp(pt, brewO, brew);
+        if (brewV < 0.02f) return;
+        float p = Mth.lerp(pt, progressO, progress);
+
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 260);
+        for (int i = 0; i < SLOT_POS.length; i++) {
+            if (!isIngredientSlot(i) || !hasItem(i)) continue;
+            int sx = leftPos + SLOT_POS[i][0], sy = topPos + SLOT_POS[i][1];
+            g.fill(sx, sy, sx + 16, sy + 16, argb(brewV * p * 0.55f, 0x1C1030));
+        }
+        g.pose().popPose();
+
+        BrewingCauldronBlockEntity be = menu.blockEntity;
+        if (be == null || be.getVisualPotion() == null || hasItem(S_OUTPUT) || p < 0.02f) return;
+        ItemStack ghost = new ItemStack(be.getVisualPotion());
+        float s = Mth.clamp(p, 0f, 1f) * 0.8f * brewV;
+        int cx = leftPos + SLOT_POS[S_OUTPUT][0] + 8, cy = topPos + SLOT_POS[S_OUTPUT][1] + 8;
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 0);
+        g.pose().scale(s, s, 1f);
+        g.renderFakeItem(ghost, -8, -8);
+        g.pose().popPose();
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 260);
+        g.fill(cx - 8, cy - 8, cx + 8, cy + 8, argb(0.45f * (1f - p * 0.5f), 0x1C1030));
+        g.pose().popPose();
     }
 
     private void renderBrewTooltip(GuiGraphics g, int mouseX, int mouseY) {
@@ -397,10 +459,13 @@ public class BrewingCauldronScreen extends AbstractContainerScreen<BrewingCauldr
         int pct = progressTicks * 100 / max;
         float secondsLeft = (max - progressTicks) / 20f;
 
-        List<Component> lines = List.of(
-                Component.literal("Brewing: " + pct + "%").withStyle(ChatFormatting.LIGHT_PURPLE),
-                Component.literal(String.format(Locale.ROOT, "%.1fs remaining", secondsLeft)).withStyle(ChatFormatting.GRAY)
-        );
+        List<Component> lines = new ArrayList<>();
+        BrewingCauldronBlockEntity be = menu.blockEntity;
+        if (be != null && be.getVisualPotion() != null) {
+            lines.add(new ItemStack(be.getVisualPotion()).getHoverName().copy().withColor(be.getPotionColor()));
+        }
+        lines.add(Component.literal("Brewing: " + pct + "%").withStyle(ChatFormatting.LIGHT_PURPLE));
+        lines.add(Component.literal(String.format(Locale.ROOT, "%.1fs remaining", secondsLeft)).withStyle(ChatFormatting.GRAY));
         g.renderComponentTooltip(this.font, lines, mouseX, mouseY);
     }
 

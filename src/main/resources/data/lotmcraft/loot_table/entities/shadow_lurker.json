@@ -34,27 +34,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:midnight_beauty_flower",
-          "weight": 5
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snaring_bell_flower",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sleeper_skull",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:human_skined_shadow_characteristic",
-          "weight": 1
+          "name": "lotmcraft:soul_snaring_bell_flower"
         }
       ],
       "conditions": [
@@ -63,7 +46,61 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.3
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:human_skined_shadow_characteristic"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.11
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deep_sleeper_skull"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.11
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:midnight_beauty_flower"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.24
         }
       ]
     }

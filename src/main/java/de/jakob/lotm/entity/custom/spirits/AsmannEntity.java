@@ -145,7 +145,7 @@ public class AsmannEntity extends Monster {
     public @NotNull ResourceKey<LootTable> getDefaultLootTable() {
         return ResourceKey.create(
                 Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "entities/spirit_asmann")
+                ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "entities/asmann")
         );
     }
 
@@ -325,4 +325,4 @@ public class AsmannEntity extends Monster {
             asmann.telekinesisCooldown = TELEKINESIS_COOLDOWN;
         }
     }
-}
+}

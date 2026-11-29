@@ -29,6 +29,8 @@ public class ModBlocks {
                     .strength(2.0f)
                     .noOcclusion()
                     .sound(SoundType.METAL)
+                    .lightLevel(state -> state.hasProperty(BrewingCauldronBlock.BREWING)
+                            && state.getValue(BrewingCauldronBlock.BREWING) ? 9 : 0)
             ));
 
     public static final DeferredBlock<Block> SEFIRAH_BLOCK = registerBlock("sefirah_block",

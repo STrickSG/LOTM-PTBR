@@ -209,6 +209,14 @@ public class ModAttachments {
                             .build()
             );
 
+    public static final Supplier<AttachmentType<CosmeticRewardComponent>> COSMETIC_REWARD_COMPONENT =
+            ATTACHMENT_TYPES.register("cosmetic_reward_component", () ->
+                    AttachmentType.builder(CosmeticRewardComponent::new)
+                            .serialize(CosmeticRewardComponent.SERIALIZER)
+                            .copyOnDeath()
+                            .build()
+            );
+
     public static final Supplier<AttachmentType<SanityComponent>> SANITY_COMPONENT =
             ATTACHMENT_TYPES.register("sanity_component", () ->
                     AttachmentType.builder(SanityComponent::new)

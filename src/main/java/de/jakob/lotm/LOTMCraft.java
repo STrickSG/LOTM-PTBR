@@ -568,6 +568,7 @@ public class LOTMCraft
             event.registerBlockEntityRenderer(ModBlockEntities.ARTIFACT_BLOCK_BE.get(), ArtifactBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.SEALING_CASE_BE.get(), SealingCaseBlockEntityRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.ARTIFACT_GATE_BE.get(), ClockworkGateRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.BREWING_BLOCK_BE.get(), de.jakob.lotm.block.entity.renderer.BrewingCauldronBlockEntityRenderer::new);
             event.registerEntityRenderer(ModEntities.BRIBE_PROJECTILE.get(),
                     ThrownItemRenderer::new);
         }
