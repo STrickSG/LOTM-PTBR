@@ -190,7 +190,12 @@ public final class PetrifyStacks {
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        State state = STATES.remove(event.getEntity().getUUID());
-        if (state != null) unlock(event.getEntity());
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide) return;
+        STATES.remove(entity.getUUID());
+        unlock(entity);
+        entity.removeEffect(ModEffects.PETRIFYING);
+        entity.removeEffect(ModEffects.PETRIFICATION);
+        if (DemonessStatus.has(entity, DemonessStatus.Kind.PETRIFY)) DemonessStatus.clear(entity, DemonessStatus.Kind.PETRIFY);
     }
 }

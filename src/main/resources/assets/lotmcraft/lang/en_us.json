@@ -7066,5 +7066,9 @@
   "ability.lotmcraft.threads.burst": "Thread Burst",
   "ability.lotmcraft.threads.soft_burst": "Soft Thread Burst",
   "ability.lotmcraft.threads.burst_spread": "%s threads burst out around you",
-  "entity.lotmcraft.demoness_snake": "Serpent"
+  "entity.lotmcraft.demoness_snake": "Serpent",
+  "ability.lotmcraft.ruler_of_mirror_world_ability": "Ruler of Mirror World",
+  "ability.lotmcraft.ruler_of_mirror_world_ability.description": "As long as the Mirror World stands, you cannot die. Only after someone shatters the Mirror World around you (Shatter Mirror World) can you be killed, and only within the next 10 seconds.",
+  "ability.lotmcraft.ruler_of_mirror_world.saved": "The Mirror World refuses to let you die",
+  "ability.lotmcraft.ruler_of_mirror_world.shattered": "The Mirror World is shattered! For 10 seconds you can die"
 }

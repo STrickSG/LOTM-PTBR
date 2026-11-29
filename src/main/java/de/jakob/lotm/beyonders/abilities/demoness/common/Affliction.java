@@ -249,6 +249,15 @@ public final class Affliction {
                     DemonicDisease.infect((net.minecraft.server.level.ServerPlayer) target, caster);
                     continue;
                 }
+                if (cloud.custom != null && DemonicDisease.usesWounds(target)) {
+                    float chance = 0.04f * cloud.custom.get(CustomPlague.Stat.VIRULENCE);
+                    for (CustomPlague.Stat stat : CustomPlague.Stat.values()) {
+                        if (stat.wound() && cloud.custom.get(stat) > 0) {
+                            de.jakob.lotm.beyonders.permanentWounds.DiseaseHandler.infect(target, stat.disease,
+                                    de.jakob.lotm.beyonders.permanentWounds.WoundData.Severity.MODERATE, chance);
+                        }
+                    }
+                }
                 if (cloud.type == Type.FLESH && DemonicDisease.usesWounds(target)) {
                     DemonicDisease.infectRot((net.minecraft.server.level.ServerPlayer) target);
                     continue;

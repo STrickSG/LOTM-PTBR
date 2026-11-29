@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.beyonders.abilities.demoness.passives.RulerOfMirrorWorldAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.beyonders.abilities.demoness.mirror.MirrorClones;
@@ -154,7 +155,7 @@ public class MirrorWorldOwnerAbility extends SelectableAbility {
             BlockPos near = BlockPos.containing(entity.getX() + Math.cos(angle) * distance, entity.getY(), entity.getZ() + Math.sin(angle) * distance);
             Vec3 spot = MirrorWorld.standNear(level, near, entity.blockPosition());
             BeyonderNPCEntity creature = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, true,
-                    CREATURE_SKINS[random.nextInt(CREATURE_SKINS.length)], "demoness", 4 + random.nextInt(3), false, false);
+                    CREATURE_SKINS[random.nextInt(CREATURE_SKINS.length)], "demoness", 1 + random.nextInt(2), false, false);
             creature.setQuestId("");
             creature.setShouldDrop(false);
             creature.getPersistentData().putBoolean("Initialized", true);
@@ -174,6 +175,7 @@ public class MirrorWorldOwnerAbility extends SelectableAbility {
     }
 
     public static void shatterFusion(ServerLevel level, Vec3 center, double radius) {
+        RulerOfMirrorWorldAbility.shatter(level, center, radius);
         FuseToggleAbility fuse = FuseToggleAbility.get();
         if (fuse == null) return;
         for (LivingEntity fused : level.getEntitiesOfClass(LivingEntity.class, net.minecraft.world.phys.AABB.ofSize(center, radius * 2, radius * 2, radius * 2),
