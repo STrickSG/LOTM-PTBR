@@ -118,5 +118,8 @@ public class EffectRegistry {
         register(EffectIds.TWILIGHT_RING, TwilightRingEffect::new, 30);
         register(EffectIds.TWILIGHT_FLARE, TwilightFlareEffect::new, 30);
         register(EffectIds.TWILIGHT_AURA, TwilightAuraEffect::new, 30);
+        register(EffectIds.SHATTERED_GLASS, de.jakob.lotm.rendering.red_priest.ShatteredGlassEffect::new, de.jakob.lotm.rendering.red_priest.ShatteredGlassEffect.DURATION);
+        register(EffectIds.WAR_AUTHORITY, de.jakob.lotm.rendering.red_priest.WarAuthorityEffect::new, de.jakob.lotm.rendering.red_priest.WarAuthorityEffect.DURATION);
+        register(EffectIds.CALM_SKY, de.jakob.lotm.rendering.red_priest.CalmSkyEffect::new, de.jakob.lotm.rendering.red_priest.CalmSkyEffect.DURATION);
     }
 }

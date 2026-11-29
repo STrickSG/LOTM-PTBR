@@ -73,5 +73,25 @@ public final class BossRegistry {
                         .barOverlay(BossEvent.BossBarOverlay.NOTCHED_10)
                         .build()
         );
+
+        var lights = de.jakob.lotm.entity.custom.animated.BbMobs.sevenLights();
+        var kinds = de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.values();
+        for (int i = 0; i < lights.size(); i++) {
+            var light = kinds[i];
+            Component name = Component.translatable("entity.lotmcraft." + light.id);
+            register(
+                    lights.get(i).get(),
+                    BossDefinition.builder()
+                            .hostility(BossDefinition.Hostility.RETALIATE)
+                            .idleBehavior(BossDefinition.IdleBehavior.WANDER, 2.0)
+                            .meleeFallback(false)
+                            .alert(name.copy().withColor(light.color),
+                                    Component.translatable("lotmcraft.seven_lights." + light.id + ".title"), 6, 40, 10)
+                            .barTitle(name)
+                            .barColor(light.bar)
+                            .barOverlay(BossEvent.BossBarOverlay.NOTCHED_10)
+                            .build()
+            );
+        }
     }
 }

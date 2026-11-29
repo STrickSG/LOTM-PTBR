@@ -1596,6 +1596,116 @@ public class PotionRecipes {
                                 .selectCharacteristicOfPathwayAndSequence("twilight_giant", 1)
                 ))
         ));
+
+        // ---------------- Hanged Man pathway ----------------
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.SECRETS_SUPPLICANT_POTION.get(),
+                new ItemStack(ModIngredients.MIDNIGHT_BEAUTY_FLOWER.get()),
+                new ItemStack(ModIngredients.POISON_HEMLOCK.get()),
+                new ItemStack(Items.INK_SAC),
+                new ItemStack(Items.CANDLE),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hanged_man", 9)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.LISTENER_POTION.get(),
+                new ItemStack(ModIngredients.SPIRIT_OF_DEPRAVED_BREATH.get()),
+                new ItemStack(ModIngredients.SOUL_SNARING_BELL_FLOWER.get()),
+                new ItemStack(ModIngredients.VERBENA_POWDER.get()),
+                new ItemStack(Items.SCULK_SENSOR),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hanged_man", 8)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.SHADOW_ASCETIC_POTION.get(),
+                new ItemStack(ModIngredients.HUMAN_SKINED_SHADOW_CHARACTERISTIC.get()),
+                new ItemStack(ModIngredients.SHADOW_LIZARD_SCALES.get()),
+                new ItemStack(ModIngredients.NIGHT_VANILLA_LIQUIDS.get()),
+                new ItemStack(Items.PHANTOM_MEMBRANE),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hanged_man", 7)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.ROSE_BISHOP_POTION.get(),
+                new ItemStack(ModIngredients.HUMAN_FACED_ROSE_COMPLETE_STALK.get()),
+                new ItemStack(ModIngredients.BLOOD_SPECKLED_BLACK_MOSQUITO.get()),
+                new ItemStack(ModIngredients.WILD_ROSE.get()),
+                new ItemStack(Items.ROSE_BUSH),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hanged_man", 6)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.SHEPHERD_POTION.get(),
+                new ItemStack(ModIngredients.CLOAKED_SPECTER_ATTACHMENT.get()),
+                new ItemStack(ModIngredients.IMPRISONED_SOUL.get()),
+                new ItemStack(ModIngredients.SOUL_BEWITCHING_INSECT_COLONY_ADULT_INSECT.get()),
+                new ItemStack(Items.SOUL_LANTERN),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hanged_man", 5)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.BLACK_KNIGHT_POTION.get(),
+                new ItemStack(ModIngredients.SHADOWLESS_DEMONIC_WOLF_HEART.get()),
+                new ItemStack(ModIngredients.BLACK_HUNTING_GIANT_LIZARD_SPINAL_FLUID.get()),
+                new ItemStack(ModIngredients.DARK_PATTERNED_BLACK_PANTHER_SPINAL_FLUID.get()),
+                new ItemStack(Items.NETHERITE_SCRAP),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hanged_man", 4)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.TRINITY_TEMPLAR_POTION.get(),
+                new ItemStack(ModIngredients.CURSED_ARTIFACTS_OF_AN_ANCIENT_WRAITH.get()),
+                new ItemStack(ModIngredients.PUPPET_EVIL_INSECT.get()),
+                new ItemStack(ModIngredients.ANCIENT_WRAITH_DUST.get()),
+                new ItemStack(Items.WITHER_SKELETON_SKULL),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hanged_man", 3)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.PROFANE_PRESBYTER_POTION.get(),
+                new ItemStack(ModIngredients.BLASPHEMOUS_PRIEST_CORE.get()),
+                new ItemStack(ModIngredients.BLASPHEMOUS_PRIEST_FUNGAL_SHROUD.get()),
+                new ItemStack(ModIngredients.WANDERING_SKIN.get()),
+                new ItemStack(ModIngredients.SOUL_BEWITCHING_INSECT_COLONY_LARVAE.get()),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hanged_man", 2)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.DARK_ANGEL_POTION.get(),
+                new ItemStack(ModIngredients.SIX_WINGED_GARGOYLE_CORE_CRYSTAL.get()),
+                new ItemStack(ModIngredients.SPIRIT_WORLD_PLUNDERER_TRUE_SOUL.get()),
+                new ItemStack(ModIngredients.BLACK_FEATHER_OF_MONSTER_BIRD.get()),
+                new ItemStack(Items.CRYING_OBSIDIAN),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hanged_man", 1)
+                ))
+        ));
     }
 
     private record StackKey(Item item, int count) {

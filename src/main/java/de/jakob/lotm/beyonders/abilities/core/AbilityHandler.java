@@ -172,10 +172,10 @@ public class AbilityHandler {
         abilities.add(new FireArmorAbility("fire_armor_ability"));
         abilities.add(new ConjureAbility("conjure_ability"));
         abilities.add(new FlameClonesAbility("flame_clones_creation_ability"));
-        abilities.add(new CullAbility("cull_ability"));
+        abilities.add(new CullAbility(CullAbility.ID));
         abilities.add(new FlameMasteryAbility("flame_mastery_ability"));
         abilities.add(new SteelMasteryAbility("steel_mastery_ability"));
-        abilities.add(new SteelSkinAbility("steel_skin"));
+        abilities.add(new SteelSkinAbility(SteelSkinAbility.ID));
         abilities.add(new ChainOfCommandAbility("chain_of_command_ability"));
         abilities.add(new WarCryAbility("war_cry_ability"));
         abilities.add(new WarSongAbility("war_song_ability"));
@@ -186,6 +186,17 @@ public class AbilityHandler {
         abilities.add(new WeatherManipulationAbility("weather_manipulation_ability"));
         abilities.add(new ConqueringAbility("conquering_ability"));
         abilities.add(new FlameAuthorityAbility("flame_authority_ability"));
+        abilities.add(new HeightenedSensesAbility(HeightenedSensesAbility.ID));
+        abilities.add(new WeaknessInvestigationAbility(WeaknessInvestigationAbility.ID));
+        abilities.add(new PrecisionAbility(PrecisionAbility.ID));
+        abilities.add(new WeaponizingAbility(WeaponizingAbility.ID));
+        abilities.add(new PreciseWeaponizationAbility(PreciseWeaponizationAbility.ID));
+        abilities.add(new ExplosiveHitsAbility(ExplosiveHitsAbility.ID));
+        abilities.add(new CalmTheWeatherAbility("calm_the_weather_ability"));
+        abilities.add(new PuppetSoldierCreationAbility("puppet_soldier_creation_ability"));
+        abilities.add(new WarAuthorityAbility("war_authority_ability"));
+        abilities.add(new DestructionAuthorityAbility("destruction_authority_ability"));
+        abilities.add(new RedPriestDisasterAuthorityAbility("red_priest_disaster_authority_ability"));
 
         // TYRANT PATHWAY
         abilities.add(new IllusoryScalesAbility("illusory_scales_ability"));

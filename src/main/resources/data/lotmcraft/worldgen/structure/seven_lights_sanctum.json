@@ -1,0 +1,24 @@
+{
+  "type": "lotmcraft:simple_structures",
+  "start_pool": "lotmcraft:seven_lights_sanctum",
+  "size": 1,
+  "max_distance_from_center": 80,
+  "biomes": [
+    "lotmcraft:spirit_quartz_flats",
+    "lotmcraft:spirit_gilded_ruins",
+    "lotmcraft:spirit_glacial_shelf",
+    "lotmcraft:spirit_ember_wastes",
+    "lotmcraft:spirit_bone_steppes",
+    "lotmcraft:spirit_wool_meadows"
+  ],
+  "step": "surface_structures",
+  "start_height": {
+    "absolute": 0
+  },
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "ground_level": 6,
+  "terrain_adaptation": "none",
+  "max_terrain_height_difference": 16,
+  "liquid_settings": "ignore_waterlogging",
+  "spawn_overrides": {}
+}

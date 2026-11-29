@@ -63,6 +63,7 @@ public class SanityComponent {
             amount *= AbyssMentalResistanceAbility.reduceSanityDrain(entity);
             amount *= EducationAuthorityAbility.intelligenceDrain(entity);
             amount *= de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.sanityFactor(entity);
+            amount *= de.jakob.lotm.beyonders.abilities.red_priest.passive.CourageAbility.sanityFactor(entity);
             if (de.jakob.lotm.beyonders.abilities.sun.notarization.decree.Decrees.isMindWarded(entity)) amount = 0;
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
             amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
@@ -122,6 +123,7 @@ public class SanityComponent {
             amount *= AbyssMentalResistanceAbility.reduceSanityDrain(entity);
             amount *= EducationAuthorityAbility.intelligenceDrain(entity);
             amount *= de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.sanityFactor(entity);
+            amount *= de.jakob.lotm.beyonders.abilities.red_priest.passive.CourageAbility.sanityFactor(entity);
             if (de.jakob.lotm.beyonders.abilities.sun.notarization.decree.Decrees.isMindWarded(entity)) amount = 0;
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
             amount *= BodyModificationHandler.sanityDamageMultiplier(entity);

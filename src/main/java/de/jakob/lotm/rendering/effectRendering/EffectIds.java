@@ -76,4 +76,7 @@ public final class EffectIds {
     public static final int TWILIGHT_RING = 70;
     public static final int TWILIGHT_FLARE = 71;
     public static final int TWILIGHT_AURA = 72;
+    public static final int SHATTERED_GLASS = 73;
+    public static final int WAR_AUTHORITY = 74;
+    public static final int CALM_SKY = 75;
 }

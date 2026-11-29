@@ -47,6 +47,7 @@ public class DangerPremonitionAbility extends PassiveAbility {
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (!(entity instanceof ServerPlayer serverPlayer)) return;
+        if (de.jakob.lotm.beyonders.abilities.red_priest.FogOfWarAbility.isInsideFog(serverPlayer)) return;
         if ((serverPlayer.tickCount + entity.getId()) % 2 != 0) {
             return;
         }
@@ -112,6 +113,8 @@ public class DangerPremonitionAbility extends PassiveAbility {
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
         if(!((DangerPremonitionAbility) PassiveAbilityHandler.getById("danger_premonition_ability")).shouldApplyTo(entity))
+            return;
+        if(de.jakob.lotm.beyonders.abilities.red_priest.FogOfWarAbility.isInsideFog(entity))
             return;
 
         Entity damager = event.getSource().getEntity();

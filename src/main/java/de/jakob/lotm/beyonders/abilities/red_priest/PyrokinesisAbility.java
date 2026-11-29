@@ -60,9 +60,19 @@ public class PyrokinesisAbility extends SelectableAbility {
                 "ability.lotmcraft.pyrokinesis.flame_wave",
                 "ability.lotmcraft.pyrokinesis.wall_of_fire",
                 "ability.lotmcraft.pyrokinesis.fire_ravens",
-                "ability.lotmcraft.pyrokinesis.flaming_spear"
+                "ability.lotmcraft.pyrokinesis.flaming_spear",
+                "ability.lotmcraft.pyrokinesis.meteor_shower"
         };
     }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] all = getAllAbilityNames();
+        return sequence <= METEOR_SEQUENCE ? all : java.util.Arrays.copyOf(all, all.length - 1);
+    }
+
+    private static final int METEOR_SEQUENCE = 2;
+    private static final int METEOR_COOLDOWN = 20 * 12;
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
@@ -71,6 +81,7 @@ public class PyrokinesisAbility extends SelectableAbility {
             case 1 -> wallOfFire(level, entity);
             case 2 -> fireRavens(level, entity);
             case 3 -> flamingSpear(level, entity);
+            case 4 -> meteorShower(level, entity);
         }
     }
 
@@ -175,6 +186,62 @@ public class PyrokinesisAbility extends SelectableAbility {
             FxHandler.cancel((ServerLevel) level, wallFx);
             FxHandler.play((ServerLevel) level, "flame_wall_end_" + variant, targetPos, 1.0, wallRotation);
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(targetPos, level)));
+    }
+
+    private void meteorShower(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        if (seq > METEOR_SEQUENCE) return;
+
+        float extraCost = switch (seq) {
+            case 2 -> 1400f;
+            case 1 -> 2400f;
+            default -> 4000f;
+        };
+        if (entity instanceof net.minecraft.world.entity.player.Player player && !player.hasInfiniteMaterials()) {
+            if (BeyonderData.getSpirituality(player) < extraCost) {
+                AbilityUtil.sendActionBar(player, net.minecraft.network.chat.Component.translatable("ability.lotmcraft.pyrokinesis.meteor_no_spirituality").withColor(0xFFff124d));
+                return;
+            }
+            BeyonderData.reduceSpirituality(player, extraCost);
+        }
+        entity.getData(de.jakob.lotm.attachments.ModAttachments.COOLDOWN_COMPONENT).setCooldown(getId(), METEOR_COOLDOWN);
+        de.jakob.lotm.attachments.AbilityCooldownComponent.syncToClient(entity);
+
+        Vec3 targetPos = AbilityUtil.getTargetLocation(entity, 80, 1.5f);
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
+        float damage = baseDamage * 5;
+        float[] rgb = meteorColor(PriestFlameVariants.byId(seq));
+        serverLevel.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.BLOCKS, 3f, 0.6f);
+
+        for (int i = 0; i < 8; i++) {
+            ServerScheduler.scheduleDelayed(i * 15, () -> {
+                double ox = (random.nextDouble() - 0.5) * 14;
+                double oz = (random.nextDouble() - 0.5) * 14;
+                de.jakob.lotm.entity.custom.ability_entities.MeteorEntity meteor = new de.jakob.lotm.entity.custom.ability_entities.MeteorEntity(
+                        serverLevel, 1.6f, damage, 2.5f, entity, griefing, 16f, 10f);
+                meteor.setColor(rgb[0], rgb[1], rgb[2]);
+                meteor.setCustomColor(true);
+                meteor.setAbyssImpact(false);
+                meteor.setPosition(targetPos.add(ox, 0, oz));
+                serverLevel.addFreshEntity(meteor);
+            }, serverLevel);
+        }
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent(
+                serverLevel, targetPos, entity, this, new String[]{"explosion", "burning"}, 12, 20 * 10));
+    }
+
+    private static float[] meteorColor(PriestFlameVariants variant) {
+        return switch (variant) {
+            case WHITISH_RED -> new float[]{1.0f, 0.62f, 0.5f};
+            case WHITE -> new float[]{1.0f, 0.97f, 0.9f};
+            case WHITISH_BLUE -> new float[]{0.7f, 0.85f, 1.0f};
+            case AZURE -> new float[]{0.25f, 0.6f, 1.0f};
+            case AZURE_VIOLENT -> new float[]{0.45f, 0.38f, 1.0f};
+            case VIOLENT -> new float[]{0.62f, 0.22f, 1.0f};
+            case DARK -> new float[]{0.3f, 0.06f, 0.4f};
+            default -> new float[]{1.0f, 0.32f, 0.08f};
+        };
     }
 
     //TODO: PLace flame blocks on griefing

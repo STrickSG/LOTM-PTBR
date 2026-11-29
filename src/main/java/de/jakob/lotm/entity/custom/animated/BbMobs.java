@@ -2,6 +2,7 @@ package de.jakob.lotm.entity.custom.animated;
 
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.forsaken_land.ShadowSwallowingPythonEntity;
+import de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity;
 import de.jakob.lotm.entity.custom.spirits.ThousandEyedEvilEntity;
 import de.jakob.lotm.entity.custom.treant.TreantEntity;
 import net.minecraft.world.entity.EntityType;
@@ -18,7 +19,14 @@ public final class BbMobs {
     public static final List<String> MODEL_IDS = List.of(
             "shadow_swallowing_python", "thousand_eyed_evil",
             "treant_base", "treant_priest", "treant_mist", "treant_flame_red", "treant_dark",
-            "treant_high_priest", "treant_elder", "treant_king");
+            "treant_high_priest", "treant_elder", "treant_king",
+            "aiur_moria", "hilarion", "venithan", "serapis", "kuthumi", "iesus", "saint_germain");
+
+    /** The Seven Lights, in the order of their rays (red to violet), matching SevenLightEntity.Light. */
+    public static List<Supplier<EntityType<SevenLightEntity>>> sevenLights() {
+        return List.of(ModEntities.AIUR_MORIA, ModEntities.HILARION, ModEntities.VENITHAN, ModEntities.SERAPIS,
+                ModEntities.KUTHUMI, ModEntities.IESUS, ModEntities.SAINT_GERMAIN);
+    }
 
     public static List<Supplier<EntityType<TreantEntity>>> treants() {
         return List.of(ModEntities.TREANT, ModEntities.TREANT_PRIEST, ModEntities.MIST_TREANT, ModEntities.FLAME_TREANT,
@@ -35,6 +43,9 @@ public final class BbMobs {
         List<Supplier<EntityType<TreantEntity>>> treants = treants();
         for (int i = 0; i < treants.size(); i++) {
             event.put(treants.get(i).get(), TREANT_KINDS[i].attributes().build());
+        }
+        for (Supplier<EntityType<SevenLightEntity>> light : sevenLights()) {
+            event.put(light.get(), SevenLightEntity.createAttributes().build());
         }
     }
 

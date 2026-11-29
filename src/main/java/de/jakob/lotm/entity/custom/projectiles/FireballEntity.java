@@ -157,6 +157,10 @@ public class FireballEntity extends AbstractArrow {
         }
 
         ticks++;
+        if(getOwner() instanceof LivingEntity shooter && de.jakob.lotm.beyonders.abilities.red_priest.PrecisionAbility.isActive(shooter)) {
+            int seq = de.jakob.lotm.util.BeyonderData.getSequence(shooter);
+            de.jakob.lotm.beyonders.abilities.red_priest.PrecisionAbility.steer(this, shooter, 5 + 1.5 * Math.max(0, 5 - seq));
+        }
         if(ticks > 20 * 8) {
             this.onHitBlock(new BlockHitResult(this.position(), this.getDirection(), BlockPos.containing(this.position()), false));
             return;

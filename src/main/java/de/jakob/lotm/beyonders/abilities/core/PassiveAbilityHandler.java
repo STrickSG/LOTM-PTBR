@@ -149,6 +149,8 @@ public class PassiveAbilityHandler {
         // Red priest
         passiveAbilities.add(new FlamingHitAbility("flaming_hit_ability"));
         passiveAbilities.add(new FireResistanceAbility("fire_resistance_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.red_priest.passive.CourageAbility("courage_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.red_priest.passive.WarCharmAbility("red_priest_charm_ability"));
 
         // Abyss
         passiveAbilities.add(new CriminalProficiencyAbility("criminal_proficiency_ability"));

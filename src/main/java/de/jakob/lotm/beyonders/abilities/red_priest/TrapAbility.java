@@ -1,41 +1,30 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.HunterTrapEntity;
 import de.jakob.lotm.entity.goals.NPCAI;
-import de.jakob.lotm.beyonders.abilities.core.Ability;
-import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.network.PacketHandler;
-import de.jakob.lotm.network.packets.toClient.CancelPhotonBlockEffectPacket;
-import de.jakob.lotm.network.packets.toClient.CancelPhotonEntityEffectPacket;
-import de.jakob.lotm.network.packets.toClient.PlayCancellablePhotonBlockEffectPacket;
-import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.helper.PerformantExplosion;
-import de.jakob.lotm.util.scheduling.ClientScheduler;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Explosion;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
-import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 
-public class TrapAbility extends Ability {
+public class TrapAbility extends SelectableAbility {
 
-    private static HashMap<UUID, Integer> amount = new HashMap<>();
+    private static final int EXPLOSIVE = 0, SNARE = 1, POISON = 2;
 
     public TrapAbility(String id) {
         super(id, 6, "explosion");
@@ -52,9 +41,7 @@ public class TrapAbility extends Ability {
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of(
-                "red_priest", 9
-        ));
+        return new HashMap<>(Map.of("red_priest", 9));
     }
 
     @Override
@@ -63,89 +50,84 @@ public class TrapAbility extends Ability {
     }
 
     @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
-        if(level.isClientSide) return;
+    protected String[] getAllAbilityNames() {
+        return new String[]{
+                "ability.lotmcraft.trap_ability.explosive",
+                "ability.lotmcraft.trap_ability.slowing",
+                "ability.lotmcraft.trap_ability.poisonous"
+        };
+    }
 
-        final int duration = 20 * 30;
-        Vec3 pos = entity.position();
+    @Override
+    protected void castSelectedAbility(Level level, LivingEntity entity, int selected) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
 
-        int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-        if(amount.containsKey(entity.getUUID()) && amount.get(entity.getUUID()) >= getMaxAmount(entitySeq)){
-            AbilityUtil.sendActionBar(entity,
-                    Component.translatable("ability.lotmcraft.trap_ability.out_of_traps")
-                            .withColor(0xFFff124d));
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        if (HunterTrapEntity.liveTraps(entity.getUUID()) >= maxTraps(seq)) {
+            fail(entity, Component.translatable("ability.lotmcraft.trap_ability.out_of_traps"));
             return;
         }
 
-        AtomicBoolean hasExploded = new AtomicBoolean(false);
+        Item material = switch (selected) {
+            case SNARE -> Items.STRING;
+            case POISON -> Items.SPIDER_EYE;
+            default -> Items.GUNPOWDER;
+        };
+        if (!consume(entity, material)) {
+            fail(entity, Component.translatable("ability.lotmcraft.trap_ability.needs", new ItemStack(material).getHoverName()));
+            return;
+        }
 
-        UUID effectUUID = UUID.randomUUID();
-
-        BlockPos blockPos = BlockPos.containing(pos);
-
-        double offsetX = pos.x - (blockPos.getX() + 0.5);
-        double offsetY = -.55;
-        double offsetZ = pos.z - (blockPos.getZ() + 0.5);
-
-
-        PacketHandler.sendToNearbyPlayers(
-                new PlayCancellablePhotonBlockEffectPacket(
-                        "trap", blockPos, offsetX, offsetY, offsetZ, 2, null, -1, true, true, null, effectUUID
-                ),
-                (ServerLevel) level, pos, 128
-        );
-
-        ServerScheduler.scheduleForDuration(0, 1, duration, () -> {
-            if(hasExploded.get()) {
-                return;
-            }
-
-            var nearby = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, pos, 1.35f);
-
-            if(!nearby.isEmpty()) {
-                hasExploded.set(true);
-                PacketHandler.sendToNearbyPlayers(new CancelPhotonBlockEffectPacket(effectUUID), (ServerLevel) level, pos, 128);
-
-                ((ServerLevel)level).sendParticles(
-                        ParticleTypes.EXPLOSION_EMITTER,
-                        pos.x,
-                        pos.y,
-                        pos.z,
-                        1,
-                        0,
-                        0,
-                        0,
-                        0
-                );
-
-                ((ServerLevel)level).playSound(
-                        null,
-                        pos.x,
-                        pos.y,
-                        pos.z,
-                        SoundEvents.GENERIC_EXPLODE,
-                        SoundSource.BLOCKS,
-                        4.0F,
-                        1.0F
-                );
-
-                if(BeyonderData.isGriefingEnabled(entity)) {
-                    PerformantExplosion.blocksOnly(level, entity, pos, 4, true, Explosion.BlockInteraction.DESTROY_WITH_DECAY);
-                }
-
-                for(var obj : nearby){
-                    obj.hurt(ModDamageTypes.source(level, ModDamageTypes.IMPACT, entity), baseDamage);
-                    obj.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 5, 3));
-                }
-            }
-        }, () -> {
-            if(amount.containsKey(entity.getUUID()) && amount.get(entity.getUUID()) > 0)
-                amount.put(entity.getUUID(), amount.get(entity.getUUID()) - 1);
-        }, (ServerLevel) level);
+        HunterTrapEntity.Kind kind = switch (selected) {
+            case SNARE -> HunterTrapEntity.Kind.SNARE;
+            case POISON -> HunterTrapEntity.Kind.POISON;
+            default -> HunterTrapEntity.Kind.EXPLOSIVE;
+        };
+        HunterTrapEntity trap = new HunterTrapEntity(serverLevel, entity, kind, baseDamage, lifetime(seq));
+        Vec3 pos = groundBelow(serverLevel, entity.position());
+        trap.setPos(pos.x, pos.y, pos.z);
+        serverLevel.addFreshEntity(trap);
+        serverLevel.playSound(null, BlockPos.containing(pos), kind == HunterTrapEntity.Kind.SNARE ? SoundEvents.TRIPWIRE_ATTACH : SoundEvents.CHAIN_PLACE,
+                SoundSource.PLAYERS, 0.8f, 0.9f);
     }
 
-    private static int getMaxAmount(int seq){
-        return switch (seq){
+    private static Vec3 groundBelow(ServerLevel level, Vec3 pos) {
+        BlockPos at = BlockPos.containing(pos);
+        for (int i = 0; i < 4; i++) {
+            BlockPos below = at.below();
+            if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty()) {
+                double top = below.getY() + level.getBlockState(below).getCollisionShape(level, below).max(net.minecraft.core.Direction.Axis.Y);
+                return new Vec3(pos.x, top, pos.z);
+            }
+            at = below;
+        }
+        return pos;
+    }
+
+    private void fail(LivingEntity entity, Component message) {
+        AbilityUtil.sendActionBar(entity, message.copy().withColor(0xFFff124d));
+        if (entity instanceof Player player) AbilityUtil.refund(player, this);
+    }
+
+    private static boolean consume(LivingEntity entity, Item material) {
+        if (!(entity instanceof Player player) || player.hasInfiniteMaterials()) return true;
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.is(material)) {
+                stack.shrink(1);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int lifetime(int seq) {
+        return 20 * (45 + 15 * (9 - Math.max(0, Math.min(9, seq))));
+    }
+
+    private static int maxTraps(int seq) {
+        return switch (seq) {
             case 9 -> 3;
             case 8 -> 4;
             case 7 -> 5;
@@ -155,13 +137,13 @@ public class TrapAbility extends Ability {
             case 3 -> 11;
             case 2 -> 13;
             case 1 -> 14;
-            case 0 -> 15;
-            default -> 0;
+            default -> 15;
         };
     }
 
     @Override
-    public boolean shouldUseAbility(LivingEntity entity) {
-        return NPCAI.within(entity, 8) && NPCAI.chance(entity, 0.3f);
+    public int getNPCSelectedAbility(LivingEntity entity, Level level) {
+        if (!NPCAI.within(entity, 8) || !NPCAI.chance(entity, 0.3f)) return -1;
+        return npcPick(entity, EXPLOSIVE, SNARE, POISON);
     }
 }
