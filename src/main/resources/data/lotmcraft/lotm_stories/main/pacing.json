@@ -47,13 +47,13 @@
           "speaker": "Bargeman Tuck",
           "lines": [
             {
-              "text": "He's mending a net that doesn't need mending, so he has an excuse to stay near the water.",
+              "text": "He's mending a net that doesn't need mending, so he has an excuse to stay by the water.",
               "italic": true,
               "color": "gray"
             },
-            "Pulled him out myself, this morning. Young fellow. Church collar under his coat - they came for him quick enough.",
-            "He wasn't drowned, mind. Drowned men don't have that look. He'd been running - from up by the Memorial square, the way the canal bends.",
-            "And there was a woman on the bridge the whole time. Grey coat. Didn't help, didn't shout. Just watched him go under, and then watched me pull him out."
+            "Pulled him out myself this morning. Young fellow, with a Church collar under his coat. They came for him quick enough.",
+            "He hadn't drowned, mind you. Drowned men don't look like that. He'd been running, from up near the Memorial square where the canal bends.",
+            "And there was a woman on the bridge the whole time, in a grey coat. She didn't help and she didn't shout. She just watched him go under, and then she watched me pull him out."
           ]
         },
         {
@@ -66,12 +66,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A grey coat. The grey-coats are the Order's.",
+                  "text": "A grey coat. The grey coats belong to the Order.",
                   "italic": true,
                   "color": "gray"
                 },
                 {
-                  "text": "The courier saw something near the Memorial square - and someone made sure he didn't get to tell it.",
+                  "text": "The courier saw something near the Memorial square, and someone made sure he never got to tell anyone.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -97,12 +97,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "text": "A dead courier, something about a stage, and people who don't usually talk starting to talk.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "text": "It's not enough to be sure of anything. But it's enough to keep listening.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -130,12 +130,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "text": "It fits together now. Lord Chancellor Harrow on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone from his own house checking the stage.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "text": "And the file on my valley. He started reading about my home, and someone wants him to stop.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -203,7 +203,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A printed bill, fresh paste still wet at the corners:",
+              "text": "A printed poster, the paste still wet at the corners:",
               "italic": true,
               "color": "gray"
             },
@@ -213,7 +213,7 @@
               "color": "gray"
             },
             {
-              "text": "Someone has scratched the Chancellor's printed face out with a nail. Carefully. All the way through.",
+              "text": "Someone has scratched out the Chancellor's printed face with a nail, carefully, all the way through the paper.",
               "italic": true,
               "color": "gray"
             }
@@ -229,12 +229,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Most people would tear the bill down. This was patient.",
+                  "text": "Most people would just tear the poster down. This was done by someone patient.",
                   "italic": true,
                   "color": "gray"
                 },
                 {
-                  "text": "When he takes the stage - the courier's scrap of letter. The Chancellor takes the stage at the Memorial.",
+                  "text": "\"When he takes the stage\", the courier's scrap of letter said. The Chancellor takes the stage at the Memorial.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -260,12 +260,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "text": "A dead courier, something about a stage, and people who don't usually talk starting to talk.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "text": "It's not enough to be sure of anything. But it's enough to keep listening.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -293,12 +293,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "text": "It fits together now. Lord Chancellor Harrow on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone from his own house checking the stage.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "text": "And the file on my valley. He started reading about my home, and someone wants him to stop.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -366,9 +366,9 @@
           "target": "self",
           "speaker": "Fitch, rag-and-bone man",
           "lines": [
-            "Funny week. Gents in good boots coming down here, paying silver for keys. Not doors - roofs.",
-            "Every roof that looks onto the Memorial square. Which one sees the steps best, they want to know. Which one's got a ladder on the back.",
-            "One of 'em was a woman. Grey coat. Paid double for me to forget her face. I've forgotten it already, see?"
+            "It's been a funny week. Gents in good boots coming down here and paying silver for keys. Not to doors, to roofs.",
+            "Every roof that overlooks the Memorial square. They want to know which one has the best view of the steps, and which one has a ladder at the back.",
+            "One of them was a woman in a grey coat. She paid me double to forget her face. And I've forgotten it already, see?"
           ]
         },
         {
@@ -381,12 +381,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Roofs over the square. Someone wants a clear line to the steps.",
+                  "text": "Roofs overlooking the square. Someone wants a clear line of sight to the steps.",
                   "italic": true,
                   "color": "gray"
                 },
                 {
-                  "text": "Grey coat again.",
+                  "text": "Another grey coat.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -412,12 +412,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "text": "A dead courier, something about a stage, and people who don't usually talk starting to talk.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "text": "It's not enough to be sure of anything. But it's enough to keep listening.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -445,12 +445,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "text": "It fits together now. Lord Chancellor Harrow on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone from his own house checking the stage.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "text": "And the file on my valley. He started reading about my home, and someone wants him to stop.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -518,13 +518,13 @@
           "speaker": "Foreman Dunmore",
           "lines": [
             {
-              "text": "Carpenters are hammering together a stage of fresh pine. The foreman shouts at them on reflex.",
+              "text": "Carpenters are hammering together a stage out of fresh pine. The foreman shouts at them out of habit.",
               "italic": true,
               "color": "gray"
             },
-            "One speaker, one stage, three days. And everyone wants to look at it.",
-            "Chancellor's people came twice. Not his guards - a steward, soft hands. Asked which door he'd come up by, how long he'd stand there, where the kitchen is. Paid for a copy of the plans.",
-            "I gave him one. He's from the Chancellor's own house, isn't he? Who'd say no?"
+            "One speaker, one stage, three days. And everyone wants a look at it.",
+            "The Chancellor's people came by twice. Not his guards, a steward with soft hands. He asked which door the Chancellor would come up by, how long he'd be standing there, and where the kitchen is. He paid for a copy of the plans.",
+            "I gave him one. He's from the Chancellor's own household, isn't he? Who'd say no?"
           ]
         },
         {
@@ -537,12 +537,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Someone in the Chancellor's own household is measuring the stage he'll stand on.",
+                  "text": "Someone from the Chancellor's own household is measuring the stage he's going to stand on.",
                   "italic": true,
                   "color": "gray"
                 },
                 {
-                  "text": "Whoever's doing this has help inside.",
+                  "text": "Whoever's behind this has help on the inside.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -568,12 +568,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "text": "A dead courier, something about a stage, and people who don't usually talk starting to talk.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "text": "It's not enough to be sure of anything. But it's enough to keep listening.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -601,12 +601,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "text": "It fits together now. Lord Chancellor Harrow on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone from his own house checking the stage.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "text": "And the file on my valley. He started reading about my home, and someone wants him to stop.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -674,13 +674,13 @@
           "speaker": "Records Clerk Abernathy",
           "lines": [
             {
-              "text": "He eats his lunch on the gate steps, and talks like a man who's been waiting for someone to listen.",
+              "text": "He eats his lunch on the gate steps and talks like a man who's been waiting for someone to listen.",
               "italic": true,
               "color": "gray"
             },
-            "You know what the Chancellor's been doing? Reading. Old files, from the sealed shelves.",
-            "Ten years ago he signed a cordon order for a valley out west. Fire, they said. Sealed the file himself.",
-            "Last month he had it brought up again. Asked questions about it in council. Nobody's asked about that valley in ten years."
+            "Do you know what the Chancellor's been up to? Reading. Old files from the sealed shelves.",
+            "Ten years ago he signed a cordon order for a valley out west. A fire, they said. He sealed the file himself.",
+            "Last month he had it brought up again and asked questions about it in council. Nobody's asked about that valley in ten years."
           ]
         },
         {
@@ -693,12 +693,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A valley out west, under cordon, ten years ago. That's my valley.",
+                  "text": "A valley out west, put under cordon ten years ago. That's my valley.",
                   "italic": true,
                   "color": "gray"
                 },
                 {
-                  "text": "He's reading about my home. And someone wants him dead before he finishes.",
+                  "text": "He's been reading about my home, and someone wants him dead before he finishes.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -724,12 +724,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "A dead courier. Something about a stage. People who don't usually talk, talking.",
+                      "text": "A dead courier, something about a stage, and people who don't usually talk starting to talk.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "Not enough to be sure of anything. Enough to keep listening.",
+                      "text": "It's not enough to be sure of anything. But it's enough to keep listening.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -757,12 +757,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "It fits now. Lord Chancellor Harrow, on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone in his own house checking the stage.",
+                      "text": "It fits together now. Lord Chancellor Harrow on the Memorial steps. A grey coat watching the canal. Rooftop keys, and someone from his own house checking the stage.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "And the valley file. He started reading about my home, and someone wants him to stop.",
+                      "text": "And the file on my valley. He started reading about my home, and someone wants him to stop.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -831,7 +831,7 @@
           "speaker": "A woman in a plain coat",
           "lines": [
             {
-              "text": "She gives you the polite look that means 'move along'.",
+              "text": "She gives you the polite look that means \"keep walking\".",
               "italic": true,
               "color": "gray"
             }
@@ -847,7 +847,7 @@
       "decided_by": "self",
       "lines": [
         {
-          "text": "The woman from the market. She's watching the crowd the way you've been listening to it.",
+          "text": "It's the woman from the market. She's watching the crowd the same way you've been listening to it.",
           "italic": true,
           "color": "gray"
         }
@@ -855,16 +855,16 @@
       "options": [
         {
           "id": "offer",
-          "text": "\"I heard. I can help.\"",
+          "text": "\"I heard what's going on. I can help.\"",
           "actions": [
             {
               "type": "dialogue",
               "target": "self",
               "speaker": "Envoy Mireille Cask",
               "lines": [
-                "Mireille Cask, Church of the Evernight Goddess. You listen well - badly enough that I noticed, well enough that nobody else did.",
-                "Lord Chancellor Harrow. The Founders' Memorial, three days. The Order wants him dead, and someone in his household is helping them.",
-                "You'd be an outsider. No badge, no protection. A formula and our thanks. Still interested?"
+                "Mireille Cask, Church of the Evernight Goddess. You're a good listener. Bad enough that I noticed, good enough that nobody else did.",
+                "Lord Chancellor Harrow, at the Founders' Memorial, in three days. The Order wants him dead, and someone in his household is helping them.",
+                "You'd be working as an outsider. No badge, no protection. In return, a formula and our thanks. Still interested?"
               ]
             },
             {
@@ -873,11 +873,11 @@
               "speaker": "Envoy Mireille Cask",
               "lines": [
                 {
-                  "text": "She presses a folded paper into your hand: a formula, and the word for Crane's doorman.",
+                  "text": "She presses a folded piece of paper into your hand. It holds a formula and the password for Crane's doorman.",
                   "italic": true,
                   "color": "gray"
                 },
-                "Welcome, outsider."
+                "Welcome aboard, outsider."
               ]
             },
             {
@@ -947,7 +947,7 @@
       "decided_by": "self",
       "lines": [
         {
-          "text": "A church. They'd want to know what you've heard - if they believe a stranger off the street.",
+          "text": "A church. They'd want to know what you've heard, if they're willing to believe a stranger off the street.",
           "italic": true,
           "color": "gray"
         }
@@ -962,7 +962,7 @@
               "target": "self",
               "speaker": "Priest",
               "lines": [
-                "The Memorial? ...Wait here. Don't touch the candles."
+                "The Memorial? Wait here. Don't touch the candles."
               ]
             },
             {
@@ -971,7 +971,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A long while later a woman in a plain coat comes out of the vestry and sits beside you, as if you'd arranged to meet.",
+                  "text": "A good while later, a woman in a plain coat comes out of the vestry and sits down next to you, as if you'd arranged to meet.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -982,10 +982,10 @@
               "target": "self",
               "speaker": "Envoy Mireille Cask",
               "lines": [
-                "The Churches have given the Memorial to the Evernight. I'm the one carrying it. You know more than you should, which makes you either useful or a problem.",
-                "Lord Chancellor Harrow, three days, the Memorial. The Order. Someone in his house. Help us stop it - as an outsider, no badge. A formula and our thanks.",
+                "The churches have put the Evernight in charge of the Memorial, and I'm the one handling it. You know more than you should, which makes you either useful or a problem.",
+                "Lord Chancellor Harrow, in three days, at the Memorial. The Order, and someone in his household. Help us stop it as an outsider, with no badge. In return, a formula and our thanks.",
                 {
-                  "text": "She leaves a folded paper on the pew: the formula, and the word for Crane's doorman.",
+                  "text": "She leaves a folded piece of paper on the pew with the formula and the password for Crane's doorman.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -1042,7 +1042,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "You stand in the doorway a moment longer, then walk on.",
+                  "text": "You linger in the doorway a moment longer, then walk on.",
                   "italic": true,
                   "color": "gray"
                 }

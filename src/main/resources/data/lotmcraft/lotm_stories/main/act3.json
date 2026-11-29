@@ -887,8 +887,8 @@
           "target": "all",
           "speaker": "Wren",
           "lines": [
-            "You hear? Courier fished out of the canal this morning. Every church in the city sent someone to look at him.",
-            "Something's coming. Keep your ears open - and your mouth shut, for once."
+            "Did you hear? They pulled a courier out of the canal this morning. Every church in the city sent someone to look at the body.",
+            "Something's coming. Keep your ears open, and for once, keep your mouth shut."
           ]
         }
       ],
@@ -1117,11 +1117,11 @@
                 "speaker": "Constable",
                 "lines": [
                   {
-                    "text": "Two people by the stalls, talking low. Neither of them sees you.",
+                    "text": "Two people are talking quietly by the stalls. Neither of them notices you.",
                     "italic": true,
                     "color": "gray"
                   },
-                  "...the Memorial, then. Three days. You're sure it's him they want?"
+                  "...at the Memorial, then. Three days. You're sure he's the one they're after?"
                 ]
               },
               {
@@ -1129,8 +1129,8 @@
                 "target": "self",
                 "speaker": "A woman in a plain coat",
                 "lines": [
-                  "The courier was sure. The Churches have given the Memorial to the Evernight; I'm the one carrying it. Whoever's planning this has help inside the Chancellor's own house.",
-                  "Double the men on the square. And find me someone who isn't wearing a uniform."
+                  "The courier was sure. The churches have put the Evernight in charge of the Memorial, and I'm the one handling it. Whoever's planning this has someone inside the Chancellor's own household.",
+                  "Double the men on the square. And find me someone who doesn't wear a uniform."
                 ]
               },
               {
@@ -1389,7 +1389,7 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "The market. Pick your favours. Each one pays in ingredients - and in what people let slip."
+                "The market. Choose your favours. Each one pays in ingredients, and in whatever people let slip."
               ]
             }
           ]
@@ -1407,7 +1407,7 @@
               "target": "all",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "The market jobs are official missions now. Report to me between them."
+                "The market jobs are official missions now. Report back to me in between."
               ]
             }
           ]
@@ -1425,7 +1425,7 @@
               "target": "all",
               "speaker": "Envoy Mireille Cask",
               "lines": [
-                "The market jobs are official missions now. Report to me between them."
+                "The market jobs are official missions now. Report back to me in between."
               ]
             }
           ]
@@ -1443,7 +1443,7 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Five vendors, five favours. Talk to Grisel, Pip, Kestrel, Crane and Mott. Any four and you'll have your set - the rare parts, anyway. The common herbs you find yourself."
+                "Five vendors, five favours: Grisel, Pip, Kestrel, Crane and Mott. Do any four and you'll have your set, the rare parts at least. You'll have to find the common herbs yourself."
               ]
             }
           ]
@@ -1708,7 +1708,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep going."
+                    "Mission logged. Good work. Keep it up."
                   ]
                 }
               ]
@@ -1929,7 +1929,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep going."
+                    "Mission logged. Good work. Keep it up."
                   ]
                 }
               ]
@@ -2232,7 +2232,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep going."
+                    "Mission logged. Good work. Keep it up."
                   ]
                 }
               ]
@@ -2515,7 +2515,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep going."
+                    "Mission logged. Good work. Keep it up."
                   ]
                 }
               ]
@@ -2777,7 +2777,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep going."
+                    "Mission logged. Good work. Keep it up."
                   ]
                 }
               ]
@@ -2808,11 +2808,11 @@
           "speaker": "Old Mott",
           "lines": [
             {
-              "text": "Inside: Brannock's notebook. The last page is a name, underlined three times.",
+              "text": "Inside is Brannock's notebook. The last page has a single name on it, underlined three times.",
               "italic": true,
               "color": "gray"
             },
-            "'Under-steward Ellis Marrow. Chancellor's household. Ours.' ...Well. That's worth more than the box."
+            "\"Under-steward Ellis Marrow. Chancellor's household. One of ours.\" Well. That's worth more than the box."
           ]
         },
         {
@@ -2877,7 +2877,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Sequence 6. The city sounds different now - like you can hear it thinking.",
+              "text": "Sequence 6. The city sounds different now, like you can hear it thinking.",
               "italic": true
             }
           ]
@@ -2917,7 +2917,7 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "Ready? Then how will you do it? Tell me your plan."
+                "Ready? Then how are you going to do it? Tell me your plan."
               ]
             }
           ]
@@ -2935,7 +2935,7 @@
               "target": "all",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "We need a plan for the defence. Come and tell me what you want."
+                "We need a plan for the defence. Come and tell me what you want to do."
               ]
             }
           ]
@@ -2953,7 +2953,7 @@
               "target": "all",
               "speaker": "Envoy Mireille Cask",
               "lines": [
-                "We need a plan for the defence. Come and tell me what you want."
+                "We need a plan for the defence. Come and tell me what you want to do."
               ]
             }
           ]
@@ -2971,7 +2971,7 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Plan time. What are we doing? Say it out loud - I'll pretend it's a good idea."
+                "Time for a plan. What are we doing? Say it out loud and I'll pretend it's a good idea."
               ]
             }
           ]
@@ -3327,7 +3327,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "A guard turns toward you, looks straight at you - and turns back, frowning, as if you were a coat on a hook.",
+                      "text": "A guard turns toward you and looks straight at you, then turns back with a frown, like you're a coat hanging on a hook.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -3532,7 +3532,7 @@
               "target": "all",
               "speaker": "Lord Chancellor Aldric Harrow",
               "lines": [
-                "So you're my guardian. You look tired. Good - the rested ones never notice anything."
+                "So you're my bodyguard. You look tired. Good. The well-rested ones never notice anything."
               ]
             },
             {
@@ -3842,11 +3842,11 @@
               "speaker": "Vesper",
               "lines": [
                 {
-                  "text": "On her collar: a small grey sigil, an eye not quite closed. Your locket flares under your shirt - and she sees the light, and flinches.",
+                  "text": "There's a small grey sigil on her collar, an eye that isn't quite closed. The locket under your shirt flares, and when she sees the light, she flinches.",
                   "italic": true,
                   "color": "gray"
                 },
-                "You. You are not supposed to be here."
+                "You. You're not supposed to be here."
               ]
             }
           ],
@@ -3857,7 +3857,7 @@
               "speaker": "Vesper",
               "lines": [
                 {
-                  "text": "A grey sigil on her collar. She spits blood and smiles.",
+                  "text": "There's a grey sigil on her collar. She spits blood and smiles.",
                   "italic": true,
                   "color": "gray"
                 },
@@ -3967,7 +3967,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A guard's eyes slide over you three times and never stop. Wren, behind you, whispers: 'How are you DOING that?'",
+                  "text": "A guard's eyes pass over you three times without stopping. Behind you, Wren whispers, \"How are you doing that?\"",
                   "italic": true,
                   "color": "gray"
                 }
@@ -4088,13 +4088,13 @@
               "speaker": "Lieutenant Hester",
               "lines": [
                 {
-                  "text": "The inner circle meets in a room under the room under the shop. You've never been this far down.",
+                  "text": "The inner circle meets in a room below the room below the shop. You've never been this far down before.",
                   "italic": true,
                   "color": "gray"
                 },
-                "Hermes sends his regards. The circle has a chair with your name on it now. Figuratively. Mostly.",
+                "Hermes sends his regards. The circle has a chair with your name on it now. Figuratively speaking. Mostly.",
                 {
-                  "text": "You ask about your mother. Hester pours tea, asks whether you take sugar, and talks about the weather until you leave.",
+                  "text": "You ask about your mother. Hester pours tea, asks if you take sugar, and talks about the weather until you leave.",
                   "color": "gray",
                   "italic": true
                 }
@@ -4113,7 +4113,7 @@
                   "target": "all",
                   "speaker": "The Figure",
                   "lines": [
-                    "You did it your own way. Keep that. They'll try to take it from you."
+                    "You did it your own way. Hold on to that. They'll try to take it from you."
                   ]
                 },
                 {
@@ -4168,7 +4168,7 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "You lowered the knife. ...We forgive once. Only once. Your next task will be harder, and nobody will hold your hand."
+                "You lowered the knife. We forgive once, and only once. Your next job will be harder, and nobody will be holding your hand."
               ]
             }
           ]
@@ -4237,7 +4237,7 @@
                   "target": "all",
                   "speaker": "Envoy Mireille Cask",
                   "lines": [
-                    "Not bad, for an outsider. The Church will remember you - as one, mind."
+                    "Not bad, for an outsider. The Church will remember you, though it'll remember you as an outsider."
                   ]
                 }
               ]
@@ -4248,7 +4248,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "In the confusion afterwards, nobody watches the Chancellor's satchel. I take the folder with my valley's name on it.",
+                  "text": "In the confusion afterwards, nobody's watching the Chancellor's satchel. I take the folder with my valley's name on it.",
                   "color": "gray",
                   "italic": true
                 }
@@ -4310,7 +4310,7 @@
               "speaker": "The Church",
               "lines": [
                 {
-                  "text": "A reprimand, in writing. A fine. The file went into the fire with the Chancellor's study, the same night.",
+                  "text": "A written reprimand and a fine. The file went up in flames with the Chancellor's study that same night.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -4336,8 +4336,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Both of them are looking for you now. The Order because you didn't help, the Church because you were there.",
-                "...And look what you picked up on the way out."
+                "They're both looking for you now. The Order because you didn't help, and the Church because you were there.",
+                "And look at what you picked up on your way out."
               ]
             },
             {
@@ -4605,14 +4605,14 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             {
-              "text": "A map of the city on her table. One square near the old quarter is circled so hard the pen went through.",
+              "text": "There's a map of the city on her table. One square near the old quarter is circled so hard the pen went through the paper.",
               "italic": true,
               "color": "gray"
             },
-            "Lord Chancellor Aldric Harrow. He speaks at the Founders' Memorial in three days. Is he a good man? I'm told he is. Does that matter?",
-            "He's an obstacle. He has started reading old files again - ones that are better left closed.",
-            "You'll remove him. Your next formula is yours now. The ingredients aren't. Find them yourself - in the market under Crane's. Consider it a test of independence.",
-            "The doorman's word is 'a grey lantern, unlit'. Don't look surprised; we know all the words."
+            "Lord Chancellor Aldric Harrow. He's speaking at the Founders' Memorial in three days. Is he a good man? I'm told he is. Does that matter?",
+            "He's in the way. He's started reading old files again, ones that are better left closed.",
+            "You're going to remove him. The next formula is yours, but the ingredients aren't. Find them yourself in the market under Crane's. Think of it as a test of independence.",
+            "The doorman's password is \"a grey lantern, unlit\". Don't look so surprised. We know all the passwords."
           ]
         },
         {
@@ -4672,7 +4672,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Anything? ...Then keep listening. The city always knows before we do."
+            "Anything? Then keep listening. The city always finds out before we do."
           ]
         }
       ]
@@ -4712,7 +4712,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "You lay it out piece by piece: the grey coat on the bridge, the scratched-out face, the rooftop keys, the steward measuring the stage, the valley file.",
+              "text": "You lay it all out piece by piece: the grey coat on the bridge, the scratched-out face, the rooftop keys, the steward measuring the stage, and the file on your valley.",
               "italic": true,
               "color": "gray"
             }
@@ -4724,13 +4724,13 @@
           "speaker": "{var:mentor_name}",
           "lines": [
             {
-              "text": "A long silence. Then the chair creaks.",
+              "text": "There's a long silence. Then the chair creaks.",
               "italic": true,
               "color": "gray"
             },
-            "The Lord Chancellor. At the Memorial. And the Order behind it.",
-            "That's not a thing I can decide alone. I'll take it to the bishop tonight.",
-            "Come back in the morning. And sleep, if you can - you look like a candle at both ends."
+            "The Lord Chancellor, at the Memorial, with the Order behind it.",
+            "I can't decide something like this on my own. I'll take it to the bishop tonight.",
+            "Come back in the morning. And get some sleep if you can. You look like you've been burning the candle at both ends."
           ]
         },
         {
@@ -4798,7 +4798,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Not yet. The bishop doesn't hurry, even for Chancellors. Go and rest."
+            "Not yet. The bishop doesn't hurry, not even for a Chancellor. Go and rest."
           ]
         }
       ]
@@ -4835,9 +4835,9 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The bishop believes you. That doesn't happen often; enjoy it.",
-            "Lord Chancellor Harrow, at the Founders' Memorial, in three days. Someone means to kill him there, and the Order wants it clean. We're going to stop it. You're going to stop it.",
-            "Here's your next formula. The ingredients are in the black market under Crane's pawnshop - the Church can't buy there, but you can. We'll treat each job as an official mission."
+            "The bishop believes you. That doesn't happen often, so enjoy it.",
+            "Lord Chancellor Harrow, at the Founders' Memorial, in three days. Someone means to kill him there, and the Order wants it done cleanly. We're going to stop it, and you're the one who's going to do it.",
+            "Here's your next formula. The ingredients are in the black market under Crane's pawnshop. The Church can't buy there, but you can. We'll count each job as an official mission."
           ]
         },
         {
@@ -4853,7 +4853,7 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "We'll keep watch in the quiet places - hidden wards, dream-watch, nothing anyone sees."
+                "We'll keep watch from the quiet places: hidden wards, dream watches, nothing anyone will see."
               ]
             }
           ]
@@ -4871,7 +4871,7 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "We'll stand in front of him. That's the whole plan. You'll stand with us."
+                "We'll stand in front of him. That's the whole plan, and you'll be standing with us."
               ]
             }
           ]
@@ -4889,7 +4889,7 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "Rooftops and the harbour. Whoever comes for him comes by water, or by height."
+                "Rooftops and the harbour. Whoever comes for him will come by water or from above."
               ]
             }
           ]
@@ -4907,7 +4907,7 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "Poison, if I know assassins. We'll have antidotes ready, and the crowd kept safe."
+                "Poison, if I know assassins. We'll have antidotes ready and keep the crowd safe."
               ]
             }
           ]
@@ -4925,7 +4925,7 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "The Inquisition wants the assassin burned and the matter closed. Do your part well and there'll be no questions."
+                "The Inquisition wants the assassin burned and the matter closed. Do your part well and nobody will ask questions."
               ]
             }
           ]
@@ -4995,18 +4995,18 @@
           "speaker": "{var:mentor_name}",
           "lines": [
             {
-              "text": "A body under a sheet on the chapel floor. A courier's satchel beside it, slit open.",
+              "text": "There's a body under a sheet on the chapel floor, with a courier's satchel beside it, slit open.",
               "italic": true,
               "color": "gray"
             },
-            "Found in the canal this morning. One of ours - a courier, carrying something he wasn't supposed to have.",
+            "They found him in the canal this morning. He was one of ours, a courier carrying something he shouldn't have had.",
             {
-              "text": "What's left of a letter, the ink run by the water: '...when he takes the stage. The house will open the side door...'",
+              "text": "What's left of a letter, the ink smeared by the water: \"...when he takes the stage. The house will open the side door...\"",
               "italic": true,
               "color": "gray"
             },
-            "That's all the water left us. Someone is going to be killed, and this boy knew who, and by whom.",
-            "I want to know too. Don't ask like a Church agent - nobody talks to a badge. Listen. The docks pulled him out. The market talks. The backstreets talk louder."
+            "That's all the water left us. Someone is going to be killed, and this boy knew who and by whom.",
+            "I want to know too. Don't ask around like a Church agent, nobody talks to a badge. Just listen. The docks pulled him out. The market talks, and the backstreets talk louder."
           ]
         },
         {
@@ -5040,12 +5040,12 @@
               "speaker": "Hester",
               "lines": [
                 {
-                  "text": "She's sitting at your desk, reading your notes. She doesn't apologise.",
+                  "text": "She's sitting at your desk, reading your notes, and she doesn't apologise for it.",
                   "italic": true,
                   "color": "gray"
                 },
-                "We sent you a letter. Grey wax. And you went to the Church instead.",
-                "That's allowed. People do. We'll see each other at the Memorial, then.",
+                "We sent you a letter with grey wax, and you went to the Church instead.",
+                "That's allowed. People do that. We'll see each other at the Memorial, then.",
                 {
                   "text": "She leaves your door open on purpose.",
                   "italic": true,
@@ -5065,12 +5065,12 @@
               "speaker": "Hester",
               "lines": [
                 {
-                  "text": "She's sitting at your desk, reading your notes. She doesn't apologise.",
+                  "text": "She's sitting at your desk, reading your notes, and she doesn't apologise for it.",
                   "italic": true,
                   "color": "gray"
                 },
-                "We sent you a letter. Grey wax. You kept it - good.",
-                "The Chancellor dies at the Memorial. We'd prefer it was your hand. A formula, access, and answers about your mother afterwards. Real ones.",
+                "We sent you a letter with grey wax. You kept it. Good.",
+                "The Chancellor dies at the Memorial, and we'd prefer it to be by your hand. You'd get a formula, access, and answers about your mother afterwards. Real answers.",
                 "Or you could say no. People do. Will you?"
               ]
             },
@@ -5098,7 +5098,7 @@
           "target": "self",
           "speaker": "Lysander Crane",
           "lines": [
-            "The next step? Twenty-five. You've been good custom - it's usually forty."
+            "The next step? Twenty-five. You've been a good customer. It's usually forty."
           ]
         },
         {
@@ -5152,7 +5152,7 @@
           "target": "self",
           "speaker": "Mother Grisel",
           "lines": [
-            "Fennick. Sold dyes, and other things that colour a man's evening. Three days gone, stall locked, rent unpaid.",
+            "Fennick. He sold dyes, and a few other things to brighten a man's evening. He's been gone three days. His stall's locked and the rent's unpaid.",
             "Find him, pet, and I'll pay you in something better than dye."
           ]
         },
@@ -5180,7 +5180,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Fennick's corner: jars of dye, all the red ones gone. A crate-mark in the dust, dragged toward the stairs.",
+              "text": "Fennick's corner. Jars of dye, but all the red ones are gone. There's a mark in the dust where a crate was dragged toward the stairs.",
               "italic": true,
               "color": "gray"
             }
@@ -5205,7 +5205,7 @@
           "target": "self",
           "speaker": "Pip the Fence",
           "lines": [
-            "Fennick? Went out with a handcart at four in the morning, toward the docks. Looked like a man with a debt. Or a secret. Same face."
+            "Fennick? He left with a handcart at four in the morning, heading for the docks. Looked like a man with a debt. Or a secret. They look the same."
           ]
         },
         {
@@ -5247,7 +5247,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Behind the crates: the missing dyes - and the dyer, crouched among them, with a knife he clearly doesn't know how to hold.",
+              "text": "Behind the crates are the missing dyes, and the dyer himself, crouched among them, holding a knife like he's never held one before.",
               "italic": true,
               "color": "gray"
             }
@@ -5270,9 +5270,9 @@
           "target": "self",
           "speaker": "Fennick the Dyer",
           "lines": [
-            "Don't - please. I'm not running from you. I'm running from my customers.",
-            "Somebody ordered six jars of nightshade tincture and a set of forged seals. Council seals. Paid in grey tokens.",
-            "I sold it. Then I read the seals. I'm not a brave man."
+            "Don't, please. I'm not running from you. I'm running from my customers.",
+            "Someone ordered six jars of nightshade tincture and a set of forged council seals. Paid in grey tokens.",
+            "I sold them. Then I took a proper look at the seals. I'm not a brave man."
           ]
         },
         {
@@ -5336,8 +5336,8 @@
           "target": "self",
           "speaker": "Pip the Fence",
           "lines": [
-            "I've got something your kind wants. Sealed jar, very rare, very hard to get. Forty emeralds.",
-            "...Fine, I'll sell it. If you can afford me."
+            "I've got something your kind wants. A sealed jar, very rare, very hard to come by. Forty emeralds.",
+            "Fine, I'll sell it. If you can afford me."
           ]
         },
         {
@@ -5407,8 +5407,8 @@
           "target": "self",
           "speaker": "Kestrel",
           "lines": [
-            "There's a grate two streets over. Under it, the old cistern. A courier went down there with a lockbox a week ago.",
-            "The courier doesn't matter any more. The box does."
+            "There's a grate two streets over, and under it, the old cistern. A week ago a courier went down there with a lockbox.",
+            "Forget the courier. It's the box that matters."
           ]
         },
         {
@@ -5449,7 +5449,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Inside the lockbox: a fragment of a map. The Chancellor's route on the day, in someone's careful hand - and a cross on the gatehouse roof.",
+              "text": "Inside the lockbox is a piece of a map: the Chancellor's route on the day, drawn very carefully, with a cross on the gatehouse roof.",
               "italic": true,
               "color": "gray"
             }
@@ -5502,8 +5502,8 @@
           "target": "self",
           "speaker": "Lysander Crane",
           "lines": [
-            "A courier leaves here in a minute with a parcel that's going to the wrong people. I'd like it to arrive... slightly different.",
-            "Swap it. He mustn't know."
+            "In a minute, a courier is leaving here with a parcel meant for the wrong people. I'd like it to arrive... a little different.",
+            "Swap it. He can't find out."
           ]
         },
         {
@@ -5528,7 +5528,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Your hand goes into his satchel and out again. He doesn't break stride.",
+              "text": "Your hand slips into his satchel and out again. He doesn't miss a step.",
               "italic": true,
               "color": "gray"
             }
@@ -5590,8 +5590,8 @@
           "target": "self",
           "speaker": "Old Mott",
           "lines": [
-            "Auction tonight. Old Brannock's things - he's dying upstairs, and he's not leaving the market his debts.",
-            "Three sealed lots. One of 'em's worth something. Fancy your luck?"
+            "Auction tonight. Old Brannock's things. He's dying upstairs and doesn't want to leave his debts to the market.",
+            "Three sealed lots. One of them is worth something. Feeling lucky?"
           ]
         },
         {
@@ -5622,8 +5622,8 @@
           "target": "self",
           "speaker": "Old Mott",
           "lines": [
-            "The catalogue says: 'The lot that is lighter than it looks. The lot that was opened and closed again. The lot that nobody has bid on twice.'",
-            "Lot one: a heavy box, never opened. Lot two: a light box with fresh wax. Lot three: a box everyone's bid on once and then gone pale."
+            "The catalogue says: \"The lot that is lighter than it looks. The lot that was opened and closed again. The lot nobody has bid on twice.\"",
+            "Lot one: a heavy box, never opened. Lot two: a light box with fresh wax. Lot three: a box everyone has bid on once and then gone pale."
           ]
         },
         {
@@ -5806,7 +5806,7 @@
           "target": "self",
           "speaker": "Under-steward Ellis Marrow",
           "lines": [
-            "...His cup is on the lectern. It'll be done before the second bell. Go - and make sure nobody follows me."
+            "His cup is on the lectern. It'll be over before the second bell. Go, and make sure nobody follows me."
           ]
         },
         {
@@ -5844,12 +5844,12 @@
           "speaker": "Lord Chancellor Aldric Harrow",
           "lines": [
             {
-              "text": "A grey-haired man with ink on his cuffs and a speech in his hand. He sees you, and understands, and puts the speech down.",
+              "text": "A grey-haired man with ink stains on his cuffs and a speech in his hand. He sees you, understands, and puts the speech down.",
               "italic": true,
               "color": "gray"
             },
-            "I wondered who they'd send. I didn't think it would be someone so young.",
-            "You're from that valley, aren't you? I signed the cordon. I'm the one who sealed the file. I've been reading it again.",
+            "I wondered who they'd send. I didn't expect someone so young.",
+            "You're from that valley, aren't you? I signed the order for the cordon, and I'm the one who sealed the file. I've been reading it again.",
             "If you knew what was in it, you wouldn't be holding that knife for them."
           ]
         },
@@ -5866,7 +5866,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "Two offers. Both want the same man - one dead, one alive.",
+          "text": "Two offers. Both of them want the same man, one dead and one alive.",
           "italic": true,
           "color": "gray"
         }
@@ -5912,7 +5912,7 @@
         },
         {
           "id": "church",
-          "text": "Refuse her - take what you know to the Church instead",
+          "text": "Refuse her and take what you know to the Church",
           "actions": [
             {
               "type": "set_var",
@@ -5947,7 +5947,7 @@
               "target": "self",
               "speaker": "Envoy Mireille Cask",
               "lines": [
-                "A note under your door, before dawn, in a neat hand: the formula, and the word for Crane's doorman. 'Our envoy heard you were asking around. Welcome, outsider. - M. Cask, Church of the Evernight Goddess.'"
+                "Before dawn, a note is pushed under your door, written in a neat hand. It has the formula and the password for Crane's doorman. \"Our envoy heard you've been asking around. Welcome, outsider. M. Cask, Church of the Evernight Goddess.\""
               ]
             },
             {
@@ -5986,7 +5986,7 @@
               "target": "self",
               "speaker": "Hester",
               "lines": [
-                "Interesting. No one's ever turned down both of us in one night."
+                "Interesting. Nobody's ever turned both of us down in the same night."
               ]
             },
             {
@@ -5994,7 +5994,7 @@
               "target": "self",
               "speaker": "Wren",
               "lines": [
-                "You did WHAT? ...All right. All right. Then we do it ourselves. I'll keep my ears open - you'll get more out of that market than either of them would've given you."
+                "You did WHAT? Alright. Alright. Then we do it ourselves. I'll keep my ears open. You'll get more out of that market than either of them would have given you."
               ]
             },
             {
@@ -6044,7 +6044,7 @@
         },
         {
           "id": "steal",
-          "text": "Wait until he turns his back, and take it",
+          "text": "Wait until he turns around and take it",
           "actions": [
             {
               "type": "dialogue",
@@ -6052,7 +6052,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "He turns to his ledger. You're quicker than you used to be. The envelope is in your coat before he turns round.",
+                  "text": "He turns to his ledger. You're quicker than you used to be, and the envelope is in your coat before he looks back.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -6084,7 +6084,7 @@
               "speaker": "Lysander Crane",
               "lines": [
                 {
-                  "text": "Later, Kestrel tells you Crane has started asking who you drink with.",
+                  "text": "Later, Kestrel tells you Crane has started asking around about who you drink with.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -6108,7 +6108,7 @@
       "speaker": "Mother Grisel",
       "lines": [
         {
-          "text": "Take the favour?",
+          "text": "Will you do the favour?",
           "italic": true,
           "color": "gray"
         }
@@ -6141,7 +6141,7 @@
       "speaker": "Pip the Fence",
       "lines": [
         {
-          "text": "Take the favour?",
+          "text": "Will you do the favour?",
           "italic": true,
           "color": "gray"
         }
@@ -6195,7 +6195,7 @@
               "target": "self",
               "speaker": "Pip the Fence",
               "lines": [
-                "Twelve. You're robbing me. ...I like you."
+                "Twelve. You're robbing me. I like you."
               ]
             },
             {
@@ -6203,7 +6203,7 @@
               "target": "self",
               "speaker": "Pip the Fence",
               "lines": [
-                "...Between us? Someone from the Chancellor's own household's been buying from me. Stage paint, a grey wig, a priest's collar. Who dresses up as a priest for a memorial?"
+                "Between you and me? Someone from the Chancellor's own household has been buying from me. Stage paint, a grey wig, a priest's collar. Who dresses up as a priest for a memorial?"
               ]
             },
             {
@@ -6214,7 +6214,7 @@
         },
         {
           "id": "bluff",
-          "text": "Bluff: 'I know who your other buyer is.'",
+          "text": "Bluff: \"I know who your other buyer is.\"",
           "visible_if": {
             "type": "var",
             "name": "act3_intel",
@@ -6232,7 +6232,7 @@
                   "italic": true,
                   "color": "gray"
                 },
-                "...Take it. Take it, and you didn't hear about the collar from me."
+                "Take it. Take it, and you didn't hear about the collar from me."
               ]
             },
             {
@@ -6240,7 +6240,7 @@
               "target": "self",
               "speaker": "Pip the Fence",
               "lines": [
-                "...Between us? Someone from the Chancellor's own household's been buying from me. Stage paint, a grey wig, a priest's collar. Who dresses up as a priest for a memorial?"
+                "Between you and me? Someone from the Chancellor's own household has been buying from me. Stage paint, a grey wig, a priest's collar. Who dresses up as a priest for a memorial?"
               ]
             },
             {
@@ -6276,7 +6276,7 @@
                   "target": "self",
                   "speaker": "Pip the Fence",
                   "lines": [
-                    "All right! All right. No need for... any of that."
+                    "Alright! Alright. There's no need for any of that."
                   ]
                 },
                 {
@@ -6289,7 +6289,7 @@
                   "target": "self",
                   "speaker": "Pip the Fence",
                   "lines": [
-                    "...Between us? Someone from the Chancellor's own household's been buying from me. Stage paint, a grey wig, a priest's collar. Who dresses up as a priest for a memorial?"
+                    "Between you and me? Someone from the Chancellor's own household has been buying from me. Stage paint, a grey wig, a priest's collar. Who dresses up as a priest for a memorial?"
                   ]
                 },
                 {
@@ -6326,7 +6326,7 @@
       "speaker": "Kestrel",
       "lines": [
         {
-          "text": "Take the favour?",
+          "text": "Will you do the favour?",
           "italic": true,
           "color": "gray"
         }
@@ -6359,7 +6359,7 @@
       "speaker": "Lysander Crane",
       "lines": [
         {
-          "text": "Take the favour?",
+          "text": "Will you do the favour?",
           "italic": true,
           "color": "gray"
         }
@@ -6392,7 +6392,7 @@
       "speaker": "Old Mott",
       "lines": [
         {
-          "text": "Take the favour?",
+          "text": "Will you do the favour?",
           "italic": true,
           "color": "gray"
         }
@@ -6475,11 +6475,11 @@
               "speaker": "Old Mott",
               "lines": [
                 {
-                  "text": "Inside: Brannock's notebook. The last page is a name, underlined three times.",
+                  "text": "Inside is Brannock's notebook. The last page has a single name on it, underlined three times.",
                   "italic": true,
                   "color": "gray"
                 },
-                "'Under-steward Ellis Marrow. Chancellor's household. Ours.' ...Well. That's worth more than the box."
+                "\"Under-steward Ellis Marrow. Chancellor's household. One of ours.\" Well. That's worth more than the box."
               ]
             },
             {
@@ -6523,7 +6523,7 @@
         },
         {
           "id": "crash",
-          "text": "Crash the auction and take the notebook",
+          "text": "Break up the auction and take the notebook",
           "actions": [
             {
               "type": "set_var",
@@ -6570,7 +6570,7 @@
       "options": [
         {
           "id": "stealth",
-          "text": "Stealth - in by the side door, past the guards",
+          "text": "Stealth: in through the side door, past the guards",
           "actions": [
             {
               "type": "set_var",
@@ -6582,7 +6582,7 @@
               "target": "self",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "Quiet. Good. Don't get seen; if you do, it gets loud."
+                "Quiet. Good. Don't get spotted, because if you do, it gets loud."
               ]
             },
             {
@@ -6593,7 +6593,7 @@
         },
         {
           "id": "public",
-          "text": "A public strike - during the ceremony",
+          "text": "A public strike during the ceremony",
           "actions": [
             {
               "type": "set_var",
@@ -6605,7 +6605,7 @@
               "target": "self",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "In front of everyone. Brave. Bring your strength; the escorts will be awake."
+                "In front of everyone. Brave. Bring everything you've got, because the escorts will be alert."
               ]
             },
             {
@@ -6616,7 +6616,7 @@
         },
         {
           "id": "poison",
-          "text": "Poison - through the inside contact",
+          "text": "Poison, through the inside man",
           "visible_if": {
             "type": "var",
             "name": "a3_contact_known"
@@ -6632,7 +6632,7 @@
               "target": "self",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "Marrow. So you found him. The cup, then. Someone will still stand in your way - someone always does."
+                "Marrow. So you found him. The cup, then. Someone will still try to stop you. Someone always does."
               ]
             },
             {
@@ -6652,7 +6652,7 @@
       "options": [
         {
           "id": "patrols",
-          "text": "Set patrols - two of ours fight beside me",
+          "text": "Set up patrols: two of ours fight next to me",
           "actions": [
             {
               "type": "set_var",
@@ -6667,7 +6667,7 @@
         },
         {
           "id": "wards",
-          "text": "Plant wards - nothing hides inside the square",
+          "text": "Set wards so nothing can hide in the square",
           "actions": [
             {
               "type": "set_var",
@@ -6682,7 +6682,7 @@
         },
         {
           "id": "decoy",
-          "text": "Arrange a decoy on the stage",
+          "text": "Put a decoy on the stage",
           "actions": [
             {
               "type": "set_var",
@@ -6725,7 +6725,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "You don't need to do anything. He drinks, as he always does before he speaks. He sits down. He doesn't get up.",
+                      "text": "You don't have to do anything. He takes a drink, like he always does before he speaks, and sits down. He doesn't get up again.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -6739,7 +6739,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "It is quick. It is quieter than you thought it would be.",
+                      "text": "It's quick, and quieter than you expected.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -6781,7 +6781,7 @@
               "target": "self",
               "speaker": "Lord Chancellor Aldric Harrow",
               "lines": [
-                "...Thank you. Go. Out the side door, before they see you."
+                "Thank you. Now go, out the side door, before they see you."
               ]
             },
             {
@@ -6807,7 +6807,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "Phase 3 - desperation. She's going for the Chancellor. You can catch her, or you can get between them. Not both.",
+          "text": "She's desperate now and going for the Chancellor. You can catch her, or you can put yourself between them. Not both.",
           "italic": true,
           "color": "gray"
         }
@@ -6851,7 +6851,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Her blade finds the decoy - or her tell gives her away a heartbeat early. Either way: the Chancellor is still standing.",
+                      "text": "Her blade hits the decoy, or her tell gives her away a moment too early. Either way, the Chancellor is still standing.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -6880,7 +6880,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "You catch her - a second too late. Behind you, the Chancellor folds over the lectern without a sound.",
+                      "text": "You catch her, but a second too late. Behind you, the Chancellor slumps over the lectern without a sound.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -6914,7 +6914,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "You're between them before you've decided to be. Her strike skids off you - off something around you - and she stares.",
+                  "text": "You're between them before you've even decided to move. Her strike glances off you, off something around you, and she stares.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -6938,7 +6938,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "The Chancellor walks to the lectern. On the gatehouse roof, a shape that isn't a shadow. You could stop this. You could finish it. You could walk away.",
+          "text": "The Chancellor walks to the lectern. On the gatehouse roof there's a shape that isn't a shadow. You could stop this, finish it yourself, or walk away.",
           "italic": true,
           "color": "gray"
         }
@@ -7022,12 +7022,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The bell rings twice. The candle goes out. The Chancellor folds over the lectern, and the square fills with screaming.",
+                  "text": "The bell rings twice. The candle goes out. The Chancellor slumps over the lectern, and the square fills with screaming.",
                   "italic": true,
                   "color": "gray"
                 },
                 {
-                  "text": "Then the shape on the roof notices you noticing - and comes down.",
+                  "text": "Then the shape on the roof notices that you've noticed it, and it comes down.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -7064,8 +7064,8 @@
       "id": "offer_act3_owed7",
       "speaker": "A Runner",
       "lines": [
-        "A parcel, sealed, with your name on it. The formula you were owed, and its makings.",
-        "Whoever sent it will want something for it. They always do."
+        "A sealed parcel with your name on it, holding the formula you were owed and its ingredients.",
+        "Whoever sent it will want something in return. They always do."
       ],
       "options": [
         {
@@ -7100,7 +7100,7 @@
         },
         {
           "id": "refuse",
-          "text": "Refuse - find it yourself",
+          "text": "Refuse and find it myself",
           "actions": [
             {
               "type": "set_var",
@@ -7123,7 +7123,7 @@
                   "italic": true
                 },
                 {
-                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "text": "Formulas get sold, and formulas get hidden. Someone in this city knows where.",
                   "color": "gray",
                   "italic": true
                 }

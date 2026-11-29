@@ -31,11 +31,11 @@
           "speaker": "The Figure",
           "lines": [
             {
-              "text": "The Figure rises, brushes the ash from its coat, and turns to the empty air beside the bench as if someone had knocked.",
+              "text": "The Figure stands, brushes the ash off its coat, and turns toward the empty air beside the bench like someone just knocked there.",
               "italic": true,
               "color": "gray"
             },
-            "We'll meet again. Most people I talk to, I meet again."
+            "We'll meet again. I usually do meet people again."
           ]
         },
         {
@@ -72,11 +72,11 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Five churches. The Figure said to tell them what I survived.",
+              "text": "Five churches. The Figure told me to tell them what I survived.",
               "italic": true
             },
             {
-              "text": "I can tell all of them before I decide. Nobody said I had to kneel at the first door.",
+              "text": "I can talk to all of them before I decide. Nobody said I have to join the first one I visit.",
               "italic": true
             }
           ]
@@ -192,7 +192,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The blood trail runs out of the house and across the yard. To the barn.",
+              "text": "There's a trail of blood leading out of the house and across the yard to the barn.",
               "italic": true
             }
           ]
@@ -235,7 +235,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "He was humming, at the end. The same three notes, over and over.",
+              "text": "He was humming near the end. The same three notes, over and over.",
               "italic": true
             }
           ]
@@ -316,7 +316,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "It's still me. Something else, too - but still me.",
+              "text": "I still feel like myself. Something else is there too, but it's still me.",
               "italic": true
             }
           ]
@@ -774,7 +774,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Nighthawks' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  "You found us. Good, half our recruits knock on the wrong door twice. This is the Nighthawks' house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                 ]
               },
               {
@@ -802,7 +802,7 @@
                 "target": "all",
                 "speaker": "Nighthawk Rosamund Kell",
                 "lines": [
-                  "We work nights, we sleep days, and we don't talk about either."
+                  "We work at night, we sleep during the day, and we don't talk about either."
                 ]
               },
               {
@@ -810,7 +810,7 @@
                 "target": "all",
                 "speaker": "Nighthawk Pike",
                 "lines": [
-                  "Pike. I carry the lantern. You'll learn why."
+                  "I'm Pike. I carry the lantern. You'll find out why."
                 ]
               },
               {
@@ -818,8 +818,8 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                  "So: a task first. Talk to me when you're ready for it."
+                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
             ]
@@ -881,7 +881,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Mandated Punishers' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  "You found us. Good, half our recruits knock on the wrong door twice. This is the Mandated Punishers' house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                 ]
               },
               {
@@ -909,7 +909,7 @@
                 "target": "all",
                 "speaker": "Punisher Hal Grummet",
                 "lines": [
-                  "If it breaks the law of the sea or the law of the Lord, we break it back."
+                  "Whoever breaks the law of the sea or the law of the Lord, we come down on them hard."
                 ]
               },
               {
@@ -917,7 +917,7 @@
                 "target": "all",
                 "speaker": "Punisher Sloane",
                 "lines": [
-                  "Sloane. I swim better than I fight. You'll be glad of it."
+                  "I'm Sloane. I'm a better swimmer than I am a fighter, and you'll be glad of it one day."
                 ]
               },
               {
@@ -925,8 +925,8 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                  "So: a task first. Talk to me when you're ready for it."
+                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
             ]
@@ -988,7 +988,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Inquisition' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  "You found us. Good, half our recruits knock on the wrong door twice. This is the Inquisition's house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                 ]
               },
               {
@@ -1016,7 +1016,7 @@
                 "target": "all",
                 "speaker": "Inquisitor Aldric Fenn",
                 "lines": [
-                  "We purify what can be purified. The rest, we burn with a clear conscience."
+                  "We cleanse whatever can be cleansed. Whatever can't, we burn, and we sleep fine afterwards."
                 ]
               },
               {
@@ -1024,7 +1024,7 @@
                 "target": "all",
                 "speaker": "Sister Juniper",
                 "lines": [
-                  "Juniper. I keep the records of what we burned. They're long."
+                  "I'm Juniper. I keep the records of everything we've burned. There are a lot of them."
                 ]
               },
               {
@@ -1032,8 +1032,8 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                  "So: a task first. Talk to me when you're ready for it."
+                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
             ]
@@ -1095,7 +1095,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Fertility Order' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  "You found us. Good, half our recruits knock on the wrong door twice. This is the Fertility Order's house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                 ]
               },
               {
@@ -1123,7 +1123,7 @@
                 "target": "all",
                 "speaker": "Brother Tobias Reed",
                 "lines": [
-                  "We mend. Fields, bones, people. Sometimes we have to cut first."
+                  "We heal things: fields, bones, people. Sometimes that means cutting first."
                 ]
               },
               {
@@ -1131,7 +1131,7 @@
                 "target": "all",
                 "speaker": "Sister Wila",
                 "lines": [
-                  "Wila. If you bleed, come to me. Don't be brave about it."
+                  "I'm Wila. If you're bleeding, come to me straight away. Don't try to tough it out."
                 ]
               },
               {
@@ -1139,8 +1139,8 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                  "So: a task first. Talk to me when you're ready for it."
+                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
             ]
@@ -1202,7 +1202,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "You found it. Good - half our recruits knock on the wrong door twice. This is the Twilight Vanguard' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                  "You found us. Good, half our recruits knock on the wrong door twice. This is the Twilight Vanguard's house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                 ]
               },
               {
@@ -1230,7 +1230,7 @@
                 "target": "all",
                 "speaker": "Vanguard Kerrigan",
                 "lines": [
-                  "We stand at the front so nobody else has to. Don't make that pointless."
+                  "We stand at the front so nobody else has to. Don't make us regret having you there."
                 ]
               },
               {
@@ -1238,7 +1238,7 @@
                 "target": "all",
                 "speaker": "Vanguard Ivo",
                 "lines": [
-                  "Ivo. I'll spar with you every morning. You'll hate me by Thursday."
+                  "I'm Ivo. I'll spar with you every morning. By Thursday you'll hate me."
                 ]
               },
               {
@@ -1246,8 +1246,8 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                  "So: a task first. Talk to me when you're ready for it."
+                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
             ]
@@ -1286,7 +1286,7 @@
               "target": "self",
               "speaker": "Evernight Deacon",
               "lines": [
-                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+                "Another traveller off the road. Tell me what brings you here, and keep it simple."
               ]
             },
             {
@@ -1295,15 +1295,15 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "text": "I woke up in the ash. Everyone else was gone, my mother too.",
                   "italic": true
                 },
                 {
-                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "text": "The houses burned, but one door didn't. And there was a circle in the ash that nothing would cross.",
                   "italic": true
                 },
                 {
-                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "text": "Then a man sat down in the middle of it all, like he'd been waiting for me.",
                   "italic": true
                 }
               ]
@@ -1313,15 +1313,15 @@
               "target": "self",
               "speaker": "Evernight Deacon",
               "lines": [
-                "Ash that wouldn't settle. One door untouched. And you, asleep in the middle of it.",
+                "Ash that wouldn't settle, a door the fire didn't touch, and you asleep in the middle of it.",
                 {
-                  "text": "The deacon's lantern hand has gone very still.",
+                  "text": "The hand holding the deacon's lantern has gone very still.",
                   "italic": true,
                   "color": "gray"
                 },
-                "People don't walk out of that. Not people who were never Beyonders to begin with.",
-                "The Goddess keeps watch while others sleep. We have a division for people who've seen what you've seen and kept their minds: the Nighthawks.",
-                "They don't take everyone. They'd take you - if you'll take their work first."
+                "People don't walk away from something like that. Not ordinary people, anyway.",
+                "The Goddess keeps watch while others sleep. We have a division for people who've seen what you've seen and kept their sanity. They're called the Nighthawks.",
+                "They don't take just anyone. They'd take you, though, if you're willing to do their work first."
               ]
             },
             {
@@ -1345,7 +1345,7 @@
                   "target": "self",
                   "speaker": "Evernight Deacon",
                   "lines": [
-                    "The Goddess keeps the night for those still in it. The missing, we pray for. We do not chase them."
+                    "We pray for the missing. We don't go out searching for them."
                   ]
                 }
               ],
@@ -1358,7 +1358,7 @@
               "target": "self",
               "speaker": "Evernight Deacon",
               "lines": [
-                "You came back. The lanterns are still lit."
+                "You came back. The lanterns are still burning."
               ]
             }
           ]
@@ -1397,7 +1397,7 @@
               "target": "self",
               "speaker": "Storm Chaplain",
               "lines": [
-                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+                "Another traveller off the road. Tell me what brings you here, and keep it simple."
               ]
             },
             {
@@ -1406,15 +1406,15 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "text": "I woke up in the ash. Everyone else was gone, my mother too.",
                   "italic": true
                 },
                 {
-                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "text": "The houses burned, but one door didn't. And there was a circle in the ash that nothing would cross.",
                   "italic": true
                 },
                 {
-                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "text": "Then a man sat down in the middle of it all, like he'd been waiting for me.",
                   "italic": true
                 }
               ]
@@ -1424,15 +1424,15 @@
               "target": "self",
               "speaker": "Storm Chaplain",
               "lines": [
-                "Hah. A whole village gone and you slept through it? No - don't answer that. Look at your hands.",
+                "Ha. A whole village gone and you slept through it? No, don't answer that. Show me your hands.",
                 {
-                  "text": "They're steady. He seems to like that.",
+                  "text": "They're steady. He seems pleased about that.",
                   "italic": true,
                   "color": "gray"
                 },
-                "The Lord of Storms likes survivors. Storms don't care who you were, only whether you're still standing after.",
-                "Most folk who live through a Beyonder mess are mad by the end of the week. You're not. That makes you useful.",
-                "We keep a company of the useful: the Mandated Punishers. We're the ones who go in when it's already gone wrong."
+                "The Lord of Storms has a soft spot for survivors. A storm doesn't care who you were. It only cares whether you're still standing when it's over.",
+                "Most people who live through a Beyonder incident have lost their minds by the end of the week. You haven't. That makes you useful.",
+                "We keep a company of useful people. They're called the Mandated Punishers, and we're the ones they send in once things have already gone wrong."
               ]
             },
             {
@@ -1456,7 +1456,7 @@
                   "target": "self",
                   "speaker": "Storm Chaplain",
                   "lines": [
-                    "The sea takes people every week, and the Church doesn't fish them back out. If you want her found, you'll do the finding."
+                    "The sea takes people every week, and the Church doesn't fish them back out. If you want her found, you'll have to find her yourself."
                   ]
                 }
               ],
@@ -1469,7 +1469,7 @@
               "target": "self",
               "speaker": "Storm Chaplain",
               "lines": [
-                "Still dry? Not for long."
+                "Still dry? That won't last."
               ]
             }
           ]
@@ -1508,7 +1508,7 @@
               "target": "self",
               "speaker": "Sun Acolyte",
               "lines": [
-                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+                "Another traveller off the road. Tell me what brings you here, and keep it simple."
               ]
             },
             {
@@ -1517,15 +1517,15 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "text": "I woke up in the ash. Everyone else was gone, my mother too.",
                   "italic": true
                 },
                 {
-                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "text": "The houses burned, but one door didn't. And there was a circle in the ash that nothing would cross.",
                   "italic": true
                 },
                 {
-                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "text": "Then a man sat down in the middle of it all, like he'd been waiting for me.",
                   "italic": true
                 }
               ]
@@ -1535,14 +1535,14 @@
               "target": "self",
               "speaker": "Sun Acolyte",
               "lines": [
-                "Stand in the light, please. Further. There.",
+                "Stand in the light, please. A bit further. There.",
                 {
-                  "text": "The acolyte watches your shadow for a long time, as if waiting for it to do something on its own.",
+                  "text": "The acolyte watches your shadow for a long time, like they expect it to move on its own.",
                   "italic": true,
                   "color": "gray"
                 },
-                "Those who walk out of a Beyonder event are sometimes... changed. Something follows them out. Nothing followed you. Not that I can see.",
-                "That is rare enough that the Inquisition will want you. We are the ones who find what hides from the light - and you have already looked at it once and lived."
+                "People who survive a Beyonder incident sometimes come out changed. Sometimes something follows them out. Nothing followed you, as far as I can tell.",
+                "That's rare enough that the Inquisition will want you. We hunt down whatever hides from the light, and you've already looked it in the face once and lived."
               ]
             },
             {
@@ -1566,7 +1566,7 @@
                   "target": "self",
                   "speaker": "Sun Acolyte",
                   "lines": [
-                    "The light searches out what hides from it - corruption, heresy. Not lost women. I am sorry."
+                    "The light hunts down corruption and heresy. It doesn't search for missing women. I'm sorry."
                   ]
                 }
               ],
@@ -1618,7 +1618,7 @@
               "target": "self",
               "speaker": "Harvest Sister",
               "lines": [
-                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+                "Another traveller off the road. Tell me what brings you here, and keep it simple."
               ]
             },
             {
@@ -1627,15 +1627,15 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "text": "I woke up in the ash. Everyone else was gone, my mother too.",
                   "italic": true
                 },
                 {
-                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "text": "The houses burned, but one door didn't. And there was a circle in the ash that nothing would cross.",
                   "italic": true
                 },
                 {
-                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "text": "Then a man sat down in the middle of it all, like he'd been waiting for me.",
                   "italic": true
                 }
               ]
@@ -1645,15 +1645,15 @@
               "target": "self",
               "speaker": "Harvest Sister",
               "lines": [
-                "Oh, child. Sit down before you fall down. When did you last eat?",
+                "Oh, you poor thing. Sit down before you fall down. When did you last eat?",
                 {
-                  "text": "She listens to all of it with her hand over her mouth, and only takes it away at the part about the ash circle.",
+                  "text": "She listens to the whole story with her hand over her mouth and only lowers it when you get to the circle in the ash.",
                   "italic": true,
                   "color": "gray"
                 },
-                "We heard about your village. The land there will grieve for years.",
-                "And you walked out of it whole. That doesn't happen. The Fertility Order looks after what survives things it shouldn't - fields, animals, people.",
-                "They'd want you. Gently, mind. But they'd want you."
+                "We heard about your village. That land will be grieving for years.",
+                "And you walked out of it in one piece. That just doesn't happen. The Fertility Order looks after things that survive when they shouldn't have: fields, animals, people.",
+                "They'd want you. They'd be gentle about it, mind you, but they'd want you."
               ]
             },
             {
@@ -1677,7 +1677,7 @@
                   "target": "self",
                   "speaker": "Harvest Sister",
                   "lines": [
-                    "Oh, love. We'll light a candle for her. But we mend what's in front of us; we haven't the hands to look for what isn't."
+                    "Oh, love. We'll light a candle for her. But we can only mend what's in front of us. We don't have the people to go looking for those who are gone."
                   ]
                 }
               ],
@@ -1690,7 +1690,7 @@
               "target": "self",
               "speaker": "Harvest Sister",
               "lines": [
-                "Have you eaten? You haven't. Here - no, sit."
+                "Have you eaten? You haven't, have you. Here, sit down."
               ]
             }
           ]
@@ -1729,7 +1729,7 @@
               "target": "self",
               "speaker": "Iron Chaplain",
               "lines": [
-                "Another pilgrim from the road. Tell me what brings you, and keep it plain."
+                "Another traveller off the road. Tell me what brings you here, and keep it simple."
               ]
             },
             {
@@ -1738,15 +1738,15 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I woke up in the ash. Everyone else was gone - my mother too.",
+                  "text": "I woke up in the ash. Everyone else was gone, my mother too.",
                   "italic": true
                 },
                 {
-                  "text": "The houses burned, but one door didn't. There was a circle in the ash nothing would cross.",
+                  "text": "The houses burned, but one door didn't. And there was a circle in the ash that nothing would cross.",
                   "italic": true
                 },
                 {
-                  "text": "And a man who sat down in the middle of it all, as if he was waiting for me.",
+                  "text": "Then a man sat down in the middle of it all, like he'd been waiting for me.",
                   "italic": true
                 }
               ]
@@ -1756,15 +1756,15 @@
               "target": "self",
               "speaker": "Iron Chaplain",
               "lines": [
-                "Everyone dead but you. Not a scratch on you. And you came here on your own feet.",
+                "Everyone else is dead, you haven't got a scratch on you, and you walked here on your own two feet.",
                 {
-                  "text": "The chaplain looks you over the way a smith looks over a blade that came out of the fire the wrong colour.",
+                  "text": "The chaplain looks you over like a smith checking a blade that came out of the fire the wrong colour.",
                   "italic": true,
                   "color": "gray"
                 },
-                "Luck isn't a virtue. Getting up afterwards is.",
-                "The God of Combat keeps a fighting order for people who have already stood on the worst day of their lives and stayed standing: the Twilight Vanguard.",
-                "You'll earn the formula like everyone earns everything here."
+                "Being lucky isn't worth much. Getting back up afterwards is.",
+                "The God of Combat keeps a fighting order for people who've already lived through the worst day of their lives and stayed on their feet. It's called the Twilight Vanguard.",
+                "You'll earn your formula the same way everyone here earns everything."
               ]
             },
             {
@@ -1788,7 +1788,7 @@
                   "target": "self",
                   "speaker": "Iron Chaplain",
                   "lines": [
-                    "We fight what threatens the city. A missing woman is grief, not a threat. Grieve on your own time - we all do."
+                    "We fight whatever threatens the city. A missing woman is a tragedy, not a threat. Grieve in your own time. We all do."
                   ]
                 }
               ],
@@ -1835,8 +1835,8 @@
               "target": "self",
               "speaker": "Night-Watch Officer Selwyn",
               "lines": [
-                "I'm Selwyn. I keep the night watch. Now, apparently, I keep you as well.",
-                "You'll have heard we don't hand out potions. We don't. We hand out work, and the people who come back from it get a formula."
+                "I'm Selwyn. I run the night watch, and it seems I'm now in charge of you as well.",
+                "You'll have heard that we don't hand out potions. It's true. We hand out work, and the people who come back from it get a formula."
               ]
             }
           ]
@@ -1854,8 +1854,8 @@
               "target": "self",
               "speaker": "Captain Brann Hale",
               "lines": [
-                "Hale. Captain, once. Now I teach landlubbers how not to drown.",
-                "Nobody here gets a potion for showing up. You get a job. Come back from the job, you get a formula."
+                "Hale. I used to be a captain. These days I teach landlubbers how not to drown.",
+                "Nobody here gets a potion just for showing up. You get a job, and if you come back from it, you get a formula."
               ]
             }
           ]
@@ -1873,8 +1873,8 @@
               "target": "self",
               "speaker": "Brother Aurelian",
               "lines": [
-                "I am Aurelian. I will not pretend to be gentle.",
-                "The Inquisition does not give its formulas to people it has not watched work. So: work."
+                "I am Aurelian. I won't pretend to be gentle.",
+                "The Inquisition doesn't give its formulas to people it hasn't seen work. So, you'll work."
               ]
             }
           ]
@@ -1892,8 +1892,8 @@
               "target": "self",
               "speaker": "Sister Maren",
               "lines": [
-                "I'm Maren. I was born two valleys over from yours - I knew your village, a little.",
-                "The Order doesn't simply hand out potions, love. We see how you treat living things first. Even the ones that have gone wrong."
+                "I'm Maren. I was born two valleys over from yours. I knew your village a little.",
+                "The Order doesn't just hand out potions, love. First we see how you treat living things, even the ones that have gone wrong."
               ]
             }
           ]
@@ -1911,8 +1911,8 @@
               "target": "self",
               "speaker": "Warden Dagny Roth",
               "lines": [
-                "Dagny Roth. Warden of the Twilight Vanguard.",
-                "No one in the Vanguard has ever been given a potion. They've been given a fight, and a formula when they came back from it."
+                "Dagny Roth, warden of the Twilight Vanguard.",
+                "Nobody in the Vanguard has ever been given a potion. They were given a fight, and then a formula once they came back from it."
               ]
             }
           ]
@@ -1922,10 +1922,10 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "There's a farm south-east of the city. The Brennan place.",
-            "Three weeks ago their farmhand, Tom, bought something in a little bottle from a stranger at the market. Drank it the same night.",
-            "Since then nobody's seen Tom. The family packed up and left, and the neighbours hear something in the barn after dark.",
-            "Go and look. Look properly - the bed, the house, whatever he left behind - before you go anywhere near that barn."
+            "There's a farm south-east of the city, the Brennan place.",
+            "Three weeks ago their farmhand, Tom, bought something in a little bottle from a stranger at the market. He drank it that same night.",
+            "Nobody's seen Tom since. The family packed up and left, and the neighbours say they hear something in the barn after dark.",
+            "Go and have a look. Check the house properly, the bed and whatever he left behind, before you go anywhere near that barn."
           ]
         },
         {
@@ -1959,7 +1959,7 @@
               "target": "self",
               "speaker": "Captain Brann Hale",
               "lines": [
-                "If it's bad, run. Running is a tactic. Drowning isn't."
+                "If it goes bad, run. Running is a tactic. Drowning isn't."
               ]
             }
           ]
@@ -1977,7 +1977,7 @@
               "target": "self",
               "speaker": "Brother Aurelian",
               "lines": [
-                "Whatever you find, do not let it talk to you. Things like that are very persuasive."
+                "Whatever you find there, don't let it talk to you. Things like that can be very persuasive."
               ]
             }
           ]
@@ -1995,7 +1995,7 @@
               "target": "self",
               "speaker": "Sister Maren",
               "lines": [
-                "Be kind if you can. Be quick if you can't."
+                "Be kind if you can. If you can't, be quick."
               ]
             }
           ]
@@ -2013,7 +2013,7 @@
               "target": "self",
               "speaker": "Warden Dagny Roth",
               "lines": [
-                "Watch the ground, not its eyes. Whatever it was, it'll be faster than you."
+                "Watch its feet, not its eyes. Whatever it is, it'll be faster than you."
               ]
             }
           ]
@@ -2067,7 +2067,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The Brennan farm. South-east. It's on your map, even if it isn't on anyone else's."
+            "The Brennan farm, south-east of here. It's on your map, even if it isn't on anyone else's."
           ]
         }
       ]
@@ -2088,11 +2088,11 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The farmhand - Tom. He's dead. Whatever he turned into was waiting in the barn.",
+              "text": "The farmhand, Tom, is dead. Whatever he turned into was waiting in the barn.",
               "italic": true
             },
             {
-              "text": "He bought the bottle from a man in a grey coat. The man asked him about his dreams.",
+              "text": "He bought the bottle from a man in a grey coat who asked him about his dreams.",
               "italic": true
             }
           ]
@@ -2110,10 +2110,10 @@
               "target": "self",
               "speaker": "Night-Watch Officer Selwyn",
               "lines": [
-                "Tom Brennan. We'll write him down properly - he was a person before he was a case.",
-                "You looked before you walked in. You read the journal. That's most of the job, and the part nobody teaches.",
-                "Here is the Sleepless formula and what it calls for. Brew it yourself; a potion you didn't make is a potion you don't understand.",
-                "Do it at night. Nothing good was ever done in a hurry at night - but some things are only done well then."
+                "Tom Brennan. We'll put his name down properly. He was a person before he was a case.",
+                "You looked around before you went in, and you read the journal. That's most of the job, and it's the part nobody can teach.",
+                "Here's the Sleepless formula and everything it needs. Brew it yourself. If you didn't make a potion, you don't understand it.",
+                "Do it at night. Most things go wrong when you rush them at night, but a few things only go right then."
               ]
             },
             {
@@ -2161,10 +2161,10 @@
               "target": "self",
               "speaker": "Captain Brann Hale",
               "lines": [
-                "Dead, then. Poor fool drank something he couldn't hold and it held him instead.",
-                "You did fine. Better than fine - you came back.",
-                "The Sailor's formula and the makings for it. Brew it yourself. A sailor who can't tie his own knots dies in his first storm.",
-                "It'll burn going down and you'll feel the tide in your blood for a week."
+                "Dead, then. The poor fool drank something he couldn't handle, and it handled him instead.",
+                "You did well. Better than well, actually. You came back.",
+                "Here's the Sailor's formula and what you need for it. Brew it yourself. A sailor who can't tie his own knots dies in his first storm.",
+                "It'll burn on the way down, and you'll feel the tide in your blood for a week."
               ]
             },
             {
@@ -2212,10 +2212,10 @@
               "target": "self",
               "speaker": "Brother Aurelian",
               "lines": [
-                "Then the light reached it, in the end. Good.",
-                "You did not hesitate at the barn. I watched you come back; you did not look away from your own hands.",
-                "The Bard's formula, and its ingredients. You will brew it yourself - the Sun gives no one anything they will not carry.",
-                "Sing to the sun when you drink, and it will answer. Doubt it, and it will burn you hollow."
+                "So the light reached it in the end. Good.",
+                "You didn't hesitate at the barn. I watched you come back, and you weren't afraid to look at your own hands.",
+                "The Bard's formula, and its ingredients. You'll brew it yourself. The Sun gives no one more than they can carry.",
+                "Sing to the sun when you drink it, and it will answer. If you doubt it, it will burn you hollow."
               ]
             },
             {
@@ -2264,9 +2264,9 @@
               "speaker": "Sister Maren",
               "lines": [
                 "Poor Tom. His mother used to bring cheese to our autumn fair.",
-                "You did what had to be done, and you're still shaking about it. That's the right way round.",
-                "Here's the Planter's formula and what it needs. Brew it yourself - things only grow properly for the hands that planted them.",
-                "Drink it slowly, and eat something after. I mean it."
+                "You did what had to be done, and you're still shaking about it. That's how it should be.",
+                "Here's the Planter's formula and what it needs. Brew it yourself. Things only grow properly for the hands that planted them.",
+                "Drink it slowly, and eat something afterwards. I mean that."
               ]
             },
             {
@@ -2314,9 +2314,9 @@
               "target": "self",
               "speaker": "Warden Dagny Roth",
               "lines": [
-                "It's done, then. You didn't run and you didn't freeze. Good.",
-                "Most recruits come back from their first real fight and need a week. You need a meal and a bandage. That tells me something.",
-                "The Warrior's formula and everything it calls for. Brew it yourself. A Warrior who can't hold a ladle steady can't hold a line.",
+                "So it's done. You didn't run and you didn't freeze. Good.",
+                "Most recruits come back from their first real fight and need a week to recover. You need a meal and a bandage. That tells me something about you.",
+                "The Warrior's formula and everything it calls for. Brew it yourself. If you can't hold a ladle steady, you can't hold a line.",
                 "Drink it standing up."
               ]
             },
@@ -2369,7 +2369,7 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "And take a cauldron. The recipe goes in its slot, the ingredients go in the pot. Every one of them, nothing extra."
+                "And take a cauldron. The formula goes in its slot and the ingredients go in the pot. All of them, and nothing else."
               ]
             }
           ]
@@ -2379,7 +2379,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "A man in a grey coat selling potions at the market... that's the Church's business now. I'll pass it on. Brew your potion. Then drink it - and then come and find me."
+            "A man in a grey coat selling potions at the market... That's the Church's business now, and I'll pass it on. You brew your potion and drink it, then come and find me."
           ]
         },
         {
@@ -2419,7 +2419,7 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "Place the cauldron, put the formula in its slot, then the ingredients. Nobody can brew it for you."
+                "Set down the cauldron, put the formula in its slot, then add the ingredients. Nobody can brew it for you."
               ]
             }
           ],
@@ -2429,7 +2429,7 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "Lost the cauldron already? Here. Try to keep this one."
+                "You've lost the cauldron already? Here. Try to hold on to this one."
               ]
             },
             {
@@ -2463,9 +2463,9 @@
               "target": "self",
               "speaker": "Night-Watch Officer Selwyn",
               "lines": [
-                "Sleepless. It suits you - you already had the eyes for it.",
-                "Your mother? ...The Nighthawks keep watch over the city's sleep. We don't hunt the missing; there are too many of them, and the night is long.",
-                "Do the work. Keep your eyes open. That's all I can promise you."
+                "Sleepless. It suits you. You already had the eyes for it.",
+                "Your mother? The Nighthawks keep watch over the city while it sleeps. We don't hunt for missing people. There are too many of them, and the nights are long.",
+                "Do the work and keep your eyes open. That's all I can promise you."
               ]
             }
           ]
@@ -2484,7 +2484,7 @@
               "speaker": "Captain Brann Hale",
               "lines": [
                 "There's the salt in you. Good.",
-                "Your mother? We're not a search party, recruit. The Church sends us where the storm's breaking, not after every ship that didn't come home."
+                "Your mother? We're not a search party, recruit. The Church sends us where the storm is breaking, not after every ship that doesn't come home."
               ]
             }
           ]
@@ -2502,8 +2502,8 @@
               "target": "self",
               "speaker": "Brother Aurelian",
               "lines": [
-                "You sing in tune with the light now. Do not let it go to your head.",
-                "The Inquisition does not search for the lost. It searches for the guilty. Pray you never give me a reason to search for her."
+                "The light is in tune with you now. Don't let it go to your head.",
+                "The Inquisition doesn't look for the lost. It looks for the guilty. Pray I never have a reason to look for her."
               ]
             }
           ]
@@ -2521,8 +2521,8 @@
               "target": "self",
               "speaker": "Sister Maren",
               "lines": [
-                "There. You'll feel the ground differently now - like a pulse under your feet.",
-                "I'm sorry, love. Truly. But we can't spare hands for one woman when whole fields are dying. Keep her in your prayers, and keep your duties."
+                "There. You'll feel the ground differently now, like a heartbeat under your feet.",
+                "I'm sorry, love, I really am. But we can't spare anyone to look for one woman while whole fields are dying. Keep her in your prayers, and keep up with your duties."
               ]
             }
           ]
@@ -2540,8 +2540,8 @@
               "target": "self",
               "speaker": "Warden Dagny Roth",
               "lines": [
-                "You held it down. Good. Now you'll learn to hold everything else.",
-                "I won't lie to you: nobody here is going to look for her. The Vanguard fights what's in front of it."
+                "You kept it down. Good. Now you'll learn to keep everything else under control too.",
+                "I won't lie to you. Nobody here is going to look for her. The Vanguard fights what's in front of it."
               ]
             }
           ]
@@ -2552,12 +2552,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Then I'll look for her myself. Between their errands. In their archives, their crypts, the roads they send me down.",
+              "text": "Then I'll look for her myself, in between their errands. In their archives, their crypts, and on whatever roads they send me down.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Nobody needs to know.",
+              "text": "Nobody has to know.",
               "color": "gray",
               "italic": true
             }
@@ -2597,7 +2597,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The bed is scorched from the inside out - the straw under the sheet is charcoal, the blanket on top barely singed.",
+              "text": "The bed burned from the inside out. The straw under the sheet is charcoal, but the blanket on top is barely singed.",
               "italic": true,
               "color": "gray"
             },
@@ -2607,7 +2607,7 @@
               "color": "gray"
             },
             {
-              "text": "Like the ash at home. Fire doesn't do that.",
+              "text": "Just like the ash back home. Ordinary fire doesn't do that.",
               "italic": true
             }
           ]
@@ -2632,12 +2632,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A little glass bottle, cracked, on the windowsill. A sticky dark ring dried in the bottom. It still smells sweet.",
+              "text": "There's a small cracked glass bottle on the windowsill, with a sticky dark ring dried at the bottom. It still smells sweet.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "No label. No recipe. Just the potion, sold to someone who had no idea what it would ask of him.",
+              "text": "No label, no recipe. Just a potion, sold to someone who had no idea what it would demand of him.",
               "italic": true,
               "color": "gray"
             }
@@ -2663,7 +2663,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A farmhand's notebook - mostly weather and egg counts. The last pages are different.",
+              "text": "A farmhand's notebook, mostly weather and how many eggs the hens laid. The last few pages are different.",
               "italic": true,
               "color": "gray"
             }
@@ -2688,7 +2688,7 @@
           "speaker": "Your squad",
           "lines": [
             {
-              "text": "They nod. One of them pushes a cup of something hot across the table.",
+              "text": "They nod, and one of them slides a hot drink across the table to you.",
               "color": "gray",
               "italic": true
             }
@@ -2707,7 +2707,7 @@
           "target": "all",
           "speaker": "Your squad",
           "lines": [
-            "Back already? {var:mentor_name}'s in the office, down the end."
+            "Back already? {var:mentor_name} is in the office at the end."
           ]
         }
       ]
@@ -2750,8 +2750,8 @@
               "target": "self",
               "speaker": "Evernight Deacon",
               "lines": [
-                "Then the Nighthawks have a new recruit. Not here, though - the cathedral is for prayer, not for the work.",
-                "The Nighthawks keep a house in the city: Blackthorn Security Company, 36 Zouteland Street. Knock, and ask for Officer Selwyn. Try not to startle him."
+                "Then the Nighthawks have a new recruit. Not here, though. The cathedral is for prayer, not for the work.",
+                "The Nighthawks keep a house in the city: Blackthorn Security Company, 36 Zouteland Street. Knock and ask for Officer Selwyn. Try not to startle him."
               ]
             },
             {
@@ -2812,7 +2812,7 @@
         },
         {
           "id": "later",
-          "text": "Not yet. I want to hear the others first.",
+          "text": "Not yet. I want to hear what the others have to say first.",
           "actions": []
         }
       ]
@@ -2853,8 +2853,8 @@
               "target": "self",
               "speaker": "Storm Chaplain",
               "lines": [
-                "Ha! Good. The Punishers don't drip on the cathedral floor - they work out of a salvage office, closer to the water.",
-                "Harbour Salvage & Assurance, 9 Tidewater Row. Ask for Captain Hale. Mind his temper."
+                "Ha! Good. The Punishers don't drip all over the cathedral floor. They work out of a salvage office down by the water.",
+                "Harbour Salvage & Assurance, 9 Tidewater Row. Ask for Captain Hale, and watch out for his temper."
               ]
             },
             {
@@ -2915,7 +2915,7 @@
         },
         {
           "id": "later",
-          "text": "Not yet. I want to hear the others first.",
+          "text": "Not yet. I want to hear what the others have to say first.",
           "actions": []
         }
       ]
@@ -2956,8 +2956,8 @@
               "target": "self",
               "speaker": "Sun Acolyte",
               "lines": [
-                "The light accepts you. For now. The Inquisition does its work away from the altar.",
-                "St. Lucan's Lamp Society, 14 Candle Street. Brother Aurelian will instruct you there."
+                "The light accepts you, for now. The Inquisition does its work away from the altar.",
+                "St. Lucan's Lamp Society, 14 Candle Street. Brother Aurelian will teach you there."
               ]
             },
             {
@@ -3018,7 +3018,7 @@
         },
         {
           "id": "later",
-          "text": "Not yet. I want to hear the others first.",
+          "text": "Not yet. I want to hear what the others have to say first.",
           "actions": []
         }
       ]
@@ -3027,7 +3027,7 @@
       "id": "join_earth",
       "speaker": "Harvest Sister",
       "lines": [
-        "Will you stay with us, child?"
+        "Will you stay with us, dear?"
       ],
       "options": [
         {
@@ -3059,8 +3059,8 @@
               "target": "self",
               "speaker": "Harvest Sister",
               "lines": [
-                "Welcome home, love. The Order's hands are mostly busy in the city - we keep an infirmary there.",
-                "Greenhand Infirmary, 5 Orchard Close. Sister Maren will look after you; she's from near your valley."
+                "Welcome home, love. Most of the Order's work in the city happens at our infirmary.",
+                "Greenhand Infirmary, 5 Orchard Close. Sister Maren will look after you. She's from near your valley."
               ]
             },
             {
@@ -3121,7 +3121,7 @@
         },
         {
           "id": "later",
-          "text": "Not yet. I want to hear the others first.",
+          "text": "Not yet. I want to hear what the others have to say first.",
           "actions": []
         }
       ]
@@ -3162,8 +3162,8 @@
               "target": "self",
               "speaker": "Iron Chaplain",
               "lines": [
-                "Good. The Vanguard doesn't train in a church. It trains where nobody asks about the bruises.",
-                "The Iron Hall Boxing Club, 22 Anvil Lane. Warden Roth is expecting you - she's always expecting someone."
+                "Good. The Vanguard doesn't train in a church. It trains somewhere nobody asks about the bruises.",
+                "The Iron Hall Boxing Club, 22 Anvil Lane. Warden Roth is expecting you. She's always expecting someone."
               ]
             },
             {
@@ -3224,7 +3224,7 @@
         },
         {
           "id": "later",
-          "text": "Not yet. I want to hear the others first.",
+          "text": "Not yet. I want to hear what the others have to say first.",
           "actions": []
         }
       ]

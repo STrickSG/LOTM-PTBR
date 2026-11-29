@@ -140,7 +140,7 @@
           "target": "self",
           "speaker": "Punisher Hal Grummet",
           "lines": [
-            "Office is closed, friend. Salvage claims go through the harbourmaster."
+            "The office is closed, friend. Salvage claims go through the harbourmaster."
           ]
         }
       ]
@@ -165,7 +165,7 @@
           "target": "self",
           "speaker": "Inquisitor Aldric Fenn",
           "lines": [
-            "The Lamp Society meets by invitation. You were not invited."
+            "The Lamp Society meets by invitation only, and you weren't invited."
           ]
         }
       ]
@@ -190,7 +190,7 @@
           "target": "self",
           "speaker": "Brother Tobias Reed",
           "lines": [
-            "We're full, I'm afraid. Try the almshouse on the other side of town."
+            "I'm afraid we're full. Try the almshouse on the other side of town."
           ]
         }
       ]
@@ -215,7 +215,7 @@
           "target": "self",
           "speaker": "Vanguard Kerrigan",
           "lines": [
-            "Members only. Come back when you've got a membership. You won't get one."
+            "Members only. Come back when you're a member. You won't be."
           ]
         }
       ]
@@ -296,8 +296,8 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "You've been asked for. Not by me - by him. Did you think I'd tell you who he is?",
-                "Don't be early. Don't be late. And don't knock twice; he hears the first time."
+                "Someone's asked for you. Not me, him. Did you really think I'd tell you who he is?",
+                "Don't be early, don't be late, and don't knock twice. He hears the first time."
               ]
             }
           ]
@@ -357,12 +357,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "The door opens onto a hallway - and the hallway opens onto somewhere that is not the city.",
+                      "text": "The door opens into a hallway, and the hallway opens into somewhere that isn't the city.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "Grey light without a sun. An island of stone and moss, hanging in nothing. A hall without a roof.",
+                      "text": "Grey light with no sun, an island of stone and moss hanging in nothing, and a hall with no roof.",
                       "color": "gray",
                       "italic": true
                     }
@@ -586,11 +586,11 @@
               "speaker": "Hermes",
               "lines": [
                 {
-                  "text": "A man in grey on the high seat, a plain silver half-mask over his eyes. When he speaks, the candles lean toward him.",
+                  "text": "A man in grey sits in the high seat, wearing a plain silver half-mask over his eyes. When he speaks, the candle flames lean toward him.",
                   "color": "gray",
                   "italic": true
                 },
-                "Don't sit. Not this first time. Let them look at you."
+                "Don't sit. Not this first time. Let them have a look at you."
               ]
             },
             {
@@ -608,8 +608,8 @@
               "target": "all",
               "speaker": "Hermes",
               "lines": [
-                "Lieutenant Hester says you do the work and ask the right number of questions. Our friend in grey says you are... interesting.",
-                "Everyone at this table came in the same way. An errand, then another, then a door that opened onto this room."
+                "Lieutenant Hester says you do the work and ask just the right number of questions. Our friend in grey says you're... interesting.",
+                "Everyone at this table came in the same way. One errand, then another, then a door that opened onto this room."
               ]
             },
             {
@@ -617,10 +617,10 @@
               "target": "all",
               "speaker": "Hermes",
               "lines": [
-                "I am Hermes. It is not my name. It will do.",
+                "I am Hermes. It isn't my name, but it will do.",
                 "And we are the Twilight Hermit Order.",
                 {
-                  "text": "Every head at the table turns to you at once, as if the name had been a bell.",
+                  "text": "Every head at the table turns toward you at the same moment, as if the name were a bell.",
                   "color": "gray",
                   "italic": true
                 }
@@ -631,8 +631,8 @@
               "target": "all",
               "speaker": "Hermes",
               "lines": [
-                "You will never speak that name. Not aloud. Not on paper. Not in your sleep, not to a priest, not to a lover, not to a grave.",
-                "Names are doors, and we keep our doors shut. Outside this place we are 'the Order', 'the house', 'friends'. Nothing more."
+                "You will never speak that name. Not out loud, not on paper, not in your sleep, not to a priest, not to a lover, not at a graveside.",
+                "Names are doors, and we keep our doors shut. Outside this place, we're \"the Order\", \"the house\" or \"friends\". Nothing more."
               ]
             },
             {
@@ -640,7 +640,7 @@
               "target": "all",
               "speaker": "A Man with a Brass Hand",
               "lines": [
-                "He means it. You'll have noticed we have an empty chair."
+                "He means it. You might have noticed we have an empty chair."
               ]
             },
             {
@@ -683,7 +683,7 @@
               "target": "all",
               "speaker": "Hermes",
               "lines": [
-                "Go back to Lieutenant Hester's board. When there is need, the door at No. 7 will know you."
+                "Go back to Lieutenant Hester's board. When we need you, the door at No. 7 will recognise you."
               ]
             }
           ]
@@ -803,17 +803,17 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "The file said it plainly: the east road, Grey Haven, a black ship - and then the Berserk Sea.",
+                      "text": "The file said it plainly: the east road, Grey Haven, a black ship, and then the Berserk Sea.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "Sailors call it the sea that eats ships. Nobody sails it. Nobody comes back to say what lies past it.",
+                      "text": "Sailors call it the sea that eats ships. Nobody sails it, and nobody has ever come back to say what's beyond it.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "And they're taking her there. Time is short.",
+                      "text": "And that's where they're taking her. There isn't much time.",
                       "color": "gray",
                       "italic": true
                     }
@@ -827,17 +827,17 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Everyone who knows anything says the same thing, in different words, by the end of the week.",
+                      "text": "By the end of the week, everyone who knows anything is saying the same thing in different words.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "She's being moved. A sealed carriage, grey coats, the east road - toward the coast.",
+                      "text": "She's being moved. A sealed carriage, grey coats, and the east road toward the coast.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "Time is short.",
+                      "text": "There isn't much time.",
                       "color": "gray",
                       "italic": true
                     }
@@ -899,12 +899,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Tea and weather. Every time I ask.",
+              "text": "Tea and the weather. Every single time I ask.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Fine. The Order keeps records of everything - and I know where it keeps them.",
+              "text": "Fine. The Order keeps records of everything, and I know where it keeps them.",
               "color": "gray",
               "italic": true
             }
@@ -1064,7 +1064,7 @@
                   "italic": true
                 },
                 {
-                  "text": "Not a place on any map I've seen - a sea the sailors' stories say eats ships. They're taking her onto it.",
+                  "text": "It isn't on any map I've ever seen. It's a sea the sailors' stories say swallows ships. And they're taking her out onto it.",
                   "color": "gray",
                   "italic": true
                 },
@@ -1188,11 +1188,11 @@
                 "speaker": "Ansel",
                 "lines": [
                   {
-                    "text": "The lamp swings round. Ansel looks at you, then at the open drawer, for a long moment.",
+                    "text": "The lamp swings around. Ansel looks at you, then at the open drawer, for a long moment.",
                     "color": "gray",
                     "italic": true
                   },
-                  "...You found what you were looking for, then. I hope it was worth it.",
+                  "So you found what you were looking for. I hope it was worth it.",
                   "Go. I'll have to tell Hester something. I'll try to make it something small."
                 ]
               },
@@ -1240,8 +1240,8 @@
           "target": "all",
           "speaker": "Ansel",
           "lines": [
-            "...Who's - oh. It's you. This room isn't for you. Not yet.",
-            "Go home. I won't mention it to Hester. This once."
+            "Who's... oh. It's you. This room isn't for you. Not yet.",
+            "Go home. I won't mention it to Hester. Just this once."
           ]
         },
         {
@@ -1302,7 +1302,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "They have their reasons. I have mine. Time to ask.",
+              "text": "They have their reasons, and I have mine. It's time to ask.",
               "color": "gray",
               "italic": true
             }
@@ -1668,12 +1668,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The fog stands up on either side like the walls of a canyon - and the gap is real.",
+              "text": "The fog rises on either side like the walls of a canyon, and the gap is real.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Still water, and at its end, stone steps too big for any human foot.",
+              "text": "Still water, and at the end of it, stone steps too big for any human foot.",
               "color": "gray",
               "italic": true
             }
@@ -1713,12 +1713,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Behind me, a second boat grinds onto the steps: Jory, {var:act6_veteran} and {var:act6_priest}, bailing with their hands.",
+                  "text": "Behind me, a second boat scrapes up onto the steps: Jory, {var:act6_veteran} and {var:act6_priest}, bailing water with their hands.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "They got off the wreck after all. Nobody says anything. Nobody has to.",
+                  "text": "They made it off the wreck after all. Nobody says anything. Nobody needs to.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1755,7 +1755,7 @@
                   "target": "all",
                   "speaker": "Pilot Orla Teague",
                   "lines": [
-                    "Told you I'd follow if the sea let me. It very nearly didn't."
+                    "I told you I'd follow if the sea let me. It very nearly didn't."
                   ]
                 }
               ]
@@ -2488,7 +2488,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Nighthawks' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                    "You found us. Good, half our recruits knock on the wrong door twice. This is the Nighthawks' house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                   ]
                 },
                 {
@@ -2516,7 +2516,7 @@
                   "target": "all",
                   "speaker": "Nighthawk Rosamund Kell",
                   "lines": [
-                    "We work nights, we sleep days, and we don't talk about either."
+                    "We work at night, we sleep during the day, and we don't talk about either."
                   ]
                 },
                 {
@@ -2524,7 +2524,7 @@
                   "target": "all",
                   "speaker": "Nighthawk Pike",
                   "lines": [
-                    "Pike. I carry the lantern. You'll learn why."
+                    "I'm Pike. I carry the lantern. You'll find out why."
                   ]
                 },
                 {
@@ -2532,8 +2532,8 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                    "So: a task first. Talk to me when you're ready for it."
+                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
               ]
@@ -2568,7 +2568,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Mandated Punishers' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                    "You found us. Good, half our recruits knock on the wrong door twice. This is the Mandated Punishers' house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                   ]
                 },
                 {
@@ -2596,7 +2596,7 @@
                   "target": "all",
                   "speaker": "Punisher Hal Grummet",
                   "lines": [
-                    "If it breaks the law of the sea or the law of the Lord, we break it back."
+                    "Whoever breaks the law of the sea or the law of the Lord, we come down on them hard."
                   ]
                 },
                 {
@@ -2604,7 +2604,7 @@
                   "target": "all",
                   "speaker": "Punisher Sloane",
                   "lines": [
-                    "Sloane. I swim better than I fight. You'll be glad of it."
+                    "I'm Sloane. I'm a better swimmer than I am a fighter, and you'll be glad of it one day."
                   ]
                 },
                 {
@@ -2612,8 +2612,8 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                    "So: a task first. Talk to me when you're ready for it."
+                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
               ]
@@ -2648,7 +2648,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Inquisition' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                    "You found us. Good, half our recruits knock on the wrong door twice. This is the Inquisition's house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                   ]
                 },
                 {
@@ -2676,7 +2676,7 @@
                   "target": "all",
                   "speaker": "Inquisitor Aldric Fenn",
                   "lines": [
-                    "We purify what can be purified. The rest, we burn with a clear conscience."
+                    "We cleanse whatever can be cleansed. Whatever can't, we burn, and we sleep fine afterwards."
                   ]
                 },
                 {
@@ -2684,7 +2684,7 @@
                   "target": "all",
                   "speaker": "Sister Juniper",
                   "lines": [
-                    "Juniper. I keep the records of what we burned. They're long."
+                    "I'm Juniper. I keep the records of everything we've burned. There are a lot of them."
                   ]
                 },
                 {
@@ -2692,8 +2692,8 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                    "So: a task first. Talk to me when you're ready for it."
+                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
               ]
@@ -2728,7 +2728,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Fertility Order' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                    "You found us. Good, half our recruits knock on the wrong door twice. This is the Fertility Order's house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                   ]
                 },
                 {
@@ -2756,7 +2756,7 @@
                   "target": "all",
                   "speaker": "Brother Tobias Reed",
                   "lines": [
-                    "We mend. Fields, bones, people. Sometimes we have to cut first."
+                    "We heal things: fields, bones, people. Sometimes that means cutting first."
                   ]
                 },
                 {
@@ -2764,7 +2764,7 @@
                   "target": "all",
                   "speaker": "Sister Wila",
                   "lines": [
-                    "Wila. If you bleed, come to me. Don't be brave about it."
+                    "I'm Wila. If you're bleeding, come to me straight away. Don't try to tough it out."
                   ]
                 },
                 {
@@ -2772,8 +2772,8 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                    "So: a task first. Talk to me when you're ready for it."
+                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
               ]
@@ -2808,7 +2808,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "You found it. Good - half our recruits knock on the wrong door twice. This is the Twilight Vanguard' house. The cathedral is for prayers and sermons; the work happens down here, under a plate that lies about what's upstairs."
+                    "You found us. Good, half our recruits knock on the wrong door twice. This is the Twilight Vanguard's house. The cathedral is for prayers and sermons. The real work happens down here, behind a nameplate that lies about what goes on upstairs."
                   ]
                 },
                 {
@@ -2836,7 +2836,7 @@
                   "target": "all",
                   "speaker": "Vanguard Kerrigan",
                   "lines": [
-                    "We stand at the front so nobody else has to. Don't make that pointless."
+                    "We stand at the front so nobody else has to. Don't make us regret having you there."
                   ]
                 },
                 {
@@ -2844,7 +2844,7 @@
                   "target": "all",
                   "speaker": "Vanguard Ivo",
                   "lines": [
-                    "Ivo. I'll spar with you every morning. You'll hate me by Thursday."
+                    "I'm Ivo. I'll spar with you every morning. By Thursday you'll hate me."
                   ]
                 },
                 {
@@ -2852,8 +2852,8 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't hand out potions to survivors. It hands them to people who've proved they can carry one.",
-                    "So: a task first. Talk to me when you're ready for it."
+                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
               ]
@@ -2897,7 +2897,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The door I came through stands in the air at the island's edge, a hallway behind it.",
+              "text": "The door I came through is standing in midair at the edge of the island, with a hallway behind it.",
               "color": "gray",
               "italic": true
             }
@@ -2955,7 +2955,7 @@
       "options": [
         {
           "id": "why",
-          "text": "\"Why tell me at all, if it's so dangerous?\"",
+          "text": "\"If it's so dangerous, why tell me at all?\"",
           "actions": [
             {
               "type": "set_var",
@@ -2967,8 +2967,8 @@
               "target": "all",
               "speaker": "Hermes",
               "lines": [
-                "Because a secret you hold is a chain you wear. Now you are ours, a little - and we are yours.",
-                "That is what an Order is."
+                "Because a secret you keep is a chain you wear. Now you belong to us a little, and we belong to you.",
+                "That's what an Order is."
               ]
             },
             {
@@ -2984,7 +2984,7 @@
         },
         {
           "id": "swear",
-          "text": "\"I will never speak it.\"",
+          "text": "\"I'll never say it.\"",
           "actions": [
             {
               "type": "dialogue",
@@ -2999,7 +2999,7 @@
               "target": "all",
               "speaker": "A Woman in a Mourning Veil",
               "lines": [
-                "Welcome, little one. Mind the dark; it's friendlier than the light, and it lies more."
+                "Welcome, little one. Be careful of the dark. It's friendlier than the light, and it lies more."
               ]
             },
             {
@@ -3015,7 +3015,7 @@
       "id": "church_leave",
       "speaker": "{var:mentor_name}",
       "lines": [
-        "You've got the look of someone about to ask for something. Ask."
+        "You've got the look of someone who's about to ask for something. Go ahead and ask."
       ],
       "options": [
         {
@@ -3037,8 +3037,8 @@
               "target": "all",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "You did all this between duties? In our archive, in our crypts?",
-                "...I should report you. I won't. Take your leave - and know the Church will deny it ever gave it."
+                "You did all this in between your duties? In our archive, in our crypts?",
+                "I should report you. I won't. Take your leave, and know that the Church will deny it ever gave it to you."
               ]
             },
             {
@@ -3054,7 +3054,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Officially, you're following the grey-coat potion trade along the east road. Unofficially... the night is long. Find her before it ends."
+                    "Officially, you're following the grey-coat potion trade along the east road. Unofficially... the night is long. Find her before it's over."
                   ]
                 }
               ]
@@ -3072,7 +3072,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Officially you're chasing grey-coat smugglers. If the sea happens to have your mother in it, that's the sea's business. Go."
+                    "Officially, you're chasing grey-coat smugglers. If the sea happens to have your mother in it, that's the sea's business. Go."
                   ]
                 }
               ]
@@ -3090,7 +3090,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Inquisition will record that you are pursuing heretics on the east road. See that it is not a lie."
+                    "The Inquisition will record that you're pursuing heretics along the east road. Make sure that isn't a lie."
                   ]
                 }
               ]
@@ -3108,7 +3108,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Go, love. I'll tell them you're tending a sick field somewhere. It isn't really a lie, is it?"
+                    "Go, love. I'll tell them you're tending a sick field somewhere. That's not really a lie, is it?"
                   ]
                 }
               ]
@@ -3126,7 +3126,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Leave's granted. Officially, a hunt. Fight like it is one."
+                    "Leave granted. Officially, it's a hunt. So fight like it is one."
                   ]
                 }
               ]
@@ -3157,8 +3157,8 @@
               "target": "all",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "A long silence.",
-                "You saved a man the whole city needed alive. I suppose that buys you a little rope."
+                "It's quiet for a long time.",
+                "You saved a man the whole city needed alive. I suppose that buys you a little slack."
               ]
             },
             {
@@ -3174,7 +3174,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Officially, you're following the grey-coat potion trade along the east road. Unofficially... the night is long. Find her before it ends."
+                    "Officially, you're following the grey-coat potion trade along the east road. Unofficially... the night is long. Find her before it's over."
                   ]
                 }
               ]
@@ -3192,7 +3192,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Officially you're chasing grey-coat smugglers. If the sea happens to have your mother in it, that's the sea's business. Go."
+                    "Officially, you're chasing grey-coat smugglers. If the sea happens to have your mother in it, that's the sea's business. Go."
                   ]
                 }
               ]
@@ -3210,7 +3210,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Inquisition will record that you are pursuing heretics on the east road. See that it is not a lie."
+                    "The Inquisition will record that you're pursuing heretics along the east road. Make sure that isn't a lie."
                   ]
                 }
               ]
@@ -3228,7 +3228,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Go, love. I'll tell them you're tending a sick field somewhere. It isn't really a lie, is it?"
+                    "Go, love. I'll tell them you're tending a sick field somewhere. That's not really a lie, is it?"
                   ]
                 }
               ]
@@ -3246,7 +3246,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Leave's granted. Officially, a hunt. Fight like it is one."
+                    "Leave granted. Officially, it's a hunt. So fight like it is one."
                   ]
                 }
               ]

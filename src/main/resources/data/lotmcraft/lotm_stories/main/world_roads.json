@@ -106,8 +106,8 @@
       "if": {"type": "var", "name": "inn_met", "invert": true},
       "actions": [
         {"type": "dialogue", "speaker": "Marta Glen", "lines": [
-          "Welcome to the Drowned Lantern. Mind the step - and the name. My grandfather hung that lantern after the flood took the old road.",
-          "You've got ash on your boots. From the village up the road? Then the first night's on the house. Nobody pays for that kind of day."
+          "Welcome to the Drowned Lantern. Watch the step. My grandfather hung that lantern out front after the flood washed away the old road, and the name stuck.",
+          "You've got ash on your boots. Are you from the village up the road? Then your first night is on the house. Nobody should have to pay after a day like that."
         ]},
         {"type": "set_var", "name": "inn_met", "value": 1},
         {"type": "show_choice", "choice": "inn_rest"}
@@ -118,7 +118,7 @@
   ],
 
   "choices": [
-    {"id": "inn_rest", "speaker": "Marta Glen", "lines": ["A bed, a hot bowl and a door that locks. What'll it be?"],
+    {"id": "inn_rest", "speaker": "Marta Glen", "lines": ["There's a bed, a hot bowl of stew and a door that locks. What can I get you?"],
       "options": [
         {"id": "rest_free", "text": "Take the free night (heal, and wake here if you die)",
           "if": {"type": "var", "name": "inn_rested", "invert": true},
@@ -146,17 +146,17 @@
           "actions": [
             {"type": "random", "options": [
               {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
-                "A man came through last week asking about your village. Grey coat, never took his gloves off. Paid in coins I'd never seen.",
-                "He didn't drink. Didn't eat. Just listened to the walls, like they were talking."]}]},
+                "A man came through last week asking about your village. Grey coat, kept his gloves on the whole time. He paid with coins I'd never seen before.",
+                "He didn't drink and he didn't eat. He just sat there listening to the walls, like they were telling him something."]}]},
               {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
-                "The city's doubled its night-watch. Folk say it's thieves. Folk who've seen the watchmen's eyes say it isn't."]}]},
+                "The city's doubled the night watch. People say it's because of thieves. The ones who've had a good look at the watchmen's faces don't think so."]}]},
               {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
-                "West of the city there's a brook nobody names. Old chapel sank into it. My mother said if you hear singing there, you walk the other way and you don't look back."]}]},
+                "There's a brook west of the city that nobody bothered to name, and an old chapel that sank into it. My mother always said if you hear singing out there, you turn around and don't look back."]}]},
               {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
-                "The shrines along the road? Older than the road. Leave a candle if you've got one. Doesn't cost you anything to be polite."]}]}
+                "The shrines along the road? They're older than the road itself. Leave a candle if you've got one. It doesn't cost anything to be polite."]}]}
             ]}
           ]},
-        {"id": "leave", "text": "Not tonight.", "actions": []}
+        {"id": "leave", "text": "Not tonight, thanks.", "actions": []}
       ]}
   ]
 }

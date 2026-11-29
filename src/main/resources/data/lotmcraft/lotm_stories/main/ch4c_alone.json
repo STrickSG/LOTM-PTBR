@@ -19,10 +19,10 @@
           "target": "all",
           "speaker": "The Figure",
           "lines": [
-            "Then listen once, because I won't say it twice.",
-            "Look at what the fire didn't take before you go. Your neighbours won't need it now - I'm sorry, but they won't.",
-            "Then the city. Every city has a market that doesn't open in daylight. Ask the people who sell things in daylight; they always know.",
-            "Stay off the roads at night. Eat before you're hungry. Never answer if something calls you by name."
+            "Then listen carefully, because I'm only going to say this once.",
+            "Before you leave, go through whatever the fire didn't take. Your neighbours won't be needing it. I'm sorry, but they won't.",
+            "Then head for the city. Every city has a market that only opens after dark. Ask the people who sell things in daylight. They always know where it is.",
+            "Stay off the roads at night, eat before you get hungry, and never answer if something calls you by name."
           ]
         },
         {
@@ -81,7 +81,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "It isn't much. It's more than I had when I woke.",
+              "text": "It isn't much, but it's more than I had when I woke up.",
               "italic": true
             },
             {
@@ -136,11 +136,11 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Nobody's going to point at a black market if I ask for one by name.",
+              "text": "Nobody's going to point me to a black market if I ask about one straight out.",
               "italic": true
             },
             {
-              "text": "Small questions, then. The kind that sound like nothing.",
+              "text": "So I'll ask small questions. The kind that don't sound like anything.",
               "italic": true
             }
           ]
@@ -299,11 +299,11 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Nobody watched. Nobody wrote anything down.",
+              "text": "Nobody saw it, and nobody wrote anything down.",
               "italic": true
             },
             {
-              "text": "It's still me. Something else, too.",
+              "text": "I still feel like myself. Mostly.",
               "italic": true
             }
           ]
@@ -401,12 +401,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The herbalist's shelf fell in, but the barrel under it held.",
+              "text": "The herbalist's shelf collapsed, but the barrel underneath it survived.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "A stoppered jug of clean water. A bundle of basil, barely singed. A bottle of red wine nobody got to open.",
+              "text": "A corked jug of clean water, a bunch of basil that's barely singed, and a bottle of red wine nobody got around to opening.",
               "italic": true,
               "color": "gray"
             }
@@ -460,7 +460,7 @@
               "color": "gray"
             },
             {
-              "text": "She won't mind. I tell myself she won't mind.",
+              "text": "She wouldn't mind. At least, that's what I tell myself.",
               "italic": true
             }
           ]
@@ -491,12 +491,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Behind the smithy, the smith's brewing pot - the one he swore was for dye. Heavy, but it'll carry.",
+              "text": "Behind the smithy is the smith's brewing pot, the one he swore he only used for dye. It's heavy, but I can carry it.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "Next to it, a sack of bones he used for glue.",
+              "text": "Next to it there's a sack of bones he boiled down for glue.",
               "italic": true,
               "color": "gray"
             }
@@ -543,13 +543,13 @@
           "target": "self",
           "speaker": "Bertram Hollis",
           "lines": [
-            "Grey lanterns? Haven't the faintest. I sell books, young sir - or madam - not lanterns.",
+            "Grey lanterns? No idea, I'm afraid. I sell books, not lanterns.",
             {
               "text": "He lowers his voice anyway.",
               "italic": true,
               "color": "gray"
             },
-            "Though a customer once paid me in coins I'd never seen, and asked where he could sell the rest. I said 'west'. I don't know why I said west."
+            "Although, a customer once paid me in coins I'd never seen and asked where he could sell the rest. I told him \"west\". I couldn't tell you why I said west."
           ]
         },
         {
@@ -586,7 +586,7 @@
           "speaker": "Madame Ysolde",
           "lines": [
             {
-              "text": "She turns a single card without looking at it.",
+              "text": "She turns over a single card without looking at it.",
               "italic": true,
               "color": "gray"
             },
@@ -627,7 +627,7 @@
           "speaker": "Sergeant Holt",
           "lines": [
             "A black market? There's no such thing in this city. Officially.",
-            "Unofficially, if I ever see anyone going down the stairs under Crane's pawnshop, out past the west road, I'll have to not see it. I'm very good at not seeing things."
+            "Unofficially, if I ever saw someone going down the stairs under Crane's pawnshop, out past the west road, I'd have to pretend I didn't. And I'm very good at not seeing things."
           ]
         },
         {
@@ -663,8 +663,8 @@
           "target": "self",
           "speaker": "Dr. Aldous Vane",
           "lines": [
-            "Ingredients I don't stock? Then you want Mother Grisel. Nobody finds Grisel.",
-            "She finds you. Usually after you've found the right door, and said the right thing to the man standing in it."
+            "An ingredient I don't stock? Then you want Mother Grisel. But nobody finds Grisel.",
+            "She finds you, usually after you've found the right door and said the right thing to the man sitting in front of it."
           ]
         },
         {
@@ -700,7 +700,7 @@
           "target": "self",
           "speaker": "Corwin",
           "lines": [
-            "Grey lanterns. I make one a month, for a man who never gives his name. Grey glass, so it doesn't light the street - only the stairs under it.",
+            "Grey lanterns. I make one a month for a man who never gives his name. The glass is grey so it doesn't light up the street, just the stairs underneath it.",
             "He says the password's on the lantern. I've looked. It isn't."
           ]
         },
@@ -737,9 +737,9 @@
           "target": "self",
           "speaker": "Tilly",
           "lines": [
-            "You're from the burned village! I knew it - you've got ash in your hair still.",
-            "There's a lady been asking about anyone who came from there. Brown coat, quick eyes. She gave me a copper to tell her if someone did.",
-            "...I'll tell her. She's nice. Look - she's right there, two steps from my stall. The brown coat."
+            "You're from the village that burned! I knew it, you've still got ash in your hair.",
+            "There's a lady who's been asking about anyone who came from there. Brown coat, sharp eyes. She gave me a copper to tell her if anyone turned up.",
+            "I'm going to tell her. She's nice. Look, there she is, just past my stall. The one in the brown coat."
           ]
         },
         {
@@ -764,13 +764,13 @@
           "speaker": "Wren",
           "lines": [
             {
-              "text": "A woman in a brown coat, sitting on a crate as if she owns it. She looks at you exactly as long as she means to.",
+              "text": "A woman in a brown coat is sitting on a crate like it belongs to her. She looks at you for exactly as long as she wants to.",
               "italic": true,
               "color": "gray"
             },
-            "There you are. From the valley, aren't you? The one with the fire that didn't behave like a fire.",
-            "Wren. I find things for people. Things, places, people who don't want finding. I was on that road the morning after - somebody pays well for news like that.",
-            "You walked out of it. Nobody's paying for that news yet. Which means I'd rather have you as a friend than a story."
+            "There you are. You're from the valley, right? Where the fire didn't act like a fire.",
+            "I'm Wren. I find things for people: things, places, people who don't want to be found. I was on that road the morning after the fire. Someone pays well for news like that.",
+            "But you walked out of it, and nobody's paying for that news yet. So I'd rather have you as a friend than sell you as a story."
           ]
         },
         {
@@ -816,7 +816,7 @@
                   "target": "self",
                   "speaker": "Wren",
                   "lines": [
-                    "\"A grey lantern, unlit.\" Say it like you're bored. Kestrel hates eager."
+                    "\"A grey lantern, unlit.\" Say it like you're bored. Kestrel can't stand eager people."
                   ]
                 }
               ]
@@ -840,7 +840,7 @@
                   "target": "self",
                   "speaker": "Wren",
                   "lines": [
-                    "I've got errands. I'll turn up. I always turn up."
+                    "I've got errands to run. I'll turn up again. I always do."
                   ]
                 }
               ]
@@ -882,7 +882,7 @@
                   "target": "self",
                   "speaker": "Wren",
                   "lines": [
-                    "If you hear anything about grey coats, I want to hear it second. You can hear it first."
+                    "If you hear anything about the grey coats, I want to be the second to know. You can be the first."
                   ]
                 }
               ]
@@ -909,13 +909,13 @@
           "lines": [
             "Told you I'd turn up.",
             {
-              "text": "She drops a crumpled envelope on the crate between you, then sits back and watches your face instead of the letter.",
+              "text": "She drops a crumpled envelope on the crate between you, then leans back and watches your face instead of the letter.",
               "italic": true,
               "color": "gray"
             },
-            "Pip bought a box of odds and ends off a carter last week. The carter came down from your valley the morning after the fire, behind four riders in grey coats.",
-            "They paid him to keep his distance. He kept the box someone threw off their cart instead.",
-            "This was in it. I didn't read it. ...I read it. I'm sorry."
+            "Pip bought a box of odds and ends from a carter last week. The carter came down from your valley the morning after the fire, following four riders in grey coats.",
+            "They paid him to stay back. He did, but he picked up a box one of them threw off their cart.",
+            "This was inside. I didn't read it. Alright, I did. I'm sorry."
           ]
         },
         {
@@ -951,7 +951,7 @@
               "target": "self",
               "speaker": "Wren",
               "lines": [
-                "Rivers that forget their names. That's a riddle, and I hate riddles. Let's go and ask the city."
+                "\"Rivers that forget their names.\" That's a riddle, and I hate riddles. Let's go and ask around the city."
               ]
             }
           ],
@@ -961,7 +961,7 @@
               "target": "self",
               "speaker": "Wren",
               "lines": [
-                "You said you work alone. Fine. I'm just going the same way you are."
+                "You said you work alone. Fine. I just happen to be going the same way."
               ]
             }
           ]
@@ -994,11 +994,11 @@
           "speaker": "Kestrel",
           "lines": [
             {
-              "text": "A thin man on a stool, cleaning his nails with a knife that's too good for it.",
+              "text": "A thin man is sitting on a stool, cleaning his nails with a knife that's far too nice for the job.",
               "italic": true,
               "color": "gray"
             },
-            "Pawnshop's closed. Stairs are for staff. What do you carry?"
+            "The pawnshop's closed. The stairs are for staff. What are you carrying?"
           ]
         },
         {
@@ -1027,7 +1027,7 @@
                   "target": "self",
                   "speaker": "Kestrel",
                   "lines": [
-                    "Mind the third stair. Everybody minds the third stair."
+                    "Watch the third stair. Everyone has to watch the third stair."
                   ]
                 }
               ]
@@ -1039,7 +1039,7 @@
                   "target": "self",
                   "speaker": "Kestrel",
                   "lines": [
-                    "No fighting, no names, no church business. Them's the rules. There are more rules, but those are the ones that kill you."
+                    "No fighting, no names, no church business. Those are the rules. There are more, but those are the ones that get you killed."
                   ]
                 }
               ]
@@ -1084,12 +1084,12 @@
           "speaker": "Lysander Crane",
           "lines": [
             {
-              "text": "Spectacles, ink-black gloves, a ledger he closes before you can read it.",
+              "text": "Spectacles, black gloves, and a ledger he shuts before you can read it.",
               "italic": true,
               "color": "gray"
             },
-            "Ah. The survivor. Word gets down the stairs faster than people do.",
-            "Three formulas I can sell to someone who's never brewed before - and stay in business. Eight emeralds each. The ingredients are Grisel's affair, not mine."
+            "Ah, the survivor. News gets down these stairs faster than people do.",
+            "I've got three formulas I can sell to someone who's never brewed before without going out of business. Eight emeralds each. Ingredients are Grisel's business, not mine."
           ]
         },
         {
@@ -1118,7 +1118,7 @@
                   "target": "self",
                   "speaker": "Lysander Crane",
                   "lines": [
-                    "Next sequence? When you're ready, you'll know - and I'll be more expensive."
+                    "The next Sequence? You'll know when you're ready, and by then I'll cost more."
                   ]
                 }
               ]
@@ -1130,7 +1130,7 @@
                   "target": "self",
                   "speaker": "Lysander Crane",
                   "lines": [
-                    "Nothing I sell is stolen. Most of it was simply... no longer needed by its owner."
+                    "Nothing I sell is stolen. Most of it just wasn't needed by its owner anymore."
                   ]
                 }
               ]
@@ -1162,7 +1162,7 @@
           "speaker": "Mother Grisel",
           "lines": [
             {
-              "text": "An old woman behind a wall of jars. Some of the jars look back.",
+              "text": "An old woman sits behind a wall of jars. Some of the things in the jars seem to be looking back.",
               "italic": true,
               "color": "gray"
             },
@@ -1215,7 +1215,7 @@
                   "target": "self",
                   "speaker": "Mother Grisel",
                   "lines": [
-                    "Don't touch that jar. Don't touch that one either. You can touch that one. No - not like that."
+                    "Don't touch that jar. Or that one. You can touch that one. No, not like that."
                   ]
                 }
               ]
@@ -1227,7 +1227,7 @@
                   "target": "self",
                   "speaker": "Mother Grisel",
                   "lines": [
-                    "Came out of the ash and into the cellar. You'll do well down here, pet."
+                    "Out of the ash and down into the cellar. You'll do well down here, pet."
                   ]
                 }
               ]
@@ -1252,7 +1252,7 @@
           "target": "self",
           "speaker": "Old Mott",
           "lines": [
-            "Spares! Pots, jugs, odds, ends. All of it honest, most of it clean."
+            "Spare parts! Pots, jugs, odds and ends. All of it honest, and most of it clean."
           ]
         },
         {
@@ -1277,7 +1277,7 @@
           "target": "self",
           "speaker": "Pip the Fence",
           "lines": [
-            "I buy. I don't sell. Got anything that fell off a cart?"
+            "I buy, I don't sell. Got anything that fell off the back of a cart?"
           ]
         },
         {
@@ -1303,7 +1303,7 @@
                   "target": "self",
                   "speaker": "The Trader",
                   "lines": [
-                    "Nothing for sale today. Nothing you could afford, anyway."
+                    "I've got nothing for sale today. Nothing you could afford, anyway."
                   ]
                 }
               ]
@@ -1315,7 +1315,7 @@
                   "target": "self",
                   "speaker": "The Trader",
                   "lines": [
-                    "Strange things? Not out here. The strange things went to the city, where they can charge more. Look under it."
+                    "Strange things? Not out here. Anything strange went to the city, where they can charge more for it. Try looking underneath the city."
                   ]
                 }
               ]
@@ -1330,7 +1330,7 @@
       "id": "wren_offer",
       "speaker": "Wren",
       "lines": [
-        "You're after the market under the city, I'd bet. I can save you a week of asking. And after that - well. I'm useful to have around."
+        "I'd bet you're looking for the market under the city. I can save you a week of asking around. And after that, I'm useful to have around."
       ],
       "options": [
         {
@@ -1347,9 +1347,9 @@
               "target": "self",
               "speaker": "Wren",
               "lines": [
-                "Good. West road, past the last lamp, Crane's pawnshop. The man on the stool will ask what you carry.",
-                "You say: \"A grey lantern, unlit.\" Not lit. Unlit. People get that wrong and they don't get a second go.",
-                "I'll find you. Don't look for me; I'm easier to find when you don't."
+                "Good. Take the west road past the last lamp to Crane's pawnshop. The man on the stool will ask what you're carrying.",
+                "You say: \"A grey lantern, unlit.\" Unlit, not lit. People get that wrong, and they don't get a second try.",
+                "I'll find you. Don't come looking for me. I'm easier to find when you don't."
               ]
             },
             {
@@ -1378,7 +1378,7 @@
         },
         {
           "id": "decline",
-          "text": "I work alone.",
+          "text": "I'd rather work alone.",
           "actions": [
             {
               "type": "set_var",
@@ -1391,12 +1391,12 @@
               "speaker": "Wren",
               "lines": [
                 {
-                  "text": "She shrugs, as if she expected it and liked you a little more for it.",
+                  "text": "She shrugs. She seems to have expected that, and to like you a bit more for it.",
                   "italic": true,
                   "color": "gray"
                 },
-                "Suit yourself. First one's free anyway: west road, Crane's pawnshop, and when the man on the stool asks what you carry -",
-                "\"A grey lantern, unlit.\" Unlit. Don't be clever about it."
+                "Suit yourself. The first one's free anyway. West road, Crane's pawnshop, and when the man on the stool asks what you're carrying-",
+                "\"A grey lantern, unlit.\" Unlit. Don't try to be clever about it."
               ]
             },
             {
@@ -1451,11 +1451,11 @@
               "speaker": "Kestrel",
               "lines": [
                 {
-                  "text": "He moves his knee aside, which is apparently what letting you in looks like.",
+                  "text": "He moves his knee out of the way, which seems to be how he lets people in.",
                   "italic": true,
                   "color": "gray"
                 },
-                "Down you go. Mind the third stair."
+                "Down you go. Watch the third stair."
               ]
             },
             {
@@ -1473,7 +1473,7 @@
               "target": "self",
               "speaker": "Kestrel",
               "lines": [
-                "Lovely. Pawnshop's closed."
+                "Lovely. The pawnshop's closed."
               ]
             }
           ]
@@ -1498,7 +1498,7 @@
               "target": "self",
               "speaker": "Kestrel",
               "lines": [
-                "Expensive way to not know a password. But it's a way."
+                "That's an expensive way of not knowing the password. But it works."
               ]
             },
             {
@@ -1512,11 +1512,11 @@
               "speaker": "Kestrel",
               "lines": [
                 {
-                  "text": "He moves his knee aside, which is apparently what letting you in looks like.",
+                  "text": "He moves his knee out of the way, which seems to be how he lets people in.",
                   "italic": true,
                   "color": "gray"
                 },
-                "Down you go. Mind the third stair."
+                "Down you go. Watch the third stair."
               ]
             },
             {
@@ -1536,7 +1536,7 @@
       "id": "solo_formula",
       "speaker": "Lysander Crane",
       "lines": [
-        "Which way would you like to get yourself killed?"
+        "So, which way would you like to get yourself killed?"
       ],
       "options": [
         {
@@ -1564,8 +1564,8 @@
               "target": "self",
               "speaker": "Lysander Crane",
               "lines": [
-                "Hunter. Everybody wants to be the one with the bow, until they're the one being hunted.",
-                "Formula's in the envelope. Read it twice. Grisel has the rest."
+                "Hunter. Everyone wants to be the one holding the bow, right up until they're the one being hunted.",
+                "The formula's in the envelope. Read it twice. Grisel has everything else."
               ]
             },
             {
@@ -1605,8 +1605,8 @@
               "target": "self",
               "speaker": "Lysander Crane",
               "lines": [
-                "Assassin. Quiet, quick, and lonely. You'll fit right in down here.",
-                "Formula's in the envelope. Read it twice. Grisel has the rest."
+                "Assassin. Quiet, quick, and lonely. You'll fit in nicely down here.",
+                "The formula's in the envelope. Read it twice. Grisel has everything else."
               ]
             },
             {
@@ -1647,7 +1647,7 @@
               "speaker": "Lysander Crane",
               "lines": [
                 "Corpse Collector. Fitting, for someone who walked out of a graveyard.",
-                "Formula's in the envelope. Read it twice. Grisel has the rest."
+                "The formula's in the envelope. Read it twice. Grisel has everything else."
               ]
             },
             {
@@ -1673,7 +1673,7 @@
       "id": "grisel_kit",
       "speaker": "Mother Grisel",
       "lines": [
-        "Eight emeralds for the rest of your makings. I don't haggle; I outlive people who haggle."
+        "Eight emeralds for the rest of your ingredients. I don't haggle. People who haggle with me don't live as long as I do."
       ],
       "options": [
         {
@@ -1722,7 +1722,7 @@
                   "target": "self",
                   "speaker": "Mother Grisel",
                   "lines": [
-                    "There. The rest of the Hunter's makings. The red wine and basil I don't stock - bring your own, or ask Mott."
+                    "There you go, the rest of what a Hunter needs. I don't stock red wine or basil. Bring your own, or ask Mott."
                   ]
                 }
               ]
@@ -1764,7 +1764,7 @@
                   "target": "self",
                   "speaker": "Mother Grisel",
                   "lines": [
-                    "There. The rest of the Assassin's makings. The purified water I don't stock - bring your own, or ask Mott."
+                    "There you go, the rest of what an Assassin needs. I don't stock purified water. Bring your own, or ask Mott."
                   ]
                 }
               ]
@@ -1806,7 +1806,7 @@
                   "target": "self",
                   "speaker": "Mother Grisel",
                   "lines": [
-                    "There. The rest of the Corpse Collector's makings. The bone I don't stock - bring your own, or ask Mott."
+                    "There you go, the rest of what a Corpse Collector needs. I don't stock bones. Bring your own, or ask Mott."
                   ]
                 }
               ]
@@ -1824,7 +1824,7 @@
                   "target": "self",
                   "speaker": "Mother Grisel",
                   "lines": [
-                    "No pot? Mott sells cauldrons. Tell him I sent you; he'll charge you double."
+                    "No pot? Mott sells cauldrons. Tell him I sent you and he'll charge you double."
                   ]
                 }
               ]
@@ -1875,7 +1875,7 @@
               "target": "self",
               "speaker": "Old Mott",
               "lines": [
-                "Pleasure. Come again. Bring friends. Not church friends."
+                "A pleasure. Come back soon, and bring your friends. Not your church friends."
               ]
             }
           ]
@@ -1906,7 +1906,7 @@
               "target": "self",
               "speaker": "Old Mott",
               "lines": [
-                "Pleasure. Come again. Bring friends. Not church friends."
+                "A pleasure. Come back soon, and bring your friends. Not your church friends."
               ]
             }
           ]
@@ -1937,7 +1937,7 @@
               "target": "self",
               "speaker": "Old Mott",
               "lines": [
-                "Pleasure. Come again. Bring friends. Not church friends."
+                "A pleasure. Come back soon, and bring your friends. Not your church friends."
               ]
             }
           ]
@@ -1968,7 +1968,7 @@
               "target": "self",
               "speaker": "Old Mott",
               "lines": [
-                "Pleasure. Come again. Bring friends. Not church friends."
+                "A pleasure. Come back soon, and bring your friends. Not your church friends."
               ]
             }
           ]
@@ -1999,7 +1999,7 @@
               "target": "self",
               "speaker": "Old Mott",
               "lines": [
-                "Pleasure. Come again. Bring friends. Not church friends."
+                "A pleasure. Come back soon, and bring your friends. Not your church friends."
               ]
             }
           ]
@@ -2015,7 +2015,7 @@
       "id": "pip_shop",
       "speaker": "Pip the Fence",
       "lines": [
-        "Show me."
+        "Let's see it."
       ],
       "options": [
         {
@@ -2044,7 +2044,7 @@
               "target": "self",
               "speaker": "Pip the Fence",
               "lines": [
-                "Never saw it. Never saw you."
+                "I never saw it, and I never saw you."
               ]
             }
           ]
@@ -2075,7 +2075,7 @@
               "target": "self",
               "speaker": "Pip the Fence",
               "lines": [
-                "Never saw it. Never saw you."
+                "I never saw it, and I never saw you."
               ]
             }
           ]
@@ -2106,7 +2106,7 @@
               "target": "self",
               "speaker": "Pip the Fence",
               "lines": [
-                "Never saw it. Never saw you."
+                "I never saw it, and I never saw you."
               ]
             }
           ]

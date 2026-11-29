@@ -76,7 +76,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "It felt like I blinked, and everything was gone.",
+              "text": "One moment the village was there. The next, there was only ash.",
               "italic": true
             }
           ]
@@ -88,7 +88,7 @@
     {
       "id": "ashes",
       "title": "Chapter 1: Ashes",
-      "description": "It felt like I blinked, and everything was gone."
+      "description": "One moment the village was there. The next, there was only ash."
     },
     {
       "id": "the_figure",
@@ -802,7 +802,7 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "It will not let you go yet."
+                "It won't let you leave yet."
               ]
             }
           ]

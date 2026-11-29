@@ -872,17 +872,17 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The court lets go of me the way a dream does. The same steps, the same broken giants - but the sea is behind me now, and ahead there's only dark.",
+                  "text": "The court lets go of me the way a dream does. The same steps, the same broken giants, but now the sea is behind me, and ahead there's only darkness.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "This is its twin. The court was built twice: once facing the world, once facing this.",
+                  "text": "This is its twin. The court was built twice, once facing the world and once facing this place.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "Boots on the stone behind me. One by one the others come up out of the haze, the way I did: {var:act6_veteran}, {var:act6_priest}, Jory still clutching the boat's lantern.",
+                  "text": "Footsteps on the stone behind me. One by one the others climb up out of the haze the same way I did: {var:act6_veteran}, {var:act6_priest}, and Jory, still clutching the boat's lantern.",
                   "color": "gray",
                   "italic": true
                 }
@@ -920,7 +920,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Orla is last, soaked to the waist, swearing at the sea in three languages.",
+                      "text": "Orla comes last, soaked to the waist and swearing at the sea in three languages.",
                       "color": "gray",
                       "italic": true
                     }
@@ -939,13 +939,13 @@
               "target": "all",
               "speaker": "{var:act6_leader}",
               "lines": [
-                "Take this. Keep it on you - not in a pack, on you.",
+                "Take this. Keep it on you. Not in your pack, on you.",
                 {
-                  "text": "A charm no bigger than a coin, warm as a coal. Light pours out of it, soft and steady.",
+                  "text": "A charm no bigger than a coin, as warm as a coal. A soft, steady light pours out of it.",
                   "color": "gray",
                   "italic": true
                 },
-                "The light is the only thing here that keeps you from being swallowed. Remember that, whatever happens to us."
+                "That light is the only thing here that stops you from being swallowed. Remember that, whatever happens to the rest of us."
               ]
             },
             {
@@ -1530,12 +1530,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Nobody left. Just me, the charm, and a circle of light about as wide as a room.",
+              "text": "There's nobody left. Just me, the charm, and a circle of light about the size of a room.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "The dark at its edge isn't empty. It leans in. When I walk, it leans back.",
+              "text": "The darkness at the edge isn't empty. It leans in toward me, and when I walk, it pulls back.",
               "color": "gray",
               "italic": true
             }
@@ -1659,12 +1659,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Grey soil. Trees bleached white as bone. The wind carries whispers - not words, the shape of words.",
+              "text": "Grey soil and trees bleached as white as bone. The wind carries whispers, not quite words, just the shape of them.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Something walks the far side of the plain in a herd, slow, following the glow of my charm.",
+              "text": "Something moves across the far side of the plain in a herd, slowly, following the glow of my charm.",
               "color": "gray",
               "italic": true
             }
@@ -1744,12 +1744,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A god's city, half under black water. Heads the size of houses, sunk to the eyes.",
+              "text": "A god's city, half sunk in black water. Stone heads the size of houses, submerged up to their eyes.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Someone prayed here for a very long time after there was no one to answer.",
+              "text": "Someone kept praying here for a very long time after there was nobody left to answer.",
               "color": "gray",
               "italic": true
             }
@@ -1802,12 +1802,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Damp. Glowing caps over my head like lamps nobody lit.",
+              "text": "It's damp, and glowing mushroom caps hang over my head like lamps nobody lit.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "It's calm here. Too calm. The kind of calm that's waiting for you to relax.",
+              "text": "It's calm here. Too calm, the kind of calm that's waiting for you to let your guard down.",
               "color": "gray",
               "italic": true
             }
@@ -1888,7 +1888,7 @@
           "target": "all",
           "speaker": "Ilka",
           "lines": [
-            "The shrine. Gods, the shrine. I'll wait for the next one with a light. Thank you."
+            "The shrine. Oh, thank the gods, the shrine. I'll wait here for the next person with a light. Thank you."
           ]
         },
         {
@@ -1908,7 +1908,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Behind us the dark rolls over the plain and stops at my feet - hesitates, the way a dog stops at a door.",
+              "text": "Behind us, the darkness rolls across the plain and stops at my feet. It hesitates, like a dog stopping at a doorway.",
               "color": "gray",
               "italic": true
             }
@@ -2160,7 +2160,7 @@
                 "speaker": "You",
                 "lines": [
                   {
-                    "text": "Too far. The dark folds over her like water over a stone.",
+                    "text": "She went too far. The darkness closes over her like water over a stone.",
                     "color": "gray",
                     "italic": true
                   }
@@ -2234,7 +2234,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The last note hangs over the water. The mourners stop. One by one, they're simply not there.",
+              "text": "The last note hangs over the water. The mourners stop, and one by one they just aren't there anymore.",
               "color": "gray",
               "italic": true
             }
@@ -2942,7 +2942,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Its fist comes down on me. The stone splits on either side of where I stand, like a river around a post.",
+                      "text": "Its fist comes down on me. The stone splits on both sides of where I'm standing, like a river flowing around a post.",
                       "color": "gray",
                       "italic": true
                     }
@@ -3389,7 +3389,7 @@
               "target": "all",
               "speaker": "The Ash-Smith",
               "lines": [
-                "Another one with a light. Give it here. I'll make it into something."
+                "Another one with a light. Hand it over. I'll make it into something."
               ]
             }
           ]
@@ -3419,7 +3419,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Slag splashes across my arm. When it cools and cracks off, the skin underneath is whole.",
+              "text": "Molten slag splashes across my arm. When it cools and cracks off, the skin underneath is unharmed.",
               "color": "gray",
               "italic": true
             }
@@ -3431,7 +3431,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "I hold the charm over the furnace. The fire leans toward it like a plant to a window - and the charm drinks it.",
+              "text": "I hold the charm over the furnace. The fire leans toward it like a plant toward a window, and the charm drinks it in.",
               "color": "gray",
               "italic": true
             }
@@ -4089,8 +4089,8 @@
               "target": "all",
               "speaker": "{var:companion_name}",
               "lines": [
-                "Took you long enough. I've been sitting by this fire for - I don't know. There aren't days here.",
-                "Something threw me clear. I think it was your charm. ...Don't make a thing of it."
+                "Took you long enough. I've been sitting by this fire for... I don't even know. There aren't any days here.",
+                "Something threw me clear. I think it was your charm. Don't make a big deal out of it."
               ]
             }
           ]
@@ -4125,7 +4125,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Lights on the horizon. Not one - hundreds. Steady. Somebody lives out here.",
+              "text": "Lights on the horizon. Not just one, hundreds of them, burning steadily. Someone lives out here.",
               "color": "gray",
               "italic": true
             }
@@ -4187,14 +4187,14 @@
               "target": "all",
               "speaker": "Watch-Captain Severin",
               "lines": [
-                "That's close enough! Stop in the lamplight, where we can see you.",
+                "That's close enough! Stop there in the lamplight, where we can see you.",
                 {
-                  "text": "Crossbows along the wall, a dozen of them. None of them lower.",
+                  "text": "There are a dozen crossbows along the wall, and none of them are lowered.",
                   "color": "gray",
                   "italic": true
                 },
-                "Nobody walks out of the dark to this gate. The ones who try are turning - eyes gone white, things growing under the skin. We put bolts in those.",
-                "So. Your hands. Your eyes. Turn round. ...Slowly."
+                "Nobody walks out of the dark up to this gate. The ones who try are turning, their eyes gone white and things growing under their skin. We shoot those.",
+                "So. Show me your hands. Your eyes. Turn around. Slowly."
               ]
             },
             {
@@ -4207,11 +4207,11 @@
                   "speaker": "Watch-Captain Severin",
                   "lines": [
                     {
-                      "text": "A long look through a brass glass. Somebody on the wall whispers about your light.",
+                      "text": "He takes a long look at you through a brass spyglass. Someone on the wall whispers about your light.",
                       "color": "gray",
                       "italic": true
                     },
-                    "No growths. Eyes clear. And that light doesn't so much as flicker when the dark leans on it. I've never seen that.",
+                    "No growths. Eyes clear. And that light doesn't even flicker when the darkness pushes against it. I've never seen that before.",
                     "You'll come in under guard. You'll keep your hands where my people can see them, and you'll go where you're taken.",
                     "The council will decide what you are."
                   ]
@@ -4406,7 +4406,7 @@
               "target": "all",
               "speaker": "First Speaker Aurenne",
               "lines": [
-                "Two of our scouts will walk with you as far as they're allowed. Bring the woman back, if you can. Bring yourself back regardless."
+                "Two of our scouts will go with you as far as they're allowed. Bring the woman back if you can. Either way, bring yourself back."
               ]
             }
           ],
@@ -4424,7 +4424,7 @@
                   "target": "all",
                   "speaker": "First Speaker Aurenne",
                   "lines": [
-                    "We can't spare anyone. Take food, and our blessing, for what it's worth out there."
+                    "We can't spare anyone. Take some food, and our blessing, for whatever it's worth out there."
                   ]
                 }
               ],
@@ -4434,7 +4434,7 @@
                   "target": "all",
                   "speaker": "First Speaker Aurenne",
                   "lines": [
-                    "You'll leave now. Before dark - before what passes for dark. Don't come back."
+                    "You'll leave now, before dark. Or before what passes for dark here. Don't come back."
                   ]
                 }
               ]
@@ -4467,8 +4467,8 @@
           "target": "all",
           "speaker": "Lampwright Hesk",
           "lines": [
-            "The old manual says it plainly, and nobody's understood it in three hundred years:",
-            "'First the dark, then the touch, then the blaze.' Feed it your light like that. At the foot of the lamp column, in the square."
+            "The old manual says it plainly, and nobody's understood it for three hundred years:",
+            "\"First the dark, then the touch, then the blaze.\" Feed it your light in that order, at the foot of the lamp column in the square."
           ]
         }
       ],
@@ -4498,7 +4498,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The engine shudders, coughs, catches. Every lamp in the city brightens at once. People cheer on the walls.",
+              "text": "The engine shudders, coughs, and catches. Every lamp in the city brightens at once, and people on the walls start cheering.",
               "color": "gray",
               "italic": true
             }
@@ -4537,7 +4537,7 @@
           "target": "all",
           "speaker": "Watch-Captain Severin",
           "lines": [
-            "They come in threes. Then threes again. Then the big ones. Hold the gap!"
+            "They come in threes. Then three more. Then the big ones. Hold the gap!"
           ]
         }
       ],
@@ -4632,7 +4632,7 @@
           "target": "all",
           "speaker": "Watch-Captain Severin",
           "lines": [
-            "Held. First time in a year we didn't lose anyone. ...You'll want a drink. We'll want to buy it."
+            "We held. That's the first time in a year we haven't lost anyone. You'll want a drink, and we'll want to buy it for you."
           ]
         },
         {
@@ -4698,7 +4698,7 @@
           "target": "all",
           "speaker": "First Speaker Aurenne",
           "lines": [
-            "Three scouts, one patrol, three stories. Find out what they really saw. It matters more than they know."
+            "Three scouts, one patrol, three different stories. Find out what they really saw. It matters more than they realise."
           ]
         }
       ],
@@ -4740,8 +4740,8 @@
           "target": "all",
           "speaker": "First Speaker Aurenne",
           "lines": [
-            "One more thing. Before the column went to the court, our patrol saw it turn aside - toward a place we don't name. A sealed place.",
-            "If you want to understand what they're doing with her, the answer may be there. We've never gone in. Nobody who did came out the same."
+            "One more thing. Before the column reached the court, our patrol saw it turn off toward a place we don't name. A sealed place.",
+            "If you want to understand what they're doing with her, the answer might be there. We've never gone in. Nobody who did came out the same."
           ]
         }
       ],
@@ -4789,12 +4789,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A door in the hillside, half-buried, older than the hill. No lock. No handle. Nobody.",
+                  "text": "A half-buried door in the hillside, older than the hill itself. No lock, no handle, and nobody around.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "My light does something it has never done: it stutters, like a candle in a draught.",
+                  "text": "My light does something it's never done before: it stutters, like a candle in a draught.",
                   "color": "gray",
                   "italic": true
                 }
@@ -4816,12 +4816,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Inside, the light shrinks to an arm's length and flickers. For the first time since the shore, I can feel the dark touching my back.",
+                  "text": "Inside, my light shrinks to an arm's length and flickers. For the first time since the shore, I can feel the darkness touching my back.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "Nothing here belongs to this world. The walls are wrong. The lamps are wrong. It's silent the way a held breath is silent.",
+                  "text": "Nothing in here belongs to this world. The walls are wrong, the lamps are wrong. It's silent, like someone holding their breath.",
                   "color": "gray",
                   "italic": true
                 }
@@ -5034,7 +5034,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "I wasn't lucky. Not in the village, not at the yard, not once.",
+                      "text": "I was never lucky. Not in the village, not at the yard, not once.",
                       "color": "gray",
                       "italic": true
                     },
@@ -5076,7 +5076,7 @@
                   "speaker": "A warden",
                   "lines": [
                     {
-                      "text": "Three figures in long coats come out of the dark behind you, as if the walls had been holding them. All at once they speak.",
+                      "text": "Three figures in long coats step out of the dark behind you, as if the walls had been holding them. They speak at the same time.",
                       "color": "gray",
                       "italic": true
                     },
@@ -5259,7 +5259,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The last warden falls. What's left of them is a fine golden ash.",
+              "text": "The last warden falls. All that's left of them is a fine golden ash.",
               "color": "gray",
               "italic": true
             }
@@ -5316,7 +5316,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Sequence 4. The dark doesn't lean in so close any more. It keeps a respectful distance.",
+              "text": "Sequence 4. The darkness doesn't crowd me anymore. It keeps a respectful distance.",
               "color": "gray",
               "italic": true
             }
@@ -5352,7 +5352,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The sky glows faintly at the edges now. The ground trembles every few minutes, like something enormous turning in its sleep.",
+              "text": "The edges of the sky glow faintly now. Every few minutes the ground trembles, like something enormous turning over in its sleep.",
               "color": "gray",
               "italic": true
             }
@@ -5468,12 +5468,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Far ahead: the convoy. Grey coats, a litter between them. They walk up to a gate taller than any building I've ever seen.",
+                  "text": "Far ahead is the convoy: grey coats carrying a litter between them. They walk up to a gate taller than any building I've ever seen.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "It opens for them. Just wide enough.",
+                  "text": "It opens for them, just wide enough.",
                   "color": "gray",
                   "italic": true
                 }
@@ -5539,7 +5539,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Sequence 4. A light brighter than it has ever been.",
+              "text": "Sequence 4. My light is brighter than it's ever been.",
               "color": "gray",
               "italic": true
             },
@@ -5699,17 +5699,17 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The fire is still burning. They're still sitting round it - and then they stand up, all at once, in a way people don't.",
+              "text": "The fire is still burning, and they're still sitting around it. Then they all stand up at once, in a way people don't.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Bark where Oswin's hand was. Mara's eyes gone white as the glowing caps overhead. Tamsin's smile, wider than a face.",
+              "text": "Oswin's hand has turned to bark. Mara's eyes are as white as the glowing caps overhead. Tamsin's smile is wider than a face should be.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "The city said it: everyone who lives out in the dark turns, sooner or later. All I did was give them one good night first.",
+              "text": "The city warned me. Everyone who lives out in the dark turns eventually. All I did was give them one good night first.",
               "color": "gray",
               "italic": true
             }
@@ -5731,7 +5731,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "I leave the fire burning. It seems like the least I can do.",
+              "text": "I leave the fire burning. It feels like the least I can do.",
               "color": "gray",
               "italic": true
             }
@@ -5827,7 +5827,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "She did wait. The dark doesn't go into shrines, she said. It didn't need to - it was already in her.",
+              "text": "She did wait. The darkness doesn't go into shrines, she said. It didn't have to. It was already in her.",
               "color": "gray",
               "italic": true
             }
@@ -5867,8 +5867,8 @@
           "target": "all",
           "speaker": "Ilka, a wanderer",
           "lines": [
-            "Your light - oh, gods, a light. Mine went out three... I don't know. There aren't days here. Not since the Vigil put us ashore.",
-            "There's a shrine west of here. The dark doesn't go in shrines. Walk me there? I'll stay close. I'll stay so close."
+            "A light. Oh, gods, a light. Mine went out three... I don't know how long ago. There aren't any days here. Not since the Vigil put us ashore.",
+            "There's a shrine west of here. The darkness won't go into shrines. Will you walk me there? I'll stay close. I'll stay really close."
           ]
         },
         {
@@ -6563,8 +6563,8 @@
           "target": "all",
           "speaker": "Mara of the Salt",
           "lines": [
-            "Mara. Salt-trader, once. I came over on the Vigil - the Church's second ship, eleven years ago. Forty of us walked up those giant steps. Four are left, if you count Tamsin.",
-            "People in grey passed a week back, on the far side of the trees. A woman on a litter between them, singing in her sleep. We kept our heads down. You learn to, here."
+            "I'm Mara. I used to trade salt. I came over on the Vigil, the Church's second ship, eleven years ago. Forty of us climbed those giant steps. There are four left, if you count Tamsin.",
+            "A week ago some people in grey went past on the far side of the trees, carrying a woman on a litter. She was singing in her sleep. We kept our heads down. You learn to, out here."
           ]
         },
         {
@@ -6594,8 +6594,8 @@
           "target": "all",
           "speaker": "Brother Oswin",
           "lines": [
-            "Brother Oswin. Same ship. My order sent seven of us to find out where the gods went. I'm the order now.",
-            "Don't trust anything here that's kind to you without a reason. Including me."
+            "Brother Oswin. Same ship. My order sent seven of us to find out where the gods went. Now I'm all that's left of the order.",
+            "Don't trust anything here that's kind to you without a reason. That includes me."
           ]
         },
         {
@@ -6604,7 +6604,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "He keeps his left hand in his sleeve. When the fire catches it, the skin there looks like bark.",
+              "text": "He keeps his left hand tucked in his sleeve. When the firelight catches it, the skin looks like bark.",
               "color": "gray",
               "italic": true
             }
@@ -6637,9 +6637,9 @@
           "target": "all",
           "speaker": "A quiet man in grey",
           "lines": [
-            "...Just passing through. Like you.",
+            "Just passing through. Same as you.",
             {
-              "text": "A fresh mud stain on his coat. A signet ring turned palm-inward. He asks where you're going a little too casually.",
+              "text": "There's a fresh mud stain on his coat, and he wears a signet ring turned palm-side in. He asks where you're headed a little too casually.",
               "color": "gray",
               "italic": true
             }
@@ -6713,8 +6713,8 @@
               "target": "all",
               "speaker": "Old Tamsin, trader",
               "lines": [
-                "Off the Vigil, same as the rest. I trade what the dead don't need any more. There's always plenty of that.",
-                "The city? Won't let us in. Says we're 'turning'. Hah. Look at me. Do I look like I'm turning?",
+                "Came off the Vigil, same as the others. I trade what the dead don't need anymore. There's always plenty of that.",
+                "The city? They won't let us in. They say we're \"turning\". Ha. Look at me. Do I look like I'm turning?",
                 {
                   "text": "Her smile has one tooth too many.",
                   "color": "gray",
@@ -6778,7 +6778,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Wheel ruts, cut deep and fresh. Narrow, heavy. A litter, maybe, between carts. Heading for the shore.",
+              "text": "Wheel ruts, deep and fresh, narrow and heavy. Maybe a litter carried between carts. They lead toward the shore.",
               "color": "gray",
               "italic": true
             }
@@ -6814,12 +6814,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The mural: a sun with a face, falling. Below it, tiny figures carry lamps away in every direction.",
+              "text": "The mural shows a sun with a face, falling. Below it, tiny figures carry lamps away in every direction.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "One figure, at the very edge, is carrying something that isn't a lamp. It's a seed.",
+              "text": "One figure at the very edge isn't carrying a lamp. It's carrying a seed.",
               "color": "gray",
               "italic": true
             }
@@ -6853,11 +6853,11 @@
           "target": "all",
           "speaker": "First Speaker Aurenne",
           "lines": [
-            "We are the City of Silver. Our grandparents' grandparents' grandparents came here when the gods fell, and the land closed behind them.",
-            "We have lamps, because without them we die. We have walls, because without them we die slower. And we have rules, because everyone who lives out in the dark turns, sooner or later.",
-            "You'll sleep in the gatehouse, under watch. Don't take it personally. We've buried people who were kind to us.",
-            "There is one door out of this land: the Giant King's Court, on the shore, where the Dark Angel Sasrir sleeps. We have tried to open it for three hundred years.",
-            "And now you walk in carrying a light we've never seen. Some of my people think you're a sign. I think you're a question."
+            "We are the City of Silver. Our ancestors came here generations ago, when the gods fell and the land closed up behind them.",
+            "We have lamps, because without them we die. We have walls, because without them we die slower. And we have rules, because everyone who lives out in the dark turns eventually.",
+            "You'll sleep in the gatehouse, under guard. Don't take it personally. We've buried people who were kind to us.",
+            "There's one way out of this land: the Giant King's Court on the shore, where the Dark Angel Sasrir sleeps. We've been trying to open it for three hundred years.",
+            "And now you walk in carrying a light we've never seen before. Some of my people think you're a sign. I think you're a question."
           ]
         },
         {
@@ -6924,10 +6924,10 @@
           "target": "all",
           "speaker": "First Speaker Aurenne",
           "lines": [
-            "You've earned the truth - what little we have. A fortnight ago one of our patrols lay on the ridge above the plain and watched a column of strangers go by.",
-            "People in grey. A woman on a litter between them, bound, singing in her sleep. They never came near our walls, and our scouts were wise enough not to go near them.",
-            "They went toward the court. To the palace at its heart, where the sleeper is. Whatever they mean to do, they mean to do it there.",
-            "And this - our oldest records. I think you should have it."
+            "You've earned the truth, what little of it we have. Two weeks ago, one of our patrols was lying on the ridge above the plain and watched a column of strangers go past.",
+            "People in grey, carrying a woman on a litter. She was tied up and singing in her sleep. They never came near our walls, and our scouts were smart enough to stay away from them.",
+            "They were heading for the court, to the palace at its heart, where the sleeper lies. Whatever they're planning, they mean to do it there.",
+            "And this is from our oldest records. I think you should have it."
           ]
         },
         {
@@ -7052,8 +7052,8 @@
           "target": "all",
           "speaker": "Scout Tobiah",
           "lines": [
-            "We walked right up to them. I spoke to their leader - a tall man, a voice like a priest.",
-            "He said they'd come to free the sleeper. Offered to take me along. I said no, of course."
+            "We walked right up to them. I talked to their leader, a tall man with a voice like a priest.",
+            "He said they'd come to free the sleeper, and offered to take me with them. I said no, obviously."
           ]
         },
         {
@@ -7062,7 +7062,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "He talks fast, and never once says which way they were going.",
+              "text": "He talks quickly, and never once mentions which way they were heading.",
               "color": "gray",
               "italic": true
             }
@@ -7096,8 +7096,8 @@
           "target": "all",
           "speaker": "Scout Wenna",
           "lines": [
-            "We lay on the ridge and didn't breathe. Eight of them, grey coats, a litter.",
-            "The woman on it was singing. Not words. And at the stones they turned aside - toward the sealed place - before the court."
+            "We lay on the ridge and didn't dare breathe. There were eight of them in grey coats, carrying a litter.",
+            "The woman on it was singing, not words, just singing. At the standing stones they turned off toward the sealed place, before they got to the court."
           ]
         },
         {
@@ -7106,7 +7106,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Mud on her knees, still, from the ridge. Her hands shake when she says 'singing'.",
+              "text": "Her knees are still muddy from the ridge. Her hands shake when she says \"singing\".",
               "color": "gray",
               "italic": true
             }
@@ -7141,7 +7141,7 @@
           "speaker": "Scout Ambrose",
           "lines": [
             "Giants. Three of them, taller than the wall, walking in the dark with lanterns for eyes.",
-            "We ran. Any sane man runs. Write that down."
+            "We ran. Any sane man would run. Write that down."
           ]
         },
         {
@@ -7150,7 +7150,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "He believes every word. He's been drinking since he got back.",
+              "text": "He believes every word he's saying. He's been drinking since he got back.",
               "color": "gray",
               "italic": true
             }
@@ -7173,7 +7173,7 @@
       "id": "a6_ask",
       "speaker": "First Speaker Aurenne",
       "lines": [
-        "Shelter, supplies, and a guide to where you're going. We'll give all three. We need one thing first."
+        "Shelter, supplies, and a guide to where you're going. We'll give you all three, but we need one thing from you first."
       ],
       "options": [
         {
@@ -7193,7 +7193,7 @@
         },
         {
           "id": "breach",
-          "text": "The Breach: hold the east gate against what your light draws in",
+          "text": "The Breach: hold the east gate against whatever your light draws in",
           "actions": [
             {
               "type": "set_var",
@@ -7228,7 +7228,7 @@
       "speaker": "The Lamp Engine",
       "lines": [
         {
-          "text": "The core is cold. Three ways to give it your light.",
+          "text": "The core is cold. There are three ways to give it your light.",
           "color": "gray",
           "italic": true
         }
@@ -7395,12 +7395,12 @@
       "speaker": "A voice in the well",
       "lines": [
         {
-          "text": "The water at the bottom isn't water. It's listening.",
+          "text": "The water at the bottom isn't really water. It's listening.",
           "color": "gray",
           "italic": true
         },
-        "Little light. Little hidden thing. I can make you burn brighter. Brighter than the wardens. Brighter than the sea.",
-        "All I want is a favour. Later. Small. You won't even notice when I take it."
+        "Little light. Little hidden thing. I can make you burn brighter. Brighter than the wardens, brighter than the sea.",
+        "All I want is a favour. Later. A small one. You won't even notice when I take it."
       ],
       "options": [
         {
@@ -7465,7 +7465,7 @@
               "target": "all",
               "speaker": "A voice in the well",
               "lines": [
-                "No? Then go on in your little light. It isn't enough. You'll see."
+                "No? Then go on with your little light. It won't be enough. You'll see."
               ]
             },
             {
@@ -7501,7 +7501,7 @@
               "target": "all",
               "speaker": "Mara of the Salt",
               "lines": [
-                "Sleep. I'll wake you if anything comes."
+                "Get some sleep. I'll wake you if anything comes."
               ]
             },
             {
@@ -7510,7 +7510,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "In the morning she's still there - and so is my pack. She's left me half her salt-meat and a lamp's worth of oil.",
+                  "text": "In the morning she's still there, and so is my pack. She's left me half her salted meat and enough oil for a lamp.",
                   "color": "gray",
                   "italic": true
                 }
@@ -7556,7 +7556,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "In the morning he's gone, and so is my food. Mara points at the mud: his tracks go toward the shore. Toward the court.",
+                  "text": "In the morning he's gone, and so is my food. Mara points at the mud. His tracks lead toward the shore, toward the court.",
                   "color": "gray",
                   "italic": true
                 }
@@ -7600,7 +7600,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I don't sleep. At some point the man in grey gets up, looks at me, and walks off into the dark. He takes no light with him.",
+                  "text": "I stay awake. At some point the man in grey gets up, looks at me, and walks off into the dark. He doesn't take a light with him.",
                   "color": "gray",
                   "italic": true
                 }
@@ -7627,7 +7627,7 @@
       "id": "a6_accuse",
       "speaker": "First Speaker Aurenne",
       "lines": [
-        "Well? Whose account goes in the records?"
+        "Well? Whose account goes into the records?"
       ],
       "options": [
         {
@@ -7649,7 +7649,7 @@
               "target": "all",
               "speaker": "First Speaker Aurenne",
               "lines": [
-                "...Tobiah. Who talked with them. Very well. We'll prepare for guests, then."
+                "Tobiah's, then. The one who talked to them. Very well. We'll get ready for guests."
               ]
             },
             {
@@ -7658,7 +7658,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Later, Wenna catches my sleeve in the street. 'He was behind us the whole time. He never went near them.'",
+                  "text": "Later, Wenna grabs my sleeve in the street. \"He was behind us the whole time. He never went anywhere near them.\"",
                   "color": "gray",
                   "italic": true
                 }
@@ -7693,7 +7693,7 @@
               "target": "all",
               "speaker": "First Speaker Aurenne",
               "lines": [
-                "The ridge. The singing. Toward the sealed place. Yes - that sounds like a true thing. True things usually do."
+                "The ridge, the singing, and the turn toward the sealed place. Yes, that sounds true. True things usually do."
               ]
             },
             {
@@ -7733,7 +7733,7 @@
               "target": "all",
               "speaker": "First Speaker Aurenne",
               "lines": [
-                "Giants. In the dark. ...We'll double the wall, then. And stop the patrols."
+                "Giants in the dark... Then we'll double the guard on the wall and stop sending out patrols."
               ]
             },
             {

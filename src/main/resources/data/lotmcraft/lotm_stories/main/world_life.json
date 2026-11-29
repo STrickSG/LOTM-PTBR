@@ -940,8 +940,8 @@
           "target": "all",
           "speaker": "Miller Ansel Brook",
           "lines": [
-            "Old Coll broke his leg on the mill steps. Nobody's lit the street lamps in a week.",
-            "Folk sleep badly without them. Something walks the road at night - we all hear it. Would you? After dark?"
+            "Old Coll broke his leg on the mill steps, and nobody's lit the street lamps for a week.",
+            "People sleep badly without them. Something walks the road at night, we all hear it. Would you light them? After dark?"
           ]
         }
       ],
@@ -983,7 +983,7 @@
           "target": "all",
           "speaker": "Miller Ansel Brook",
           "lines": [
-            "Listen to that. Nothing. Not a thing walking the road tonight. Bless you."
+            "Listen to that. Nothing. Not a single thing on the road tonight. Bless you."
           ]
         }
       ]
@@ -1013,7 +1013,7 @@
           "target": "all",
           "speaker": "Miller Ansel Brook",
           "lines": [
-            "Tess is gone. My girl. Since this morning. She talks about the old tower on the hill - she says a lady lives there.",
+            "Tess is gone. My girl. She's been gone since this morning. She keeps talking about the old tower on the hill. She says a lady lives up there.",
             "There's no lady. There's nobody up there. Please."
           ]
         },
@@ -1079,7 +1079,7 @@
           "target": "all",
           "speaker": "Miller Ansel Brook",
           "lines": [
-            "Tess! Oh - you foolish, wonderful girl. Thank you. Thank you. Take whatever you like from the mill."
+            "Tess! Oh, you silly, wonderful girl. Thank you, thank you. Take whatever you want from the mill."
           ]
         },
         {
@@ -1109,8 +1109,8 @@
           "target": "all",
           "speaker": "Old Wick, fisherman",
           "lines": [
-            "Nets come up empty since the black ship passed. Like the fish are hiding from something.",
-            "You've got younger arms than me. Eight cod - that's all I ask. Take my old rod."
+            "The nets have come up empty ever since the black ship went by. It's like the fish are hiding from something.",
+            "Your arms are younger than mine. Eight cod, that's all I'm asking. You can take my old rod."
           ]
         },
         {
@@ -1154,7 +1154,7 @@
           "target": "all",
           "speaker": "Old Wick, fisherman",
           "lines": [
-            "Eight! Fat ones too. The sea's not finished with us yet, then."
+            "Eight! And fat ones too. So the sea's not done with us yet."
           ]
         }
       ]
@@ -1184,8 +1184,8 @@
           "target": "all",
           "speaker": "Widow Merrin",
           "lines": [
-            "Every year I mean to take a candle to the lighthouse. Every year I can't make my feet go.",
-            "Will you? Light it up there, where he'd see it. If he's anywhere to see."
+            "Every year I tell myself I'll take a candle up to the lighthouse, and every year I can't make my feet go.",
+            "Would you do it for me? Light it up there, where he'd see it. If he's anywhere to see it."
           ]
         },
         {
@@ -1239,7 +1239,7 @@
           "target": "all",
           "speaker": "Widow Merrin",
           "lines": [
-            "You saw him. I can see it on you. ...Thank you. I'll sleep tonight. First time in nine years."
+            "You saw him. I can tell from your face. Thank you. I'll sleep tonight, for the first time in nine years."
           ]
         }
       ]
@@ -1268,8 +1268,8 @@
           "target": "all",
           "speaker": "Reeve Hollis Garn",
           "lines": [
-            "A Beyonder in Ferrow! Then you'll want the ring. Everyone with powers wants the ring, sooner or later.",
-            "Three bouts. Nobody dies - mostly. Win all three and you're Pit Champion till someone better comes."
+            "A Beyonder in Ferrow! Then you'll want the ring. Everyone with powers wants a go in the ring sooner or later.",
+            "Three bouts. Nobody dies, usually. Win all three and you're Pit Champion until someone better comes along."
           ]
         }
       ],
@@ -1444,7 +1444,7 @@
           "target": "all",
           "speaker": "Reeve Hollis Garn",
           "lines": [
-            "Pit Champion of Ferrow! Drinks are on the house. The house is me. Drinks are on me."
+            "Pit Champion of Ferrow! Drinks are on the house. I'm the house. Drinks are on me."
           ]
         }
       ]
@@ -1488,8 +1488,8 @@
           "target": "all",
           "speaker": "Isra, a bard",
           "lines": [
-            "A song about this road. That's what I want. Not the kings - the people who live along it.",
-            "Bring me a verse from Ferrow, one from Brookhollow, and one from the marsh by Grey Haven. Ask the oldest person you find."
+            "I want to write a song about this road. Not about kings, about the people who live along it.",
+            "Bring me a verse from Ferrow, one from Brookhollow and one from the marsh near Grey Haven. Ask the oldest person you can find in each."
           ]
         }
       ],
@@ -1576,7 +1576,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Eight letters. A soldier who saw the village burn, and the grey men, and a woman on a black ship - and went home to tell his sister.",
+              "text": "Eight letters. A soldier who saw the village burn, saw the grey men, saw a woman on a black ship, and went home to tell his sister about it.",
               "color": "gray",
               "italic": true
             },
@@ -1636,7 +1636,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Five little fires in an endless dark. Somewhere, I think, someone can find their way by them.",
+              "text": "Five small fires in an endless dark. Somewhere, I think, someone can find their way by them.",
               "color": "gray",
               "italic": true
             }
@@ -1883,7 +1883,7 @@
               "italic": true
             },
             {
-              "text": "Toward me.",
+              "text": "Walking toward me.",
               "color": "gray",
               "italic": true
             }
@@ -1998,7 +1998,7 @@
                       "target": "all",
                       "speaker": "Nell Ashby",
                       "lines": [
-                        "Can I ask you something? Why do you keep going? Everyone tells you to stop."
+                        "Can I ask you something? Why do you keep going? Everyone keeps telling you to stop."
                       ]
                     }
                   ]
@@ -2016,7 +2016,7 @@
                       "target": "all",
                       "speaker": "Gideon Rook",
                       "lines": [
-                        "You keep your boots on when you sleep. Good. Means you've learned something."
+                        "You sleep with your boots on. Good. That means you've learned something."
                       ]
                     }
                   ]
@@ -2034,7 +2034,7 @@
                       "target": "all",
                       "speaker": "Wren",
                       "lines": [
-                        "If you snore I'm moving my bedroll to the other side of the fire."
+                        "If you snore, I'm moving my bedroll to the other side of the fire."
                       ]
                     }
                   ]
@@ -2047,7 +2047,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Just me and the fire. The road goes on in both directions, black.",
+                      "text": "Just me and the fire. The road stretches off into the dark in both directions.",
                       "color": "gray",
                       "italic": true
                     }
@@ -2136,7 +2136,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Morning. The road, the dew, the waystation somewhere ahead. I feel almost rested.",
+              "text": "Morning. The road, the dew, and the waystation somewhere up ahead. I feel almost rested.",
               "color": "gray",
               "italic": true
             }
@@ -2660,12 +2660,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Small footprints in the mud by the pond, heading up the hill. Beside them, a dog's.",
+              "text": "Small footprints in the mud by the pond, heading up the hill. Next to them, a dog's.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Beside those - a woman's. Barefoot.",
+              "text": "And next to those, a woman's, barefoot.",
               "color": "gray",
               "italic": true
             }
@@ -2799,7 +2799,7 @@
           "speaker": "Verse",
           "lines": [
             {
-              "text": "'In Ferrow we fight in a ring of string / and shake hands after, and drink, and sing.'",
+              "text": "\"In Ferrow we fight in a ring of string / and shake hands after, and drink, and sing.\"",
               "color": "gold"
             }
           ]
@@ -2833,7 +2833,7 @@
           "speaker": "Verse",
           "lines": [
             {
-              "text": "'The miller's wheel and the miller's grain / and a lamp in the window against the rain.'",
+              "text": "\"The miller's wheel and the miller's grain / and a lamp in the window against the rain.\"",
               "color": "gold"
             }
           ]
@@ -2867,7 +2867,7 @@
           "speaker": "Verse",
           "lines": [
             {
-              "text": "'The fog took him out and the fog keeps him still / and I light him a candle and always will.'",
+              "text": "\"The fog took him out and the fog keeps him still / and I light him a candle and always will.\"",
               "color": "gold"
             }
           ]
@@ -2959,7 +2959,7 @@
           "target": "all",
           "speaker": "Isra, a bard",
           "lines": [
-            "Three verses. Ferrow, Brookhollow, the marsh. I'll be right here, rhyming 'lantern' with nothing."
+            "Three verses: Ferrow, Brookhollow and the marsh. I'll be right here, trying to find a rhyme for \"lantern\"."
           ]
         }
       ]
@@ -3678,7 +3678,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "MURAL: A god with a face of light, giving lamps to small figures. The figures bow. The god is smiling, and very tired.",
+              "text": "MURAL: A god with a face of light handing out lamps to small figures. The figures bow. The god is smiling, and looks very tired.",
               "color": "gray",
               "italic": true
             }
@@ -3713,7 +3713,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "MURAL: The same god, falling. Not struck - falling, the way a candle falls over when it burns down. The figures run with their lamps.",
+              "text": "MURAL: The same god, falling. Nothing struck him. He's falling the way a candle tips over when it burns down. The figures run off with their lamps.",
               "color": "gray",
               "italic": true
             }
@@ -3748,7 +3748,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "MURAL: Giants building a court by the sea, and inside it a bed of stone for one who sleeps. Above the bed, a door painted shut.",
+              "text": "MURAL: Giants building a court by the sea, and inside it a stone bed for someone who sleeps. Above the bed is a door that's been painted shut.",
               "color": "gray",
               "italic": true
             }
@@ -3783,7 +3783,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "MURAL: A single small figure carrying not a lamp but a seed, walking out of the picture's edge, toward the viewer.",
+              "text": "MURAL: One small figure carrying a seed instead of a lamp, walking out past the edge of the picture toward whoever is looking at it.",
               "color": "gray",
               "italic": true
             }
@@ -3818,7 +3818,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A dead fire, a torn tent. In the crate: dried meat, a flint, a note that says only 'NOT THE WELL'.",
+              "text": "A dead fire and a torn tent. The crate holds dried meat, a flint and a note that only says \"NOT THE WELL\".",
               "color": "gray",
               "italic": true
             }
@@ -3854,7 +3854,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "This camp was left in a hurry. Bedrolls still laid out. The chest is full - and something is crawling out from under the tent.",
+              "text": "Whoever camped here left in a hurry. The bedrolls are still laid out. The chest is full, and something is crawling out from under the tent.",
               "color": "gray",
               "italic": true
             }
@@ -3899,7 +3899,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A neat camp. Somebody careful. A grey thread on the tent flap. A map with the palace by the shore circled twice.",
+              "text": "A tidy camp. Someone careful stayed here. There's a grey thread caught on the tent flap, and a map with the palace by the shore circled twice.",
               "color": "gray",
               "italic": true
             }
@@ -3967,8 +3967,8 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "Can I tell you something? Hester doesn't think I'm keen. She thinks I'm convenient. I'm the one who doesn't ask questions.",
-                "I've started asking questions. In my head. I just don't say them."
+                "Can I tell you something? Hester doesn't think I'm eager. She thinks I'm convenient. I'm the one who doesn't ask questions.",
+                "I've started asking questions in my head. I just don't say them out loud."
               ]
             }
           ]
@@ -3986,8 +3986,8 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "My first posting was a village a lot like Hollowmere. Sickness, quarantine, a priest who'd stopped praying.",
-                "I did everything right that time. Rules, procedure, all of it. Half the village still died. You learn to live with 'still'."
+                "My first posting was a village a lot like Hollowmere. Sickness, quarantine, and a priest who'd stopped praying.",
+                "I did everything right that time. Followed the rules and the procedures, all of it. Half the village still died. You learn to live with that \"still\"."
               ]
             }
           ]
@@ -4005,8 +4005,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "You want to know how I met Crane? I tried to rob him. He offered me a job instead.",
-                "Turns out stealing from people who expect it is boring. Stealing from people who don't is lonely. Finding things is better."
+                "Want to know how I met Crane? I tried to rob him, and he offered me a job instead.",
+                "Turns out stealing from people who expect it is boring, and stealing from people who don't is lonely. Finding things is better."
               ]
             }
           ]
@@ -4073,8 +4073,8 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "Do you ever wonder what she's like? Your mother. Not the - not what they want her for. Her.",
-                "I'm sorry. That was a strange question. I just think you should get to say."
+                "Do you ever wonder what she's like? Your mother, I mean. Not what they want her for. Her.",
+                "Sorry, that was a strange question. I just think you should get to say."
               ]
             }
           ]
@@ -4092,8 +4092,8 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "The task force at the yard - I trained two of them. Good lads. They'll go in like it's a parade.",
-                "If it goes wrong, you don't come back for us. That's an order. You'll ignore it, I know. I'm saying it anyway."
+                "I trained two of the lads in that task force at the yard. Good lads. They'll march in like it's a parade.",
+                "If it goes wrong, you don't come back for us. That's an order. I know you'll ignore it. I'm saying it anyway."
               ]
             }
           ]
@@ -4111,8 +4111,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "I don't like the sea. I told you that. Here's what I didn't tell you: my father sailed out of a port like this and didn't come back.",
-                "So when you get on a boat to go after yours - and you will - I'm coming. Don't make it weird."
+                "I told you I don't like the sea. What I didn't tell you is that my father sailed out of a port like this one and never came back.",
+                "So when you get on a boat to go after yours, and you will, I'm coming with you. Don't make it weird."
               ]
             }
           ]
@@ -4179,8 +4179,8 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "I wrote a report last night. Then I burned it. That's the first report I've ever burned.",
-                "I don't know which side I'm on any more. I think it's yours. Is that allowed?"
+                "I wrote a report last night, and then I burned it. That's the first report I've ever burned.",
+                "I don't know whose side I'm on anymore. I think it's yours. Is that allowed?"
               ]
             }
           ]
@@ -4198,8 +4198,8 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "Maud says you talk in your sleep. You say 'lamp'. Over and over.",
-                "My wife used to leave a lamp burning when I was on a posting. I haven't thought of that in years."
+                "Maud says you talk in your sleep. You keep saying \"lamp\", over and over.",
+                "My wife used to leave a lamp burning whenever I was away on a posting. I haven't thought about that in years."
               ]
             }
           ]
@@ -4217,8 +4217,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Nobody's ever paid me back for a favour. Not once. You keep doing these trials like you owe the world something.",
-                "You don't. For the record. You don't owe anybody anything."
+                "Nobody's ever repaid me for a favour. Not once. You keep doing these trials like you owe the world something.",
+                "You don't, just so you know. You don't owe anybody anything."
               ]
             }
           ]
@@ -4294,7 +4294,7 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "I thought I died back there. In the dark. It was quiet. It wasn't so bad.",
+                "I thought I'd died back there in the dark. It was quiet. It wasn't so bad.",
                 "Then I heard your light. You can hear it, did you know that? It hums."
               ]
             }
@@ -4332,8 +4332,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "You came back for me. Well - you didn't, I came back for you. But you would have.",
-                "...Shut up. I'm not crying, it's the lamps. Too bright in this city."
+                "You came back for me. Well, no, I came back for you. But you would have.",
+                "Shut up. I'm not crying, it's the lamps. This city's far too bright."
               ]
             }
           ]
@@ -4400,7 +4400,7 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "Whatever you decide in there - I'll write it down true. Every word. Nobody gets to say it was anything but your choice."
+                "Whatever you decide in there, I'll write it down truthfully, every word. Nobody gets to say it was anything other than your choice."
               ]
             }
           ]
@@ -4436,7 +4436,7 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "I'll be right behind you. Not running. For once. ...Don't tell anyone."
+                "I'll be right behind you. Not running, for once. Don't tell anyone."
               ]
             }
           ]
@@ -4531,7 +4531,7 @@
           "target": "all",
           "speaker": "A courier",
           "lines": [
-            "Letters for the one with the light. Three of them. Took me a month to find you - they all said 'just follow the strange stories'."
+            "Letters for the one with the light. Three of them. It took me a month to find you. Everyone just said \"follow the strange stories\"."
           ]
         },
         {
@@ -4602,7 +4602,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Letters. People out there who know my name and want me back.",
+              "text": "Letters. There are people out there who know my name and want me to come back.",
               "color": "gray",
               "italic": true
             }
@@ -4625,7 +4625,7 @@
       "speaker": "The Bounty Board",
       "lines": [
         {
-          "text": "Notices nailed over notices. Most are years old. A few are fresh, and paid in good coin.",
+          "text": "Notices nailed on top of other notices. Most of them are years old, but a few are new, and they pay in good coin.",
           "color": "gray",
           "italic": true
         }
@@ -4716,23 +4716,23 @@
       "lines": [
         "Shh! You'll scare her. The lady. She only comes when it's quiet.",
         {
-          "text": "A dog is curled at her feet, grey-muzzled, watching you.",
+          "text": "There's a grey-muzzled dog curled up at her feet, watching you.",
           "color": "gray",
           "italic": true
         },
-        "She sings about a lamp in a window. She says somebody's coming to take the singing away. She says she's waiting for her child."
+        "She sings about a lamp in a window. She says someone's coming to take the singing away, and that she's waiting for her child."
       ],
       "options": [
         {
           "id": "home",
-          "text": "\"Let's get you home. Your father's frightened.\"",
+          "text": "\"Let's get you home. Your father's worried sick.\"",
           "actions": [
             {
               "type": "dialogue",
               "target": "all",
               "speaker": "Tess",
               "lines": [
-                "...All right. Can the dog come?"
+                "Alright. Can the dog come too?"
               ]
             },
             {
@@ -4768,7 +4768,7 @@
               "target": "all",
               "speaker": "Tess",
               "lines": [
-                "Grey. Grey all down one side, like a statue somebody forgot to finish. And sad. She's always looking east."
+                "Grey. Grey all down one side, like a statue someone forgot to finish. And sad. She's always looking east."
               ]
             },
             {
@@ -4777,7 +4777,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A chill. East is where the convoy went.",
+                  "text": "You feel a chill. East is where the convoy went.",
                   "color": "gray",
                   "italic": true
                 }
@@ -4806,7 +4806,7 @@
       "speaker": "Tamas",
       "lines": [
         "A candle. She still lights them. Of course she does.",
-        "I went into the fog after a ship that wasn't there. It's lovely in the fog. It's so quiet. Nobody needs anything from you."
+        "I went into the fog after a ship that wasn't there. It's lovely in the fog. It's so quiet, and nobody needs anything from you."
       ],
       "options": [
         {
@@ -4818,7 +4818,7 @@
               "target": "all",
               "speaker": "Tamas",
               "lines": [
-                "...Tell her I'm not cold. Tell her that."
+                "Tell her I'm not cold. Tell her that."
               ]
             },
             {
@@ -4849,8 +4849,8 @@
               "target": "all",
               "speaker": "Tamas",
               "lines": [
-                "A black ship. Twice. Once nine years ago, empty. Once this summer, full. Grey men. A woman who sang in her sleep.",
-                "The fog opened for them. It doesn't open for anyone."
+                "A black ship, twice. Once nine years ago, empty. And once this summer, full of grey men, and a woman who sang in her sleep.",
+                "The fog opened up for them. It doesn't open for anyone."
               ]
             },
             {
@@ -4879,7 +4879,7 @@
       "speaker": "{var:companion_name}",
       "lines": [
         {
-          "text": "They glance at you, then away.",
+          "text": "They glance at you, then look away.",
           "color": "gray",
           "italic": true
         }
@@ -4900,7 +4900,7 @@
               "speaker": "{var:companion_name}",
               "lines": [
                 {
-                  "text": "Something in their face eases.",
+                  "text": "Something in their face relaxes.",
                   "color": "gray",
                   "italic": true
                 }
@@ -4934,7 +4934,7 @@
       "speaker": "{var:companion_name}",
       "lines": [
         {
-          "text": "They glance at you, then away.",
+          "text": "They glance at you, then look away.",
           "color": "gray",
           "italic": true
         }
@@ -4955,7 +4955,7 @@
               "speaker": "{var:companion_name}",
               "lines": [
                 {
-                  "text": "Something in their face eases.",
+                  "text": "Something in their face relaxes.",
                   "color": "gray",
                   "italic": true
                 }
@@ -4989,7 +4989,7 @@
       "speaker": "{var:companion_name}",
       "lines": [
         {
-          "text": "They glance at you, then away.",
+          "text": "They glance at you, then look away.",
           "color": "gray",
           "italic": true
         }
@@ -5010,7 +5010,7 @@
               "speaker": "{var:companion_name}",
               "lines": [
                 {
-                  "text": "Something in their face eases.",
+                  "text": "Something in their face relaxes.",
                   "color": "gray",
                   "italic": true
                 }
@@ -5044,7 +5044,7 @@
       "speaker": "{var:companion_name}",
       "lines": [
         {
-          "text": "They glance at you, then away.",
+          "text": "They glance at you, then look away.",
           "color": "gray",
           "italic": true
         }
@@ -5065,7 +5065,7 @@
               "speaker": "{var:companion_name}",
               "lines": [
                 {
-                  "text": "Something in their face eases.",
+                  "text": "Something in their face relaxes.",
                   "color": "gray",
                   "italic": true
                 }
@@ -5099,7 +5099,7 @@
       "speaker": "{var:companion_name}",
       "lines": [
         {
-          "text": "They glance at you, then away.",
+          "text": "They glance at you, then look away.",
           "color": "gray",
           "italic": true
         }
@@ -5120,7 +5120,7 @@
               "speaker": "{var:companion_name}",
               "lines": [
                 {
-                  "text": "Something in their face eases.",
+                  "text": "Something in their face relaxes.",
                   "color": "gray",
                   "italic": true
                 }

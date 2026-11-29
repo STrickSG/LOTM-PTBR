@@ -303,8 +303,8 @@
           "type": "dialogue",
           "speaker": "Bertram Hollis",
           "lines": [
-            "My chronicle! Not even a dog-ear. You have my thanks - and my payment.",
-            "Read the last chapter before you give it back. No? Then keep it. I have the copy in my head."
+            "My chronicle! Not a single dog-ear. Thank you, truly. Here's your payment.",
+            "Have you read the last chapter? No? Then keep it. I know it by heart anyway."
           ]
         },
         {
@@ -328,7 +328,7 @@
           "target": "self",
           "speaker": "Bertram Hollis",
           "lines": [
-            "The warehouse by the docks. Mind the crates; mind the people sitting on them more."
+            "Try the warehouse by the docks. Mind the crates, and mind the people sitting on them even more."
           ]
         }
       ]
@@ -359,7 +359,7 @@
           "type": "dialogue",
           "speaker": "Bertram Hollis",
           "lines": [
-            "Books, maps, histories - rarer things for rarer customers. Though my rarest has gone missing."
+            "Books, maps, histories, and rarer things for rarer customers. Although my rarest book has gone missing."
           ]
         },
         {
@@ -379,7 +379,7 @@
           "target": "self",
           "speaker": "Bertram Hollis",
           "lines": [
-            "Browse all you like. Just don't read standing up; it creases the spines."
+            "Browse all you like. Just don't read standing up, it creases the spines."
           ]
         }
       ]
@@ -404,7 +404,7 @@
           "type": "dialogue",
           "speaker": "Madame Ysolde",
           "lines": [
-            "Her deck. You brought the dead with you, too - I can smell them. Never mind. Thank you."
+            "My deck. You've brought the smell of the dead back with you, but never mind. Thank you."
           ]
         },
         {
@@ -428,7 +428,7 @@
           "target": "self",
           "speaker": "Madame Ysolde",
           "lines": [
-            "Third row, the skull on the stone. Go by daylight if you're sensible. You don't look sensible."
+            "Third row, the grave with the skull on the stone. Go in daylight if you've got any sense. You don't look like you do."
           ]
         }
       ]
@@ -459,7 +459,7 @@
           "type": "dialogue",
           "speaker": "Madame Ysolde",
           "lines": [
-            "Your fortune? Not with these cards. They lie. The true deck is in my teacher's grave."
+            "Your fortune? Not with these cards, they lie. My teacher's deck is the true one, and it's in her grave."
           ]
         },
         {
@@ -479,7 +479,7 @@
           "target": "self",
           "speaker": "Madame Ysolde",
           "lines": [
-            "The cards say you'll come back. The cards are usually right about that sort of thing."
+            "The cards say you'll be back. They're usually right about that sort of thing."
           ]
         }
       ]
@@ -504,7 +504,7 @@
           "type": "dialogue",
           "speaker": "Sergeant Holt",
           "lines": [
-            "The lamps stay lit tonight. Here's your bounty - I'll write it down as 'an accident with the oil'."
+            "The lamps will stay lit tonight. Here's your bounty. I'll write it up as \"an accident with the oil\"."
           ]
         },
         {
@@ -528,7 +528,7 @@
           "target": "self",
           "speaker": "Sergeant Holt",
           "lines": [
-            "East of the market, where the lamps keep going out. Bring a light of your own."
+            "East of the market, where the lamps keep going out. Bring your own light."
           ]
         }
       ]
@@ -559,7 +559,7 @@
           "type": "dialogue",
           "speaker": "Sergeant Holt",
           "lines": [
-            "You look like someone who can handle themselves. There's a bounty on the Lamplighter, if you've the stomach for it."
+            "You look like you can handle yourself. There's a bounty on the Lamplighter, if you've got the stomach for it."
           ]
         },
         {
@@ -579,7 +579,7 @@
           "target": "self",
           "speaker": "Sergeant Holt",
           "lines": [
-            "Move along. Or don't - just stay out of trouble while you're standing there."
+            "Move along. Or don't. Just stay out of trouble while you're standing there."
           ]
         }
       ]
@@ -622,8 +622,8 @@
           "type": "dialogue",
           "speaker": "Tilly",
           "lines": [
-            "WHISKERS! You found him! He smells like candles and fear. That means he's been brave.",
-            "I drew you something. It's the scary man. He sits on benches sometimes and watches the brook."
+            "WHISKERS! You found him! He smells like candles and fear, so he must have been very brave.",
+            "I drew you a picture. It's the scary man. Sometimes he sits on the benches and watches the brook."
           ]
         },
         {
@@ -647,7 +647,7 @@
           "target": "self",
           "speaker": "Tilly",
           "lines": [
-            "He's grey and stripy and he bites. You'll know him."
+            "He's grey and stripy and he bites. You'll know him when you see him."
           ]
         }
       ]
@@ -678,7 +678,7 @@
           "type": "dialogue",
           "speaker": "Tilly",
           "lines": [
-            "Mister, miss, whoever you are - have you seen a cat? Grey, stripy, bitey?"
+            "Excuse me, have you seen a cat? Grey, stripy, likes to bite?"
           ]
         },
         {
@@ -698,7 +698,7 @@
           "target": "self",
           "speaker": "Tilly",
           "lines": [
-            "Whiskers says hello. He doesn't, really. He bites."
+            "Whiskers says hello. He doesn't really. He just bites."
           ]
         }
       ]
@@ -729,7 +729,7 @@
           "type": "dialogue",
           "speaker": "Dr. Aldous Vane",
           "lines": [
-            "Perfect. Fresh, even. You'd make a fine apothecary - if you could stop asking yourself what these are for."
+            "Perfect, and fresh too. You'd make a fine apothecary, if you could stop wondering what all this is for."
           ]
         },
         {
@@ -753,7 +753,7 @@
           "target": "self",
           "speaker": "Dr. Aldous Vane",
           "lines": [
-            "Three spider eyes, two glowing ink sacs. The ink must glow. The spiders need not."
+            "Three spider eyes and two glowing ink sacs. The ink has to glow. The spiders don't."
           ]
         }
       ]
@@ -785,11 +785,11 @@
           "speaker": "Dr. Aldous Vane",
           "lines": [
             {
-              "text": "His mask has a beak. His voice is very calm.",
+              "text": "He wears a mask with a beak, and his voice is very calm.",
               "italic": true,
               "color": "gray"
             },
-            "I could use a few ingredients that respectable shops refuse to stock. Interested?"
+            "I could use a few ingredients that respectable shops won't stock. Interested?"
           ]
         },
         {
@@ -809,7 +809,7 @@
           "target": "self",
           "speaker": "Dr. Aldous Vane",
           "lines": [
-            "Remedies for most things. Not for curiosity."
+            "I have remedies for most things. Curiosity isn't one of them."
           ]
         }
       ]
@@ -825,7 +825,7 @@
           "target": "self",
           "speaker": "Corwin",
           "lines": [
-            "Lanterns, wicks, oil. Light for honest folk and the other kind."
+            "Lanterns, wicks, oil. Light for honest people, and for the other kind."
           ]
         }
       ]
@@ -913,7 +913,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Under a loose stone at the foot of the grave: a deck of cards, wrapped in black silk. Cold as river water.",
+              "text": "Under a loose stone at the foot of the grave there's a deck of cards wrapped in black silk. It's as cold as river water.",
               "italic": true
             }
           ]
@@ -959,7 +959,7 @@
       "id": "offer_cards",
       "speaker": "Madame Ysolde",
       "lines": [
-        "Will you fetch my teacher's deck? The dead keep what they're given, unless someone asks politely."
+        "Will you fetch my teacher's deck? The dead hold on to what they're given, unless someone asks nicely."
       ],
       "options": [
         {
@@ -983,7 +983,7 @@
       "id": "offer_bounty",
       "speaker": "Sergeant Holt",
       "lines": [
-        "Twelve emeralds for the Lamplighter. If you want company, there's a sellsword at the tavern who works for five."
+        "Twelve emeralds for the Lamplighter. If you want help, there's a sellsword at the tavern who'll work for five."
       ],
       "options": [
         {
@@ -1024,7 +1024,7 @@
               "type": "dialogue",
               "speaker": "Bram the Sellsword",
               "lines": [
-                "Five emeralds buys you my sword until the job's done. Lead the way."
+                "Five emeralds and my sword is yours until the job's done. Lead the way."
               ]
             },
             {
@@ -1059,7 +1059,7 @@
         },
         {
           "id": "no",
-          "text": "Sorry, not now.",
+          "text": "Sorry, I can't right now.",
           "actions": []
         }
       ]
@@ -1068,7 +1068,7 @@
       "id": "offer_ingredients",
       "speaker": "Dr. Aldous Vane",
       "lines": [
-        "Three spider eyes and two glowing ink sacs. I pay in coin and in something better."
+        "Three spider eyes and two glowing ink sacs. I pay in coin, and in something better."
       ],
       "options": [
         {

@@ -133,12 +133,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Everything I've carried across this land - the city's gift, the warden's ash, the dead goddess's fruit - it's almost a potion.",
+              "text": "Everything I've carried across this land, the city's gift, the warden's ash, the dead goddess's fruit, is very nearly a potion.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Almost. The last thing it needs isn't in any pack.",
+              "text": "Nearly. The last ingredient isn't something I can carry in a pack.",
               "color": "gray",
               "italic": true
             }
@@ -235,7 +235,7 @@
               "italic": true
             },
             {
-              "text": "The gate in front of me opens a hand's width. Enough for one.",
+              "text": "The gate in front of me opens a hand's width. Just enough for one person.",
               "color": "gray",
               "italic": true
             }
@@ -382,7 +382,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Columns as wide as houses. Braziers, cold. Grey coats at the far end of the hall - and they've seen my light.",
+              "text": "Columns as wide as houses and cold braziers. There are grey coats at the far end of the hall, and they've seen my light.",
               "color": "gray",
               "italic": true
             }
@@ -497,12 +497,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Through the colonnade: a figure lying in the dark, bigger than the hall should hold. A giant, or the shape a giant leaves.",
+                  "text": "Through the colonnade, something is lying in the dark, bigger than the hall should be able to hold. A giant, or the shape a giant leaves behind.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "Sasrir. Sleeping. It doesn't wake. But the air around it is so heavy I can hardly breathe - like the moment before a bell is struck.",
+                  "text": "Sasrir, asleep. It doesn't wake, but the air around it is so heavy I can barely breathe, like the moment before a bell is struck.",
                   "color": "gray",
                   "italic": true
                 }
@@ -681,12 +681,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "She's in the circle. Bound. The grey has spread over half of her now - her neck, her arm, part of her face.",
+              "text": "She's in the circle, tied up. The grey has spread over half of her now: her neck, her arm, part of her face.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "But it's her. It is still recognisably, unmistakably her.",
+              "text": "But it's her. It's still unmistakably her.",
               "color": "gray",
               "italic": true
             }
@@ -774,7 +774,7 @@
           "lines": [
             "Step away from her.",
             {
-              "text": "Grey coats file in behind him - the vanguard, high-sequence, every one of them.",
+              "text": "Grey coats file in behind him, the vanguard. Every one of them is a high Sequence.",
               "color": "gray",
               "italic": true
             }
@@ -794,12 +794,12 @@
               "speaker": "The Figure",
               "lines": [
                 {
-                  "text": "He looks at you. At her. At the grey coats behind him.",
+                  "text": "He looks at you, then at her, then at the grey coats behind him.",
                   "color": "gray",
                   "italic": true
                 },
-                "I told you I'd come and find you when I found out. I found out.",
-                "...Brothers. I'm sorry."
+                "I told you I'd come and find you once I found out. Well, I found out.",
+                "Brothers. I'm sorry."
               ]
             },
             {
@@ -862,7 +862,7 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "You think I didn't doubt? I doubted. And then I chose. This is the only way the world comes out the other side."
+                "You think I never had doubts? I did. And then I made my choice. This is the only way the world gets through this."
               ]
             },
             {
@@ -996,7 +996,7 @@
                   "speaker": "Marek Sallow",
                   "lines": [
                     {
-                      "text": "Scarred, soaked, a sequence lower than he was - and alive.",
+                      "text": "He's scarred, soaked through, and a Sequence lower than he was. But he's alive.",
                       "color": "gray",
                       "italic": true
                     },
@@ -1011,7 +1011,7 @@
                   "speaker": "Marek Sallow",
                   "lines": [
                     {
-                      "text": "He's stronger than on the ship. Much stronger.",
+                      "text": "He's stronger than he was on the ship. Much stronger.",
                       "color": "gray",
                       "italic": true
                     },
@@ -1036,7 +1036,7 @@
                   "target": "all",
                   "speaker": "A voice in the well",
                   "lines": [
-                    "My favour, little light. I'll have it now."
+                    "My favour, little light. I'll take it now."
                   ]
                 },
                 {
@@ -1112,7 +1112,7 @@
                   "target": "all",
                   "speaker": "The Figure",
                   "lines": [
-                    "Then it's you and me."
+                    "Then it's just you and me."
                   ]
                 }
               ]
@@ -1163,11 +1163,11 @@
               "speaker": "The Figure",
               "lines": [
                 {
-                  "text": "He's on one knee. He laughs - it sounds like relief.",
+                  "text": "He's down on one knee, laughing. It sounds like relief.",
                   "color": "gray",
                   "italic": true
                 },
-                "Should have... let you be the one to decide. From the start."
+                "I should have let you be the one to decide. Right from the start."
               ]
             }
           ]
@@ -1195,7 +1195,7 @@
               "speaker": "The Figure",
               "lines": [
                 {
-                  "text": "He's held a door shut with his whole body for the length of the fight. It's cost him everything he had.",
+                  "text": "He's been holding a door shut with his whole body for the entire fight, and it's cost him everything he had.",
                   "color": "gray",
                   "italic": true
                 },
@@ -1245,7 +1245,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Everything stops. The dust hangs in the air. The fire in the braziers stands still.",
+              "text": "Everything stops. The dust hangs in the air, and the flames in the braziers stand still.",
               "color": "gray",
               "italic": true
             },
@@ -1339,8 +1339,8 @@
                   "target": "all",
                   "speaker": "Envoy of the Aurora",
                   "lines": [
-                    "We felt it, out on the shore. The merge that didn't happen. The Creator, still free.",
-                    "There is a place for you with us, if you want one. The Order will hunt you to the end of the world for this. We'd rather they had to hunt us too."
+                    "We felt it from the shore. The merging that never happened. The Creator is still free.",
+                    "There's a place for you with us if you want it. The Order will hunt you to the ends of the earth for this. We'd rather they had to hunt us as well."
                   ]
                 },
                 {
@@ -1390,7 +1390,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The sky changes. Not the weather - the sky. The dark lifts a hand's width, and behind it is a light that is very, very old.",
+                  "text": "The sky changes. Not the weather, the sky itself. The darkness lifts a hand's width, and behind it is a light that is very, very old.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1522,7 +1522,7 @@
                   "target": "all",
                   "speaker": "Lieutenant Hester",
                   "lines": [
-                    "Come. You're one of us now - truly. There's a great deal of work to do, and a god to serve.",
+                    "Come with us. You're truly one of us now. There's a lot of work to do, and a god to serve.",
                     "Do you ever wonder why we keep asking you questions? You'll find out. Soon."
                   ]
                 },
@@ -1568,12 +1568,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "She stands up. Weak, grey at the edges - but standing, and hers, all of her.",
+                  "text": "She stands up. She's weak and grey around the edges, but she's standing, and she's herself, all of her.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "The charm is gone. Not dark: gone. And so is the fold I've lived in since the village.",
+                  "text": "The charm is gone. Not dark, gone. And so is the fold I've been living in since the village.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1600,7 +1600,7 @@
                       "italic": true
                     },
                     {
-                      "text": "Very far away, something enormous turns its head toward this place - and, for the first time, looks straight at me.",
+                      "text": "Very far away, something enormous turns its head toward this place, and for the first time, it looks straight at me.",
                       "color": "gray",
                       "italic": true
                     }
@@ -1644,7 +1644,7 @@
                       "target": "all",
                       "speaker": "Nell Ashby",
                       "lines": [
-                        "I don't know what to write in the report. I think I'll just write that you were there."
+                        "I don't know what to write in my report. I think I'll just put that you were there."
                       ]
                     }
                   ]
@@ -1662,7 +1662,7 @@
                       "target": "all",
                       "speaker": "Gideon Rook",
                       "lines": [
-                        "Twenty-three years, now. I'll take it. Let's go home - whatever that is."
+                        "Twenty-three years now. I'll take it. Let's go home, wherever that is."
                       ]
                     }
                   ]
@@ -1681,7 +1681,7 @@
                       "speaker": "Wren",
                       "lines": [
                         "So. That happened. I'm still not your friend.",
-                        "...Come on. I know a fire."
+                        "Come on. I know somewhere with a fire."
                       ]
                     }
                   ]
@@ -1838,7 +1838,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A niche in the wall beside the gate, just the shape of a lamp. Somebody left a space for a light, here, a very long time ago.",
+              "text": "There's a niche in the wall beside the gate, exactly the shape of a lamp. Someone left a space for a light here a very long time ago.",
               "color": "gray",
               "italic": true
             },
@@ -1862,7 +1862,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "'Whatever I become, remember the lamp in the window.'",
+                  "text": "\"Whatever I become, remember the lamp in the window.\"",
                   "color": "gray",
                   "italic": true
                 }
@@ -1882,7 +1882,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The light runs into the locket like water into a cup, and out of it comes something solid, warm, alive.",
+              "text": "The light flows into the locket like water into a cup, and out of it comes something solid, warm and alive.",
               "color": "gray",
               "italic": true
             }
@@ -2035,8 +2035,8 @@
           "target": "all",
           "speaker": "Aurora operative",
           "lines": [
-            "We're not here for you. We're not here for them. We're here for Him.",
-            "If the merge begins, we'll do whatever stops it. You might not like what that is. Be faster than us."
+            "We're not here for you, and we're not here for them. We're here for Him.",
+            "If the merging starts, we'll do whatever it takes to stop it. You might not like what that is. So be faster than us."
           ]
         }
       ]
@@ -2091,19 +2091,19 @@
           "color": "white"
         },
         {
-          "text": "She laughs, a little, with the half of her mouth that still can.",
+          "text": "She laughs a little with the half of her mouth that still can.",
           "color": "gray",
           "italic": true
         },
         {
-          "text": "I said that in the carriage, didn't I. I meant it then. I mean it more now.",
+          "text": "I said that in the carriage, didn't I? I meant it then, and I mean it even more now.",
           "color": "white"
         }
       ],
       "options": [
         {
           "id": "knew",
-          "text": "\"Did you know? What it would do?\"",
+          "text": "\"Did you know? Did you know what it would do?\"",
           "actions": [
             {
               "type": "set_var",
@@ -2116,11 +2116,11 @@
               "speaker": "Mother",
               "lines": [
                 {
-                  "text": "In pieces. A dream every few years. A grandmother who went strange. A feeling, when you were small, that something was waiting.",
+                  "text": "In bits and pieces. A dream every few years. A grandmother who went strange. A feeling, when you were little, that something was waiting.",
                   "color": "white"
                 },
                 {
-                  "text": "I wrote what I could in the locket. A warning, dressed up as a love letter. It was both.",
+                  "text": "I wrote what I could in the locket. It was a warning dressed up as a love letter. It was both.",
                   "color": "white"
                 }
               ]
@@ -2143,7 +2143,7 @@
                   "speaker": "Mother",
                   "lines": [
                     {
-                      "text": "You read it. The lamp in the window. Oh - you read it.",
+                      "text": "You read it. The lamp in the window. Oh, you read it.",
                       "color": "white"
                     }
                   ]
@@ -2181,23 +2181,23 @@
               "speaker": "Mother",
               "lines": [
                 {
-                  "text": "A seed. The old sun god planted it in our line long ago, as a contingency - a door he could open later.",
+                  "text": "It's a seed. The old sun god planted it in our family a long time ago, as a fallback. A door he could open later.",
                   "color": "white"
                 },
                 {
-                  "text": "Adam knew. He guides the grey coats. He chose the day the village burned so that the seed would wake on time.",
+                  "text": "Adam knew. He's the one guiding the grey coats. He chose the day the village burned so the seed would wake up on time.",
                   "color": "white"
                 },
                 {
-                  "text": "If they bring me before the sleeper and let it open, it becomes a bridge. Adam walks across it and merges with the True Creator - and traps Him, inside me, for a while.",
+                  "text": "If they bring me before the sleeper and let it open, I become a bridge. Adam crosses it and merges with the True Creator, and traps Him inside me for a while.",
                   "color": "white"
                 },
                 {
-                  "text": "And the old sun wakes a little, in the bargain.",
+                  "text": "And the old sun wakes up a little as part of the bargain.",
                   "color": "white"
                 },
                 {
-                  "text": "As for you - the True Creator hid you. Not because you were good. Because you were a thing He couldn't read. That frightened Him. It frightens me a little too.",
+                  "text": "As for you, the True Creator hid you. Not because you're good, but because you're something He couldn't read. That frightened Him. It frightens me a little, too.",
                   "color": "white"
                 }
               ]
@@ -2215,7 +2215,7 @@
         },
         {
           "id": "family",
-          "text": "\"In Hollowmere - the Ashdowns. A baby.\"",
+          "text": "\"In Hollowmere, the Ashdowns. There's a baby.\"",
           "actions": [
             {
               "type": "set_var",
@@ -2233,11 +2233,11 @@
               "speaker": "Mother",
               "lines": [
                 {
-                  "text": "A baby with my grandmother's eyes. I know. I dreamed him.",
+                  "text": "A baby with my grandmother's eyes. I know. I dreamed about him.",
                   "color": "white"
                 },
                 {
-                  "text": "Our line goes back further than anyone remembers. Whatever happens here - he's the next one. Someone has to remember that.",
+                  "text": "Our family goes back further than anyone remembers. Whatever happens here, he's the next one. Someone has to remember that.",
                   "color": "white"
                 }
               ]
@@ -2264,7 +2264,7 @@
         },
         {
           "id": "letters",
-          "text": "\"I found your letters. A collector kept them.\"",
+          "text": "\"I found your letters. A collector had them.\"",
           "actions": [
             {
               "type": "set_var",
@@ -2277,11 +2277,11 @@
               "speaker": "Mother",
               "lines": [
                 {
-                  "text": "Wenzel. Of course Wenzel. He took them from the house the winter you were born, and I let him.",
+                  "text": "Wenzel. Of course it was Wenzel. He took them from the house the winter you were born, and I let him.",
                   "color": "white"
                 },
                 {
-                  "text": "I thought: if anyone ever finds them, it will be someone who goes looking in the dark. I hoped it would be you. I was afraid it would be you.",
+                  "text": "I thought, if anyone ever finds them, it'll be someone who goes looking in the dark. I hoped it would be you, and I was afraid it would be you.",
                   "color": "white"
                 }
               ]
@@ -2306,7 +2306,7 @@
                   "speaker": "Mother",
                   "lines": [
                     {
-                      "text": "All of them? Even the last one. Then you know I knew. And you came anyway.",
+                      "text": "All of them? Even the last one? Then you know I knew. And you came anyway.",
                       "color": "white"
                     }
                   ]
@@ -2326,7 +2326,7 @@
                   "speaker": "Mother",
                   "lines": [
                     {
-                      "text": "His ledger said 'line', didn't it. He sold the grey coats our family's name for the price of a winter's coal.",
+                      "text": "His ledger said \"line\", didn't it? He sold our family's name to the grey coats for the price of a winter's coal.",
                       "color": "white"
                     },
                     {
@@ -2374,11 +2374,11 @@
               "speaker": "Mother",
               "lines": [
                 {
-                  "text": "I don't want to become the thing that traps a god. I don't want to hurt anyone. That's all. That's everything.",
+                  "text": "I don't want to become the thing that traps a god. I don't want to hurt anyone. That's all I want. That's everything.",
                   "color": "white"
                 },
                 {
-                  "text": "I won't ask you to kill me. I won't ask you not to. It's yours to decide. I'm sorry. I'm so sorry that it's yours.",
+                  "text": "I won't ask you to kill me, and I won't ask you not to. It's your decision. I'm sorry. I'm so sorry it has to be yours.",
                   "color": "white"
                 }
               ]
@@ -2440,7 +2440,7 @@
               "speaker": "Mother",
               "lines": [
                 {
-                  "text": "Go on, then. I'll be right here. Where else would I be.",
+                  "text": "Go on, then. I'll be right here. Where else would I be?",
                   "color": "white"
                 }
               ]
@@ -2462,11 +2462,11 @@
       "speaker": "The Figure",
       "lines": [
         {
-          "text": "He hesitates. The grey coats wait for his word. He doesn't give it.",
+          "text": "He hesitates. The grey coats wait for his order, and he doesn't give it.",
           "color": "gray",
           "italic": true
         },
-        "I don't know. For the first time in my life I don't know. You decide - what am I to do?"
+        "I don't know. For the first time in my life, I don't know. You decide. What should I do?"
       ],
       "options": [
         {
@@ -2483,7 +2483,7 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "...Yes. That I can do."
+                "Yes. That much I can do."
               ]
             },
             {
@@ -2540,11 +2540,11 @@
                   "speaker": "The Figure",
                   "lines": [
                     {
-                      "text": "He looks at her. She looks back - and nods to him, very slightly.",
+                      "text": "He looks at her. She looks back at him and gives him a very small nod.",
                       "color": "gray",
                       "italic": true
                     },
-                    "...For her, then."
+                    "For her, then."
                   ]
                 }
               ],
@@ -2582,7 +2582,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "If the seed opens, the True Creator is caught inside her and Adam is made whole. If she dies, it never opens.",
+          "text": "If the seed opens, the True Creator gets trapped inside her and Adam is made whole. If she dies, it never opens.",
           "color": "gray",
           "italic": true
         },
@@ -2595,7 +2595,7 @@
       "options": [
         {
           "id": "kill",
-          "text": "Kill her - destroy the vessel before the merge",
+          "text": "Kill her: destroy the vessel before the merging",
           "actions": [
             {
               "type": "set_var",
@@ -2608,7 +2608,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I take her hand. The charm's light closes over both of us like a hand cupped over a candle.",
+                  "text": "I take her hand. The charm's light closes over us both, like a hand cupped around a candle.",
                   "color": "gray",
                   "italic": true
                 },
@@ -2634,11 +2634,11 @@
                   "speaker": "Mother",
                   "lines": [
                     {
-                      "text": "Thank you. Oh, my love - thank you.",
+                      "text": "Thank you. Oh, my love, thank you.",
                       "color": "white"
                     },
                     {
-                      "text": "Leave the lamp lit.",
+                      "text": "Keep the lamp lit.",
                       "color": "white"
                     }
                   ]
@@ -2651,11 +2651,11 @@
                   "speaker": "Mother",
                   "lines": [
                     {
-                      "text": "Wait - I'm not - I'm not ready, I -",
+                      "text": "Wait, I'm not... I'm not ready, I-",
                       "color": "white"
                     },
                     {
-                      "text": "She's afraid. Right to the end, she's afraid.",
+                      "text": "She's afraid. Right up to the end, she's afraid.",
                       "color": "gray",
                       "italic": true
                     }
@@ -2679,7 +2679,7 @@
         },
         {
           "id": "allow",
-          "text": "Let it happen - step back and allow the merge",
+          "text": "Let it happen: step back and allow the merging",
           "actions": [
             {
               "type": "set_var",
@@ -2692,7 +2692,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I step back. Out of the circle. Out of her reach.",
+                  "text": "I step back, out of the circle and out of her reach.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2704,11 +2704,11 @@
               "speaker": "Mother",
               "lines": [
                 {
-                  "text": "...All right.",
+                  "text": "Alright.",
                   "color": "white"
                 },
                 {
-                  "text": "The grey spreads over the rest of her in a breath. Her eyes open, and they are not her eyes.",
+                  "text": "In a single breath the grey spreads over the rest of her. Her eyes open, and they aren't her eyes anymore.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2728,7 +2728,7 @@
         },
         {
           "id": "sever",
-          "text": "Sever the seed - with the light, the locket and the concealment",
+          "text": "Cut the seed out with the light, the locket and the concealment",
           "actions": [
             {
               "type": "set_var",
@@ -2741,12 +2741,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I put the locket in her hand and the charm against her heart, and I let go of the thing that has hidden me since the village.",
+                  "text": "I put the locket in her hand and press the charm against her heart, and I let go of whatever has kept me hidden since the village.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "It doesn't want to go. It goes. The fold opens - and all of that hiddenness pours into the light, and the light pours into her.",
+                  "text": "It doesn't want to leave, but it does. The fold opens, all that hiddenness pours into the light, and the light pours into her.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2764,7 +2764,7 @@
               "speaker": "Mother",
               "lines": [
                 {
-                  "text": "Something's - it's cut. It's gone. I can feel where it was. Like a missing tooth.",
+                  "text": "Something's been... cut. It's gone. I can feel where it was, like a missing tooth.",
                   "color": "white"
                 }
               ]
@@ -2807,7 +2807,7 @@
       "id": "a7_aurora_offer",
       "speaker": "Envoy of the Aurora",
       "lines": [
-        "Will you come?"
+        "Will you come with us?"
       ],
       "options": [
         {
@@ -2829,7 +2829,7 @@
               "target": "all",
               "speaker": "Envoy of the Aurora",
               "lines": [
-                "Then the Creator has one more light in the dark. Come - the shore is a long walk."
+                "Then the Creator has one more light in the dark. Come on, it's a long walk to the shore."
               ]
             }
           ]
@@ -2848,7 +2848,7 @@
               "target": "all",
               "speaker": "Envoy of the Aurora",
               "lines": [
-                "The door stays open. Even folded doors open, eventually."
+                "The door stays open. Even folded doors open eventually."
               ]
             }
           ]

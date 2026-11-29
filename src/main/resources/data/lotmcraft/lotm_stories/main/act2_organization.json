@@ -22,8 +22,8 @@
           "target": "all",
           "speaker": "The Figure",
           "lines": [
-            "You'll work from the undercroft now. Hester runs it. Don't let her questions bother you.",
-            "They're meant to."
+            "You'll be working out of the undercroft from now on. Hester runs it. Try not to let her questions get to you.",
+            "Although they're supposed to."
           ]
         },
         {
@@ -107,8 +107,8 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "A package for Edgar Pell. Don't open it. Don't let anyone else open it.",
-            "The constables are searching everyone on his street this week. Why do you think that is?"
+            "A package for Edgar Pell. Don't open it, and don't let anyone else open it either.",
+            "The constables are searching everyone on his street this week. Why do you suppose that is?"
           ]
         },
         {
@@ -260,7 +260,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Pell has it? Good. Did it hum for you? ...Interesting. Don't mention that to anyone else."
+            "Pell has it? Good. Did it hum for you? Hm. Interesting. Don't mention that to anyone else."
           ]
         },
         {
@@ -450,7 +450,7 @@
           "target": "all",
           "speaker": "Constable",
           "lines": [
-            "You there! Hold still - what's in the bag?"
+            "You there! Stop. What's in the bag?"
           ]
         },
         {
@@ -459,7 +459,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "I run. I don't stop running until the whistles fade.",
+              "text": "I run, and I don't stop until I can't hear the whistles anymore.",
               "italic": true
             }
           ]
@@ -500,8 +500,8 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Lord Vance borrowed a brass astrolabe from us forty years ago. His father did, I mean. Debts outlive people; isn't that the point of them?",
-            "Here's a purse, in case he's the reasonable sort. Is he? We'll see."
+            "Lord Vance borrowed a brass astrolabe from us forty years ago. Well, his father did. Debts outlive people. Isn't that the whole point of them?",
+            "Here's a purse, in case he turns out to be reasonable. Will he? We'll see."
           ]
         },
         {
@@ -538,7 +538,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "His secretary says he receives in the afternoon. A lord's afternoon starts when he decides it does."
+            "His secretary says he receives visitors in the afternoon. For a lord, the afternoon starts whenever he feels like it."
           ]
         },
         {
@@ -772,7 +772,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "The sunken chapel. Three things are hidden there: a bell-clapper, a wick, a jar of grave-salt. The dead are guarding them. Will they let you in, do you think?"
+            "The sunken chapel. There are three things hidden there: a bell clapper, a wick and a jar of grave salt. The dead are guarding them. Do you think they'll let you in?"
           ]
         }
       ],
@@ -1063,7 +1063,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "There's a ledger in the vault. The mirrors keep it. They show each person something different - and they only open for someone who touches them in the order of the rhyme.",
+            "There's a ledger in the vault, guarded by the mirrors. Each one shows a person something different, and they only open for someone who touches them in the order the rhyme gives.",
             "I'll tell you the rhyme. Will you remember it, or will it remember you?"
           ]
         },
@@ -1092,7 +1092,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "You read it? Of course you did. Now tell me: what did the mirrors show you? ...No. Keep it."
+            "You read it? Of course you did. So tell me, what did the mirrors show you? No, don't. Keep it to yourself."
           ]
         },
         {
@@ -1297,8 +1297,8 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "A wagon leaves tonight. Crates of books, officially.",
-            "Be behind the shop when it's dark. Will anything stop it? Not if you're beside it."
+            "A wagon leaves tonight. Officially, it's carrying crates of books.",
+            "Be behind the shop once it's dark. Will anything stop that wagon? Not if you're riding with it."
           ]
         },
         {
@@ -1424,7 +1424,7 @@
               "target": "all",
               "speaker": "Driver",
               "lines": [
-                "Axle pin's sheared. Five minutes. Keep them off me."
+                "The axle pin's sheared. Give me five minutes and keep them off me."
               ]
             },
             {
@@ -1497,7 +1497,7 @@
               "target": "all",
               "speaker": "Driver",
               "lines": [
-                "That'll hold. Probably. Up you get."
+                "That'll hold. Probably. Climb up."
               ]
             },
             {
@@ -1755,7 +1755,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "You've lost sight of the wagon. By the time you find the road again there are only wheel ruts and a smell like old pages.",
+              "text": "You've lost the wagon. By the time you find the road again, all that's left are wheel ruts and a smell like old paper.",
               "italic": true,
               "color": "gray"
             }
@@ -1842,8 +1842,8 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Odo Pratt. Millbrook, the next valley over from yours. He's telling people in taverns that he saw what happened.",
-            "Find out what he saw. Then decide whether he should keep seeing it. Do you understand what I'm asking?"
+            "Odo Pratt, from Millbrook, the valley next to yours. He's been telling people in taverns that he saw what happened.",
+            "Find out what he saw. Then decide whether he should keep talking about it. Do you understand what I'm asking you?"
           ]
         },
         {
@@ -1875,7 +1875,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "He only shows himself at the Drowned Lantern after dark. You have time; use it how you like."
+            "He only shows up at the Drowned Lantern after dark. You've got time. Use it however you like."
           ]
         },
         {
@@ -2125,8 +2125,8 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Two jobs, and nobody died. When your potion settles, there's a formula with your name on it.",
-            "Or there isn't, if you'd rather scrounge. The cauldron doesn't care whose roof it's under. Do you?"
+            "Two jobs, and nobody died. Once your potion settles, there's a formula with your name on it.",
+            "Or there isn't, if you'd rather scrounge for one yourself. The cauldron doesn't care whose roof it's under. Do you?"
           ]
         }
       ],
@@ -2184,7 +2184,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Sequence 8. The world has more edges than it did this morning.",
+              "text": "Sequence 8. Everything feels a little sharper than it did this morning.",
               "italic": true
             }
           ]
@@ -2201,8 +2201,8 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "You've done four jobs. The restricted wing is open to you - the east side, behind the bars.",
-            "Look, don't touch. Can you do that?"
+            "You've done four jobs. The restricted wing is open to you now, on the east side behind the bars.",
+            "Look, but don't touch. Can you manage that?"
           ]
         }
       ],
@@ -2226,7 +2226,7 @@
               "speaker": "A voice",
               "lines": [
                 {
-                  "text": "Through the stone, so faint it might be the building settling: a lullaby.",
+                  "text": "Through the stone, so faintly it could be the building settling, someone is singing a lullaby.",
                   "italic": true,
                   "color": "gray"
                 },
@@ -2236,7 +2236,7 @@
                   "color": "light_purple"
                 },
                 {
-                  "text": "You know it. You knew it before you knew words.",
+                  "text": "You know this song. You knew it before you knew any words.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -2268,12 +2268,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Every lamp in the wing gutters at once - not out, just down, as if something took a breath.",
+                      "text": "Every lamp in the wing dims at the same moment. They don't go out, they just sink, as if something drew a breath.",
                       "italic": true,
                       "color": "gray"
                     },
                     {
-                      "text": "The singing stops mid-word.",
+                      "text": "The singing stops halfway through a word.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -2407,7 +2407,7 @@
               "target": "all",
               "speaker": "The Examiner",
               "lines": [
-                "Out here no one will ask what the noise was. Show me what the potion made of you."
+                "Out here, nobody will come asking about the noise. Show me what the potion has made of you."
               ]
             }
           ]
@@ -2493,8 +2493,8 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Time. You held on longer than most. Did you expect to win?",
-            "The formula will still be there next time."
+            "Time's up. You lasted longer than most. Did you really think you'd win?",
+            "The formula will still be here next time."
           ]
         },
         {
@@ -2631,7 +2631,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "You did more than was asked. That gets rewarded here, whatever else people say about us.",
+            "You did more than we asked. Whatever people say about us, that gets rewarded here.",
             "Let the last one settle. Then we'll see about the next."
           ]
         },
@@ -2705,7 +2705,7 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             {
-              "text": "Hester has no work for you. She seems to have none for herself either.",
+              "text": "Hester has no work for you. She doesn't seem to have any for herself, either.",
               "italic": true,
               "color": "gray"
             }
@@ -2717,14 +2717,14 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             {
-              "text": "Hester is rewinding a clock that doesn't need it. She doesn't look up.",
+              "text": "Hester is winding a clock that doesn't need winding. She doesn't look up.",
               "italic": true,
               "color": "gray"
             },
-            "I had a brother. He asked questions too. Good ones.",
-            "The Order answered every one of them, in the end. ...Do you ever wonder what it costs, being answered?",
+            "I had a brother. He asked questions too, and they were good ones.",
+            "In the end the Order answered every one of them. Have you ever wondered what it costs, getting your answers?",
             {
-              "text": "She sets the clock down, exactly square to the table, and the moment is over.",
+              "text": "She sets the clock down perfectly square with the edge of the table, and the moment's gone.",
               "italic": true,
               "color": "gray"
             }
@@ -2760,15 +2760,15 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             {
-              "text": "The woman with ink-stained fingers is here too, under the shop - but the room has changed her. Calmer. Colder.",
+              "text": "The woman with ink on her fingers is down here too, under the shop, but this room has changed her. She's calmer, and colder.",
               "italic": true,
               "color": "gray"
             },
             "Welcome to the undercroft. You remember me. Do you remember why you came?",
-            "Work comes through that board. Any job you like, as long as you finish it. Four, and we'll talk about what's next.",
-            "Two, and you'll have your next formula. Is that fast? Is it fast enough for you?",
-            "Every potion wants you to become its name. Jobs that fit it - a Spectator watching, a Seer reading, a Marauder taking - make it settle faster. We call that acting. You'll feel the difference.",
-            "And jobs fray you. Don't let the fraying get to the middle. Do you know how to tell when it has?"
+            "Work goes up on that board. Take any job you like, as long as you finish it. After four, we'll talk about what comes next.",
+            "After two, you'll get your next formula. Is that fast? Fast enough for you?",
+            "Every potion wants you to become what it's named after. Jobs that suit it make it settle faster: a Spectator watching, a Seer reading, a Marauder taking. We call that acting. You'll feel the difference.",
+            "And jobs wear you down. Don't let it get too deep. Do you know how to tell when it has?"
           ]
         },
         {
@@ -2780,7 +2780,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "The board is through there. Pick something. Do you know what you want yet? You will."
+            "The board's through there. Pick something. Do you know what you want yet? You will."
           ]
         }
       ]
@@ -2850,11 +2850,11 @@
           "speaker": "Edgar Pell",
           "lines": [
             {
-              "text": "Pell takes the package with both hands, the way you'd hold something sleeping.",
+              "text": "Pell takes the package in both hands, the way you'd hold a sleeping baby.",
               "italic": true,
               "color": "gray"
             },
-            "Tell the lieutenant it arrived. Tell her it's louder than the last one."
+            "Tell the lieutenant it arrived. And tell her it's louder than the last one."
           ]
         },
         {
@@ -2886,12 +2886,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "In the study, under a false bottom in the drawer: letters from a woman who isn't Lady Vance.",
+              "text": "Under a false bottom in the study drawer, there are letters from a woman who isn't Lady Vance.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "Every one of them signed with a lipstick kiss and a date. The last one is from last week.",
+              "text": "Every one is signed with a lipstick kiss and a date. The most recent is from last week.",
               "italic": true,
               "color": "gray"
             }
@@ -2922,11 +2922,11 @@
           "speaker": "Lord Aubrey Vance",
           "lines": [
             {
-              "text": "A soft man in a hard collar. He knows who sent you before you've said a word.",
+              "text": "A soft man in a stiff collar. He knows who sent you before you've opened your mouth.",
               "italic": true,
               "color": "gray"
             },
-            "The astrolabe. Of course. My father always said someone would come for it."
+            "The astrolabe. Of course. My father always said someone would come for it one day."
           ]
         },
         {
@@ -2956,7 +2956,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "The astrolabe. Did he give it, or did you take it? Does it matter to you which?"
+            "The astrolabe. Did he give it to you, or did you take it? Do you care which?"
           ]
         },
         {
@@ -3063,7 +3063,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Something cold closes around your throat from behind - and slides off, like fingers that couldn't find what they were holding. When you turn, there is nothing. Lucky.",
+              "text": "Something cold wraps around your throat from behind, then slides off, like fingers that couldn't get a grip. When you turn around, nothing's there. Lucky.",
               "italic": true,
               "color": "gray"
             }
@@ -3093,7 +3093,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "All three? And not a mark on you. Is that skill, or something else?"
+            "All three? And not a scratch on you. Is that skill, or something else?"
           ]
         },
         {
@@ -3126,7 +3126,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A door. Your door, with not a scorch mark on it. In the glass it is still slightly open.",
+              "text": "A door. Your door, without a single scorch mark. In the glass, it's still open a crack.",
               "italic": true,
               "color": "gray"
             }
@@ -3169,12 +3169,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A door. Your door, with not a scorch mark on it. In the glass it is still slightly open.",
+              "text": "A door. Your door, without a single scorch mark. In the glass, it's still open a crack.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "Then it cracks - not the glass, the picture - and every mirror goes back to being only a mirror.",
+              "text": "Then the picture cracks, not the glass, and every mirror goes back to being just a mirror.",
               "italic": true,
               "color": "gray"
             }
@@ -3221,7 +3221,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Fire. The village burning - but from above, as if you were watching from very high up. Someone is singing.",
+              "text": "Fire. The village burning, but seen from above, like you're watching from somewhere very high. Someone is singing.",
               "italic": true,
               "color": "gray"
             }
@@ -3277,12 +3277,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Fire. The village burning - but from above, as if you were watching from very high up. Someone is singing.",
+              "text": "Fire. The village burning, but seen from above, like you're watching from somewhere very high. Someone is singing.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "Then it cracks - not the glass, the picture - and every mirror goes back to being only a mirror.",
+              "text": "Then the picture cracks, not the glass, and every mirror goes back to being just a mirror.",
               "italic": true,
               "color": "gray"
             }
@@ -3329,7 +3329,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "You, small. Five or six. Someone's hand on your head, and you are laughing at something you can't remember.",
+              "text": "You, at five or six years old. Someone has a hand on your head, and you're laughing at something you can't remember.",
               "italic": true,
               "color": "gray"
             }
@@ -3372,12 +3372,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "You, small. Five or six. Someone's hand on your head, and you are laughing at something you can't remember.",
+              "text": "You, at five or six years old. Someone has a hand on your head, and you're laughing at something you can't remember.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "Then it cracks - not the glass, the picture - and every mirror goes back to being only a mirror.",
+              "text": "Then the picture cracks, not the glass, and every mirror goes back to being just a mirror.",
               "italic": true,
               "color": "gray"
             }
@@ -3424,7 +3424,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A room with a chair and an unlit candle. No one is in it. The candle flickers anyway.",
+              "text": "A room with a chair and an unlit candle. Nobody's there, but the candle flickers anyway.",
               "italic": true,
               "color": "gray"
             }
@@ -3467,12 +3467,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A room with a chair and an unlit candle. No one is in it. The candle flickers anyway.",
+              "text": "A room with a chair and an unlit candle. Nobody's there, but the candle flickers anyway.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "Then it cracks - not the glass, the picture - and every mirror goes back to being only a mirror.",
+              "text": "Then the picture cracks, not the glass, and every mirror goes back to being just a mirror.",
               "italic": true,
               "color": "gray"
             }
@@ -3534,7 +3534,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "'The quiet one'. You read it twice. You don't know why your hands are shaking.",
+              "text": "\"The quiet one.\" You read it twice. You don't know why your hands are shaking.",
               "italic": true,
               "color": "gray"
             }
@@ -3569,7 +3569,7 @@
           "target": "self",
           "speaker": "Marta Glen",
           "lines": [
-            "The Millbrook man? He's in the stable. Paid for a room and sleeps with the horses. Says the room has eyes."
+            "The man from Millbrook? He's out in the stable. He paid for a room, but he sleeps with the horses. Says the room has eyes."
           ]
         }
       ]
@@ -3594,13 +3594,13 @@
           "speaker": "Odo Pratt",
           "lines": [
             {
-              "text": "He presses back into the straw. He's been crying, or not sleeping, or both.",
+              "text": "He shrinks back into the straw. He's been crying, or hasn't slept, or both.",
               "italic": true,
               "color": "gray"
             },
-            "You're from there, aren't you? The valley. You've got the look.",
-            "I was on the hill road that evening. A man in grey walked into your village, easy as anything. And then the singing started.",
-            "Not a song. Your mother's voice - everyone in Millbrook knew her voice - but wrong. Like it was being played on her."
+            "You're from there, aren't you? The valley. You've got that look.",
+            "I was on the hill road that evening. A man in grey walked into your village like it was nothing. And then the singing started.",
+            "It wasn't a song exactly. It was your mother's voice, everyone in Millbrook knew her voice, but it sounded wrong. Like someone was playing her."
           ]
         },
         {
@@ -3632,12 +3632,12 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             {
-              "text": "She is already walking toward you. She has never walked quickly before.",
+              "text": "She's already walking toward you, and she's never walked this fast before.",
               "italic": true,
               "color": "gray"
             },
-            "That's enough. You're not yet ready.",
-            "What did you hear? ...No. Whatever it was, it was the pipes. The building is old. Aren't we all?"
+            "That's enough. You're not ready for this yet.",
+            "What did you hear? No, whatever it was, it was the pipes. This building is old. Aren't we all?"
           ]
         },
         {
@@ -3663,18 +3663,18 @@
           "lines": [
             "Hester tells me you did well. Better than well.",
             {
-              "text": "His gaze moves past you, toward the east wing, toward the bars. The lamps there are still low. He looks at them for a long time.",
+              "text": "He looks past you toward the east wing and the bars. The lamps there are still low. He watches them for a long time.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "He says nothing about it. That is louder than anything he could have said.",
+              "text": "He doesn't say a word about it, and that says more than anything he could have said.",
               "italic": true,
               "color": "gray"
             },
-            "There will be more work soon. Bigger work. Where, you'll hear when you need to.",
-            "Until then: keep your questions small, and your answers smaller.",
-            "Rest. You'll need it."
+            "There'll be more work soon, and bigger work. You'll hear where when you need to know.",
+            "Until then, keep your questions small and your answers smaller.",
+            "Get some rest. You'll need it."
           ]
         },
         {
@@ -3705,8 +3705,8 @@
               "target": "self",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "Nothing for you today. Is that a disappointment? It shouldn't be.",
-                "Rest. Read something. Come back later; the board refills itself, like a well."
+                "Nothing for you today. Disappointed? You shouldn't be.",
+                "Rest, read something, and come back later. The board fills itself back up, like a well."
               ]
             }
           ],
@@ -3716,7 +3716,7 @@
               "target": "self",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "The board's behind me. Has anything on it caught your eye? Or are you waiting for it to catch you?"
+                "The board's behind me. Has anything on it caught your eye? Or are you waiting for something to catch you?"
               ]
             },
             {
@@ -3762,7 +3762,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -3805,7 +3805,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -3820,7 +3820,7 @@
       "id": "vance_pressure",
       "speaker": "Lord Aubrey Vance",
       "lines": [
-        "What will it be, then?"
+        "So, what's it going to be?"
       ],
       "options": [
         {
@@ -3833,7 +3833,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "It would be a shame if this house had an accident. Houses do.",
+                  "text": "It would be a shame if this house had an accident. Houses do, you know.",
                   "italic": true
                 }
               ]
@@ -3844,11 +3844,11 @@
               "speaker": "Lord Aubrey Vance",
               "lines": [
                 {
-                  "text": "He goes grey.",
+                  "text": "The colour drains from his face.",
                   "italic": true,
                   "color": "gray"
                 },
-                "...Take it. Take it and get out."
+                "Take it. Take it and get out."
               ]
             },
             {
@@ -3912,7 +3912,7 @@
               "target": "self",
               "speaker": "Lord Aubrey Vance",
               "lines": [
-                "Money. How civilised. Father would have been appalled. Here."
+                "Money. How civilised. My father would have been appalled. Here."
               ]
             },
             {
@@ -3945,7 +3945,7 @@
         },
         {
           "id": "blackmail",
-          "text": "Mention the letters in his study",
+          "text": "Bring up the letters in his study",
           "visible_if": {
             "type": "var",
             "name": "vance_secret"
@@ -3957,7 +3957,7 @@
               "speaker": "Lord Aubrey Vance",
               "lines": [
                 {
-                  "text": "For a moment he looks like he might hit you. Then he simply looks old.",
+                  "text": "For a moment he looks like he's about to hit you. Then he just looks old.",
                   "italic": true,
                   "color": "gray"
                 },
@@ -4025,8 +4025,8 @@
               "target": "self",
               "speaker": "Odo Pratt",
               "lines": [
-                "The grey man didn't burn. Everything around him did, and he just... waited. When it was over he left north, toward the hills, with something on a stretcher.",
-                "That's all. I swear that's all."
+                "The grey man didn't burn. Everything around him did, and he just stood there waiting. When it was over he went north toward the hills, with something on a stretcher.",
+                "That's all. I swear that's all I saw."
               ]
             },
             {
@@ -4055,7 +4055,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "You tell him what happens to men who talk in taverns. You make it sound very real.",
+                  "text": "You tell him what happens to men who talk in taverns, and you make it sound very convincing.",
                   "italic": true
                 }
               ]
@@ -4066,7 +4066,7 @@
               "speaker": "Odo Pratt",
               "lines": [
                 {
-                  "text": "He nods and nods and doesn't stop nodding.",
+                  "text": "He nods, and keeps nodding, and can't seem to stop.",
                   "italic": true,
                   "color": "gray"
                 },
@@ -4095,14 +4095,14 @@
         },
         {
           "id": "protect",
-          "text": "Tell him to run - to a church, tonight",
+          "text": "Tell him to run to a church tonight",
           "actions": [
             {
               "type": "dialogue",
               "target": "self",
               "speaker": "Odo Pratt",
               "lines": [
-                "A church? ...Yes. Yes, they'll keep me. Thank you. Whatever you are - thank you."
+                "A church? Yes. Yes, they'll keep me safe. Thank you. Whatever you are, thank you."
               ]
             },
             {
@@ -4111,7 +4111,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Hester will know. Hester always knows.",
+                  "text": "Hester will find out. Hester always finds out.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -4145,7 +4145,7 @@
       "speaker": "The Undercroft Board",
       "lines": [
         {
-          "text": "Pinned notes in Hester's narrow hand. Any four. Acting jobs fit your potion.",
+          "text": "Notes pinned up in Hester's narrow handwriting. Any four will do. Acting jobs suit your potion.",
           "italic": true,
           "color": "gray"
         },
@@ -4298,8 +4298,8 @@
       "id": "order_trial_offer",
       "speaker": "Lieutenant Hester",
       "lines": [
-        "One more thing. There's a test some of us take early. Most don't pass it. Failing costs nothing but pride.",
-        "Pass it, and the next formula is yours tonight. Will you try?"
+        "One more thing. Some of us take a test early. Most people fail it, and failing only costs you some pride.",
+        "Pass it and the next formula is yours tonight. Will you try?"
       ],
       "options": [
         {
@@ -4374,8 +4374,8 @@
       "id": "offer_order_advance8",
       "speaker": "Lieutenant Hester",
       "lines": [
-        "You've digested it. I can tell - you stopped fidgeting.",
-        "Next formula, and what we could spare for it. Nothing's free down here. You'll pay it back in jobs."
+        "You've digested it. I can tell, you've stopped fidgeting.",
+        "Here's the next formula and whatever we could spare for it. Nothing's free down here. You'll pay it back in jobs."
       ],
       "options": [
         {
@@ -4410,7 +4410,7 @@
         },
         {
           "id": "refuse",
-          "text": "Refuse - find it yourself",
+          "text": "Refuse and find it myself",
           "actions": [
             {
               "type": "set_var",
@@ -4433,7 +4433,7 @@
                   "italic": true
                 },
                 {
-                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "text": "Formulas get sold, and formulas get hidden. Someone in this city knows where.",
                   "color": "gray",
                   "italic": true
                 }
@@ -4510,7 +4510,7 @@
       "speaker": "Lieutenant Hester",
       "lines": [
         "The Order looks after its own. Sequence 7, and everything it calls for.",
-        "Say yes and you're ours a bit more. Say no and I'll pretend I'm not offended."
+        "Say yes and you belong to us a little more. Say no and I'll pretend I'm not offended."
       ],
       "options": [
         {
@@ -4545,7 +4545,7 @@
         },
         {
           "id": "refuse",
-          "text": "Refuse - find it yourself",
+          "text": "Refuse and find it myself",
           "actions": [
             {
               "type": "set_var",
@@ -4568,7 +4568,7 @@
                   "italic": true
                 },
                 {
-                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "text": "Formulas get sold, and formulas get hidden. Someone in this city knows where.",
                   "color": "gray",
                   "italic": true
                 }

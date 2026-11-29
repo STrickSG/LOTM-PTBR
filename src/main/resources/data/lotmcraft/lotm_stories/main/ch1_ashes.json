@@ -93,11 +93,11 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "One door. Not a scorch mark on it.",
+              "text": "The front door is still standing, and there isn't a single scorch mark on it.",
               "italic": true
             },
             {
-              "text": "The wood is still warm, as if someone had only just closed it behind them.",
+              "text": "The wood is warm, like someone closed it behind them a minute ago.",
               "italic": true
             }
           ]
@@ -127,11 +127,11 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Lines cut into the ground near the house. Deep, deliberate - not from the fire.",
+              "text": "Someone cut lines into the ground by the house. They're deep and careful. The fire didn't make these.",
               "italic": true
             },
             {
-              "text": "I've seen this shape before. I can't remember where.",
+              "text": "I know this shape from somewhere. I can't think where.",
               "italic": true
             }
           ]
@@ -161,11 +161,11 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The chest is black with soot. Inside, wrapped in a cloth that didn't burn: her locket.",
+              "text": "The chest is black with soot, but inside, wrapped in a cloth that somehow didn't burn, is her locket.",
               "italic": true
             },
             {
-              "text": "She never took it off. Not once.",
+              "text": "She never took it off. Not even to sleep.",
               "italic": true
             }
           ]
@@ -209,15 +209,15 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The family table. Three places set.",
+              "text": "Our table. Someone set three places.",
               "italic": true
             },
             {
-              "text": "Two of them are black with soot. The third is clean - as if nobody ever sat there.",
+              "text": "Two of the plates are black with soot. The third is clean, like nobody ever sat down to it.",
               "italic": true
             },
             {
-              "text": "Or as if somebody knew they wouldn't.",
+              "text": "Or like someone knew they wouldn't get the chance.",
               "italic": true
             }
           ]
@@ -247,11 +247,11 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The ash falls everywhere. On the roofs that aren't there anymore, on the well, on me.",
+              "text": "Ash keeps drifting down over everything: the broken roofs, the well, me.",
               "italic": true
             },
             {
-              "text": "Everywhere except here. Except where I was lying.",
+              "text": "But none of it lands on the spot where I was lying.",
               "italic": true
             }
           ]

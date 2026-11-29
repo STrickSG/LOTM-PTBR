@@ -51,12 +51,12 @@
           "speaker": "The Figure",
           "lines": [
             {
-              "text": "The figure sits among the ruins as if it were an ordinary evening. Even this close, its face stays in shadow.",
+              "text": "The figure sits in the ruins like it's any other evening. Even this close, its face stays in shadow.",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "When you step nearer it leans back - not much. Just enough that the distance between you stays exactly what it was.",
+              "text": "When you step closer it leans back a little, so the distance between you stays exactly the same.",
               "italic": true,
               "color": "gray"
             },
@@ -81,7 +81,7 @@
           "target": "self",
           "speaker": "The Figure",
           "lines": [
-            "I'll tell you what I can. Humour me first - small things. I ask everyone the same few questions."
+            "I'll tell you what I can. But humour me first. I ask everyone the same few questions."
           ]
         },
         {
@@ -112,11 +112,11 @@
           "speaker": "The Figure",
           "lines": [
             {
-              "text": "The Figure hasn't moved. It doesn't seem surprised you came back.",
+              "text": "The Figure hasn't moved. It doesn't seem surprised to see you again.",
               "italic": true,
               "color": "gray"
             },
-            "We weren't finished."
+            "We weren't done talking."
           ]
         },
         {
@@ -183,8 +183,8 @@
       "id": "fig_probe_heard",
       "speaker": "The Figure",
       "lines": [
-        "Before you woke - did you hear anything?",
-        "A voice. Singing, perhaps. Your own name, said by someone who wasn't there."
+        "Before you woke up, did you hear anything?",
+        "A voice, maybe. Someone singing, or saying your name when there was nobody there."
       ],
       "options": [
         {
@@ -201,9 +201,9 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "Nothing at all. Good.",
+                "Nothing? Good.",
                 {
-                  "text": "He says it lightly. He doesn't look away while he says it.",
+                  "text": "He says it lightly, but his eyes stay on you.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -222,7 +222,7 @@
         },
         {
           "id": "unsure",
-          "text": "I... don't remember.",
+          "text": "I don't remember.",
           "actions": [
             {
               "type": "set_var",
@@ -234,9 +234,9 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "That's common. The mind closes a few doors to keep the rest of the house standing.",
+                "That's normal after a shock. People forget things to protect themselves.",
                 {
-                  "text": "A pause, as if he's listening for something just behind you.",
+                  "text": "He pauses and seems to listen for something behind you.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -272,9 +272,9 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "It doesn't. Habit.",
+                "It doesn't, really. Force of habit.",
                 {
-                  "text": "He asks everyone the same questions, he said. You are the only one left in this village to ask.",
+                  "text": "He said he asks everyone these questions. You're the only one left in the village to ask.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -297,21 +297,21 @@
       "id": "fig_explain",
       "speaker": "The Figure",
       "lines": [
-        "Not a fire. Fires don't leave ash that refuses to settle, or one door without a mark on it.",
-        "To understand what happened, you need to know about Beyonders. Most people live and die without ever hearing the word.",
-        "There are potions in this world brewed from things that shouldn't exist - the remains of creatures that were never natural, and of people who stopped being people.",
-        "Whoever drinks one becomes a Beyonder. They gain powers no ordinary person has: to see what is hidden, to bend luck, to walk through shadow, to call storms.",
-        "Each potion is a step on a Pathway. The first step is Sequence 9. The steps go up from there, towards something nobody alive has ever seen.",
-        "The power is real. So is the price. Every potion tries to make you into what its name says you are.",
-        "Play that part and you master it. Fight it, or reach too far, and you lose control - and what's left of you afterwards is no longer you.",
-        "What happened to your village was Beyonder business. And a degeneration that deep doesn't burn out on its own, it has to be-",
+        "This was no ordinary fire. Ordinary fires don't leave ash that won't settle, or a door without a single burn on it.",
+        "If you want to understand what happened, you need to know about Beyonders. Most people go their whole lives without hearing the word.",
+        "There are potions brewed from things that shouldn't exist: the remains of unnatural creatures, and of people who stopped being human.",
+        "Drink one and you become a Beyonder, with abilities ordinary people don't have. Some see hidden things, some bend luck, some move through shadows or call down storms.",
+        "Each potion is one step along a Pathway. The first is Sequence 9, and they go up from there, toward things nobody living has seen.",
+        "The power is real, and it comes at a cost. Every potion tries to turn you into whatever it's named after.",
+        "Play that role and you'll master the potion. Fight it, or push too far, and you lose control. Whatever's left of you afterwards isn't you anymore.",
+        "What happened to your village was Beyonder business. And a degeneration that far along doesn't burn itself out, someone has to-",
         {
-          "text": "He stops. Not a stumble - a door closing, politely.",
+          "text": "He stops mid-sentence, smoothly, like he's caught himself.",
           "italic": true,
           "color": "gray"
         },
-        "...A fire that hot, I mean. It doesn't burn out on its own.",
-        "Whether someone lost control here, or someone came here on purpose... I won't guess aloud."
+        "A fire that hot, I mean. Fires like that don't burn themselves out.",
+        "Maybe someone lost control here. Maybe someone came here on purpose. I'd rather not guess out loud."
       ],
       "options": [
         {
@@ -328,10 +328,10 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "A word from old books. Rot, if you like - things going bad from the inside. Scholars say it about fires, and famines, and kings.",
-                "I read too much. Forget it.",
+                "It's an old word from books. It means rot, things going bad from the inside. Scholars use it for all sorts of things.",
+                "I read too much. Forget I said it.",
                 {
-                  "text": "You won't. He seems to know that too.",
+                  "text": "You won't forget it, and he seems to know that.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -380,14 +380,14 @@
       "id": "fig_probe_mother",
       "speaker": "The Figure",
       "lines": [
-        "She wasn't among the ash.",
-        "She may still be alive. I can't be sure - and I don't say things I can't be sure of.",
+        "She wasn't among the dead.",
+        "She might still be alive. I can't promise you that, so I won't.",
         {
-          "text": "He turns the next words over before he lets them go, like a coin.",
+          "text": "He takes a moment before he goes on.",
           "italic": true,
           "color": "gray"
         },
-        "These last months - did she sleep badly? Eat more than she used to? Hum songs you'd never heard before?"
+        "These last few months, did she sleep badly? Eat more than usual? Hum songs you didn't know?"
       ],
       "options": [
         {
@@ -404,9 +404,9 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "Of course she was.",
+                "Of course.",
                 {
-                  "text": "It sounds like agreement. It sounds like something being written down.",
+                  "text": "He says it like he's agreeing with you, but it sounds more like he's making a note.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -425,7 +425,7 @@
         },
         {
           "id": "nightmares",
-          "text": "...She had nightmares. How do you know that?",
+          "text": "She had nightmares. How do you know that?",
           "actions": [
             {
               "type": "set_var",
@@ -442,9 +442,9 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "I don't. Half the valley has bad dreams at the end of a long winter. It was a guess.",
+                "I don't. Half the valley sleeps badly after a long winter. It was just a guess.",
                 {
-                  "text": "It was not a guess.",
+                  "text": "That wasn't a guess.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -475,9 +475,9 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "Fair.",
+                "That's fair.",
                 {
-                  "text": "He folds his hands. He doesn't take the question back.",
+                  "text": "He folds his hands, but he doesn't take the question back.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -500,14 +500,14 @@
       "id": "fig_probe_woke",
       "speaker": "The Figure",
       "lines": [
-        "And the pull you feel at the edge of the village? Something here is still holding on to you.",
+        "And that pull you feel at the edge of the village? Something here is still holding on to you.",
         {
-          "text": "For a moment the Figure's attention is entirely on you - and then it slides off, the way the eye slides off a word on the tip of the tongue. It tries again. You see it try.",
+          "text": "For a moment the Figure looks straight at you. Then its gaze slips away, the way a word slips off the tip of your tongue. You watch it try again.",
           "italic": true,
           "color": "gray"
         },
-        "...You're hard to look at, {player}. Has anyone ever told you that?",
-        "One last small thing. When you woke - what woke you? A sound? A touch? Or did you simply... start again?"
+        "You're strangely hard to look at, {player}. Has anyone ever told you that?",
+        "One last thing. What woke you up? A sound? Someone's hand? Or did you just... wake?"
       ],
       "options": [
         {
@@ -524,7 +524,7 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "Just opened your eyes. In the middle of all that."
+                "You just opened your eyes. In the middle of all this."
               ]
             },
             {
@@ -532,8 +532,8 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "...It let you wake, though. I didn't expect that part.",
-                "Whatever holds you here will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
+                "And it let you wake up. I didn't expect that.",
+                "Whatever's keeping you here will let go once you decide what you're going to become. There's no going back to how things were, not after tonight."
               ]
             },
             {
@@ -566,7 +566,7 @@
                   "italic": true,
                   "color": "gray"
                 },
-                "The cold. Of course."
+                "The cold. Yes, I suppose it was cold."
               ]
             },
             {
@@ -574,8 +574,8 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "...It let you wake, though. I didn't expect that part.",
-                "Whatever holds you here will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
+                "And it let you wake up. I didn't expect that.",
+                "Whatever's keeping you here will let go once you decide what you're going to become. There's no going back to how things were, not after tonight."
               ]
             },
             {
@@ -603,7 +603,7 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "No. Neither do I. Not yet."
+                "Neither do I, honestly. Not yet."
               ]
             },
             {
@@ -611,8 +611,8 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "...It let you wake, though. I didn't expect that part.",
-                "Whatever holds you here will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
+                "And it let you wake up. I didn't expect that.",
+                "Whatever's keeping you here will let go once you decide what you're going to become. There's no going back to how things were, not after tonight."
               ]
             },
             {
@@ -640,9 +640,9 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "Manners. You've had a long night.",
+                "Call it manners. You've had a long night.",
                 {
-                  "text": "He doesn't move. If anything, he is a little further away than before.",
+                  "text": "He stays where he is. If anything, he's a little further away than before.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -653,8 +653,8 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "...It let you wake, though. I didn't expect that part.",
-                "Whatever holds you here will let go once you've chosen what to become. You can't stay what you were. Not after tonight."
+                "And it let you wake up. I didn't expect that.",
+                "Whatever's keeping you here will let go once you decide what you're going to become. There's no going back to how things were, not after tonight."
               ]
             },
             {

@@ -253,7 +253,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Grey coat, collar up, a parcel tied with string under one arm. On his finger, a ring turned palm-inward.",
+              "text": "A grey coat with the collar turned up, and a parcel tied with string under one arm. He wears a ring on his finger, turned palm-side in.",
               "color": "gray",
               "italic": true
             }
@@ -304,11 +304,11 @@
               "speaker": "A records clerk",
               "lines": [
                 {
-                  "text": "Overheard, from behind a stack of crates.",
+                  "text": "Overheard from behind a stack of crates.",
                   "color": "gray",
                   "italic": true
                 },
-                "All of it. Every baptism from the western valleys, back to the flood year. Forty years of names."
+                "All of it. Every baptism from the western valleys going back to the flood year. Forty years of names."
               ]
             },
             {
@@ -316,7 +316,7 @@
               "target": "all",
               "speaker": "A man in a grey coat",
               "lines": [
-                "Good. Nothing written down, nothing to find."
+                "Good. Nothing written down means nothing to find."
               ]
             },
             {
@@ -324,7 +324,7 @@
               "target": "all",
               "speaker": "A records clerk",
               "lines": [
-                "Who'd even look?"
+                "Who would even look?"
               ]
             },
             {
@@ -332,7 +332,7 @@
               "target": "all",
               "speaker": "A man in a grey coat",
               "lines": [
-                "Someone always looks. That's why we come first."
+                "Someone always looks. That's why we get there first."
               ]
             },
             {
@@ -361,7 +361,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "The eye on his ring is the Order's. But Hester never said a word about parish records. Whoever he answers to, it isn't her.",
+                      "text": "The eye on his ring belongs to the Order. But Hester never said anything about parish records. Whoever he answers to, it isn't her.",
                       "color": "gray",
                       "italic": true
                     }
@@ -423,7 +423,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "He turns his head - not quickly - and looks right at me. Then the street is empty. I didn't see him go.",
+              "text": "He turns his head, not quickly, and looks straight at me. Then the street is empty. I never saw him leave.",
               "color": "gray",
               "italic": true
             }
@@ -447,7 +447,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Grey coats. Grey wax with an eye. They don't burn villages for fun - they burn what's written about them.",
+              "text": "Grey coats, and grey wax stamped with an eye. They don't burn villages for fun. They burn whatever's been written about them.",
               "color": "gray",
               "italic": true
             }
@@ -645,8 +645,8 @@
               "target": "all",
               "speaker": "Sister Verity",
               "lines": [
-                "You came! Good. Look - he volunteered. Didn't you, friend?",
-                "He'll be the first window. When the Dawn is lit, the Creator looks out through him, just for a moment, and sees how we've waited."
+                "You came! Good. Look, he volunteered. Didn't you, friend?",
+                "He'll be the first window. When the Dawn is lit, the Creator will look out through him, just for a moment, and see how long we've waited."
               ]
             },
             {
@@ -655,7 +655,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The vagrant's eyes are open and empty. Something behind them is trying to come forward.",
+                  "text": "The vagrant's eyes are open and empty. Something behind them is trying to push forward.",
                   "color": "gray",
                   "italic": true
                 }
@@ -691,7 +691,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The grey coats hide everything, even their name. These people hide nothing at all - not even what they're willing to burn.",
+              "text": "The grey coats hide everything, even their own name. These people hide nothing at all, not even what they're willing to burn.",
               "color": "gray",
               "italic": true
             }
@@ -716,7 +716,7 @@
           "target": "all",
           "speaker": "A vagrant",
           "lines": [
-            "...You came for me? Nobody ever came for me."
+            "You came for me? Nobody's ever come for me."
           ]
         },
         {
@@ -799,7 +799,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Scorch marks on the green. Lamp-glass everywhere. The villagers have locked themselves in and aren't coming out.",
+              "text": "Scorch marks on the green and broken lamp glass everywhere. The villagers have locked themselves inside and aren't coming out.",
               "color": "gray",
               "italic": true
             }
@@ -831,12 +831,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "One wants every door locked and every name kept by them. The other wants every door open, whatever comes through.",
+              "text": "One side wants every door locked and every name in their own book. The other wants every door thrown open, whatever comes through.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Both of them, somehow, have been to my village.",
+              "text": "And somehow, both of them have been to my village.",
               "color": "gray",
               "italic": true
             }
@@ -863,9 +863,9 @@
           "target": "all",
           "speaker": "Sister Verity of the Aurora Order",
           "lines": [
-            "The Aurora Order. We don't hide our name - why would we? We have good news.",
-            "The Creator isn't dead. He sleeps, in a prison the false gods built. All this dark you're so afraid of is only his dreaming.",
-            "There are people who'd keep Him asleep forever. Grey people. Quiet people. They lock every door and call it safety.",
+            "The Aurora Order. We don't hide our name. Why would we? We bring good news.",
+            "The Creator isn't dead. He's asleep, in a prison the false gods built. All this darkness you're so afraid of is just Him dreaming.",
+            "Some people would keep Him asleep forever. Grey people. Quiet people. They lock every door and call it safety.",
             "Tonight we light the Dawn in the old cemetery. Come and see. Bring someone who's tired of being afraid."
           ]
         },
@@ -905,9 +905,9 @@
           "target": "all",
           "speaker": "A man in a grey coat",
           "lines": [
-            "They came at us with lamps. Lamps. Tried to 'wake' what we were carrying.",
-            "We keep things asleep that ought to stay asleep. They want everything awake at once, and they don't care what wakes with it.",
-            "You'll forget my face by tonight. Everyone does."
+            "They came at us with lamps. Lamps! They tried to \"wake\" what we were carrying.",
+            "We keep asleep the things that ought to stay asleep. They want everything awake at once, and they don't care what wakes up with it.",
+            "You'll have forgotten my face by tonight. Everyone does."
           ]
         },
         {
@@ -924,7 +924,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "He doesn't use a single word Hester would. But his ring has the eye on it, turned inward.",
+                  "text": "He doesn't use a single word Hester would use. But the ring on his finger has the eye on it, turned inward.",
                   "color": "gray",
                   "italic": true
                 }
@@ -969,8 +969,8 @@
           "target": "all",
           "speaker": "An acolyte in white",
           "lines": [
-            "The grey ones had a sleeper with them. A woman, going east, toward the sea. We tried to free her - to let the Creator see her.",
-            "They want the world quiet and managed. Every door locked, every name written in their book. We want it to wake up.",
+            "The grey ones had a sleeper with them, a woman, heading east toward the sea. We tried to free her and let the Creator see her.",
+            "They want the world quiet and controlled, every door locked and every name written in their book. We want it to wake up.",
             "The Aurora Order will remember who helped us. So will they, I suppose."
           ]
         },
@@ -1057,7 +1057,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "The parcel is on the edge of the quay. The water below is black.",
+          "text": "The parcel is sitting at the edge of the quay. The water below is black.",
           "color": "gray",
           "italic": true
         }
@@ -1072,9 +1072,9 @@
               "target": "all",
               "speaker": "A man in a grey coat",
               "lines": [
-                "...You. Of course it's you.",
+                "You. Of course it's you.",
                 {
-                  "text": "He looks at me the way you look at a word you can't quite read.",
+                  "text": "He looks at me the way you'd look at a word you can't quite read.",
                   "color": "gray",
                   "italic": true
                 },
@@ -1110,7 +1110,7 @@
         },
         {
           "id": "watch",
-          "text": "Let them sink it - and follow the clerk home",
+          "text": "Let them sink it, then follow the clerk home",
           "actions": [
             {
               "type": "dialogue",
@@ -1118,7 +1118,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The parcel goes into the harbour with barely a splash. The clerk walks home whistling. I know where he lives now.",
+                  "text": "The parcel drops into the harbour with barely a splash. The clerk walks home whistling. Now I know where he lives.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1148,7 +1148,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "The acolytes start to sing. The air over the vagrant's head goes white at the edges.",
+          "text": "The acolytes start singing. The air over the vagrant's head turns white at the edges.",
           "color": "gray",
           "italic": true
         }
@@ -1233,7 +1233,7 @@
               "target": "all",
               "speaker": "Sister Verity",
               "lines": [
-                "...You'd leave him starving in the dark instead? Fine. The Creator is patient. Patience is the one thing we've learned."
+                "You'd rather leave him starving in the dark? Fine. The Creator is patient. Patience is the one thing we've learned."
               ]
             },
             {
@@ -1251,7 +1251,7 @@
               "target": "all",
               "speaker": "A vagrant",
               "lines": [
-                "Where... I was so warm. Why's it so cold?"
+                "Where... I was so warm. Why is it so cold?"
               ]
             },
             {
@@ -1275,7 +1275,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Behind me the fire turns white. I don't look back. In the morning there's a new grave, and nobody's name on it.",
+                  "text": "Behind me the fire turns white. I don't look back. In the morning there's a new grave with no name on it.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1304,7 +1304,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "Two strangers, one bandage roll.",
+          "text": "Two strangers, and one roll of bandages.",
           "color": "gray",
           "italic": true
         }
@@ -1319,9 +1319,9 @@
               "target": "all",
               "speaker": "A man in a grey coat",
               "lines": [
-                "...Generous. Unwise, but generous. East, past Hollowmere, there's a waystation. Don't go there.",
+                "Generous. Foolish, but generous. East, past Hollowmere, there's a waystation. Don't go there.",
                 {
-                  "text": "When you look up from the bandage, the acolyte is gone, and the man in grey is looking at you very carefully.",
+                  "text": "When you look up from the bandage, the acolyte is gone, and the man in grey is studying you very carefully.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1357,7 +1357,7 @@
               "target": "all",
               "speaker": "An acolyte in white",
               "lines": [
-                "Bless you. When the Dawn comes, you'll be standing in it."
+                "Bless you. When the Dawn comes, you'll be standing in its light."
               ]
             },
             {
@@ -1366,7 +1366,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The man in grey is gone when I look round. There's no blood where he sat.",
+                  "text": "When I look around, the man in grey is gone. There's no blood where he was sitting.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1402,7 +1402,7 @@
         },
         {
           "id": "neither",
-          "text": "Help neither - they did this to each other",
+          "text": "Help neither of them, they did this to each other",
           "actions": [
             {
               "type": "dialogue",
@@ -1410,7 +1410,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I leave the bandages on the well and walk on. When I look back, they're both still sitting there, not looking at each other.",
+                  "text": "I leave the bandages on the edge of the well and walk on. When I look back, they're both still sitting there, not looking at each other.",
                   "color": "gray",
                   "italic": true
                 }

@@ -15,9 +15,9 @@
           "type": "dialogue",
           "speaker": "The Figure",
           "lines": [
-            "Follow me. Keep your eyes on my back, not on the edges.",
+            "Follow me. Look at my back, not at the edges.",
             {
-              "text": "The Figure lifts a hand, and the air beside it remembers that it was once a door.",
+              "text": "The Figure raises a hand, and the empty air next to it opens like a door.",
               "italic": true,
               "color": "gray"
             }
@@ -157,14 +157,14 @@
           "speaker": "The Figure",
           "lines": [
             {
-              "text": "The Figure waits at the far end of the table. It doesn't come round to your side.",
+              "text": "The Figure stays at the far end of the table and doesn't come around to your side.",
               "italic": true,
               "color": "gray"
             },
-            "A potion isn't medicine. It is a piece of something far larger, poured into a vessel that may or may not hold it.",
-            "Drink, then act the part it gives you. Become what its name says you are. That's the whole secret - and most people never learn it.",
-            "We don't pour potions for people. We give them the formula and the makings, and they brew it themselves. Whatever you drink, you'll have made.",
-            "We have three formulas to spare tonight."
+            "A potion isn't medicine. It's a piece of something much bigger, poured into a body that may or may not be able to hold it.",
+            "You drink it, and then you live the role it gives you until you become what its name says. That's the whole trick, and most people never figure it out.",
+            "We don't hand out finished potions. We give people the formula and the ingredients, and they brew it themselves. Whatever you drink, you'll have made yourself.",
+            "We have three formulas we can spare tonight."
           ]
         },
         {
@@ -297,7 +297,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Not out here. Walls have ears; doorsteps have mouths. Inside."
+            "Not out here. You never know who's listening. Come inside."
           ]
         },
         {
@@ -405,9 +405,9 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "Sit. This is everyone who matters, for now. Learn their faces - you'll trust them with your life before long.",
+                "Sit down. These are the people who matter, for now. Learn their faces. Before long you'll be trusting them with your life.",
                 {
-                  "text": "Not a cellar after all: a long table, maps under bottles, a stove, a cot nobody admits to sleeping in.",
+                  "text": "It's not a cellar after all. There's a long table with maps held down by bottles, a stove, and a cot nobody admits to sleeping in.",
                   "color": "gray",
                   "italic": true
                 }
@@ -428,7 +428,7 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "Lieutenant Hester. I run the house and I count the spoons. If you need something, you ask me. If you take something, I'll know."
+                "I'm Lieutenant Hester. I run this house and I count the spoons. If you need something, ask me. If you take something, I'll find out."
               ]
             },
             {
@@ -436,7 +436,7 @@
               "target": "all",
               "speaker": "Ansel",
               "lines": [
-                "Ansel. I keep the books - the real ones, not the ones we show people. If it was written down anywhere, I can find it."
+                "Ansel. I keep the books, the real ones, not the ones we show people. If something was ever written down, I can find it."
               ]
             },
             {
@@ -445,11 +445,11 @@
               "speaker": "Corin Vale",
               "lines": [
                 {
-                  "text": "He doesn't get up.",
+                  "text": "He stays in his chair.",
                   "color": "gray",
                   "italic": true
                 },
-                "Corin. I watch things. Mostly people. You walk like someone who's been followed. Good. Keep doing that."
+                "Corin. I keep an eye on things, people mostly. You walk like you think you're being followed. Good. Keep it up."
               ]
             },
             {
@@ -457,8 +457,8 @@
               "target": "all",
               "speaker": "Odile Marsh",
               "lines": [
-                "Odile. I brew. Which means I'm the one who decides whether you get a potion or a funeral.",
-                "Nobody here gets a potion for showing up. You get it for proving you won't waste it."
+                "Odile. I'm the brewer, so I'm the one who decides whether you get a potion or a funeral.",
+                "Nobody here gets a potion just for turning up. You get one by showing us you won't waste it."
               ]
             },
             {
@@ -466,8 +466,8 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "So. Your first task. There's a ruined chapel north-east of here. Something sits on its altar that we want.",
-                "Bring it back. Come back the same person who left. Then we'll talk about potions."
+                "Now, your first job. There's a ruined chapel north-east of here, and there's something on its altar we want.",
+                "Bring it back, and come back the same person you were when you left. Then we'll talk about potions."
               ]
             }
           ]
@@ -509,7 +509,7 @@
           "speaker": "Hester",
           "lines": [
             "You didn't run. Good.",
-            "Don't ask what's inside. I don't know either - and I'd like to keep it that way."
+            "Don't ask me what's inside. I don't know either, and I'd prefer to keep it that way."
           ]
         },
         {
@@ -533,8 +533,8 @@
           "target": "self",
           "speaker": "Hester",
           "lines": [
-            "The chapel is east of here. It's on your map.",
-            "Whatever you hear in there - don't run."
+            "The chapel's east of here. It's marked on your map.",
+            "Whatever you hear in there, don't run."
           ]
         }
       ]
@@ -554,12 +554,12 @@
           "speaker": "Hester",
           "lines": [
             {
-              "text": "A woman with ink-stained fingers looks you over the way one checks a lock.",
+              "text": "A woman with ink on her fingers looks you over carefully, like she's checking a lock.",
               "italic": true,
               "color": "gray"
             },
-            "So you're the one who woke up. Sit wherever you like. Don't touch the maps.",
-            "We'll get you something warm. And then we'll see what you're made of."
+            "So you're the one who woke up. Sit wherever you like, just don't touch the maps.",
+            "We'll get you something warm to drink. Then we'll see what you're made of."
           ]
         }
       ]
@@ -602,7 +602,7 @@
                   "target": "self",
                   "speaker": "Ansel",
                   "lines": [
-                    "Welcome. Probably."
+                    "Welcome, I suppose."
                   ]
                 }
               ]
@@ -614,7 +614,7 @@
                   "target": "self",
                   "speaker": "Ansel",
                   "lines": [
-                    "If the Figure brought you, you're either very lucky or very important. I'm not sure which is worse."
+                    "If the Figure brought you here, you're either very lucky or very important. I honestly can't tell which would be worse."
                   ]
                 }
               ]
@@ -626,7 +626,7 @@
                   "target": "self",
                   "speaker": "Ansel",
                   "lines": [
-                    "We read about your village before it happened. ...Forget I said that."
+                    "We read about your village before it happened. Actually, forget I said that."
                   ]
                 }
               ]
@@ -715,11 +715,11 @@
           "target": "all",
           "speaker": "The Figure",
           "lines": [
-            "Your mother. You'll want to ask. Everyone at this table has lost someone.",
-            "We hear a great many things down here. Work with us, and in time you'll hear them too.",
-            "That isn't a promise. It's an order of things.",
+            "You'll want to ask about your mother. Everyone at this table has lost someone.",
+            "We hear a lot of things down here. Work with us, and sooner or later you'll hear them too.",
+            "I'm not promising anything. That's just how it works here.",
             {
-              "text": "He looks up at you as he says it - and past you, a little to the left, as if you were standing somewhere else.",
+              "text": "He looks up at you while he says it, but his eyes land slightly to your left, like you're standing somewhere else.",
               "color": "gray",
               "italic": true
             }
@@ -786,7 +786,7 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "The formula goes in the cauldron's slot. Then every ingredient, nothing extra. I'll be over here."
+                "Put the formula in the cauldron's slot, then every ingredient and nothing else. I'll be over here."
               ]
             }
           ],
@@ -796,7 +796,7 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "You've misplaced the cauldron. Hester keeps spares. Try not to make a habit of it."
+                "You've lost the cauldron? Hester keeps spares. Try not to make a habit of it."
               ]
             },
             {
@@ -823,7 +823,7 @@
           "target": "self",
           "speaker": "The Figure",
           "lines": [
-            "Rest while you can."
+            "Get some rest while you can."
           ]
         }
       ]
@@ -839,7 +839,7 @@
           "target": "all",
           "speaker": "Corin Vale",
           "lines": [
-            "Still here? Go on. The chapel won't come to you."
+            "Still here? Off you go. The chapel isn't going to come to you."
           ]
         }
       ]
@@ -855,7 +855,7 @@
           "target": "all",
           "speaker": "Odile Marsh",
           "lines": [
-            "No, you can't have a sip. Come back when Hester says so."
+            "No, you can't have a taste. Come back when Hester says so."
           ]
         }
       ]
@@ -866,7 +866,7 @@
       "id": "org_formula",
       "speaker": "The Figure",
       "lines": [
-        "Choose. You can't change your mind once it's in you."
+        "Choose carefully. Once it's in you, there's no changing your mind."
       ],
       "options": [
         {
@@ -882,7 +882,7 @@
               "type": "dialogue",
               "speaker": "The Figure",
               "lines": [
-                "Spectators watch. Watch people long enough and you'll know what they'll do before they do. Watch yourself, too."
+                "Spectators watch people. Watch someone long enough and you'll know what they're going to do before they do. Keep an eye on yourself, too."
               ]
             },
             {
@@ -927,7 +927,7 @@
               "type": "dialogue",
               "speaker": "The Figure",
               "lines": [
-                "The formula and everything it asks for. Hester will show you where to set up. Brew it yourself."
+                "Here's the formula and everything it calls for. Hester will show you where to set up. You brew it yourself."
               ]
             },
             {
@@ -949,7 +949,7 @@
               "type": "dialogue",
               "speaker": "The Figure",
               "lines": [
-                "Seers see a little more than they should. Learn when to look away."
+                "Seers see a bit more than they should. You'll have to learn when to look away."
               ]
             },
             {
@@ -994,7 +994,7 @@
               "type": "dialogue",
               "speaker": "The Figure",
               "lines": [
-                "The formula and everything it asks for. Hester will show you where to set up. Brew it yourself."
+                "Here's the formula and everything it calls for. Hester will show you where to set up. You brew it yourself."
               ]
             },
             {
@@ -1017,11 +1017,11 @@
               "speaker": "The Figure",
               "lines": [
                 {
-                  "text": "The Figure is quiet for a moment longer than usual.",
+                  "text": "The Figure is quiet a little longer than usual.",
                   "italic": true,
                   "color": "gray"
                 },
-                "...Marauders take what isn't theirs. Interesting choice."
+                "Marauders take what isn't theirs. Interesting choice."
               ]
             },
             {
@@ -1066,7 +1066,7 @@
               "type": "dialogue",
               "speaker": "The Figure",
               "lines": [
-                "The formula and everything it asks for. Hester will show you where to set up. Brew it yourself."
+                "Here's the formula and everything it calls for. Hester will show you where to set up. You brew it yourself."
               ]
             },
             {

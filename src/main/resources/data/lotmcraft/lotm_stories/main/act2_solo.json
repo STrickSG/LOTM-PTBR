@@ -110,7 +110,7 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "The quarry. Miners left in a hurry ten years ago, and left their best finds in barrels. Spiders moved in. You're not afraid of spiders? Shame."
+            "The quarry. The miners left in a hurry ten years ago and left their best finds behind in barrels. Then spiders moved in. You're not scared of spiders, are you? Shame."
           ]
         },
         {
@@ -142,7 +142,7 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "Not now, they're out hunting. Give it a bit - go when the quarry's gone quiet."
+            "Not right now, they're out hunting. Give it a while and go once the quarry's quiet."
           ]
         },
         {
@@ -441,7 +441,7 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "Crane wants a favour first. They always do. Go and see what it is."
+            "Crane wants a favour first. They always do. Go and find out what it is."
           ]
         }
       ],
@@ -479,11 +479,11 @@
               "speaker": "The buyer",
               "lines": [
                 {
-                  "text": "A hand in a grey glove takes the box. You never see the rest of them.",
+                  "text": "A hand in a grey glove takes the box. You never see the rest of the person.",
                   "italic": true,
                   "color": "gray"
                 },
-                "Tell Crane: paid in full."
+                "Tell Crane it's paid in full."
               ]
             },
             {
@@ -792,8 +792,8 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "The marsh west of the city. There's a shrine at the far end with an offering bowl nobody's emptied in years. Go at night - that's when it's worth it.",
-            "The lights will get into your head. When you start to feel like running, you're already late."
+            "The marsh west of the city. There's a shrine at the far end with an offering bowl nobody's emptied in years. Go at night, that's when it's worth the trip.",
+            "The lights will get into your head. By the time you feel like running, you're already too late."
           ]
         },
         {
@@ -846,7 +846,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A ghost light swells in front of you into something with a mouth - and pours around you like water round a stone. It never touches you. It goes looking for you, behind you, as if you'd moved.",
+                  "text": "A ghost light swells up in front of you into something with a mouth, then flows around you like water around a stone. It never touches you. It goes looking for you behind your back, as if you'd moved.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -884,7 +884,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "In the offering bowl: coins, very old ones, and a handful of berries that glow. You take the coins. You leave the berries. Then you take the berries.",
+              "text": "The offering bowl holds coins, very old ones, and a handful of glowing berries. You take the coins and leave the berries. Then you go back for the berries.",
               "italic": true,
               "color": "gray"
             }
@@ -1067,7 +1067,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "You run. You don't decide to; your legs do. When you stop, the marsh is behind you and you are laughing, and you can't make it stop for a long time.",
+              "text": "You run. You don't decide to, your legs just go. When you finally stop, the marsh is behind you and you're laughing, and it takes a long time before you can stop.",
               "italic": true,
               "color": "gray"
             }
@@ -1159,9 +1159,9 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "Hale's house, south of the cemetery. He dines out every evening - go then, not before.",
-            "He writes his safe combination in three places because he's old and forgets. Find them.",
-            "And we only borrow the text. It goes back in the safe once I've copied it, or he'll know."
+            "Hale's house, south of the cemetery. He eats out every evening, so go then, not before.",
+            "He's old and forgetful, so he's written his safe combination down in three different places. Find them.",
+            "And we're only borrowing the text. It goes back in the safe once I've copied it, or he'll know."
           ]
         },
         {
@@ -1286,7 +1286,7 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Cipher. Of course it's cipher. Give me till morning.",
+                "It's in cipher. Of course it is. Give me until morning.",
                 "Get some sleep. Then it goes back where you found it."
               ]
             },
@@ -1330,7 +1330,7 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Done. My hand's cramped into a claw. Now put it back - quietly."
+                "Done. My hand's cramped into a claw. Now put it back, quietly."
               ]
             }
           ]
@@ -1396,7 +1396,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The text goes back exactly as it lay. Hale will never know it was gone.",
+                  "text": "You put the text back exactly the way it was. Hale will never know it was gone.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -1621,7 +1621,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Out the window, over the wall, and nobody follows. Not tonight.",
+              "text": "Out the window and over the wall. Nobody follows you, not tonight.",
               "italic": true
             }
           ]
@@ -1658,7 +1658,7 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "His name was Teodor. Brewed his own, same as you. Then he stopped coming to the market. The Silent House, west side. Bring a strong stomach."
+            "His name was Teodor. He brewed his own, same as you. Then he stopped coming to the market. It's the silent house on the west side. Bring a strong stomach."
           ]
         },
         {
@@ -1724,7 +1724,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Too little digestion. A substitute for the main ingredient because the real one cost too much. Two small mistakes. He's still sitting at his desk.",
+              "text": "He didn't digest the last potion enough, and he used a substitute for the main ingredient because the real one cost too much. Two small mistakes. He's still sitting at his desk.",
               "italic": true,
               "color": "gray"
             }
@@ -1911,7 +1911,7 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "Somebody's been buying up the same things you need. Same pathway, same step - the market's small. They want it settled. Tonight, behind Crane's."
+            "Someone's been buying up the same things you need. Same pathway, same Sequence. The market's small, and they want it settled. Tonight, behind Crane's."
           ]
         }
       ],
@@ -1974,7 +1974,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "In their satchel: everything they'd bought. Everything you need. You don't feel as good about it as you thought you would.",
+              "text": "Their satchel has everything they bought, which is everything you need. You don't feel as good about that as you expected to.",
               "italic": true,
               "color": "gray"
             }
@@ -2161,7 +2161,7 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "The old mill on the dead stream. Something in the cellar knows things and wants things. Hear it out. Don't shake hands with it."
+            "The old mill on the dead stream. There's something in the cellar that knows things and wants things. Hear it out, but don't shake its hand."
           ]
         },
         {
@@ -2407,8 +2407,8 @@
           "target": "all",
           "speaker": "Wren",
           "lines": [
-            "Two jobs, and you're still you. When that potion's settled, I can get you Crane's formula.",
-            "Or you can do it the hard way. Grisel sells what you can't find, if you smile. Don't smile at Grisel."
+            "Two jobs, and you're still yourself. Once that potion's settled, I can get you Crane's formula.",
+            "Or you can do it the hard way. Grisel sells whatever you can't find, if you smile at her. Don't smile at Grisel."
           ]
         }
       ],
@@ -2466,7 +2466,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Sequence 8. The world has more edges than it did this morning.",
+              "text": "Sequence 8. Everything feels a little sharper than it did this morning.",
               "italic": true
             }
           ]
@@ -2483,8 +2483,8 @@
           "target": "all",
           "speaker": "Wren",
           "lines": [
-            "Four jobs. People have noticed you. That means two things: you can get the next formula now, and you'd better.",
-            "Crane's got it. Grisel's got the makings - the real ones cost, the cheap ones are cheap for a reason. Teodor's still sitting at his desk, remember."
+            "Four jobs. People have started to notice you. That means two things: you can get the next formula now, and you'd better.",
+            "Crane has the formula. Grisel has the ingredients. The real ones are expensive, and the cheap ones are cheap for a reason. Remember Teodor at his desk."
           ]
         },
         {
@@ -2558,7 +2558,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Stronger - you can feel it in your teeth - and something in you is loose now, rattling.",
+                  "text": "You're stronger, you can feel it right down to your teeth. But something inside you has come loose and keeps rattling.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -2580,7 +2580,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "It goes down clean. One small strange thing: all evening, your shadow is half a second late.",
+                  "text": "It goes down clean. There's just one strange thing: all evening, your shadow lags half a second behind you.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -2613,12 +2613,12 @@
                   "color": "gray"
                 },
                 {
-                  "text": "Your village - before. Whole. Evening light. And in the middle of the square, sitting on the bench as if he owned it: a hooded figure, waiting.",
+                  "text": "Your village, before. Whole, in the evening light. And on the bench in the middle of the square, sitting like he owns it, is a hooded figure, waiting.",
                   "italic": true,
                   "color": "gray"
                 },
                 {
-                  "text": "Behind you, from very far away and very close: a pair of hands. Not touching you. Reaching for you, and being held back.",
+                  "text": "Behind you, from somewhere very far away and very close at the same time, there's a pair of hands. They aren't touching you. They're reaching for you, and something is holding them back.",
                   "italic": true,
                   "color": "gray"
                 },
@@ -2712,7 +2712,7 @@
           "target": "all",
           "speaker": "Wren",
           "lines": [
-            "You've got mail. Three letters. Nobody has ever got three letters in this street."
+            "You've got mail. Three letters. Nobody on this street has ever had three letters."
           ]
         },
         {
@@ -2812,12 +2812,12 @@
           "speaker": "Wren",
           "lines": [
             {
-              "text": "Wren is sitting on your windowsill when you get back, which is impossible, because it's the second floor.",
+              "text": "When you get back, Wren is sitting on your windowsill. That should be impossible, since it's on the second floor.",
               "italic": true,
               "color": "gray"
             },
-            "I had a brother who went the lonely road too. Brewed his own, sold his own, trusted nobody.",
-            "He did fine. For a while. ...I check on you more than I need to. That's why."
+            "I had a brother who took the lonely road too. Brewed his own, sold his own, trusted nobody.",
+            "He did fine, for a while. That's why I check on you more than I need to."
           ]
         }
       ]
@@ -2849,10 +2849,10 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "First week's paid. After that it's on you, so you'll want work. I've got a slate of it - jobs nobody with a badge will take.",
-            "Do two, and I'll get you your next formula. Crane owes me. Do four, and you'll have earned a proper go at something bigger.",
-            "Jobs that suit your potion make it settle. Acting, the old hands call it. And every job takes a bite out of your nerve - watch that. People who don't, end up on my other slate.",
-            "That's the slate. Go on - it won't do itself."
+            "The first week's paid. After that it's up to you, so you'll want work. I've got a slate full of it, jobs nobody with a badge will touch.",
+            "Do two and I'll get you your next formula. Crane owes me. Do four and you'll have earned a proper shot at something bigger.",
+            "Jobs that suit your potion help it settle. The old hands call that acting. And every job wears down your nerve a little. Keep an eye on that. People who don't end up on my other slate.",
+            "That's the slate. Go on, it won't do itself."
           ]
         },
         {
@@ -2987,8 +2987,8 @@
           "target": "self",
           "speaker": "Lysander Crane",
           "lines": [
-            "A box. A grave. A minute of patience. If you run, I'll know, and so will they.",
-            "Whatever you see while you wait - you didn't see it."
+            "A box, a grave, and a minute of patience. If you run, I'll know, and so will they.",
+            "Whatever you see while you're waiting, you didn't see it."
           ]
         },
         {
@@ -3040,7 +3040,7 @@
           "target": "self",
           "speaker": "Lysander Crane",
           "lines": [
-            "Paid in full. Good. You stood still - most people don't. I'll remember that when it's time to sell you something."
+            "Paid in full. Good. You stood still, and most people can't. I'll remember that when it's time to sell you something."
           ]
         },
         {
@@ -3072,7 +3072,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A calendar on the wall. One date circled hard enough to tear the paper: the 7th.",
+              "text": "There's a calendar on the wall with one date circled so hard the pen tore the paper: the 7th.",
               "italic": true,
               "color": "gray"
             }
@@ -3103,7 +3103,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A clock that has stopped. Someone stopped it on purpose, at four o'clock.",
+              "text": "A clock that's stopped. Someone stopped it on purpose, at four o'clock.",
               "italic": true,
               "color": "gray"
             }
@@ -3134,7 +3134,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A ledger of 'acquisitions'. The newest entry is numbered 2 - the rest are crossed out.",
+              "text": "A ledger of \"acquisitions\". The newest entry is numbered 2. Everything else is crossed out.",
               "italic": true,
               "color": "gray"
             }
@@ -3194,7 +3194,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "He sealed his own door from the inside, with wax and chalk. Whatever he was afraid of, he thought it would come in. It came out.",
+              "text": "He sealed his own door from the inside with wax and chalk. He thought whatever he was scared of would get in. Instead, it got out.",
               "italic": true,
               "color": "gray"
             }
@@ -3220,7 +3220,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The mirror is covered. Under the cloth, someone has scratched into the glass: NOT MY FACE NOT MY FACE NOT",
+              "text": "The mirror's covered. Under the cloth, someone scratched into the glass: NOT MY FACE NOT MY FACE NOT",
               "italic": true,
               "color": "gray"
             }
@@ -3269,12 +3269,12 @@
           "speaker": "The Whisper",
           "lines": [
             {
-              "text": "A voice from the water, close to your ear, though the water is ten feet away.",
+              "text": "A voice from the water, right next to your ear, although the water is ten feet away.",
               "italic": true,
               "color": "gray"
             },
-            "Lonely road. Long road. I can make it shorter. Everything your next potion wants - all of it - in exchange for a little of you.",
-            "Not much. You won't miss it. You might not even notice which part."
+            "Lonely road. Long road. I can make it shorter. Everything your next potion needs, all of it, in exchange for a little piece of you.",
+            "Not much. You won't miss it. You might not even notice which part is gone."
           ]
         },
         {
@@ -3305,8 +3305,8 @@
               "target": "self",
               "speaker": "Wren",
               "lines": [
-                "Slate's empty. Nobody's paying for anything today.",
-                "Go get some air. Eat something that isn't bread. I'll find us more by tonight."
+                "The slate's empty. Nobody's paying for anything today.",
+                "Go and get some fresh air. Eat something that isn't bread. I'll find us more work by tonight."
               ]
             }
           ],
@@ -3350,7 +3350,7 @@
           "target": "self",
           "speaker": "Lysander Crane",
           "lines": [
-            "The third formula. For you, after the cemetery - twelve. For anyone else, forty."
+            "The third formula. For you, after that business at the cemetery, twelve. Anyone else would pay forty."
           ]
         },
         {
@@ -3385,7 +3385,7 @@
           "target": "self",
           "speaker": "Mother Grisel",
           "lines": [
-            "The main ingredient. I've got the real thing, and I've got something that smells like it. Your neck, pet."
+            "The main ingredient. I've got the real thing, and something that smells like it. It's your neck, pet."
           ]
         },
         {
@@ -3448,7 +3448,7 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "Brew it here, at the desk. I'll be downstairs. Shout if you start seeing two of me."
+            "Brew it here at the desk. I'll be downstairs. Shout if you start seeing two of me."
           ]
         },
         {
@@ -3472,9 +3472,9 @@
           "target": "self",
           "speaker": "Wren",
           "lines": [
-            "Grey wax. You know who that is. 'We know where she is.' ...Course they do. Doesn't mean they'll ever tell you.",
-            "Your mother's not in this city. She's somewhere very far, and the grey-coats know where.",
-            "Whatever you do next, you won't be doing it alone. I've decided. Don't argue."
+            "Grey wax. You know who that's from. \"We know where she is.\" Of course they do. Doesn't mean they'll ever tell you.",
+            "Your mother isn't in this city. She's somewhere very far away, and the grey coats know where.",
+            "Whatever you do next, you're not doing it alone. I've made up my mind, so don't argue."
           ]
         },
         {
@@ -3517,7 +3517,7 @@
           "target": "all",
           "speaker": "Wren",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -3560,7 +3560,7 @@
           "target": "all",
           "speaker": "Wren",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -3576,7 +3576,7 @@
       "speaker": "The safe",
       "lines": [
         {
-          "text": "Three dials. Which order? Calendar, clock, ledger - or the order you found them?",
+          "text": "Three dials. Which order? Calendar, clock, ledger, or the order you found them in?",
           "italic": true,
           "color": "gray"
         }
@@ -3623,7 +3623,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Nothing. A bell rings somewhere deeper in the house.",
+                  "text": "Nothing. Somewhere deeper in the house, a bell rings.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -3645,7 +3645,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Nothing. Footsteps upstairs stop, then start again.",
+                  "text": "Nothing. The footsteps upstairs stop, then start again.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -3695,9 +3695,9 @@
               "target": "self",
               "speaker": "The Whisper",
               "lines": [
-                "Done. Done done done.",
+                "Done. Done, done, done.",
                 {
-                  "text": "Something leaves you - a name, maybe, or a colour. You can't tell which.",
+                  "text": "Something leaves you. A name, maybe, or a colour. You can't tell which.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -3795,7 +3795,7 @@
       "speaker": "Wren",
       "lines": [
         {
-          "text": "Wren's slate: chalk, half rubbed out, in three different handwritings. Any four. Acting jobs suit your potion.",
+          "text": "Wren's slate, half rubbed out, in three different handwritings. Any four will do. Acting jobs suit your potion.",
           "italic": true,
           "color": "gray"
         },
@@ -4017,7 +4017,7 @@
       "id": "gamble_makings",
       "speaker": "Mother Grisel",
       "lines": [
-        "Real or not?"
+        "The real thing or not?"
       ],
       "options": [
         {
@@ -4091,7 +4091,7 @@
               "target": "self",
               "speaker": "Mother Grisel",
               "lines": [
-                "Cheap. Cheap cheap. Don't come crying."
+                "Cheap. Very cheap. Don't come crying to me."
               ]
             }
           ]
@@ -4103,7 +4103,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "The formula, the makings, a cold room. How do you do this?",
+          "text": "You've got the formula, the ingredients and a cold room. How are you going to do this?",
           "italic": true,
           "color": "gray"
         }
@@ -4111,7 +4111,7 @@
       "options": [
         {
           "id": "careful",
-          "text": "Slowly - by the book, every step, all night",
+          "text": "Slowly, by the book, every step, all night",
           "actions": [
             {
               "type": "set_var",
@@ -4156,7 +4156,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "The method is sound. The makings are real. Everything you need is laid out: now brew it in your cauldron, and drink it.",
+                      "text": "The method is right and the ingredients are real. Everything you need is laid out. Now brew it in your cauldron and drink it.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -4190,7 +4190,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Something's off with it - you can smell it - but it'll take. It'll take hard. Brew it, drink it, and hold on.",
+                      "text": "Something about it is off, you can smell it, but it'll work. It'll hit hard. Brew it, drink it, and hold on.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -4206,7 +4206,7 @@
         },
         {
           "id": "quick",
-          "text": "Quickly - push the heat, trust your gut",
+          "text": "Quickly: turn up the heat and trust my gut",
           "actions": [
             {
               "type": "set_var",
@@ -4252,7 +4252,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Something's off with it - you can smell it - but it'll take. It'll take hard. Brew it, drink it, and hold on.",
+                      "text": "Something about it is off, you can smell it, but it'll work. It'll hit hard. Brew it, drink it, and hold on.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -4275,7 +4275,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "It curdles before it's half done. You taste it anyway - you can't help it - and the world tilts.",
+                      "text": "It curdles before it's half done. You taste it anyway, you can't help yourself, and the world tilts.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -4305,7 +4305,7 @@
                       "target": "all",
                       "speaker": "Lysander Crane",
                       "lines": [
-                        "Heard you botched it. With your record? Here - a clean set. On credit."
+                        "I heard you botched it. With your record? Here, a clean set. On credit."
                       ]
                     }
                   ],
@@ -4336,8 +4336,8 @@
       "id": "offer_solo_advance8",
       "speaker": "Wren",
       "lines": [
-        "Crane owes me a favour. I can turn it into your next formula, and the parts he's got lying around.",
-        "Or you can do it the hard way. I won't think less of you. I'll think you're mad, but not less."
+        "Crane owes me a favour. I can turn it into your next formula, plus whatever ingredients he's got lying around.",
+        "Or you can do it the hard way. I won't think any less of you. I'll think you're mad, but not less."
       ],
       "options": [
         {
@@ -4372,7 +4372,7 @@
         },
         {
           "id": "refuse",
-          "text": "Refuse - find it yourself",
+          "text": "Refuse and find it myself",
           "actions": [
             {
               "type": "set_var",
@@ -4395,7 +4395,7 @@
                   "italic": true
                 },
                 {
-                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "text": "Formulas get sold, and formulas get hidden. Someone in this city knows where.",
                   "color": "gray",
                   "italic": true
                 }

@@ -11,26 +11,26 @@
           "type": "dialogue",
           "speaker": "The Figure",
           "lines": [
-            "So. Three roads lead out of this place. I'll lay them out for you, and then you choose.",
+            "Right. There are three ways out of here. I'll explain each one, and then it's your choice.",
             {
-              "text": "The first: my people.",
+              "text": "The first is to come with me.",
               "color": "gold"
             },
-            "Join mine. We are small, we are quiet, and we are fast.",
-            "Do a small thing for us and you'd have a formula within days - and people around you who know what they're doing. But we'd ask things of you - quiet things - and you wouldn't always be told why.",
+            "My people are few, we keep our heads down, and we move quickly.",
+            "Do one small job for us and you'd have a formula within days, plus people around you who know what they're doing. In return we'd ask things of you, and we wouldn't always tell you why.",
             {
-              "text": "The second: the Church.",
+              "text": "The second is the Church.",
               "color": "gold"
             },
-            "Go to the city. Tell a clergyman what you lived through. People who walk out of a Beyonder incident alive are rare - rare enough that a church may take you in.",
-            "They're old and careful, and few of their people die young. They'll even open a file on this place. But they'll want your loyalty first. Your mother would come second - if she comes at all.",
+            "Go to the city and tell a priest what happened to you. Hardly anyone walks away from a Beyonder incident alive. That alone might be enough for a church to take you in.",
+            "The churches are old and cautious, and their people tend to live long lives. They'll even open a file on this village. But they'll want your loyalty first. Your mother would come second, if she comes into it at all.",
             {
-              "text": "The third: yourself.",
+              "text": "The third is to do it on your own.",
               "color": "gold"
             },
-            "You can try yourself. Pick through these ruins for what's left, then go to the city and find the markets that don't open in daylight. Many die. Some do not.",
-            "Whatever you learn alone, nobody can take from you or hide from you. And nobody will come looking for you, either.",
-            "Take as long as you need. The ash isn't going anywhere - and neither are you, until you choose."
+            "Search these ruins for whatever's left, then go to the city and find the markets that only open after dark. A lot of people who try that die. Some don't.",
+            "Whatever you learn on your own is yours. Nobody can take it from you or keep it from you. Then again, nobody will come looking for you if it goes wrong.",
+            "Take your time. I'll be here, and you can't leave until you've decided anyway."
           ]
         },
         {
@@ -51,7 +51,7 @@
           "type": "dialogue",
           "speaker": "The Figure",
           "lines": [
-            "You won't be pulled back now. We've spoken."
+            "You won't get pulled back anymore. We've talked."
           ]
         }
       ],
@@ -124,7 +124,7 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "We should go. Stay close."
+                "We should go. Stay close to me."
               ]
             }
           ],
@@ -134,7 +134,7 @@
               "target": "self",
               "speaker": "The Figure",
               "lines": [
-                "You've chosen. Go - before you start to doubt it."
+                "You've made your choice. Go now, before you start second-guessing it."
               ]
             }
           ]
@@ -148,7 +148,7 @@
       "speaker": "The Figure",
       "lines": [
         {
-          "text": "Which road will you take?",
+          "text": "Which way will you go?",
           "color": "gray",
           "italic": true
         }
@@ -178,11 +178,11 @@
               "speaker": "The Figure",
               "lines": [
                 {
-                  "text": "For the first time, the Figure stands up.",
+                  "text": "The Figure gets to its feet for the first time.",
                   "italic": true,
                   "color": "gray"
                 },
-                "Good. Keep this. Show it to no one who doesn't already know what it is."
+                "Good. Keep this on you, and don't show it to anyone who doesn't already know what it is."
               ]
             },
             {
@@ -217,11 +217,11 @@
               "speaker": "The Figure",
               "lines": [
                 {
-                  "text": "The Figure tilts its head, as if listening to something far away.",
+                  "text": "The Figure tilts its head, like it's listening to something far away.",
                   "italic": true,
                   "color": "gray"
                 },
-                "A sensible road. The city is south, along the old road - I've marked it for you. Tell them what you survived. They'll want to hear it."
+                "That's the sensible choice. The city is south along the old road. I've marked it for you. Tell them what you survived; they'll want to hear it."
               ]
             },
             {
@@ -257,12 +257,12 @@
               "speaker": "The Figure",
               "lines": [
                 {
-                  "text": "A long silence.",
+                  "text": "It's quiet for a long time.",
                   "italic": true,
                   "color": "gray"
                 },
-                "...Some do not.",
-                "Here. I wrote it down before you woke. I thought you might say that."
+                "...Some don't.",
+                "Here. I wrote this down before you woke up. I had a feeling you'd pick this one."
               ]
             },
             {
@@ -286,13 +286,13 @@
         },
         {
           "id": "wait",
-          "text": "I need a moment",
+          "text": "I need a moment to think",
           "actions": [
             {
               "type": "dialogue",
               "speaker": "The Figure",
               "lines": [
-                "Take it. Come back when you know."
+                "Take it. Come back when you've decided."
               ]
             }
           ]

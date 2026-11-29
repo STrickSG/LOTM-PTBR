@@ -112,7 +112,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Come down to the house when you're ready. You're one of us now - on paper. Let's make it true."
+            "Come down to the house when you're ready. On paper you're one of us now. Let's make it true."
           ]
         }
       ],
@@ -184,7 +184,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The priest will ask you one question. Then you'll keep a vigil. Stay close to the altar; a minute is longer than it sounds."
+            "The priest will ask you a question, and then you'll keep a vigil. Stay close to the altar. A minute is longer than it sounds."
           ]
         }
       ],
@@ -211,7 +211,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Admitted. Properly, this time. Welcome."
+            "You're in, properly this time. Welcome."
           ]
         },
         {
@@ -449,7 +449,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Cultists in the east market. Small ones - the kind that become big ones if nobody minds them. Mind them."
+            "There are cultists in the east market. Small-time, but small-time turns into big trouble if nobody keeps an eye on it. So keep an eye on it."
           ]
         }
       ],
@@ -666,7 +666,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The Diocesan Archive. Every church sends its records there. Here's a letter - the archivist will let you read."
+            "The Diocesan Archive. Every church sends its records there. Here's a letter. The archivist will let you read."
           ]
         },
         {
@@ -727,7 +727,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Three generations of the same sleeping sickness, and always the women. I don't like the shape of that."
+            "Three generations of the same sleeping sickness, and always the women. I don't like how that looks."
           ]
         },
         {
@@ -911,8 +911,8 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Elsie Marr. Her husband drowned in spring, and now someone knocks on her door every night at the hour he used to come home.",
-            "She needs a parishioner's help, not a Beyonder's. Can you tell the difference?"
+            "Elsie Marr. Her husband drowned in the spring, and now someone knocks on her door every night at the time he used to come home.",
+            "She needs help from a member of the parish, not from a Beyonder. Can you tell the difference?"
           ]
         },
         {
@@ -1128,7 +1128,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The plague reliquary, in the cemetery crypt. The dead down there haven't been sleeping well. Be firm with them."
+            "There's a plague reliquary in the cemetery crypt. The dead down there haven't been resting well. Be firm with them."
           ]
         },
         {
@@ -1411,8 +1411,8 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Brother Silas. Accused of heresy. He ran. He moves after dark, from the east market.",
-            "Follow him - see who he meets. Don't let him see you; heretics have friends."
+            "Brother Silas. He was accused of heresy and ran off. He moves around after dark, starting from the east market.",
+            "Follow him and see who he meets. Don't let him spot you. Heretics have friends."
           ]
         },
         {
@@ -1573,12 +1573,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A circle with a line through it - the old sign for a closed eye. Under it: 'second bell, the cold house'.",
+                  "text": "A circle with a line through it, the old sign for a closed eye. Underneath: \"second bell, the cold house\".",
                   "italic": true,
                   "color": "gray"
                 },
                 {
-                  "text": "The cold house. The morgue. He's going to the dead.",
+                  "text": "The cold house. That's the morgue. He's going to the dead.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -1813,7 +1813,7 @@
           "target": "all",
           "speaker": "Brother Silas",
           "lines": [
-            "You! ...Tell them I'm not coming back."
+            "You! Tell them I'm not coming back."
           ]
         },
         {
@@ -1822,7 +1822,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "He turns, sees you, and is gone into a side street before you can say his name.",
+              "text": "He turns, sees you, and vanishes down a side street before you can call his name.",
               "italic": true,
               "color": "gray"
             }
@@ -1860,7 +1860,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Father Tobin. Old, stubborn, and three days late. The wild country isn't kind to the old or the stubborn. Bring food."
+            "Father Tobin. He's old, stubborn and three days late. The wilds aren't kind to people who are old or stubborn. Bring him some food."
           ]
         },
         {
@@ -2109,8 +2109,8 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "A child. Nine nights without sleep, and when she does sleep she screams.",
-            "Sit with her. Sleep. Go into her dream and drive it out. I'll keep watch over both of you."
+            "There's a girl who hasn't slept in nine nights. When she does fall asleep, she screams.",
+            "Sit with her and fall asleep. Go into her dream and drive the thing out. I'll watch over both of you."
           ]
         },
         {
@@ -2154,7 +2154,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "It comes apart like smoke. The room shrinks back to the size of a room. Somewhere, a child breathes out.",
+                  "text": "It falls apart like smoke. The room shrinks back to its normal size, and somewhere a child lets out a breath.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -2177,8 +2177,8 @@
                   "target": "self",
                   "speaker": "Little Mina",
                   "lines": [
-                    "It's gone. I can feel it's gone.",
-                    "...You were in my dream. You were the only one in it who didn't have a face."
+                    "It's gone. I can feel that it's gone.",
+                    "You were in my dream. You were the only one in it who didn't have a face."
                   ]
                 }
               ]
@@ -2383,7 +2383,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Three spirits, whispering. They're not dangerous yet. Listen first. Then do what you think is right."
+            "Three spirits, whispering. They aren't dangerous yet. Listen to them first, then do what you think is right."
           ]
         }
       ],
@@ -2633,7 +2633,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The proving ground. Three bouts. You won't win them all cleanly. That isn't the point."
+            "The proving ground. Three bouts. You won't win them all cleanly, and that's not the point."
           ]
         },
         {
@@ -2662,7 +2662,7 @@
               "target": "all",
               "speaker": "Arena Master Kell",
               "lines": [
-                "Bout two. Two of them. Rule: you may not leave the sand."
+                "Bout two, two opponents. Rule: you may not leave the sand."
               ]
             },
             {
@@ -2692,7 +2692,7 @@
               "target": "all",
               "speaker": "Arena Master Kell",
               "lines": [
-                "Bout three. Rule: there are no rules."
+                "Bout three. There are no rules this time."
               ]
             },
             {
@@ -2723,7 +2723,7 @@
           "target": "all",
           "speaker": "Arena Master Kell",
           "lines": [
-            "Done. Again tomorrow if you like. Nobody likes."
+            "That's it. You can come back tomorrow if you like. Nobody ever does."
           ]
         },
         {
@@ -2907,7 +2907,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Marauders, near your old valley. They hit farms at night and leave nothing standing. Find their camp."
+            "There are marauders near your old valley. They hit farms at night and burn everything. Find their camp."
           ]
         },
         {
@@ -2939,7 +2939,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "They raid after dark. Go at dusk and you'll find their fires. Until then, rest."
+            "They raid after dark. Go at dusk and you'll spot their fires. Get some rest until then."
           ]
         },
         {
@@ -3208,7 +3208,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The lighthouse needs oil and the sea doesn't care. Take the boat round the three buoys and back. The Lord of Storms watches people who do this."
+            "The lighthouse needs oil, and the sea won't wait for good weather. Take the boat around the three buoys and back. The Lord of Storms keeps an eye on people who do this."
           ]
         },
         {
@@ -3486,7 +3486,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The Grey Heron. Sank in calm water, which ships don't do. Here - this lets you breathe for a while. Don't waste it."
+            "The Grey Heron sank in calm water, and ships don't do that. Here, this will let you breathe underwater for a while. Don't waste it."
           ]
         },
         {
@@ -3699,7 +3699,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Hob's field is dying in a spiral. Land doesn't do spirals on its own. Look closely, then decide."
+            "Hob's field is dying in a spiral. Land doesn't do that by itself. Take a close look, then decide what to do."
           ]
         },
         {
@@ -3929,7 +3929,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "A cart went over on the hill. We have one bandage, one poultice, and my prayers, which are free but not infinite. Choose well."
+            "A cart overturned on the hill. We have one bandage, one poultice, and my prayers, which are free but don't stretch far. Choose carefully."
           ]
         },
         {
@@ -4189,7 +4189,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The docks. Taint has spread from a cargo nobody declared. Purge it. All of it. The Sun does not do half-measures."
+            "Something tainted came in at the docks with an undeclared cargo, and it's spreading. Purge it, all of it. The Sun doesn't do things by halves."
           ]
         },
         {
@@ -4502,7 +4502,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The market. People need to hear the Sun is still here. Someone will heckle you - someone always does. Answer well."
+            "The market. People need to hear that the Sun hasn't forgotten them. Someone will heckle you, someone always does. Answer them well."
           ]
         },
         {
@@ -4712,7 +4712,7 @@
           "speaker": "{var:mentor_name}",
           "lines": [
             "Two duties, done well. The Church keeps its promises.",
-            "When your potion has settled, come to me. There will be a formula, if you want one. There's always a formula, if you want one."
+            "Once your potion has settled, come and see me. There'll be a formula waiting if you want one."
           ]
         }
       ],
@@ -4768,7 +4768,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Sequence 8. The world has more edges than it did this morning.",
+              "text": "Sequence 8. Everything feels a little sharper than it did this morning.",
               "italic": true
             }
           ]
@@ -4785,8 +4785,8 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "You did more than was asked. That gets rewarded here, whatever else people say about us.",
-            "Let the last potion settle first. Then we'll talk about the next."
+            "You did more than we asked. Whatever people say about us, that gets rewarded here.",
+            "Let your last potion settle first. Then we can talk about the next one."
           ]
         },
         {
@@ -4838,8 +4838,8 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Remember Tom Brennan's bottle? The grey coats have sold a hundred like it. The Church seized their ledger last spring and locked it in the archive vault, and nobody has read it since.",
-            "I want names. Every buyer is a Tom Brennan waiting to happen. The vault is open to you tonight."
+            "Remember Tom Brennan's bottle? The grey coats have sold a hundred like it. The Church seized their ledger last spring and locked it in the archive vault, and nobody's read it since.",
+            "I want names. Every buyer in there is another Tom Brennan waiting to happen. The vault's open to you tonight."
           ]
         },
         {
@@ -4997,7 +4997,7 @@
               "target": "all",
               "speaker": "The Examiner",
               "lines": [
-                "Out here no one will ask what the noise was. Show me what the potion made of you."
+                "Out here, nobody will come asking about the noise. Show me what the potion has made of you."
               ]
             }
           ]
@@ -5019,7 +5019,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Passed. I owe someone money. Worth it."
+            "You passed. I bet against you, so now I owe someone money. Worth it."
           ]
         },
         {
@@ -5083,7 +5083,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Not this time. It changes nothing between us."
+            "Not this time. It doesn't change anything between us."
           ]
         },
         {
@@ -5177,7 +5177,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "He nods to you, once. As if to an equal. As if to a problem.",
+                  "text": "He gives you a single nod, the kind you'd give an equal. Or a problem.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -5218,12 +5218,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The Church has its names. I have a page that says 'east, to the coast', and nobody who will read it with me.",
+              "text": "The Church has its names. I have a page that says \"east, to the coast\", and nobody willing to look at it with me.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Not yet, anyway. I'll ask, when they owe me enough to say yes.",
+              "text": "Not yet, anyway. I'll ask once they owe me enough to say yes.",
               "color": "gray",
               "italic": true
             }
@@ -5284,12 +5284,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Three traces. A list with her name ticked off. Grey coats. East, toward the sea.",
+              "text": "Three traces: a list with her name ticked off, the grey coats, and a road heading east toward the sea.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "It isn't much. It's more than the Church ever gave me.",
+              "text": "It isn't much, but it's more than the Church ever gave me.",
               "color": "gray",
               "italic": true
             }
@@ -5328,11 +5328,11 @@
           "speaker": "{var:mentor_name}",
           "lines": [
             {
-              "text": "{var:mentor_name} isn't working. For once there's nothing to work on.",
+              "text": "{var:mentor_name} isn't working. For once there's nothing that needs doing.",
               "italic": true,
               "color": "gray"
             },
-            "Sit a moment."
+            "Sit down for a moment."
           ]
         },
         {
@@ -5348,8 +5348,8 @@
               "target": "all",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "I had a daughter. She was afraid of the dark, so I joined the people who keep it.",
-                "She grew up. She isn't afraid of anything now - not even of me. That's the part nobody warns you about."
+                "I had a daughter. She was afraid of the dark, so I joined the people who watch over it.",
+                "She grew up. These days she isn't afraid of anything, not even me. Nobody warns you about that part."
               ]
             }
           ]
@@ -5367,8 +5367,8 @@
               "target": "all",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "Lost my first ship to a squall that wasn't on any chart. Twenty men. I was the one who lived.",
-                "So I know what you're carrying, boy, girl, whatever you are. You carry it by working."
+                "I lost my first ship to a squall that wasn't on any chart. Twenty men, and I was the only one who lived.",
+                "So I know what you're carrying around. The only way to carry it is to keep working."
               ]
             }
           ]
@@ -5386,8 +5386,8 @@
               "target": "all",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right to the end.",
-                "I still don't know if I was right. I do it anyway. That is what faith costs."
+                "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right up to the end.",
+                "I still don't know if I was right. I keep doing the work anyway. That's what faith costs."
               ]
             }
           ]
@@ -5405,8 +5405,8 @@
               "target": "all",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "My mother was a midwife. Half the valley came into the world through her hands - yours too, maybe.",
-                "I think of that when I look at you. That someone was glad, the day you arrived."
+                "My mother was a midwife. Half the valley was born into her hands. Maybe you were too.",
+                "I think about that when I look at you. Someone was happy the day you were born."
               ]
             }
           ]
@@ -5424,8 +5424,8 @@
               "target": "all",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "I lost the fight that made me a Warden. Lost it badly. They promoted me because I got up.",
-                "Getting up is the whole discipline. Everything else is technique."
+                "I lost the fight that made me a Warden, and I lost it badly. They promoted me because I got back up.",
+                "Getting back up is the whole discipline. Everything else is just technique."
               ]
             }
           ]
@@ -5459,9 +5459,9 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Duties come through the board - the lectern by the shelves, there. Pick from it, or ask me. Do any five and you've earned your place properly. Do three and you'll have your next formula.",
-            "Some duties fit what your potion wants you to be. Acting it out, we call that. The potion settles faster when you do.",
-            "And every duty costs a little of your mind. Notice when it's costing too much. Rest. Pray. Come and talk to me."
+            "Duties go up on the board, the lectern by the shelves there. Pick one, or ask me. Finish five and you've properly earned your place. After three, you'll get your next formula.",
+            "Some duties suit what your potion wants you to become. We call that acting. The potion settles faster when you do it.",
+            "And every duty wears on your mind a little. Notice when it's getting to be too much. Rest, pray, or come and talk to me."
           ]
         },
         {
@@ -5591,7 +5591,7 @@
           "target": "self",
           "speaker": "Archivist Penhallow",
           "lines": [
-            "A letter. Lovely. Gloves on, voices down, no candles near the shelves. The valley records are on the left."
+            "A letter, lovely. Gloves on, voices down, and no candles near the shelves. The valley records are on the left."
           ]
         },
         {
@@ -5624,7 +5624,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Parish rolls. Your village, going back eighty years. Your mother's name; her mother's; her mother's mother - who arrived from nowhere, it says, 'with a child and no husband and a very fine voice'.",
+              "text": "Parish rolls for your village, going back eighty years. Your mother's name, her mother's, and her grandmother's, who turned up out of nowhere \"with a child, no husband and a very fine voice\".",
               "italic": true,
               "color": "gray"
             }
@@ -5656,7 +5656,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Tithe books. Paid in full, every year. And every year, in the margin, the same small mark in grey ink next to your family's name. Someone was keeping count.",
+              "text": "Tithe books. Paid in full every year. And every year there's the same small mark in grey ink in the margin next to your family's name. Someone was keeping count.",
               "italic": true,
               "color": "gray"
             }
@@ -5688,12 +5688,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A physician's notes: 'Sleeping sickness, recurrent. Mother and grandmother both. Patient hums in her sleep - an old tune, not local. Appetite unnatural. No cure attempted; it passes.'",
+              "text": "A doctor's notes: \"Sleeping sickness, recurring. Mother and grandmother both. Patient hums in her sleep, an old tune, not from around here. Unnatural appetite. No treatment tried; it passes.\"",
               "italic": true,
               "color": "gray"
             },
             {
-              "text": "It did not pass. Not this time.",
+              "text": "It didn't pass. Not this time.",
               "italic": true,
               "color": "gray"
             }
@@ -5742,17 +5742,17 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Between two parish rolls, a page that doesn't belong: births, the valley by the mill.",
+                      "text": "Tucked between two parish rolls is a page that doesn't belong there: births in the valley by the mill.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "Her name - and beside it, in grey ink, a tick. Someone checked her off a list.",
+                      "text": "Her name is on it, and next to it, in grey ink, a tick. Someone checked her off a list.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "I fold the page into my coat.",
+                      "text": "I fold the page and put it in my coat.",
                       "color": "gray",
                       "italic": true
                     }
@@ -5790,7 +5790,7 @@
           "speaker": "Elsie Marr",
           "lines": [
             "Every night. Three knocks, then one. That was his knock. Thomas always knocked like that.",
-            "I open the door and there's no one. Just wet footprints going away. Am I mad? Tell me I'm mad. It would be easier."
+            "I open the door and nobody's there, just wet footprints leading away. Am I going mad? Tell me I am. It would be easier."
           ]
         },
         {
@@ -5840,12 +5840,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Elsie's grandmother, half asleep by the fire, hums a tune - then stops.",
+                      "text": "Elsie's grandmother is dozing by the fire. She hums a tune, then stops.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "'A woman used to sing that at the market. The little ember one. Such a sad voice.' Your mother's lullaby.",
+                      "text": "\"A woman used to sing that at the market. The ember song. She had such a sad voice.\" It's your mother's lullaby.",
                       "color": "gray",
                       "italic": true
                     }
@@ -5920,7 +5920,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A beam tears loose from the crypt ceiling and comes down exactly where you were standing - and lands a hand's breadth to the side. You didn't move. You're sure you didn't move.",
+                  "text": "A beam breaks loose from the crypt ceiling and falls right where you're standing, then lands a hand's width to the side. You didn't move. You're sure you didn't.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -5971,12 +5971,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Scratched into the crypt wall, under the dust: the same shape that was cut into the ground outside our house.",
+                      "text": "Scratched into the crypt wall under the dust is the same shape that was cut into the ground outside your house.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "Fresh. Months old, not centuries.",
+                      "text": "It's fresh. Months old, not centuries.",
                       "color": "gray",
                       "italic": true
                     }
@@ -6019,7 +6019,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "The reliquary. Good. And you? A beam, you say? ...You were lucky. Be lucky less often; it attracts attention."
+            "The reliquary, good. And what about you? A beam, you say? Then you were lucky. Try not to be lucky too often, it gets you noticed."
           ]
         },
         {
@@ -6056,13 +6056,13 @@
           "speaker": "Brother Silas",
           "lines": [
             {
-              "text": "He doesn't run. He looks tired enough to sleep standing.",
+              "text": "He doesn't run. He looks so tired he could fall asleep on his feet.",
               "italic": true,
               "color": "gray"
             },
-            "You followed me well. Better than the last one.",
-            "My heresy? I read a ledger I wasn't meant to. Your church knew about your valley before it burned. Weeks before.",
-            "Do what you like with me. I've said it out loud now. That was all I wanted."
+            "You followed me well. Better than the last one did.",
+            "My heresy? I read a ledger I wasn't supposed to. Your church knew about your valley before it burned. Weeks before.",
+            "Do whatever you want with me. I've said it out loud now, and that's all I wanted."
           ]
         },
         {
@@ -6112,12 +6112,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "As you turn away, the heretic whispers: 'You've her eyes. The singing woman.'",
+                      "text": "As you turn to go, the heretic whispers: \"You have her eyes. The singing woman.\"",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "'The grey coats paid well for her. East, they said. To the sea.'",
+                      "text": "\"The grey coats paid well for her. East, they said. To the sea.\"",
                       "color": "gray",
                       "italic": true
                     }
@@ -6167,8 +6167,8 @@
               "target": "self",
               "speaker": "Father Tobin",
               "lines": [
-                "Bread. Bless you - literally, I'm afraid it's all I have left to give.",
-                "Tell them I'll walk home slowly. And tell them the shepherds saw lights going north, every night this month. Lanterns that didn't sway."
+                "Bread. Bless you, and I mean that literally, it's all I have left to give.",
+                "Tell them I'll be walking home slowly. And tell them the shepherds have seen lights heading north every night this month. Lanterns that didn't sway."
               ]
             },
             {
@@ -6192,7 +6192,7 @@
               "target": "self",
               "speaker": "Father Tobin",
               "lines": [
-                "Food... do you have any? Two loaves, even. I'm afraid I've been eating grass."
+                "Food... do you have any? Even a couple of loaves. I'm afraid I've been eating grass."
               ]
             }
           ]
@@ -6240,12 +6240,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Tobin, unasked: 'Funny thing - the night your valley burned I saw a closed carriage on the east road.'",
+                      "text": "Without being asked, Tobin says: \"Funny thing. The night your valley burned, I saw a closed carriage on the east road.\"",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "'Grey riders, horses lathered. Never stopped, never looked back.'",
+                      "text": "\"Riders in grey, horses covered in sweat. They never stopped and never looked back.\"",
                       "color": "gray",
                       "italic": true
                     }
@@ -6346,7 +6346,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "The room is the size of a church. The bed is far away and very small. Something is sitting on it, patient as furniture.",
+                      "text": "The room is as big as a church. The bed is far away and very small, and something is sitting on it, as patient as a piece of furniture.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -6365,7 +6365,7 @@
               "target": "self",
               "speaker": "Little Mina",
               "lines": [
-                "Not yet... the dream isn't ready. It's still building itself. Come back in a moment."
+                "Not yet... the dream isn't ready. It's still putting itself together. Come back in a minute."
               ]
             }
           ]
@@ -6387,7 +6387,7 @@
           "target": "self",
           "speaker": "A Pale Woman",
           "lines": [
-            "I'm waiting for the bells. They said there would be bells."
+            "I'm waiting for the bells. They told me there would be bells."
           ]
         },
         {
@@ -6411,7 +6411,7 @@
           "target": "self",
           "speaker": "A Soldier",
           "lines": [
-            "I left my post. Was the city taken? Tell me the city wasn't taken."
+            "I left my post. Did the city fall? Tell me the city didn't fall."
           ]
         },
         {
@@ -6471,7 +6471,7 @@
           "target": "self",
           "speaker": "Arena Master Kell",
           "lines": [
-            "Bout one. One opponent, a fair fight. Begin when you step on the sand."
+            "Bout one. One opponent, a fair fight. It starts when you step onto the sand."
           ]
         },
         {
@@ -6530,7 +6530,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "In the chief's strongbox: pay, in grey tokens stamped with an eye that isn't quite closed. You have seen that eye before.",
+              "text": "In the chief's strongbox there's pay in grey tokens, stamped with an eye that isn't quite shut. You've seen that eye before.",
               "italic": true,
               "color": "gray"
             }
@@ -6560,7 +6560,7 @@
           "target": "self",
           "speaker": "Harbourmaster Quill",
           "lines": [
-            "All three buoys in that? You've got salt in you somewhere."
+            "All three buoys in that weather? There's salt in you somewhere."
           ]
         },
         {
@@ -6610,7 +6610,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The water turns cold around you. Something that was a sailor a very long time ago lets go of the mast.",
+              "text": "The water goes cold around you. Something that was a sailor a very long time ago lets go of the mast.",
               "italic": true,
               "color": "gray"
             }
@@ -6674,7 +6674,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The roots aren't rotten. They're turned - every one of them growing toward the centre of the field, like iron filings to a magnet.",
+              "text": "The roots aren't rotten. They've turned, every one of them growing toward the middle of the field, like iron filings toward a magnet.",
               "italic": true,
               "color": "gray"
             }
@@ -6700,7 +6700,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The well water is clean. Cold, clear, a little sweet. Whatever this is, it isn't in the water.",
+              "text": "The well water is clean. Cold, clear and a little sweet. Whatever this is, it isn't in the water.",
               "italic": true,
               "color": "gray"
             }
@@ -6731,7 +6731,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A hand's depth down: a stone the size of a heart, carved with something like a seed with an eye in it. The soil around it is warm.",
+              "text": "A hand's depth down there's a stone about the size of a heart, carved with something like a seed with an eye in it. The soil around it is warm.",
               "italic": true,
               "color": "gray"
             },
@@ -6801,7 +6801,7 @@
           "target": "self",
           "speaker": "Bleeding Carter",
           "lines": [
-            "My arm - it won't stop -"
+            "My arm, it won't stop bleeding-"
           ]
         },
         {
@@ -6832,7 +6832,7 @@
           "target": "self",
           "speaker": "Feverish Girl",
           "lines": [
-            "Hot... everything's hot..."
+            "Hot... everything's so hot..."
           ]
         },
         {
@@ -6863,7 +6863,7 @@
           "target": "self",
           "speaker": "Frightened Old Man",
           "lines": [
-            "I'm not hurt. I'm not. I just can't stop shaking."
+            "I'm not hurt, honestly. I just can't stop shaking."
           ]
         },
         {
@@ -6887,7 +6887,7 @@
           "target": "self",
           "speaker": "A Boy",
           "lines": [
-            "I'm not one of them. I'm not. I just hid. Please."
+            "I'm not one of them, I swear. I just hid. Please."
           ]
         },
         {
@@ -6939,7 +6939,7 @@
           "target": "self",
           "speaker": "Priest",
           "lines": [
-            "Your duties come from {var:mentor_name} now, at the house. The cathedral only keeps the candles lit."
+            "Your duties come from {var:mentor_name} at the house now. All we do here is keep the candles lit."
           ]
         }
       ]
@@ -6966,8 +6966,8 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "Nothing new on the board today. Go and be a person for an afternoon - walk, eat, sleep.",
-                "Come back later. The city will still need minding."
+                "Nothing new on the board today. Go be a normal person for an afternoon. Take a walk, eat something, sleep.",
+                "Come back later. The city will still need looking after."
               ]
             }
           ],
@@ -6977,7 +6977,7 @@
               "target": "self",
               "speaker": "{var:mentor_name}",
               "lines": [
-                "The board's right there. Pick what suits you - and what suits your potion."
+                "The board's right there. Pick something that suits you, and suits your potion."
               ]
             },
             {
@@ -7016,7 +7016,7 @@
           "target": "self",
           "speaker": "Archivist Penhallow",
           "lines": [
-            "The vault. They told me you'd come. Down the back stair. Don't touch the candles; they're older than me."
+            "The vault. They told me you'd be coming. It's down the back stairs. Don't touch the candles, they're older than I am."
           ]
         },
         {
@@ -7148,12 +7148,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Names for the Church. And at the back, a page about my valley - a grey coat there before the fire, and the Church knew.",
+              "text": "Names for the Church. And at the back, a page about my valley: a grey coat was there before the fire, and the Church knew about it.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "I fold it into my coat. The names are theirs. This page is mine.",
+              "text": "I put the page in my coat. The names are theirs. This page is mine.",
               "color": "gray",
               "italic": true
             }
@@ -7186,7 +7186,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Names. Good - the watch will be busy for a month. Tom Brennan would have liked to know someone bothered."
+            "Names. Good, that'll keep the watch busy for a month. Tom Brennan would have liked knowing somebody bothered."
           ]
         },
         {
@@ -7206,7 +7206,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "...Then forget you read it. That vault is sealed for reasons above both of us. You have duties; see to them."
+            "Then forget you read it. That vault is sealed for reasons above both our heads. You have duties. Go and see to them."
           ]
         },
         {
@@ -7249,7 +7249,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7292,7 +7292,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7335,7 +7335,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7378,7 +7378,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7421,7 +7421,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7464,7 +7464,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7507,7 +7507,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7550,7 +7550,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7593,7 +7593,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7636,7 +7636,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer stands. Offers like this don't, usually."
+            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
           ]
         },
         {
@@ -7911,7 +7911,7 @@
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -7922,14 +7922,14 @@
         },
         {
           "id": "a2",
-          "text": "We pray for the morning.",
+          "text": "We pray for morning.",
           "actions": [
             {
               "type": "dialogue",
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -7944,12 +7944,12 @@
       "id": "catechism_storms",
       "speaker": "The priest",
       "lines": [
-        "The storm takes your ship. What then?"
+        "The storm sinks your ship. What then?"
       ],
       "options": [
         {
           "id": "a0",
-          "text": "I build another, and sail again.",
+          "text": "I build another one and sail again.",
           "actions": [
             {
               "type": "set_var",
@@ -7979,7 +7979,7 @@
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -7997,7 +7997,7 @@
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -8017,7 +8017,7 @@
       "options": [
         {
           "id": "a0",
-          "text": "Nothing. The light owes it an ending.",
+          "text": "Nothing but an ending.",
           "actions": [
             {
               "type": "set_var",
@@ -8047,7 +8047,7 @@
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -8065,7 +8065,7 @@
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -8080,12 +8080,12 @@
       "id": "catechism_earth",
       "speaker": "The priest",
       "lines": [
-        "What do we do with what is broken?"
+        "What do we do with things that are broken?"
       ],
       "options": [
         {
           "id": "a0",
-          "text": "Tend it until it grows again.",
+          "text": "Look after them until they grow again.",
           "actions": [
             {
               "type": "set_var",
@@ -8115,7 +8115,7 @@
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -8133,7 +8133,7 @@
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -8148,12 +8148,12 @@
       "id": "catechism_combat",
       "speaker": "The priest",
       "lines": [
-        "You are beaten. What now?"
+        "You've been beaten. What now?"
       ],
       "options": [
         {
           "id": "a0",
-          "text": "I get up.",
+          "text": "I get back up.",
           "actions": [
             {
               "type": "set_var",
@@ -8176,14 +8176,14 @@
         },
         {
           "id": "a1",
-          "text": "I learn why I lost.",
+          "text": "I work out why I lost.",
           "actions": [
             {
               "type": "dialogue",
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -8194,14 +8194,14 @@
         },
         {
           "id": "a2",
-          "text": "I find a stronger ally.",
+          "text": "I find someone stronger to stand with.",
           "actions": [
             {
               "type": "dialogue",
               "target": "self",
               "speaker": "The priest",
               "lines": [
-                "That is an answer. It is not ours. Think, and try again."
+                "That's an answer, but it isn't ours. Think it over and try again."
               ]
             },
             {
@@ -8221,7 +8221,7 @@
       "options": [
         {
           "id": "comfort",
-          "text": "Sit with her. Tonight, you'll open the door together.",
+          "text": "Sit with her tonight and open the door together",
           "actions": [
             {
               "type": "dialogue",
@@ -8229,7 +8229,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "You sit with her until the knock comes. Three, then one. You open the door together. Wet footprints - leading away, toward the harbour, and fading.",
+                  "text": "You sit with her until the knock comes. Three, then one. You open the door together. There are wet footprints leading away toward the harbour, already fading.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -8241,7 +8241,7 @@
               "speaker": "Elsie Marr",
               "lines": [
                 "He was saying goodbye, wasn't he? He always hated leaving without saying it.",
-                "Thank you. I think he can stop now."
+                "Thank you. I think he can rest now."
               ]
             },
             {
@@ -8269,11 +8269,11 @@
               "speaker": "Elsie Marr",
               "lines": [
                 {
-                  "text": "She listens. Then she is very, very frightened, in a way she wasn't before.",
+                  "text": "She listens, and you can see her becoming afraid in a way she wasn't before.",
                   "italic": true,
                   "color": "gray"
                 },
-                "...I'll sleep at my sister's. Please go."
+                "I'll stay at my sister's tonight. Please go."
               ]
             },
             {
@@ -8289,16 +8289,16 @@
         },
         {
           "id": "dismiss",
-          "text": "Tell her it's grief, and to see a doctor",
+          "text": "Tell her it's grief and she should see a doctor",
           "actions": [
             {
               "type": "dialogue",
               "target": "self",
               "speaker": "Elsie Marr",
               "lines": [
-                "Grief. Yes. Everyone says that.",
+                "Grief. Yes. That's what everyone says.",
                 {
-                  "text": "She closes the door gently. Behind it, you hear her pull a chair up to it, to wait.",
+                  "text": "She closes the door gently. Through it, you hear her pull a chair up to it so she can wait.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -8356,7 +8356,7 @@
               "target": "self",
               "speaker": "Brother Silas",
               "lines": [
-                "...Thank you. Look for the ledger. It's real."
+                "Thank you. Look for the ledger. It's real."
               ]
             },
             {
@@ -8382,14 +8382,14 @@
         },
         {
           "id": "informant",
-          "text": "Let him go - if he keeps telling you what he reads",
+          "text": "Let him go, if he keeps telling you what he reads",
           "actions": [
             {
               "type": "dialogue",
               "target": "self",
               "speaker": "Brother Silas",
               "lines": [
-                "A heretic with a patron. How modern. Very well."
+                "A heretic with a patron. How fashionable. Very well."
               ]
             },
             {
@@ -8420,7 +8420,7 @@
       "speaker": "A Pale Woman",
       "lines": [
         {
-          "text": "The whisper waits.",
+          "text": "The whispering spirit waits.",
           "italic": true,
           "color": "gray"
         }
@@ -8428,7 +8428,7 @@
       "options": [
         {
           "id": "soothe",
-          "text": "Soothe it - tell it what it needs to hear",
+          "text": "Calm it by telling it what it needs to hear",
           "actions": [
             {
               "type": "dialogue",
@@ -8436,7 +8436,7 @@
               "speaker": "A Pale Woman",
               "lines": [
                 {
-                  "text": "It listens, and goes quiet, and then it is simply not there.",
+                  "text": "It listens and goes quiet, and then it's just gone.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -8490,7 +8490,7 @@
       "speaker": "A Soldier",
       "lines": [
         {
-          "text": "The whisper waits.",
+          "text": "The whispering spirit waits.",
           "italic": true,
           "color": "gray"
         }
@@ -8498,7 +8498,7 @@
       "options": [
         {
           "id": "soothe",
-          "text": "Soothe it - tell it what it needs to hear",
+          "text": "Calm it by telling it what it needs to hear",
           "actions": [
             {
               "type": "dialogue",
@@ -8506,7 +8506,7 @@
               "speaker": "A Soldier",
               "lines": [
                 {
-                  "text": "It listens, and goes quiet, and then it is simply not there.",
+                  "text": "It listens and goes quiet, and then it's just gone.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -8560,12 +8560,12 @@
       "speaker": "A Child",
       "lines": [
         {
-          "text": "The whisper waits.",
+          "text": "The whispering spirit waits.",
           "italic": true,
           "color": "gray"
         },
         {
-          "text": "For a moment you think it means your mother. Then you think it means its own.",
+          "text": "For a moment you think it means your mother. Then you realise it means its own.",
           "italic": true,
           "color": "gray"
         }
@@ -8573,7 +8573,7 @@
       "options": [
         {
           "id": "soothe",
-          "text": "Soothe it - tell it what it needs to hear",
+          "text": "Calm it by telling it what it needs to hear",
           "actions": [
             {
               "type": "dialogue",
@@ -8581,7 +8581,7 @@
               "speaker": "A Child",
               "lines": [
                 {
-                  "text": "It listens, and goes quiet, and then it is simply not there.",
+                  "text": "It listens and goes quiet, and then it's just gone.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -8646,7 +8646,7 @@
               "target": "self",
               "speaker": "Hob Wainwright",
               "lines": [
-                "Burn... no. No, it's a year's work. There has to be another way."
+                "Burn it? No. That's a whole year's work. There has to be another way."
               ]
             },
             {
@@ -8664,7 +8664,7 @@
               "target": "self",
               "speaker": "Hob Wainwright",
               "lines": [
-                "The well? The water's the only good thing left. You looked - you said it was clean."
+                "The well? The water's the only good thing I've got left. You checked it yourself, you said it was clean."
               ]
             },
             {
@@ -8675,7 +8675,7 @@
         },
         {
           "id": "idol",
-          "text": "Lift the stone out and give it to the Church; bless the soil",
+          "text": "Dig up the stone, give it to the Church and bless the soil",
           "actions": [
             {
               "type": "dialogue",
@@ -8683,11 +8683,11 @@
               "speaker": "Hob Wainwright",
               "lines": [
                 {
-                  "text": "He prays with you, clumsily, over the hole where the stone was.",
+                  "text": "He prays with you, a little awkwardly, over the hole where the stone was.",
                   "italic": true,
                   "color": "gray"
                 },
-                "...It's colder now. The good kind of cold. Thank you."
+                "It feels colder now. The good kind of cold. Thank you."
               ]
             },
             {
@@ -8748,7 +8748,7 @@
               "target": "self",
               "speaker": "Bleeding Carter",
               "lines": [
-                "...Better. Thank you."
+                "That's better. Thank you."
               ]
             },
             {
@@ -8787,7 +8787,7 @@
               "target": "self",
               "speaker": "Bleeding Carter",
               "lines": [
-                "It... helps a little. Not where it hurts."
+                "It helps a little. Just not where it hurts."
               ]
             },
             {
@@ -8803,7 +8803,7 @@
         },
         {
           "id": "prayer",
-          "text": "Use the prayer",
+          "text": "Pray for them",
           "visible_if": {
             "type": "var",
             "name": "used_prayer",
@@ -8830,7 +8830,7 @@
               "target": "self",
               "speaker": "Bleeding Carter",
               "lines": [
-                "It... helps a little. Not where it hurts."
+                "It helps a little. Just not where it hurts."
               ]
             },
             {
@@ -8886,7 +8886,7 @@
               "target": "self",
               "speaker": "Feverish Girl",
               "lines": [
-                "It... helps a little. Not where it hurts."
+                "It helps a little. Just not where it hurts."
               ]
             },
             {
@@ -8929,7 +8929,7 @@
               "target": "self",
               "speaker": "Feverish Girl",
               "lines": [
-                "...Better. Thank you."
+                "That's better. Thank you."
               ]
             },
             {
@@ -8941,7 +8941,7 @@
         },
         {
           "id": "prayer",
-          "text": "Use the prayer",
+          "text": "Pray for them",
           "visible_if": {
             "type": "var",
             "name": "used_prayer",
@@ -8968,7 +8968,7 @@
               "target": "self",
               "speaker": "Feverish Girl",
               "lines": [
-                "It... helps a little. Not where it hurts."
+                "It helps a little. Just not where it hurts."
               ]
             },
             {
@@ -9024,7 +9024,7 @@
               "target": "self",
               "speaker": "Frightened Old Man",
               "lines": [
-                "It... helps a little. Not where it hurts."
+                "It helps a little. Just not where it hurts."
               ]
             },
             {
@@ -9067,7 +9067,7 @@
               "target": "self",
               "speaker": "Frightened Old Man",
               "lines": [
-                "It... helps a little. Not where it hurts."
+                "It helps a little. Just not where it hurts."
               ]
             },
             {
@@ -9083,7 +9083,7 @@
         },
         {
           "id": "prayer",
-          "text": "Use the prayer",
+          "text": "Pray for them",
           "visible_if": {
             "type": "var",
             "name": "used_prayer",
@@ -9110,7 +9110,7 @@
               "target": "self",
               "speaker": "Frightened Old Man",
               "lines": [
-                "...Better. Thank you."
+                "That's better. Thank you."
               ]
             },
             {
@@ -9127,7 +9127,7 @@
       "speaker": "A Boy",
       "lines": [
         {
-          "text": "Your orders were 'all of it'.",
+          "text": "Your orders said \"all of it\".",
           "italic": true,
           "color": "gray"
         }
@@ -9142,7 +9142,7 @@
               "target": "self",
               "speaker": "A Boy",
               "lines": [
-                "Thank you - thank you -"
+                "Thank you, thank you-"
               ]
             },
             {
@@ -9172,7 +9172,7 @@
         },
         {
           "id": "inquisition",
-          "text": "Hand him to the Inquisition to be examined",
+          "text": "Hand him over to the Inquisition for examination",
           "actions": [
             {
               "type": "dialogue",
@@ -9180,7 +9180,7 @@
               "speaker": "A Boy",
               "lines": [
                 {
-                  "text": "He doesn't fight. That's the worst part.",
+                  "text": "He doesn't fight it. That's the worst part.",
                   "italic": true,
                   "color": "gray"
                 }
@@ -9247,7 +9247,7 @@
         },
         {
           "id": "a2",
-          "text": "...I don't know.",
+          "text": "I don't know.",
           "actions": [
             {
               "type": "show_choice",
@@ -9266,7 +9266,7 @@
       "options": [
         {
           "id": "a0",
-          "text": "We burn what devours people. Questions we answer - like this one.",
+          "text": "We burn things that devour people. Questions we answer, like yours.",
           "actions": [
             {
               "type": "add_var",
@@ -9310,7 +9310,7 @@
       "options": [
         {
           "id": "a0",
-          "text": "Don't. Watch what we do, and judge that.",
+          "text": "Don't. Watch what we do and judge us by that.",
           "actions": [
             {
               "type": "add_var",
@@ -9331,9 +9331,9 @@
                   "target": "self",
                   "speaker": "A Heckler",
                   "lines": [
-                    "...Fine. Fine! That was a decent answer.",
+                    "Alright. Alright! That was a decent answer.",
                     {
-                      "text": "The crowd laughs - with you, this time.",
+                      "text": "The crowd laughs, and this time they're laughing with you.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -9353,7 +9353,7 @@
                   "lines": [
                     "Ha! Listen to that.",
                     {
-                      "text": "The crowd drifts away, unconvinced.",
+                      "text": "The crowd drifts off, unconvinced.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -9385,9 +9385,9 @@
                   "target": "self",
                   "speaker": "A Heckler",
                   "lines": [
-                    "...Fine. Fine! That was a decent answer.",
+                    "Alright. Alright! That was a decent answer.",
                     {
-                      "text": "The crowd laughs - with you, this time.",
+                      "text": "The crowd laughs, and this time they're laughing with you.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -9407,7 +9407,7 @@
                   "lines": [
                     "Ha! Listen to that.",
                     {
-                      "text": "The crowd drifts away, unconvinced.",
+                      "text": "The crowd drifts off, unconvinced.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -9444,9 +9444,9 @@
                   "target": "self",
                   "speaker": "A Heckler",
                   "lines": [
-                    "...Fine. Fine! That was a decent answer.",
+                    "Alright. Alright! That was a decent answer.",
                     {
-                      "text": "The crowd laughs - with you, this time.",
+                      "text": "The crowd laughs, and this time they're laughing with you.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -9466,7 +9466,7 @@
                   "lines": [
                     "Ha! Listen to that.",
                     {
-                      "text": "The crowd drifts away, unconvinced.",
+                      "text": "The crowd drifts off, unconvinced.",
                       "italic": true,
                       "color": "gray"
                     }
@@ -9487,7 +9487,7 @@
       "speaker": "The priest",
       "lines": [
         {
-          "text": "The week's duties, in a careful hand. Any four. Acting duties fit your potion.",
+          "text": "This week's duties, written in neat handwriting. Any four will do. Acting duties suit your potion.",
           "italic": true,
           "color": "gray"
         },
@@ -9932,8 +9932,8 @@
       "id": "church_trial_offer",
       "speaker": "{var:mentor_name}",
       "lines": [
-        "There's an old custom. The Trial of the Potion. Few initiates take it this early; fewer pass.",
-        "Pass it, and the next formula is yours tonight. Fail, and you wait - nothing more."
+        "There's an old custom called the Trial of the Potion. Hardly any initiates take it this early, and even fewer pass.",
+        "Pass it and you'll have the next formula tonight. Fail and you'll just have to wait, that's all."
       ],
       "options": [
         {
@@ -10008,8 +10008,8 @@
       "id": "offer_church_advance8",
       "speaker": "{var:mentor_name}",
       "lines": [
-        "Your potion has settled. I can feel it from here.",
-        "The Church will give you the next formula, and what we have of its makings. Take it, and the Church will ask things of you. That's how it works."
+        "Your potion has settled. I can tell from here.",
+        "The Church will give you the next formula and whatever ingredients we have for it. If you take it, the Church will ask things of you in return. That's how it works."
       ],
       "options": [
         {
@@ -10044,7 +10044,7 @@
         },
         {
           "id": "refuse",
-          "text": "Refuse - find it yourself",
+          "text": "Refuse and find it myself",
           "actions": [
             {
               "type": "set_var",
@@ -10067,7 +10067,7 @@
                   "italic": true
                 },
                 {
-                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "text": "Formulas get sold, and formulas get hidden. Someone in this city knows where.",
                   "color": "gray",
                   "italic": true
                 }
@@ -10143,8 +10143,8 @@
       "id": "offer_church_advance7",
       "speaker": "{var:mentor_name}",
       "lines": [
-        "Settled again. Good.",
-        "The Sequence 7 formula is yours if you want it. So is the debt. The Church never forgets a debt, and never calls it one."
+        "It's settled again. Good.",
+        "The Sequence 7 formula is yours if you want it, and so is the debt. The Church never forgets a debt, even if it never calls it one."
       ],
       "options": [
         {
@@ -10179,7 +10179,7 @@
         },
         {
           "id": "refuse",
-          "text": "Refuse - find it yourself",
+          "text": "Refuse and find it myself",
           "actions": [
             {
               "type": "set_var",
@@ -10202,7 +10202,7 @@
                   "italic": true
                 },
                 {
-                  "text": "Formulas are sold. Formulas are hidden. Somebody in this city knows where.",
+                  "text": "Formulas get sold, and formulas get hidden. Someone in this city knows where.",
                   "color": "gray",
                   "italic": true
                 }

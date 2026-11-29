@@ -602,12 +602,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Three days of nobody saying it out loud, and then everybody saying it at once: a sealed carriage, grey coats, the east road.",
+              "text": "For three days nobody said it out loud, and then everyone was saying it at once: a sealed carriage, grey coats, the east road.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "If I wait for permission, she'll be across the edge of the map before I get it.",
+              "text": "If I wait for permission, she'll be off the edge of the map before I get it.",
               "color": "gray",
               "italic": true
             }
@@ -889,12 +889,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Rope across the road. A brazier. A yellow flag, the kind they hang for plague.",
+              "text": "A rope across the road, a brazier, and a yellow flag, the kind they hang out for plague.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Behind it, the cobbles have grown something. Soft, grey-green, moving very slightly when nothing else is.",
+              "text": "Past the rope, something is growing on the cobbles. It's soft and grey-green, and it moves slightly even when nothing else does.",
               "color": "gray",
               "italic": true
             }
@@ -913,7 +913,7 @@
               "target": "all",
               "speaker": "{var:companion_name}",
               "lines": [
-                "The Order had a cart through here a week ago. The report doesn't say why it stopped."
+                "The Order sent a cart through here a week ago. The report doesn't say why it stopped."
               ]
             }
           ]
@@ -931,7 +931,7 @@
               "target": "all",
               "speaker": "{var:companion_name}",
               "lines": [
-                "Quarantine flag. Nobody's sent a priest. That's either neglect or an order."
+                "A quarantine flag, and nobody's sent a priest. Either someone forgot, or someone gave orders."
               ]
             }
           ]
@@ -949,7 +949,7 @@
               "target": "all",
               "speaker": "{var:companion_name}",
               "lines": [
-                "Plague towns are good for business. Nobody counts what goes missing."
+                "Plague towns are good for business. Nobody keeps track of what goes missing."
               ]
             }
           ]
@@ -982,8 +982,8 @@
               "target": "all",
               "speaker": "Ada Ashdown",
               "lines": [
-                "You're not from the Church. You're not from the doctor either.",
-                "It's Elias. It started in his hands. Now the floor grows where he sleeps.",
+                "You're not from the Church. And you're not from the doctor either.",
+                "It's Elias. It started in his hands. Now the floor grows wherever he sleeps.",
                 "Please. Don't let them take the baby."
               ]
             },
@@ -1023,7 +1023,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The growth outside started here. Not with the father. It's the child it's reaching for.",
+                  "text": "The growth outside started here, and not with the father. It's reaching for the child.",
                   "color": "gray",
                   "italic": true
                 },
@@ -1092,7 +1092,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Claws close on my arm, hard enough to break it - and slip, as if they found nothing there to hold.",
+                  "text": "Claws close on my arm, hard enough to break it, then slip off as if there was nothing there to grab.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1276,8 +1276,8 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "You're inner circle now. They'll open the gate for you. Just... don't look at anything too long.",
-                "The people here notice when someone has doubts."
+                "You're in the inner circle now, so they'll open the gate for you. Just try not to stare at anything for too long.",
+                "People here notice when someone's having doubts."
               ]
             },
             {
@@ -1286,7 +1286,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I walk in as one of them. The trick will be walking out the same way.",
+                  "text": "I'm walking in as one of them. The hard part will be walking out the same way.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1307,8 +1307,8 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "The Church has a man in the stables and a blessing in this vial - incense that slides eyes off you.",
-                "We go in quiet. If quiet fails, we go in loud. I prefer quiet."
+                "The Church has a man in the stables, and this vial holds a blessed incense that makes people's eyes slide right off you.",
+                "We go in quietly. If that fails, we go in loud. I'd rather it stayed quiet."
               ]
             },
             {
@@ -1345,8 +1345,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "A fortress. Lovely. Crane lent me his keys - the skeleton ones - and a bottle of something that smokes.",
-                "Heist rules: nobody gets hurt who doesn't have to, and we're gone before anyone counts the spoons."
+                "A fortress. Lovely. Crane lent me his skeleton keys and a bottle of something that smokes.",
+                "Heist rules: nobody gets hurt who doesn't need to, and we're gone before anyone counts the spoons."
               ]
             },
             {
@@ -1620,7 +1620,7 @@
                   "target": "all",
                   "speaker": "Sister Lumen",
                   "lines": [
-                    "Grey Haven. They will move her at the harbour of lost ships. Go carefully - the sea there is listening."
+                    "Grey Haven. They're going to move her at the harbour of lost ships. Be careful there. The sea listens."
                   ]
                 },
                 {
@@ -1752,7 +1752,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "One patrol stares straight at me from three paces. He blinks, frowns, and walks on, like I was a coat on a hook.",
+              "text": "One guard stares right at me from three steps away. He blinks, frowns and walks on, like I'm a coat hanging on a hook.",
               "color": "gray",
               "italic": true
             }
@@ -1944,7 +1944,7 @@
               "target": "all",
               "speaker": "{var:companion_name}",
               "lines": [
-                "Grey Haven. The Order uses it because nobody else will."
+                "Grey Haven. The Order uses it because nobody else will go there."
               ]
             }
           ]
@@ -1962,7 +1962,7 @@
               "target": "all",
               "speaker": "{var:companion_name}",
               "lines": [
-                "The Church lost two ships here last decade. Neither of them sank."
+                "The Church lost two ships here in the last ten years. Neither of them sank."
               ]
             }
           ]
@@ -1980,7 +1980,7 @@
               "target": "all",
               "speaker": "{var:companion_name}",
               "lines": [
-                "I hate the sea. The sea hates me back. It's very healthy."
+                "I hate the sea, and the sea hates me back. It's a very healthy relationship."
               ]
             }
           ]
@@ -2000,12 +2000,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Fog so thick the lamps make halos instead of light.",
+                  "text": "The fog is so thick the lamps just make halos instead of light.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "Ships at the piers with nobody aboard. One of them has a name I can't read, though the letters are plain.",
+                  "text": "Ships tied up at the piers with nobody aboard. One of them has a name I can't read, even though the letters are perfectly clear.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2058,12 +2058,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The water at the end of the pier goes flat. No waves, no lapping. Then it bulges, like something under it is breathing in.",
+                  "text": "The water at the end of the pier goes flat. No waves, no lapping. Then it swells, like something underneath is taking a breath.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "Far out, the fog stands up like cliffs. Something in it is larger than the ships.",
+                  "text": "Far out, the fog rises up like a wall of cliffs. There's something in it bigger than the ships.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2169,7 +2169,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "A wave comes over the pier and takes the rail, the lamp, the drowned thing beside me. Not me. It parts like I'm a post.",
+                  "text": "A wave washes over the pier and takes the rail, the lamp, and the drowned thing beside me, but not me. It splits around me like I'm a post.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2314,7 +2314,7 @@
           "target": "all",
           "speaker": "Dace Morrow",
           "lines": [
-            "Fine - fine! The yard past the breakwater. The black ship. Go and die there, then."
+            "Fine, fine! The yard past the breakwater. The black ship. Go and get yourself killed, then."
           ]
         },
         {
@@ -2370,8 +2370,8 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "Orders came while you slept. We're on the escort now - officially. Post by the sealed carriage.",
-                "...I wasn't going to tell you that I'm supposed to watch you. I'm telling you now. Make of it what you like."
+                "Orders came in while you were asleep. We're officially on the escort now, posted by the sealed carriage.",
+                "I wasn't going to tell you this, but I'm supposed to be watching you. I'm telling you now. Make of that what you will."
               ]
             }
           ]
@@ -2389,8 +2389,8 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "A task force made the coast last night: three of ours, good ones. They'll go in with us.",
-                "Wards first, then the carriage. If it goes bad we fall back to the breakwater."
+                "A task force reached the coast last night. Three of ours, good people. They're going in with us.",
+                "Wards first, then the carriage. If it goes wrong, we fall back to the breakwater."
               ]
             },
             {
@@ -2420,8 +2420,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Wards on the approach, guards on the posts, a clock on the signal box ticking down to boarding.",
-                "You get her out. I'll be... nearby. Probably."
+                "Wards on the approach, guards at their posts, and a clock on the signal box counting down to boarding.",
+                "You get her out. I'll be nearby. Probably."
               ]
             }
           ]
@@ -2644,12 +2644,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Inside: a narrow bed, chains, a soul lamp that makes everything blue.",
+                  "text": "Inside there's a narrow bed, chains, and a soul lamp that turns everything blue.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "She's sitting against the wall, bound at the wrists. Sedated. Thinner. Part of her neck and one hand have gone grey and rooted, like the cobbles in Hollowmere.",
+                  "text": "She's sitting against the wall with her wrists tied. She's been drugged, and she's thinner. Part of her neck and one hand have turned grey and rooted, like the cobbles in Hollowmere.",
                   "color": "gray",
                   "italic": true
                 },
@@ -2886,12 +2886,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "His blade comes for my throat. It should land. Everything says it lands.",
+                  "text": "His blade comes for my throat. It should land. Everything says it's going to land.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "It doesn't. It slides past, like the world flinched.",
+                  "text": "It doesn't. It slides past, as if the world flinched.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2905,12 +2905,12 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "His blade goes through me. Through where I was.",
+                  "text": "His blade goes right through me, through where I was standing.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "The wound does not open.",
+                  "text": "The wound doesn't open.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2924,7 +2924,7 @@
           "speaker": "Marek Sallow",
           "lines": [
             {
-              "text": "He stops. For the first time, he looks unsure. He changes his grip - favouring his left - as if the world has moved the floor.",
+              "text": "He stops, and for the first time he looks unsure. He shifts his grip and leans on his left side, like the floor has moved under him.",
               "color": "gray",
               "italic": true
             },
@@ -2979,11 +2979,11 @@
               "lines": [
                 "Sallow. Stop.",
                 {
-                  "text": "The Figure, on the signal box. He saw it. His hood can't hide that his hands are shaking.",
+                  "text": "The Figure is standing on the signal box. He saw it. His hood can't hide that his hands are shaking.",
                   "color": "gray",
                   "italic": true
                 },
-                "That should have killed you. I watched it. It should have killed you."
+                "That should have killed you. I watched it happen. It should have killed you."
               ]
             }
           ]
@@ -3006,7 +3006,7 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "Take her aboard. Now. ...And you - go. Before I have to decide what you are."
+                "Get her aboard. Now. And you, go, before I have to decide what you are."
               ]
             },
             {
@@ -3094,7 +3094,7 @@
                   "target": "all",
                   "speaker": "Nell Ashby",
                   "lines": [
-                    "I'm sorry. Hester told me to report everything you did. I did. Every night.",
+                    "I'm sorry. Hester told me to report everything you did, and I did. Every night.",
                     "I'm going back. Don't follow me. Please."
                   ]
                 },
@@ -3114,7 +3114,7 @@
                   "target": "all",
                   "speaker": "Nell Ashby",
                   "lines": [
-                    "You stayed at your post. I'll put that in the report. I'll put that first."
+                    "You stayed at your post. I'll put that in the report. I'll put it first."
                   ]
                 }
               ]
@@ -3144,7 +3144,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Wren is gone. I didn't see her go. Somehow that's worse.",
+                  "text": "Wren's gone. I didn't see her leave, and somehow that's worse.",
                   "color": "gray",
                   "italic": true
                 }
@@ -3186,7 +3186,7 @@
               "target": "all",
               "speaker": "Sister Lumen",
               "lines": [
-                "You called. Or something in you did. Take my hand, and don't look at the light."
+                "You called, or something inside you did. Take my hand, and don't look at the light."
               ]
             },
             {
@@ -3207,7 +3207,7 @@
                   "target": "all",
                   "speaker": "Gideon Rook",
                   "lines": [
-                    "Go with her! I'm right behind you - I'm right behind you."
+                    "Go with her! I'm right behind you, I promise."
                   ]
                 }
               ]
@@ -3237,8 +3237,8 @@
                   "target": "all",
                   "speaker": "Gideon Rook",
                   "lines": [
-                    "Breakwater. Run. I'll hold the gangway.",
-                    "Twenty-two years. Not a bad number. Go!"
+                    "Head for the breakwater. Run. I'll hold the gangway.",
+                    "Twenty-two years. Not a bad run. Go!"
                   ]
                 },
                 {
@@ -3251,7 +3251,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "I run. Behind me, the sound of a man doing the last thing he'll do, very well.",
+                      "text": "I run. Behind me I can hear a man doing the last thing he'll ever do, and doing it well.",
                       "color": "gray",
                       "italic": true
                     }
@@ -3419,8 +3419,8 @@
                   "target": "all",
                   "speaker": "Maud Teague",
                   "lines": [
-                    "Easy. A woman in a white shawl carried you to my door, walked straight back into the fog, and left you on my bed like a parcel.",
-                    "Orla's sister, I am. She said you'd come one way or another. She didn't say it'd be like this."
+                    "Easy now. A woman in a white shawl carried you to my door, walked straight back into the fog, and left you on my bed like a parcel.",
+                    "I'm Orla's sister. She said you'd turn up one way or another. She didn't say it would be like this."
                   ]
                 }
               ],
@@ -3438,8 +3438,8 @@
                       "target": "all",
                       "speaker": "Maud Teague",
                       "lines": [
-                        "Easy. You came out of nothing, on my floor, in the middle of the night. Took ten years off me.",
-                        "Orla - my sister - said you'd find your way here. She didn't say you'd find it through the wall."
+                        "Easy now. You appeared out of nowhere on my floor in the middle of the night. Took ten years off my life.",
+                        "Orla, my sister, said you'd find your way here. She didn't say you'd come through the wall."
                       ]
                     }
                   ],
@@ -3449,8 +3449,8 @@
                       "target": "all",
                       "speaker": "Maud Teague",
                       "lines": [
-                        "Easy. My sister found you on the breakwater with your knees gone and dragged you here in a fish cart.",
-                        "Orla says your friend held the gangway long enough. Long enough is all anyone gets."
+                        "Easy now. My sister found you on the breakwater, too weak to stand, and brought you here in a fish cart.",
+                        "Orla says your friend held the gangway long enough. That's all any of us get, in the end."
                       ]
                     }
                   ]
@@ -3501,9 +3501,9 @@
               "target": "all",
               "speaker": "Pilot Orla Teague",
               "lines": [
-                "The black ship sailed at dawn. Straight at the wall. I watched it from the lighthouse till the fog closed.",
-                "Nothing comes back out of there. Not ships. Not people.",
-                "...Except you keep coming back out of things, don't you."
+                "The black ship sailed at dawn, straight for the wall. I watched it from the lighthouse until the fog closed in.",
+                "Nothing comes back out of there. No ships, no people.",
+                "Except you seem to keep coming back out of things, don't you?"
               ]
             },
             {
@@ -3605,8 +3605,8 @@
                           "target": "all",
                           "speaker": "Wren",
                           "lines": [
-                            "Don't look at me like that. I ran. That's what I said I'd do.",
-                            "...I also went to Crane and bought you this. On credit. Your credit. You're welcome."
+                            "Don't look at me like that. I ran. I told you I would.",
+                            "I also went to Crane and bought you this. On credit. Your credit. You're welcome."
                           ]
                         },
                         {
@@ -3666,7 +3666,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The black ship sailed east, into weather no sane captain sails: the Berserk Sea.",
+              "text": "The black ship sailed east, into weather no sane captain would sail through: the Berserk Sea.",
               "color": "gray",
               "italic": true
             },
@@ -3676,7 +3676,7 @@
               "italic": true
             },
             {
-              "text": "I'm not strong enough to follow. Not yet.",
+              "text": "I'm not strong enough to follow her. Not yet.",
               "color": "gray",
               "italic": true
             }
@@ -3727,9 +3727,9 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "You're going after the convoy. Don't deny it; you've had the look for three days.",
-            "Good. So are we. Officially, you'll follow at a distance, observe, report. Unofficially - also that.",
-            "Take Initiate Ashby. She's keen. Keen is useful. Keen also writes everything down."
+            "You're going after the convoy. Don't bother denying it, you've had that look for three days.",
+            "Good, so are we. Officially, you'll follow at a distance, watch and report. Unofficially, the same.",
+            "Take Initiate Ashby with you. She's eager, and that's useful. She also writes everything down."
           ]
         },
         {
@@ -3772,8 +3772,8 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "Initiate Ashby, assigned to assist. I've read your file. Twice.",
-                "...That came out wrong. I'm glad to be here. Really."
+                "Initiate Ashby, assigned to assist you. I've read your file. Twice.",
+                "That came out wrong. I'm glad to be here. Really."
               ]
             }
           ]
@@ -3939,8 +3939,8 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "Rook. Twenty-two years in the Church's service, nine of them in places the Church won't name.",
-                "You'll do as I say when I say it, and you'll be alive at the end. Those two things are related."
+                "Rook. Twenty-two years in the Church's service, nine of them in places the Church won't put a name to.",
+                "Do what I say when I say it, and you'll still be alive at the end. The two are connected."
               ]
             }
           ]
@@ -3989,8 +3989,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Right. Rules: I'm not your friend, I'm not your bodyguard, and if it goes bad I'm gone.",
-                "...I'll probably still be there. Don't tell anyone."
+                "Right, rules. I'm not your friend, I'm not your bodyguard, and if it goes bad, I'm gone.",
+                "I'll probably still be around. Don't tell anyone."
               ]
             }
           ]
@@ -4038,7 +4038,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "You have your leave. On paper it's an inquiry into the grey-coat trade on the east road - so the Church sends Gideon Rook with you, and Rook writes the reports.",
+            "You have your leave. On paper, it's an investigation into the grey-coat trade on the east road, so the Church is sending Gideon Rook with you, and Rook writes the reports.",
             "Rook has buried more Beyonders than you've met. Listen to him. And come back."
           ]
         },
@@ -4082,8 +4082,8 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "Initiate Ashby, assigned to assist. I've read your file. Twice.",
-                "...That came out wrong. I'm glad to be here. Really."
+                "Initiate Ashby, assigned to assist you. I've read your file. Twice.",
+                "That came out wrong. I'm glad to be here. Really."
               ]
             }
           ]
@@ -4249,8 +4249,8 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "Rook. Twenty-two years in the Church's service, nine of them in places the Church won't name.",
-                "You'll do as I say when I say it, and you'll be alive at the end. Those two things are related."
+                "Rook. Twenty-two years in the Church's service, nine of them in places the Church won't put a name to.",
+                "Do what I say when I say it, and you'll still be alive at the end. The two are connected."
               ]
             }
           ]
@@ -4299,8 +4299,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Right. Rules: I'm not your friend, I'm not your bodyguard, and if it goes bad I'm gone.",
-                "...I'll probably still be there. Don't tell anyone."
+                "Right, rules. I'm not your friend, I'm not your bodyguard, and if it goes bad, I'm gone.",
+                "I'll probably still be around. Don't tell anyone."
               ]
             }
           ]
@@ -4342,8 +4342,8 @@
           "target": "all",
           "speaker": "Envoy Mireille Cask",
           "lines": [
-            "You helped us at the Memorial. As an outsider. The Church remembers - as an outsider.",
-            "Which is why I can lend you a man without asking anyone. Gideon Rook. Try not to get him killed; I owe him money."
+            "You helped us at the Memorial, as an outsider. The Church remembers that, and it remembers you as an outsider.",
+            "Which is why I can lend you a man without asking anyone's permission. Gideon Rook. Try not to get him killed, I owe him money."
           ]
         },
         {
@@ -4386,8 +4386,8 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "Initiate Ashby, assigned to assist. I've read your file. Twice.",
-                "...That came out wrong. I'm glad to be here. Really."
+                "Initiate Ashby, assigned to assist you. I've read your file. Twice.",
+                "That came out wrong. I'm glad to be here. Really."
               ]
             }
           ]
@@ -4553,8 +4553,8 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "Rook. Twenty-two years in the Church's service, nine of them in places the Church won't name.",
-                "You'll do as I say when I say it, and you'll be alive at the end. Those two things are related."
+                "Rook. Twenty-two years in the Church's service, nine of them in places the Church won't put a name to.",
+                "Do what I say when I say it, and you'll still be alive at the end. The two are connected."
               ]
             }
           ]
@@ -4603,8 +4603,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Right. Rules: I'm not your friend, I'm not your bodyguard, and if it goes bad I'm gone.",
-                "...I'll probably still be there. Don't tell anyone."
+                "Right, rules. I'm not your friend, I'm not your bodyguard, and if it goes bad, I'm gone.",
+                "I'll probably still be around. Don't tell anyone."
               ]
             }
           ]
@@ -4646,9 +4646,9 @@
           "target": "all",
           "speaker": "Wren",
           "lines": [
-            "Everybody's hunting you, and you're hunting a cart. That's either brave or the dumbest thing I've seen this year.",
-            "I'm coming. Not for you. For the money in whoever's chasing it.",
-            "...Mostly for the money."
+            "Everyone's hunting you, and you're hunting a cart. That's either brave or the dumbest thing I've seen all year.",
+            "I'm coming. Not for you, for the money in whoever's chasing that cart.",
+            "Mostly for the money."
           ]
         },
         {
@@ -4691,8 +4691,8 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "Initiate Ashby, assigned to assist. I've read your file. Twice.",
-                "...That came out wrong. I'm glad to be here. Really."
+                "Initiate Ashby, assigned to assist you. I've read your file. Twice.",
+                "That came out wrong. I'm glad to be here. Really."
               ]
             }
           ]
@@ -4858,8 +4858,8 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "Rook. Twenty-two years in the Church's service, nine of them in places the Church won't name.",
-                "You'll do as I say when I say it, and you'll be alive at the end. Those two things are related."
+                "Rook. Twenty-two years in the Church's service, nine of them in places the Church won't put a name to.",
+                "Do what I say when I say it, and you'll still be alive at the end. The two are connected."
               ]
             }
           ]
@@ -4908,8 +4908,8 @@
               "target": "all",
               "speaker": "Wren",
               "lines": [
-                "Right. Rules: I'm not your friend, I'm not your bodyguard, and if it goes bad I'm gone.",
-                "...I'll probably still be there. Don't tell anyone."
+                "Right, rules. I'm not your friend, I'm not your bodyguard, and if it goes bad, I'm gone.",
+                "I'll probably still be around. Don't tell anyone."
               ]
             }
           ]
@@ -4943,7 +4943,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Soft, warm, and the wrong grey. It pulses when I lean close. Like breathing.",
+              "text": "It's soft and warm, and the wrong shade of grey. When I lean in close, it pulses, like it's breathing.",
               "color": "gray",
               "italic": true
             }
@@ -4973,7 +4973,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Bones in it. Small ones. A cat, maybe, before it was this.",
+              "text": "There are bones in it. Small ones. Maybe a cat, before it turned into this.",
               "color": "gray",
               "italic": true
             }
@@ -5003,7 +5003,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "It runs in a line across the lane - toward the Ashdown house, as if it knows the way home.",
+              "text": "It runs in a line across the lane toward the Ashdown house, like it knows the way home.",
               "color": "gray",
               "italic": true
             }
@@ -5031,9 +5031,9 @@
           "target": "all",
           "speaker": "Granny Wilmot",
           "lines": [
-            "The Ashdowns? Been here longer than the chapel. Longer than the town, some say.",
-            "The family tree goes back further than anyone remembers. Further than is decent, my mother used to say.",
-            "And every few generations, one of them goes... strange. Quiet, then strange. Then the ground does what you see."
+            "The Ashdowns? They've been here longer than the chapel. Longer than the town, some say.",
+            "Their family tree goes back further than anyone can remember. Further than is decent, my mother used to say.",
+            "And every few generations, one of them goes strange. Quiet first, then strange. Then the ground starts doing what you see out there."
           ]
         },
         {
@@ -5053,7 +5053,7 @@
           "target": "all",
           "speaker": "Granny Wilmot",
           "lines": [
-            "Mind the grey stuff, love. It remembers who stepped on it."
+            "Watch out for the grey stuff, love. It remembers who stepped on it."
           ]
         }
       ]
@@ -5074,8 +5074,8 @@
           "target": "all",
           "speaker": "Dr. Abel Quist",
           "lines": [
-            "It isn't a disease. Diseases want to spread. This wants to become something.",
-            "The grey coats were very interested. They didn't ask how to stop it. They asked how far along it was. And whether the baby showed signs."
+            "It isn't a disease. A disease wants to spread. This wants to turn into something.",
+            "The grey coats were very interested. They didn't ask how to stop it. They asked how far along it was, and whether the baby was showing signs."
           ]
         },
         {
@@ -5095,7 +5095,7 @@
           "target": "all",
           "speaker": "Dr. Abel Quist",
           "lines": [
-            "Wash your hands. Not that it helps."
+            "Wash your hands. Not that it'll help."
           ]
         }
       ]
@@ -5142,7 +5142,7 @@
           "speaker": "Elias Ashdown",
           "lines": [
             {
-              "text": "He doesn't look up. The roots in the bedframe creak.",
+              "text": "He doesn't look up. The roots growing through the bed frame creak.",
               "color": "gray",
               "italic": true
             }
@@ -5161,7 +5161,7 @@
           "target": "all",
           "speaker": "Ada Ashdown",
           "lines": [
-            "Whatever you decided - thank you for deciding. Nobody else would."
+            "Whatever you decided, thank you for deciding. Nobody else would."
           ]
         }
       ]
@@ -5210,7 +5210,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The convoy rests at a waystation next. And they have an enforcer.",
+              "text": "The convoy stops at a waystation next, and they've got an enforcer.",
               "color": "gray",
               "italic": true
             }
@@ -5268,7 +5268,7 @@
           "target": "all",
           "speaker": "Sister Lumen",
           "lines": [
-            "The Creator sees you. Even folded away. Especially folded away."
+            "The Creator sees you, even folded away like that. Especially then."
           ]
         }
       ]
@@ -5365,7 +5365,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Woken on schedule. Somebody planned this before I was born.",
+              "text": "She was woken up on schedule. Somebody planned this before I was born.",
               "color": "gray",
               "italic": true
             }
@@ -5456,9 +5456,9 @@
           "target": "all",
           "speaker": "Harbourmaster Ellery Moss",
           "lines": [
-            "Passage? Out there? There's no 'out there', friend. There's the fog.",
-            "Ships come in from it now and then. Nobody aboard. Logs in languages nobody reads. I tie them up and wait for someone to claim them. Nobody does.",
-            "If anyone knows the edge, it's Orla Teague. End of the west pier. She sailed into the fog once and came back. Mostly."
+            "Passage out there? There is no \"out there\", friend. There's just the fog.",
+            "Every now and then a ship drifts in out of it with nobody aboard and logs in languages nobody can read. I tie them up and wait for someone to claim them. Nobody ever does.",
+            "If anyone knows where the edge is, it's Orla Teague, at the end of the west pier. She sailed into the fog once and came back. Mostly."
           ]
         },
         {
@@ -5478,7 +5478,7 @@
           "target": "all",
           "speaker": "Harbourmaster Ellery Moss",
           "lines": [
-            "Fog's thick tonight. Fog's always thick."
+            "Fog's thick tonight. It always is."
           ]
         }
       ]
@@ -5534,9 +5534,9 @@
           "target": "all",
           "speaker": "Pilot Orla Teague",
           "lines": [
-            "Still standing. Most run, the first time something climbs out of my harbour at them.",
-            "Your black ship is already in. At the yard past the breakwater, loaded, waiting on the last of the paperwork and the tide.",
-            "When you need to cross - and you will - come find me. I know where the wall is thinnest. I'll steer whatever deck you stand on."
+            "Still on your feet. Most people run the first time something climbs out of my harbour at them.",
+            "Your black ship is already here, at the yard past the breakwater. It's loaded and waiting for the last of the paperwork and the tide.",
+            "When you need to cross, and you will, come and find me. I know where the wall is thinnest, and I'll steer whatever ship you're on."
           ]
         },
         {
@@ -5574,7 +5574,7 @@
           "target": "all",
           "speaker": "Pilot Orla Teague",
           "lines": [
-            "The fog's breathing tonight. Hear it?"
+            "The fog's breathing tonight. Can you hear it?"
           ]
         }
       ]
@@ -5590,7 +5590,7 @@
           "target": "all",
           "speaker": "Bettany Croft",
           "lines": [
-            "Sit by the fire. The fog gets into your head if you let it. Mulled wine - on the house, you look like a ghost."
+            "Sit by the fire. The fog gets into your head if you let it. Have some mulled wine, it's on the house. You look like a ghost."
           ]
         },
         {
@@ -5819,7 +5819,7 @@
           "target": "all",
           "speaker": "Maud Teague",
           "lines": [
-            "Rest. Whatever's chasing you is a long way off, and my door's thicker than it looks."
+            "Get some rest. Whatever's chasing you is a long way off, and my door's thicker than it looks."
           ]
         }
       ]
@@ -5831,17 +5831,17 @@
       "speaker": "Elias Ashdown",
       "lines": [
         {
-          "text": "He's awake. His hands are roots now, past the wrist, and they've grown into the bedframe.",
+          "text": "He's awake. His hands have turned into roots past the wrist, and they've grown into the bed frame.",
           "color": "gray",
           "italic": true
         },
-        "Is it the Church? Ada said... someone would come.",
-        "The grey coats were here. They asked about the baby. Not about me. Just the baby."
+        "Is it the Church? Ada said someone would come.",
+        "The grey coats were here. They asked about the baby. Not about me, just the baby."
       ],
       "options": [
         {
           "id": "save",
-          "text": "Try to save him (costly, risky)",
+          "text": "Try to save him (costly and risky)",
           "actions": [
             {
               "type": "set_var",
@@ -5864,7 +5864,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I put my hands on his. The growth bites. Something in me pulls - and the roots pull back.",
+                  "text": "I put my hands on his. The growth bites into me. Something inside me pulls, and the roots pull back.",
                   "color": "gray",
                   "italic": true
                 }
@@ -5887,7 +5887,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The roots should have gone into me. They touch my skin and curl away, like a hand from a stove.",
+                  "text": "The roots should have grown into me. Instead they touch my skin and curl away, like a hand pulled back from a hot stove.",
                   "color": "gray",
                   "italic": true
                 }
@@ -5898,7 +5898,7 @@
               "target": "all",
               "speaker": "Dr. Abel Quist",
               "lines": [
-                "The growth is... receding. I've never seen it go backwards. Whatever you did, it cost you. You're white as paper."
+                "The growth is... shrinking. I've never seen it go backwards before. Whatever you did, it cost you. You're as white as a sheet."
               ]
             },
             {
@@ -5906,7 +5906,7 @@
               "target": "all",
               "speaker": "Ada Ashdown",
               "lines": [
-                "Thank you. Thank you. If you ever need anything from this house - anything."
+                "Thank you. Thank you so much. If you ever need anything from this house, anything at all, just ask."
               ]
             },
             {
@@ -5988,7 +5988,7 @@
                   "italic": true
                 },
                 {
-                  "text": "The growth outside stops moving. The baby doesn't wake.",
+                  "text": "The growth outside stops moving. The baby doesn't wake up.",
                   "color": "gray",
                   "italic": true
                 }
@@ -5999,7 +5999,7 @@
               "target": "all",
               "speaker": "Ada Ashdown",
               "lines": [
-                "...He asked me to, last week. I couldn't. I hope you sleep."
+                "He asked me to do it last week, and I couldn't. I hope you can sleep after this."
               ]
             },
             {
@@ -6043,7 +6043,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The grey coats will come back for this house. I tell myself it isn't my road.",
+                  "text": "The grey coats will come back for this house. I tell myself it's not my problem.",
                   "color": "gray",
                   "italic": true
                 }
@@ -6054,7 +6054,7 @@
               "target": "all",
               "speaker": "Elias Ashdown",
               "lines": [
-                "Then go. And - if you see my boy again, somewhere, tell him I didn't hate it. Tell him that."
+                "Then go. And if you ever see my boy again, tell him I didn't hate it. Tell him that."
               ]
             },
             {
@@ -6099,15 +6099,15 @@
       "id": "a4_aurora",
       "speaker": "Sister Lumen",
       "lines": [
-        "I have been expecting someone like you. Not you - someone like you. You'll forgive the distinction.",
-        "I serve the Creator - the true one, the one who is above all that has been made. My order is called the Aurora.",
+        "I've been expecting someone like you. Not you exactly, but someone like you. You'll forgive the distinction.",
+        "I serve the Creator, the true one, who stands above everything that has been made. My order is called the Aurora.",
         {
-          "text": "Her eyes slide over you, stop, come back. Like the Figure's did. Unlike the Figure, she smiles about it.",
+          "text": "Her eyes slide over you, stop, and come back, just like the Figure's did. Unlike the Figure, she smiles about it.",
           "color": "gray",
           "italic": true
         },
-        "There is something wrong with the convoy you're following. My Lord does not like it. Neither, I think, do you.",
-        "And you are... hidden. Folded away. Do you know who folded you?"
+        "There's something wrong with the convoy you're following. My Lord doesn't like it. I don't think you do either.",
+        "And you're... hidden. Folded away. Do you know who did that to you?"
       ],
       "options": [
         {
@@ -6130,7 +6130,7 @@
               "speaker": "Sister Lumen",
               "lines": [
                 "Then take this. A little light for dark rooms.",
-                "Your mother is not what they think she is. Nor what they want her to become. That is all I may say, here."
+                "Your mother isn't what they think she is, or what they want her to become. That's all I'm allowed to say here."
               ]
             },
             {
@@ -6157,7 +6157,7 @@
               "target": "all",
               "speaker": "Sister Lumen",
               "lines": [
-                "When the hour is worst, call for the Aurora. We will hear - if you are not too far folded away."
+                "When things are at their worst, call for the Aurora. We'll hear you, as long as you aren't folded away too far."
               ]
             },
             {
@@ -6188,8 +6188,8 @@
               "target": "all",
               "speaker": "Sister Lumen",
               "lines": [
-                "To see her. To understand what is being done to her - and to stop it, if it is what I fear.",
-                "More than that is not mine to tell. Not yet."
+                "I want to see her, to understand what's being done to her, and to stop it if it's what I'm afraid of.",
+                "Anything more isn't mine to tell. Not yet."
               ]
             },
             {
@@ -6217,7 +6217,7 @@
               "target": "all",
               "speaker": "Sister Lumen",
               "lines": [
-                "As you like. The Creator is patient. I am... somewhat less so. We will meet again."
+                "As you wish. The Creator is patient. I'm somewhat less so. We'll meet again."
               ]
             },
             {
@@ -6241,7 +6241,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "The gate. One gatekeeper, a portcullis, two lamps. The drain smells of the river under the west wall.",
+          "text": "The gate. One gatekeeper, a portcullis, two lamps. The drain smells of the river that runs under the west wall.",
           "color": "gray",
           "italic": true
         }
@@ -6349,7 +6349,7 @@
               "target": "all",
               "speaker": "Gatekeeper Ostrander",
               "lines": [
-                "...Inner circle. My apologies. Go on in. You'll want to see the chamber - everyone does."
+                "Inner circle. My apologies, go right in. You'll want to see the chamber. Everyone does."
               ]
             },
             {
@@ -6357,7 +6357,7 @@
               "target": "all",
               "speaker": "Gatekeeper Ostrander",
               "lines": [
-                "Between us: what do you make of the cargo?"
+                "Between us, what do you make of the cargo?"
               ]
             },
             {
@@ -6380,7 +6380,7 @@
               "target": "all",
               "speaker": "Gatekeeper Ostrander",
               "lines": [
-                "Transit writ, stamped at the coast office. Fine. Stables are on the right. Don't wander."
+                "A transit writ, stamped at the coast office. Fine. The stables are on the right. Don't wander off."
               ]
             },
             {
@@ -6401,7 +6401,7 @@
         },
         {
           "id": "bluff",
-          "text": "\"Courier. They told me to report to the warden.\"",
+          "text": "\"I'm a courier. They told me to report to the warden.\"",
           "actions": [
             {
               "type": "if",
@@ -6415,7 +6415,7 @@
                   "target": "all",
                   "speaker": "Gatekeeper Ostrander",
                   "lines": [
-                    "Another one. Warden's in the keep. Don't touch anything."
+                    "Another one. The warden's in the keep. Don't touch anything."
                   ]
                 },
                 {
@@ -6434,7 +6434,7 @@
                   "target": "all",
                   "speaker": "Gatekeeper Ostrander",
                   "lines": [
-                    "Courier, is it. Then you'll know the word."
+                    "A courier, are you? Then you'll know the password."
                   ]
                 },
                 {
@@ -6443,7 +6443,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "I don't know the word.",
+                      "text": "I don't know the password.",
                       "color": "gray",
                       "italic": true
                     }
@@ -6487,7 +6487,7 @@
       "speaker": "Gatekeeper Ostrander",
       "lines": [
         {
-          "text": "He's asking because somebody told him to ask.",
+          "text": "He's only asking because someone told him to.",
           "color": "gray",
           "italic": true
         }
@@ -6495,7 +6495,7 @@
       "options": [
         {
           "id": "hide",
-          "text": "\"It's not my place to make anything of it.\"",
+          "text": "\"It's not my place to have an opinion.\"",
           "actions": [
             {
               "type": "add_var",
@@ -6512,7 +6512,7 @@
               "target": "all",
               "speaker": "Gatekeeper Ostrander",
               "lines": [
-                "Good answer. The right answer. In you go."
+                "Good answer. The right one. In you go."
               ]
             },
             {
@@ -6523,7 +6523,7 @@
         },
         {
           "id": "show",
-          "text": "\"She's a person. Not cargo.\"",
+          "text": "\"She's a person, not cargo.\"",
           "actions": [
             {
               "type": "set_var",
@@ -6540,7 +6540,7 @@
               "target": "all",
               "speaker": "Gatekeeper Ostrander",
               "lines": [
-                "...I'll pretend I didn't hear that. Once."
+                "I'll pretend I didn't hear that. Once."
               ]
             },
             {
@@ -6549,7 +6549,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "He writes something in a little book as I pass.",
+                  "text": "He writes something in a little notebook as I walk past.",
                   "color": "gray",
                   "italic": true
                 }
@@ -6568,7 +6568,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "The yard. Patrols on a loop, lamps at the corners, a sergeant shouting at nobody in particular.",
+          "text": "The yard. Patrols walking in circles, lamps at the corners, and a sergeant shouting at nobody in particular.",
           "color": "gray",
           "italic": true
         }
@@ -6612,7 +6612,7 @@
         },
         {
           "id": "stealth",
-          "text": "Keep to the shadows (don't be seen)",
+          "text": "Stick to the shadows (don't be seen)",
           "actions": [
             {
               "type": "add_var",
@@ -6725,14 +6725,14 @@
       "options": [
         {
           "id": "warden",
-          "text": "\"The warden sent for me. Records.\"",
+          "text": "\"The warden sent for me. Something about the records.\"",
           "actions": [
             {
               "type": "dialogue",
               "target": "all",
               "speaker": "Sergeant Vey",
               "lines": [
-                "Records. Course he did. Keep's at the back. Wipe your feet."
+                "The records. Of course he did. The keep's at the back. Wipe your feet."
               ]
             },
             {
@@ -6748,14 +6748,14 @@
         },
         {
           "id": "order",
-          "text": "[Order] \"Inner circle. Mind your tone.\"",
+          "text": "[Order] \"Inner circle. Watch your tone.\"",
           "actions": [
             {
               "type": "dialogue",
               "target": "all",
               "speaker": "Sergeant Vey",
               "lines": [
-                "...Sir. Ma'am. Sir. Go ahead."
+                "Sir. Ma'am. Sir. Go ahead."
               ]
             },
             {
@@ -6788,7 +6788,7 @@
               "target": "all",
               "speaker": "Sergeant Vey",
               "lines": [
-                "Now that's manners. Never saw you. Go on."
+                "Now that's good manners. I never saw you. Go on."
               ]
             },
             {
@@ -6816,7 +6816,7 @@
               "target": "all",
               "speaker": "Sergeant Vey",
               "lines": [
-                "New. Guards! We've got a new one!"
+                "New, are you? Guards! We've got a new one here!"
               ]
             },
             {
@@ -6846,7 +6846,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "The keep. The Warden, Hollis Mourne, stands between the archive and the iron door. He hasn't moved in an hour.",
+          "text": "The keep. The warden, Hollis Mourne, is standing between the archive and the iron door. He hasn't moved in an hour.",
           "color": "gray",
           "italic": true
         }
@@ -6889,7 +6889,7 @@
         },
         {
           "id": "stealth",
-          "text": "Wait for the bell, then slip past",
+          "text": "Wait for the bell, then sneak past",
           "actions": [
             {
               "type": "add_var",
@@ -6955,20 +6955,20 @@
       "id": "a4_warden",
       "speaker": "Warden Hollis Mourne",
       "lines": [
-        "The archive is closed. The chamber is closed. Everything here is closed, until she arrives.",
-        "So tell me something true, and I might let you look."
+        "The archive is closed. The chamber is closed. Everything here is closed until she arrives.",
+        "So tell me something true, and maybe I'll let you have a look."
       ],
       "options": [
         {
           "id": "truth",
-          "text": "\"I knew her before. I want to see where you'll keep her.\"",
+          "text": "\"I knew her before. I want to see where you're going to keep her.\"",
           "actions": [
             {
               "type": "dialogue",
               "target": "all",
               "speaker": "Warden Hollis Mourne",
               "lines": [
-                "...Honest. Rare, in here. Look, then. Touch nothing. She'll be comfortable, you know. As comfortable as a key can be."
+                "Honest. That's rare in here. Go ahead and look, but don't touch anything. She'll be comfortable, you know. As comfortable as a key can be."
               ]
             },
             {
@@ -6984,7 +6984,7 @@
         },
         {
           "id": "lie",
-          "text": "\"Inspection. The inner circle wants the chamber checked.\"",
+          "text": "\"An inspection. The inner circle wants the chamber checked.\"",
           "actions": [
             {
               "type": "if",
@@ -6999,7 +6999,7 @@
                   "target": "all",
                   "speaker": "Warden Hollis Mourne",
                   "lines": [
-                    "Then inspect. I'll be here."
+                    "Then inspect it. I'll be right here."
                   ]
                 },
                 {
@@ -7051,8 +7051,8 @@
       "id": "a4_rival",
       "speaker": "Dace Morrow",
       "lines": [
-        "Well. Look who's chasing the same cart.",
-        "Someone's paying good money for whoever finds that black ship first. Could be me. Could be you. Could be both of us, if you're sensible."
+        "Well, well. Look who's chasing the same cart.",
+        "Someone's paying good money to whoever finds that black ship first. Could be me, could be you. Could be both of us, if you're sensible."
       ],
       "options": [
         {
@@ -7074,8 +7074,8 @@
               "target": "all",
               "speaker": "Dace Morrow",
               "lines": [
-                "The convoy's already here. At the rail yard past the breakwater, loaded, waiting on the last of the paperwork.",
-                "And the man guarding it isn't a guard. He's an enforcer. Sequence five, people say. I'm not going near him. Neither should you."
+                "The convoy's already here, at the rail yard past the breakwater. It's loaded and waiting for the last of the paperwork.",
+                "And the man guarding it isn't just a guard. He's an enforcer. Sequence 5, people say. I'm not going anywhere near him, and neither should you."
               ]
             },
             {
@@ -7158,9 +7158,9 @@
       "id": "a4_orla_offer",
       "speaker": "Pilot Orla Teague",
       "lines": [
-        "Past the fog? Nobody goes past the fog. Things come out of it, now and then. Not people.",
-        "...You've got the look, though. The one where you'd go anyway and drown on my conscience.",
-        "Go to the end of the middle pier and watch the water. Things come up out of it there, lately. If you're still standing after, we'll talk."
+        "Past the fog? Nobody goes past the fog. Things come out of it now and then. Never people.",
+        "You've got that look, though. The look of someone who'd go anyway and drown, and leave it on my conscience.",
+        "Go to the end of the middle pier and watch the water. Things have been climbing out of it there lately. If you're still standing afterwards, we'll talk."
       ],
       "options": [
         {
@@ -7180,7 +7180,7 @@
       "speaker": "Mother",
       "lines": [
         {
-          "text": "Her eyes open. It takes her a moment to find you. Then she does.",
+          "text": "Her eyes open. It takes her a moment to find you, and then she does.",
           "color": "gray",
           "italic": true
         },
@@ -7193,7 +7193,7 @@
           "color": "white"
         },
         {
-          "text": "Her eyes close. Her breathing slows. Whatever they gave her takes her back down.",
+          "text": "Her eyes close and her breathing slows. Whatever they gave her pulls her back under.",
           "color": "gray",
           "italic": true
         }
@@ -7296,7 +7296,7 @@
                       "lines": [
                         "Step away from the carriage.",
                         {
-                          "text": "He comes down the gangway like he has all the time in the world. Sequence five, Dace said. The air around him is hot.",
+                          "text": "He comes down the gangway like he has all the time in the world. Sequence 5, Dace said. The air around him is hot.",
                           "color": "gray",
                           "italic": true
                         }
@@ -7337,7 +7337,7 @@
                               "target": "all",
                               "speaker": "Gideon Rook",
                               "lines": [
-                                "The task force - he went through them like they were paper. All three. All three!"
+                                "The task force... he went through them like paper. All three of them!"
                               ]
                             },
                             {
@@ -7362,7 +7362,7 @@
                           "target": "all",
                           "speaker": "Marek Sallow",
                           "lines": [
-                            "Hester said to watch you. She didn't say why. Now I see the locket glowing through your shirt, I don't need to ask."
+                            "Hester told me to watch you. She didn't say why. Now that I can see that locket glowing through your shirt, I don't need to ask."
                           ]
                         }
                       ]
@@ -7384,7 +7384,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "Your post is beside this door. Your orders are to escort her aboard. The keys are on the hook by the bed.",
+          "text": "Your post is next to this door. Your orders are to escort her on board. The keys are hanging on the hook by the bed.",
           "color": "gray",
           "italic": true
         }
@@ -7410,7 +7410,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I close the door. I stand at my post. I hate every second of it.",
+                  "text": "I close the door and stand at my post. I hate every second of it.",
                   "color": "gray",
                   "italic": true
                 }
@@ -7474,7 +7474,7 @@
                   "lines": [
                     "Step away from the carriage.",
                     {
-                      "text": "He comes down the gangway like he has all the time in the world. Sequence five, Dace said. The air around him is hot.",
+                      "text": "He comes down the gangway like he has all the time in the world. Sequence 5, Dace said. The air around him is hot.",
                       "color": "gray",
                       "italic": true
                     }
@@ -7515,7 +7515,7 @@
                           "target": "all",
                           "speaker": "Gideon Rook",
                           "lines": [
-                            "The task force - he went through them like they were paper. All three. All three!"
+                            "The task force... he went through them like paper. All three of them!"
                           ]
                         },
                         {
@@ -7540,7 +7540,7 @@
                       "target": "all",
                       "speaker": "Marek Sallow",
                       "lines": [
-                        "Hester said to watch you. She didn't say why. Now I see the locket glowing through your shirt, I don't need to ask."
+                        "Hester told me to watch you. She didn't say why. Now that I can see that locket glowing through your shirt, I don't need to ask."
                       ]
                     }
                   ]
@@ -7574,7 +7574,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The first chain comes free. The escorts on the platform turn.",
+                  "text": "The first chain comes loose. The escorts on the platform turn around.",
                   "color": "gray",
                   "italic": true
                 }
@@ -7666,7 +7666,7 @@
                   "lines": [
                     "Step away from the carriage.",
                     {
-                      "text": "He comes down the gangway like he has all the time in the world. Sequence five, Dace said. The air around him is hot.",
+                      "text": "He comes down the gangway like he has all the time in the world. Sequence 5, Dace said. The air around him is hot.",
                       "color": "gray",
                       "italic": true
                     }
@@ -7707,7 +7707,7 @@
                           "target": "all",
                           "speaker": "Gideon Rook",
                           "lines": [
-                            "The task force - he went through them like they were paper. All three. All three!"
+                            "The task force... he went through them like paper. All three of them!"
                           ]
                         },
                         {
@@ -7732,7 +7732,7 @@
                       "target": "all",
                       "speaker": "Marek Sallow",
                       "lines": [
-                        "Hester said to watch you. She didn't say why. Now I see the locket glowing through your shirt, I don't need to ask."
+                        "Hester told me to watch you. She didn't say why. Now that I can see that locket glowing through your shirt, I don't need to ask."
                       ]
                     }
                   ]

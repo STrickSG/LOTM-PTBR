@@ -445,12 +445,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Bread. Wood smoke. A window with flowers in it.",
+              "text": "The smell of bread and wood smoke, and a window with flowers in it.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "I'd forgotten that rooms could be this quiet.",
+              "text": "I'd forgotten rooms could be this quiet.",
               "color": "gray",
               "italic": true
             }
@@ -491,12 +491,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "He doesn't knock. He's simply in the yard when I look up, by the woodpile, hood down for once.",
+                      "text": "He doesn't knock. When I look up he's just there in the yard, by the woodpile, with his hood down for once.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "Not a messenger. Not a letter. The man himself.",
+                      "text": "He didn't send a messenger or a letter. He came himself.",
                       "color": "gray",
                       "italic": true
                     }
@@ -529,7 +529,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "A letter on the table that nobody brought. The handwriting keeps shifting when I'm not looking straight at it.",
+                      "text": "There's a letter on the table that nobody delivered. The handwriting keeps changing whenever I'm not looking straight at it.",
                       "color": "gray",
                       "italic": true
                     }
@@ -613,17 +613,17 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A seed, generations old. A vessel. A door-keeper who wasn't told. A lamp in a window.",
+              "text": "A seed, generations old. A vessel. A doorkeeper who was never told. A lamp in a window.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "And a wall of fog that the black ship sailed straight into.",
+              "text": "And a wall of fog the black ship sailed straight into.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "To follow her, I have to be more than I am.",
+              "text": "If I'm going to follow her, I'll have to become more than I am now.",
               "color": "gray",
               "italic": true
             }
@@ -650,8 +650,8 @@
           "target": "all",
           "speaker": "Maud Teague",
           "lines": [
-            "Orla's been asking the boats. Your friend in the white shawl's been asking the wind. Here's what they found between them.",
-            "Five places. Something you need in each. Pick the ones you can stand."
+            "Orla's been asking around the boats, and your friend in the white shawl's been asking the wind. Here's what they found between them.",
+            "Five places, and something you need in each one. Pick the ones you can handle."
           ]
         },
         {
@@ -789,12 +789,12 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "On the other side the library isn't drowned. It's whole, and lit, and full of people reading who look up as one.",
+                      "text": "On the other side, the library isn't drowned. It's whole and lit, and full of people reading, who all look up at once.",
                       "color": "gray",
                       "italic": true
                     },
                     {
-                      "text": "The iron door to the reading room stands open here.",
+                      "text": "Here, the iron door to the reading room is standing open.",
                       "color": "gray",
                       "italic": true
                     }
@@ -823,7 +823,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "Something vast moves under the floor of the Spirit World. It passes under me, slowly, and does not notice me.",
+                      "text": "Something enormous moves under the floor of the Spirit World. It passes slowly beneath me and doesn't notice me.",
                       "color": "gray",
                       "italic": true
                     }
@@ -1118,8 +1118,8 @@
           "target": "all",
           "speaker": "Hunter Isolde Kade",
           "lines": [
-            "Twelve years I've walked these flats. Thought I'd feel better. I feel tired.",
-            "Take your share. It's earned. Gods, it's earned."
+            "Twelve years I've walked these flats. I thought I'd feel better when it was over. I just feel tired.",
+            "Take your share. You've earned it. Gods, you've earned it."
           ]
         },
         {
@@ -1637,7 +1637,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "A pillar comes down where I stood a heartbeat ago. When the dust settles there is a clean circle around my feet.",
+                      "text": "A pillar comes crashing down where I was standing a moment ago. When the dust settles there's a clean circle around my feet.",
                       "color": "gray",
                       "italic": true
                     }
@@ -2232,7 +2232,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The bolt hits me. I see my own bones through my skin, white as chalk. Then I'm standing, and the ground around me is glass.",
+              "text": "The lightning hits me. I can see my own bones through my skin, white as chalk. Then I'm standing again, and the ground around me has turned to glass.",
               "color": "gray",
               "italic": true
             }
@@ -2268,7 +2268,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "When it falls, there's a face under the veil. My mother's age. My mother's eyes. Not her.",
+              "text": "When it falls, there's a face under the veil. My mother's age, my mother's eyes. But it isn't her.",
               "color": "gray",
               "italic": true
             },
@@ -2330,7 +2330,7 @@
               "italic": true
             },
             {
-              "text": "The wounds from the yard close at last.",
+              "text": "The wounds from the yard finally close.",
               "color": "gray",
               "italic": true
             }
@@ -2375,8 +2375,8 @@
           "target": "all",
           "speaker": "Pilot Orla Teague",
           "lines": [
-            "Whoever's deck you stand on, I'll be at the wheel. I know where the wall is thinnest.",
-            "But I can't conjure a ship. You'll have to get one from somebody who wants something."
+            "Whatever ship you're on, I'll be at the wheel. I know where the wall is thinnest.",
+            "But I can't magic up a ship. You'll have to get one from someone who wants something in return."
           ]
         },
         {
@@ -2483,7 +2483,7 @@
           "speaker": "Sister Lumen",
           "lines": [
             "One small thing. The lighthouse at Grey Haven has been dark for eleven years. Light it with this.",
-            "Why? So that something on the other side knows we are coming. Do not ask me who."
+            "Why? So that something on the other side knows we're coming. Don't ask me who."
           ]
         },
         {
@@ -2580,12 +2580,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "He staggers to the rail. For a second he looks at me - not angry. Curious.",
+              "text": "He staggers to the rail and looks at me for a second. He doesn't look angry. He looks curious.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Then the fog takes him, and the sea doesn't make a sound.",
+              "text": "Then the fog swallows him, and the sea doesn't make a sound.",
               "color": "gray",
               "italic": true
             }
@@ -2638,12 +2638,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "He has me on the deck. The killing blow comes down - and stops a hair above my throat, as if it hit glass.",
+              "text": "He has me pinned on the deck. The killing blow comes down and stops a hair's width from my throat, like it hit glass.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "He looks at it. At me. And steps back over the rail into the fog, without a word.",
+              "text": "He looks at his blade, then at me. Then he steps back over the rail into the fog without a word.",
               "color": "gray",
               "italic": true
             }
@@ -2687,7 +2687,7 @@
               "target": "all",
               "speaker": "{var:companion_name}",
               "lines": [
-                "I've got him - I've got - !"
+                "I've got him, I've got-!"
               ]
             },
             {
@@ -2723,7 +2723,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Losing costs. My purse went over the rail in the struggle, and something in my head will not stop ringing.",
+                  "text": "Losing has its price. My purse went over the side in the struggle, and something in my head won't stop ringing.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2877,12 +2877,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "We cast off before dawn. Grey Haven's new light - or no light at all - falls behind us.",
+              "text": "We cast off before dawn. Grey Haven, with its new light or with none at all, falls away behind us.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Days of grey water. Then the sky turns the colour of a bruise, and the sea starts to fight back.",
+              "text": "Days of grey water. Then the sky turns the colour of a bruise, and the sea starts fighting back.",
               "color": "gray",
               "italic": true
             }
@@ -2919,17 +2919,17 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The Berserk Sea. Waves like moving hills, lightning out of the water as often as out of the sky - and far ahead, a wall of fog standing on the sea like a cliff.",
+                  "text": "The Berserk Sea. Waves like moving hills, lightning striking up out of the water as often as down from the sky, and far ahead, a wall of fog standing on the sea like a cliff.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "The clocks below deck stop. The bell rings by itself, once, then twice, then not at all.",
+                  "text": "The clocks below deck stop. The bell rings by itself, once, then twice, then never again.",
                   "color": "gray",
                   "italic": true
                 },
                 {
-                  "text": "The crew hear voices - their mothers, their children, their names. I hear my mother say mine.",
+                  "text": "The crew hear voices: their mothers, their children, their own names. I hear my mother say mine.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2963,7 +2963,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Then the storm parts. Around me. Only around me - a clear circle on the deck, as if it is afraid to touch.",
+                  "text": "Then the storm parts around me. Only around me. There's a clear circle on the deck, as if the storm is afraid to touch it.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2974,7 +2974,7 @@
               "target": "all",
               "speaker": "Pilot Orla Teague",
               "lines": [
-                "...I've never seen it do that. Whatever you are, stay at the bow. We'll steer by you."
+                "I've never seen it do that. Whatever you are, stay at the bow. We'll steer by you."
               ]
             },
             {
@@ -3047,7 +3047,7 @@
                   "speaker": "Marek Sallow",
                   "lines": [
                     {
-                      "text": "He comes over the bow out of the fog, as if he walked across it.",
+                      "text": "He comes over the bow out of the fog, like he walked across it.",
                       "color": "gray",
                       "italic": true
                     },
@@ -3119,7 +3119,7 @@
                       "target": "all",
                       "speaker": "Sister Lumen",
                       "lines": [
-                        "Creator, light him for us!"
+                        "Creator, light him up for us!"
                       ]
                     }
                   ]
@@ -3152,7 +3152,7 @@
                       "target": "all",
                       "speaker": "{var:companion_name}",
                       "lines": [
-                        "Together, then. On three. ...Three!"
+                        "Together, then. On three. Three!"
                       ]
                     }
                   ]
@@ -3215,7 +3215,7 @@
                       "speaker": "You",
                       "lines": [
                         {
-                          "text": "The mainmast goes over the side with a sound like the world tearing. Water comes up through the deck.",
+                          "text": "The mainmast goes over the side with a sound like the world tearing in half. Water starts coming up through the deck.",
                           "color": "gray",
                           "italic": true
                         }
@@ -3226,7 +3226,7 @@
                       "target": "all",
                       "speaker": "Pilot Orla Teague",
                       "lines": [
-                        "She's done! The jolly boat - get in it and row for the gap in the fog. There, where the lightning won't fall!",
+                        "She's finished! Get in the jolly boat and row for the gap in the fog. There, where the lightning isn't falling!",
                         "Don't look back for me. I'll follow if the sea lets me."
                       ]
                     },
@@ -3277,7 +3277,7 @@
                       "speaker": "You",
                       "lines": [
                         {
-                          "text": "The keel grinds on stone. Not sand: ash, and under it, worked stone - steps, too big for any human foot.",
+                          "text": "The keel scrapes on stone. Not sand, but ash, and under it, carved stone. Steps, too big for any human foot.",
                           "color": "gray",
                           "italic": true
                         }
@@ -3288,7 +3288,7 @@
                       "target": "all",
                       "speaker": "Pilot Orla Teague",
                       "lines": [
-                        "This is as far as any ship goes. The rest is walking."
+                        "No ship goes further than this. From here on, you walk."
                       ]
                     },
                     {
@@ -3368,12 +3368,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Ash under my boots. Pillars older than gods. A sky the colour of a bruise.",
+              "text": "Ash under my boots, pillars older than the gods, and a sky the colour of a bruise.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Somewhere deeper inside, she's waiting - or being kept waiting.",
+              "text": "Somewhere deeper in, she's waiting, or being kept waiting.",
               "color": "gray",
               "italic": true
             },
@@ -3415,7 +3415,7 @@
           "target": "all",
           "speaker": "Maud Teague",
           "lines": [
-            "Eat something. You look like a candle somebody forgot to blow out."
+            "Eat something. You look like a candle someone forgot to blow out."
           ]
         }
       ]
@@ -3438,7 +3438,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "I sleep through a whole afternoon. When I wake, Maud has changed the bandages and pretended she didn't.",
+              "text": "I sleep through an entire afternoon. When I wake up, Maud has changed my bandages and is pretending she didn't.",
               "color": "gray",
               "italic": true
             }
@@ -3508,7 +3508,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Nine generations up, a daughter of the Ashdown line married into my mother's valley.",
+                  "text": "Nine generations back, a daughter of the Ashdown family married into my mother's valley.",
                   "color": "gray",
                   "italic": true
                 }
@@ -3526,7 +3526,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The records and Hollowmere say the same thing in two voices.",
+                  "text": "The records and Hollowmere tell the same story in two different voices.",
                   "color": "gray",
                   "italic": true
                 }
@@ -3540,12 +3540,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A seed of degeneration, passed down my mother's line for generations. Sleeping. Woken on purpose.",
+              "text": "A seed of degeneration, passed down my mother's family for generations. Asleep, until someone woke it on purpose.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "Planted. Somebody planted it. I don't know why. I don't know who.",
+              "text": "Someone planted it. I don't know why, and I don't know who.",
               "color": "gray",
               "italic": true
             }
@@ -3591,7 +3591,7 @@
               "target": "all",
               "speaker": "Sister Lumen",
               "lines": [
-                "You called, at the yard. I came. I am glad I came."
+                "You called for me at the yard, and I came. I'm glad I did."
               ]
             }
           ],
@@ -3609,7 +3609,7 @@
                   "target": "all",
                   "speaker": "Sister Lumen",
                   "lines": [
-                    "You turned me away once. The Creator does not keep accounts. I do, a little. But I am here."
+                    "You turned me away once. The Creator doesn't keep score. I do, a little. But I'm here."
                   ]
                 }
               ],
@@ -3619,7 +3619,7 @@
                   "target": "all",
                   "speaker": "Sister Lumen",
                   "lines": [
-                    "We have not been introduced. I waited by a chapel for you once. You walked past. Hello."
+                    "We've never been introduced. I waited for you by a chapel once, and you walked right past me. Hello."
                   ]
                 }
               ]
@@ -3631,14 +3631,14 @@
           "target": "all",
           "speaker": "Sister Lumen",
           "lines": [
-            "This is what the Aurora believes, and what I may tell you.",
-            "Your mother is being used as a vessel. For something that must not be completed.",
+            "This is what the Aurora believes, and what I'm allowed to tell you.",
+            "Your mother is being used as a vessel, for something that must never be completed.",
             {
-              "text": "You ask what. She smiles, very kindly, and does not answer.",
+              "text": "You ask her what it is. She smiles very kindly and doesn't answer.",
               "color": "gray",
               "italic": true
             },
-            "When you are standing where she is, you will understand why I could not say it here."
+            "When you're standing where she is, you'll understand why I couldn't say it here."
           ]
         },
         {
@@ -3668,7 +3668,7 @@
           "target": "all",
           "speaker": "Sister Lumen",
           "lines": [
-            "The Creator sees you. Even folded away."
+            "The Creator sees you, even folded away."
           ]
         }
       ]
@@ -3697,12 +3697,12 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The locket has never opened. Tonight, by the window, it opens by itself.",
+              "text": "The locket has never opened before. Tonight, sitting by the window, it opens by itself.",
               "color": "gray",
               "italic": true
             },
             {
-              "text": "A strip of paper, folded very small. My mother's hand, from before the fire.",
+              "text": "Inside is a strip of paper folded very small. It's in my mother's handwriting, from before the fire.",
               "color": "gray",
               "italic": true
             }
@@ -3743,9 +3743,9 @@
           "target": "all",
           "speaker": "The Drowned Librarian",
           "lines": [
-            "A reader. How long it has been since a reader.",
-            "The seals answer to the order of the drowned. First what sinks. Then what floats. Last of all, what remembers.",
-            "Wake them out of order and the water will remind you that you are not one of us."
+            "A reader. It's been so long since we had a reader.",
+            "The seals answer to the order of the drowned. First what sinks, then what floats, and last of all, what remembers.",
+            "Wake them in the wrong order and the water will remind you that you aren't one of us."
           ]
         },
         {
@@ -3827,7 +3827,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "All three seals hum. Somewhere a door unlocks - on the other side.",
+                      "text": "All three seals hum. Somewhere a door unlocks, on the other side.",
                       "color": "gray",
                       "italic": true
                     }
@@ -3937,7 +3937,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "All three seals hum. Somewhere a door unlocks - on the other side.",
+                      "text": "All three seals hum. Somewhere a door unlocks, on the other side.",
                       "color": "gray",
                       "italic": true
                     }
@@ -4047,7 +4047,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "All three seals hum. Somewhere a door unlocks - on the other side.",
+                      "text": "All three seals hum. Somewhere a door unlocks, on the other side.",
                       "color": "gray",
                       "italic": true
                     }
@@ -4142,8 +4142,8 @@
           "target": "all",
           "speaker": "Hunter Isolde Kade",
           "lines": [
-            "You want the beast? Get in line. I've been in it twelve years.",
-            "Three traps - pit, net, snare. Arm them. Then the bait at the bone pile. When it comes, we take it together, or not at all."
+            "You want the beast? Get in line. I've been waiting twelve years.",
+            "Three traps: a pit, a net and a snare. Set them, then put the bait on the bone pile. When it comes, we take it down together, or not at all."
           ]
         },
         {
@@ -4388,7 +4388,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Its jaws close on the place I'm standing. On nothing. It shakes its head like a dog that bit a shadow.",
+                  "text": "Its jaws snap shut on the spot where I'm standing, and close on nothing. It shakes its head like a dog that tried to bite a shadow.",
                   "color": "gray",
                   "italic": true
                 }
@@ -4418,7 +4418,7 @@
           "target": "all",
           "speaker": "Anselm, Steward",
           "lines": [
-            "The Prince receives on the terrace. He will offer you a drink. Accept it. Everyone accepts it."
+            "The Prince receives guests on the terrace. He'll offer you a drink. Accept it. Everyone does."
           ]
         },
         {
@@ -4467,9 +4467,9 @@
           "target": "all",
           "speaker": "Casimir Vell",
           "lines": [
-            "A Beyonder who walks in through my front gate. How refreshing. Sit. Drink.",
+            "A Beyonder who walks in through my front gate. How refreshing. Sit down. Have a drink.",
             {
-              "text": "The wine is very good. Under it, something bitter.",
+              "text": "The wine is very good. Underneath it, there's something bitter.",
               "color": "gray",
               "italic": true
             }
@@ -4503,8 +4503,8 @@
           "target": "all",
           "speaker": "Casimir Vell",
           "lines": [
-            "...Most people die of that. You'll forgive me - it saves time with the dull ones.",
-            "Now. You want what I have. Entertain me."
+            "Most people die from that. You'll forgive me, it saves time with the boring ones.",
+            "Now, you want something I have. Entertain me."
           ]
         },
         {
@@ -4566,7 +4566,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "A relic on the altar: a finger bone in a cage of gold. Under the statue's blank face, letters: HE WHO WAS HERE HAS GONE.",
+              "text": "There's a relic on the altar: a finger bone in a cage of gold. Carved under the statue's blank face are the words HE WHO WAS HERE HAS GONE.",
               "color": "gray",
               "italic": true
             }
@@ -4650,7 +4650,7 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "We'll take you. We'll be watching you every mile. Swear, and mean it - or swear, and be good at it."
+                "We'll take you. We'll be watching you every mile of the way. Swear the oath, and mean it, or swear it and be good at pretending."
               ]
             }
           ],
@@ -4660,7 +4660,7 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "The fleet sails at the turn of the tide. The inner circle will be aboard. So will you."
+                "The fleet sails when the tide turns. The inner circle will be aboard, and so will you."
               ]
             }
           ]
@@ -4687,7 +4687,7 @@
           "target": "all",
           "speaker": "Admiral-Chaplain Edda Strand",
           "lines": [
-            "You'll sail with the expedition under these orders. Read them. Sign them. Obey them."
+            "You'll sail with the expedition under these orders. Read them, sign them, and follow them."
           ]
         },
         {
@@ -4704,7 +4704,7 @@
           "target": "all",
           "speaker": "Admiral-Chaplain Edda Strand",
           "lines": [
-            "Signed. Good. Board at the east pier."
+            "Signed. Good. You board at the east pier."
           ]
         },
         {
@@ -4757,7 +4757,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "I set the Dawn Lamp in the lantern room. It catches without fire. A beam goes out over the fog - and far out, something answers with a light of its own.",
+              "text": "I set the Dawn Lamp in the lantern room. It lights without any fire. A beam reaches out across the fog, and far away, something answers with a light of its own.",
               "color": "gray",
               "italic": true
             }
@@ -4797,11 +4797,11 @@
       "speaker": "The Figure",
       "lines": [
         {
-          "text": "He looks at you the way he did at the yard: like a man checking whether a floor will hold.",
+          "text": "He looks at you the way he did at the yard, like a man testing whether the floor will take his weight.",
           "color": "gray",
           "italic": true
         },
-        "You lived."
+        "You're alive."
       ],
       "options": [
         {
@@ -4823,8 +4823,8 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "A door-keeper of the Order. A demigod, if you want the word. It is less impressive from the inside.",
-                "I was sent to the valley after the fire. To find what was left. I found you."
+                "A doorkeeper of the Order. A demigod, if you want the word for it. It's less impressive from the inside.",
+                "I was sent to the valley after the fire to find whatever was left. I found you."
               ]
             },
             {
@@ -4852,8 +4852,8 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "Because Sallow does not miss. Because I watched him not miss.",
-                "Because when I look at you, my eyes slide off - like oil on water. Somebody did that to you. Somebody far above me."
+                "Because Sallow doesn't miss. And I watched him not miss.",
+                "Because when I look at you, my eyes slide off, like oil on water. Someone did that to you. Someone far above me."
               ]
             },
             {
@@ -4887,13 +4887,13 @@
               "speaker": "The Figure",
               "lines": [
                 {
-                  "text": "A long silence. He looks at the hawthorn, not at you.",
+                  "text": "There's a long silence. He looks at the hawthorn instead of at you.",
                   "color": "gray",
                   "italic": true
                 },
                 "No.",
-                "I was told she must be kept safe, and kept asleep, and brought across. I was not told why.",
-                "I have been a very long time in this Order. That is the first time the not-knowing has frightened me."
+                "I was told to keep her safe, keep her asleep, and bring her across. Nobody told me why.",
+                "I've been in this Order a very long time. This is the first time not knowing has frightened me."
               ]
             },
             {
@@ -4931,7 +4931,7 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "As you like."
+                "As you wish."
               ]
             },
             {
@@ -4955,7 +4955,7 @@
       "speaker": "The Figure",
       "lines": [
         {
-          "text": "He waits, as if your answer matters to him. It's possible it does.",
+          "text": "He waits, as if your answer matters to him. Maybe it does.",
           "color": "gray",
           "italic": true
         }
@@ -4963,7 +4963,7 @@
       "options": [
         {
           "id": "ally",
-          "text": "\"Then find out. And when you do - come and find me.\"",
+          "text": "\"Then find out. And when you do, come and find me.\"",
           "actions": [
             {
               "type": "set_var",
@@ -4975,7 +4975,7 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "...Perhaps I will. Do not mistake that for a promise. I am not free to make promises."
+                "Maybe I will. Don't take that as a promise. I'm not free to make promises."
               ]
             },
             {
@@ -5006,7 +5006,7 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "Then we understand each other. Do not be on the other side of a door from me."
+                "Then we understand each other. Just don't end up on the other side of a door from me."
               ]
             },
             {
@@ -5038,11 +5038,11 @@
               "speaker": "The Figure",
               "lines": [
                 {
-                  "text": "He nods, as though you'd said a great deal.",
+                  "text": "He nods, as if you'd said a great deal.",
                   "color": "gray",
                   "italic": true
                 },
-                "Look after the locket."
+                "Take care of the locket."
               ]
             },
             {
@@ -5066,7 +5066,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "A reply under the hawthorn. Or the hearth.",
+          "text": "You could leave a reply under the hawthorn, or burn it in the hearth.",
           "color": "gray",
           "italic": true
         }
@@ -5151,7 +5151,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The paper curls. For a second the letters stand still - then they're ash.",
+                  "text": "The paper curls. For a second the letters hold still, then they're ash.",
                   "color": "gray",
                   "italic": true
                 }
@@ -5170,12 +5170,12 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "Three ways across. None of them free.",
+          "text": "Three ways across, and none of them come free.",
           "color": "gray",
           "italic": true
         },
         {
-          "text": "The Order's fleet sails straight through - if you're still one of theirs. The Aurora knows a secret road and a guide who has walked it. The Church will send an expedition, with orders attached.",
+          "text": "The Order's fleet sails straight through, if you're still one of them. The Aurora knows a secret route and has a guide who's walked it. The Church will send an expedition, with orders attached.",
           "color": "gray",
           "italic": true
         }
@@ -5183,7 +5183,7 @@
       "options": [
         {
           "id": "order",
-          "text": "The Order: their fleet, their inner circle (keep up the pretense of loyalty)",
+          "text": "The Order: their fleet and their inner circle (keep pretending to be loyal)",
           "actions": [
             {
               "type": "set_var",
@@ -5222,7 +5222,7 @@
         },
         {
           "id": "aurora",
-          "text": "The Aurora Order: a secret route and a guide (carry out a small task for them)",
+          "text": "The Aurora Order: a secret route and a guide (do a small job for them)",
           "actions": [
             {
               "type": "set_var",
@@ -5276,7 +5276,7 @@
         },
         {
           "id": "church",
-          "text": "The Church's expedition: official backing (orders and limits on what you may do)",
+          "text": "The Church's expedition: official backing (with orders and limits on what you can do)",
           "actions": [
             {
               "type": "set_var",
@@ -5360,8 +5360,8 @@
                   "target": "all",
                   "speaker": "Casimir Vell",
                   "lines": [
-                    "...You're lying. Beautifully. I so rarely meet a good liar.",
-                    "Take it. Consider it a gift to art."
+                    "You're lying. Beautifully. I so rarely meet a good liar.",
+                    "Take it. Think of it as a gift to the art."
                   ]
                 },
                 {
@@ -5380,7 +5380,7 @@
                   "target": "all",
                   "speaker": "Casimir Vell",
                   "lines": [
-                    "Oh, dear. No. You blinked. The price has gone up."
+                    "Oh dear. No. You blinked. The price just went up."
                   ]
                 },
                 {
@@ -5410,7 +5410,7 @@
               "target": "all",
               "speaker": "Casimir Vell",
               "lines": [
-                "Coin. Dull, but honest. Done."
+                "Coin. Boring, but honest. Done."
               ]
             },
             {
@@ -5448,8 +5448,8 @@
               "target": "all",
               "speaker": "Casimir Vell",
               "lines": [
-                "A favour. My favourite currency. I'll come and collect, one day, when you least want me to.",
-                "Somewhere far away, I suspect. I have friends everywhere. Even there."
+                "A favour, my favourite currency. One day I'll come to collect it, probably when you least want me to.",
+                "Somewhere far away, I expect. I have friends everywhere. Even there."
               ]
             },
             {
@@ -5465,7 +5465,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "Breathing, from the crypt stairs. Slow, enormous, patient. It hasn't noticed you. Yet.",
+          "text": "Breathing, coming from the crypt stairs. Slow, huge and patient. It hasn't noticed you yet.",
           "color": "gray",
           "italic": true
         }
@@ -5521,7 +5521,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "I back away up the nave with the relic in my fist. The breathing follows me out of the door and into my sleep for a week.",
+                  "text": "I back away down the nave with the relic in my fist. The sound of breathing follows me out the door and into my dreams for a week.",
                   "color": "gray",
                   "italic": true
                 }
@@ -5541,7 +5541,7 @@
       "speaker": "You",
       "lines": [
         {
-          "text": "The cache: a chest of storm-glass vials, the ingredient you came for on top. Below, the storm's heart beats in the dais - you could wait for the big strike and take its glass too.",
+          "text": "The cache is a chest of storm-glass vials, with the ingredient you came for on top. Below, the heart of the storm is pulsing in the dais. You could wait for the big strike and take its glass too.",
           "color": "gray",
           "italic": true
         }
@@ -5549,7 +5549,7 @@
       "options": [
         {
           "id": "go",
-          "text": "Take what you came for and go",
+          "text": "Take what you came for and leave",
           "actions": [
             {
               "type": "set_var",
@@ -5632,7 +5632,7 @@
       "id": "a5_oath",
       "speaker": "Lieutenant Hester",
       "lines": [
-        "Swear it: the Order before yourself. Before her."
+        "Swear it: the Order comes before yourself. Before her."
       ],
       "options": [
         {
@@ -5666,7 +5666,7 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "Good. ...Do you ever wonder why we keep asking you questions? Never mind. Board at the east pier."
+                "Good. Do you ever wonder why we keep asking you questions? Never mind. You board at the east pier."
               ]
             },
             {
@@ -5816,7 +5816,7 @@
           "target": "self",
           "speaker": "Pilot Orla Teague",
           "lines": [
-            "Away from the rail! The sea out here takes what it touches."
+            "Get away from the rail! The sea out here takes whatever it touches."
           ]
         }
       ]
