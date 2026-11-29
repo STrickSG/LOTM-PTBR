@@ -205,9 +205,22 @@ public class WoundData {
     }
 
     public float lostCapacity() {
+        float worstVital = 0f;
         float lost = 0f;
-        for (BodyPart part : BodyPart.values()) lost += part.share * (1f - capacity(part));
-        return lost;
+        for (BodyPart part : BodyPart.values()) {
+            float missing = 1f - capacity(part);
+            if (part.vital) {
+                lost += part.share * missing;
+                if (missing > worstVital) {
+                    lost -= part.share * missing;
+                    lost += part.share * worstVital;
+                    worstVital = missing;
+                }
+            } else {
+                lost += 2f * part.share * missing;
+            }
+        }
+        return Math.min(0.8f, lost + worstVital);
     }
 
     public List<Injury> injuries() {

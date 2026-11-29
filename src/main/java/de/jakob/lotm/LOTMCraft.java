@@ -1,6 +1,5 @@
 package de.jakob.lotm;
 
-import de.jakob.lotm.entity.client.ability_entities.demoness_pathway.DemonessSnakeRenderer;
 import de.jakob.lotm.gui.custom.knowledge_crafting.KnowledgeCraftingScreen;
 import de.jakob.lotm.entity.client.severed_limb.SeveredLimbEntityRenderer;
 import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
@@ -417,7 +416,6 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.MIRROR_KINGDOM.get(), de.jakob.lotm.rendering.demoness.MirrorKingdomRenderer::new);
             EntityRenderers.register(ModEntities.CONTROL_BODY_DOUBLE.get(), ControlBodyDoubleRenderer::new);
             EntityRenderers.register(ModEntities.NIGHTMARE_BODY.get(), NightmareBodyRenderer::new);
-            EntityRenderers.register(ModEntities.DEMONESS_SNAKE.get(), DemonessSnakeRenderer::new);
             EntityRenderers.register(ModEntities.RABBIT_OF_KNOWLEDGE.get(), RabbitOfKnowledgeRenderer::new);
             EntityRenderers.register(ModEntities.FORS_WALL.get(), BeyonderNPCRenderer::new);
             EntityRenderers.register(ModEntities.ABYSS_GATE.get(), AbyssDoorRenderer::new);

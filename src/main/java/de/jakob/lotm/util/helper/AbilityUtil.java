@@ -283,10 +283,6 @@ public class AbilityUtil {
             return false;
         }
 
-        if(target.hasEffect(ModEffects.PETRIFICATION)){
-            return false;
-        }
-
         if (SinBearingAbility.shieldedFromJudgement(source, target)) return false;
 
         // When allowing allies, skip controller/subordinate checks as they're allies
