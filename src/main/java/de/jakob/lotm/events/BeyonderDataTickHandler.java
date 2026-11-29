@@ -1,5 +1,6 @@
 package de.jakob.lotm.events;
 
+import de.jakob.lotm.beyonders.abilities.demoness.common.PetrifyStacks;
 import de.jakob.lotm.beyonders.permanentWounds.Wounds;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
@@ -209,6 +210,7 @@ public class BeyonderDataTickHandler {
             var disabler = player.getData(ModAttachments.REGEN_DISABLER.get());
             if(disabler.isDisabled())
                 amount /= 2;
+            amount *= PetrifyStacks.regenFactor(player);
 
             BeyonderData.incrementSpirituality(player, amount, player.tickCount % 10 == 0);
 

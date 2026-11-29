@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.fool.passives;
 
+import de.jakob.lotm.beyonders.abilities.demoness.InvisibilityAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.NocturnalityAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.*;
@@ -119,6 +120,7 @@ public class DangerPremonitionAbility extends PassiveAbility {
 
         Entity damager = event.getSource().getEntity();
         if (damager instanceof LivingEntity attacker && ConcealmentAbility.peaceful(attacker)) return;
+        if (damager instanceof LivingEntity attacker && InvisibilityAbility.evadesSenses(attacker)) return;
         if(damager == null ||
                 ((damager instanceof LivingEntity damagerLiving) &&
                         BeyonderData.getSequence(damagerLiving) - BeyonderData.getSequence(event.getEntity()) < -2

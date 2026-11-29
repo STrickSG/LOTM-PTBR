@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness.common;
 
+import de.jakob.lotm.network.packets.toClient.RigidLockPacket;
+import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
@@ -63,6 +65,45 @@ public final class CharmStacks {
     private CharmStacks() {
     }
 
+    private static final Map<UUID, Long> STUNNED = new ConcurrentHashMap<>();
+
+    public static boolean stunned(LivingEntity target) {
+        Long until = STUNNED.get(target.getUUID());
+        return until != null && until > target.level().getGameTime();
+    }
+
+    private static void stun(LivingEntity target, ServerLevel level) {
+        int ticks = 20 * 10;
+        STUNNED.put(target.getUUID(), level.getGameTime() + ticks);
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 10, false, false, false));
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 10, false, false, false));
+        target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, ticks, 10, false, false, false));
+        target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+        target.hurtMarked = true;
+        if (target instanceof Mob mob) mob.setTarget(null);
+        if (target instanceof ServerPlayer player) PacketHandler.sendToPlayer(player, new RigidLockPacket(ticks));
+    }
+
+    @SubscribeEvent
+    public static void onStunnedAbility(AbilityUseEvent event) {
+        if (stunned(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onStunnedAttack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
+        if (stunned(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onStunnedTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
+        if (event.getNewAboutToBeSetTarget() != null && stunned(event.getEntity())) event.setCanceled(true);
+    }
+
+    public static UUID casterOf(LivingEntity target) {
+        State state = STATES.get(target.getUUID());
+        return state == null ? null : state.caster;
+    }
+
     public static int stacks(LivingEntity target) {
         State state = STATES.get(target.getUUID());
         return state == null ? 0 : state.stacks;
@@ -99,6 +140,8 @@ public final class CharmStacks {
         if (caster instanceof ServerPlayer viewer) FxHandler.playAtHeadFor(viewer, "charm", target);
         level.sendParticles(ParticleTypes.HEART, target.getX(), target.getEyeY() + 0.4, target.getZ(), 1 + state.stacks / 3, 0.3, 0.2, 0.3, 0);
         level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8f, 1.2f + state.stacks * 0.05f);
+
+        if (casterSeq <= 0 && DemonessUtil.sequenceOf(target) >= 2) stun(target, level);
 
         if (rollSubordinate && canBeEnthralled(target, casterSeq) && level.random.nextDouble() < state.stacks * 0.10) {
             if (SubordinateUtils.turnEntityIntoSubordinate(target, caster)) {

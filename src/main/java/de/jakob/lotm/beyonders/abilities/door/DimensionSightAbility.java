@@ -266,6 +266,18 @@ public class DimensionSightAbility extends SelectableAbility {
         return "door".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) < BeyonderData.getSequence(viewer);
     }
 
+    public static boolean viewing(UUID caster) {
+        return sights.containsKey(caster);
+    }
+
+    public static boolean closeView(UUID caster) {
+        return stop(caster);
+    }
+
+    public static void viewSpot(ServerPlayer player, ServerLevel level, BlockPos spot) {
+        start(player, level, spot, null);
+    }
+
     private static boolean stop(UUID caster) {
         Sight sight = sights.remove(caster);
         if (sight == null) return false;

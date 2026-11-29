@@ -1,5 +1,19 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.beyonders.abilities.demoness.common.CharmStacks;
+import java.util.Locale;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.Container;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
@@ -31,8 +45,8 @@ public class InstigativeNatureAbility extends ToggleAbility {
 
     public static final String ID = "instigative_nature_ability";
     private static final double HEARING = 24;
+    private static final double RANGE = 30;
     private static final int WORD_COOLDOWN = 20 * 3;
-    private static final DustParticleOptions DOUBT = new DustParticleOptions(new Vector3f(0.52f, 0.11f, 0.84f), 1.2f);
 
     private static final Map<String, Long> SEVERED = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_WORDS = new ConcurrentHashMap<>();
@@ -52,7 +66,7 @@ public class InstigativeNatureAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 3;
+        return 0;
     }
 
     @Override
@@ -64,9 +78,6 @@ public class InstigativeNatureAbility extends ToggleAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        if (level instanceof ServerLevel serverLevel && entity instanceof ServerPlayer player) {
-            serverLevel.sendParticles(player, DOUBT, true, entity.getX(), entity.getEyeY() - 0.1, entity.getZ(), 2, 0.15, 0.05, 0.15, 0);
-        }
     }
 
     @Override
@@ -89,6 +100,59 @@ public class InstigativeNatureAbility extends ToggleAbility {
         return a.compareTo(b) < 0 ? a + "|" + b : b + "|" + a;
     }
 
+    @SubscribeEvent
+    public static void onChat(ServerChatEvent event) {
+        ServerPlayer speaker = event.getPlayer();
+        String text = event.getRawText();
+        speaker.server.execute(() -> command(speaker, text));
+    }
+
+    private static void command(ServerPlayer speaker, String text) {
+        if (!(LOTMCraft.abilityHandler.getById(ID) instanceof InstigativeNatureAbility ability) || !ability.isActiveForEntity(speaker)) return;
+        ServerLevel level = speaker.serverLevel();
+        long now = level.getGameTime();
+        Long last = LAST_WORDS.get(speaker.getUUID());
+        if (last != null && now - last < WORD_COOLDOWN) return;
+        String[] words = text.trim().split("\\s+");
+        for (int i = 1; i < words.length; i++) {
+            String keyword = words[i].toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+            int cost = switch (keyword) {
+                case "fight" -> 1;
+                case "steal" -> 3;
+                default -> 0;
+            };
+            if (cost == 0) continue;
+            LivingEntity target = named(speaker, words[i - 1]);
+            if (target == null) continue;
+            LivingEntity victim = null;
+            if (cost == 1) {
+                victim = i + 1 < words.length ? named(speaker, words[i + 1]) : null;
+                if (victim == null || victim == target) continue;
+            }
+            BlockPos chest = null;
+            if (cost == 3) {
+                chest = lookedChest(speaker);
+                if (chest == null) {
+                    DemonessUtil.msg(speaker, "ability.lotmcraft.instigative_nature.no_chest");
+                    return;
+                }
+            }
+            if (AbilityUtil.getSeqWithArt(speaker, ability) <= 6 && CharmStacks.stacks(target) >= 3) cost = Math.max(1, cost - 1);
+            if (!InstigationAbility.consume(target, cost)) {
+                DemonessUtil.msg(speaker, "ability.lotmcraft.instigative_nature.no_stacks", target.getName());
+                return;
+            }
+            LAST_WORDS.put(speaker.getUUID(), now);
+            boolean done = victim != null ? fight(level, target, victim) : steal(level, target, chest);
+            if (done) {
+                speaker.playNotifySound(SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.4f, 1.4f);
+                DemonessUtil.msg(speaker, "ability.lotmcraft.instigative_nature.obeyed", target.getName());
+            }
+            return;
+        }
+        sowDiscord(speaker, ability);
+    }
+
     private static float discordChance(int sequence) {
         return switch (sequence) {
             case 8 -> 0.15f;
@@ -103,20 +167,9 @@ public class InstigativeNatureAbility extends ToggleAbility {
         };
     }
 
-    @SubscribeEvent
-    public static void onChat(ServerChatEvent event) {
-        ServerPlayer speaker = event.getPlayer();
-        speaker.server.execute(() -> sowDiscord(speaker));
-    }
-
-    private static void sowDiscord(ServerPlayer speaker) {
-        if (!(LOTMCraft.abilityHandler.getById(ID) instanceof InstigativeNatureAbility ability) || !ability.isActiveForEntity(speaker)) return;
+    private static void sowDiscord(ServerPlayer speaker, InstigativeNatureAbility ability) {
         ServerLevel level = speaker.serverLevel();
-        long now = level.getGameTime();
-        Long last = LAST_WORDS.get(speaker.getUUID());
-        if (last != null && now - last < WORD_COOLDOWN) return;
-        LAST_WORDS.put(speaker.getUUID(), now);
-
+        LAST_WORDS.put(speaker.getUUID(), level.getGameTime());
         int sequence = AbilityUtil.getSeqWithArt(speaker, ability);
         List<ServerPlayer> listeners = new ArrayList<>(level.getPlayers(p -> p != speaker && p.distanceTo(speaker) <= HEARING && !p.isSpectator()));
         if (listeners.size() < 2) return;
@@ -138,15 +191,83 @@ public class InstigativeNatureAbility extends ToggleAbility {
                     a.displayClientMessage(Component.translatable("ability.lotmcraft.instigative_nature.doubt", b.getName()).withColor(DemonessUtil.COLOR), true);
                     b.displayClientMessage(Component.translatable("ability.lotmcraft.instigative_nature.doubt", a.getName()).withColor(DemonessUtil.COLOR), true);
                 }
-                for (ServerPlayer target : new ServerPlayer[]{a, b}) {
-                    level.sendParticles(speaker, DOUBT, true, target.getX(), target.getEyeY() + 0.5, target.getZ(), 8, 0.25, 0.15, 0.25, 0);
-                }
             }
         }
         if (any) {
-            BeyonderData.reduceSpirituality(speaker, ability.getSpiritualityCost() * 6);
+            BeyonderData.reduceSpirituality(speaker, 18);
             speaker.playNotifySound(SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.4f, 1.4f);
             DemonessUtil.msg(speaker, "ability.lotmcraft.instigative_nature.sown");
         }
+    }
+
+    private static LivingEntity named(ServerPlayer speaker, String word) {
+        String name = word.replaceAll("[^A-Za-z0-9_]", "");
+        if (name.isEmpty()) return null;
+        for (LivingEntity living : speaker.serverLevel().getEntitiesOfClass(LivingEntity.class, speaker.getBoundingBox().inflate(RANGE),
+                living -> living != speaker && living.isAlive() && living.distanceTo(speaker) <= RANGE)) {
+            if (living instanceof Player player ? player.getGameProfile().getName().equalsIgnoreCase(name)
+                    : living.hasCustomName() && living.getCustomName().getString().replaceAll("[^A-Za-z0-9_]", "").equalsIgnoreCase(name)) {
+                return living;
+            }
+        }
+        return null;
+    }
+
+    private static BlockPos lookedChest(ServerPlayer speaker) {
+        if (!(speaker.pick(RANGE, 0, false) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return null;
+        return speaker.level().getBlockEntity(hit.getBlockPos()) instanceof Container ? hit.getBlockPos() : null;
+    }
+
+    private static boolean fight(ServerLevel level, LivingEntity target, LivingEntity victim) {
+        if (target instanceof Mob mob) {
+            InstigationAbility.addAttackGoalIfAbsent(mob);
+            mob.setTarget(victim);
+            return true;
+        }
+        if (!(target instanceof ServerPlayer player)) return false;
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, victim.getEyePosition());
+        List<Ability> moves = new ArrayList<>();
+        for (Ability move : LOTMCraft.abilityHandler.getAllAbilitiesForEntity(player)) {
+            if (move.baseDamage > 0 && !(move instanceof ToggleAbility) && move.canUse(player)) moves.add(move);
+        }
+        if (!moves.isEmpty()) {
+            moves.get(level.random.nextInt(moves.size())).useAbility(level, player);
+            return true;
+        }
+        if (player.distanceTo(victim) <= player.entityInteractionRange() + 1) {
+            player.swing(InteractionHand.MAIN_HAND, true);
+            player.attack(victim);
+        }
+        return true;
+    }
+
+    private static boolean steal(ServerLevel level, LivingEntity target, BlockPos chest) {
+        if (!(level.getBlockEntity(chest) instanceof Container container)) return false;
+        int slot = -1;
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            if (!container.getItem(i).isEmpty()) {
+                slot = i;
+                break;
+            }
+        }
+        if (slot < 0) return false;
+        Vec3 stand = Vec3.atBottomCenterOf(chest.above());
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos feet = chest.relative(direction);
+            if (level.getBlockState(feet).getCollisionShape(level, feet).isEmpty() && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
+                    && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) {
+                stand = Vec3.atBottomCenterOf(feet);
+                break;
+            }
+        }
+        target.teleportTo(stand.x, stand.y, stand.z);
+        target.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(chest));
+        ItemStack loot = container.removeItemNoUpdate(slot);
+        container.setChanged();
+        level.playSound(null, chest, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.6f, 1f);
+        if (!(target instanceof Player player) || !player.getInventory().add(loot)) {
+            if (!loot.isEmpty()) target.spawnAtLocation(loot);
+        }
+        return true;
     }
 }

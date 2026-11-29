@@ -1,5 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.beyonders.abilities.demoness.HairFightingAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.CharmGazeAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.RemoveTracesAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.AuraOfFlamesAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.bloodline.BloodlineInheritanceAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.LearningAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.DivineManufacturingAbility;
@@ -321,12 +325,16 @@ public class AbilityHandler {
         abilities.add(new MirrorSubstituteAbility("mirror_substitution_ability"));
         abilities.add(new ThreadManipulationAbility("thread_manipulation_ability"));
         abilities.add(new CharmAbility("charm_ability"));
+        abilities.add(new CharmGazeAbility("charm_gaze_ability"));
         abilities.add(new DiseaseAbility("disease_ability"));
         abilities.add(new PlagueAbility("plague_ability"));
         abilities.add(new MirrorWorldTraversalAbility("mirror_world_traversal_ability"));
         abilities.add(new MirrorSelfAbility("mirror_self_ability"));
         abilities.add(new CurseAbility("curse_ability"));
         abilities.add(new BloodLossAbility("blood_loss_ability"));
+        abilities.add(new AuraOfFlamesAbility(AuraOfFlamesAbility.ID));
+        abilities.add(new HairFightingAbility(HairFightingAbility.ID));
+        abilities.add(new RemoveTracesAbility(RemoveTracesAbility.ID));
         abilities.add(new PetrificationAbility("petrification_ability"));
         abilities.add(new DisasterManifestationAbility("disaster_manifestation_ability"));
         abilities.add(new StructuralCollapseAbility("structural_collapse_ability"));

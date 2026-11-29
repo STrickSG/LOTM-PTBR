@@ -1,5 +1,6 @@
 package de.jakob.lotm.item;
 
+import de.jakob.lotm.item.custom.IceAmuletItem;
 import de.jakob.lotm.item.custom.DarknessSwordItem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.contract.ContractItem;
@@ -115,6 +116,7 @@ public class ModItems {
     public static final DeferredItem<Item> PAPER_AXE = ITEMS.registerItem("paper_axe", props -> new AxeItem(PAPER_TOOL_TIER, props.attributes(AxeItem.createAttributes(PAPER_TOOL_TIER, 6, -3.1f))), new Item.Properties().durability(15));
     public static final DeferredItem<Item> PAPER_SHOVEL = ITEMS.registerItem("paper_shovel", props -> new ShovelItem(PAPER_TOOL_TIER, props.attributes(ShovelItem.createAttributes(PAPER_TOOL_TIER, 1.5f, -3))), new Item.Properties().durability(15));
     public static final DeferredItem<Item> DAWN_SWORD = ITEMS.registerItem("dawn_sword", props -> new SwordItem(Tiers.IRON, props), new Item.Properties().stacksTo(1).attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2.4F)));
+    public static final DeferredItem<Item> ICE_AMULET = ITEMS.registerItem("ice_amulet", IceAmuletItem::new, new Item.Properties());
     public static final DeferredItem<Item> SWORD_OF_DARKNESS = ITEMS.registerItem("sword_of_darkness", DarknessSwordItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> TWILIGHT_SWORD = ITEMS.registerItem("twilight_sword", props -> new SwordItem(Tiers.IRON, props), new Item.Properties().stacksTo(1).attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2.4F)));
     public static final DeferredItem<Item> DAWN_AXE = ITEMS.registerItem("dawn_axe", props -> new AxeItem(Tiers.IRON, props), new Item.Properties().stacksTo(1).attributes(AxeItem.createAttributes(Tiers.IRON, 6.0F, -3.1F)));

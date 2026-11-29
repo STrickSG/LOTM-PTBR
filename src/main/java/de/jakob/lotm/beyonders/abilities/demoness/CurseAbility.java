@@ -1,5 +1,16 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.attachments.MarionetteComponent;
+import de.jakob.lotm.entity.custom.AvatarEntity;
+import java.util.ArrayList;
+import net.minecraft.world.entity.OwnableEntity;
+import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.attachments.AllyComponent;
+import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
@@ -78,7 +89,7 @@ public class CurseAbility extends Ability {
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
-        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        int sequence = ControllingUtils.isControlling(player) ? BeyonderData.getSequence(player, false, true) : AbilityUtil.getSeqWithArt(entity, this);
         ItemStack offhand = player.getItemInHand(InteractionHand.OFF_HAND);
 
         LivingEntity target = null;
@@ -86,8 +97,12 @@ public class CurseAbility extends Ability {
         if (offhand.is(ModItems.BLOOD)) {
             target = find(serverLevel, offhand.getOrDefault(ModDataComponents.BLOOD_OWNER, ""));
             usedBlood = true;
+        } else if (sequence <= 6 && throughGlass(serverLevel, entity, sequence <= 5 ? 1 : 2) != null) {
+            target = throughGlass(serverLevel, entity, sequence <= 5 ? 1 : 2);
         } else if (sequence <= 3 && lastOwner(offhand) != null) {
             target = find(serverLevel, lastOwner(offhand));
+        } else if (sequence <= 1 && connected(serverLevel, player) != null) {
+            target = connected(serverLevel, player);
         } else if (sequence <= 3) {
             target = AbilityUtil.getTargetEntity(entity, 48, 1.5f);
         }
@@ -108,6 +123,74 @@ public class CurseAbility extends Ability {
         }
 
         descend(serverLevel, player, target, sequence);
+    }
+
+    private static LivingEntity connected(ServerLevel level, ServerPlayer caster) {
+        LivingEntity looked = AbilityUtil.getTargetEntity(caster, 48, 1.5f);
+        if (looked == null) return null;
+        if (caster.isShiftKeyDown()) {
+            List<UUID> allies = new ArrayList<>();
+            for (AllyComponent.AllyInfo info : AllyUtil.getAllAllies(looked)) {
+                if (!info.uuid().equals(caster.getUUID())) allies.add(info.uuid());
+            }
+            if (allies.isEmpty()) return null;
+            return find(level, allies.get(level.random.nextInt(allies.size())).toString());
+        }
+        if (looked instanceof AvatarEntity avatar && avatar.getOriginalOwner() != null && !avatar.getOriginalOwner().equals(caster.getUUID())) {
+            return find(level, avatar.getOriginalOwner().toString());
+        }
+        MarionetteComponent marionette = looked.getData(ModAttachments.MARIONETTE_COMPONENT.get());
+        String controller = marionette.getControllerUUID();
+        if (marionette.isMarionette() && controller != null && !controller.isEmpty() && !controller.equals(caster.getUUID().toString())) {
+            return find(level, controller);
+        }
+        if (looked instanceof OwnableEntity pet && pet.getOwnerUUID() != null && !pet.getOwnerUUID().equals(caster.getUUID())) {
+            return find(level, pet.getOwnerUUID().toString());
+        }
+        return null;
+    }
+
+    private static LivingEntity throughGlass(ServerLevel level, LivingEntity caster, int coverage) {
+        Vec3 eye = caster.getEyePosition();
+        Vec3 end = eye.add(caster.getLookAngle().normalize().scale(128));
+        LivingEntity best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1),
+                living -> living != caster && living.isAlive() && !living.isSpectator())) {
+            var clip = candidate.getBoundingBox().inflate(0.3).clip(eye, end);
+            if (clip.isEmpty()) continue;
+            double distance = clip.get().distanceTo(eye);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = candidate;
+            }
+        }
+        if (best == null) return null;
+        int covered = 0;
+        for (double height : new double[]{0.5, Math.min(1.5, best.getBbHeight() - 0.2)}) {
+            int glass = glassOnLine(level, eye, best.position().add(0, height, 0));
+            if (glass < 0) return null;
+            if (glass > 0) covered++;
+        }
+        return covered >= coverage ? best : null;
+    }
+
+    private static int glassOnLine(ServerLevel level, Vec3 from, Vec3 to) {
+        Vec3 step = to.subtract(from);
+        int steps = (int) Math.ceil(step.length() / 0.2);
+        step = step.scale(1.0 / Math.max(1, steps));
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        int glass = 0;
+        Vec3 point = from;
+        for (int i = 0; i < steps; i++) {
+            point = point.add(step);
+            BlockPos pos = BlockPos.containing(point);
+            if (!seen.add(pos)) continue;
+            var state = level.getBlockState(pos);
+            if (DemonessUtil.isMirrorBlock(state)) glass++;
+            else if (!state.getCollisionShape(level, pos).isEmpty()) return -1;
+        }
+        return glass;
     }
 
     private void descend(ServerLevel level, ServerPlayer caster, LivingEntity target, int sequence) {

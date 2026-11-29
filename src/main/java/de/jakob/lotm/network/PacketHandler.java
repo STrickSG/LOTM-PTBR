@@ -1,5 +1,9 @@
 package de.jakob.lotm.network;
 
+import de.jakob.lotm.network.packets.toClient.OpenMirrorViewScreenPacket;
+import de.jakob.lotm.network.packets.toServer.MirrorViewSelectedPacket;
+import de.jakob.lotm.network.packets.toClient.RigidLockPacket;
+import de.jakob.lotm.network.packets.toClient.CharmPullPacket;
 import de.jakob.lotm.network.packets.toServer.RenameArtifactDesignPacket;
 import de.jakob.lotm.network.packets.toClient.OpenArtifactDesignNamePacket;
 import de.jakob.lotm.LOTMCraft;
@@ -490,6 +494,18 @@ public class PacketHandler {
                 OpenDivinationMisleadScreenPacket.TYPE,
                 OpenDivinationMisleadScreenPacket.STREAM_CODEC,
                 OpenDivinationMisleadScreenPacket::handle
+        );
+
+        registrar.playToClient(
+                RigidLockPacket.TYPE,
+                RigidLockPacket.STREAM_CODEC,
+                RigidLockPacket::handle
+        );
+
+        registrar.playToClient(
+                CharmPullPacket.TYPE,
+                CharmPullPacket.STREAM_CODEC,
+                CharmPullPacket::handle
         );
 
         registrar.playToClient(
@@ -1373,6 +1389,16 @@ public class PacketHandler {
                 StructureDivinationSelectedPacket.TYPE,
                 StructureDivinationSelectedPacket.STREAM_CODEC,
                 StructureDivinationSelectedPacket::handle);
+
+        registrar.playToServer(
+                MirrorViewSelectedPacket.TYPE,
+                MirrorViewSelectedPacket.STREAM_CODEC,
+                MirrorViewSelectedPacket::handle);
+
+        registrar.playToClient(
+                OpenMirrorViewScreenPacket.TYPE,
+                OpenMirrorViewScreenPacket.STREAM_CODEC,
+                OpenMirrorViewScreenPacket::handle);
 
         registrar.playToServer(
                 BiomeDivinationSelectedPacket.TYPE,

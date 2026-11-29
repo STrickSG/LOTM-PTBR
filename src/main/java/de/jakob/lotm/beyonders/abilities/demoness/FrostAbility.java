@@ -1,5 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.entity.custom.projectiles.FrostSpearProjectileEntity;
+import de.jakob.lotm.LOTMCraft;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.world.phys.AABB;
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
+import de.jakob.lotm.beyonders.abilities.demoness.common.Frostbite;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.entity.custom.projectiles.FxProjectileEntity;
 import de.jakob.lotm.util.helper.FxHandler;
@@ -32,6 +38,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class FrostAbility extends SelectableAbility {
 
     public FrostAbility(String id) {
@@ -43,9 +50,11 @@ public class FrostAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 750f, 360f, 280f, 200f, 150f, 100f, 40f, 40f));
+        dynamicSpirituality = new LinkedList<>(List.of(625f, 250f, 187.5f, 90f, 70f, 50f, 37.5f, 25f, 10f, 10f));
 
         baseDamage = 7f;
+        isHoldable(20 * 60 * 10, 4);
+        hideHoldBar(4);
     }
 
     @Override
@@ -57,15 +66,93 @@ public class FrostAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 30;
+        return 7.5f;
     }
 
     @Override
     protected String[] getAllAbilityNames() {
         return new String[]{
                 "ability.lotmcraft.frost.shoot",
-                "ability.lotmcraft.frost.freeze_area"
+                "ability.lotmcraft.frost.freeze_area",
+                "ability.lotmcraft.frost_manipulation.spear",
+                "ability.lotmcraft.frost_manipulation.forest",
+                "ability.lotmcraft.frost.ice_age"
         };
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] all = getAllAbilityNames();
+        int count = sequence <= 3 ? 5 : sequence <= 4 ? 4 : sequence <= 6 ? 3 : 2;
+        return java.util.Arrays.copyOf(all, count);
+    }
+
+    private static final Map<UUID, double[]> ICE_AGE = new HashMap<>();
+    private static final Set<UUID> ICE_AGE_BROKEN = new HashSet<>();
+
+    @Override
+    public void onHolding(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
+        if (subIndex != 4 || AbilityUtil.getSeqWithArt(entity, this) > 3) return;
+        UUID id = entity.getUUID();
+        long now = level.getGameTime();
+        double[] state = ICE_AGE.get(id);
+        if (state == null || now - (long) state[1] > 5) {
+            ICE_AGE_BROKEN.remove(id);
+            state = new double[]{10, now, entity.getX(), entity.getY(), entity.getZ()};
+            ICE_AGE.put(id, state);
+            DemonessUtil.msg(entity, DemonessUtil.FROST_COLOR, "ability.lotmcraft.frost.ice_age_start");
+        }
+        state[1] = now;
+        if (ICE_AGE_BROKEN.contains(id)) return;
+        if (!entity.hasInfiniteMaterials() && entity instanceof net.minecraft.world.entity.player.Player) {
+            if (BeyonderData.getSpirituality(entity) < 120f) {
+                ICE_AGE_BROKEN.add(id);
+                DemonessUtil.msg(entity, DemonessUtil.FROST_COLOR, "ability.lotmcraft.frost.ice_age_drained");
+                return;
+            }
+            BeyonderData.reduceSpirituality(entity, 120f);
+        }
+        entity.teleportTo(state[2], state[3], state[4]);
+        entity.setDeltaMovement(Vec3.ZERO);
+        entity.hurtMarked = true;
+        if (now % 20 != 0) return;
+        state[0] = Math.min(3000, state[0] + 50);
+        double radius = state[0];
+        Vec3 center = new Vec3(state[2], state[3], state[4]);
+        AABB box = new AABB(center, center).inflate(radius, 64, radius);
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, living -> living != entity && living.isAlive()
+                && !de.jakob.lotm.util.helper.AllyUtil.areAllies(entity, living) && living.position().distanceToSqr(center.x, living.getY(), center.z) <= radius * radius)) {
+            Frostbite.add(victim, 1);
+            if (victim instanceof net.minecraft.server.level.ServerPlayer player) {
+                level.sendParticles(player, ParticleTypes.SNOWFLAKE, true, player.getX(), player.getY() + 3, player.getZ(), 40, 6, 2, 6, 0.01);
+                if (BeyonderData.isGriefingEnabled(entity)) {
+                    BlockPos feet = player.blockPosition();
+                    for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-6, -2, -6), feet.offset(6, 1, 6))) {
+                        if (level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos).isSource() && level.getBlockState(pos.above()).isAir()) {
+                            level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
+                        }
+                    }
+                }
+            }
+        }
+        level.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y + 1, center.z, 60, 3, 2, 3, 0.05);
+        if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("ability.lotmcraft.frost.ice_age_radius", (int) radius).withColor(DemonessUtil.FROST_COLOR), true);
+        }
+    }
+
+    @Override
+    public void onRelease(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
+        if (subIndex != 4) return;
+        ICE_AGE.remove(entity.getUUID());
+        ICE_AGE_BROKEN.remove(entity.getUUID());
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onIceAgeHit(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (event.getNewDamage() > 0 && ICE_AGE.containsKey(event.getEntity().getUUID()) && ICE_AGE_BROKEN.add(event.getEntity().getUUID())) {
+            DemonessUtil.msg(event.getEntity(), DemonessUtil.FROST_COLOR, "ability.lotmcraft.frost.ice_age_broken");
+        }
     }
 
     @Override
@@ -73,6 +160,8 @@ public class FrostAbility extends SelectableAbility {
         switch (abilityIndex) {
             case 0 -> shoot(level, entity);
             case 1 -> freezeArea(level, entity);
+            case 2 -> { if (level instanceof ServerLevel serverLevel) spear(serverLevel, entity); }
+            case 3 -> { if (level instanceof ServerLevel serverLevel) forest(serverLevel, entity); }
         }
     }
 
@@ -101,12 +190,15 @@ public class FrostAbility extends SelectableAbility {
             }
 
 
-            AbilityUtil.damageNearbyEntities((ServerLevel) level,
-                    entity, radius.get() - .4,
-                    radius.get() + .4,
-                    damage, startPos,
-                    true, false, true, 0, 0,
-                    ModDamageTypes.source(level, ModDamageTypes.WATER, entity));
+            double ring = radius.get();
+            for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, startPos, ring + .4)) {
+                if (target.position().distanceTo(startPos) < ring - .4) continue;
+                Frostbite.add(target, 1);
+                if (seq <= 5) {
+                    target.invulnerableTime = 0;
+                    target.hurt(level.damageSources().freeze(), 1.5f);
+                }
+            }
 
             AbilityUtil.addPotionEffectToNearbyEntities((ServerLevel) level, entity, radius.get(), startPos, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 5, 10, false, false, false));
 
@@ -164,6 +256,7 @@ public class FrostAbility extends SelectableAbility {
                             0, ModDamageTypes.source(level, ModDamageTypes.WATER, entity)))
                         return false;
                     AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, entity, 2.5f, pos, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 3, 5, false, false, false));
+                    for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, pos, 2.5f)) Frostbite.add(target, 1);
                     level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8f, 1.5f);
                     return true;
                 })
@@ -176,10 +269,35 @@ public class FrostAbility extends SelectableAbility {
         level.addFreshEntity(shard);
     }
 
+    private void spear(ServerLevel level, LivingEntity entity) {
+        Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));
+        Vec3 direction = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(startPos).normalize();
+        level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.GLASS_BREAK, entity.getSoundSource(), 1.0f, 1.0f);
+        FrostSpearProjectileEntity spear = new FrostSpearProjectileEntity(level, entity, baseDamage, BeyonderData.isGriefingEnabled(entity));
+        spear.setPos(startPos.x, startPos.y, startPos.z);
+        spear.shoot(direction.x, direction.y, direction.z, 2f * multiplier(entity), 0);
+        level.addFreshEntity(spear);
+    }
+
+    private void forest(ServerLevel level, LivingEntity entity) {
+        Vec3 look = entity.getLookAngle().normalize();
+        Vec3 start = entity.getEyePosition().add(look);
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
+        for (int i = 0; i < 7; i++) {
+            Vec3 direction = look.add(random.nextGaussian() * 0.12, random.nextGaussian() * 0.08, random.nextGaussian() * 0.12).normalize();
+            FrostSpearProjectileEntity spear = new FrostSpearProjectileEntity(level, entity, baseDamage * 0.6, griefing).spiked();
+            spear.setPos(start.x, start.y, start.z);
+            spear.shoot(direction.x, direction.y, direction.z, 1.8f * multiplier(entity), 0);
+            level.addFreshEntity(spear);
+        }
+        level.playSound(null, entity.blockPosition(), SoundEvents.GLASS_BREAK, entity.getSoundSource(), 1.2f, 0.7f);
+    }
+
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.hasTarget(entity)) return -1;
         if (NPCAI.within(entity, 6) && npcHasSub(entity, 1)) return 1;
+        if (NPCAI.attack(entity, 40) && npcHasSub(entity, 2) && random.nextBoolean()) return 2;
         return NPCAI.attack(entity, 40) ? npcFirst(entity, 0) : -1;
     }
 }

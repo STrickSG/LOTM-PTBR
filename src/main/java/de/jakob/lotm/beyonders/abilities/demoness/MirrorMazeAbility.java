@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import net.minecraft.core.BlockPos;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.beyonders.abilities.demoness.mirror.MirrorClones;

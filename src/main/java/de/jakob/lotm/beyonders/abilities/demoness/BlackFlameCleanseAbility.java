@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.beyonders.abilities.demoness.common.Affliction;
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonicDisease;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.common.BlackFlame;
 import de.jakob.lotm.beyonders.abilities.demoness.common.CharmStacks;
@@ -94,6 +96,9 @@ public class BlackFlameCleanseAbility extends SelectableAbility {
             removed++;
         }
         CharmAbility.getCharmed().remove(target.getUUID());
+        if (DemonicDisease.cure(target)) removed++;
+        if (DemonicDisease.cureRot(target)) removed++;
+        if (Affliction.typeOf(target) == Affliction.Type.DISEASE && Affliction.cleanse(target, 0)) removed++;
         FxHandler.playOnBody(level, "black_flame_burn", target);
         level.sendParticles(ModParticles.BLACK_FLAME.get(), target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                 24, target.getBbWidth() * 0.4, target.getBbHeight() * 0.4, target.getBbWidth() * 0.4, 0.02);

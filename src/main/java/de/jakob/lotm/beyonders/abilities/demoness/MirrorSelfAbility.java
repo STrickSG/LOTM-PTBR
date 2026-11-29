@@ -1,5 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import java.util.concurrent.ConcurrentHashMap;
+import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.beyonders.abilities.demoness.common.CharmStacks;
+import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
@@ -108,13 +112,18 @@ public class MirrorSelfAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.mirror_self.mark",
                 "ability.lotmcraft.mirror_self.concealed",
-                "ability.lotmcraft.mirror_self.sever"
+                "ability.lotmcraft.mirror_self.sever",
+                "ability.lotmcraft.mirror_self.summon"
         };
     }
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
+        if (selectedAbility == 3) {
+            summon(player, serverLevel);
+            return;
+        }
         if (MirrorWorld.isMirrorWorld(serverLevel) && selectedAbility != 2) {
             DemonessUtil.msg(player, "ability.lotmcraft.mirror_self.not_in_mirror_world");
             return;
@@ -162,15 +171,82 @@ public class MirrorSelfAbility extends SelectableAbility {
     private static int markLimit(int sequence) {
         return switch (sequence) {
             case 3 -> 2;
-            case 2 -> 3;
-            case 1 -> 4;
+            case 2 -> 5;
+            case 1 -> 5;
             default -> 6;
         };
     }
 
+    private static final Map<UUID, UUID> SUMMONED = new ConcurrentHashMap<>();
+
+    private static BeyonderNPCEntity summoned(ServerPlayer player) {
+        UUID id = SUMMONED.get(player.getUUID());
+        if (id == null) return null;
+        for (ServerLevel level : player.server.getAllLevels()) {
+            if (level.getEntity(id) instanceof BeyonderNPCEntity npc && npc.isAlive()) return npc;
+        }
+        SUMMONED.remove(player.getUUID());
+        return null;
+    }
+
+    private void summon(ServerPlayer player, ServerLevel level) {
+        BeyonderNPCEntity current = summoned(player);
+        if (player.isShiftKeyDown()) {
+            if (current != null) {
+                SUMMONED.remove(player.getUUID());
+                MirrorClones.dismiss(current);
+                DemonessUtil.msg(player, "ability.lotmcraft.mirror_self.summon_dismissed");
+            }
+            return;
+        }
+        if (!MirrorWorld.isMirrorWorld(level)) {
+            DemonessUtil.msg(player, "ability.lotmcraft.mirror_self.summon_outside");
+            return;
+        }
+        int sequence = AbilityUtil.getSeqWithArt(player, this);
+        if (current != null) {
+            for (int i = 0; i < 2; i++) {
+                BeyonderNPCEntity copy = MirrorClones.reflection(level, player, "demoness", Math.max(4, sequence + 1), false);
+                copy.moveTo(current.getX() + level.random.nextGaussian(), current.getY(), current.getZ() + level.random.nextGaussian(), current.getYRot(), 0);
+                copy.setPuppetWarrior(true);
+                copy.setMaxLifetimeIfPuppet(20 * 15);
+                if (level.addFreshEntity(copy)) {
+                    AllyUtil.makeAllies(player, copy, false);
+                    MirrorClones.shine(copy);
+                }
+            }
+            DemonessUtil.msg(player, "ability.lotmcraft.mirror_self.summon_duplicated");
+            return;
+        }
+        long permanent = readMarks(player).stream().filter(m -> m.expires == 0).count();
+        if (permanent >= markLimit(sequence)) {
+            DemonessUtil.msg(player, "ability.lotmcraft.mirror_self.mark_limit");
+            return;
+        }
+        BeyonderNPCEntity self = MirrorClones.reflection(level, player, "demoness", sequence, false);
+        Vec3 spot = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(2));
+        self.moveTo(spot.x, player.getY(), spot.z, player.getYRot(), 0);
+        if (!level.addFreshEntity(self)) return;
+        AllyUtil.makeAllies(player, self, false);
+        MirrorClones.shine(self);
+        MirrorClones.shatter(level, spot.add(0, 1, 0), 0.6f);
+        SUMMONED.put(player.getUUID(), self.getUUID());
+        DemonessUtil.msg(player, "ability.lotmcraft.mirror_self.summoned");
+    }
+
+    @SubscribeEvent
+    public static void onMirrorRescue(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || CharmStacks.stacks(player) <= 0) return;
+        BeyonderNPCEntity self = summoned(player);
+        if (self == null || self.level() != player.level() || self.distanceTo(player) > 16) return;
+        CharmStacks.clear(player);
+        CharmAbility.getCharmed().remove(player.getUUID());
+        DemonessUtil.msg(player, DemonessUtil.CHARM_COLOR, "ability.lotmcraft.mirror_self.charm_cancelled");
+    }
+
     private void markMirror(ServerPlayer player, ServerLevel level) {
         List<Mark> marks = readMarks(player);
-        long permanent = marks.stream().filter(m -> m.expires == 0).count();
+        long permanent = marks.stream().filter(m -> m.expires == 0).count() + (summoned(player) != null ? 1 : 0);
         if (permanent >= markLimit(AbilityUtil.getSeqWithArt(player, this))) {
             DemonessUtil.msg(player, "ability.lotmcraft.mirror_self.mark_limit");
             return;

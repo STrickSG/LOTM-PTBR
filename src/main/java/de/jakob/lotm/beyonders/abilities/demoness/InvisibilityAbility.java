@@ -1,5 +1,12 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessConcealment;
+import net.minecraft.server.level.ServerPlayer;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Locale;
+import net.neoforged.neoforge.event.ServerChatEvent;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -26,14 +33,25 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class InvisibilityAbility extends Ability {
+public class InvisibilityAbility extends ToggleAbility {
     public static final HashSet<UUID> invisiblePlayers = new HashSet<>();
 
+    private static final Map<UUID, Long> SPOKEN = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> EVADING = new ConcurrentHashMap<>();
+
+    public static boolean evadesSenses(LivingEntity entity) {
+        Long until = EVADING.get(entity.getUUID());
+        if (until == null || until < entity.level().getGameTime() || !invisiblePlayers.contains(entity.getUUID())) return false;
+        return !entity.hasEffect(MobEffects.CONFUSION) && !entity.hasEffect(de.jakob.lotm.effect.ModEffects.FEAR)
+                && !entity.hasEffect(de.jakob.lotm.effect.ModEffects.LOOSING_CONTROL) && !entity.hasEffect(de.jakob.lotm.effect.ModEffects.PLEASURE);
+    }
+
     public InvisibilityAbility(String id) {
-        super(id, 180);
+        super(id);
         hasOptimalDistance = false;
         this.canBeCopied = false;
         autoClear = false;
+        tickRate = 20;
     }
 
     @Override
@@ -43,37 +61,62 @@ public class InvisibilityAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 13;
+        return 4;
     }
 
-    private final DustParticleOptions dust = new DustParticleOptions(
-            new Vector3f(0, 0, 0),
-            2
-    );
+    @Override
+    public void start(Level level, LivingEntity entity) {
+        if (level.isClientSide) return;
+        // make invisible
+        invisiblePlayers.add(entity.getUUID());
+        DemonessConcealment.enter(entity);
+        if (DemonessUtil.isDemoness(entity, 5)) EVADING.put(entity.getUUID(), level.getGameTime() + 20 * 8);
+        conceal(entity);
+    }
 
     @Override
-    public void onAbilityUse(Level level, LivingEntity entity) {
-        if(!level.isClientSide) {
-
-            // make invisible
-            invisiblePlayers.add(entity.getUUID());
-            entity.setInvisible(true);
-            entity.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20 * 60, 20, false, false, false));
-
-            //make visible again
-            AtomicReference<UUID> taskIdRef = new AtomicReference<>();
-            UUID taskId = ServerScheduler.scheduleForDuration(0, 10, 20 * 20, () -> {
-                if(InteractionHandler.isInteractionPossible(new Location(entity.position(), entity.level()), "light_strong", AbilityUtil.getSeqWithArt(entity, this))) {
-                    entity.setInvisible(false);
-                    entity.removeEffect(MobEffects.INVISIBILITY);
-                    ServerScheduler.cancel(taskIdRef.get());
-                }
-            }, () -> {
-                invisiblePlayers.remove(entity.getUUID());
-                clearArtifactScaling(entity);
-                }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
-            taskIdRef.set(taskId);
+    public void tick(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (InteractionHandler.isInteractionPossible(new Location(entity.position(), level), "light_strong", AbilityUtil.getSeqWithArt(entity, this))) {
+            cancel(serverLevel, entity);
+            return;
         }
+        conceal(entity);
+    }
+
+    @Override
+    public void stop(Level level, LivingEntity entity) {
+        if (level.isClientSide) return;
+        //make visible again
+        invisiblePlayers.remove(entity.getUUID());
+        if (!ShadowConcealmentAbility.invisiblePlayers.contains(entity.getUUID())) {
+            entity.setInvisible(false);
+            entity.removeEffect(MobEffects.INVISIBILITY);
+        }
+        DemonessConcealment.leave(entity);
+        clearArtifactScaling(entity);
+    }
+
+    private static void conceal(LivingEntity entity) {
+        entity.setInvisible(true);
+        entity.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 40, 20, false, false, false));
+    }
+
+    @Override
+    public boolean canUse(LivingEntity entity, boolean hasToHaveAbility, boolean doesConsumeSpirituality, boolean isCopied) {
+        if (!super.canUse(entity, hasToHaveAbility, doesConsumeSpirituality, isCopied)) return false;
+        if (!(entity instanceof ServerPlayer player) || BeyonderData.getSequence(player) < 7 || isActiveForEntity(player)) return true;
+        Long spoken = SPOKEN.get(player.getUUID());
+        if (spoken != null && player.serverLevel().getGameTime() - spoken <= 20 * 10) return true;
+        DemonessUtil.msg(player, "ability.lotmcraft.invisibility.say_concealment");
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onConcealmentSpoken(ServerChatEvent event) {
+        if (!event.getRawText().toLowerCase(Locale.ROOT).contains("concealment")) return;
+        ServerPlayer player = event.getPlayer();
+        SPOKEN.put(player.getUUID(), player.serverLevel().getGameTime());
     }
 
     @SubscribeEvent
@@ -90,7 +133,7 @@ public class InvisibilityAbility extends Ability {
 
             // Spirit Vision, Spectating, or Cull can see through invisibility
             ToggleAbility spiritVision = (ToggleAbility) LOTMCraft.abilityHandler.getById("spirit_vision_ability");
-            if(spiritVision != null && spiritVision.isActiveForEntity(attacker)) {
+            if(spiritVision != null && spiritVision.isActiveForEntity(attacker) && DemonessConcealment.seesThrough(attacker, invisible)) {
                 return;
             }
             Ability spectating = LOTMCraft.abilityHandler.getById("spectating_ability");

@@ -1,5 +1,6 @@
 package de.jakob.lotm.item.custom;
 
+import de.jakob.lotm.beyonders.abilities.demoness.RemoveTracesAbility;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.BeyonderData;
@@ -44,6 +45,10 @@ public class BloodLancetItem extends Item {
         if (player.getCooldowns().isOnCooldown(lancet.getItem())) return false;
         if (!BeyonderData.isBeyonder(target)) {
             AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.blood_lancet.not_beyonder").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        if (RemoveTracesAbility.erases(target)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.remove_traces.burned").withStyle(ChatFormatting.GRAY));
             return false;
         }
         ItemStack blood = new ItemStack(ModItems.BLOOD.get());

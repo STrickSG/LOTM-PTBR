@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessConcealment;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
@@ -110,7 +111,7 @@ public class EyeOfDemonHuntingAbility extends ToggleAbility {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide() || player.isSpectator() || player.tickCount % FOOTPRINT_INTERVAL != 0 || !player.onGround()) return;
+        if (player.level().isClientSide() || player.isSpectator() || player.tickCount % FOOTPRINT_INTERVAL != 0 || !player.onGround() || DemonessConcealment.leavesNoTrace(player)) return;
         Deque<Footprint> trail = footprints.computeIfAbsent(player.getUUID(), uuid -> new ArrayDeque<>());
         long now = player.level().getGameTime();
         while (!trail.isEmpty() && now - trail.peekFirst().time() > FOOTPRINT_LIFETIME) trail.pollFirst();

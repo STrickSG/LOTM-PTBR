@@ -1,5 +1,8 @@
 package de.jakob.lotm.network.packets.handlers;
 
+import de.jakob.lotm.gui.custom.mirror_view.MirrorViewScreen;
+import de.jakob.lotm.beyonders.abilities.demoness.handlers.RigidityClientHandler;
+import de.jakob.lotm.beyonders.abilities.demoness.handlers.CharmPullClientHandler;
 import de.jakob.lotm.network.packets.toClient.ItemHologramPacket;
 import de.jakob.lotm.network.packets.toClient.ParagonVfxPacket;
 import de.jakob.lotm.rendering.paragon.HologramManager;
@@ -140,6 +143,10 @@ public class ClientHandler {
 
     private static final HashMap<UUID, EntityEffectExecutor> activeEffects = new HashMap<>();
     private static final HashMap<UUID, BlockEffectExecutor> activeBlockEffects = new HashMap<>();
+    public static void openMirrorViewScreen(List<String> mirrors) {
+        Minecraft.getInstance().setScreen(new MirrorViewScreen(mirrors));
+    }
+
     public static void openCoordinateScreen(Player player, String use) {
         Minecraft.getInstance().setScreen(new CoordinateInputScreen(player, use));
     }
@@ -944,16 +951,16 @@ public class ClientHandler {
         ClientSacrificeCache.setRemainingTicks(totalTicks);
     }
 
-    public static void syncNightmareState(boolean active) {
-        NightmareStateOverlay.active = active;
+    public static void rigidLock(int ticks) {
+        RigidityClientHandler.lock(ticks);
     }
 
-    public static void syncCullAbility(boolean active, UUID playerUUID) {
-        if (active) {
-            CullOverlay.playersWithCullActivated.add(playerUUID);
-        } else {
-            CullOverlay.playersWithCullActivated.remove(playerUUID);
-        }
+    public static void charmPull(int entityId, float strength, boolean lock) {
+        CharmPullClientHandler.pull(entityId, strength, lock);
+    }
+
+    public static void syncNightmareState(boolean active) {
+        NightmareStateOverlay.active = active;
     }
 
     public static void handleSpiritChannelingPacket(de.jakob.lotm.network.packets.toClient.SyncSpiritChannelingPacket packet) {

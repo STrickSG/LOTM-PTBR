@@ -1,5 +1,9 @@
 package de.jakob.lotm.entity.client.ability_entities.tendril;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.Minecraft;
+import de.jakob.lotm.util.ClientBeyonderCache;
+import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.jakob.lotm.LOTMCraft;
@@ -39,8 +43,20 @@ public class TendrilRenderer extends EntityRenderer<TendrilEntity> {
         super(context);
     }
 
+    private static boolean seesThreads() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return false;
+        if (player.isCreative() || player.isSpectator()) return true;
+        if ("demoness".equals(ClientBeyonderCache.getPathway(player.getUUID()))) return true;
+        for (String id : new String[]{"spirit_vision_ability", "spectating_ability"}) {
+            if (LOTMCraft.abilityHandler.getById(id) instanceof ToggleAbility toggle && toggle.isActiveForEntity(player)) return true;
+        }
+        return false;
+    }
+
     @Override
     public void render(TendrilEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+        if (entity.getKind() == TendrilEntity.Kind.THREAD && !seesThreads()) return;
         float age = entity.tickCount + partialTick;
         List<Vec3> path = buildPath(entity, partialTick, age);
         if (path.size() < 2) return;

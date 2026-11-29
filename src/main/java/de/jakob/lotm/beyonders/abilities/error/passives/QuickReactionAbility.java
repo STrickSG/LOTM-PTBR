@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.error.passives;
 
+import de.jakob.lotm.beyonders.abilities.demoness.InvisibilityAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorUtil;
@@ -60,6 +61,7 @@ public class QuickReactionAbility extends PassiveAbility {
         if (!(defender.level() instanceof ServerLevel level)) return;
         if (!isPhysical(event.getSource())) return;
         if (!ErrorUtil.hasPassive(defender, "quick_reaction_ability")) return;
+        if (event.getSource().getEntity() instanceof LivingEntity sneak && InvisibilityAbility.evadesSenses(sneak)) return;
 
         int attackerSeq = event.getSource().getEntity() instanceof LivingEntity attacker
                 ? ErrorUtil.seqOf(attacker) : LOTMCraft.NON_BEYONDER_SEQ;

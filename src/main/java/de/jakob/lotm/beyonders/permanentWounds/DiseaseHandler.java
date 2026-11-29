@@ -38,6 +38,7 @@ public final class DiseaseHandler {
     public static float plagueAuthority(LivingEntity entity) {
         if (!"demoness".equals(BeyonderData.getPathway(entity))) return 0f;
         int sequence = BeyonderData.getSequence(entity);
+        if (sequence == 5) return 0.1f;
         if (sequence > 4) return 0f;
         return Math.min(1f, (5 - sequence) * 0.2f);
     }

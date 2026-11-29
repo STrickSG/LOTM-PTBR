@@ -1,5 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.UUID;
+import java.util.Set;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.beyonders.abilities.demoness.mirror.MirrorClones;
@@ -29,7 +37,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class MirrorAreaAbility extends Ability {
+    private static final Set<UUID> DECOYS = ConcurrentHashMap.newKeySet();
 
     private static final int RADIUS = 6;
     private static final int GLASS = 20;
@@ -71,6 +81,7 @@ public class MirrorAreaAbility extends Ability {
 
         LivingEntity victim = target;
         List<BeyonderNPCEntity> reflections = new ArrayList<>();
+        Map<BeyonderNPCEntity, BlockPos> panes = new HashMap<>();
         int count = Math.max(2, Math.min(6, placed.size() / 4 + (5 - Math.min(5, sequence))));
         for (int i = 0; i < count && !placed.isEmpty(); i++) {
             BlockPos pane = placed.get(i * placed.size() / count);
@@ -89,6 +100,8 @@ public class MirrorAreaAbility extends Ability {
                 MirrorClones.shine(reflection);
                 MirrorClones.shatter(serverLevel, spot.add(0, 1, 0), 0.4f);
                 reflections.add(reflection);
+                panes.put(reflection, pane);
+                DECOYS.add(reflection.getUUID());
             }
         }
 
@@ -101,7 +114,13 @@ public class MirrorAreaAbility extends Ability {
             serverLevel.sendParticles(ParticleTypes.END_ROD, mob.getX(), mob.getEyeY(), mob.getZ(), 6, 0.2, 0.3, 0.2, 0.01);
         }
 
-        ServerScheduler.scheduleForDuration(0, 20, DURATION, () -> {
+        ServerScheduler.scheduleForDuration(0, 5, DURATION, () -> {
+            panes.forEach((reflection, pane) -> {
+                if (reflection.isAlive() && !DemonessUtil.isMirrorBlock(serverLevel.getBlockState(pane))) {
+                    DECOYS.remove(reflection.getUUID());
+                    MirrorClones.dismiss(reflection);
+                }
+            });
             for (Mob mob : renamed.keySet()) {
                 if (mob.isAlive() && victim.isAlive() && mob.getTarget() != victim) mob.setTarget(victim);
             }
@@ -113,6 +132,7 @@ public class MirrorAreaAbility extends Ability {
                 }
             });
             reflections.forEach(reflection -> {
+                DECOYS.remove(reflection.getUUID());
                 if (reflection.isAlive()) MirrorClones.dismiss(reflection);
             });
             for (BlockPos pos : placed) {
@@ -121,6 +141,16 @@ public class MirrorAreaAbility extends Ability {
         }, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(center, serverLevel)));
 
         DemonessUtil.msg(entity, "ability.lotmcraft.mirror_area.raised", reflections.size(), victim.getName());
+    }
+
+    @SubscribeEvent
+    public static void onDecoyStrike(LivingIncomingDamageEvent event) {
+        if (!DECOYS.isEmpty() && event.getSource().getEntity() != null && DECOYS.contains(event.getSource().getEntity().getUUID())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onDecoyAbility(AbilityUseEvent event) {
+        if (!DECOYS.isEmpty() && DECOYS.contains(event.getEntity().getUUID())) event.setCanceled(true);
     }
 
     private static List<BlockPos> raiseGlass(ServerLevel level, BlockPos center) {

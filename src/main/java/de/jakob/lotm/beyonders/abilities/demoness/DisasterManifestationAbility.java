@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 import de.jakob.lotm.entity.goals.NPCAI;
 import com.google.common.util.concurrent.AtomicDouble;
 import com.zigythebird.playeranimcore.math.Vec3f;
@@ -58,7 +60,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
         dynamicSpirituality = new LinkedList<>(List.of(20000f, 8000f, 5000f));
 
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(15, 20, 25));
+        dynamicCooldown = new LinkedList<>(List.of(10, 15, 20));
 
         baseDamage = 1; //to hook into multiplier
     }
@@ -81,7 +83,8 @@ public class DisasterManifestationAbility extends SelectableAbility {
                 "ability.lotmcraft.disaster_manifestation.tornados",
                 "ability.lotmcraft.disaster_manifestation.catastrophe",
                 "ability.lotmcraft.disaster_manifestation.shatter_mirror_world",
-                "ability.lotmcraft.disaster_manifestation.destabilize"
+                "ability.lotmcraft.disaster_manifestation.destabilize",
+                "ability.lotmcraft.disaster_manifestation.drought"
         };
     }
 
@@ -98,6 +101,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
             case 3 -> strengthen(serverLevel, entity);
             case 4 -> shatterMirrorWorld(serverLevel, entity);
             case 5 -> destabilize(serverLevel, entity);
+            case 6 -> drought(serverLevel, entity);
         }
     }
     private void strengthen(ServerLevel level, LivingEntity entity) {   // makes existing corruption effects one tier higher (up to Major); never inflicts any
@@ -106,12 +110,17 @@ public class DisasterManifestationAbility extends SelectableAbility {
         CorruptionStatus.boost(target, 20 * 60);
     }
 
+    private static double nationalScale(LivingEntity entity) {
+        return DemonessUtil.isDemoness(entity, 1) ? 8 : 1;
+    }
+
     private void iceAge(ServerLevel serverLevel, LivingEntity entity) {
         AtomicDouble radius = new AtomicDouble(0.5);
         Vec3 startPos = entity.position();
+        double scale = nationalScale(entity);
 
-        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, startPos, entity, this, new String[]{"freezing"}, 55, 110));
-        Catastrophe.markAll(serverLevel, entity, startPos, 55);
+        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, startPos, entity, this, new String[]{"freezing"}, 55 * scale, 110));
+        Catastrophe.markAll(serverLevel, entity, startPos, 55 * scale);
 
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
         float damage = baseDamage * 1.3f;
@@ -134,19 +143,19 @@ public class DisasterManifestationAbility extends SelectableAbility {
                 }
             });
 
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get(), radius.get(),
+            AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get() * scale, radius.get() * scale,
                     damage/2,
                     startPos, true, false, false,
                     20,
                     ModDamageTypes.source(serverLevel, ModDamageTypes.WATER, entity));
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get(), radius.get(),
+            AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get() * scale, radius.get() * scale,
                     damage/2,
                     startPos, true, false, false,
                     20,
                     ModDamageTypes.source(serverLevel, ModDamageTypes.WIND, entity));
 
             // Particles and shader
-            for(Player player : AbilityUtil.getNearbyEntities(null, serverLevel, startPos, radius.get(), true)
+            for(Player player : AbilityUtil.getNearbyEntities(null, serverLevel, startPos, radius.get() * scale, true)
                     .stream()
                     .filter(e -> e instanceof Player)
                     .map(e -> (Player)e)
@@ -171,10 +180,17 @@ public class DisasterManifestationAbility extends SelectableAbility {
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, targetLoc, entity, this, new String[]{"burning", "explosion"}, 18, 20 * 10));
 
-        Catastrophe.markAll(serverLevel, entity, targetLoc, 18);
+        double scale = nationalScale(entity);
+        Catastrophe.markAll(serverLevel, entity, targetLoc, 18 * scale);
         MeteorEntity meteor = new MeteorEntity(serverLevel, 3.25f,  damage, 4, entity, BeyonderData.isGriefingEnabled(entity), 0, 30);
         meteor.setPosition(targetLoc);
         serverLevel.addFreshEntity(meteor);
+        for (int i = 1; i < (int) scale; i++) {
+            Vec3 offset = new Vec3((random.nextDouble() - 0.5) * 18 * scale, 0, (random.nextDouble() - 0.5) * 18 * scale);
+            MeteorEntity extra = new MeteorEntity(serverLevel, 3.25f, damage, 4, entity, BeyonderData.isGriefingEnabled(entity), 0, 30);
+            extra.setPosition(targetLoc.add(offset));
+            serverLevel.addFreshEntity(extra);
+        }
     }
 
     private void createTornados(ServerLevel serverLevel, LivingEntity entity) {
@@ -182,8 +198,9 @@ public class DisasterManifestationAbility extends SelectableAbility {
 
         Vec3 pos = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
 
-        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, pos, entity, this, new String[]{"explosion"}, 60, 20 * 15));
-        Catastrophe.markAll(serverLevel, entity, pos, 60);
+        double scale = nationalScale(entity);
+        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, pos, entity, this, new String[]{"explosion"}, 60 * scale, 20 * 15));
+        Catastrophe.markAll(serverLevel, entity, pos, 60 * scale);
 
         float damage = baseDamage * 0.8f;
         TornadoEntity tornado = target == null ?
@@ -195,7 +212,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
         tornado.setPos(pos);
         serverLevel.addFreshEntity(tornado);
 
-        for(int i = 0; i < 25; i++) {
+        for(int i = 0; i < 25 * (scale > 1 ? 2 : 1); i++) {
             TornadoEntity additionalTornado = target == null ||
                     random.nextInt(4) != 0 ?
                     new TornadoEntity(ModEntities.TORNADO.get(),
@@ -203,15 +220,52 @@ public class DisasterManifestationAbility extends SelectableAbility {
                     : new TornadoEntity(ModEntities.TORNADO.get(),
                     serverLevel, .15f, damage, entity, target, 2.5f);
 
-            Vec3 randomOffset = new Vec3((serverLevel.random.nextDouble() - 0.5) * 120, 3, (serverLevel.random.nextDouble() - 0.5) * 120);
+            Vec3 randomOffset = new Vec3((serverLevel.random.nextDouble() - 0.5) * 120 * scale, 3, (serverLevel.random.nextDouble() - 0.5) * 120 * scale);
             additionalTornado.setPos(pos.add(randomOffset));
             serverLevel.addFreshEntity(additionalTornado);
         }
     }
 
+    private void drought(ServerLevel level, LivingEntity entity) {
+        Vec3 center = AbilityUtil.getTargetLocation(entity, baseDistance, 3);
+        double radius = 60 * nationalScale(entity);
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
+        float damage = baseDamage * 0.6f;
+        NeoForge.EVENT_BUS.post(new AbilityUsedEvent(level, center, entity, this, new String[]{"burning", "drought"}, radius, 20 * 30));
+        Catastrophe.markAll(level, entity, center, radius);
+        level.playSound(null, BlockPos.containing(center), SoundEvents.FIRE_AMBIENT, SoundSource.PLAYERS, 3f, 0.4f);
+        int[] tick = {0};
+        ServerScheduler.scheduleForDuration(0, 5, 20 * 30, () -> {
+            tick[0]++;
+            for (int i = 0; i < (radius > 60 ? 240 : 60); i++) {
+                double a = random.nextDouble() * Math.PI * 2;
+                double d = Math.sqrt(random.nextDouble()) * radius;
+                double x = center.x + Math.cos(a) * d, z = center.z + Math.sin(a) * d;
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
+                level.sendParticles(ParticleTypes.WHITE_ASH, x, top + 0.5 + random.nextDouble() * 3, z, 1, 0.3, 0.3, 0.3, 0.01);
+                if (!griefing) continue;
+                BlockPos surface = BlockPos.containing(x, top - 1, z);
+                BlockState state = level.getBlockState(surface);
+                if (state.is(Blocks.WATER)) level.setBlockAndUpdate(surface, Blocks.AIR.defaultBlockState());
+                else if (state.is(Blocks.GRASS_BLOCK)) level.setBlockAndUpdate(surface, Blocks.COARSE_DIRT.defaultBlockState());
+                else if (state.is(Blocks.FARMLAND)) level.setBlockAndUpdate(surface, Blocks.DIRT.defaultBlockState());
+                else if (state.is(net.minecraft.tags.BlockTags.LEAVES) || state.is(net.minecraft.tags.BlockTags.CROPS) || state.is(net.minecraft.tags.BlockTags.FLOWERS)) {
+                    level.setBlockAndUpdate(surface, Blocks.AIR.defaultBlockState());
+                }
+            }
+            for (LivingEntity victim : AbilityUtil.getNearbyEntities(entity, level, center, radius)) {
+                victim.addEffect(new MobEffectInstance(MobEffects.HUNGER, 40, 2, false, false, true));
+                victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 1, false, false, true));
+                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, false, true));
+                if (victim instanceof Player player) player.causeFoodExhaustion(1.5f);
+                if (tick[0] % 4 == 0) victim.hurt(ModDamageTypes.source(level, ModDamageTypes.CHAOS, entity), damage);
+            }
+        }, null, level, () -> AbilityUtil.getTimeInArea(entity, new Location(center, level)));
+    }
+
     private void shatterMirrorWorld(ServerLevel level, LivingEntity entity) {
         Vec3 center = entity.position();
-        double radius = 12;
+        double radius = 18;
         EffectManager.playEffect(EffectIds.MIRROR_SHATTER, center.x, center.y + 1, center.z, level, EffectParams.ofParams((float) radius));
         level.playSound(null, entity.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3f, 0.4f);
         level.playSound(null, entity.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 2f, 0.5f);
