@@ -170,7 +170,7 @@ public class BeyonderSpawnerEntity extends Entity {
                 ModEntities.BEYONDER_NPC.get(),
                 level,
                 spawnAnimation,
-                BeyonderNPCEntity.getRandomBeyonderSkin(),
+                BeyonderNPCEntity.RANDOM_SKIN,
                 resolvedPathway,
                 resolvedSequence,
                 hasQuest,

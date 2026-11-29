@@ -65,17 +65,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:six_winged_gargoyle_eyes",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:six_winged_gargoyle_core_crystal",
-          "weight": 1
+          "name": "lotmcraft:six_winged_gargoyle_eyes"
         }
       ],
       "conditions": [
@@ -84,7 +77,25 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.5
+          "chance": 0.16
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:six_winged_gargoyle_core_crystal"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.12
         }
       ]
     }

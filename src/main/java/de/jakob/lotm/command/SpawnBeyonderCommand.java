@@ -98,7 +98,7 @@ public class SpawnBeyonderCommand {
                 return 0;
             }
 
-            BeyonderNPCEntity beyonder = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), target.level(), false, BeyonderNPCEntity.getRandomBeyonderSkin(), pathway, sequence, hasQuest, hasTrades);
+            BeyonderNPCEntity beyonder = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), target.level(), false, BeyonderNPCEntity.RANDOM_SKIN, pathway, sequence, hasQuest, hasTrades);
             beyonder.setPos(target.getX(), target.getY(), target.getZ());
             target.level().addFreshEntity(beyonder);
 

@@ -33,12 +33,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:blood_speckled_black_mosquito",
-          "weight": 1
+          "name": "lotmcraft:blood_speckled_black_mosquito"
         }
       ],
       "conditions": [
@@ -47,7 +45,7 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.5
         }
       ]
     }

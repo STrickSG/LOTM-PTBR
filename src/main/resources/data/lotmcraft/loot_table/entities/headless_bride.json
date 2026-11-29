@@ -6,93 +6,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:mummy_ashes",
-          "weight": 1
-        },
+          "name": "lotmcraft:human_faced_rose_complete_stalk"
+        }
+      ],
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "lotmcraft:shadow_lizard_scales",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:daffodil_juice",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:wild_rose",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:succubus_eyes",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:succubus_hair_complete_remnants",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:black_widow_spider_silk_gland",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:agate_peacock_egg",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:black_feather_of_monster_bird",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:feynapotter_fly_powder",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blasphemous_priest_core",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blasphemous_priest_fungal_shroud",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:midnight_beauty_flower",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snaring_bell_flower",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sleeper_skull",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:human_faced_rose_complete_stalk",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:human_faced_pitcher_plant",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:weeping_infant_flower",
-          "weight": 28
+          "condition": "minecraft:random_chance",
+          "chance": 0.29
         }
       ]
     },
@@ -101,99 +21,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:mummy_ashes",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:shadow_lizard_scales",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:daffodil_juice",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:wild_rose",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:succubus_eyes",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:succubus_hair_complete_remnants",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:black_widow_spider_silk_gland",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:agate_peacock_egg",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:black_feather_of_monster_bird",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:feynapotter_fly_powder",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blasphemous_priest_core",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blasphemous_priest_fungal_shroud",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:midnight_beauty_flower",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snaring_bell_flower",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sleeper_skull",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:human_faced_rose_complete_stalk",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:human_faced_pitcher_plant",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:weeping_infant_flower",
-          "weight": 28
+          "name": "lotmcraft:human_faced_pitcher_plant"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.5
+          "chance": 0.29
         }
       ]
     },
@@ -202,101 +36,226 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:mummy_ashes",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:shadow_lizard_scales",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:daffodil_juice",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:wild_rose",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:succubus_eyes",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:succubus_hair_complete_remnants",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:black_widow_spider_silk_gland",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:agate_peacock_egg",
-          "weight": 28
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:black_feather_of_monster_bird",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:feynapotter_fly_powder",
-          "weight": 15
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blasphemous_priest_core",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blasphemous_priest_fungal_shroud",
-          "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:midnight_beauty_flower",
-          "weight": 45
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:soul_snaring_bell_flower",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:deep_sleeper_skull",
-          "weight": 21
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:human_faced_rose_complete_stalk",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:human_faced_pitcher_plant",
-          "weight": 36
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:weeping_infant_flower",
-          "weight": 28
+          "name": "lotmcraft:weeping_infant_flower"
         }
       ],
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.25
+          "chance": 0.21
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:agate_peacock_egg"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.21
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:succubus_hair_complete_remnants"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.27
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:succubus_eyes"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:black_widow_spider_silk_gland"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.097
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:blasphemous_priest_fungal_shroud"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.13
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:shadow_lizard_scales"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.084
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:blasphemous_priest_core"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.035
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:midnight_beauty_flower"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.24
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:daffodil_juice"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.31
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:soul_snaring_bell_flower"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.17
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:wild_rose"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.16
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:feynapotter_fly_powder"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.16
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mummy_ashes"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.11
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deep_sleeper_skull"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.085
         }
       ]
     }
-  ]
+  ],
+  "random_sequence": "lotmcraft:entities/headless_bride"
 }

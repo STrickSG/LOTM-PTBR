@@ -405,7 +405,7 @@ public final class GrazingHandler {
             return mob;
         }
         BeyonderNPCEntity npc = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false,
-                BeyonderNPCEntity.getRandomBeyonderSkin(), soul.pathway(), soul.sequence(), false, false);
+                BeyonderNPCEntity.RANDOM_SKIN, soul.pathway(), soul.sequence(), false, false);
         npc.setCustomName(Component.literal(soul.name()));
         return npc;
     }

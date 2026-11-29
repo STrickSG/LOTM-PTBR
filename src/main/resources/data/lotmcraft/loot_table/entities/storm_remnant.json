@@ -85,17 +85,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:blue_shadow_falcon_feathers",
-          "weight": 4
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:blue_shadow_falcon_crystalline_feathers",
-          "weight": 1
+          "name": "lotmcraft:blue_shadow_falcon_feathers"
         }
       ],
       "conditions": [
@@ -104,7 +97,25 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.2
+          "chance": 0.34
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:blue_shadow_falcon_crystalline_feathers"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.09
         }
       ]
     }

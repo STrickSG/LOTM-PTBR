@@ -65,22 +65,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:nail_fragments_from_different_people",
-          "weight": 5
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:another_blood",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "lotmcraft:flower_grown_from_a_corpse",
-          "weight": 2
+          "name": "lotmcraft:nail_fragments_from_different_people"
         }
       ],
       "conditions": [
@@ -89,7 +77,43 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.3
+          "chance": 0.47
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:another_blood"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.47
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flower_grown_from_a_corpse"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.27
         }
       ]
     }

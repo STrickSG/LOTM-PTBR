@@ -33,12 +33,10 @@
     },
     {
       "rolls": 1,
-      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "lotmcraft:dream_catcher_heart",
-          "weight": 1
+          "name": "lotmcraft:dream_catcher_heart"
         }
       ],
       "conditions": [
@@ -47,7 +45,7 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.35
+          "chance": 0.1
         }
       ]
     }
