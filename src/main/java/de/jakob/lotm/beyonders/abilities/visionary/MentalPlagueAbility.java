@@ -44,7 +44,7 @@ public class MentalPlagueAbility extends SelectableAbility {
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("visionary", 4));
+        return new HashMap<>(Map.of("visionary", 4, "demoness", 0));
     }
 
     @Override

@@ -69,7 +69,6 @@ public class BlackFlameAbility extends SelectableAbility {
     @Override
     protected String[] getAllAbilityNames() {
         return new String[]{
-                "ability.lotmcraft.black_flame.burn",
                 "ability.lotmcraft.black_flame.shoot",
                 "ability.lotmcraft.black_flame.expel"
         };
@@ -77,61 +76,18 @@ public class BlackFlameAbility extends SelectableAbility {
 
     @Override
     public String[] getSequenceDependantAbilityNames(int sequence) {
-        String[] all = getAllAbilityNames();
-        return sequence <= 4 ? all : new String[]{all[0], all[1]};
+        return getAllAbilityNames();
     }
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         switch(abilityIndex) {
-            case 0 -> burn(level, entity);
-            case 1 -> shoot(level, entity);
-            case 2 -> expel(level, entity);
+            case 0 -> shoot(level, entity);
+            case 1 -> expel(level, entity);
         }
     }
 
     DustParticleOptions dust = new DustParticleOptions(new Vector3f(0, 0, 0), 2f);
-
-    private void burn(Level level, LivingEntity entity) {
-        if(level.isClientSide)
-            return;
-
-        Vec3 targetPos = AbilityUtil.getTargetLocation(entity, baseDistance, 1.4f);
-        level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 2.0f, .5f);
-
-
-        AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 2.5, ModDamageTypes.BLACK_FLAME, baseDamage, targetPos, true, false);
-        int sequence = AbilityUtil.getSeqWithArt(entity, this);
-        for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, targetPos, 2.5)) {
-            BlackFlame.ignite(target, entity, 20 * 6, baseDamage * 0.35f, sequence);
-        }
-
-        BlockState block = level.getBlockState(BlockPos.containing(targetPos));
-        if(block.isAir()) {
-            level.setBlockAndUpdate(BlockPos.containing(targetPos), Blocks.LIGHT.defaultBlockState());
-        }
-
-
-        BlockPos blockPos = BlockPos.containing(targetPos);
-
-        double offsetX = targetPos.x - (blockPos.getX() + 0.5);
-        double offsetY = targetPos.y - (blockPos.getY() + 0.5) + 1;
-        double offsetZ = targetPos.z - (blockPos.getZ() + 0.5);
-
-        ServerScheduler.scheduleDelayed(2, () -> {
-            PacketHandler.sendToNearbyPlayers(
-                    new PlayPhotonBlockEffectPacket("black_flame_burn", blockPos, offsetX, offsetY, offsetZ, 1, null, -1, false, true, null),
-                    (ServerLevel) level, targetPos, 128
-            );
-        });
-
-
-        ServerScheduler.scheduleDelayed(60, () -> {
-            if (level.getBlockState(BlockPos.containing(targetPos)).is(Blocks.LIGHT))
-                level.setBlockAndUpdate(BlockPos.containing(targetPos), Blocks.AIR.defaultBlockState());
-        });
-        NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, targetPos, entity, this, interactionFlags, 4, 10));
-    }
 
     private void expel(Level level, LivingEntity entity) {
         if(!(level instanceof ServerLevel serverLevel))
@@ -207,8 +163,8 @@ public class BlackFlameAbility extends SelectableAbility {
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
         if (!NPCAI.hasTarget(entity)) return -1;
-        if (NPCAI.within(entity, 8) && npcHasSub(entity, 2)) return 2;
+        if (NPCAI.within(entity, 8) && npcHasSub(entity, 1)) return 1;
         if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
-        return npcPick(entity, 0, 1);
+        return 0;
     }
 }

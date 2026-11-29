@@ -1,5 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.core.NonNullList;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SpiritHousingComponent;
@@ -144,7 +150,7 @@ public class SpiritCommandingAbility extends SelectableAbility {
             case "spirit_blue_wizard" -> slot == 0 || arms;
             case "spirit_translucent_wizard" -> slot == 0 || legs;
             case "spirit_bubbles" -> slot == 1 || legs;
-            case "spirit_malmouth" -> slot == 1 || arms;
+            case "spirit_malmouth" -> slot == 0 || slot == 1 || arms;
             default -> true;
         };
     }
@@ -163,7 +169,20 @@ public class SpiritCommandingAbility extends SelectableAbility {
         LivingEntity target = AbilityUtil.getTargetEntity(player, 16, 1.5f, true);
         boolean arms = slot == 2 || slot == 3;
         boolean legs = slot == 4 || slot == 5;
-        if (slot == 0) {
+        String path = ResourceLocation.parse(type).getPath();
+        if (slot == 0 && path.equals("abscessed_hand")) {
+            borrow(level, player, "spirit_world_traversal_ability");
+        } else if (slot == 0 && path.equals("headless_bride")) {
+            borrow(level, player, "mirror_world_traversal_ability");
+        } else if (slot == 0 && path.equals("spirit_malmouth")) {
+            openPack(player);
+        } else if (slot == 1 && path.equals("abscessed_hand")) {
+            player.heal(8f);
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 8, 1));
+            level.sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.2, player.getZ(), 6, 0.4, 0.4, 0.4, 0);
+        } else if (legs && path.equals("grim_reaper")) {
+            borrow(level, player, "blink_ability");
+        } else if (slot == 0) {
             wail(level, player);
         } else if (slot == 1) {
             CompoundTag data = player.getPersistentData();
@@ -235,6 +254,34 @@ public class SpiritCommandingAbility extends SelectableAbility {
         }
     }
 
+    private static void borrow(ServerLevel level, ServerPlayer player, String id) {
+        Ability ability = LOTMCraft.abilityHandler.getById(id);
+        if (ability == null) return;
+        if (ability instanceof SelectableAbility selectable) selectable.addSubAbilityOverride(player, 0);
+        ability.useAbility(level, player, true, false, false, false);
+    }
+
+    private static final String PACK = "lotm_malmouth_pack";
+
+    private static void openPack(ServerPlayer player) {
+        SimpleContainer pack = new SimpleContainer(27) {
+            @Override
+            public void stopOpen(Player viewer) {
+                super.stopOpen(viewer);
+                NonNullList<ItemStack> items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
+                for (int i = 0; i < getContainerSize(); i++) items.set(i, getItem(i));
+                CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+                persisted.put(PACK, ContainerHelper.saveAllItems(new CompoundTag(), items, player.registryAccess()));
+                player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+            }
+        };
+        NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(PACK), items, player.registryAccess());
+        for (int i = 0; i < items.size(); i++) pack.setItem(i, items.get(i));
+        player.openMenu(new SimpleMenuProvider((id, inventory, viewer) -> ChestMenu.threeRows(id, inventory, pack),
+                Component.translatable("ability.lotmcraft.spirit_power.spirit_malmouth.0")));
+    }
+
     private static void fly(ServerLevel level, ServerPlayer player) {
         if (!(LOTMCraft.abilityHandler.getById("angel_authority_flight") instanceof AngelFlightAbility flight)) return;
         flight.useAbility(level, player, true, false, false, false);
@@ -247,7 +294,7 @@ public class SpiritCommandingAbility extends SelectableAbility {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.spirit_commanding.not_spirit").withColor(0xff124d));
             return;
         }
-        if (!target.getPersistentData().getBoolean("lotm_soothed_souls")) {
+        if (BeyonderData.getSequence(player) > 3 && !target.getPersistentData().getBoolean("lotm_soothed_souls")) {
             refund(player);
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.spirit_commanding.need_sooth").withColor(0xff124d));
             return;

@@ -1,5 +1,6 @@
 package de.jakob.lotm.util;
 
+import net.minecraft.world.entity.MobSpawnType;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
@@ -102,6 +103,9 @@ public final class BeyonderMobData {
     private static final ModConfigSpec.ConfigValue<List<? extends String>> SAVEZONE_BLACKLISTED = BUILDER
             .comment("Pathway ids that the outside spawn will not roll. Example: \"wheel_of_fortune\".")
             .defineListAllowEmpty("savezone_blacklisted", List.of(), () -> "", object -> object instanceof String);
+    private static final ModConfigSpec.BooleanValue ALLOW_PLAYABLE_MYTHICAL_CREATURES = BUILDER
+            .comment("After picking a starting characteristic a player can choose to become a mythical creature of that pathway.")
+            .define("allow_playable_mythical_creatures", false);
     public static final ModConfigSpec SPEC = BUILDER.pop().build();
 
     private static final String AGGRO = "lotmcraft_savezone_aggro";
@@ -144,13 +148,14 @@ public final class BeyonderMobData {
 
     @SubscribeEvent
     public static void onSpawn(FinalizeSpawnEvent event) {
-        beyonderMobConfig.apply(event.getEntity());
+        MobSpawnType type = event.getSpawnType();
+        beyonderMobConfig.apply(event.getEntity(), type != MobSpawnType.MOB_SUMMONED && type != MobSpawnType.EVENT);
     }
 
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) return;
-        if (!event.loadedFromDisk()) beyonderMobConfig.apply(mob);
+        if (!event.loadedFromDisk()) beyonderMobConfig.apply(mob, false);
         if (mob instanceof BeyonderNPCEntity || !mob.getPersistentData().getBoolean("lotmcraft_beyonder_mob_rolled") || !BeyonderData.isBeyonder(mob)) return;
         allowBeyonderAbilities(mob);
         if (mob.getPersistentData().getBoolean(AGGRO)) aggro(mob);
@@ -229,10 +234,10 @@ public final class BeyonderMobData {
         chance.computeIfAbsent(id, key -> new ArrayList<>()).add(new Variant(pathway, sequence, percent));
     }
 
-    private void apply(Mob mob) {
+    private void apply(Mob mob, boolean savezone) {
         if (mob.level().isClientSide() || mob instanceof BeyonderNPCEntity || BeyonderData.isBeyonder(mob)) return;
         if (mob.getPersistentData().getBoolean("lotmcraft_beyonder_mob_rolled")) return;
-        if (outsideSavezone(mob) && assignSavezone(mob)) return;
+        if (savezone && outsideSavezone(mob) && assignSavezone(mob)) return;
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         if (!fixed.containsKey(id) && !chance.containsKey(id)) return;
         mob.getPersistentData().putBoolean("lotmcraft_beyonder_mob_rolled", true);
@@ -267,6 +272,22 @@ public final class BeyonderMobData {
         return zone(mob) == Zone.OUT;
     }
 
+    public static boolean playableMythicalCreatures() {
+        return ALLOW_PLAYABLE_MYTHICAL_CREATURES.get();
+    }
+
+    public static boolean savezoneActive(Level level) {
+        return SAVEZONE.get() && (level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER || level.dimension() == Level.END);
+    }
+
+    public static int savezoneRadius() {
+        return SAVEZONE_RADIUS.get();
+    }
+
+    public static boolean insideSavezone(LivingEntity entity) {
+        return beyonderMobConfig.zone(entity) == Zone.IN;
+    }
+
     private Zone zone(LivingEntity entity) {
         if (!SAVEZONE.get() || !(entity.level() instanceof ServerLevel level)) return Zone.NONE;
         if (level.dimension() != Level.OVERWORLD && level.dimension() != Level.NETHER && level.dimension() != Level.END) return Zone.NONE;
@@ -274,7 +295,7 @@ public final class BeyonderMobData {
         double dx = entity.getX() - (spawn.getX() + 0.5);
         double dz = entity.getZ() - (spawn.getZ() + 0.5);
         double radius = SAVEZONE_RADIUS.get();
-        return dx * dx + dz * dz > radius * radius ? Zone.OUT : Zone.IN;
+        return Math.max(Math.abs(dx), Math.abs(dz)) > radius ? Zone.OUT : Zone.IN;
     }
 
     private static void showLeave(ServerPlayer player) {

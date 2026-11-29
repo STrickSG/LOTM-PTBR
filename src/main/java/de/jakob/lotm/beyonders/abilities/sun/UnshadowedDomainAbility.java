@@ -2,6 +2,8 @@ package de.jakob.lotm.beyonders.abilities.sun;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -132,6 +134,7 @@ public class UnshadowedDomainAbility extends Ability {
             }
         }
     }
+
 
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {

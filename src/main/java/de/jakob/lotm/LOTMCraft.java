@@ -1,5 +1,12 @@
 package de.jakob.lotm;
 
+import de.jakob.lotm.entity.client.ability_entities.demoness_pathway.DemonessSnakeRenderer;
+import de.jakob.lotm.gui.custom.knowledge_crafting.KnowledgeCraftingScreen;
+import de.jakob.lotm.entity.client.severed_limb.SeveredLimbEntityRenderer;
+import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactSummonMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignMenu;
+import de.jakob.lotm.gui.custom.manufacturing.IngredientSummonMenu;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.enums.PlayState;
@@ -173,6 +180,12 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactManufacturingMenu;
+import de.jakob.lotm.gui.custom.manufacturing.BodyModificationMenu;
+import de.jakob.lotm.gui.custom.manufacturing.GolemCreationMenu;
+import de.jakob.lotm.gui.custom.manufacturing.KnowledgeSpiritMenu;
+import de.jakob.lotm.gui.custom.manufacturing.ManufacturingScreen;
+import de.jakob.lotm.gui.custom.manufacturing.MythicalManufacturingMenu;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -181,6 +194,10 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import de.jakob.lotm.block.entity.renderer.ArtifactBlockEntityRenderer;
+import de.jakob.lotm.block.entity.renderer.SealingCaseBlockEntityRenderer;
+import de.jakob.lotm.gui.custom.manufacturing.BodyModificationScreen;
+import de.jakob.lotm.block.entity.renderer.ClockworkGateRenderer;
 import de.jakob.lotm.entity.client.creatures.BBCreatureRenderer;
 
 @Mod(LOTMCraft.MOD_ID)
@@ -320,6 +337,7 @@ public class LOTMCraft
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             EntityRenderers.register(ModEntities.FLAMING_SPEAR.get(), FlamingSpearProjectileRenderer::new);
+            EntityRenderers.register(ModEntities.SEVERED_LIMB.get(), SeveredLimbEntityRenderer::new);
             EntityRenderers.register(ModEntities.FIRE_PLATE.get(), FirePlateRenderer::new);
             EntityRenderers.register(ModEntities.SILVER_RAPIER.get(), SilverRapierRenderer::new);
             EntityRenderers.register(ModEntities.TWILIGHT_DOME.get(), TwilightDomeRenderer::new);
@@ -399,6 +417,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.MIRROR_KINGDOM.get(), de.jakob.lotm.rendering.demoness.MirrorKingdomRenderer::new);
             EntityRenderers.register(ModEntities.CONTROL_BODY_DOUBLE.get(), ControlBodyDoubleRenderer::new);
             EntityRenderers.register(ModEntities.NIGHTMARE_BODY.get(), NightmareBodyRenderer::new);
+            EntityRenderers.register(ModEntities.DEMONESS_SNAKE.get(), DemonessSnakeRenderer::new);
             EntityRenderers.register(ModEntities.RABBIT_OF_KNOWLEDGE.get(), RabbitOfKnowledgeRenderer::new);
             EntityRenderers.register(ModEntities.FORS_WALL.get(), BeyonderNPCRenderer::new);
             EntityRenderers.register(ModEntities.ABYSS_GATE.get(), AbyssDoorRenderer::new);
@@ -530,11 +549,25 @@ public class LOTMCraft
             event.register(ModMenuTypes.JUSTICE_PRINCIPLES.get(), JusticePrincipleScreen::new);
             event.register(ModMenuTypes.MALICE_SEED_MENU.get(), MaliceSeedScreen::new);
             event.register(ModMenuTypes.CONCEALED_BUNDLE_MENU.get(), ConcealedBundleScreen::new);
+            event.register(ModMenuTypes.ARTIFACT_MANUFACTURING_MENU.get(), ManufacturingScreen<ArtifactManufacturingMenu>::new);
+            event.register(ModMenuTypes.MYTHICAL_MANUFACTURING_MENU.get(), ManufacturingScreen<MythicalManufacturingMenu>::new);
+            event.register(ModMenuTypes.BODY_MODIFICATION_MENU.get(), BodyModificationScreen::new);
+            event.register(ModMenuTypes.GOLEM_CREATION_MENU.get(), ManufacturingScreen<GolemCreationMenu>::new);
+            event.register(ModMenuTypes.KNOWLEDGE_SPIRIT_MENU.get(), ManufacturingScreen<KnowledgeSpiritMenu>::new);
+            event.register(ModMenuTypes.INGREDIENT_SUMMON_MENU.get(), ManufacturingScreen<IngredientSummonMenu>::new);
+            event.register(ModMenuTypes.ARTIFACT_DESIGN_MENU.get(), ManufacturingScreen<ArtifactDesignMenu>::new);
+            event.register(ModMenuTypes.ARTIFACT_SUMMON_MENU.get(), ManufacturingScreen<ArtifactSummonMenu>::new);
+            event.register(ModMenuTypes.MODIFY_KNOWLEDGE_MENU.get(), ManufacturingScreen<ModifyKnowledgeMenu>::new);
+            event.register(ModMenuTypes.DIVINE_MANUFACTURING_MENU.get(), ManufacturingScreen<ArtifactDesignMenu>::new);
+            event.register(ModMenuTypes.KNOWLEDGE_CRAFTING_MENU.get(), KnowledgeCraftingScreen::new);
         }
 
         @SubscribeEvent
         public static void registerBER(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(ModBlockEntities.RITUALISTIC_TABLE_BE.get(), RitualisticTableBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.ARTIFACT_BLOCK_BE.get(), ArtifactBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.SEALING_CASE_BE.get(), SealingCaseBlockEntityRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.ARTIFACT_GATE_BE.get(), ClockworkGateRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.BREWING_BLOCK_BE.get(), de.jakob.lotm.block.entity.renderer.BrewingCauldronBlockEntityRenderer::new);
             event.registerEntityRenderer(ModEntities.BRIBE_PROJECTILE.get(),
                     ThrownItemRenderer::new);

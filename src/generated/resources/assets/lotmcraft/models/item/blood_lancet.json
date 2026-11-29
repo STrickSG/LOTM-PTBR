@@ -1,0 +1,471 @@
+{
+  "credit": "Made with Blockbench",
+  "gui_light": "side",
+  "textures": {
+    "0": "lotmcraft:item/blood_lancet",
+    "particle": "lotmcraft:item/blood_lancet"
+  },
+  "elements": [
+    {
+      "name": "body",
+      "from": [
+        7,
+        0,
+        5
+      ],
+      "to": [
+        8,
+        1,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            3,
+            3
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            4,
+            1
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2,
+            3,
+            3,
+            4
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            4,
+            2
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1,
+            6,
+            0,
+            2
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            1,
+            6
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "guard",
+      "from": [
+        6.75,
+        -0.25,
+        9
+      ],
+      "to": [
+        8.25,
+        1.25,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "needle",
+      "from": [
+        7.375,
+        0.375,
+        2.5
+      ],
+      "to": [
+        7.625,
+        0.625,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            13.75,
+            13.5,
+            14
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            11,
+            13.75,
+            13.5,
+            14
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            11,
+            13.75,
+            13.5,
+            14
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            11,
+            13.75,
+            13.5,
+            14
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            11,
+            13.75,
+            13.5,
+            14
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            11,
+            13.75,
+            13.5,
+            14
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "pumpShaft",
+      "from": [
+        7.125,
+        0.125,
+        8
+      ],
+      "to": [
+        7.875,
+        0.875,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            3,
+            3
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            4,
+            1
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2,
+            3,
+            3,
+            4
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            4,
+            2
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1,
+            6,
+            0,
+            2
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            1,
+            6
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "guard",
+      "from": [
+        6.875,
+        -0.125,
+        12
+      ],
+      "to": [
+        8.125,
+        1.125,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            0.5,
+            1.5,
+            2
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -26,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        7.5,
+        -2.75
+      ]
+    },
+    "gui": {
+      "rotation": [
+        90,
+        0,
+        45
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.3,
+        1.3,
+        1.3
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        90,
+        0,
+        45
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        10
+      ],
+      "translation": [
+        0,
+        10,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        -10
+      ],
+      "translation": [
+        0,
+        10,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -26,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        7.5,
+        -2.75
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

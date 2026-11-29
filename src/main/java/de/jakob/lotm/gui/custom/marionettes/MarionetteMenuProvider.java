@@ -23,6 +23,10 @@ public class MarionetteMenuProvider implements MenuProvider {
         return new MarionetteMenuProvider("gui.lotm.servants.title");
     }
 
+    public static MarionetteMenuProvider golems() {
+        return new MarionetteMenuProvider("gui.lotm.golems.title");
+    }
+
     public static MarionetteMenuProvider flickers() {
         return new MarionetteMenuProvider("gui.lotm.flickers.title");
     }

@@ -1,16 +1,29 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.item.custom.SpiritualityGemItem;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
+import de.jakob.lotm.item.custom.DarknessSwordItem;
+import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
-import de.jakob.lotm.network.PacketHandler;
-import de.jakob.lotm.network.packets.toClient.DarknessSwordSurgeVisualPayload;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
-import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -38,34 +51,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static de.jakob.lotm.beyonders.abilities.darkness.SwordOfDarknessTiming.*;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class SwordOfDarknessAbility extends Ability {
-    private static final Set<UUID> STRIKING = new HashSet<>();    private static final int SUMMON_TICKS = 20 * 30;
-    private static final int RESURGE_DELAY_TICKS = 40;
+    private static final Set<UUID> STRIKING = new HashSet<>();
 
     private static final double SLASH_RADIUS = 3;
     private static final int AIM_RANGE = 60;
 
     private static SwordOfDarknessAbility instance;
-
-    private static final class Session {
-        final UUID effectId;
-        final long expireTick;
-        int state;
-        long chargeStart;
-        boolean fired;
-        long nextSurge;
-        int cycle;
-
-        Session(UUID effectId, long expireTick) { this.effectId = effectId; this.expireTick = expireTick; }
-    }
-
-    private static final Map<UUID, Session> SESSIONS = new ConcurrentHashMap<>();
 
     public SwordOfDarknessAbility(String id) {
         super(id, 8, "darkness");
@@ -80,62 +77,75 @@ public class SwordOfDarknessAbility extends Ability {
         dynamicSpirituality = new LinkedList<>(List.of(9500f, 6750f, 4400f, 2850f));
 
         baseDamage = 24;
+        instance = this;
     }
 
     @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        instance = this;
-
-        endSession(serverLevel, entity.getUUID());
-        UUID effectId = EffectManager.playMovableEffect(EffectIds.BONE_SWORDS_OF_DARKNESS, serverLevel, entity, EffectParams.asInfinite());
-        Session session = new Session(effectId, serverLevel.getGameTime() + SUMMON_TICKS);
-        SESSIONS.put(entity.getUUID(), session);
-        ServerScheduler.scheduleDelayed(SUMMON_TICKS, () -> {
-            if (SESSIONS.get(entity.getUUID()) == session) endSession(serverLevel, entity.getUUID());
-        }, serverLevel);
-    }
-
-    private static void endSession(ServerLevel level, UUID owner) {
-        Session old = SESSIONS.remove(owner);
-        if (old != null) EffectManager.cancelEffect(old.effectId, level);
-    }
-
-    public static boolean hasActiveSwords(UUID owner) {
-        return SESSIONS.containsKey(owner);
-    }
-
-    public static void surge(ServerPlayer player) {
-        if (instance == null) return;
-        ServerLevel level = player.serverLevel();
-        Session session = SESSIONS.get(player.getUUID());
-        if (session == null) return;
-        long now = level.getGameTime();
-        if (!player.isAlive() || now > session.expireTick) { endSession(level, player.getUUID()); return; }
-
-        if (session.state == 0) {
-            if (now < session.nextSurge) return;
-            session.state = 1;
-            session.chargeStart = now;
-            session.fired = false;
-            int cycle = ++session.cycle;
-            PacketHandler.sendToNearbyPlayers(new DarknessSwordSurgeVisualPayload(player.getId(), PHASE_CHARGE), level, player.position(), 128);
-            ServerScheduler.scheduleDelayed(FIRE_AT, () -> {
-                if (session.cycle == cycle) fire(level, player, session);
-            }, level);
-        } else if (!session.fired && now - session.chargeStart >= CHARGE_TICKS) {
-            fire(level, player, session);
+        if (!(entity instanceof Player player)) {
+            fireSlash(serverLevel, entity);
+            return;
         }
+        Inventory inventory = player.getInventory();
+        if (removeSwords(player)) return;
+        ItemStack sword = new ItemStack(ModItems.SWORD_OF_DARKNESS.get());
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean(DarknessSwordItem.SUMMONED, true);
+        sword.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        int seq = AbilityUtil.getSeqWithArt(player, this);
+        float damage = seq <= 0 ? 22 : seq == 1 ? 18 : 15;
+        sword.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, damage - 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2.6, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build());
+        if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        else if (!inventory.add(sword)) player.drop(sword, false);
     }
 
-    private static void fire(ServerLevel level, ServerPlayer player, Session session) {
-        if (session.fired) return;
-        session.fired = true;
-        if (SESSIONS.get(player.getUUID()) != session || !player.isAlive()) return;
-        PacketHandler.sendToNearbyPlayers(new DarknessSwordSurgeVisualPayload(player.getId(), PHASE_FIRE), level, player.position(), 128);
-        instance.fireSlash(level, player);
-        session.state = 0;
-        session.nextSurge = level.getGameTime() + RESURGE_DELAY_TICKS;
+    private static boolean hasSword(Player player) {
+        if (player.containerMenu.getCarried().is(ModItems.SWORD_OF_DARKNESS.get())) return true;
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).is(ModItems.SWORD_OF_DARKNESS.get())) return true;
+        }
+        return false;
+    }
+
+    private static boolean removeSwords(Player player) {
+        boolean removed = false;
+        if (player.containerMenu.getCarried().is(ModItems.SWORD_OF_DARKNESS.get())) {
+            player.containerMenu.setCarried(ItemStack.EMPTY);
+            removed = true;
+        }
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).is(ModItems.SWORD_OF_DARKNESS.get())) {
+                inventory.setItem(i, ItemStack.EMPTY);
+                removed = true;
+            }
+        }
+        return removed;
+    }
+
+    @Override
+    protected boolean shouldConsumeSpirituality(LivingEntity entity) {
+        if (entity instanceof Player player && hasSword(player)) return false;
+        return super.shouldConsumeSpirituality(entity);
+    }
+
+    public static void slash(ServerPlayer player) {
+        if (instance == null || !player.isAlive()) return;
+        float cost = instance.spiritualityCost(AbilityUtil.getSeqWithArt(player, instance)) * 0.25f * BeyonderData.getSpiritualityCostMultiplier();
+        if (!player.isCreative()) {
+            if (BeyonderData.getSpirituality(player) + SpiritualityGemItem.offhandValue(player) < cost) {
+                AbilityUtil.sendActionBar(player, Component.literal("Not enough spirituality.").withColor(0xFFff124d));
+                return;
+            }
+            cost -= SpiritualityGemItem.consumeFor(player, cost);
+            BeyonderData.reduceSpirituality(player, cost);
+        }
+        instance.fireSlash(player.serverLevel(), player);
     }
 
     private void fireSlash(ServerLevel serverLevel, LivingEntity entity) {

@@ -1,10 +1,10 @@
 package de.jakob.lotm.rendering;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ShapeShiftComponent;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
+import de.jakob.lotm.beyonders.corruption.effect.fool.FoolCorruptionClient;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.client.Minecraft;
@@ -24,7 +24,6 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
@@ -84,6 +83,9 @@ public class SpiritVisionOverlayRenderer {
                 maxHealth = entity.getMaxHealth();
                 health = entity.getHealth();
             }
+        }
+        if (FoolCorruptionClient.isActive()) {
+            name = FoolCorruptionClient.getFakeIdentity();
         }
 
         if (!VisionaryHandler.shouldStayInvisible(ClientBeyonderCache.getSequence(mc.player.getUUID()), entity)){

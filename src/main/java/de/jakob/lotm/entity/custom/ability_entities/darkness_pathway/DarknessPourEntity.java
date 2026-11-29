@@ -1,5 +1,6 @@
 package de.jakob.lotm.entity.custom.ability_entities.darkness_pathway;
 
+import de.jakob.lotm.beyonders.abilities.darkness.bloodline.DarknessBloodline;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.CameraShakePacket;
@@ -91,6 +92,7 @@ public class DarknessPourEntity extends Entity {
         for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, box, living -> living.isAlive() && living.distanceToSqr(this) <= radius * radius)) {
             if (owner != null && target.getUUID().equals(owner.getUUID())) continue;
             if (!destination && owner != null && AllyUtil.areAllies(owner, target)) continue;
+            if (owner != null) DarknessBloodline.onDomainHit(owner, target);
             int seq = BeyonderData.getSequence(target);
             String pathway = BeyonderData.getPathway(target);
             if (seq == 0 && ("death".equals(pathway) || "mother".equals(pathway))) continue;

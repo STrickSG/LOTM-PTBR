@@ -1,5 +1,8 @@
 package de.jakob.lotm.entity.custom.ability_entities.darkness_pathway;
 
+import net.minecraft.world.entity.LivingEntity;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.beyonders.abilities.darkness.NightmareAbility;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -55,6 +58,11 @@ public class NightmareBodyEntity extends Mob {
         entityData.set(OWNER, Optional.ofNullable(uuid));
     }
 
+    @Nullable
+    public UUID getOwnerId() {
+        return entityData.get(OWNER).orElse(null);
+    }
+
     public void setSession(UUID uuid) {
         entityData.set(SESSION, Optional.of(uuid));
     }
@@ -108,6 +116,7 @@ public class NightmareBodyEntity extends Mob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if ((source.is(ModDamageTypes.MIND) || source.is(ModDamageTypes.EVIL) || source.is(ModDamageTypes.CORRUPTION)) && shielded()) return false;
         if (level().isClientSide || amount <= 0 || source.getEntity() == null) return false;
         float before = getHealth() + getAbsorptionAmount();
         super.hurt(source, amount);
@@ -117,6 +126,15 @@ public class NightmareBodyEntity extends Mob {
         UUID owner = entityData.get(OWNER).orElse(null);
         if (session == null || owner == null) return false;
         return NightmareAbility.strikeBody(session, owner, source, dealt);
+    }
+
+    private boolean shielded() {
+        UUID puller = entityData.get(SESSION).orElse(getOwnerId());
+        if (puller == null || !(level() instanceof ServerLevel server)) return false;
+        for (ServerLevel level : server.getServer().getAllLevels()) {
+            if (level.getEntity(puller) instanceof LivingEntity living) return BeyonderData.getSequence(living) <= 3;
+        }
+        return false;
     }
 
     @Override

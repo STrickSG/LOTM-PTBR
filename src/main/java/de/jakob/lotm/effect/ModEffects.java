@@ -56,6 +56,8 @@ public class ModEffects {
     public static final Holder<MobEffect> COMBAT_MASTERY = MOB_EFFECTS.register("combat_mastery",
             () -> new CombatMasteryEffect(MobEffectCategory.BENEFICIAL, 0x944b16));
 
+    public static final Holder<MobEffect> INCREASED_INTELLIGENCE = MOB_EFFECTS.register("increased_intelligence",
+            () -> new IncreasedIntelligenceEffect(MobEffectCategory.BENEFICIAL, 0xf58e40));
     public static final Holder<MobEffect> VENOMOUS = MOB_EFFECTS.register("venomous",
             () -> new MotherInfusionEffect(0x6fae3a));
 
@@ -102,6 +104,11 @@ public class ModEffects {
 
     public static final Holder<MobEffect> PETRIFYING = MOB_EFFECTS.register("petrifying",
             () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x8a8a84));
+
+    public static final Holder<MobEffect> FROSTBITE = MOB_EFFECTS.register("frostbite",
+            () -> new FrostbiteEffect(MobEffectCategory.HARMFUL, 0xbfe9ff)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "frostbite"), -0.05f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    .addAttributeModifier(Attributes.ATTACK_SPEED, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "frostbite_attack"), -0.04f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
     public static final Holder<MobEffect> FROST_SEALED = MOB_EFFECTS.register("frost_sealed",
             () -> new DemonessEffect(MobEffectCategory.NEUTRAL, 0x9fd8ff));

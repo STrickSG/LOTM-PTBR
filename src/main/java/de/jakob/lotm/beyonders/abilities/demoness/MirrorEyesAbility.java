@@ -1,5 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.network.packets.toClient.OpenMirrorViewScreenPacket;
+import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.beyonders.abilities.door.DimensionSightAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.mirror.MirrorClones;
+import de.jakob.lotm.util.BeyonderData;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.Entity;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
@@ -69,7 +77,38 @@ public class MirrorEyesAbility extends SelectableAbility {
 
     @Override
     protected String[] getAllAbilityNames() {
-        return new String[]{"ability.lotmcraft.mirror_eyes.surveillance", "ability.lotmcraft.mirror_eyes.voice"};
+        return new String[]{"ability.lotmcraft.mirror_eyes.surveillance", "ability.lotmcraft.mirror_eyes.voice", "ability.lotmcraft.mirror_eyes.swallow", "ability.lotmcraft.mirror_eyes.view"};
+    }
+
+    private void swallow(ServerLevel level, LivingEntity entity, int sequence) {
+        Vec3 eye = entity.getEyePosition();
+        Vec3 end = eye.add(entity.getLookAngle().normalize().scale(64));
+        Entity attack = null;
+        double best = Double.MAX_VALUE;
+        for (Entity candidate : level.getEntities(entity, new AABB(eye, end).inflate(4), other -> !(other instanceof LivingEntity) && !(other instanceof ItemEntity)
+                && !(other instanceof net.minecraft.world.entity.decoration.HangingEntity) && other.isAlive())) {
+            var hit = candidate.getBoundingBox().inflate(0.5).clip(eye, end);
+            if (hit.isEmpty()) continue;
+            double distance = hit.get().distanceTo(eye);
+            if (distance < best) {
+                best = distance;
+                attack = candidate;
+            }
+        }
+        if (attack == null) {
+            DemonessUtil.msg(entity, "ability.lotmcraft.mirror_eyes.nothing_to_swallow");
+            return;
+        }
+        AABB size = attack.getBoundingBox();
+        float cost = (float) Math.max(20, size.getXsize() * size.getYsize() * size.getZsize() * 40);
+        if (!entity.hasInfiniteMaterials() && BeyonderData.getSpirituality(entity) < cost) {
+            DemonessUtil.msg(entity, "ability.lotmcraft.mirror_eyes.too_big");
+            return;
+        }
+        if (!entity.hasInfiniteMaterials()) BeyonderData.reduceSpirituality(entity, cost);
+        MirrorClones.shatter(level, attack.position(), (float) Math.min(3, Math.max(0.6, size.getSize())));
+        attack.discard();
+        DemonessUtil.msg(entity, "ability.lotmcraft.mirror_eyes.swallowed");
     }
 
     @Override
@@ -79,7 +118,45 @@ public class MirrorEyesAbility extends SelectableAbility {
         switch (selectedAbility) {
             case 0 -> watch(serverLevel, entity, sequence);
             case 1 -> prepareVoice(serverLevel, entity);
+            case 2 -> swallow(serverLevel, entity, sequence);
+            case 3 -> openView(entity);
         }
+    }
+
+    private static void openView(LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return;
+        if (DimensionSightAbility.closeView(player.getUUID())) {
+            DemonessUtil.msg(player, "ability.lotmcraft.mirror_eyes.view_closed");
+            return;
+        }
+        List<GlobalPos> watched = WATCHED.getOrDefault(player.getUUID(), List.of());
+        if (watched.isEmpty()) {
+            DemonessUtil.msg(player, "ability.lotmcraft.mirror_eyes.no_watched");
+            return;
+        }
+        List<String> labels = new ArrayList<>();
+        for (GlobalPos mirror : watched) {
+            BlockPos pos = mirror.pos();
+            labels.add(mirror.dimension().location().getPath() + "  " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
+        }
+        PacketHandler.sendToPlayer(player, new OpenMirrorViewScreenPacket(labels));
+    }
+
+    public static void view(ServerPlayer player, int index) {
+        List<GlobalPos> watched = WATCHED.get(player.getUUID());
+        if (watched == null || index < 0 || index >= watched.size()) return;
+        if (!(LOTMCraft.abilityHandler.getById("mirror_eyes_ability") instanceof MirrorEyesAbility ability) || !ability.hasAbility(player, false)) return;
+        GlobalPos mirror = watched.get(index);
+        ServerLevel level = player.server.getLevel(mirror.dimension());
+        if (level == null) return;
+        level.getChunk(mirror.pos().getX() >> 4, mirror.pos().getZ() >> 4);
+        if (!DemonessUtil.isMirror(level, mirror.pos())) {
+            watched.remove(index);
+            DemonessUtil.msg(player, "ability.lotmcraft.mirror_eyes.view_broken");
+            return;
+        }
+        DimensionSightAbility.viewSpot(player, level, mirror.pos());
+        DemonessUtil.msg(player, "ability.lotmcraft.mirror_eyes.view_opened");
     }
 
     private void watch(ServerLevel level, LivingEntity entity, int sequence) {

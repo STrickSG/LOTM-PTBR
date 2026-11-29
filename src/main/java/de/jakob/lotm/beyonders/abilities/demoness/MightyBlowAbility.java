@@ -1,5 +1,15 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import java.util.UUID;
+import java.util.Set;
+import java.util.HashSet;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraft.world.entity.player.Player;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -17,7 +27,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class MightyBlowAbility extends Ability {
+    private static final Set<UUID> CHARGED = new HashSet<>();
 
     public MightyBlowAbility(String id) {
         super(id, 2.0f);
@@ -64,5 +76,22 @@ public class MightyBlowAbility extends Ability {
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {
         return NPCAI.within(entity, 3);
+    }
+
+    @SubscribeEvent
+    public static void onAttack(AttackEntityEvent event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) return;
+        if (player.getAttackStrengthScale(0.5f) > 0.9f) CHARGED.add(player.getUUID());
+        else CHARGED.remove(player.getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onCriticalHit(CriticalHitEvent event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide() || event.isCriticalHit() || !CHARGED.remove(player.getUUID())) return;
+        if (!"demoness".equals(BeyonderData.getPathway(player))) return;
+        event.setCriticalHit(true);
+        event.setDamageMultiplier(Math.max(event.getDamageMultiplier(), 1.5f));
     }
 }

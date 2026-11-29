@@ -8,6 +8,7 @@ import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
@@ -35,6 +36,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.*;
 import de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility;
+import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
+import de.jakob.lotm.data.ModDataComponents;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffectInstance;
 
 public class DivinationAbility extends SelectableAbility {
     public static final Set<UUID> DIVINATION_IMMUNE = Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
@@ -67,6 +75,7 @@ public class DivinationAbility extends SelectableAbility {
                         "twilight_giant", 4
         ));
 
+        reqs.put("paragon", 6);
         reqs.put("hanged_man", 9);
 
         for(String pathway : BeyonderData.pathways) {
@@ -90,7 +99,8 @@ public class DivinationAbility extends SelectableAbility {
                 "ability.lotmcraft.divination.structure_divination",
                 "ability.lotmcraft.divination.biome_divination",
                 "ability.lotmcraft.divination.player_divination",
-                "ability.lotmcraft.divination.anti_divination"
+                "ability.lotmcraft.divination.anti_divination",
+                "ability.lotmcraft.divination.artifact_divination"
         };
     }
 
@@ -103,11 +113,13 @@ public class DivinationAbility extends SelectableAbility {
             case 3 -> biomeDivination(level, entity);
             case 4 -> playerDivination(level, entity);
             case 5 -> antiDivination(level, entity);
+            case 6 -> artifactDivination(level, entity);
         }
     }
 
     private void dangerPremonition(Level level, LivingEntity entity) {
         if(level.isClientSide) return;
+        if (entity instanceof ServerPlayer sp && CorruptedCharacteristics.tryDivine(sp, this)) return;
         if(divinationAbility == null)
             divinationAbility = (DangerPremonitionDivinationAbility) LOTMCraft.abilityHandler.getById("danger_premonition_divination_ability");
 
@@ -215,6 +227,26 @@ public class DivinationAbility extends SelectableAbility {
                 player,
                 new OpenStructureDivinationScreenPacket(structureIds)
         );
+    }
+
+    private void artifactDivination(Level level, LivingEntity entity) {
+        if (level.isClientSide() || !(entity instanceof ServerPlayer player)) return;
+        ItemStack stack = player.getMainHandItem();
+        if (!stack.has(ModDataComponents.SEALED_ARTIFACT_DATA)) stack = player.getOffhandItem();
+        SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+        if (data == null) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.divination.artifact_none").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
+        int difference = AbilityUtil.getSeqWithArt(player, this) - data.sequence();
+        if (difference > 0 && !player.isCreative()) {
+            if (difference >= 3) player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 100, difference >= 5 ? 2 : 1, false, true, true));
+            AbilityUtil.sendActionBar(player, Component.translatable(difference >= 3 ? "ability.lotmcraft.divination.artifact_backlash" : "ability.lotmcraft.divination.artifact_too_strong").withStyle(ChatFormatting.DARK_RED));
+            return;
+        }
+        stack.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.divination.artifact_revealed").withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     private void antiDivination(Level level, LivingEntity entity) {

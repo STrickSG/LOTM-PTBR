@@ -1,10 +1,12 @@
 package de.jakob.lotm.events;
 
+import de.jakob.lotm.util.PlayableMythicalCreatures;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.visionary.DreamTraversalAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.PsychologicalInvisibilityAbility;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.attachments.*;
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.effect.ModEffects;
@@ -229,6 +231,11 @@ public class BeyonderEventHandler {
 
         if (!BeyonderData.isBeyonder(player)) return;
 
+        if (player.getPersistentData().getBoolean(PlayableMythicalCreatures.KEPT_SEQUENCE)) {
+            player.getPersistentData().remove(PlayableMythicalCreatures.KEPT_SEQUENCE);
+            return;
+        }
+
         var envisionedSplitComponent = player.getData(ModAttachments.ENVISION_SPLIT.get());
         // onDeath regresses envisioned players even when the gamerule is off, so that regression has to be applied here too
         if (!player.serverLevel().getGameRules().getBoolean(ModGameRules.REGRESS_SEQUENCE_ON_DEATH)
@@ -271,12 +278,14 @@ public class BeyonderEventHandler {
             return;
         }
         else {
+            ItemStack characteristicStack = new ItemStack(charItem.asItem());
+            CorruptedCharacteristics.transferHighest(player, characteristicStack);
             ItemEntity itemEntity = new ItemEntity(
                     player.level(),
                     player.getX(),
                     player.getY(),
                     player.getZ(),
-                    new ItemStack(charItem.asItem())
+                    characteristicStack
             );
 
             event.getDrops().add(itemEntity);
@@ -288,6 +297,7 @@ public class BeyonderEventHandler {
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if (player.getHealth() > 0f) return;
 
             VirtualPersonaComponent personaComponent = player.getData(ModAttachments.VIRTUAL_PERSONAS);
             personaComponent.onDeath((ServerLevel) player.level(), player.getName().getString());
@@ -323,9 +333,18 @@ public class BeyonderEventHandler {
 
             StoredData data = playerMap.get(player).get();
 
-            StoredData regressed = data.regressSeq(false);
+            if (PlayableMythicalCreatures.isMythical(player) && data.sequence() >= 4) {
+                player.getPersistentData().putBoolean(PlayableMythicalCreatures.KEPT_SEQUENCE, true);
+                BeyonderData.recalculateCharStackModifiers(player);
+                return;
+            }
 
             SacrificeRevertComponent revert = player.getData(ModAttachments.SACRIFICE_REVERT_COMPONENT);
+            int actualSequence = BeyonderData.getSequence(player, false, true);
+            if (!revert.isActive() && data.sequence() != actualSequence) data = StoredData.builder.copyFrom(data).sequence(actualSequence).build();
+
+            StoredData regressed = data.regressSeq(false);
+
             if (revert.isActive()) {
                 int originalSeq = revert.getRevertToSequence();
                 // Store the original sequence so onPlayerDrops drops the right characteristic
@@ -429,14 +448,14 @@ public class BeyonderEventHandler {
     public static void onSunHitDigestion(LivingDamageEvent.Post event) {
         if (event.getEntity().level().isClientSide()) return;
 
-        // Attacker must be a Sun Pathway Beyonder at seq 3 or stronger
+        // Attacker must be a Sun Pathway Beyonder at seq 4 or stronger
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         if (!BeyonderData.isBeyonder(attacker)) return;
 
         int attackerSeq;
         if (BeyonderData.getPathway(attacker).equals("sun")) {
             attackerSeq = BeyonderData.getSequence(attacker);
-            if (attackerSeq > 3) return;
+            if (attackerSeq > 4) return;
         } else {
             // Allow shared Sun abilities: attacker must have a Sun team member (seq <= 3) who contributed an ability.
             if (!(attacker instanceof ServerPlayer attackerPlayer)) return;
@@ -482,10 +501,18 @@ public class BeyonderEventHandler {
             PacketHandler.syncBeyonderDataToPlayer(sp);
         }
 
+        if (PlayableMythicalCreatures.isMythical(victim) && victimSeq >= 4 && BeyonderData.getCurrentCharStack(victim) <= 0) return;
+
         // If digestion is fully drained, 1% chance per hit to regress victim and reward attacker
         if (newDigestion <= 0f && new Random().nextFloat() < 0.01f) {
             // Capture pathway before regression changes it — the dropped characteristic belongs to the old pathway/seq
             String pathwayBeforeRegress = BeyonderData.getPathway(victim);
+            ItemStack droppedChar = null;
+            BeyonderCharacteristicItem preItem = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathwayBeforeRegress, victimSeq);
+            if (preItem != null && victim instanceof ServerPlayer vsp) {
+                droppedChar = new ItemStack(preItem.asItem());
+                CorruptedCharacteristics.transferHighest(vsp, droppedChar);
+            }
             // Check if victim has a characteristic stack at their current sequence
             boolean hasStack = BeyonderData.getCurrentCharStack(victim) > 0;
 
@@ -506,11 +533,7 @@ public class BeyonderEventHandler {
 
             // Always give the attacker the corresponding characteristic item (not for void-summoned puppets or players possessing one)
             if (!victim.getPersistentData().getBoolean("VoidSummoned")) {
-                BeyonderCharacteristicItem charItem = BeyonderCharacteristicItemHandler
-                        .selectCharacteristicOfPathwayAndSequence(pathwayBeforeRegress, victimSeq);
-                if (charItem != null && attacker instanceof Player attackerPlayer) {
-                    attackerPlayer.getInventory().add(new ItemStack(charItem.asItem()));
-                }
+                if (droppedChar != null && attacker instanceof Player attackerPlayer) attackerPlayer.getInventory().add(droppedChar);
             }
 
             // Either way, reset digestion to full so the victim isn't immediately vulnerable again

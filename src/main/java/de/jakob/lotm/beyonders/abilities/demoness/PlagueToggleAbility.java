@@ -82,8 +82,8 @@ public class PlagueToggleAbility extends ToggleAbility {
     }
 
     private static void spread(LivingEntity entity, Choice choice, int sequence, float power) {
-        double radius = choice.custom != null ? choice.custom.radius() : 100;
-        double speed = choice.custom != null ? 1.5 + choice.custom.get(CustomPlague.Stat.VIRULENCE) : 3.0;
+        double radius = choice.custom != null ? choice.custom.radius() : sequence <= 3 ? 2000 : 200;
+        double speed = choice.custom != null ? 1.5 + choice.custom.get(CustomPlague.Stat.VIRULENCE) : sequence <= 3 ? 30.0 : 3.0;
         Affliction.stopCloud(entity, SLOT);
         Affliction.startCloud(SLOT, new Affliction.Cloud(entity, choice.type, choice.custom, sequence, power, radius, speed, true, 0));
         Component name = choice.custom != null ? Component.literal(choice.custom.name()) : Component.translatable("ability.lotmcraft.plague." + choice.type.name().toLowerCase());

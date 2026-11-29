@@ -1,5 +1,7 @@
 package de.jakob.lotm.item;
 
+import de.jakob.lotm.item.custom.IceAmuletItem;
+import de.jakob.lotm.item.custom.DarknessSwordItem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.contract.ContractItem;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.LavaSwordItem;
@@ -17,6 +19,10 @@ import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import de.jakob.lotm.item.custom.MedicineItem;
+import de.jakob.lotm.item.custom.WoundTreatmentItem;
+import de.jakob.lotm.beyonders.permanentWounds.InjuryType;
+import java.util.Set;
 
 import java.util.HashMap;
 import java.util.List;
@@ -39,11 +45,23 @@ public class ModItems {
     public static final DeferredItem<Item> ONE_POUND = ITEMS.registerItem("one_pound", Item::new, new Item.Properties());
     public static final DeferredItem<Item> ONE_SOLI = ITEMS.registerItem("one_soli", Item::new, new Item.Properties());
     public static final DeferredItem<Item> CRYSTAL_BALL = ITEMS.registerItem("crystal_ball", Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BLOOD_LANCET = ITEMS.registerItem("blood_lancet", BloodLancetItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> CHARM = ITEMS.registerItem("charm", CharmItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> SPIRITUALITY_GEM = ITEMS.registerItem("spirituality_gem", SpiritualityGemItem::new, new Item.Properties().stacksTo(64));
+    public static final DeferredItem<Item> MEDICINE = ITEMS.registerItem("medicine", MedicineItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> BANDAGE = ITEMS.registerItem("bandage", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.CUT, InjuryType.LACERATION, InjuryType.PUNCTURE), 0.5f, 40, false), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> SPLINT = ITEMS.registerItem("splint", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.FRACTURE, InjuryType.SPRAIN), 3f, 100, false), new Item.Properties().stacksTo(8));
+    public static final DeferredItem<Item> BURN_SALVE = ITEMS.registerItem("burn_salve", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.BURN, InjuryType.FROSTBITE), 0.5f, 60, false), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> COLD_COMPRESS = ITEMS.registerItem("cold_compress", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.BRUISE, InjuryType.CONCUSSION), 0.5f, 40, false), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> SURGICAL_KIT = ITEMS.registerItem("surgical_kit", properties -> new WoundTreatmentItem(properties, Set.of(InjuryType.INTERNAL_BLEEDING, InjuryType.ORGAN_PUNCTURE, InjuryType.ORGAN_RUPTURE), 0.35f, 200, true), new Item.Properties().stacksTo(4));
+    public static final DeferredItem<Item> BLANK_CHARM = ITEMS.registerItem("blank_charm", Item::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> STORY_OF_CIVILIZATION = ITEMS.registerItem("story_of_civilization", StoryOfCivilizationItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GOLEM_FIGURINE = ITEMS.registerItem("golem_figurine", GolemFigurineItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> CANE = ITEMS.registerItem("cane", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> MOD_ICON = ITEMS.registerItem("lotm_icon", Item::new, new Item.Properties());
     public static final DeferredItem<Item> PAPER_FIGURINE_SUBSTITUTE = ITEMS.registerItem("paper_figurine_substitute", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> MIRROR = ITEMS.registerItem("mirror", Item::new, new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> BLOOD = ITEMS.registerItem("blood", Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BLOOD = ITEMS.registerItem("blood", BeyonderBloodItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> SHADOW_BLADE = ITEMS.registerItem("shadow_blade", p -> new de.jakob.lotm.item.custom.ConjuredWeaponItem(de.jakob.lotm.item.custom.ConjuredWeaponItem.Kind.SHADOW, p), new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BONE_BLADE = ITEMS.registerItem("bone_blade", p -> new de.jakob.lotm.item.custom.ConjuredWeaponItem(de.jakob.lotm.item.custom.ConjuredWeaponItem.Kind.BONE, p), new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> CULL_GREATSWORD = ITEMS.registerItem("cull_greatsword", p -> new de.jakob.lotm.item.custom.ConjuredWeaponItem(de.jakob.lotm.item.custom.ConjuredWeaponItem.Kind.CULL, p), new Item.Properties().stacksTo(1));
@@ -98,9 +116,12 @@ public class ModItems {
     public static final DeferredItem<Item> PAPER_AXE = ITEMS.registerItem("paper_axe", props -> new AxeItem(PAPER_TOOL_TIER, props.attributes(AxeItem.createAttributes(PAPER_TOOL_TIER, 6, -3.1f))), new Item.Properties().durability(15));
     public static final DeferredItem<Item> PAPER_SHOVEL = ITEMS.registerItem("paper_shovel", props -> new ShovelItem(PAPER_TOOL_TIER, props.attributes(ShovelItem.createAttributes(PAPER_TOOL_TIER, 1.5f, -3))), new Item.Properties().durability(15));
     public static final DeferredItem<Item> DAWN_SWORD = ITEMS.registerItem("dawn_sword", props -> new SwordItem(Tiers.IRON, props), new Item.Properties().stacksTo(1).attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2.4F)));
+    public static final DeferredItem<Item> ICE_AMULET = ITEMS.registerItem("ice_amulet", IceAmuletItem::new, new Item.Properties());
+    public static final DeferredItem<Item> SWORD_OF_DARKNESS = ITEMS.registerItem("sword_of_darkness", DarknessSwordItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> TWILIGHT_SWORD = ITEMS.registerItem("twilight_sword", props -> new SwordItem(Tiers.IRON, props), new Item.Properties().stacksTo(1).attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2.4F)));
     public static final DeferredItem<Item> DAWN_AXE = ITEMS.registerItem("dawn_axe", props -> new AxeItem(Tiers.IRON, props), new Item.Properties().stacksTo(1).attributes(AxeItem.createAttributes(Tiers.IRON, 6.0F, -3.1F)));
     public static final DeferredItem<Item> DAWN_SPEAR = ITEMS.registerItem("dawn_spear", TridentItem::new, new Item.Properties().stacksTo(1).durability(250).attributes(TridentItem.createAttributes()));
+    public static final DeferredItem<Item> SEVERED_LIMB = ITEMS.registerItem("severed_limb", SeveredLimbItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> DAWN_HELMET = ITEMS.registerItem("dawn_helmet", props -> new DawnArmorItem(EquipmentSlot.HEAD, props), new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> DAWN_CHESTPLATE = ITEMS.registerItem("dawn_chestplate", props -> new DawnArmorItem(EquipmentSlot.CHEST, props), new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> DAWN_LEGGINGS = ITEMS.registerItem("dawn_leggings", props -> new DawnArmorItem(EquipmentSlot.LEGS, props), new Item.Properties().stacksTo(1));

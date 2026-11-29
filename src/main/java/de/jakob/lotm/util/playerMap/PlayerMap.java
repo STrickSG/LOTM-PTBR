@@ -8,6 +8,7 @@ import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.RevelationOfFateAbilit
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.UniquenessComponent;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.core.HolderLookup;
@@ -177,7 +178,7 @@ public class PlayerMap extends SavedData {
     }
 
     public void put(LivingEntity entity) {
-        if(!(entity instanceof ServerPlayer)) return;
+        if(!(entity instanceof ServerPlayer player)) return;
 
         String pathway = BeyonderData.getPathway(entity, true);
         int sequence = BeyonderData.getSequence(entity, false, true);
@@ -201,6 +202,12 @@ public class PlayerMap extends SavedData {
         int[] componentCharStack = entity.getData(ModAttachments.BEYONDER_COMPONENT)
                 .getCharacteristicStack();
 
+        var corruption = CorruptionManager.get(player);
+
+        String nonAdjPathway = corruption.hasNonAdj() ? corruption.getNonAdjPathway() : "none";
+
+        int[] nonAdjStacks = corruption.hasNonAdj() ? Arrays.copyOf(corruption.getNonAdjStacks(), 10) : new int[10];
+
         String[] pathwayHistory = entity.getData(ModAttachments.BEYONDER_COMPONENT).getPathwayHistory();
 
         map.put(entity.getUUID(), StoredData.builder
@@ -209,6 +216,8 @@ public class PlayerMap extends SavedData {
                 .sequence(sequence)
                 .trueName(((ServerPlayer) entity).getGameProfile().getName())
                 .charStackArray(componentCharStack)
+                .nonAdjPathway(nonAdjPathway)
+                .nonAdjStacks(nonAdjStacks)
                 .pathwayHistory(pathwayHistory)
                 .uniqueness(uniqueness)
                 .build());
@@ -324,9 +333,14 @@ public class PlayerMap extends SavedData {
         for (var obj : map.entrySet()) {
             if (obj.getKey().equals(exclude)) continue;
             StoredData data = obj.getValue();
-            if (data.pathway().equals(path) && data.sequence() == seq) {
-                res++;
+            if (data.pathway().equals(path)) {
+                if (data.sequence() == seq) res++;
                 res += data.charStack()[seq];
+            }
+            if (data.nonAdjPathway().equals(path)) {
+                int stacked = data.nonAdjStacks()[seq];
+                if (data.pathway().equals(path) && data.sequence() == seq && stacked > 0) stacked--;
+                res += stacked;
             }
         }
         return res;
@@ -558,6 +572,18 @@ public class PlayerMap extends SavedData {
                 .clearCharStack()
                 .build());
 
+        setDirty();
+    }
+    public void syncNonAdjCharacteristics(ServerPlayer player) {
+        if (!contains(player)) put(player);
+        var corruption = CorruptionManager.get(player);
+        String pathway = corruption.hasNonAdj() ? corruption.getNonAdjPathway() : "none";
+        int[] stacks = corruption.hasNonAdj() ? Arrays.copyOf(corruption.getNonAdjStacks(), 10) : new int[10];
+        map.put(player.getUUID(), StoredData.builder
+                .copyFrom(map.get(player.getUUID()))
+                .nonAdjPathway(pathway)
+                .nonAdjStacks(stacks)
+                .build());
         setDirty();
     }
 }

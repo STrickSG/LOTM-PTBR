@@ -69,6 +69,7 @@ public class AuthorityResistanceManager {
         sun.put(ModDamageTypes.ORDER, List.of(0.5f, 0.7f, 0.75f, 0.8f, 0.9f));
         sun.put(ModDamageTypes.EVIL_BASED, List.of(0.4f, 0.6f, 0.7f, 0.8f, 0.9f));
         sun.put(ModDamageTypes.HOLY_BASED, List.of(0.4f, 0.6f, 0.7f, 0.8f, 0.9f));
+        sun.put(ModDamageTypes.CORRUPTION, List.of(0.25f, 0.25f, 0.25f));
         resistances.put("sun", sun);
 
         Map<ResourceKey<DamageType>, List<Float>> hunter = new HashMap<>();
@@ -109,6 +110,7 @@ public class AuthorityResistanceManager {
         error.put(ModDamageTypes.SPIRITUAL, List.of(0.5f, 0.6f, 0.7f, 0.8f, 0.9f));
         error.put(ModDamageTypes.PHYSICAL_BASED, List.of(1.25f, 1.25f, 1.25f, 1.25f, 1.25f, 1.25f, 1.25f));
         error.put(ModDamageTypes.MIND_BASED, List.of(0.8f, 0.85f, 0.85f, 0.9f, 0.9f));
+        error.put(ModDamageTypes.CORRUPTION, List.of(0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f));
         error.put(ModDamageTypes.SOUL_BASED, List.of(0.9f, 0.9f, 0.9f, 0.95f, 0.95f));
         resistances.put("error", error);
 
@@ -136,6 +138,7 @@ public class AuthorityResistanceManager {
         darkness.put(ModDamageTypes.UNLUCK, List.of(0.5f, 0.6f, 0.7f, 0.8f, 0.9f));
         darkness.put(ModDamageTypes.HORROR, List.of(0.0f, 0.4f, 0.6f, 0.9f));
         darkness.put(ModDamageTypes.AWE, List.of(0.5f, 0.6f, 0.7f, 0.9f));
+        darkness.put(ModDamageTypes.CORRUPTION, List.of(0.25f));
         resistances.put("darkness", darkness);
 
 
@@ -170,7 +173,7 @@ public class AuthorityResistanceManager {
         abyss.put(ModDamageTypes.CURSE, List.of(0.5f,0.5f,0.5f,0.5f,0.5f,0.5f,0.5f)); //Modified in passive ability
         abyss.put(ModDamageTypes.FILTH, List.of(0.5f,0.7f,0.9f));//Shared with Hanged man
         abyss.put(ModDamageTypes.DEGENERATION, List.of(0.5f, 0.7f, 0.9f));//Shared with Hanged man
-        abyss.put(ModDamageTypes.CORRUPTION, List.of(0.25f, 0.5f, 0.7f, 0.8f, 0.8f,1.0f,1.5f,1.8f,2.0f));//Shared with Hanged man
+        abyss.put(ModDamageTypes.CORRUPTION, List.of(0.1f,0.25f, 0.5f, 1.0f, 1.25f, 1.5f,2.0f,1.8f,1.5f,1.0f));//Shared with Hanged man stronger then sun and darkness resistance to corruption
         resistances.put("abyss", abyss);
     }
 
@@ -309,6 +312,11 @@ public class AuthorityResistanceManager {
         var key = source.typeHolder().unwrapKey().orElse(null);
         if (key == null) return base;
         return base * getModifierMultiplier(entity, key);
+    }
+
+    public static float getResistance(LivingEntity entity, ResourceKey<DamageType> type, String path, int seq) {
+        float base = tableResistance(path, type, seq);
+        return base * getModifierMultiplier(entity, type);
     }
 
     public static void addToBuffer(LivingEntity entity, Integer seq){

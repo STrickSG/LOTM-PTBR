@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant.handlers;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.HistoricalVoidComponent;
@@ -95,6 +96,7 @@ public final class TwilightAging {
     }
 
     public static void age(ServerLevel level, LivingEntity target, LivingEntity source, float years, boolean fade) {
+        years *= BodyModificationHandler.agingMultiplier(target);
         breakGraft(source, target);
         if (unaging(target)) return;
         if (!target.isAlive() || fading.contains(target.getUUID())) return;

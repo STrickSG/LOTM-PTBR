@@ -1,5 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+import de.jakob.lotm.util.helper.AllyUtil;
+import net.minecraft.world.entity.player.Player;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
+import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 
@@ -40,6 +48,7 @@ import org.joml.Vector3f;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class RequiemAbility extends SelectableAbility {
     private final DustParticleOptions dust = new DustParticleOptions(new Vector3f(250 / 255f, 40 / 255f, 64 / 255f), .5f);
     private final DustParticleOptions bigDust = new DustParticleOptions(new Vector3f(250 / 255f, 40 / 255f, 64 / 255f), 1f);
@@ -74,19 +83,98 @@ public class RequiemAbility extends SelectableAbility {
                 "ability.lotmcraft.requiem.spirituality",
                 "ability.lotmcraft.requiem.souls",
                 "ability.lotmcraft.requiem.mind",
+                "ability.lotmcraft.requiem.mind_self",
+                "ability.lotmcraft.requiem.soothe_corruption",
+                "ability.lotmcraft.requiem.aura"
+        };
+    }
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        if (sequence == 0) return getAllAbilityNames();
+        if (sequence <= 2) return new String[]{
+                "ability.lotmcraft.requiem.sooth",
+                "ability.lotmcraft.requiem.spirituality",
+                "ability.lotmcraft.requiem.souls",
+                "ability.lotmcraft.requiem.mind",
+                "ability.lotmcraft.requiem.mind_self",
+                "ability.lotmcraft.requiem.aura"
+        };
+        return new String[]{
+                "ability.lotmcraft.requiem.sooth",
+                "ability.lotmcraft.requiem.spirituality",
+                "ability.lotmcraft.requiem.souls",
+                "ability.lotmcraft.requiem.mind",
                 "ability.lotmcraft.requiem.mind_self"
         };
     }
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
-        switch (abilityIndex) {
-            case 1 -> soothSpirituality(level, entity);
-            case 2 -> soothSouls(level, entity);
-            case 3 -> soothMind(level, entity);
-            case 4 -> soothMind(level, entity, entity);
+        String[] names = entity instanceof Player ? getSequenceDependantAbilityNames(BeyonderData.getSequence(entity)) : getAllAbilityNames();
+        String name = abilityIndex >= 0 && abilityIndex < names.length ? names[abilityIndex] : "";
+        switch (name.substring(name.lastIndexOf('.') + 1)) {
+            case "spirituality" -> soothSpirituality(level, entity);
+            case "souls" -> soothSouls(level, entity);
+            case "mind" -> soothMind(level, entity);
+            case "mind_self" -> soothMind(level, entity, entity);
+            case "soothe_corruption" -> sootheCorruption(level, entity);
+            case "aura" -> toggleAura(entity);
             default -> sooth(level, entity);
         }
+    }
+
+    private static final Set<UUID> AURAS = new HashSet<>();
+    private static final Map<String, Long> AURA_IMMUNE = new HashMap<>();
+    private static final DustParticleOptions AREA_DUST = new DustParticleOptions(new Vector3f(0.15f, 0.05f, 0.3f), 1.6f);
+
+    private void toggleAura(LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return;
+        if (AURAS.remove(player.getUUID())) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.requiem.aura_off").withColor(0xFF3300b5));
+            return;
+        }
+        AURAS.add(player.getUUID());
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.requiem.aura_on").withColor(0xFF3300b5));
+    }
+
+    private List<LivingEntity> targets(ServerLevel level, LivingEntity caster, boolean hostile) {
+        int sequence = BeyonderData.getSequence(caster);
+        if (sequence > 4) {
+            LivingEntity target = AbilityUtil.getTargetEntity(caster, baseDistance, 2);
+            if (target == null) return hostile ? List.of() : List.of(caster);
+            return List.of(target);
+        }
+        double radius = sequence <= 2 ? 16 : 10;
+        ParticleUtil.spawnCircleParticles(level, AREA_DUST, caster.position().add(0, 0.2, 0), radius, 160);
+        List<LivingEntity> targets = new ArrayList<>(AbilityUtil.getNearbyEntities(caster, level, caster.position(), radius).stream()
+                .filter(target -> hostile != AllyUtil.areAllies(caster, target)).toList());
+        if (!hostile) targets.add(caster);
+        return targets;
+    }
+
+    @SubscribeEvent
+    public static void onAuraTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 10 != 0 || !AURAS.contains(player.getUUID())) return;
+        if (!(LOTMCraft.abilityHandler.getById("requiem_ability") instanceof RequiemAbility requiem)
+                || !"darkness".equals(BeyonderData.getPathway(player)) || BeyonderData.getSequence(player) > 2 || BeyonderData.getSpirituality(player) < 10) {
+            AURAS.remove(player.getUUID());
+            return;
+        }
+        BeyonderData.reduceSpirituality(player, 5);
+        long now = player.serverLevel().getGameTime();
+        for (LivingEntity target : AbilityUtil.getNearbyEntities(player, player.serverLevel(), player.position(), 4)) {
+            if (AllyUtil.areAllies(player, target)) continue;
+            String key = player.getUUID() + "/" + target.getUUID();
+            if (AURA_IMMUNE.getOrDefault(key, 0L) > now) continue;
+            AURA_IMMUNE.put(key, now + 20 * 10);
+            requiem.soothOne(player.serverLevel(), player, target);
+        }
+        if (AURA_IMMUNE.size() > 256) AURA_IMMUNE.values().removeIf(until -> until <= now);
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        AURAS.remove(event.getEntity().getUUID());
     }
 
     public static boolean blocksSpiritVision(LivingEntity entity) {
@@ -112,9 +200,11 @@ public class RequiemAbility extends SelectableAbility {
         float multiplier = multiplier(entity);
         level.playSound(null, BlockPos.containing(entity.position()), ModSounds.MIDNIGHT_POEM.get(), SoundSource.BLOCKS, 1, 1);
 
-        LivingEntity targetEntity = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
-        if(targetEntity == null)
-            return;
+        for (LivingEntity targetEntity : targets(serverLevel, entity, true)) soothOne(serverLevel, entity, targetEntity);
+    }
+
+    private void soothOne(ServerLevel serverLevel, LivingEntity entity, LivingEntity targetEntity) {
+        Level level = serverLevel;
         if (BloodlineFilthFlameSpiritAbility.shieldSpirit(AbilityUtil.getSeqWithArt(entity, this), entity, targetEntity)) {
             AbilityUtil.sendActionBar(entity, Component.literal("Their spirit burns your requiem away!").withColor(0xB5651D));
             return;
@@ -207,11 +297,16 @@ public class RequiemAbility extends SelectableAbility {
 
     private void soothSpirituality(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
-        if (target == null) {
+        List<LivingEntity> targets = targets(serverLevel, entity, true);
+        if (targets.isEmpty()) {
             refund(entity);
             return;
         }
+        for (LivingEntity target : targets) soothSpirituality(serverLevel, entity, target);
+    }
+
+    private void soothSpirituality(ServerLevel serverLevel, LivingEntity entity, LivingEntity target) {
+        Level level = serverLevel;
         int gap = BeyonderData.getSequence(target) - AbilityUtil.getSeqWithArt(entity, this);
         float multiplier = gap >= 2 ? 3f : gap == 1 ? 2.25f : gap == 0 ? 2f : 1.5f;
         int duration = 20 * 30;
@@ -227,10 +322,12 @@ public class RequiemAbility extends SelectableAbility {
     private void soothSouls(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
         int duration = 20 * 90;
-        List<LivingEntity> targets = AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 16).stream()
-                .filter(target -> (SpiritHandler.isCapturableSpirit(target) || AbilityUtil.isUndead(target)) && target.getHealth() <= target.getMaxHealth() * 0.3f)
+        List<LivingEntity> souls = AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 16).stream()
+                .filter(target -> SpiritHandler.isCapturableSpirit(target) || AbilityUtil.isUndead(target))
                 .toList();
+        List<LivingEntity> targets = souls.stream().filter(target -> target.getHealth() <= target.getMaxHealth() * 0.3f).toList();
         if (targets.isEmpty()) {
+            AbilityUtil.sendActionBar(entity, Component.translatable(souls.isEmpty() ? "ability.lotmcraft.requiem.souls_none" : "ability.lotmcraft.requiem.souls_health").withColor(0xFF3300b5));
             refund(entity);
             return;
         }
@@ -257,10 +354,8 @@ public class RequiemAbility extends SelectableAbility {
     }
 
     private void soothMind(Level level, LivingEntity entity) {
-        if (level.isClientSide) return;
-        LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2);
-        if (target == null) target = entity;
-        soothMind(level, entity, target);
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        for (LivingEntity target : targets(serverLevel, entity, false)) soothMind(level, entity, target);
     }
 
     private void soothMind(Level level, LivingEntity entity, LivingEntity target) {
@@ -270,6 +365,15 @@ public class RequiemAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), SoundSource.PLAYERS, 1, 1.4f);
         if (level instanceof ServerLevel serverLevel)
             FxHandler.playAtFeet(serverLevel, "requiem_soothe", target);
+    }
+    private void sootheCorruption(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        for (LivingEntity target : targets(serverLevel, entity, false)) {
+            // puts corruption up to the caster's limit to sleep for 5min; Complete is never soothed
+            CorruptionStatus.soothe(target, 20 * 300, CorruptionHealing.maxLevel(entity));
+            level.playSound(null, target.blockPosition(), ModSounds.MIDNIGHT_POEM.get(), SoundSource.PLAYERS, 1, 1.6f);
+            FxHandler.playAtFeet(serverLevel, "requiem_soothe", target);
+        }
     }
 
     private void refund(LivingEntity entity) {

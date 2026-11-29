@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import de.jakob.lotm.beyonders.abilities.darkness.handlers.ConcealmentSymbolisation;
 import com.google.common.util.concurrent.AtomicDouble;
 import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.LOTMCraft;
@@ -56,6 +57,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import de.jakob.lotm.block.custom.ArtifactBlock;
 
 import java.util.*;
 import java.util.regex.Pattern;
@@ -100,8 +102,15 @@ public class ConcealmentAbility extends SelectableAbility {
                 "ability.lotmcraft.concealment.conceal_secrets",
                 "ability.lotmcraft.concealment.reverse",
                 "ability.lotmcraft.concealment.presence_of_peace",
-                "ability.lotmcraft.concealment.possess_projection"
+                "ability.lotmcraft.concealment.possess_projection",
+                "ability.lotmcraft.concealment.symbolisation"
         };
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        String[] names = getAllAbilityNames();
+        return sequence <= 0 ? names : Arrays.copyOf(names, names.length - 1);
     }
 
     @Override
@@ -115,6 +124,9 @@ public class ConcealmentAbility extends SelectableAbility {
             case 4 -> reverse(level, entity);
             case 5 -> presenceOfPeace(entity);
             case 6 -> possessProjection(entity);
+            case 7 -> {
+                if (entity instanceof ServerPlayer player && BeyonderData.getSequence(player) <= 0) ConcealmentSymbolisation.toggle(player);
+            }
         }
     }
 
@@ -313,7 +325,7 @@ public class ConcealmentAbility extends SelectableAbility {
                         return;
                     }
 
-                    if(blockState.isAir()) {
+                    if(blockState.isAir() || blockState.getBlock() instanceof ArtifactBlock) {
                         processedBlocks.add(blockPos);
                         return;
                     }
@@ -1042,6 +1054,23 @@ public class ConcealmentAbility extends SelectableAbility {
         return false;
     }
 
+    public static void concealByCorruption(ServerPlayer player, int ticks) {
+        MinecraftServer server = player.getServer();
+        if (server == null) return;
+        long until = server.overworld().getGameTime() + ticks;
+        concealedOthers.put(player.getUUID(), new Mark(player.getUUID(), BeyonderData.getSequence(player), until));
+        syncVeils(server);
+        player.getData(ModAttachments.FOG_COMPONENT.get()).concealFor(ticks * 50L, player);
+        bar(player, "Darkness takes you.");
+    }
+    public static void endCorruptionConcealment(ServerPlayer player) {
+        Mark mark = concealedOthers.get(player.getUUID());
+        if (mark == null || !mark.caster.equals(player.getUUID())) return;
+        concealedOthers.remove(player.getUUID());
+        player.getData(ModAttachments.FOG_COMPONENT.get()).clearFog(player);
+        if (player.getServer() != null) syncVeils(player.getServer());
+    }
+
     @SubscribeEvent
     public static void onChat(ServerChatEvent event) {
         String raw = event.getMessage().getString();
@@ -1053,6 +1082,7 @@ public class ConcealmentAbility extends SelectableAbility {
         }
         if (!next.equals(raw)) event.setMessage(Component.literal(next));
     }
+
 
     @SubscribeEvent
     public static void onPeaceParticles(EffectParticleModificationEvent event) {

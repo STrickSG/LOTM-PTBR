@@ -1,5 +1,7 @@
 package de.jakob.lotm.attachments;
 
+import net.minecraft.server.level.ServerLevel;
+import de.jakob.lotm.util.helper.BorderSlots;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +15,7 @@ import java.util.*;
 
 public class PocketDimensionData extends SavedData {
     private static final String DATA_NAME = "pocket_dimension_data";
-    private static final int SPACING = 10000; // Space between pocket dimensions
+    private static final int SPACING = 1000; // Space between pocket dimensions
     
     private final Map<UUID, BlockPos> playerPocketLocations = new HashMap<>();
     private final Set<UUID> visitedPlayers = new HashSet<>();
@@ -31,16 +33,16 @@ public class PocketDimensionData extends SavedData {
         ), DATA_NAME);
     }
     
-    public BlockPos getOrCreatePocketLocation(UUID playerUUID) {
-        if (!playerPocketLocations.containsKey(playerUUID)) {
+    public BlockPos getOrCreatePocketLocation(UUID playerUUID, ServerLevel level) {
+        BlockPos current = playerPocketLocations.get(playerUUID);
+        if (current == null || !BorderSlots.fits(level, current.getX(), current.getZ(), 22)) {
             // Create a new pocket dimension location in The End
             // Place them far from 0,0,0 and space them out
-            int x = 10000 + (nextPocketIndex * SPACING);
-            int y = 128;
-            int z = 10000 + ((nextPocketIndex / 10) * SPACING);
-            
-            BlockPos newLocation = new BlockPos(x, y, z);
+            playerPocketLocations.remove(playerUUID);
+            BlockPos newLocation = BorderSlots.free(level, 128, SPACING, 22, playerPocketLocations.values());
+            if (newLocation == null) return null;
             playerPocketLocations.put(playerUUID, newLocation);
+            visitedPlayers.remove(playerUUID);
             nextPocketIndex++;
             setDirty();
         }

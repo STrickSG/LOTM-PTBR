@@ -105,7 +105,7 @@ public class MarionetteControlScreen extends AbstractContainerScreen<MarionetteM
         BrassUi.inset(g, x + 14, y + HEADER_H, panelW - 28, panelH - HEADER_H - FOOTER_H);
 
         if (count == 0) {
-            Component none = Component.translatable(menu.isFlickers() ? "gui.lotm.flickers.none"
+            Component none = Component.translatable(menu.isGolems() ? "gui.lotm.golems.none" : menu.isFlickers() ? "gui.lotm.flickers.none"
                     : menu.isServants() ? "gui.lotm.servants.none" : "gui.lotm.marionette_control.none")
                     .withStyle(ChatFormatting.ITALIC);
             int my = y + HEADER_H + (panelH - HEADER_H - FOOTER_H) / 2 - 4;
@@ -329,13 +329,13 @@ public class MarionetteControlScreen extends AbstractContainerScreen<MarionetteM
             }
 
             private void anchor() {
-                PacketDistributor.sendToServer(new PlayerDivinationSelectedPacket(servantId, PlayerSelectionWorkType.FLICKER_ANCHOR));
+                PacketDistributor.sendToServer(new PlayerDivinationSelectedPacket(servantId, screen.menu.isGolems() ? PlayerSelectionWorkType.GOLEM_ANCHOR : PlayerSelectionWorkType.FLICKER_ANCHOR));
                 anchored = !anchored;
                 anchorButton.setMessage(anchorLabel());
             }
 
             private void possess() {
-                PacketDistributor.sendToServer(new PlayerDivinationSelectedPacket(servantId, PlayerSelectionWorkType.FLICKER_POSSESS));
+                PacketDistributor.sendToServer(new PlayerDivinationSelectedPacket(servantId, screen.menu.isGolems() ? PlayerSelectionWorkType.GOLEM_POSSESS : PlayerSelectionWorkType.FLICKER_POSSESS));
                 screen.onClose();
             }
 
@@ -431,7 +431,7 @@ public class MarionetteControlScreen extends AbstractContainerScreen<MarionetteM
                 int cy = top + (height - 18) / 2;
                 int cx = left + width - 6 - 16;
                 releaseButton.setPosition(cx, cy + 1);
-                releaseButton.render(g, mouseX, mouseY, partialTick);
+                if (!(flicker && screen.menu.isGolems())) releaseButton.render(g, mouseX, mouseY, partialTick);
 
                 if (flicker) {
                     cx -= possessButton.getWidth() + 4;
@@ -463,6 +463,7 @@ public class MarionetteControlScreen extends AbstractContainerScreen<MarionetteM
 
             @Override
             public @NotNull List<? extends GuiEventListener> children() {
+                if (flicker && screen.menu.isGolems()) return List.of(anchorButton, possessButton);
                 if (flicker) return List.of(anchorButton, possessButton, releaseButton);
                 if (servant) return List.of(releaseButton);
                 return List.of(modeButton, attackLever, releaseButton);
@@ -470,6 +471,7 @@ public class MarionetteControlScreen extends AbstractContainerScreen<MarionetteM
 
             @Override
             public @NotNull List<? extends NarratableEntry> narratables() {
+                if (flicker && screen.menu.isGolems()) return List.of(anchorButton, possessButton);
                 if (flicker) return List.of(anchorButton, possessButton, releaseButton);
                 if (servant) return List.of(releaseButton);
                 return List.of(modeButton, attackLever, releaseButton);

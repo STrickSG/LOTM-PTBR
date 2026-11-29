@@ -103,7 +103,7 @@ public class CorrosionAbility extends Ability {
 
     private boolean canCorrode(LivingEntity player, LivingEntity target) {
         if(!BeyonderData.isBeyonder(target)) return true;
-        return (RANDOM.nextDouble() < EloquenceAbility.calculateMultiplier(BeyonderData.getSequence(player), BeyonderData.getSequence(target)));
+        return (RANDOM.nextDouble() < BlackEmperorEloquenceAbility.calculateMultiplier(BeyonderData.getSequence(player), BeyonderData.getSequence(target)));
     }
 
     @Override

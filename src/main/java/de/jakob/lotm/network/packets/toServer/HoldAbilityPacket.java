@@ -81,4 +81,7 @@ public record HoldAbilityPacket(String abilityId, int state, boolean start) impl
 
         });
     }
+    public static void resetCharge(UUID id) {
+        charge.remove(id);
+    }
 }

@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
+import net.minecraft.world.phys.AABB;
+import net.minecraft.network.chat.Component;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.PocketDimensionData;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -53,7 +55,6 @@ public class PocketDimensionAbility extends Ability {
 
         // Get or create pocket dimension location for this player
         PocketDimensionData data = PocketDimensionData.get(serverLevel.getServer());
-        BlockPos pocketCenter = data.getOrCreatePocketLocation(player.getUUID());
 
         // Store the return location
         Vec3 returnPos = entity.position();
@@ -71,6 +72,12 @@ public class PocketDimensionAbility extends Ability {
             return;
         }
 
+        BlockPos pocketCenter = data.getOrCreatePocketLocation(player.getUUID(), spaceLevel);
+        if (pocketCenter == null) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.pocket_dimension.no_space").withColor(0xFF7c4dff));
+            return;
+        }
+
         // Generate the hollow sphere
         generateHollowSphere(spaceLevel, pocketCenter, 22, data.isFirstVisit(player.getUUID()));
 
@@ -85,6 +92,8 @@ public class PocketDimensionAbility extends Ability {
                 pocketCenter.getZ() + 0.5,
                 player.getYRot(),
                 player.getXRot());
+
+        for (ReturnPortalEntity old : spaceLevel.getEntitiesOfClass(ReturnPortalEntity.class, new AABB(pocketCenter).inflate(22))) old.discard();
 
         // Spawn return portal entity at center
         ReturnPortalEntity portalEntity = new ReturnPortalEntity(spaceLevel,

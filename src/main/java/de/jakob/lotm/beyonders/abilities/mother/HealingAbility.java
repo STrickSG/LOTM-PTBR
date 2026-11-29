@@ -6,6 +6,9 @@ import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.hanged_man.HangedManCurses;
 import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.TwilightAging;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
+import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -14,8 +17,10 @@ import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -80,6 +85,17 @@ public class HealingAbility extends SelectableAbility {
                 if (abilityIndex == SUTURE) suture(serverLevel, entity, entity, AbilityUtil.getSeqWithArt(entity, this), true);
             }
         }
+    }
+    private void soulSuture(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+
+        LivingEntity looked = AbilityUtil.getTargetEntity(entity, 10, 2);
+        LivingEntity target = looked != null ? looked : entity;
+        if (!(target instanceof ServerPlayer player)) return;
+
+        level.playSound(null, target.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1.3f);
+        boolean healed = CorruptionHealing.CorruptionHeal(entity, player);
+        AbilityUtil.sendActionBar(entity, Component.literal(healed ? "The wounds of the soul are sewn shut." : "There is nothing to mend.").withColor(0x6bdb94));
     }
 
     private void traumaTreatment(ServerLevel level, LivingEntity entity) {

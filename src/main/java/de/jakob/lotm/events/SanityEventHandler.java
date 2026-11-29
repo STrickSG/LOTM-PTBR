@@ -3,6 +3,8 @@ package de.jakob.lotm.events;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
+import de.jakob.lotm.beyonders.corruption.source.LowSanityCorruptionSource;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
@@ -52,14 +54,16 @@ public class SanityEventHandler {
         if (isHighSequence || sanityComp.getSanity() < .2f) sanityIncrease -= 0.00025f;
         if (hasUndigestedStack) sanityIncrease -= 0.00025f;
         if (hasSwitched) sanityIncrease -= 0.00025f;
-        sanityComp.increaseSanityAndSync(sanityIncrease, entity);
+        sanityComp.increaseSanityAndSync(sanityIncrease, entity, false);
 
         applySpiritualityExhaustionDrain(entity, sanityComp);
         applyInjuryDrain(entity, sanityComp);
 
         float sanity = sanityComp.getSanity();
         int sanityValue = (int)(sanity * 100); // Convert to 0-100 scale
-
+        if (sanity <= LowSanityCorruptionSource.THRESHOLD) {
+            CorruptionManager.applyCorruption(entity, new LowSanityCorruptionSource(sanity, null),false);
+        }
         if(sanityValue >= 80) {
             return;
         }
@@ -174,9 +178,6 @@ public class SanityEventHandler {
                 }
             }
 
-            if(random.nextInt(100) >= 97) {
-                entity.hurt(ModDamageTypes.source(entity.level(), ModDamageTypes.LOOSING_CONTROL), Float.MAX_VALUE);
-            }
         }
 
         else {
@@ -197,9 +198,6 @@ public class SanityEventHandler {
                         random.nextBoolean() ? 2 : -2, false, false));
             }
 
-            if(random.nextInt(100) >= 80) {
-                entity.hurt(ModDamageTypes.source(entity.level(), ModDamageTypes.LOOSING_CONTROL), Float.MAX_VALUE);
-            }
 
             entity.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 2, 0, false, true));
 

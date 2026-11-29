@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import de.jakob.lotm.beyonders.acting.ActingCapHelper;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.SetBeyonderAuditLog;
 import de.jakob.lotm.util.playerMap.StoredData;
@@ -14,6 +15,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -96,6 +98,7 @@ public class BeyonderCommand {
 
                 // Command-set sequences start with a fresh slate, same as /resetcap
                 ActingCapHelper.clearCap(player);
+                CorruptionManager.clearAll((ServerPlayer) player);
             }
 
             // Send success message

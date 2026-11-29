@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.justiciar.passives;
 
+import de.jakob.lotm.beyonders.abilities.darkness.bloodline.DarknessBloodline;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.common.SpiritVisionAbility;
 import de.jakob.lotm.util.BeyonderData;
@@ -19,6 +20,11 @@ public class ChaosHuntingAbility extends PassiveAbility {
     public static final Map<UUID, Set<Entity>> TRACKED = new ConcurrentHashMap<>();
 
     private static final int SCAN_RADIUS = 50;
+
+    @Override
+    public boolean shouldApplyTo(LivingEntity entity) {
+        return super.shouldApplyTo(entity) || DarknessBloodline.has(entity, "justiciar");
+    }
 
     public ChaosHuntingAbility(String id) {
         super(id);

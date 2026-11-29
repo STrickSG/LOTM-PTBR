@@ -1,0 +1,288 @@
+{
+ "textures": {
+  "box": "lotmcraft:block/sealing_case_box",
+  "particle": "lotmcraft:block/sealing_case_box"
+ },
+ "elements": [
+  {
+   "from": [
+    -1.2,
+    3.2,
+    4.0
+   ],
+   "to": [
+    2.8,
+    5.2,
+    6.0
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      15.5,
+      3.5,
+      12.5,
+      0.0
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      15.5,
+      3.5,
+      12.5,
+      0.0
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      15.5,
+      3.5,
+      12.5,
+      0.0
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "north": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box",
+     "rotation": 90
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     1.8,
+     5.2,
+     8.0
+    ]
+   }
+  },
+  {
+   "from": [
+    -1.2,
+    3.2,
+    10.0
+   ],
+   "to": [
+    2.8,
+    5.2,
+    12.0
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      15.5,
+      3.5,
+      12.5,
+      0.0
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      15.5,
+      3.5,
+      12.5,
+      0.0
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      15.5,
+      3.5,
+      12.5,
+      0.0
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "north": {
+     "uv": [
+      12.5,
+      0.0,
+      15.5,
+      3.5
+     ],
+     "texture": "#box",
+     "rotation": 90
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     1.8,
+     5.2,
+     8.0
+    ]
+   }
+  },
+  {
+   "from": [
+    -2.21,
+    3.19,
+    3.99
+   ],
+   "to": [
+    -0.19,
+    5.21,
+    12.01
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      16.0,
+      11.0,
+      12.0,
+      8.5
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      14.5,
+      5.5,
+      12.5,
+      3.5
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      16.0,
+      11.0,
+      12.0,
+      8.5
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "north": {
+     "uv": [
+      12.5,
+      3.5,
+      14.5,
+      5.5
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "west": {
+     "uv": [
+      7.5,
+      8.5,
+      12.0,
+      11.0
+     ],
+     "texture": "#box"
+    },
+    "east": {
+     "uv": [
+      12.0,
+      11.0,
+      7.5,
+      8.5
+     ],
+     "texture": "#box"
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     1.8,
+     5.2,
+     8.0
+    ]
+   }
+  },
+  {
+   "from": [
+    2.5,
+    0.2,
+    0.0
+   ],
+   "to": [
+    12.5,
+    6.2,
+    16.0
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      16.0,
+      8.5,
+      12.5,
+      5.5
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      4.5,
+      16.0,
+      0.0,
+      8.5
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      12.5,
+      8.5,
+      0.0,
+      0.0
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "north": {
+     "uv": [
+      3.0,
+      8.5,
+      7.5,
+      16.0
+     ],
+     "texture": "#box",
+     "rotation": 90
+    },
+    "west": {
+     "uv": [
+      8.0,
+      13.0,
+      16.0,
+      16.0
+     ],
+     "texture": "#box"
+    },
+    "east": {
+     "uv": [
+      16.0,
+      14.0,
+      8.0,
+      11.0
+     ],
+     "texture": "#box"
+    }
+   }
+  }
+ ],
+ "parent": "minecraft:block/block"
+}

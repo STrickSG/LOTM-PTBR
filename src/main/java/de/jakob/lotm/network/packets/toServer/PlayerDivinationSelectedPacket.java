@@ -1,5 +1,8 @@
 package de.jakob.lotm.network.packets.toServer;
 
+import de.jakob.lotm.beyonders.abilities.abyss.CorruptingVoiceAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.GolemHandler;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
@@ -75,6 +78,8 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
                 case FLICKER_REMOVE -> PositionFlickerAbility.remove(player, packet.selectedPlayerUuid);
                 case FLICKER_POSSESS -> PositionFlickerAbility.possess(player, packet.selectedPlayerUuid);
                 case FLICKER_ANCHOR -> PositionFlickerAbility.anchor(player, packet.selectedPlayerUuid);
+                case GOLEM_POSSESS -> GolemHandler.possess(player, packet.selectedPlayerUuid);
+                case GOLEM_ANCHOR -> GolemHandler.anchor(player, packet.selectedPlayerUuid);
             }
         });
     }
@@ -145,6 +150,14 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             return;
         }
 
+        if (KnowledgeSpiritHandler.onDivined(player, targetPlayer)) return;
+        Component falseInformation = targetPlayer == null ? null
+                : KnowledgeSpiritHandler.falseResult(player, KnowledgeSpiritHandler.KIND_PLAYER, targetPlayer.getUUID().toString(), targetPlayer.getGameProfile().getName());
+        if (falseInformation != null) {
+            player.sendSystemMessage(falseInformation);
+            return;
+        }
+
         MetaAwarenessAbility.onDivined(player, targetPlayer);
 
         if (de.jakob.lotm.beyonders.abilities.error.handler.DeceitHandler.handleDivination(player, targetPlayer)) return;
@@ -153,6 +166,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             player.sendSystemMessage(Component.literal("§cPlayer not found"));
             return;
         }
+
 
         int playerSequence = BeyonderData.getSequence(player);
         int targetSequence = BeyonderData.getSequence(targetPlayer);
@@ -194,6 +208,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
                 player.sendSystemMessage(Component.literal("§cDivination failed"));
                 return;
             }
+            CorruptingVoiceAbility.onDivination(player, targetPlayer);
             player.sendSystemMessage(Component.literal(String.format(
                     "§5You sense §d%s§5 to the §d%s§5",
                     targetPlayer.getGameProfile().getName(),
@@ -201,6 +216,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             )));
 
         } else if(divinationDifference < 10) {
+            CorruptingVoiceAbility.onDivination(player, targetPlayer);
             player.sendSystemMessage(Component.literal(String.format(
                     "§5You sense §d%s§5 to the §d%s§5, about §d%d blocks §5away...",
                     targetPlayer.getGameProfile().getName(),
@@ -209,6 +225,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             )));
         }
         else if (divinationDifference >= 10) {
+            CorruptingVoiceAbility.onDivination(player, targetPlayer);
             player.sendSystemMessage(Component.literal(String.format(
                     "§5You sense §d%s§5 to the §d%s§5 at cords §d%d, %d, %d§5, about §d%d blocks §5away...",
                     targetPlayer.getGameProfile().getName(),

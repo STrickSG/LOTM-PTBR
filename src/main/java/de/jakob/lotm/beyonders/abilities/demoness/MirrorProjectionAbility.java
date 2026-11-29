@@ -68,6 +68,15 @@ public class MirrorProjectionAbility extends Ability {
     }
 
     @Override
+    public boolean canUse(LivingEntity entity, boolean hasToHaveAbility, boolean doesConsumeSpirituality, boolean isCopied) {
+        if (!super.canUse(entity, hasToHaveAbility, doesConsumeSpirituality, isCopied)) return false;
+        if (!(entity.level() instanceof ServerLevel level) || MirrorWorld.isMirrorWorld(level)) return true;
+        if (DemonessUtil.lookedAtMirror(entity, 32) != null || DemonessUtil.nearestMirror(level, entity.position().add(0, 1, 0), 6) != null) return true;
+        DemonessUtil.msg(entity, "ability.lotmcraft.mirror_projection.no_mirror");
+        return false;
+    }
+
+    @Override
     public void onAbilityUse(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
         int sequence = AbilityUtil.getSeqWithArt(entity, this);

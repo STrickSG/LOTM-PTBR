@@ -1,5 +1,7 @@
 package de.jakob.lotm.rendering;
 
+import com.mojang.math.Axis;
+import de.jakob.lotm.beyonders.abilities.error.handler.ErrorClientFlags;
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.error.handler.TheftHandler;
@@ -99,6 +101,11 @@ public class DecryptionOverlayRenderer {
         int screenHeight = mc.getWindow().getGuiScaledHeight();
         float time = HudTheme.time(mc, dt);
 
+        if (ErrorClientFlags.controllerActive) {
+            renderController(g, mc, screenWidth, time, dt);
+            return;
+        }
+
         renderVignette(g, screenWidth, screenHeight, time);
 
         LivingEntity entity = entitiesLookedAtByPlayerWithActiveDecryption.get(mc.player.getUUID());
@@ -145,6 +152,144 @@ public class DecryptionOverlayRenderer {
 
         renderScanline(g, x, y, width, height, time);
         renderStealableItems(g, font, entity, screenWidth / 2, y + height + 4, width);
+    }
+
+    private static final ResourceLocation STEAM_PLATE = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/gui/paragon/controller_plate.png");
+    private static final ResourceLocation STEAM_GEAR = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/gui/paragon/gear_12_brass.png");
+    private static final int STEAM_BORDER = 12;
+    private static final int BRASS = 0xFFD9A94F;
+    private static final int BRASS_DARK = 0xFF7A5420;
+    private static final int STEAM_TEXT = 0xFFF0DDB0;
+    private static final int STEAM_DIM = 0xFFB89A66;
+    private static final int STEAM_GREEN = 0xFF55FF55;
+
+    private static void renderController(GuiGraphics g, Minecraft mc, int screenWidth, float time, DeltaTracker dt) {
+        LivingEntity entity = entitiesLookedAtByPlayerWithActiveDecryption.get(mc.player.getUUID());
+        if (entity == null) {
+            lastTargetId = -1;
+            trailHealth = -1f;
+            return;
+        }
+        if (entity.getId() != lastTargetId) {
+            lastTargetId = entity.getId();
+            revealStart = time;
+            trailHealth = entity.getHealth();
+        }
+        Font font = mc.font;
+        boolean showDecryption = ErrorClientState.decryptionTarget == entity.getId()
+                && mc.level.getGameTime() - ErrorClientState.decryptionReceived <= 20;
+        List<String> lines = showDecryption ? ErrorClientState.decryptionLines : List.of();
+
+        int width = Math.max(190, Math.min(280, screenWidth / 3));
+        for (String line : lines) width = Math.max(width, font.width("§l" + line.replaceAll("§([0-9a-fA-F])", "§$1§l")) + 12 + 2 * (STEAM_BORDER + 4));
+        width = Math.min(width, screenWidth - 20);
+        int x = screenWidth / 2 - width / 2;
+        int y = 10;
+        int inner = STEAM_BORDER + 2;
+        int height = inner * 2 + 32 + (showDecryption ? 22 + lines.size() * 11 : 0);
+
+        drawSteamPlate(g, x, y, width, height);
+        drawGear(g, x + inner + 5, y + inner + 4, time);
+
+        String name = entity.getName().getString();
+        String shown = scramble(name, (time - revealStart) / (6f + name.length() * 0.8f), time);
+        g.drawString(font, shown, x + inner + 14, y + inner, STEAM_TEXT, true);
+        String dist = String.format("%.1fm", mc.player.distanceTo(entity));
+        g.drawString(font, dist, x + width - inner - font.width(dist), y + inner, STEAM_DIM, true);
+
+        renderSteamHealth(g, font, entity, x + inner, y + inner + 13, width - inner * 2, 13, dt);
+
+        if (showDecryption) {
+            int sy = y + inner + 32;
+            g.fill(x + inner - 2, sy, x + width - inner + 2, sy + 3, BRASS);
+            g.fill(x + inner - 2, sy + 2, x + width - inner + 2, sy + 3, BRASS_DARK);
+            for (int rx = x + inner + 4; rx < x + width - inner - 2; rx += 14) g.fill(rx, sy + 1, rx + 2, sy + 2, 0xFF3A2A12);
+            renderSteamInformation(g, font, lines, x + inner, sy + 7, width - inner * 2, time);
+        }
+
+        renderStealableItems(g, font, entity, screenWidth / 2, y + height + 4, width);
+    }
+
+    private static void drawSteamPlate(GuiGraphics g, int x, int y, int w, int h) {
+        int b = STEAM_BORDER;
+        int tw = 256, th = 192;
+        g.blit(STEAM_PLATE, x, y, 0, 0, b, b, tw, th);
+        g.blit(STEAM_PLATE, x + w - b, y, tw - b, 0, b, b, tw, th);
+        g.blit(STEAM_PLATE, x, y + h - b, 0, th - b, b, b, tw, th);
+        g.blit(STEAM_PLATE, x + w - b, y + h - b, tw - b, th - b, b, b, tw, th);
+        int edgeW = tw - 2 * b;
+        int edgeH = th - 2 * b;
+        for (int ex = x + b; ex < x + w - b; ex += edgeW) {
+            int part = Math.min(edgeW, x + w - b - ex);
+            g.blit(STEAM_PLATE, ex, y, b, 0, part, b, tw, th);
+            g.blit(STEAM_PLATE, ex, y + h - b, b, th - b, part, b, tw, th);
+        }
+        for (int ey = y + b; ey < y + h - b; ey += edgeH) {
+            int part = Math.min(edgeH, y + h - b - ey);
+            g.blit(STEAM_PLATE, x, ey, 0, b, b, part, tw, th);
+            g.blit(STEAM_PLATE, x + w - b, ey, tw - b, b, b, part, tw, th);
+        }
+        g.fill(x + b, y + b, x + w - b, y + h - b, 0xF0140D0A);
+    }
+
+    private static void drawGear(GuiGraphics g, int cx, int cy, float time) {
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 0);
+        g.pose().mulPose(Axis.ZP.rotation(time * 0.03f));
+        g.pose().scale(0.1f, 0.1f, 1f);
+        g.blit(STEAM_GEAR, -72, -72, 0f, 0f, 144, 144, 144, 144);
+        g.pose().popPose();
+    }
+
+    private static void renderSteamHealth(GuiGraphics g, Font font, LivingEntity entity, int x, int y, int w, int h, DeltaTracker dt) {
+        float max = Math.max(1f, entity.getMaxHealth());
+        float health = Math.max(0f, entity.getHealth());
+        if (trailHealth < health) trailHealth = health;
+        else trailHealth += (health - trailHealth) * HudTheme.smoothFactor(dt.getRealtimeDeltaTicks(), 0.92f);
+        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, BRASS);
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, BRASS_DARK);
+        g.fill(x, y, x + w, y + h, 0xFF120A08);
+        int trailW = Math.round(w * HudTheme.clamp01(trailHealth / max));
+        int fillW = Math.round(w * HudTheme.clamp01(health / max));
+        if (trailW > fillW) g.fill(x + fillW, y, x + trailW, y + h, 0xAAFFB89A);
+        if (fillW > 0) {
+            g.fillGradient(x, y, x + fillW, y + h, 0xFFFF7A55, 0xFFB41C1C);
+            g.fill(x, y, x + fillW, y + 2, 0x66FFFFFF);
+        }
+        for (int i = 1; i < 10; i++) {
+            int tx = x + w * i / 10;
+            g.fill(tx, y + h - 3, tx + 1, y + h, 0x55000000);
+        }
+        String text = formatNumber(health) + " / " + formatNumber(max);
+        g.drawCenteredString(font, text, x + w / 2, y + (h - font.lineHeight) / 2 + 1, 0xFFFFFFFF);
+    }
+
+    private static void renderSteamInformation(GuiGraphics g, Font font, List<String> lines, int x, int y, int w, float time) {
+        int level = ErrorClientState.decryptionLevel;
+        float fraction = level >= 5 ? 1f : ErrorClientState.decryptionFraction;
+        g.drawString(font, "DECIPHER", x, y, STEAM_DIM, true);
+        String count = level + "/5";
+        int countX = x + w - font.width(count);
+        g.drawString(font, count, countX, y, level >= 5 ? STEAM_GREEN : STEAM_TEXT, true);
+        int pipsX = x + font.width("DECIPHER") + 6;
+        int pipsW = countX - 6 - pipsX;
+        int gap = 2;
+        int pipW = (pipsW - gap * 4) / 5;
+        float glow = HudTheme.pulse(time, 0.2f);
+        for (int i = 0; i < 5; i++) {
+            int px = pipsX + i * (pipW + gap);
+            int py = y + 2;
+            g.fill(px - 1, py - 1, px + pipW + 1, py + 5, BRASS_DARK);
+            g.fill(px, py, px + pipW, py + 4, 0xFF1A120A);
+            if (i < level) g.fill(px, py, px + pipW, py + 4, BRASS);
+            else if (i == level) g.fill(px, py, px + Math.round(pipW * HudTheme.clamp01(fraction)), py + 4, HudTheme.withAlpha(BRASS, 0.5f + 0.4f * glow));
+        }
+        int lineY = y + 14;
+        for (String line : lines) {
+            g.drawString(font, "§l>", x + 1, lineY, STEAM_GREEN, true);
+            g.drawString(font, "§l" + line.replaceAll("§([0-9a-fA-F])", "§$1§l"), x + 12, lineY, 0xFFFFFFFF, true);
+            lineY += 11;
+        }
     }
 
     private static void renderVignette(GuiGraphics g, int screenWidth, int screenHeight, float time) {

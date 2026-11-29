@@ -1,5 +1,20 @@
 package de.jakob.lotm.network.packets.handlers;
 
+import de.jakob.lotm.gui.custom.mirror_view.MirrorViewScreen;
+import de.jakob.lotm.gui.custom.red_priest.PreciseWeaponizationScreen;
+import de.jakob.lotm.beyonders.abilities.demoness.handlers.RigidityClientHandler;
+import de.jakob.lotm.beyonders.abilities.demoness.handlers.CharmPullClientHandler;
+import de.jakob.lotm.network.packets.toClient.ItemHologramPacket;
+import de.jakob.lotm.network.packets.toClient.ParagonVfxPacket;
+import de.jakob.lotm.rendering.paragon.HologramManager;
+import de.jakob.lotm.rendering.paragon.VfxManager;
+import de.jakob.lotm.gui.custom.math_maze.MathMazeReopener;
+import de.jakob.lotm.gui.custom.characteristic_passing.MythicalRebirthScreen;
+import de.jakob.lotm.gui.custom.characteristic_passing.CharacteristicDuelScreen;
+import de.jakob.lotm.gui.custom.darkness_bloodline.DarknessBloodlineChoiceScreen;
+import de.jakob.lotm.gui.custom.mythical_creature.MythicalCreatureChoiceScreen;
+import de.jakob.lotm.gui.custom.artifact_forging.ArtifactForgingScreen;
+import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignNameScreen;
 import com.lowdragmc.photon.client.fx.*;
 import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.LOTMCraft;
@@ -78,6 +93,9 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.joml.Random;
+import de.jakob.lotm.beyonders.permanentWounds.WoundData;
+import de.jakob.lotm.gui.custom.wounds.WoundScreen;
+import net.minecraft.nbt.CompoundTag;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -126,6 +144,14 @@ public class ClientHandler {
 
     private static final HashMap<UUID, EntityEffectExecutor> activeEffects = new HashMap<>();
     private static final HashMap<UUID, BlockEffectExecutor> activeBlockEffects = new HashMap<>();
+    public static void openMirrorViewScreen(List<String> mirrors) {
+        Minecraft.getInstance().setScreen(new MirrorViewScreen(mirrors));
+    }
+
+    public static void openPreciseWeaponization() {
+        Minecraft.getInstance().setScreen(new PreciseWeaponizationScreen());
+    }
+
     public static void openCoordinateScreen(Player player, String use) {
         Minecraft.getInstance().setScreen(new CoordinateInputScreen(player, use));
     }
@@ -138,6 +164,51 @@ public class ClientHandler {
             if (confirmed) PacketHandler.sendToServer(new RemoveSpatialCagePacket(cage));
             Minecraft.getInstance().setScreen(null);
         }, Component.translatable("ability.lotmcraft.spatial_cage.remove_title"), message));
+    }
+
+    public static void openMythicalCreatureChoice(String pathway) {
+        Minecraft.getInstance().setScreen(new MythicalCreatureChoiceScreen(pathway));
+    }
+
+    public static void onCharacteristicPassing(CompoundTag data) {
+        Minecraft minecraft = Minecraft.getInstance();
+        switch (data.getString("kind")) {
+            case "start" -> minecraft.setScreen(new CharacteristicDuelScreen(data.getLong("seed"), data.getString("opponent")));
+            case "rebirth" -> minecraft.setScreen(new MythicalRebirthScreen(data.getUUID("giver"), data.getString("giverName"), data.getString("pathway"), data.getInt("sequence")));
+            case "end" -> {
+                if (minecraft.screen instanceof CharacteristicDuelScreen duel) duel.end();
+                if (minecraft.player != null) minecraft.player.displayClientMessage(Component.translatable(data.getString("message")), false);
+            }
+            default -> {
+                if (minecraft.screen instanceof CharacteristicDuelScreen duel) duel.receive(data);
+            }
+        }
+    }
+
+    public static void openMathMaze(List<String> problems, int correct) {
+        MathMazeReopener.show(problems, correct);
+    }
+
+    public static void onParagonVfx(ParagonVfxPacket packet) {
+        VfxManager.spawn(packet);
+    }
+
+    public static void onItemHologram(ItemHologramPacket packet) {
+        HologramManager.spawn(packet);
+    }
+
+    public static void openArtifactForging(long seed, float threshold) {
+        Minecraft.getInstance().setScreen(new ArtifactForgingScreen(seed, threshold));
+    }
+
+    public static void openDarknessBloodlineChoice(List<String> pathways) {
+        Minecraft.getInstance().setScreen(new DarknessBloodlineChoiceScreen(pathways));
+    }
+
+    public static void openWoundInspection(int entityId, CompoundTag data) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null || !(minecraft.level.getEntity(entityId) instanceof LivingEntity target)) return;
+        minecraft.setScreen(new WoundScreen(target, target == minecraft.player, WoundData.load(data)));
     }
 
     public static void openConcealSecretScreen(List<String> words) {
@@ -189,6 +260,10 @@ public class ClientHandler {
 
     public static void openBlessingMenu(OpenBlessingMenuPacket packet) {
         Minecraft.getInstance().setScreen(new BlessingMenuScreen(packet.kind(), packet.sequence(), packet.casterSequence(), packet.luck()));
+    }
+
+    public static void openArtifactDesignNameScreen(int index, String name) {
+        Minecraft.getInstance().setScreen(new ArtifactDesignNameScreen(index, name));
     }
 
     public static void openDivinationMisleadScreen(List<String> lines) {
@@ -561,18 +636,6 @@ public class ClientHandler {
         VFXRenderer.updateEffectPosition(effectId, x, y, z);
     }
 
-    public static void handleDarknessSwordSurge(int entityId, int phase) {
-        var mc = Minecraft.getInstance();
-        if (phase == de.jakob.lotm.beyonders.abilities.darkness.SwordOfDarknessTiming.PHASE_CHARGE) {
-            de.jakob.lotm.rendering.effectRendering.impl.BoneSwordsOfDarknessEffect.beginCharge(entityId);
-        } else {
-            de.jakob.lotm.rendering.effectRendering.impl.BoneSwordsOfDarknessEffect.fire(entityId);
-            if (mc.player != null && mc.player.getId() == entityId && mc.level != null) {
-                applyCameraShakeToPlayersInRadius(2.5f, 14, mc.level, mc.player.position(), 4);
-            }
-        }
-    }
-
     public static void cancelEffect(UUID effectId) {
         VFXRenderer.cancelEffect(effectId);
     }
@@ -891,6 +954,18 @@ public class ClientHandler {
     public static void syncSacrificeDuration(int totalTicks) {
         ClientSacrificeCache.setTotalTicks(totalTicks);
         ClientSacrificeCache.setRemainingTicks(totalTicks);
+    }
+
+    public static void rigidLock(int ticks) {
+        RigidityClientHandler.lock(ticks);
+    }
+
+    public static void charmPull(int entityId, float strength, boolean lock) {
+        CharmPullClientHandler.pull(entityId, strength, lock);
+    }
+
+    public static void syncNightmareState(boolean active) {
+        NightmareStateOverlay.active = active;
     }
 
     public static void handleSpiritChannelingPacket(de.jakob.lotm.network.packets.toClient.SyncSpiritChannelingPacket packet) {

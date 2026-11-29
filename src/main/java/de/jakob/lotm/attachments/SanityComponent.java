@@ -1,8 +1,12 @@
 package de.jakob.lotm.attachments;
 
+import de.jakob.lotm.beyonders.abilities.darkness.handlers.NightmareWorld;
+import de.jakob.lotm.beyonders.abilities.paragon.EducationAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.AbyssMentalResistanceAbility;
+import de.jakob.lotm.beyonders.permanentWounds.MentalHealth;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSanityPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -39,7 +43,13 @@ public class SanityComponent {
     }
 
     public void increaseSanityAndSync(float amount, LivingEntity entity) {
+        increaseSanityAndSync(amount, entity, true);
+    }
+
+    public void increaseSanityAndSync(float amount, LivingEntity entity, boolean restoresMind) {
+        if (amount > 0) amount *= de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssMinorEffects.sanityGainMultiplier(entity);
         if (amount < 0) {
+            amount *= NightmareWorld.resistance(entity);
 
             var virtualPersonas = entity.getData(ModAttachments.VIRTUAL_PERSONAS.get());
             amount = virtualPersonas.block(amount);
@@ -47,21 +57,26 @@ public class SanityComponent {
             if (BeyonderData.isBeyonder(entity)) {
                 amount *= (float) BeyonderData.getSanityDecreaseMultiplierForSequence(BeyonderData.getSequence(entity, false, true));
                 amount *= MentalEnhancementsWheelOfFortuneAbility.sanityDrain(entity);
+                amount *= de.jakob.lotm.beyonders.corruption.effect.CorruptionModifiers.sanityDamageMultiplier(entity);
             }
 
             amount *= AbyssMentalResistanceAbility.reduceSanityDrain(entity);
+            amount *= EducationAuthorityAbility.intelligenceDrain(entity);
             amount *= de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.sanityFactor(entity);
             amount *= de.jakob.lotm.beyonders.abilities.red_priest.passive.CourageAbility.sanityFactor(entity);
             if (de.jakob.lotm.beyonders.abilities.sun.notarization.decree.Decrees.isMindWarded(entity)) amount = 0;
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
+            amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
         }
 
+        float before = this.sanity;
         this.sanity += amount;
 
         float maxSanity = entity instanceof net.minecraft.world.entity.player.Player p
                 ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
         if (this.sanity > maxSanity) this.sanity = maxSanity;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
+        MentalHealth.onSanityChange(entity, before, amount, restoresMind);
 
         if (entity instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new SyncSanityPacket(sanity, entity.getId()));
@@ -69,12 +84,14 @@ public class SanityComponent {
     }
 
     public void increaseSanityAndSyncIgnoreSequence(float amount, LivingEntity entity) {
+        float before = this.sanity;
         this.sanity += amount;
 
         float maxSanity = entity instanceof net.minecraft.world.entity.player.Player p
                 ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
         if (this.sanity > maxSanity) this.sanity = maxSanity;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
+        MentalHealth.onSanityChange(entity, before, amount, true);
 
         if (entity instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new SyncSanityPacket(sanity, entity.getId()));
@@ -93,27 +110,33 @@ public class SanityComponent {
 
             if (entity instanceof ServerPlayer player && BeyonderData.isBeyonder(player)) {
                 amount *= (float) BeyonderData.getSanityDecreaseMultiplierForSequence(BeyonderData.getSequence(player, false, true));
+                amount *= de.jakob.lotm.beyonders.corruption.effect.CorruptionModifiers.sanityDamageMultiplier(entity);
             }
             amount *= MentalEnhancementsWheelOfFortuneAbility.sanityDrain(entity);
         }
 
         amount *= getSanityDifferenceMultiplier(casterSequence, targetSequence);
+        if (amount > 0) amount *= de.jakob.lotm.beyonders.corruption.effect.abyss.AbyssMinorEffects.sanityGainMultiplier(entity);
 
         if (amount < 0) {
             amount *= de.jakob.lotm.beyonders.abilities.error.passives.MentalResistanceAbility.getSanityAttackMultiplier(entity);
             amount *= AbyssMentalResistanceAbility.reduceSanityDrain(entity);
+            amount *= EducationAuthorityAbility.intelligenceDrain(entity);
             amount *= de.jakob.lotm.beyonders.abilities.sun.passives.HorrorImmunityAbility.sanityFactor(entity);
             amount *= de.jakob.lotm.beyonders.abilities.red_priest.passive.CourageAbility.sanityFactor(entity);
             if (de.jakob.lotm.beyonders.abilities.sun.notarization.decree.Decrees.isMindWarded(entity)) amount = 0;
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
+            amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
         }
 
+        float before = this.sanity;
         this.sanity += amount;
 
         float maxSanitySeq = entity instanceof net.minecraft.world.entity.player.Player p
                 ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
         if (this.sanity > maxSanitySeq) this.sanity = maxSanitySeq;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
+        MentalHealth.onSanityChange(entity, before, amount, true);
 
         if (entity instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new SyncSanityPacket(sanity, entity.getId()));

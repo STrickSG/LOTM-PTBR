@@ -128,7 +128,7 @@ public class BribeAbility extends SelectableAbility {
     public static void apply(Level level, LivingEntity player, LivingEntity target, BribeTypes type) {
         if (!(level instanceof ServerLevel level1)) return;
         if(BeyonderData.isBeyonder(target)) {
-            double chance = EloquenceAbility.calculateMultiplier(BeyonderData.getSequence(player), BeyonderData.getSequence(target));
+            double chance = BlackEmperorEloquenceAbility.calculateMultiplier(BeyonderData.getSequence(player), BeyonderData.getSequence(target));
             if(RANDOM.nextDouble() > chance) {
                 player.sendSystemMessage(Component.literal("Your bribe attempt failed due to sequence gap").withStyle(ChatFormatting.DARK_GRAY));
                 return;

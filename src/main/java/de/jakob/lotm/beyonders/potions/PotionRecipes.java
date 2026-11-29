@@ -1291,6 +1291,116 @@ public class PotionRecipes {
                 ))
         ));
 
+// ===== PARAGON =====
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.SAVANT.get(),
+                new ItemStack(ModIngredients.BRAIN_OF_A_FOUR_EARED_GIANT_APE.get()),
+                new ItemStack(ModIngredients.ANCIENT_CLOCK.get()),
+                new ItemStack(Items.BOOK),
+                new ItemStack(Items.REDSTONE),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("paragon", 9)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.ARCHEOLOGIST.get(),
+                new ItemStack(ModIngredients.REAL_ANCIENT_HISTORICAL_RECORDS.get()),
+                new ItemStack(ModIngredients.ANCIENT_LOGBOOK.get()),
+                new ItemStack(Items.BRUSH),
+                new ItemStack(Items.CLAY_BALL),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("paragon", 8)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.APPRAISER.get(),
+                new ItemStack(ModIngredients.GEM_DEVOURING_WORM.get()),
+                new ItemStack(ModIngredients.DROPLET_GEM_POWDER.get()),
+                new ItemStack(Items.SPYGLASS),
+                new ItemStack(Items.AMETHYST_SHARD),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("paragon", 7)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.ARTISAN.get(),
+                new ItemStack(ModIngredients.SELF_DESIGNED_CIPHER.get()),
+                new ItemStack(ModIngredients.MERCURY.get()),
+                new ItemStack(Items.SMITHING_TABLE),
+                new ItemStack(Items.GOLD_INGOT),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("paragon", 6)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.ASTRONOMER.get(),
+                new ItemStack(ModIngredients.ASTRONOMICAL_GEOGRAPHICAL_AND_FOLKLORIC_KNOWLEDGE_OF_THREE_GALAXIES.get()),
+                new ItemStack(ModIngredients.STAR_CHART_DRAWN_WITH_SPIRIT_BLOOD.get()),
+                new ItemStack(Items.CLOCK),
+                new ItemStack(Items.GLOWSTONE_DUST),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("paragon", 5)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.ALCHEMIST.get(),
+                new ItemStack(ModIngredients.SPRING_OF_THE_ELVES_MARROW_CRYSTAL.get()),
+                new ItemStack(ModIngredients.GOLDEN_BLOOD.get()),
+                new ItemStack(Items.GOLD_BLOCK),
+                new ItemStack(Items.BLAZE_POWDER),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("paragon", 4)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.ARCANE_SCHOLAR.get(),
+                new ItemStack(ModIngredients.SCORCHED_GRIMOIRE_OF_A_FRENZIED_MAGE.get()),
+                new ItemStack(ModIngredients.STAR_CRYSTAL.get()),
+                new ItemStack(Items.ENCHANTING_TABLE),
+                new ItemStack(Items.AMETHYST_SHARD),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("paragon", 3)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.KNOWLEDGE_MASTER.get(),
+                new ItemStack(ModIngredients.REAL_ANCIENT_HISTORICAL_RECORDS.get()),
+                new ItemStack(ModIngredients.SPIRIT_WORLD_CRYSTAL.get()),
+                new ItemStack(Items.LODESTONE),
+                new ItemStack(Items.ECHO_SHARD),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("paragon", 2)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.ILLUMINATOR.get(),
+                new ItemStack(ModIngredients.ANCIENT_LOGBOOK.get()),
+                new ItemStack(ModIngredients.METEORITE_CRYSTAL.get()),
+                new ItemStack(Items.BEACON),
+                new ItemStack(Items.BELL),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("paragon", 1)
+                ))
+        ));
+
 // ===== JUSTICIAR =====
 
         RECIPES.add(new PotionRecipe(

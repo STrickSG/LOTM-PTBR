@@ -61,6 +61,8 @@ public class ConcealedDomainEntity extends Entity {
         builder.define(OWNER_UUID, Optional.empty());
     }
 
+    public boolean unbreakable = false;
+
     public void setOwner(LivingEntity owner) {
         this.entityData.set(OWNER_UUID, Optional.of(owner.getUUID()));
     }
@@ -225,7 +227,7 @@ public class ConcealedDomainEntity extends Entity {
         }
 
         // Check for interactions
-        if(InteractionHandler.isInteractionPossible(new Location(position(), level()), "destruction", BeyonderData.getSequence(owner))) {
+        if(!unbreakable && InteractionHandler.isInteractionPossible(new Location(position(), level()), "destruction", BeyonderData.getSequence(owner))) {
             this.discard();
             return;
         }

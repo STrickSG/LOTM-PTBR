@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.darkness.passives;
 
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -45,6 +46,15 @@ public class DarknessRevivalAbility extends PassiveAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
+    }
+
+    @SubscribeEvent
+    public static void onDarknessDamage(LivingIncomingDamageEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide || !"darkness".equals(BeyonderData.getPathway(entity)) || BeyonderData.getSequence(entity) > 1) return;
+        boolean dark = event.getSource().is(ModDamageTypes.DARKNESS) || event.getSource().is(ModDamageTypes.FORSAKEN_DARKNESS)
+                || (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != entity && "darkness".equals(BeyonderData.getPathway(attacker)));
+        if (dark) event.setAmount(event.getAmount() * 0.5f);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -93,8 +103,14 @@ public class DarknessRevivalAbility extends PassiveAbility {
         rise(serverLevel, entity, entity.getMaxHealth());
     }
 
+    private static boolean darkHere(ServerLevel level, LivingEntity entity) {
+        BlockPos feet = entity.blockPosition();
+        return level.getMaxLocalRawBrightness(feet) < 7 && level.getMaxLocalRawBrightness(feet.above()) < 7;
+    }
+
     private static void rise(ServerLevel level, LivingEntity entity, float health) {
-        BlockPos spot = darkSpot(level);
+        boolean stay = BeyonderData.getSequence(entity) <= 1 && "darkness".equals(BeyonderData.getPathway(entity)) && darkHere(level, entity);
+        BlockPos spot = stay ? null : darkSpot(level);
         ReviveHelper.ReviveOptions options = ReviveHelper.ReviveOptions.create()
                 .blockedByAbsoluteDeath(true)
                 .blockedBySolace(true)

@@ -1,9 +1,11 @@
 package de.jakob.lotm.block.entity;
 
+import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.*;
 import de.jakob.lotm.block.ModBlockEntities;
 import de.jakob.lotm.block.custom.BrewingCauldronBlock;
 import de.jakob.lotm.events.LuckHandler;
+import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.gui.custom.brewing_cauldron.BrewingCauldronMenu;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PathwayInfos;
@@ -40,6 +42,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
+import de.jakob.lotm.beyonders.artifacts.ArtifactFormationHandler;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -221,6 +224,12 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
 
         if(potion == null)
             return;
+        ItemStack mainIngredient = itemHandler.getStackInSlot(INPUT_SLOT_MAIN);
+        if (level instanceof ServerLevel server && ArtifactFormationHandler.expired(mainIngredient, level.getGameTime())) {
+            itemHandler.setStackInSlot(INPUT_SLOT_MAIN, ArtifactFormationHandler.formSingle(server, worldPosition.getCenter(), mainIngredient));
+            return;
+        }
+        CorruptedCharacteristics.Corruption corruption = level.getGameRules().getBoolean(ModGameRules.DO_CORRUPT_CHAR) ? CorruptedCharacteristics.read(mainIngredient) : null;
 
         for (int slot : SUPPLEMENTARY_SLOTS) {
             itemHandler.setStackInSlot(slot, ItemStack.EMPTY);
@@ -232,6 +241,7 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
             return;
         }
         ItemStack result = new ItemStack(potion, 1);
+        if (corruption != null) CorruptedCharacteristics.attach(result, corruption.pathway(), corruption.tier());
         // brewed from a formula the story handed out: the potion counts as a story item (kept on death, returned
         // after a failed advancement in story mode)
         if (de.jakob.lotm.story.engine.StoryItems.isStoryItem(itemHandler.getStackInSlot(INPUT_SLOT_RECIPE)))

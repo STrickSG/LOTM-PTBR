@@ -1,7 +1,9 @@
 package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.fool.MiracleCreationAbility;
 import de.jakob.lotm.beyonders.abilities.fool.miracle_creation.MiracleHandler;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -31,6 +33,8 @@ public record PerformMiraclePacket(String miracle) implements CustomPacketPayloa
                 return;
             }
             if(!LOTMCraft.abilityHandler.getById("miracle_creation_ability").hasAbility(serverPlayer, false))
+                return;
+            if(!PendingSelectionRequests.consume(serverPlayer, MiracleCreationAbility.MIRACLE_SELECTION, packet.miracle()))
                 return;
             MiracleHandler.performMiracle(packet.miracle(), serverPlayer.serverLevel(), context.player());
         });

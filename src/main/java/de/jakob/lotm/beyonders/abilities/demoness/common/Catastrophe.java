@@ -90,8 +90,9 @@ public final class Catastrophe {
         Marks marks = MARKS.get(target.getUUID());
         if (marks == null) return false;
         long now = target.level().getGameTime();
-        return marks.apocalypse > 0 && now - marks.apocalypse <= APOCALYPSE_MEMORY
-                && marks.lastCatastrophe > 0 && marks.lastCatastrophe <= marks.apocalypse && now - marks.lastCatastrophe <= MARK_MEMORY;
+        boolean apocalypse = marks.apocalypse > 0 && now - marks.apocalypse <= APOCALYPSE_MEMORY;
+        boolean catastrophe = marks.lastCatastrophe > 0 && now - marks.lastCatastrophe <= MARK_MEMORY;
+        return apocalypse || catastrophe;
     }
 
     public static void consumeUnravel(LivingEntity target) {

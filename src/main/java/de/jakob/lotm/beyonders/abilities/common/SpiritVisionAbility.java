@@ -10,6 +10,9 @@ import de.jakob.lotm.beyonders.abilities.demoness.MirrorSelfAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryLoosingControlHandler;
+import de.jakob.lotm.beyonders.corruption.CorruptionManager;
+import de.jakob.lotm.beyonders.corruption.effect.hanged_man.HangedManPhantoms;
+import de.jakob.lotm.beyonders.corruption.source.BeyonderObservationSource;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonEntityEffectPacket;
 import de.jakob.lotm.network.packets.toClient.SyncSpiritVisionAbilityPacket;
@@ -86,6 +89,7 @@ public class SpiritVisionAbility extends ToggleAbility {
                         "red_priest", 8
                 ));
 
+        reqs.put("paragon", 8);
         reqs.put("hanged_man", 9);
 
         for (String pathway : BeyonderData.pathways) {
@@ -111,7 +115,8 @@ public class SpiritVisionAbility extends ToggleAbility {
         if (!level.isClientSide) {
             if (entity instanceof ServerPlayer player) {
                 PacketHandler.sendToPlayer(player, new SyncSpiritVisionAbilityPacket(true, -1));
-                AllyUtil.syncAllyData(player);
+                if (!HangedManPhantoms.hidesAllyOutlines(player)) AllyUtil.syncAllyData(player);
+                CorruptionManager.setSpiritVisionActive(player, true);
             }
             return;
         }
@@ -147,6 +152,7 @@ public class SpiritVisionAbility extends ToggleAbility {
         if (lookedAt != null) {
             if (!allyComponent.isAlly(lookedAt.getUUID())) {
                 if (shouldLooseControl(entity, lookedAt)) {
+                    BeyonderObservationSource.observe(player, lookedAt);
                     VisionaryLoosingControlHandler.applyEffect(lookedAt, entity, this);
                     return;
                 }
@@ -156,12 +162,17 @@ public class SpiritVisionAbility extends ToggleAbility {
         entity.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 25, 1, false, false, false));
         updateMarkGlow(player);
 
+
+        boolean hideAllies = HangedManPhantoms.hidesAllyOutlines(player);
+
         List<LivingEntity> nearbyEntities = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.getEyePosition(), 30, false, true)
                 .stream()
                 .filter(nearbyEntity -> {
-                    return !VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(entity), nearbyEntity) && !PhantomDetectionUtil.isHiddenFromSpiritVision(entity, nearbyEntity) && !LordOfShadowsAbility.concealed(nearbyEntity);
+                    return !VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(entity), nearbyEntity) && !PhantomDetectionUtil.isHiddenFromSpiritVision(entity, nearbyEntity) && !LordOfShadowsAbility.concealed(nearbyEntity) && !(hideAllies && allyComponent.isAlly(nearbyEntity.getUUID()));
                 })
                 .toList();
+
+        HangedManPhantoms.tick(player);
 
 
         for (LivingEntity nearbyEntity : nearbyEntities) {
@@ -230,6 +241,8 @@ public class SpiritVisionAbility extends ToggleAbility {
             if (ghosts != null && !ghosts.isEmpty()) {
                 player.connection.send(new ClientboundRemoveEntitiesPacket(ghosts.values().stream().mapToInt(Integer::intValue).toArray()));
             }
+            CorruptionManager.setSpiritVisionActive(player, false);
+            HangedManPhantoms.clear(player);
 
             PacketHandler.sendToPlayer(player, new SyncSpiritVisionAbilityPacket(false, -1));
 

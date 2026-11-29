@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant;
 
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionDamageBonus;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.AnimationUtil;
 import de.jakob.lotm.util.helper.FxHandler;
@@ -171,7 +172,7 @@ public class HurricaneOfLightAbility extends ToggleAbility {
                 target.hurtMarked = true;
             }
             if (BeyonderData.getSequence(entity) == 6 && !ArsenalOfDawnAbility.isEvil(target)) continue;
-            float amount = ArsenalOfDawnAbility.isEvil(target) ? damage * EVIL_MULTIPLIER : damage;
+            float amount = (ArsenalOfDawnAbility.isEvil(target) ? damage * EVIL_MULTIPLIER : damage)* CorruptionDamageBonus.multiplier(target);
             if (!twilight) {
                 if (target.hurt(source, amount)) sear(serverLevel, target, false);
                 continue;

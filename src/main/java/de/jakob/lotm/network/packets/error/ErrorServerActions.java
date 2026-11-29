@@ -24,8 +24,7 @@ public final class ErrorServerActions {
     public static void handle(ServerPlayer player, String key, CompoundTag data) {
         switch (key) {
             case "typing" -> {
-                ErrorEloquenceAbility ability = (ErrorEloquenceAbility) LOTMCraft.abilityHandler.getById("eloquence_ability");
-                if (ability != null && ability.isActiveForEntity(player)) {
+                if (LOTMCraft.abilityHandler.getById("error_eloquence_ability") instanceof ErrorEloquenceAbility ability && ability.isActiveForEntity(player)) {
                     ErrorEloquenceAbility.setTyping(player, data.getBoolean("typing"));
                 }
             }

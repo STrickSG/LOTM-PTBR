@@ -1,5 +1,6 @@
 package de.jakob.lotm.network.packets.toServer;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
@@ -41,6 +42,12 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
 
         // Only answer a screen the divination ability actually opened, and only with one of the offered biomes
         if (!PendingSelectionRequests.consume(player, DivinationAbility.BIOME_DIVINATION, packet.biomeId())) return;
+
+        Component falseInformation = KnowledgeSpiritHandler.falseResult(player, KnowledgeSpiritHandler.KIND_BIOME, packet.biomeId(), KnowledgeSpiritHandler.readable(packet.biomeId()));
+        if (falseInformation != null) {
+            player.sendSystemMessage(falseInformation);
+            return;
+        }
 
         ServerLevel level = player.serverLevel();
         ResourceLocation biomeKey = ResourceLocation.tryParse(packet.biomeId());

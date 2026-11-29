@@ -37,7 +37,6 @@ public class BeyonderPotion extends Item {
                 de.jakob.lotm.story.engine.StoryItems.rememberDrink(sp, stack);
             AdvancementUtil.advance(entity, pathway, sequence);
         }
-
         return new ItemStack(PotionItemHandler.EMPTY_BOTTLE.get());
     }
 

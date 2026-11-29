@@ -15,6 +15,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import de.jakob.lotm.block.custom.ClockworkGateBlock;
 
 import java.util.function.Supplier;
 
@@ -118,6 +119,54 @@ public class ModBlocks {
                     .dynamicShape()
                     .isRedstoneConductor((s, l, p) -> false)));
 
+    public static final DeferredBlock<Block> SEALING_CASE = registerBlock("sealing_case",
+            () -> new SealingCaseBlock(BlockBehaviour.Properties.of()
+                    .strength(3.0f, 1200f)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+            ));
+
+    public static final DeferredBlock<Block> ARTIFACT_GATE = registerBlock("artifact_gate",
+            () -> new ArtifactGateBlock(BlockBehaviour.Properties.of()
+                    .strength(5.0f, 1200f)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+            ));
+
+    public static final DeferredBlock<Block> ARTIFACT_GATE_EVERNIGHT = registerBlock("artifact_gate_evernight",
+            () -> new ArtifactGateBlock(BlockBehaviour.Properties.of()
+                    .strength(5.0f, 1200f)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+            ));
+
+    public static final DeferredBlock<Block> ARTIFACT_GATE_STEAM = registerBlock("artifact_gate_steam",
+            () -> new ArtifactGateBlock(BlockBehaviour.Properties.of()
+                    .strength(5.0f, 1200f)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+            ));
+
+    public static final DeferredBlock<Block> ARTIFACT_GATE_SUN = registerBlock("artifact_gate_sun",
+            () -> new ArtifactGateBlock(BlockBehaviour.Properties.of()
+                    .strength(5.0f, 1200f)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+            ));
+
+    public static final DeferredBlock<Block> ARTIFACT_GATE_CLOCKWORK = registerBlock("artifact_gate_clockwork",
+            () -> new ClockworkGateBlock(BlockBehaviour.Properties.of()
+                    .strength(5.0f, 1200f)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+            ));
+
+    public static final DeferredBlock<Block> ARTIFACT_BLOCK = BLOCKS.register("artifact_block",
+            () -> new ArtifactBlock(BlockBehaviour.Properties.of()
+                    .strength(3.0f, 1200f)
+                    .noOcclusion()
+                    .sound(SoundType.AMETHYST)
+            ));
     public static final DeferredBlock<Block> NATURES_DOMAIN_WHEAT = BLOCKS.register("natures_domain_wheat",
             () -> new Block(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_YELLOW)

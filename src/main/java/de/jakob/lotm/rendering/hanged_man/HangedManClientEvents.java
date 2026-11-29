@@ -1,5 +1,6 @@
 package de.jakob.lotm.rendering.hanged_man;
 
+import de.jakob.lotm.beyonders.permanentWounds.WoundLimbs;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.jakob.lotm.LOTMCraft;
@@ -148,9 +149,7 @@ public final class HangedManClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         for (Player player : mc.level.players()) {
-            HangedManComponent data = player.getData(ModAttachments.HANGED_MAN_COMPONENT);
-            byte form = data.getForm();
-            Pose desired = form == HangedManComponent.FORM_PUDDLE || form == HangedManComponent.FORM_RUG ? Pose.SWIMMING : null;
+            Pose desired = WoundLimbs.desiredPose(player);
             if (player.getForcedPose() != desired) player.setForcedPose(desired);
         }
         HangedManComponent own = mc.player.getData(ModAttachments.HANGED_MAN_COMPONENT);

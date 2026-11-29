@@ -64,6 +64,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
     };
     public static final int[] GIFT_BASE = {-1000, -500, -2000, -500, -2000, -250, -1000, -1000, -75};
     public static final int FLOOR = -75;
+    private static final int TOGETHER_EXTRA = -500;
     private static final Map<String, String> NAMES = Map.of(
             "deceit_ability", "ability.lotmcraft.misfortune_gifting.deceit",
             "strong_lightning", "ability.lotmcraft.misfortune_gifting.lightning",
@@ -135,11 +136,20 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
         return next > earliest ? earliest : next;
     }
 
-    public static int nextShared(int current) {
-        int clamped = Math.max(-4000, Math.min(FLOOR, current));
-        if (clamped >= FLOOR) return -4000;
+    public static int togetherCeiling(int bits, int[] lines) {
+        int deepest = 0;
+        for (int i = 0; i < lines.length; i++) {
+            if ((bits & (1 << i)) != 0) deepest = Math.min(deepest, lines[i]);
+        }
+        return deepest == 0 ? FLOOR : deepest + TOGETHER_EXTRA;
+    }
+
+    public static int nextShared(int current, int highest) {
+        int lowest = Math.min(-4000, highest);
+        int clamped = Math.max(lowest, Math.min(highest, current));
+        if (clamped >= highest) return lowest;
         int next = clamped + 250;
-        return next > FLOOR ? FLOOR : next;
+        return next > highest ? highest : next;
     }
 
     public static int baseOf(String eventId) {
@@ -235,7 +245,7 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
             int chosen = lines != null && source < lines.length ? lines[source] : LUCK_BASE[i];
             keptLines[i] = clampLine(LUCK_BASE[i], sequence, chosen);
         }
-        int shared = clampShared(line);
+        int shared = Math.min(clampShared(line), togetherCeiling(kept, joinLines(keptGifts, keptLines)));
         CompoundTag tag = new CompoundTag();
         tag.putInt("bits", kept);
         tag.putBoolean("together", togetherFlag);
@@ -520,6 +530,9 @@ public class MisfortuneGiftingAbility extends SelectableAbility {
     private int trigger(LivingEntity entity, String eventId) {
         int sequence = BeyonderData.getSequence(entity);
         int chosen = storedShared(entity);
+        if (togetherNow(entity) && entity instanceof ServerPlayer player) {
+            chosen = Math.min(chosen, togetherCeiling(storedBits(player), joinLines(storedGifts(player, sequence), storedLuck(player, sequence))));
+        }
         if (!togetherNow(entity) && entity instanceof ServerPlayer player) {
             chosen = eventId.startsWith("luck:") ? storedLuckLine(player, eventId) : storedGiftLine(player, eventId);
         }

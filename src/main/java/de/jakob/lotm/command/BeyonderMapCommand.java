@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.playerMap.StoredData;
 import net.minecraft.commands.CommandSourceStack;
@@ -148,8 +149,9 @@ Available commands:
                             source.sendFailure(Component.literal("BeyonderMap doesn't contain this player!"));
                             continue;
                         }
-                        source.sendSystemMessage(Component.literal(
-                                BeyonderData.playerMap.get(obj.getId()).get().getAllInfo() + "\n"));
+                        ServerPlayer online = source.getServer().getPlayerList().getPlayer(obj.getId());
+                        String extra = online != null ? ForeignCharacteristics.describe(online) : "--- Non-adj char stack: (offline, not available)\n";
+                        source.sendSystemMessage(Component.literal(BeyonderData.playerMap.get(obj.getId()).get().getAllInfo() + extra + "\n"));
                     }
 
                     return 1;

@@ -1,5 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
+import de.jakob.lotm.util.shapeShifting.ShapeShiftingUtil;
+import de.jakob.lotm.util.shapeShifting.NameUtils;
+import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
@@ -44,7 +50,8 @@ public class LesserConcealmentAbility extends SelectableAbility {
     protected String[] getAllAbilityNames() {
         return new String[] {
                 "ability.lotmcraft.minor_concealment.conceal_self",
-                "ability.lotmcraft.minor_concealment.conceal_target"
+                "ability.lotmcraft.minor_concealment.conceal_target",
+                "ability.lotmcraft.minor_concealment.conceal_appearance"
         };
     }
 
@@ -54,6 +61,7 @@ public class LesserConcealmentAbility extends SelectableAbility {
         switch (abilityIndex) {
             case 0 -> conceal_self(level, entity);
             case 1 -> conceal_target(level, entity);
+            case 2 -> conceal_appearance(level, entity);
 
         }
     }
@@ -80,6 +88,24 @@ public class LesserConcealmentAbility extends SelectableAbility {
                 SoundSource.BLOCKS,
                 10.0f,
                 1.0f);
+    }
+
+    private static final String APPEARANCE = "lotm_concealed_appearance";
+
+    private void conceal_appearance(Level level, LivingEntity entity) {
+        if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
+        if (player.getPersistentData().getBoolean(APPEARANCE)) {
+            player.getPersistentData().remove(APPEARANCE);
+            ShapeShiftingUtil.resetShape(player);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.minor_concealment.appearance_off").withColor(0xFF3300b5));
+        } else {
+            player.getPersistentData().putBoolean(APPEARANCE, true);
+            ShapeShiftingUtil.shapeShift(player, "lotmcraft:beyonder_npc:" + BeyonderNPCEntity.getRandomBeyonderSkin(), false);
+            NameUtils.setPlayerName(player, "Rogue Beyonder");
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.minor_concealment.appearance_on").withColor(0xFF3300b5));
+        }
+        FxHandler.playAtFeet(serverLevel, "shadow_curse_pulse", player, 1.0);
+        level.playSound(null, player.blockPosition(), SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1.0f, 0.7f);
     }
 
     private void conceal_target(Level level, LivingEntity entity) {

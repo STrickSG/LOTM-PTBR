@@ -1,7 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor.handlers;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.beyonders.abilities.black_emperor.EloquenceAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.BlackEmperorEloquenceAbility;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -50,7 +50,7 @@ public final class AuthoritySupport {
         int targetSeq = BeyonderData.getSequence(target);
         if (targetSeq < playerSeq) return true;
 
-        return !(target.level().random.nextDouble() < EloquenceAbility.calculateMultiplier(playerSeq, targetSeq));
+        return !(target.level().random.nextDouble() < BlackEmperorEloquenceAbility.calculateMultiplier(playerSeq, targetSeq));
     }
 
     public static List<LivingEntity> enemiesNear(LivingEntity player, ServerLevel level, Vec3 center, double radius) {

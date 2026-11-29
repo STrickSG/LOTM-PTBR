@@ -1,5 +1,6 @@
 package de.jakob.lotm.entity;
 
+import de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.DemonessSnakeEntity;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
 import de.jakob.lotm.entity.custom.*;
@@ -688,6 +689,10 @@ public class ModEntities {
             ENTITY_TYPES.register("fire_raven", () -> EntityType.Builder.<FireRavenEntity>of(FireRavenEntity::new, MobCategory.CREATURE)
                     .sized(.6f, .8f).noSave().build("fire_raven"));
 
+    public static final Supplier<EntityType<SeveredLimbEntity>> SEVERED_LIMB =
+            ENTITY_TYPES.register("severed_limb", () -> EntityType.Builder.<SeveredLimbEntity>of(SeveredLimbEntity::new, MobCategory.MISC)
+                    .sized(.3f, .3f).clientTrackingRange(8).noSave().build("severed_limb"));
+
     public static final Supplier<EntityType<ShadowHoundEntity>> SHADOW_HOUND =
             ENTITY_TYPES.register("shadow_hound", () -> EntityType.Builder.<ShadowHoundEntity>of(ShadowHoundEntity::new, MobCategory.MISC)
                     .sized(.8f, 1.1f).clientTrackingRange(10).noSave().build("shadow_hound"));
@@ -778,6 +783,12 @@ public class ModEntities {
                     .noSave()
                     .noSummon()
                     .build("control_body_double"));
+
+    public static final Supplier<EntityType<DemonessSnakeEntity>> DEMONESS_SNAKE =
+            ENTITY_TYPES.register("demoness_snake", () -> EntityType.Builder.<DemonessSnakeEntity>of(DemonessSnakeEntity::new, MobCategory.MISC)
+                    .sized(0.4F, 0.3F)
+                    .noSave()
+                    .build("demoness_snake"));
 
     public static final Supplier<EntityType<NightmareBodyEntity>> NIGHTMARE_BODY =
             ENTITY_TYPES.register("nightmare_body", () -> EntityType.Builder.<NightmareBodyEntity>of(NightmareBodyEntity::new, MobCategory.MISC)

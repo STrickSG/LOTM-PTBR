@@ -65,6 +65,7 @@ public class BeyonderData {
         implementedRecipes.put("death", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
         implementedRecipes.put("justiciar", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
         implementedRecipes.put("twilight_giant", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
+        implementedRecipes.put("paragon", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
         implementedRecipes.put("hanged_man", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
 
     }
@@ -110,14 +111,15 @@ public class BeyonderData {
             "death",
             "justiciar",
             "black_emperor",
-            "justiciar",
             "twilight_giant",
+            "paragon",
             "hanged_man"
     );
 
     public static int getHighestImplementedSequence(String pathway) {
         return switch (pathway) {
             case "mother", "darkness", "fool", "wheel_of_fortune", "error", "visionary", "demoness", "red_priest", "sun", "tyrant", "door", "abyss", "death","justiciar" -> 1;
+            case "paragon" -> 1;
             case "hanged_man" -> 1;
             default -> 9;
         };
@@ -930,6 +932,14 @@ public class BeyonderData {
                 addModifier(player, CHAR_STACK_BOOST_ID + "_" + i, getDamageBoostByCharStack(i, stacks[i]));
             }
         }
+    }
+    public static Map<String, Integer> getNonAdjChars(LivingEntity entity) {
+        return de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics.nonAdjChars(entity);
+    }
+
+    // abilities unlocked by non-adjacent characteristics (only the Sequence each one was taken in at)
+    public static boolean hasNonAdjAbility(LivingEntity entity, Map<String, Integer> requirements) {
+        return de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics.grantsAbility(entity, requirements);
     }
 
     public static float getDamageBoostByCharStack(int seq, int stacks){
