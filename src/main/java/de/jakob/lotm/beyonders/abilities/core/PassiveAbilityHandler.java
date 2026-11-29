@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.beyonders.abilities.demoness.passives.RulerOfMirrorWorldAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.passives.MirrorSightAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.passives.IceSkatingAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.passives.MaliceSenseAbility;
@@ -216,6 +217,7 @@ public class PassiveAbilityHandler {
         // Demoness
         passiveAbilities.add(new FeatherFallAbility("feather_fall_ability"));
         passiveAbilities.add(new MaliceSenseAbility(MaliceSenseAbility.ID));
+        passiveAbilities.add(new RulerOfMirrorWorldAbility(RulerOfMirrorWorldAbility.ID));
         passiveAbilities.add(new IceSkatingAbility(IceSkatingAbility.ID));
         passiveAbilities.add(new MirrorSightAbility(MirrorSightAbility.ID));
         passiveAbilities.add(new MirrorRevivalAbility("mirror_revival_ability"));

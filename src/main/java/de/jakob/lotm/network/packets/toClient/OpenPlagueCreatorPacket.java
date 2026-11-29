@@ -10,13 +10,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
-public record OpenPlagueCreatorPacket(int budget, int slotsLeft) implements CustomPacketPayload {
+public record OpenPlagueCreatorPacket(int budget, int slotsLeft, boolean wounds) implements CustomPacketPayload {
 
     public static final Type<OpenPlagueCreatorPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "open_plague_creator"));
 
     public static final StreamCodec<FriendlyByteBuf, OpenPlagueCreatorPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, OpenPlagueCreatorPacket::budget,
             ByteBufCodecs.VAR_INT, OpenPlagueCreatorPacket::slotsLeft,
+            ByteBufCodecs.BOOL, OpenPlagueCreatorPacket::wounds,
             OpenPlagueCreatorPacket::new);
 
     @Override
@@ -25,6 +26,6 @@ public record OpenPlagueCreatorPacket(int budget, int slotsLeft) implements Cust
     }
 
     public static void handle(OpenPlagueCreatorPacket packet, IPayloadContext context) {
-        context.enqueueWork(() -> DemonessClientState.openPlagueCreator(packet.budget(), packet.slotsLeft()));
+        context.enqueueWork(() -> DemonessClientState.openPlagueCreator(packet.budget(), packet.slotsLeft(), packet.wounds()));
     }
 }
