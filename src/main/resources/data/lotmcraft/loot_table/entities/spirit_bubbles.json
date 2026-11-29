@@ -60,6 +60,21 @@
           "chance": 0.16
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:black_heart_of_an_archdemon"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
+      ]
     }
   ],
   "random_sequence": "lotmcraft:entities/spirit_bubbles"

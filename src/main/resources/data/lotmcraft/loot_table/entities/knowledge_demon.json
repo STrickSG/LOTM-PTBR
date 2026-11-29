@@ -225,6 +225,21 @@
           "chance": 0.13
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:brain_of_a_word_devil"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ]
     }
   ],
   "random_sequence": "lotmcraft:entities/knowledge_demon"

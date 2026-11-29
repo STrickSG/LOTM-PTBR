@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.dimension.ModDimensions;
+import de.jakob.lotm.dimension.forsaken_land.ForsakenLand;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -21,8 +23,11 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -67,19 +72,35 @@ public class IngredientDrops {
     private static final BlockCheck IN_SPIRIT_WORLD = (l, p, s) ->
             l.dimension().equals(SPIRIT_WORLD_DIM) || l.getBiome(p).is(SPIRIT_WORLD_PATCH);
 
+    private static final ResourceKey<Level> ABYSS_DIM = ModDimensions.ABYSS_DIMENSION_KEY;
+
     @FunctionalInterface
     private interface MobCheck { boolean test(LivingEntity victim, Player killer); }
 
     private record MobDrop(EntityType<?> type, String result, float chance, boolean bottle, MobCheck check) {}
 
+    private static Predicate<LivingEntity> isType(EntityType<?> t) { return v -> v.getType() == t; }
+
     private static MobDrop m(EntityType<?> t, String res, float ch) { return new MobDrop(t, res, ch, false, (v, k) -> true); }
     private static MobDrop mc(EntityType<?> t, String res, float ch, MobCheck c) { return new MobDrop(t, res, ch, false, c); }
     private static MobDrop mb(EntityType<?> t, String res, float ch, MobCheck c) { return new MobDrop(t, res, ch, true, c); }
+    private static MobDrop mx(String res, float ch, MobCheck c) { return new MobDrop(null, res, ch, false, c); }
 
     private static boolean inMineshaft(LivingEntity v) {
         return v.level() instanceof ServerLevel sl
                 && sl.structureManager().getStructureWithPieceAt(v.blockPosition(), StructureTags.MINESHAFT).isValid();
     }
+    private static boolean isBeyonderNpc(LivingEntity v) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(v.getType()).equals(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "beyonder_npc"));
+    }
+    private static final MobCheck IS_BEYONDER = (v, k) -> v instanceof Player || isBeyonderNpc(v);
+    private static final MobCheck IS_PERSON   = (v, k) -> v instanceof Player || v instanceof Villager || isBeyonderNpc(v);
+    private static final MobCheck ADULT_VILLAGER = (v, k) -> !v.isBaby();
+    private static final MobCheck NETHER = (v, k) -> v.level().dimension() == Level.NETHER;
+    private static final MobCheck IN_ABYSS = (v, k) -> !(v instanceof Player) && v.level().dimension().equals(ABYSS_DIM);
+    private static final MobCheck IN_FORSAKEN_LAND = (v, k) -> !(v instanceof Player) && ForsakenLand.isIn(v.level());
+    private static final MobCheck ANGRY_WOLF = (v, k) -> v instanceof Wolf w && ((NeutralMob) w).isAngry();
+    private static final MobCheck SHEARS_IN_HAND = (v, k) -> k.getMainHandItem().canPerformAction(ItemAbilities.SHEARS_HARVEST);
 
     // Vanilla stand-ins only. Ingredients that now have their own creature (crystal threadworm, dream-eating rat,
     // rainbow salamander, thousand-faced hunter, soul-bewitching insect colony, spirit eater, shadowless demonic wolf)
@@ -87,8 +108,7 @@ public class IngredientDrops {
     private static final List<MobDrop> MOB_DROPS = List.of(
         mb(EntityType.WITHER_SKELETON, "imprisoned_soul",                   0.12f, (v, k) -> true),
         m (EntityType.WITHER_SKELETON, "cloth_wrapped_persons_crystal",     0.10f),
-        mc(EntityType.SKELETON,        "trapped_ghost_residue_powder",      0.03f,
-                (v, k) -> v.level().getBiome(v.blockPosition()).is(Biomes.SOUL_SAND_VALLEY)),
+        mc(EntityType.SKELETON,        "trapped_ghost_residue_powder",      0.03f, (v, k) -> v.level().getBiome(v.blockPosition()).is(Biomes.SOUL_SAND_VALLEY)),
         m (EntityType.EVOKER,          "death_calling_crows_eyeball",       0.20f),
         m (EntityType.VEX,             "cloaked_specter_attachment",        0.07f),
         m (EntityType.PHANTOM,         "black_feather_of_monster_bird",     0.12f),
@@ -98,6 +118,8 @@ public class IngredientDrops {
         mc(EntityType.MAGMA_CUBE,      "fire_salamander_gland",             0.08f, (v, k) -> v instanceof Slime s && s.getSize() >= 2),
         m (EntityType.STRIDER,         "magma_elf_core",                    0.10f),
         m (EntityType.BLAZE,           "candle_devourer_core",              0.15f),
+        m (EntityType.BLAZE,           "molten_liquid_from_a_demon_of_magma", 0.30f),
+        m (EntityType.BLAZE,           "horn_from_a_demon_of_magma",        0.10f),
         m (EntityType.PILLAGER,        "dream_eating_raven_heart",          0.08f),
         m (EntityType.VINDICATOR,      "dream_eating_raven_heart",          0.08f),
         m (EntityType.ZOMBIE_VILLAGER, "human_skined_shadow_characteristic",0.04f),
@@ -107,7 +129,20 @@ public class IngredientDrops {
         m (EntityType.HUSK,            "broken_crown_of_a_fallen_noble",    0.015f),
         m (EntityType.WITCH,           "scorched_grimoire_of_a_frenzied_mage", 0.01f),
         m (EntityType.WITHER_SKELETON, "withering_entropy_crystal",         0.005f),
-        m (EntityType.WARDEN,          "abolition_edict",                   0.05f)
+        m (EntityType.WARDEN,          "abolition_edict",                   0.05f),
+        mb(EntityType.WOLF,            "bottle_of_blood_from_a_savage_dog", 1.00f, ANGRY_WOLF),
+        mc(EntityType.WOLF,            "head_of_a_savage_dog",              1.00f, ANGRY_WOLF),
+        m (EntityType.VILLAGER,       "human_heart",                       0.30f),
+        mc(EntityType.VILLAGER,       "fingers_left_behind_by_an_infant_killed_by_its_parents", 0.05f, ADULT_VILLAGER),
+        mc(EntityType.CAT,             "heart_of_a_skinless_blood_cat",     0.40f, SHEARS_IN_HAND),
+        mx("complete_skin_of_a_person",         0.10f, IS_PERSON),
+        mc(EntityType.CAT,             "tongue_of_a_red_eyed_evil_panther", 0.50f, NETHER),
+        mx("pituitary_gland_of_a_intelligent_being", 0.01f, IS_PERSON),
+        mx("beyonder_heart",                    0.30f, IS_BEYONDER),
+        m (EntityType.WITHER,          "head_of_a_demon_prince",            0.01f),
+        mx("completely_corrupted_divine_creatures", 0.01f, IN_FORSAKEN_LAND),
+        mx("abomination_from_a_land_of_ruin_defilement_or_curse", 0.001f, IN_FORSAKEN_LAND),
+        mx("souls_drowning_in_desire",          0.10f, IN_ABYSS)
     );
 
     @SubscribeEvent
@@ -181,7 +216,10 @@ public class IngredientDrops {
         bd("amethyst",                         0.20f, ANY,    true,  NONE, Blocks.AMETHYST_CLUSTER),
         bd("wandering_asteroid_core",          0.03f, ANY,    true,  NONE, Blocks.OBSIDIAN),
         bd("worm_of_spirit",                   0.12f, SHOVEL, true,  NONE, Blocks.MYCELIUM),
-        bd("soul_bewitching_insect_colony_larvae", 0.30f, ANY, false, NONE, Blocks.FROGSPAWN)
+        bd("soul_bewitching_insect_colony_larvae", 0.30f, ANY, false, NONE, Blocks.FROGSPAWN),
+        bd ("twin_flower_hydrolat",            0.20f, ANY,    false, NONE, Blocks.LILY_OF_THE_VALLEY),
+        bd ("pure_white_poppies",              0.10f, ANY,    false, NONE, Blocks.POPPY),
+        bd ("reproductive_organs_of_a_desire_demon", 0.03f, SHOVEL, true, NONE, Blocks.GRAVEL, Blocks.SUSPICIOUS_GRAVEL)
     );
 
     private static final Set<Block> TRACKED = new HashSet<>();
@@ -266,7 +304,20 @@ public class IngredientDrops {
         ld("ancient_wraith_artifact",               0.10f, "archaeology/trail_ruins_common"),
         ld("ancient_wraith_artifact",               0.25f, "archaeology/trail_ruins_rare"),
         ld("mummy_ashes",                           0.20f, "archaeology/desert_pyramid", "archaeology/desert_well"),
-        ld("illusory_chime_tree_fruit",             0.15f, "archaeology/ocean_ruin_warm")
+        ld("illusory_chime_tree_fruit",             0.15f, "archaeology/ocean_ruin_warm"),
+            ld("crystal_feather_of_a_murderous_black_crow", 0.50f, "chests/abandoned_mineshaft"),
+            ld("piece_of_ill_gotten_gain",              0.80f, "chests/pillager_outpost", "chests/woodland_mansion"),
+            ld("drops_of_tears_from_a_crime_victim",    0.50f, "chests/pillager_outpost", "chests/woodland_mansion"),
+            ld("bottle_of_blood_from_a_rat_king",       0.50f, "chests/simple_dungeon"),
+            ld("remains_from_a_rat_king",               0.50f, "chests/simple_dungeon"),
+            ld("beak_of_a_man_eating_vulture",          0.20f, "archaeology/desert_pyramid", "archaeology/desert_well"),
+            ld("bottle_of_blood_from_a_shadow_serpent", 0.40f, "chests/ancient_city", "chests/ancient_city_ice_box"),
+            ld("fangs_of_a_shadow_serpent",             0.20f, "chests/ancient_city", "chests/ancient_city_ice_box"),
+            ld ("son_of_sorrows_eyes",                  0.30f, "chests/nether_bridge"),
+            ld("desire_devil_blood",                    0.05f, "chests/bastion_treasure", "chests/bastion_other"),
+            ld("bottle_of_tears_from_those_who_fell_into_despair", 0.20f, "chests/stronghold_corridor", "chests/stronghold_crossing"),
+            ld("native_creature_from_the_sea_of_consciousness",    0.30f, "chests/end_city_treasure"),
+            ld("curse_from_a_demon_of_souls",           0.05f, "chests/stronghold_library")
     );
 
     @SubscribeEvent
@@ -283,4 +334,4 @@ public class IngredientDrops {
                     .build());
         }
     }
-}
+}

@@ -129,7 +129,8 @@ public class IngredientSources {
                             && !l.getBiome(p).is(BiomeTags.IS_OCEAN))),
             rfh("fire_salamander_blood", 0.50f, 40, lava()),
 
-            rw("soaking_poplar_bark_extracted", 1.0f, 10, blocks(Blocks.BIRCH_LOG))
+            rw("soaking_poplar_bark_extracted", 1.0f, 10, blocks(Blocks.BIRCH_LOG)),
+            r("black_lily_essence", 0.10f, 20, blocks(Blocks.LILY_OF_THE_VALLEY))
     );
 
 
