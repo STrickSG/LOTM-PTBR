@@ -440,6 +440,16 @@ public class ModEntities {
             ENTITY_TYPES.register("war_banner", () -> EntityType.Builder.<WarBannerEntity>of(WarBannerEntity::new, MobCategory.MISC)
                     .sized(1.5f, 4f).build("war_banner"));
 
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.HunterTrapEntity>> HUNTER_TRAP =
+            ENTITY_TYPES.register("hunter_trap", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.HunterTrapEntity>of(
+                            de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.HunterTrapEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.2f).clientTrackingRange(6).updateInterval(5).noSave().fireImmune().build("hunter_trap"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.ThrownWeaponEntity>> THROWN_WEAPON =
+            ENTITY_TYPES.register("thrown_weapon", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.ThrownWeaponEntity>of(
+                            de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.ThrownWeaponEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(10).updateInterval(1).build("thrown_weapon"));
+
     // Ability Entities - General
 
     public static final DeferredHolder<EntityType<?>, EntityType<BigMoonEntity>> BIG_MOON =
@@ -630,6 +640,21 @@ public class ModEntities {
             if (kind == de.jakob.lotm.entity.custom.treant.TreantEntity.Kind.FLAME) builder.fireImmune();
             return builder.build(name);
         });
+    }
+
+    // The Seven Lights (Sanctum of the Seven Lights, Spirit World)
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity>> AIUR_MORIA = sevenLight(de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.AIUR_MORIA);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity>> HILARION = sevenLight(de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.HILARION);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity>> VENITHAN = sevenLight(de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.VENITHAN);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity>> SERAPIS = sevenLight(de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.SERAPIS);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity>> KUTHUMI = sevenLight(de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.KUTHUMI);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity>> IESUS = sevenLight(de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.IESUS);
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity>> SAINT_GERMAIN = sevenLight(de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.SAINT_GERMAIN);
+
+    private static Supplier<EntityType<de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity>> sevenLight(de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light light) {
+        return ENTITY_TYPES.register(light.id, () -> EntityType.Builder.<de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity>of(
+                        (type, level) -> new de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity(type, level, light), MobCategory.MONSTER)
+                .sized(0.75f, 2.2f).clientTrackingRange(12).fireImmune().build(light.id));
     }
 
     public static final Supplier<EntityType<RabbitOfKnowledgeEntity>> RABBIT_OF_KNOWLEDGE =
@@ -874,6 +899,7 @@ public class ModEntities {
                 || entity instanceof SwampGiantEntity
                 || entity instanceof MonsterBirdEntity
                 || entity instanceof DeepSeaNagaEntity
+                || entity instanceof de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity
                 || SpiritHandler.isSpirit(entity);
 
     }
@@ -896,6 +922,7 @@ public class ModEntities {
         else if (entity instanceof BlackHuntingGiantLizardEntity) return 6;
         else if (entity instanceof DeepSeaNagaEntity) return 6;
         else if (entity instanceof MonsterBirdEntity) return 9;
+        else if (entity instanceof de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity) return de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.SEQUENCE;
 
         return LOTMCraft.NON_BEYONDER_SEQ;
     }

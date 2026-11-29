@@ -217,6 +217,7 @@ public class ConjureAbility extends SelectableAbility {
         if (event.getLevel().isClientSide()) return;
         if(!sword) return;
         if(event.getItemStack().is(ModItems.CONJURED_SWORD)) {
+            if(ConjuredSwordEruption.unlocked(event.getEntity())) return;
             Direction faceClicked = event.getFace();
             Level level = event.getLevel();
             if (faceClicked == null) return;

@@ -33,6 +33,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Vector3f;
 
 import java.util.*;
+import de.jakob.lotm.beyonders.abilities.red_priest.weather.WeatherControl;
+import net.minecraft.sounds.SoundEvents;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class WeatherManipulationAbility extends SelectableAbility {
@@ -66,7 +68,10 @@ public class WeatherManipulationAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.calamity_creation.snow_storm",
                 "ability.lotmcraft.calamity_creation.drought",
-                "ability.lotmcraft.calamity_creation.tornados"
+                "ability.lotmcraft.calamity_creation.tornados",
+                "ability.lotmcraft.weather_manipulation.rain",
+                "ability.lotmcraft.weather_manipulation.thunderstorm",
+                "ability.lotmcraft.weather_manipulation.lightning"
         };
     }
 
@@ -80,6 +85,9 @@ public class WeatherManipulationAbility extends SelectableAbility {
             case 0 -> createSnowStorm(serverLevel, entity);
             case 1 -> createDrought(serverLevel, entity);
             case 2 -> createTornados(serverLevel, entity);
+            case 3 -> startRain(serverLevel, entity, false);
+            case 4 -> startRain(serverLevel, entity, true);
+            case 5 -> lightningStrike(serverLevel, entity);
         }
     }
 
@@ -105,9 +113,9 @@ public class WeatherManipulationAbility extends SelectableAbility {
 
         double multiplier = multiplier(entity);
         float damage = baseDamage/3;
-        PacketHandler.sendToNearbyPlayers(new PlayPhotonBlockEffectPacket("snow_storm", BlockPos.containing(startPos), 0, 0, 0, 2, null, -1, false, true, null), serverLevel, startPos, 256);
+        UUID stormFx = FxHandler.playCancellable(serverLevel, "snow_storm", startPos, 2);
 
-        ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 15), () -> {
+        UUID task = ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 15), () -> {
             // Damage and Effects
             AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WATER ,damage/2, startPos, true, false);
             AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WIND ,damage/2, startPos, true, false);
@@ -140,7 +148,8 @@ public class WeatherManipulationAbility extends SelectableAbility {
                     }
                 }
             }
-        }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+        }, () -> FxHandler.cancel(serverLevel, stormFx), serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+        WeatherControl.register(entity, serverLevel, startPos, 60 * multiplier, 20 * 15, task, () -> FxHandler.cancel(serverLevel, stormFx));
     }
 
     private void createDrought(ServerLevel serverLevel, LivingEntity entity) {
@@ -170,7 +179,7 @@ public class WeatherManipulationAbility extends SelectableAbility {
         UUID droughtFx = FxHandler.playCancellable(serverLevel, "drought", startPos, Math.clamp(multiplier, .75, 2));
         AtomicInteger pulses = new AtomicInteger();
 
-        ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 15), () -> {
+        UUID task = ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 15), () -> {
             // Damage and Effects
             AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.FIRE ,damage/2, startPos, true, false);
             AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WIND ,damage/2, startPos, true, false);
@@ -224,6 +233,43 @@ public class WeatherManipulationAbility extends SelectableAbility {
             FxHandler.cancel(serverLevel, droughtFx);
             FxHandler.play(serverLevel, "drought_end", startPos, Math.clamp(multiplier, .75, 2));
         }, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+        WeatherControl.register(entity, serverLevel, startPos, 90 * multiplier, 20 * 15, task, () -> {
+            FxHandler.cancel(serverLevel, droughtFx);
+            FxHandler.play(serverLevel, "drought_end", startPos, Math.clamp(multiplier, .75, 2));
+        });
+    }
+
+    private static final int SKY_TICKS = 20 * 60 * 5;
+    private static final int LIGHTNING_COLOR = 0xE4EAF6;
+
+    private void startRain(ServerLevel serverLevel, LivingEntity entity, boolean thunder) {
+        int ticks = (int) (SKY_TICKS * Math.max(1, multiplier(entity)));
+        serverLevel.setWeatherParameters(0, ticks, true, thunder);
+        WeatherControl.claimSky(entity, serverLevel, ticks);
+        serverLevel.playSound(null, entity.blockPosition(), thunder ? SoundEvents.LIGHTNING_BOLT_THUNDER : SoundEvents.WEATHER_RAIN_ABOVE,
+                net.minecraft.sounds.SoundSource.WEATHER, thunder ? 4f : 2f, 0.7f);
+    }
+
+    private void lightningStrike(ServerLevel serverLevel, LivingEntity entity) {
+        if (!serverLevel.isThundering()) {
+            AbilityUtil.sendActionBar(entity, net.minecraft.network.chat.Component.translatable("ability.lotmcraft.weather_manipulation.needs_thunder").withColor(0xFFff124d));
+            if (entity instanceof Player player) AbilityUtil.refund(player, this);
+            return;
+        }
+        Vec3 center = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
+        float damage = baseDamage * 6;
+        double spread = 10 * Math.min(2, multiplier(entity));
+        int bolts = 7;
+        for (int i = 0; i < bolts; i++) {
+            ServerScheduler.scheduleDelayed(i == 0 ? 0 : 3 + i * 6, () -> {
+                double angle = random.nextDouble() * Math.PI * 2, dist = random.nextDouble() * spread;
+                int x = (int) Math.floor(center.x + Math.cos(angle) * dist), z = (int) Math.floor(center.z + Math.sin(angle) * dist);
+                Vec3 ground = new Vec3(x + 0.5, serverLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z), z + 0.5);
+                serverLevel.addFreshEntity(new de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.LightningEntity(
+                        serverLevel, entity, ground, 70, 6, damage, griefing, 2f, 200, LIGHTNING_COLOR));
+            }, serverLevel);
+        }
     }
 
     private void createTornados(ServerLevel serverLevel, LivingEntity entity) {

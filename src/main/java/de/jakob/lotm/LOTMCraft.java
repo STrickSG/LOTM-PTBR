@@ -257,6 +257,7 @@ public class LOTMCraft
         ModStructures.register(modEventBus);
         ModDataComponents.register(modEventBus);
         KnowledgeRecipe.SERIALIZERS.register(modEventBus);
+        de.jakob.lotm.item.custom.FigurineInfusionRecipe.SERIALIZERS.register(modEventBus);
         PotionRecipeItemHandler.registerRecipes(modEventBus);
         BeyonderCharacteristicItemHandler.registerCharacteristics(modEventBus);
         ModAttachments.register(modEventBus);
@@ -291,6 +292,8 @@ public class LOTMCraft
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
+        // Boss definitions are server logic; registering them in client setup left dedicated servers without any.
+        event.enqueueWork(BossRegistry::registerBosses);
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -348,6 +351,8 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.SPACE_COLLAPSE.get(), SpaceCollapseRenderer::new);
             EntityRenderers.register(ModEntities.BLACK_HOLE.get(), BlackHoleRenderer::new);
             EntityRenderers.register(ModEntities.WAR_BANNER.get(), WarBannerRenderer::new);
+            EntityRenderers.register(ModEntities.HUNTER_TRAP.get(), de.jakob.lotm.entity.client.ability_entities.red_priest_pathway.HunterTrapRenderer::new);
+            EntityRenderers.register(ModEntities.THROWN_WEAPON.get(), de.jakob.lotm.entity.client.ability_entities.red_priest_pathway.ThrownWeaponRenderer::new);
             EntityRenderers.register(ModEntities.MYSTICAL_DOOR.get(), MysticalDoorRenderer::new);
             EntityRenderers.register(ModEntities.METEOR.get(), MeteorRenderer::new);
             EntityRenderers.register(ModEntities.JUDGMENT_SWORD.get(), JudgmentSwordRenderer::new);
@@ -431,6 +436,11 @@ public class LOTMCraft
                 EntityRenderers.register(treants.get(i).get(), de.jakob.lotm.entity.client.animated.BbMobRenderer.of(
                         de.jakob.lotm.entity.custom.animated.BbMobs.TREANT_KINDS[i].modelId, 1.1f));
             }
+            var lights = de.jakob.lotm.entity.custom.animated.BbMobs.sevenLights();
+            for (int i = 0; i < lights.size(); i++) {
+                EntityRenderers.register(lights.get(i).get(), de.jakob.lotm.entity.client.animated.SevenLightRenderer.of(
+                        de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.values()[i].id));
+            }
             EntityRenderers.register(ModEntities.DEEP_SEA_NAGA.get(), context -> new BBCreatureRenderer<>(context, "deep_sea_naga", 0f, 0.5f));
             EntityRenderers.register(ModEntities.LAVOS_SQUID.get(), context -> new BBCreatureRenderer<>(context, "lavos_squid", 0.0f, 0.7f));
             EntityRenderers.register(ModEntities.HORNACIS_GOAT.get(), context -> new BBCreatureRenderer<>(context, "hornacis_goat", 180.0f, 0.4f));
@@ -464,8 +474,6 @@ public class LOTMCraft
                                 (controller, state, animSetter) -> PlayState.STOP
                         )
                 );
-
-                BossRegistry.registerBosses();
             });
         }
 

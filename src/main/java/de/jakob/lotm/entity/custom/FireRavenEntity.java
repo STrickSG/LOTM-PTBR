@@ -230,6 +230,43 @@ public class FireRavenEntity extends Animal {
         }
     }
 
+    private java.util.List<Vec3> detour;
+    private int detourIndex;
+    private int detourAge;
+    private int detourRetry;
+
+    private boolean flyAroundWalls(Vec3 target) {
+        if (sourceEntity == null || !de.jakob.lotm.beyonders.abilities.red_priest.PrecisionAbility.isActive(sourceEntity)) return false;
+        Vec3 eye = position().add(0, 0.3, 0);
+        if (de.jakob.lotm.beyonders.abilities.red_priest.hunt.FlightPath.clear(level(), eye, target)) {
+            detour = null;
+            return false;
+        }
+        if (detour == null || detourAge++ > 20 || detourIndex >= detour.size()) {
+            if (detourRetry > 0) {
+                detourRetry--;
+                return false;
+            }
+            detour = de.jakob.lotm.beyonders.abilities.red_priest.hunt.FlightPath.find(level(), eye, target);
+            detourIndex = 0;
+            detourAge = 0;
+            if (detour == null) {
+                detourRetry = 20;
+                return false;
+            }
+        }
+        Vec3 next = detour.get(detourIndex);
+        if (next.distanceToSqr(eye) < 1.2) {
+            detourIndex++;
+            if (detourIndex >= detour.size()) return false;
+            next = detour.get(detourIndex);
+        }
+        this.navigation.stop();
+        this.setDeltaMovement(next.subtract(eye).normalize().scale(1.1));
+        this.hasImpulse = true;
+        return true;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -263,7 +300,7 @@ public class FireRavenEntity extends Animal {
                 return;
             }
 
-            this.navigation.moveTo(target.x, target.y, target.z, 10);
+            if(!flyAroundWalls(target)) this.navigation.moveTo(target.x, target.y, target.z, 10);
 
             if(this.distanceToSqr(target) < 12) {
 

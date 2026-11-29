@@ -36,7 +36,7 @@ public record ResetClientEffectsPacket() implements CustomPacketPayload {
         ClientBeyonderCache.clearCache();
         AbilityWheelClientData.clearCache();
         StatusPanelRenderer.clearCache();
-        CullOverlay.clearCache();
+        de.jakob.lotm.rendering.red_priest.RedPriestClient.clear();
         DecryptionOverlayRenderer.clearCache();
         ReplicationOverlayRenderer.clearCache();
         EyeOfDeathOverlayRenderer.clearCache();

@@ -525,9 +525,24 @@ public class PacketHandler {
 
 
         registrar.playToClient(
-                SyncCullAbilityPacket.TYPE,
-                SyncCullAbilityPacket.STREAM_CODEC,
-                SyncCullAbilityPacket::handle
+                de.jakob.lotm.network.packets.toClient.RedPriestMarkPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.RedPriestMarkPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.RedPriestMarkPacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.FogOfWarZonePacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.FogOfWarZonePacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.FogOfWarZonePacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.OpenPreciseWeaponizationPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.OpenPreciseWeaponizationPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.OpenPreciseWeaponizationPacket::handle
+        );
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.PreciseWeaponizationPacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.PreciseWeaponizationPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.PreciseWeaponizationPacket::handle
         );
 
         registrar.playToClient(

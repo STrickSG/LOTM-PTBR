@@ -21,6 +21,11 @@ public abstract class EntityGlowMixin {
             cir.setReturnValue(senseColor);
             return;
         }
+        Integer huntColor = de.jakob.lotm.rendering.red_priest.RedPriestClient.glowColor(entity);
+        if (huntColor != null) {
+            cir.setReturnValue(huntColor);
+            return;
+        }
         Integer eyeColor = ClientEyeOfOrderCache.colorFor(entity);
         if (eyeColor != null) {
             cir.setReturnValue(eyeColor);

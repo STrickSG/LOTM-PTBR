@@ -111,6 +111,7 @@ public class ModItems {
     public static final DeferredItem<Item> SILVER_BOOTS = ITEMS.registerItem("silver_boots", props -> new DawnArmorItem(EquipmentSlot.FEET, props), new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<Item> CONJURED_SWORD = ITEMS.registerItem("conjured_sword", props -> new SwordItem(CONJURED_TOOL_TIER, props.attributes(SwordItem.createAttributes(CONJURED_TOOL_TIER, 8, -2.4f))), new Item.Properties());
+    public static final DeferredItem<Item> METALLIC_FIGURINE = ITEMS.registerItem("metallic_figurine", de.jakob.lotm.item.custom.MetallicFigurineItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CONJURED_WHIP = ITEMS.registerItem("conjured_whip", props -> new SwordItem(CONJURED_TOOL_TIER, props.attributes(SwordItem.createAttributes(CONJURED_TOOL_TIER, 6, -1.6f))), new Item.Properties());
 
     public static final DeferredItem<Item> NOTARY_SEAL = ITEMS.register("notary_seal",
@@ -283,6 +284,20 @@ public class ModItems {
             spawnEgg("thousand_eyed_evil", de.jakob.lotm.entity.ModEntities.THOUSAND_EYED_EVIL, 0x2A1F33, 0xD9C84A);
     public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SHADOW_SWALLOWING_PYTHON_SPAWN_EGG =
             spawnEgg("shadow_swallowing_python", de.jakob.lotm.entity.ModEntities.SHADOW_SWALLOWING_PYTHON, 0x141418, 0x4B3B6B);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> AIUR_MORIA_SPAWN_EGG =
+            spawnEgg("aiur_moria", de.jakob.lotm.entity.ModEntities.AIUR_MORIA, 0xC62828, 0xF2C230);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> HILARION_SPAWN_EGG =
+            spawnEgg("hilarion", de.jakob.lotm.entity.ModEntities.HILARION, 0xE08A12, 0xF2C230);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> VENITHAN_SPAWN_EGG =
+            spawnEgg("venithan", de.jakob.lotm.entity.ModEntities.VENITHAN, 0xC9CC2A, 0xF2C230);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SERAPIS_SPAWN_EGG =
+            spawnEgg("serapis", de.jakob.lotm.entity.ModEntities.SERAPIS, 0x1FA82B, 0xF2C230);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> KUTHUMI_SPAWN_EGG =
+            spawnEgg("kuthumi", de.jakob.lotm.entity.ModEntities.KUTHUMI, 0x1A2FB0, 0xF2C230);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> IESUS_SPAWN_EGG =
+            spawnEgg("iesus", de.jakob.lotm.entity.ModEntities.IESUS, 0x4A1FB8, 0xF2C230);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SAINT_GERMAIN_SPAWN_EGG =
+            spawnEgg("saint_germain", de.jakob.lotm.entity.ModEntities.SAINT_GERMAIN, 0x8A22C4, 0xF2C230);
     public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_DERVISH_SPAWN_EGG =
             spawnEgg("spirit_dervish", de.jakob.lotm.entity.ModEntities.SPIRIT_DERVISH_ENTITY, 0xC8B27A, 0x7A3B2E);
     public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SPIRIT_BUBBLES_SPAWN_EGG =
