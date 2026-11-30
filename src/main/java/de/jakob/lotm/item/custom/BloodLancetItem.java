@@ -1,5 +1,6 @@
 package de.jakob.lotm.item.custom;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.GolemHandler;
 import de.jakob.lotm.beyonders.abilities.demoness.RemoveTracesAbility;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.item.ModItems;
@@ -43,7 +44,7 @@ public class BloodLancetItem extends Item {
 
     private static boolean harvest(Player player, LivingEntity target, ItemStack lancet) {
         if (player.getCooldowns().isOnCooldown(lancet.getItem())) return false;
-        if (!BeyonderData.isBeyonder(target)) {
+        if (!BeyonderData.isBeyonder(target) || GolemHandler.isParagonGolem(target)) {
             AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.blood_lancet.not_beyonder").withStyle(ChatFormatting.GRAY));
             return false;
         }

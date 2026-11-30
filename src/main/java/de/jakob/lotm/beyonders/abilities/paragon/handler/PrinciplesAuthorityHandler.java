@@ -1,5 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.paragon.handler;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.BlockPos;
+import de.jakob.lotm.util.mixin.AbstractFurnaceAccessor;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
@@ -43,7 +51,8 @@ public final class PrinciplesAuthorityHandler {
         INCREASE_GRAVITY,
         THIRD_LAW,
         ELECTROMAGNETIC,
-        ENHANCE_REALITY
+        ENHANCE_REALITY,
+        MANIPULATE_COMBUSTION
     }
 
     private record Field(Principle principle, UUID caster, ResourceKey<Level> dimension, Vec3 center, double radius, int casterSequence, long expires) {
@@ -54,6 +63,8 @@ public final class PrinciplesAuthorityHandler {
 
     private static final double RADIUS = 20;
     private static final long DURATION = 20L * 20;
+    private static final long COMBUSTION_DURATION = 20L * 60 * 5;
+    private static final int COMBUSTION_BURN = 200;
     private static final float FALL_BASE_DAMAGE = 6f;
     private static final float FALL_DAMAGE_PER_BLOCK = 4f;
     private static final double HEAVY_PULL = 0.15;
@@ -74,7 +85,8 @@ public final class PrinciplesAuthorityHandler {
     public static void create(ServerLevel level, LivingEntity caster, Principle principle) {
         int sequence = BeyonderData.isBeyonder(caster) ? BeyonderData.getSequence(caster, false, true) : 9;
         FIELDS.removeIf(field -> field.caster().equals(caster.getUUID()) && field.principle() == principle);
-        FIELDS.add(new Field(principle, caster.getUUID(), level.dimension(), caster.position(), RADIUS, sequence, level.getGameTime() + DURATION));
+        long duration = principle == Principle.MANIPULATE_COMBUSTION ? COMBUSTION_DURATION : DURATION;
+        FIELDS.add(new Field(principle, caster.getUUID(), level.dimension(), caster.position(), RADIUS, sequence, level.getGameTime() + duration));
     }
 
     private static Field find(Entity entity, Principle principle) {
@@ -143,6 +155,9 @@ public final class PrinciplesAuthorityHandler {
                         entity.setDeltaMovement(entity.getDeltaMovement().add(0, -HEAVY_PULL, 0));
                     }
                 }
+                case MANIPULATE_COMBUSTION -> {
+                    if (now % 10 == 0) feedFurnaces(level, field);
+                }
                 case ELECTROMAGNETIC -> {
                     for (Entity entity : entities) {
                         if (entity instanceof Mob mob && (mob instanceof AbstractGolem || mob instanceof StoneGolemEntity)) {
@@ -171,6 +186,34 @@ public final class PrinciplesAuthorityHandler {
         SILENCED.removeIf(mob -> mob.level() == level && !silenced.contains(mob));
         SILENCED.addAll(silenced);
         FROZEN.keySet().removeIf(id -> level.getPlayerByUUID(id) != null && !frozen.contains(id));
+    }
+
+    private static void feedFurnaces(ServerLevel level, Field field) {
+        int minX = SectionPos.blockToSectionCoord(field.center().x - field.radius());
+        int maxX = SectionPos.blockToSectionCoord(field.center().x + field.radius());
+        int minZ = SectionPos.blockToSectionCoord(field.center().z - field.radius());
+        int maxZ = SectionPos.blockToSectionCoord(field.center().z + field.radius());
+        for (int cx = minX; cx <= maxX; cx++) {
+            for (int cz = minZ; cz <= maxZ; cz++) {
+                if (!level.hasChunk(cx, cz)) continue;
+                for (BlockEntity blockEntity : level.getChunk(cx, cz).getBlockEntities().values()) {
+                    if (!(blockEntity instanceof AbstractFurnaceBlockEntity furnace)) continue;
+                    BlockPos pos = furnace.getBlockPos();
+                    if (pos.getCenter().distanceToSqr(field.center()) > field.radius() * field.radius()) continue;
+                    if (furnace.getItem(0).isEmpty()) continue;
+                    AbstractFurnaceAccessor accessor = (AbstractFurnaceAccessor) furnace;
+                    if (accessor.getLitTime() > COMBUSTION_BURN / 2) continue;
+                    accessor.setLitTime(COMBUSTION_BURN);
+                    accessor.setLitDuration(COMBUSTION_BURN);
+                    BlockState state = level.getBlockState(pos);
+                    if (state.hasProperty(AbstractFurnaceBlock.LIT) && !state.getValue(AbstractFurnaceBlock.LIT)) {
+                        level.setBlock(pos, state.setValue(AbstractFurnaceBlock.LIT, true), 3);
+                    }
+                    furnace.setChanged();
+                    level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 3, 0.2, 0.05, 0.2, 0.01);
+                }
+            }
+        }
     }
 
     private static LivingEntity casterEntity(ServerLevel level, Field field) {

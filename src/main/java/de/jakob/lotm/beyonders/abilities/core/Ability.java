@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.beyonders.abilities.common.PathwayAuthority;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.InstalledArtifacts;
 import de.jakob.lotm.item.custom.SpiritualityGemItem;
 import de.jakob.lotm.LOTMCraft;
@@ -319,6 +320,9 @@ public abstract class Ability {
     }
 
     public boolean hasAbility(LivingEntity entity, boolean ignoreCreativeMode) {
+        if (PathwayAuthority.blocked(entity, getId())) return false;
+        Boolean shifted = PathwayAuthority.shiftedAccess(entity, this);
+        if (shifted != null) return shifted || InstalledArtifacts.grants(entity, getId()) || GrazingHandler.grants(entity, this);
         return hasNativeAbility(entity, ignoreCreativeMode) || GrazingHandler.grants(entity, this);
     }
 

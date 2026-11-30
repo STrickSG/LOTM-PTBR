@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.paragon.handler;
 
+import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.paragon.passives.RecallAbility;
 import de.jakob.lotm.beyonders.potions.PotionRecipeItem;
@@ -45,6 +46,7 @@ public class KnowledgeCraftingMenu extends AbstractContainerMenu {
     private final CraftingContainer grid = new TransientCraftingContainer(this, 3, 3);
     private final ResultContainer result = new ResultContainer();
     private final Player player;
+    private boolean knowledgeRecipe;
 
     public KnowledgeCraftingMenu(int containerId, Inventory inventory) {
         super(ModMenuTypes.KNOWLEDGE_CRAFTING_MENU.get(), containerId);
@@ -95,6 +97,14 @@ public class KnowledgeCraftingMenu extends AbstractContainerMenu {
         Level level = player.level();
         if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer)) return;
         ItemStack output = recalledCopy();
+        knowledgeRecipe = false;
+        if (output.isEmpty() && "paragon".equals(BeyonderData.getPathway(player))) {
+            CraftingRecipe special = KnowledgeRecipes.match(grid.asCraftInput(), level, BeyonderData.getSequence(player));
+            if (special != null) {
+                output = special.assemble(grid.asCraftInput(), level.registryAccess());
+                knowledgeRecipe = true;
+            }
+        }
         if (output.isEmpty()) {
             CraftingInput input = grid.asCraftInput();
             Optional<RecipeHolder<CraftingRecipe>> recipe = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
@@ -155,6 +165,14 @@ public class KnowledgeCraftingMenu extends AbstractContainerMenu {
 
         @Override
         public void onTake(@NotNull Player taker, @NotNull ItemStack stack) {
+            if (knowledgeRecipe) {
+                checkTakeAchievements(stack);
+                for (int i = 0; i < grid.getContainerSize(); i++) {
+                    if (!grid.getItem(i).isEmpty()) grid.removeItem(i, 1);
+                }
+                slotsChanged(grid);
+                return;
+            }
             int paper = paperSlot();
             if (paper < 0 || !canRecall()) {
                 super.onTake(taker, stack);

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.paragon.handler;
 
+import net.neoforged.bus.api.EventPriority;
 import de.jakob.lotm.LOTMCraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -30,10 +31,32 @@ public class KnowledgeModifications extends SavedData {
     private final Map<Integer, Set<String>> disabledNegatives = new HashMap<>();
     private final Set<String> blockedAbilities = new HashSet<>();
     private float failOffset = 0f;
+    private final Set<String> stagnatedRecipes = new HashSet<>();
+    private final Set<String> propagatedRecipes = new HashSet<>();
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onServerStarted(ServerStartedEvent event) {
         instance = event.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+    }
+
+    public static boolean recipeStagnated(String id) {
+        return instance != null && instance.stagnatedRecipes.contains(id);
+    }
+
+    public static boolean recipePropagated(String id) {
+        return instance != null && instance.propagatedRecipes.contains(id);
+    }
+
+    public static void toggleStagnated(String id) {
+        if (instance == null) return;
+        if (!instance.stagnatedRecipes.remove(id)) instance.stagnatedRecipes.add(id);
+        instance.setDirty();
+    }
+
+    public static void togglePropagated(String id) {
+        if (instance == null) return;
+        if (!instance.propagatedRecipes.remove(id)) instance.propagatedRecipes.add(id);
+        instance.setDirty();
     }
 
     @SubscribeEvent
@@ -85,6 +108,12 @@ public class KnowledgeModifications extends SavedData {
         for (String id : blockedAbilities) abilities.add(StringTag.valueOf(id));
         tag.put("abilities", abilities);
         tag.putFloat("fail_offset", failOffset);
+        ListTag stagnated = new ListTag();
+        for (String id : stagnatedRecipes) stagnated.add(StringTag.valueOf(id));
+        tag.put("stagnated_recipes", stagnated);
+        ListTag propagated = new ListTag();
+        for (String id : propagatedRecipes) propagated.add(StringTag.valueOf(id));
+        tag.put("propagated_recipes", propagated);
         return tag;
     }
 
@@ -101,6 +130,8 @@ public class KnowledgeModifications extends SavedData {
         }
         for (Tag entry : tag.getList("abilities", Tag.TAG_STRING)) data.blockedAbilities.add(entry.getAsString());
         data.failOffset = tag.getFloat("fail_offset");
+        for (Tag entry : tag.getList("stagnated_recipes", Tag.TAG_STRING)) data.stagnatedRecipes.add(entry.getAsString());
+        for (Tag entry : tag.getList("propagated_recipes", Tag.TAG_STRING)) data.propagatedRecipes.add(entry.getAsString());
         return data;
     }
 }

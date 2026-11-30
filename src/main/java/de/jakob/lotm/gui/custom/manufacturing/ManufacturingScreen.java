@@ -21,10 +21,10 @@ import java.util.Locale;
 public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractContainerScreen<T> {
     private static final int OPTIONS_X = 44;
     private static final int OPTIONS_Y = 20;
-    private static final int OPTIONS_WIDTH = 202;
+    private static final int BASE_OPTIONS_WIDTH = 202;
+    private static final int BASE_WIDTH = 256;
     private static final int ROW_HEIGHT = 10;
     private static final int VISIBLE_ROWS = 7;
-    private static final int LABEL_WIDTH = OPTIONS_WIDTH - 10;
     private static final int BACKGROUND = 0xFF2B2118;
     private static final int BORDER = 0xFFB08A4A;
     private static final int SLOT_OUTER = 0xFF8B8B8B;
@@ -45,12 +45,16 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
 
     private int scroll = 0;
     private EditBox search;
+    private int optionsWidth = BASE_OPTIONS_WIDTH;
 
     @Override
     protected void init() {
+        int needed = titleLabelX + font.width(title) + 8 + (menu.searchable() ? SEARCH_WIDTH + 6 : 0);
+        this.imageWidth = Math.max(BASE_WIDTH, needed);
+        this.optionsWidth = BASE_OPTIONS_WIDTH + imageWidth - BASE_WIDTH;
         super.init();
         if (!menu.searchable()) return;
-        search = new EditBox(font, leftPos + OPTIONS_X + OPTIONS_WIDTH - SEARCH_WIDTH - 4, topPos + 4, SEARCH_WIDTH, 12, Component.translatable("gui.lotmcraft.manufacturing.search"));
+        search = new EditBox(font, leftPos + OPTIONS_X + optionsWidth - SEARCH_WIDTH - 4, topPos + 4, SEARCH_WIDTH, 12, Component.translatable("gui.lotmcraft.manufacturing.search"));
         search.setMaxLength(50);
         search.setHint(Component.translatable("gui.lotmcraft.manufacturing.search").withStyle(ChatFormatting.DARK_GRAY));
         search.setResponder(text -> scroll = 0);
@@ -78,8 +82,8 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
     }
 
     private Component fitted(Component label) {
-        if (font.width(label) <= LABEL_WIDTH) return label;
-        String trimmed = font.plainSubstrByWidth(label.getString(), LABEL_WIDTH - font.width("...")) + "...";
+        if (font.width(label) <= (optionsWidth - 10)) return label;
+        String trimmed = font.plainSubstrByWidth(label.getString(), (optionsWidth - 10) - font.width("...")) + "...";
         return Component.literal(trimmed).withStyle(label.getStyle());
     }
 
@@ -92,14 +96,14 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
         int x = leftPos + OPTIONS_X;
         for (int row = 0; row < VISIBLE_ROWS && row + scroll < shown.size(); row++) {
             int y = topPos + OPTIONS_Y + row * ROW_HEIGHT;
-            if (mouseX >= x && mouseX < x + OPTIONS_WIDTH && mouseY >= y && mouseY < y + ROW_HEIGHT) return shown.get(row + scroll);
+            if (mouseX >= x && mouseX < x + optionsWidth && mouseY >= y && mouseY < y + ROW_HEIGHT) return shown.get(row + scroll);
         }
         return -1;
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (maxScroll() > 0 && mouseX >= leftPos + OPTIONS_X && mouseX < leftPos + OPTIONS_X + OPTIONS_WIDTH) {
+        if (maxScroll() > 0 && mouseX >= leftPos + OPTIONS_X && mouseX < leftPos + OPTIONS_X + optionsWidth) {
             scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.signum(scrollY)));
             return true;
         }
@@ -121,6 +125,12 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
             case 'T' -> value.equals("water") ? Component.translatable("item.minecraft.potion.effect.water")
                     : BuiltInRegistries.ITEM.get(ResourceLocation.parse(value)).getDescription();
             case 'Q' -> Component.translatable("gui.lotmcraft.manufacturing.sequence_choice", value);
+            case 'Y' -> Component.translatable("lotm.mythical.art." + value);
+            case 'Z' -> BuiltInRegistries.ITEM.get(ResourceLocation.parse(value.substring(value.indexOf('|') + 1))).getDescription().copy()
+                    .append(Component.literal("  " + value.substring(0, value.indexOf('|'))).withStyle(ChatFormatting.DARK_GRAY));
+            case 'X' -> Component.translatable("item.lotmcraft.mythical_potion",
+                    BuiltInRegistries.MOB_EFFECT.getOptional(ResourceLocation.parse(value)).map(effect -> effect.getDisplayName()).orElse(Component.literal(value)));
+            case 'E' -> Component.translatable("enchantment." + ResourceLocation.parse(value).getNamespace() + "." + ResourceLocation.parse(value).getPath());
             case 'D' -> value.matches("\\d+:\\d+")
                     ? Component.translatable("lotm.sealed_artifact.design_name",
                     Component.translatable("lotm.artifact_name.adjective." + value.split(":")[0]),
@@ -136,13 +146,13 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
             String[] info = tokens[0].split(":");
             return Component.translatable("gui.lotmcraft.manufacturing." + info[1], info[2], info[3]).withStyle(ChatFormatting.ITALIC);
         }
-        if (tokens[0].startsWith("N:") || tokens[0].startsWith("A:") || tokens[0].startsWith("M:")) {
+        if (tokens[0].startsWith("N:") || tokens[0].startsWith("A:") || tokens[0].startsWith("M:") || tokens[0].startsWith("Z:")) {
             boolean picked = option.endsWith(";*");
             return Component.literal(picked ? "\u2714 " : "   ").append(tokenName(tokens[0])).withStyle(picked ? ChatFormatting.GREEN : ChatFormatting.WHITE);
         }
         for (String token : tokens) {
             if (token.startsWith("W:") || token.startsWith("C:") || token.startsWith("G:") || token.startsWith("P:")
-                    || token.startsWith("T:") || token.startsWith("D:") || token.startsWith("Q:")) return tokenName(token);
+                    || token.startsWith("T:") || token.startsWith("D:") || token.startsWith("Q:") || token.startsWith("X:") || token.startsWith("E:") || token.startsWith("Y:")) return tokenName(token);
             if (token.startsWith("S:")) return Component.translatable("gui.lotmcraft.manufacturing." + token.substring(2), index + 1);
         }
         return Component.translatable("gui.lotmcraft.manufacturing.option", index + 1);
@@ -183,6 +193,7 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
                     anyNegative = true;
                 }
                 case 'W' -> details.add(Component.translatable("lotm.mythical.weapon." + token.substring(2) + ".description").withStyle(ChatFormatting.GRAY));
+                case 'Y' -> details.add(Component.translatable("lotm.mythical.art." + token.substring(2) + ".description").withStyle(ChatFormatting.GRAY));
                 case 'C' -> details.add(Component.translatable("gui.lotmcraft.manufacturing.charm", tokenName(token)).withStyle(ChatFormatting.GRAY));
                 case 'S' -> {
                     if (token.equals("S:delete_design")) details.add(Component.translatable("gui.lotmcraft.manufacturing.delete_design").withStyle(ChatFormatting.RED));
@@ -230,15 +241,15 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
         for (int row = 0; row < VISIBLE_ROWS && row + scroll < shown.size(); row++) {
             int i = shown.get(row + scroll);
             int y = topPos + OPTIONS_Y + row * ROW_HEIGHT;
-            graphics.fill(x, y, x + OPTIONS_WIDTH - 4, y + ROW_HEIGHT - 1, i == hovered ? ROW_HOVER : ROW);
+            graphics.fill(x, y, x + optionsWidth - 4, y + ROW_HEIGHT - 1, i == hovered ? ROW_HOVER : ROW);
             graphics.drawString(font, fitted(rowLabel(i, options.get(i))), x + 3, y + 1, 0xFFE8CF94, false);
         }
         if (maxScroll() > 0) {
             int trackHeight = VISIBLE_ROWS * ROW_HEIGHT - 1;
             int thumbHeight = Math.max(6, trackHeight * VISIBLE_ROWS / shown.size());
             int thumbY = topPos + OPTIONS_Y + (trackHeight - thumbHeight) * scroll / maxScroll();
-            graphics.fill(x + OPTIONS_WIDTH - 3, topPos + OPTIONS_Y, x + OPTIONS_WIDTH, topPos + OPTIONS_Y + trackHeight, ROW);
-            graphics.fill(x + OPTIONS_WIDTH - 3, thumbY, x + OPTIONS_WIDTH, thumbY + thumbHeight, BORDER);
+            graphics.fill(x + optionsWidth - 3, topPos + OPTIONS_Y, x + optionsWidth, topPos + OPTIONS_Y + trackHeight, ROW);
+            graphics.fill(x + optionsWidth - 3, thumbY, x + optionsWidth, thumbY + thumbHeight, BORDER);
         }
     }
 
@@ -255,7 +266,7 @@ public class ManufacturingScreen<T extends ManufacturingMenu> extends AbstractCo
         if (hovered >= 0) {
             List<Component> lines = tooltip(menu.getOptions().get(hovered));
             Component label = rowLabel(hovered, menu.getOptions().get(hovered));
-            if (font.width(label) > LABEL_WIDTH) lines.addFirst(label);
+            if (font.width(label) > (optionsWidth - 10)) lines.addFirst(label);
             if (!lines.isEmpty()) graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
         }
         else renderTooltip(graphics, mouseX, mouseY);

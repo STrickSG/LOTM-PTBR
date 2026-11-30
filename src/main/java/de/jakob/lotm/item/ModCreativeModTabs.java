@@ -62,6 +62,7 @@ public class ModCreativeModTabs {
                         output.accept(ModItems.BURN_SALVE);
                         output.accept(ModItems.COLD_COMPRESS);
                         output.accept(ModItems.SURGICAL_KIT);
+                        output.accept(ModItems.PARAGON_SCHEMATIC.get());
                         output.accept(ModItems.BLANK_CHARM);
                         output.accept(ModItems.SPIRITUALITY_GEM);
                         ModItems.SPAWN_EGGS.forEach(output::accept);

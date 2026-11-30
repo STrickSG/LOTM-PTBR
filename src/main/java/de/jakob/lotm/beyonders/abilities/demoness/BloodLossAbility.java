@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.GolemHandler;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
@@ -73,6 +74,7 @@ public class BloodLossAbility extends ToggleAbility {
         }
 
         LivingEntity victim = event.getEntity();
+        if (GolemHandler.isParagonGolem(victim)) return;
         if (RANDOM.nextDouble() < DROP_CHANCE && attacker.distanceTo(victim) < DROP_RANGE) {
             ItemStack blood = new ItemStack(ModItems.BLOOD.get());
             blood.set(ModDataComponents.BLOOD_OWNER, victim.getUUID().toString());

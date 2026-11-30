@@ -34,13 +34,13 @@ public class LifeExtractionAbility extends SelectableAbility {
     private static final int LIFETIME = 25;
     private static final double HIT_RADIUS = 0.9;
     private static final double AREA_RADIUS = 8;
-    private static final float ABSORB_FRACTION = 0.25f;
+    private static final float ABSORB_FRACTION = 1f;
     private static final float DAMAGE_PER_GEM = 3f;
     private static final DustParticleOptions LIFE = new DustParticleOptions(new Vector3f(0.3f, 0.95f, 0.45f), 1.1f);
 
     public LifeExtractionAbility(String id) {
         super(id, 2f);
-        baseDamage = 3f;
+        baseDamage = 8f;
         canBeUsedInArtifact = true;
     }
 

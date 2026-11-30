@@ -102,7 +102,12 @@ public class DecryptionOverlayRenderer {
         float time = HudTheme.time(mc, dt);
 
         if (ErrorClientFlags.controllerActive) {
+            float scale = 0.7f;
+            g.pose().pushPose();
+            g.pose().translate(screenWidth / 2f * (1 - scale), 10 * (1 - scale), 0);
+            g.pose().scale(scale, scale, 1);
             renderController(g, mc, screenWidth, time, dt);
+            g.pose().popPose();
             return;
         }
 
