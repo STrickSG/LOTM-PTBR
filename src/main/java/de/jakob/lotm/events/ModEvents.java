@@ -1,5 +1,6 @@
 package de.jakob.lotm.events;
 
+import de.jakob.lotm.entity.custom.ability_entities.abyss_pathway.BloodCloneModel;
 import de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.DemonessSnakeEntity;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -160,6 +161,7 @@ public class ModEvents {
         event.registerLayerDefinition(UnderworldGateModel.LAYER_LOCATION, UnderworldGateModel::createBodyLayer);
         event.registerLayerDefinition(MurlocModel.LAYER_LOCATION, MurlocModel::createBodyLayer);
         event.registerLayerDefinition(RabbitOfKnowledgeModel.LAYER_LOCATION, RabbitOfKnowledgeModel::createBodyLayer);
+        event.registerLayerDefinition(BloodCloneModel.LAYER, BloodCloneModel::createBodyLayer);
 
 
         // Spirits
@@ -206,6 +208,7 @@ public class ModEvents {
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.LAVOS_SQUID.get(), LavosSquidEntity.createAttributes().build());
+        event.put(ModEntities.BLOOD_CLONE.get(), LivingEntity.createLivingAttributes().build());
         event.put(ModEntities.HORNACIS_GOAT.get(), HornacisGoatEntity.createAttributes().build());
         event.put(ModEntities.FACELESS_HUNTER.get(), FacelessHunterEntity.createAttributes().build());
         event.put(ModEntities.SPIRIT_WORLD_PLUNDERER.get(), SpiritWorldPlundererEntity.createAttributes().build());

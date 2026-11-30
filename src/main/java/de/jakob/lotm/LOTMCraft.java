@@ -1,5 +1,6 @@
 package de.jakob.lotm;
 
+import de.jakob.lotm.entity.client.ability_entities.abyss_pathway.*;
 import de.jakob.lotm.entity.client.ability_entities.demoness_pathway.DemonessSnakeRenderer;
 import de.jakob.lotm.gui.custom.knowledge_crafting.KnowledgeCraftingScreen;
 import de.jakob.lotm.entity.client.severed_limb.SeveredLimbEntityRenderer;
@@ -28,7 +29,6 @@ import de.jakob.lotm.dimension.abyss.Flith.ModFilth;
 import de.jakob.lotm.dimension.spirit_world.spirit_patch.SpiritPatchSetup;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.ModEntities;
-import de.jakob.lotm.entity.client.ability_entities.abyss_pathway.AbyssDoorRenderer;
 import de.jakob.lotm.entity.client.ability_entities.big_moon.BigMoonRenderer;
 import de.jakob.lotm.entity.client.ability_entities.big_sun.BigSunRenderer;
 import de.jakob.lotm.entity.client.ability_entities.body_double.ControlBodyDoubleRenderer;
@@ -421,6 +421,12 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.RABBIT_OF_KNOWLEDGE.get(), RabbitOfKnowledgeRenderer::new);
             EntityRenderers.register(ModEntities.FORS_WALL.get(), BeyonderNPCRenderer::new);
             EntityRenderers.register(ModEntities.ABYSS_GATE.get(), AbyssDoorRenderer::new);
+            EntityRenderers.register(ModEntities.BLOOD_SPIKE.get(), BloodSpikeRenderer::new);
+            EntityRenderers.register(ModEntities.BLOOD_DOMAIN.get(), BloodDomainRenderer::new);
+            EntityRenderers.register(ModEntities.BLOOD_BLADE.get(), BloodBladeRenderer::new);
+            EntityRenderers.register(ModEntities.BLOOD_CHAIN.get(), BloodChainRenderer::new);
+            EntityRenderers.register(ModEntities.BLOOD_CLONE.get(), BloodCloneRenderer::new);
+            EntityRenderers.register(ModEntities.BLOOD_CLAW.get(), BloodClawRenderer::new);
 
             // Spirits
             EntityRenderers.register(ModEntities.SPIRIT_DERVISH_ENTITY.get(), SpiritDervishRenderer::new);
@@ -521,6 +527,13 @@ public class LOTMCraft
             event.registerSpriteSet(ModParticles.PURPLE_FLAME.get(), PurpleFlameParticle.Provider::new);
             event.registerSpriteSet(ModParticles.BLACK.get(), BlackParticle.Provider::new);
             event.registerSpriteSet(ModParticles.WHITE_FLAME.get(), WhiteFlameParticle.Provider::new);
+            event.registerSpriteSet(ModParticles.BLOOD_SPLAT.get(), BloodSplatParticle.Provider::new);
+            event.registerSpriteSet(ModParticles.BLOOD_SPLASH.get(), BloodSplashParticle.Provider::new);
+            event.registerSpriteSet(ModParticles.BLOOD_BUBBLE.get(), BloodBubbleParticle.Provider::new);
+            event.registerSpriteSet(ModParticles.BLOOD_RIPPLE.get(), BloodRippleParticle.Provider::new);
+            event.registerSpriteSet(ModParticles.BLOOD_STREAK.get(), BloodStreakParticle.Provider::new);
+            event.registerSpriteSet(ModParticles.BLOOD_VEIN.get(), BloodVeinParticle.Provider::new);
+            event.registerSpriteSet(ModParticles.BLOOD_MIST.get(), BloodMistParticle.Provider::new);
         }
 
         @SubscribeEvent

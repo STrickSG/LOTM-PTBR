@@ -79,6 +79,8 @@ public final class WoundLimbs {
     private static final ResourceLocation HOP_ONLY = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "one_leg_hop");
     private static final WoundData.BodyPart[] LIMBS = {WoundData.BodyPart.LEFT_ARM, WoundData.BodyPart.RIGHT_ARM, WoundData.BodyPart.LEFT_LEG, WoundData.BodyPart.RIGHT_LEG, WoundData.BodyPart.HEAD};
     private static final Map<UUID, Integer> GONE = new ConcurrentHashMap<>();
+    private record SeverWindow(int mask, long until) {}
+    private static final Map<UUID, SeverWindow> SEVER_WINDOW = new ConcurrentHashMap<>();
 
     public static boolean oneLegged(Player player) {
         if (!player.hasData(ModAttachments.WOUNDS) || player.isCreative() || player.isSpectator()) return false;
@@ -145,12 +147,25 @@ public final class WoundLimbs {
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1f, 0.6f);
     }
 
+    public static void allowSever(ServerPlayer player, WoundData.BodyPart part) {
+        int index = java.util.Arrays.asList(LIMBS).indexOf(part);
+        if (index < 0) return;
+        long now = player.level().getGameTime();
+        SEVER_WINDOW.merge(player.getUUID(), new SeverWindow(1 << index, now + 2),
+                (old, fresh) -> old.until() < now ? fresh : new SeverWindow(old.mask() | fresh.mask(), now + 2));
+    }
+
     private static void detectLoss(ServerPlayer player) {
         int mask = goneMask(player);
         Integer previous = GONE.put(player.getUUID(), mask);
         if (previous == null) return;
         int fresh = mask & ~previous;
-        for (int i = 0; i < LIMBS.length; i++) if ((fresh & 1 << i) != 0) sever(player, i);
+        if (fresh == 0) return;
+        SeverWindow window = SEVER_WINDOW.remove(player.getUUID());
+        int allowed = window != null && player.level().getGameTime() <= window.until() ? window.mask() : 0;
+        for (int i = 0; i < LIMBS.length; i++) {
+            if ((fresh & allowed & (1 << i)) != 0) sever(player, i);
+        }
     }
 
     @SubscribeEvent

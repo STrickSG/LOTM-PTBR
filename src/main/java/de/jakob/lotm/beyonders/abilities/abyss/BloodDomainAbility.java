@@ -5,6 +5,8 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.UndyingBloodAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.entity.custom.ability_entities.abyss_pathway.BloodDomainEntity;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import net.minecraft.core.BlockPos;
@@ -35,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class BloodDomainAbility extends Ability {
     private static final float CAST_COST = 400f;
-    public static final double RADIUS = 14;
+    public static final double RADIUS = 10;
     private static final double HEIGHT = 6;
     private static final int DURATION_TICKS = 20 * 60 * 10;
     private static final float TICK_DAMAGE = 1f;
@@ -55,9 +57,7 @@ public class BloodDomainAbility extends Ability {
             return dx * dx + dz * dz <= RADIUS * RADIUS && Math.abs(entity.getY() - center.y) <= HEIGHT;
         }
     }
-
     private static final Map<UUID, Domain> DOMAINS = new ConcurrentHashMap<>();
-
     public BloodDomainAbility(String id) {
         super(id, 60f);
         canBeCopied = false;
@@ -116,23 +116,44 @@ public class BloodDomainAbility extends Ability {
     }
     public static boolean activate(ServerPlayer owner, ServerLevel level) {
         if (DOMAINS.containsKey(owner.getUUID())) {
-            AbilityUtil.sendActionBar(owner, Component.literal("Your blood domain is already active.").withColor(0xB01818));
+            dispel(owner.getUUID());
             return false;
         }
+
         if (!UndyingBloodAbility.hasBloodSovereign(owner)) return false;
+
         if (!UndyingBloodAbility.consumeBlood(owner, CAST_COST)) {
             notEnoughBlood(owner);
             return false;
         }
-        DOMAINS.put(owner.getUUID(), new Domain(level, owner.position(), level.getGameTime() + DURATION_TICKS));
+        Domain domain = new Domain(level, owner.position(), level.getGameTime() + DURATION_TICKS);
+        DOMAINS.put(owner.getUUID(), domain);
+        // Spawn visual entity
+        BloodDomainEntity visual = ModEntities.BLOOD_DOMAIN.get().create(level);
+        if (visual != null) {
+            visual.setPos(domain.center().x, domain.center().y, domain.center().z);
+            visual.setNoGravity(true);
+            visual.setInvulnerable(true);
+            visual.setSilent(true);
+            level.addFreshEntity(visual);
+        }
         level.playSound(null, BlockPos.containing(owner.position()), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 3f, 0.5f);
-
         level.playSound(null, BlockPos.containing(owner.position()), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 2f, 0.4f);
-
         return true;
     }
     public static void dispel(UUID owner) {
-        DOMAINS.remove(owner);
+        Domain domain = DOMAINS.remove(owner);
+        if (domain == null) return;
+
+        ServerLevel level = domain.level();
+
+        for (BloodDomainEntity entity : level.getEntitiesOfClass(
+                BloodDomainEntity.class,
+                new AABB(domain.center(), domain.center()).inflate(1.0),
+                e -> true
+        )) {
+            entity.discard();
+        }
     }
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -144,6 +165,10 @@ public class BloodDomainAbility extends Ability {
             long now = domain.level().getGameTime();
             if (owner == null || !owner.isAlive() || !UndyingBloodAbility.hasBloodSovereign(owner) || now >= domain.endTick()) {
                 it.remove();
+                for (BloodDomainEntity visual : domain.level().getEntitiesOfClass(BloodDomainEntity.class, new AABB(domain.center(), domain.center()).inflate(1.0), e -> true)) {
+                    visual.discard();
+                }
+
                 continue;
             }
             if (now % 10 == 0) particles(domain);
