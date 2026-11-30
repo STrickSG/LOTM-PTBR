@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class BloodDodgeAbility extends ToggleAbility {
 
-    private static final float BLOOD_COST = 30f;
+    private static final float BLOOD_COST = 100f;
     private static final int COOLDOWN_TICKS = 7;
     private static final int DODGE_TICKS = 7;
     private static final double DODGE_DISTANCE = 0.65;
