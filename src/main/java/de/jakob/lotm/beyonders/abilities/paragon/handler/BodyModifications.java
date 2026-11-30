@@ -47,6 +47,10 @@ public final class BodyModifications {
             return new Requirement("artifact", Items.AIR, 1, "");
         }
 
+        public static Requirement tool() {
+            return new Requirement("tool", Items.AIR, 1, "");
+        }
+
         public static Requirement shulker() {
             return new Requirement("shulker", Items.AIR, 1, "");
         }
@@ -59,6 +63,7 @@ public final class BodyModifications {
             return switch (kind) {
                 case "blood" -> stack -> stack.getItem() instanceof BeyonderBloodItem && pathway.equals(stack.get(ModDataComponents.BLOOD_PATHWAY));
                 case "artifact" -> stack -> stack.getItem() instanceof SealedArtifactItem && stack.has(ModDataComponents.SEALED_ARTIFACT_DATA) && !stack.has(ModDataComponents.MANUFACTURED_EXPIRES);
+                case "tool" -> InstalledTools::installable;
                 case "shulker" -> stack -> stack.getItem() instanceof BlockItem block && block.getBlock() instanceof ShulkerBoxBlock;
                 case "characteristic" -> stack -> stack.getItem() instanceof BeyonderCharacteristicItem characteristic
                         && String.valueOf(characteristic.getSequence()).equals(pathway);
@@ -91,7 +96,6 @@ public final class BodyModifications {
     public static final String SCOPE_PLAYER = "player";
     public static final String SCOPE_GOLEM = "golem";
     public static final String DISGUISE_PREFIX = "disguise_";
-    private static final float OUTSIDER_PENALTY = 0.02f;
     public static final List<String> DISGUISES = List.of("minecraft:villager", "minecraft:wandering_trader", "minecraft:witch", "minecraft:pillager",
             "minecraft:vindicator", "minecraft:evoker", "lotmcraft:beyonder_npc");
 
@@ -151,6 +155,7 @@ public final class BodyModifications {
         add("bone_density", 1, 4, "", Requirement.item(Items.COPPER_INGOT, 2), Requirement.item(Items.FEATHER, 5));
         add("propulsion", 1, 4, "", SCOPE_PLAYER, Requirement.item(Items.IRON_INGOT, 4), Requirement.item(Items.ELYTRA, 1));
         add("installed_artifact", 1, 3, "", SCOPE_PLAYER, Requirement.artifact(), Requirement.shulker());
+        add(InstalledTools.ID, 1, 4, "", Requirement.tool(), Requirement.shulker());
         add("size_manipulation", 1, 4, "", SCOPE_GOLEM, Requirement.item(Items.GOLD_INGOT, 5), Requirement.shulker());
         for (String model : DISGUISES) {
             add(DISGUISE_PREFIX + model.substring(model.indexOf(':') + 1), 1, 4, "disguise", SCOPE_GOLEM,
@@ -194,7 +199,7 @@ public final class BodyModifications {
     }
 
     public static boolean stackable(Modification modification, boolean onGolem) {
-        return modification.id().equals("installed_artifact") || (onGolem && modification.id().equals("gigantification"));
+        return modification.id().equals("installed_artifact") || modification.id().equals(InstalledTools.ID) || (onGolem && modification.id().equals("gigantification"));
     }
 
     public static void addInstance(Set<String> installed, String id) {
@@ -238,10 +243,10 @@ public final class BodyModifications {
 
     public static float capReductionPerWeight(LivingEntity entity) {
         int sequence = BeyonderData.isBeyonder(entity) ? BeyonderData.getSequence(entity, false, true) : 9;
-        float extra = "paragon".equals(BeyonderData.getPathway(entity)) ? 0f : OUTSIDER_PENALTY;
-        if (sequence <= 0) return 0.01f + extra;
-        if (sequence <= 2) return 0.025f + extra;
-        return 0.05f + extra;
+        if (!"paragon".equals(BeyonderData.getPathway(entity))) return 0.07f;
+        if (sequence <= 0) return 0.005f;
+        if (sequence <= 2) return 0.01f;
+        return 0.025f;
     }
 
     public static float capReduction(Player player) {
@@ -288,7 +293,7 @@ public final class BodyModifications {
     }
 
     private static boolean special(Requirement requirement) {
-        return requirement.kind().equals("artifact") || requirement.kind().equals("characteristic");
+        return requirement.kind().equals("artifact") || requirement.kind().equals("characteristic") || requirement.kind().equals("tool");
     }
 
     public static ItemStack consume(Player player, List<Requirement> requirements) {

@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.beyonders.abilities.common.PathwayAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.ManipulateEnvironmentAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.HairFightingAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.CharmGazeAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.RemoveTracesAbility;
@@ -107,6 +109,8 @@ public class AbilityHandler {
         abilities.add(new GolemCreationParagonAbility("golem_creation_paragon_ability"));
         abilities.add(new KnowledgeSpiritAbility("knowledge_spirit_ability"));
         abilities.add(new EnvironmentControllerAbility("environment_controller_ability"));
+        abilities.add(new PathwayAuthorityAbility("pathway_authority_ability"));
+        abilities.add(new ManipulateEnvironmentAbility(ManipulateEnvironmentAbility.ID));
         abilities.add(new DissociationAbility("dissociation_ability"));
         abilities.add(new InformationTransformationAbility("information_transformation_ability"));
         abilities.add(new ManufacturingAuthorityAbility("manufacturing_authority_ability"));

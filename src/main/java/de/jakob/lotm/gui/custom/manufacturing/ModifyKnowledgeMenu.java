@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.manufacturing;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.CivilizationRecipes;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeModifications;
@@ -15,7 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 
 public class ModifyKnowledgeMenu extends ManufacturingMenu {
-    private enum Page {ROOT, NEGATIVE_SEQUENCES, NEGATIVES, ABILITY_PATHWAYS, ABILITIES}
+    public enum Page {ROOT, NEGATIVE_SEQUENCES, NEGATIVES, ABILITY_PATHWAYS, ABILITIES, RECIPES}
 
     private final List<String> pending = new ArrayList<>();
     private Page page = Page.ROOT;
@@ -25,6 +26,16 @@ public class ModifyKnowledgeMenu extends ManufacturingMenu {
 
     public ModifyKnowledgeMenu(int containerId, Inventory inventory) {
         super(ModMenuTypes.MODIFY_KNOWLEDGE_MENU.get(), containerId, inventory, false);
+    }
+
+    public ModifyKnowledgeMenu(int containerId, Inventory inventory, Page page) {
+        this(containerId, inventory);
+        this.page = page;
+    }
+
+    @Override
+    public boolean searchable() {
+        return true;
     }
 
     @Override
@@ -50,6 +61,7 @@ public class ModifyKnowledgeMenu extends ManufacturingMenu {
             case ROOT -> {
                 add(options, costs, "S:modify_negatives", "page:NEGATIVE_SEQUENCES");
                 add(options, costs, "S:modify_abilities", "page:ABILITY_PATHWAYS");
+                add(options, costs, "S:modify_recipes", "page:RECIPES");
                 add(options, costs, "I:fail_offset:" + Math.round(KnowledgeModifications.failOffset() * 100) + ":0", "");
                 add(options, costs, "S:fail_up", "fail:1");
                 add(options, costs, "S:fail_down", "fail:-1");
@@ -61,6 +73,13 @@ public class ModifyKnowledgeMenu extends ManufacturingMenu {
                 for (NegativeEffect.NegativeEffectType type : NegativeEffect.NegativeEffectType.values()) {
                     boolean allowed = KnowledgeModifications.negativeAllowed(sequence, type.name());
                     add(options, costs, "N:" + type.name().toLowerCase() + (allowed ? ";*" : ""), "negative:" + type.name());
+                }
+            }
+            case RECIPES -> {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    for (CivilizationRecipes.Entry entry : CivilizationRecipes.entries(serverPlayer.server)) {
+                        add(options, costs, "Z:" + entry.id() + "|" + entry.result() + (entry.active() ? ";*" : ""), "recipe:" + entry.id());
+                    }
                 }
             }
             case ABILITY_PATHWAYS -> {
@@ -103,6 +122,7 @@ public class ModifyKnowledgeMenu extends ManufacturingMenu {
         }
         else if (action.startsWith("negative:")) KnowledgeModifications.toggleNegative(sequence, action.substring(9));
         else if (action.startsWith("ability:")) KnowledgeModifications.toggleAbility(action.substring(8));
+        else if (action.startsWith("recipe:")) CivilizationRecipes.toggle(player.server, action.substring(7));
         else if (action.startsWith("fail:")) KnowledgeModifications.adjustFailOffset(Integer.parseInt(action.substring(5)) * KnowledgeModifications.FAIL_STEP);
         return ItemStack.EMPTY;
     }

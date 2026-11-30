@@ -70,7 +70,8 @@ public class RealityKnowledgeAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.reality_knowledge.destruction",
                 "ability.lotmcraft.reality_knowledge.corrupt",
-                "ability.lotmcraft.reality_knowledge.modify"
+                "ability.lotmcraft.reality_knowledge.modify",
+                "ability.lotmcraft.reality_knowledge.civilization"
         };
     }
 
@@ -84,6 +85,12 @@ public class RealityKnowledgeAbility extends SelectableAbility {
                 if (entity instanceof ServerPlayer player) {
                     player.openMenu(new SimpleMenuProvider((containerId, inventory, opener) -> new ModifyKnowledgeMenu(containerId, inventory),
                             Component.translatable("ability.lotmcraft.reality_knowledge.modify")));
+                }
+            }
+            case 3 -> {
+                if (entity instanceof ServerPlayer player) {
+                    player.openMenu(new SimpleMenuProvider((containerId, inventory, opener) -> new ModifyKnowledgeMenu(containerId, inventory, ModifyKnowledgeMenu.Page.RECIPES),
+                            Component.translatable("ability.lotmcraft.reality_knowledge.civilization")));
                 }
             }
         }

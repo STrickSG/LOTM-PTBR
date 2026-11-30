@@ -1,5 +1,6 @@
 package de.jakob.lotm.item;
 
+import de.jakob.lotm.item.custom.ParagonSchematicItem;
 import de.jakob.lotm.item.custom.IceAmuletItem;
 import de.jakob.lotm.item.custom.DarknessSwordItem;
 import de.jakob.lotm.LOTMCraft;
@@ -144,6 +145,8 @@ public class ModItems {
                     .stacksTo(1)
             )
     );
+    public static final Supplier<Item> PARAGON_SCHEMATIC = ITEMS.register("paragon_schematic",
+            () -> new ParagonSchematicItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Supplier<Item> MINIATURE_CREATURE = ITEMS.register("miniature_creature",
             () -> new MiniatureCreatureItem(new Item.Properties()
                     .stacksTo(1)

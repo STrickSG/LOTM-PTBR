@@ -112,7 +112,7 @@ public class AstronomyAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 2f, 0.5f);
         target.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(CURSE_SANITY, target);
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 140, 2));
-        if (night(level)) target.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 80, 0));
+        if (night(level)) target.addEffect(new MobEffectInstance(ModEffects.MUTATED, 80, 0));
     }
 
     private void blessingOfTheStars(ServerLevel level, LivingEntity entity) {

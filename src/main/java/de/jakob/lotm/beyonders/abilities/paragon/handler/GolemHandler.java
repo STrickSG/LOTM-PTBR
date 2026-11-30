@@ -219,6 +219,10 @@ public final class GolemHandler {
         return figurine;
     }
 
+    public static boolean isParagonGolem(Entity entity) {
+        return entity instanceof IronGolem golem && owner(golem) != null;
+    }
+
     public static UUID owner(IronGolem golem) {
         return golem.getPersistentData().hasUUID(OWNER_KEY) ? golem.getPersistentData().getUUID(OWNER_KEY) : null;
     }

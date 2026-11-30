@@ -1,5 +1,7 @@
 package de.jakob.lotm.data;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.SchematicData;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.SchematicPlacement;
 import com.mojang.serialization.Codec;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
@@ -309,6 +311,41 @@ public class ModDataComponents {
                     () -> DataComponentType.<Long>builder()
                             .persistent(Codec.LONG)
                             .networkSynchronized(ByteBufCodecs.VAR_LONG)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SchematicData>> SCHEMATIC_DATA =
+            DATA_COMPONENT_TYPES.register("schematic_data",
+                    () -> DataComponentType.<SchematicData>builder()
+                            .persistent(SchematicData.CODEC)
+                            .networkSynchronized(SchematicData.STREAM_CODEC)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SchematicPlacement>> SCHEMATIC_PLACEMENT =
+            DATA_COMPONENT_TYPES.register("schematic_placement",
+                    () -> DataComponentType.<SchematicPlacement>builder()
+                            .persistent(SchematicPlacement.CODEC)
+                            .networkSynchronized(SchematicPlacement.STREAM_CODEC)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> INSTALLED_TOOL =
+            DATA_COMPONENT_TYPES.register("installed_tool",
+                    () -> DataComponentType.<Integer>builder()
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MYTHICAL_EMOTION =
+            DATA_COMPONENT_TYPES.register("mythical_emotion",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MYTHICAL_CREATOR =
+            DATA_COMPONENT_TYPES.register("mythical_creator",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
                             .build());
 
     public static void register(IEventBus eventBus) {

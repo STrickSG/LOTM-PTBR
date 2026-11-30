@@ -1,6 +1,11 @@
 package de.jakob.lotm.network;
 
+import de.jakob.lotm.network.packets.toServer.PathwayAuthorityActionPacket;
+import de.jakob.lotm.network.packets.toClient.OpenPathwayAuthorityScreenPacket;
+import de.jakob.lotm.network.packets.toClient.PathwayAuthoritySyncPacket;
 import de.jakob.lotm.network.packets.toClient.OpenMirrorViewScreenPacket;
+import de.jakob.lotm.network.packets.toClient.OpenSchematicScreenPacket;
+import de.jakob.lotm.network.packets.toServer.SchematicActionPacket;
 import de.jakob.lotm.network.packets.toServer.MirrorViewSelectedPacket;
 import de.jakob.lotm.network.packets.toClient.RigidLockPacket;
 import de.jakob.lotm.network.packets.toClient.CharmPullPacket;
@@ -1394,6 +1399,31 @@ public class PacketHandler {
                 MirrorViewSelectedPacket.TYPE,
                 MirrorViewSelectedPacket.STREAM_CODEC,
                 MirrorViewSelectedPacket::handle);
+
+        registrar.playToClient(
+                PathwayAuthoritySyncPacket.TYPE,
+                PathwayAuthoritySyncPacket.STREAM_CODEC,
+                PathwayAuthoritySyncPacket::handle);
+
+        registrar.playToClient(
+                OpenPathwayAuthorityScreenPacket.TYPE,
+                OpenPathwayAuthorityScreenPacket.STREAM_CODEC,
+                OpenPathwayAuthorityScreenPacket::handle);
+
+        registrar.playToServer(
+                PathwayAuthorityActionPacket.TYPE,
+                PathwayAuthorityActionPacket.STREAM_CODEC,
+                PathwayAuthorityActionPacket::handle);
+
+        registrar.playToClient(
+                OpenSchematicScreenPacket.TYPE,
+                OpenSchematicScreenPacket.STREAM_CODEC,
+                OpenSchematicScreenPacket::handle);
+
+        registrar.playToServer(
+                SchematicActionPacket.TYPE,
+                SchematicActionPacket.STREAM_CODEC,
+                SchematicActionPacket::handle);
 
         registrar.playToClient(
                 OpenMirrorViewScreenPacket.TYPE,

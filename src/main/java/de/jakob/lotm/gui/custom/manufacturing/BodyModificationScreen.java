@@ -101,6 +101,9 @@ public class BodyModificationScreen extends AbstractContainerScreen<BodyModifica
                 case "artifact" -> {
                     return ModItems.SEALED_ARTIFACT.get();
                 }
+                case "tool" -> {
+                    return Items.IRON_PICKAXE;
+                }
                 default -> {
                 }
             }

@@ -85,6 +85,12 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    public static final Supplier<AttachmentType<List<ItemStack>>> INSTALLED_TOOLS = ATTACHMENT_TYPES.register("installed_tools",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf())
+                    .copyOnDeath()
+                    .build());
+
     public static final Supplier<AttachmentType<List<ItemStack>>> INSTALLED_ARTIFACTS = ATTACHMENT_TYPES.register("installed_artifacts",
             () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
                     .serialize(ItemStack.CODEC.listOf())

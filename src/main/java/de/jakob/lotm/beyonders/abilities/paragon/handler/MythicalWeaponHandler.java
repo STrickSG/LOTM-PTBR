@@ -133,6 +133,18 @@ public final class MythicalWeaponHandler {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 100 != 0) return;
         long now = player.level().getGameTime();
+        for (int slot = 0; slot < player.getInventory().items.size(); slot++) {
+            ItemStack mythical = player.getInventory().items.get(slot);
+            if (!(mythical.is(net.minecraft.world.item.Items.POTION) || mythical.is(net.minecraft.world.item.Items.ENCHANTED_BOOK))) continue;
+            Long until = mythical.get(ModDataComponents.MYTHICAL_EXPIRES);
+            if (until == null || now <= until) continue;
+            ItemStack faded = mythical.is(net.minecraft.world.item.Items.POTION)
+                    ? net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER)
+                    : new ItemStack(net.minecraft.world.item.Items.BOOK);
+            faded.setCount(mythical.getCount());
+            player.sendSystemMessage(Component.translatable("item.lotmcraft.mythical_weapon.faded", mythical.getHoverName()).withStyle(ChatFormatting.GRAY));
+            player.getInventory().items.set(slot, faded);
+        }
         for (ItemStack stack : player.getInventory().items) {
             if (!stack.has(ModDataComponents.MYTHICAL_WEAPON)) continue;
             Long expires = stack.get(ModDataComponents.MYTHICAL_EXPIRES);

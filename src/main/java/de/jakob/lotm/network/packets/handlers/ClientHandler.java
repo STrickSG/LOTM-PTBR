@@ -1,6 +1,8 @@
 package de.jakob.lotm.network.packets.handlers;
 
+import de.jakob.lotm.gui.custom.pathway_authority.PathwayAuthorityScreen;
 import de.jakob.lotm.gui.custom.mirror_view.MirrorViewScreen;
+import de.jakob.lotm.gui.custom.schematic.SchematicScreen;
 import de.jakob.lotm.gui.custom.red_priest.PreciseWeaponizationScreen;
 import de.jakob.lotm.beyonders.abilities.demoness.handlers.RigidityClientHandler;
 import de.jakob.lotm.beyonders.abilities.demoness.handlers.CharmPullClientHandler;
@@ -144,6 +146,14 @@ public class ClientHandler {
 
     private static final HashMap<UUID, EntityEffectExecutor> activeEffects = new HashMap<>();
     private static final HashMap<UUID, BlockEffectExecutor> activeBlockEffects = new HashMap<>();
+    public static void openPathwayAuthorityScreen(String pathway) {
+        Minecraft.getInstance().setScreen(new PathwayAuthorityScreen(pathway));
+    }
+
+    public static void openSchematicScreen(int hand) {
+        Minecraft.getInstance().setScreen(new SchematicScreen(hand));
+    }
+
     public static void openMirrorViewScreen(List<String> mirrors) {
         Minecraft.getInstance().setScreen(new MirrorViewScreen(mirrors));
     }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.manufacturing;
 
+import de.jakob.lotm.beyonders.abilities.paragon.handler.InstalledTools;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.InstalledArtifacts;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -69,7 +70,8 @@ public class BodyModificationMenu extends ManufacturingMenu {
     }
 
     private static boolean allowedOnOthers(String id) {
-        return !id.equals("installed_artifact") && !id.equals("propulsion");
+        BodyModifications.Modification modification = BodyModifications.get(id);
+        return modification != null && modification.maxSequence() >= 4 && !id.equals("installed_artifact") && !id.equals("propulsion");
     }
 
     private int sequence() {
@@ -197,6 +199,10 @@ public class BodyModificationMenu extends ManufacturingMenu {
             if (modification.id().equals("installed_artifact")) {
                 InstalledArtifacts.returnForRemoval(player, BodyModifications.count(installed, "installed_artifact"));
             }
+            if (modification.id().equals(InstalledTools.ID)) {
+                ItemStack tool = InstalledTools.removeLast(target);
+                if (!tool.isEmpty() && !player.getInventory().add(tool)) player.drop(tool, false);
+            }
             if (BodyModifications.disguiseModel(modification.id()) != null) target.setData(ModAttachments.GOLEM_DISGUISE, "");
             WoundData.BodyPart removedProsthetic = BodyModifications.prostheticPart(modification.id());
             if (removedProsthetic != null) Wounds.inflict(target, WoundData.Injury.create(InjuryType.SEVERED.id(), removedProsthetic, null, WoundData.Severity.CRITICAL));
@@ -205,8 +211,9 @@ public class BodyModificationMenu extends ManufacturingMenu {
             return returned;
         }
         if (!installedAlready || forceAdd) {
-            if (BodyModifications.count(installed, modification.id()) >= MAX_STACK && BodyModifications.stackable(modification, onGolem())) {
-                AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.body_modification.stack_limit", MAX_STACK).withStyle(ChatFormatting.RED));
+            int limit = modification.id().equals(InstalledTools.ID) ? InstalledTools.MAX : MAX_STACK;
+            if (BodyModifications.count(installed, modification.id()) >= limit && BodyModifications.stackable(modification, onGolem())) {
+                AbilityUtil.sendActionBar(player, Component.translatable("gui.lotmcraft.body_modification.stack_limit", limit).withStyle(ChatFormatting.RED));
                 return ItemStack.EMPTY;
             }
         }
@@ -228,12 +235,13 @@ public class BodyModificationMenu extends ManufacturingMenu {
             return ItemStack.EMPTY;
         }
         ItemStack artifact = BodyModifications.consume(player, modification);
-        if (modification.id().equals("installed_artifact") && artifact.isEmpty()) return ItemStack.EMPTY;
+        if ((modification.id().equals("installed_artifact") || modification.id().equals(InstalledTools.ID)) && artifact.isEmpty()) return ItemStack.EMPTY;
         String disguise = BodyModifications.disguiseModel(modification.id());
         if (disguise != null) target.setData(ModAttachments.GOLEM_DISGUISE, disguise);
         BodyModifications.addInstance(installed, modification.id());
         BodyModifications.setInstalled(target, installed);
         if (modification.id().equals("installed_artifact")) InstalledArtifacts.add(player, artifact);
+        if (modification.id().equals(InstalledTools.ID)) InstalledTools.add(target, artifact);
         WoundData.BodyPart attached = BodyModifications.prostheticPart(modification.id());
         if (attached != null) Wounds.update(target, wounds -> wounds.injuries().removeIf(injury -> injury.part() == attached && InjuryType.SEVERED.id().equals(injury.type())));
         BodyModificationHandler.onChanged(target);
