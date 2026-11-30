@@ -1,1 +1,5 @@
-{ "textures": { "particle": "minecraft:block/water_still" } }
+{
+  "textures": {
+    "particle": "lotmcraft:block/liquid_filth_still_0"
+  }
+}

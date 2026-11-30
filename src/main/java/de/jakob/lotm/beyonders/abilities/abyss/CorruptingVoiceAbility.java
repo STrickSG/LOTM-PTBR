@@ -52,6 +52,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
 
     private static final int LINK_DIVINATIONS_NEEDED = 5;
     private static final int LINK_NOTIFY_AT = 3;
+    private static final int ANTI_DIVINATION_TICKS = 20 * 60 * 10; // 10 minutes
     private static final double NAME_LINK_RANGE = 1000.0;
 
     private static final double MIN_ECHO_POWER = 0.05;
@@ -70,6 +71,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
     private static final Map<UUID, Map<UUID, Link>> LINKS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> ARMED = new ConcurrentHashMap<>();
     private static final Map<UUID, UUID> ARMED_ECHO = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> ANTI_DIVINATION_UNTIL = new ConcurrentHashMap<>();
 
     public CorruptingVoiceAbility(String id) {
         super(id, 60f);
@@ -278,7 +280,14 @@ public class CorruptingVoiceAbility extends SelectableAbility {
     public static void onDivination(LivingEntity diviner, LivingEntity divined) {
         if (!(diviner instanceof ServerPlayer caster) || !(divined instanceof ServerPlayer target) || caster == target) return;
         if (!hasAbility(caster)) return;
-
+        Long until = ANTI_DIVINATION_UNTIL.get(target.getUUID());
+        if (until != null) {
+            if (target.serverLevel().getGameTime() < until) {
+                AbilityUtil.sendActionBar(caster, Component.literal("The divination slips away.").withColor(0x9932cc));
+                return;
+            }
+            ANTI_DIVINATION_UNTIL.remove(target.getUUID());
+        }
         Link link = linkOf(caster.getUUID(), target.getUUID());
         if (link.connected) return;
         link.divinations++;
@@ -290,6 +299,13 @@ public class CorruptingVoiceAbility extends SelectableAbility {
         } else {
             AbilityUtil.sendActionBar(caster, Component.literal("Echo of Corruption: " + link.divinations + "/" + LINK_DIVINATIONS_NEEDED).withColor(0x9932cc));
             saveFor(caster);
+        }
+    }
+    public static void onAntiDivination(ServerPlayer player) {
+        ANTI_DIVINATION_UNTIL.put(player.getUUID(), player.serverLevel().getGameTime() + ANTI_DIVINATION_TICKS);
+        for (Map<UUID, Link> casterLinks : LINKS.values()) {
+            Link link = casterLinks.get(player.getUUID());
+            if (link != null && !link.connected) link.divinations = 0;
         }
     }
     private static void checkNameConnection(ServerPlayer speaker, String lowerMessage) {

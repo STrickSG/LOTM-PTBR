@@ -6,6 +6,7 @@ import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,10 +23,14 @@ public class MaliceAuthorityAbility extends PassiveAbility {
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 2));}
     @Override
     public void tick(Level level, LivingEntity entity) {
+        //No fear part of their authority is fear itself
+        MobEffectInstance Fear = entity.getEffect(ModEffects.FEAR);
+        if (Fear != null) {entity.removeEffect(ModEffects.FEAR);}
     }
     @SubscribeEvent
     public static void onEntityDamage(LivingDamageEvent.Pre event) {
-        if (!event.getSource().is(ModDamageTypes.LOOSING_CONTROL) || !event.getSource().is(ModDamageTypes.HORROR) || !event.getSource().is(ModDamageTypes.TORTURE) || !event.getSource().is(ModDamageTypes.AWE)) return;
+        var src = event.getSource();
+        if (!(src.is(ModDamageTypes.LOOSING_CONTROL) || src.is(ModDamageTypes.HORROR) || src.is(ModDamageTypes.TORTURE) || src.is(ModDamageTypes.AWE))) return;
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide()) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity caster)) return;
@@ -49,4 +54,5 @@ public class MaliceAuthorityAbility extends PassiveAbility {
         PassiveAbility ability = PassiveAbilityHandler.getById("malice_authority_ability");
         return ability != null && ability.shouldApplyTo(entity);
     }
+
 }

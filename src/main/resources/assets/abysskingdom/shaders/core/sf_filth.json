@@ -1,0 +1,30 @@
+{
+  "vertex": "abysskingdom:sf_filth",
+  "fragment": "abysskingdom:sf_filth",
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] },
+    { "name": "GameTime", "type": "float", "count": 1, "values": [0] },
+    { "name": "Mode", "type": "float", "count": 1, "values": [0] },
+    { "name": "Wobble", "type": "float", "count": 1, "values": [0.1] },
+    { "name": "Scale", "type": "float", "count": 1, "values": [3] },
+    { "name": "Lump", "type": "float", "count": 1, "values": [0] },
+    { "name": "Seed", "type": "float", "count": 1, "values": [1] },
+    { "name": "Bump", "type": "float", "count": 1, "values": [0.6] },
+    { "name": "Gloss", "type": "float", "count": 1, "values": [1] },
+    { "name": "Opacity", "type": "float", "count": 1, "values": [1] },
+    { "name": "Accent", "type": "float", "count": 1, "values": [0.4] },
+    { "name": "Glow", "type": "float", "count": 1, "values": [1] },
+    { "name": "LightDir", "type": "float", "count": 3, "values": [-0.4, 0.8, 0.35] },
+    { "name": "VeinA", "type": "float", "count": 4, "values": [0.75, 0.04, 0.08, 1] },
+    { "name": "VeinB", "type": "float", "count": 4, "values": [0.38, 0.05, 0.6, 1] },
+    { "name": "EyeColor", "type": "float", "count": 4, "values": [1, 0.06, 0.04, 1] },
+    { "name": "EyeDensity", "type": "float", "count": 1, "values": [0.4] },
+    { "name": "MouthDensity", "type": "float", "count": 1, "values": [0.3] },
+    { "name": "Span", "type": "float", "count": 1, "values": [0] },
+    { "name": "Rings", "type": "float", "count": 1, "values": [30] },
+    { "name": "Suckers", "type": "float", "count": 1, "values": [0] },
+    { "name": "RimGlow", "type": "float", "count": 1, "values": [0.35] }
+  ]
+}

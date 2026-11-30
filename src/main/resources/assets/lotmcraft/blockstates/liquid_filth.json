@@ -1,1 +1,7 @@
-{ "variants": { "": { "model": "lotmcraft:block/liquid_filth" } } }
+{
+  "variants": {
+    "": {
+      "model": "lotmcraft:block/liquid_filth"
+    }
+  }
+}

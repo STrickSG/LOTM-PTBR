@@ -33,8 +33,7 @@ public class SanityComponent {
     }
 
     public void setSanityAndSync(float sanity, LivingEntity entity) {
-        float maxSanity = entity instanceof net.minecraft.world.entity.player.Player p
-                ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
+        float maxSanity = maxSanityFor(entity);
         this.sanity = Math.clamp(sanity, 0.0f, maxSanity);
 
         if (entity instanceof ServerPlayer player) {
@@ -72,8 +71,7 @@ public class SanityComponent {
         float before = this.sanity;
         this.sanity += amount;
 
-        float maxSanity = entity instanceof net.minecraft.world.entity.player.Player p
-                ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
+        float maxSanity = maxSanityFor(entity);
         if (this.sanity > maxSanity) this.sanity = maxSanity;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
         MentalHealth.onSanityChange(entity, before, amount, restoresMind);
@@ -87,8 +85,7 @@ public class SanityComponent {
         float before = this.sanity;
         this.sanity += amount;
 
-        float maxSanity = entity instanceof net.minecraft.world.entity.player.Player p
-                ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
+        float maxSanity = maxSanityFor(entity);
         if (this.sanity > maxSanity) this.sanity = maxSanity;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
         MentalHealth.onSanityChange(entity, before, amount, true);
@@ -132,8 +129,7 @@ public class SanityComponent {
         float before = this.sanity;
         this.sanity += amount;
 
-        float maxSanitySeq = entity instanceof net.minecraft.world.entity.player.Player p
-                ? de.jakob.lotm.beyonders.acting.ActingCapHelper.getEffectiveCap(p) : 1.0f;
+        float maxSanitySeq = maxSanityFor(entity);
         if (this.sanity > maxSanitySeq) this.sanity = maxSanitySeq;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
         MentalHealth.onSanityChange(entity, before, amount, true);
@@ -157,6 +153,9 @@ public class SanityComponent {
         else {
             return 1.0f;
         }
+    }
+    private static float maxSanityFor(LivingEntity entity) {
+        return de.jakob.lotm.util.helper.SanityCapHelper.getEffectiveCap(entity);
     }
 
     public static final IAttachmentSerializer<CompoundTag, SanityComponent> SERIALIZER =

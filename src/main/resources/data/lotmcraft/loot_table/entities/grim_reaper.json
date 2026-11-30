@@ -210,6 +210,21 @@
           "chance": 0.32
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:soul_stone_from_a_demon_of_souls"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ]
     }
   ],
   "random_sequence": "lotmcraft:entities/grim_reaper"

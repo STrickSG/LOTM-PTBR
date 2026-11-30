@@ -1,56 +1,64 @@
 package de.jakob.lotm.beyonders.abilities.abyss.passives;
 
-import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
+import de.jakob.lotm.beyonders.corruption.source.AbilityCorruptionSource;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
+import java.util.Set;
+
 
 public class SinLordAbility extends PassiveAbility {
-    private static final int REQUIRED_KILLS = 50;
-    private static final double RANGE = 16.0D;
-    private static final float SANITY_DAMAGE = 0.001f;
+    private static final double NEAR_RANGE = 30.0D;
+    private static final double LOOK_RANGE = 128.0D;
+    private static final double LOOK_COS = Math.cos(Math.toRadians(15.0));
+
+    private static final float CORRUPTION_PER_TICK = 2f;
+    private static final String CORRUPTION_PATHWAY = "abyss";
+    private static final Set<String> EXEMPT_PATHWAYS = Set.of("sun", "twilight_giant", "abyss");
+
     public SinLordAbility(String id) {
         super(id);
     }
+
     @Override
-    public Map<String, Integer> getRequirements() {return Map.of("abyss",1);}
+    public Map<String, Integer> getRequirements() {
+        return Map.of("abyss", 1);
+    }
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        if (level.isClientSide()) {return;}
-        ServerLevel serverLevel = (ServerLevel) level;
-        for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(RANGE), target -> target != entity && target.isAlive() && hasEnoughKills(target) && !(("abyss".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 2)||("sun".equals(BeyonderData.getPathway(target)) && BeyonderData.getSequence(target) <= 4)) && getPlayerKills(target) >= getPlayerKills(entity))) {
+        if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) return;
+
+        for (ServerPlayer target : serverLevel.players()) {
+            if (target == entity || !target.isAlive() || target.isSpectator()) continue;
+            if (isExempt(entity, target)) continue;
             if (!AbilityUtil.mayTarget(entity, target)) continue;
-            target.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference(SANITY_DAMAGE * getKillMultiplier(target), target, BeyonderData.getSequence(entity), BeyonderData.getSequence(target));
+
+            if (isNear(entity, target) || isLookingAt(entity, target)) {
+                AbilityCorruptionSource.specificPathway(entity, target, CORRUPTION_PER_TICK, CORRUPTION_PATHWAY);
+            }
         }
     }
-    private static boolean hasEnoughKills(LivingEntity entity) {
-        if (!(entity instanceof Player player)) {return false;}
-        return getPlayerKills(player) >= REQUIRED_KILLS;
+
+    private static boolean isNear(LivingEntity monarch, LivingEntity target) {
+        return monarch.distanceTo(target) <= NEAR_RANGE;
     }
-    private static int getPlayerKills(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player)) {
-            return 0;
-        }
-        int playerKills = player.getStats().getValue(Stats.CUSTOM, Stats.PLAYER_KILLS);
-        int villagerKills = player.getStats().getValue(Stats.ENTITY_KILLED, EntityType.VILLAGER);
-        int beyonderKills = player.getStats().getValue(Stats.ENTITY_KILLED, BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("lotmcraft:beyonder_npc")));
-        return playerKills + (villagerKills / 40) + (beyonderKills / 20);
+    private static boolean isLookingAt(LivingEntity monarch, LivingEntity target) {
+        if (monarch.distanceTo(target) > LOOK_RANGE) return false;
+        Vec3 toMonarch = monarch.getEyePosition().subtract(target.getEyePosition());
+        if (toMonarch.lengthSqr() < 1.0E-6) return true;
+        if (target.getLookAngle().dot(toMonarch.normalize()) < LOOK_COS) return false;
+        return target.hasLineOfSight(monarch);
     }
-    private static float getKillMultiplier(LivingEntity target) {
-        if (!(target instanceof ServerPlayer player)) {return 1.0f;}
-        int kills = getPlayerKills(player);
-        return Math.max(kills / REQUIRED_KILLS, 1);
+    private static boolean isExempt(LivingEntity sovereign , LivingEntity target) {
+        if (!EXEMPT_PATHWAYS.contains(BeyonderData.getPathway(target))) return false;
+        return BeyonderData.getSequence(target) <= BeyonderData.getSequence(sovereign );
     }
 }

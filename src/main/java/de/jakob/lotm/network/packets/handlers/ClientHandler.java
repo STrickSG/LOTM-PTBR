@@ -1018,6 +1018,11 @@ public class ClientHandler {
         player.getPersistentData().put(
                 ActingCapHelper.MISSED_ACTING_KEY, packet.missedActing());
     }
+    public static void handleSanityCapPacket(float penalty) {
+        net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return;
+        player.getPersistentData().putFloat(de.jakob.lotm.util.helper.SanityCapHelper.PENALTY_KEY, penalty);
+    }
 
     public static void handleApotheosisPacket(SyncApotheosisPacket packet) {
         ClientLevel level = Minecraft.getInstance().level;

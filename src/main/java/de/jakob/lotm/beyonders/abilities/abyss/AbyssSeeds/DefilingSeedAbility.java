@@ -342,13 +342,15 @@ public class DefilingSeedAbility extends SelectableAbility {
         if (host == null || !(host.level() instanceof ServerLevel level)) return;
         MinecraftServer server = level.getServer();
         UUID identity = MaliceSeedAbility.getMaliceIdentity(host);
+        if (identity == null) return;
         DefilingSeedData data = DefilingSeedData.get(server);
         CompoundTag seeds = data.getSeeds(identity);
-        if (seeds.isEmpty()) return;
+        if (seeds == null || seeds.isEmpty()) return;
         boolean changed = false;
-        for (String key : seeds.getAllKeys()) {
+        for (String key : new ArrayList<>(seeds.getAllKeys())) {
             CompoundTag seed = seeds.getCompound(key);
-            if (seed.getBoolean("sprouted") || seed.getInt("desire") != desire.ordinal()) continue;
+            if (seed.getBoolean("sprouted")) continue;
+            if (seed.getInt("desire") != desire.ordinal()) continue;
             addGrowth(host, seed, amount);
             seeds.put(key, seed);
             changed = true;

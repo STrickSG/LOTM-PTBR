@@ -43,6 +43,7 @@ public final class PetrifyStacks {
             "twilight_giant", 0.3,
             "death", 0.2,
             "mother", 0.2,
+            "abyss",0.2,
             "sun", 0.15,
             "black_emperor", 0.1);
     private static final Set<String> WARDING_FLAGS = Set.of("purification", "purification_holy", "light_strong", "petrification");

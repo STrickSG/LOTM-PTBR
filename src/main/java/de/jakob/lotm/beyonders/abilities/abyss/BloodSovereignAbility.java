@@ -6,10 +6,6 @@ import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.network.PacketHandler;
-import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -20,36 +16,51 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.joml.Vector3f;
 
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class BloodSovereignAbility extends SelectableAbility {
 
-    private static final DustParticleOptions BLOOD_RED =
-            new DustParticleOptions(new Vector3f(0.72f, 0.00f, 0.05f), 3.0f);
-    private static final DustParticleOptions BLOOD_MID =
-            new DustParticleOptions(new Vector3f(0.50f, 0.00f, 0.03f), 2.0f);
-    private static final DustParticleOptions BLOOD_DARK =
-            new DustParticleOptions(new Vector3f(0.28f, 0.00f, 0.02f), 1.5f);
-    private static final DustParticleOptions CORRODE_YELLOW =
-            new DustParticleOptions(new Vector3f(0.88f, 0.72f, 0.0f), 1.8f);
-    private static final DustParticleOptions CORRODE_DARK =
-            new DustParticleOptions(new Vector3f(0.50f, 0.35f, 0.0f), 1.2f);
+    private static final DustParticleOptions BLOOD_RED = new DustParticleOptions(new Vector3f(0.72f, 0.00f, 0.05f), 3.0f);
+    private static final DustParticleOptions BLOOD_DARK = new DustParticleOptions(new Vector3f(0.28f, 0.00f, 0.02f), 1.5f);
+    private static final DustParticleOptions CORRODE_YELLOW = new DustParticleOptions(new Vector3f(0.88f, 0.72f, 0.0f), 1.8f);
+    private static final DustParticleOptions CORRODE_DARK = new DustParticleOptions(new Vector3f(0.50f, 0.35f, 0.0f), 1.2f);
+
+    // Blood Spike
+    private static final float SPIKE_COST = 150f;
+    private static final float SPIKE_DAMAGE = 36f;
+    private static final int SPIKE_RANGE = 40;
+    private static final int DOMAIN_SPIKE_LIMIT = 20;
+    private static final float DOMAIN_SPIKE_DAMAGE = 30f;
+
+    // Bloody Chains
+    private static final float CHAINS_COST = 200f;
+    private static final double TETHER_RADIUS = 10;
+    private static final int TETHER_TICKS = 20 * 8;
+    private static final int SEAL_TICKS = 20 * 5;
+
+    private record Bind(UUID target, UUID caster, ServerLevel level, long end, boolean seal) {}
 
     private static final Set<UUID> corrodedEntities = new HashSet<>();
+    private static final List<Bind> BINDS = new CopyOnWriteArrayList<>();
 
     public BloodSovereignAbility(String id) {
         super(id, 12f, "blood", "corruption");
@@ -79,7 +90,9 @@ public class BloodSovereignAbility extends SelectableAbility {
     protected String[] getAllAbilityNames() {
         return new String[]{
                 "ability.lotmcraft.blood_sovereign.surge",
-                "ability.lotmcraft.blood_sovereign.corrosion"
+                "ability.lotmcraft.blood_sovereign.corrosion",
+                "ability.lotmcraft.blood_sovereign.spike",
+                "ability.lotmcraft.blood_sovereign.chains"
         };
     }
 
@@ -89,13 +102,17 @@ public class BloodSovereignAbility extends SelectableAbility {
         switch (abilityIndex) {
             case 0 -> castBloodSurge(serverLevel, entity);
             case 1 -> castBloodCorrosion(serverLevel, entity);
+            case 2 -> castBloodSpike(serverLevel, entity);
+            case 3 -> castBloodyChains(serverLevel, entity);
         }
     }
 
+    // ======================= Blood Surge =======================
+
     private void castBloodSurge(ServerLevel level, LivingEntity entity) {
         Vec3 center = entity.position().add(0, 1, 0);
-        double range = 25 * multiplier(entity);
-        float damage = baseDamage;
+        double range = 25 * multiplier(entity) * BloodDomainAbility.rangeBoost(entity);   // enhanced in own domain
+        float damage = baseDamage * BloodDomainAbility.damageBoost(entity);
         int seq = AbilityUtil.getSeqWithArt(entity, this);
 
         level.playSound(null, BlockPos.containing(center),
@@ -145,6 +162,8 @@ public class BloodSovereignAbility extends SelectableAbility {
         }, level);
     }
 
+    // ======================= Blood Corrosion =======================
+
     private void castBloodCorrosion(ServerLevel level, LivingEntity entity) {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, 30, 2.0f);
         if (target == null) {
@@ -168,7 +187,7 @@ public class BloodSovereignAbility extends SelectableAbility {
         ParticleUtil.spawnParticles(level, ParticleTypes.DAMAGE_INDICATOR,
                 target.position().add(0, 1, 0), 30, 0.6, 0.10);
 
-        float damage = baseDamage / 12;
+        float damage = baseDamage / 12 * BloodDomainAbility.damageBoost(entity);
         AtomicInteger pulseCount = new AtomicInteger(0);
         final double[] helixAngleOffset = {0.0};
 
@@ -239,6 +258,194 @@ public class BloodSovereignAbility extends SelectableAbility {
                 }, () -> corrodedEntities.remove(target.getUUID()),
                 level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
     }
+
+    // ======================= Blood Spike =======================
+
+    private void castBloodSpike(ServerLevel level, LivingEntity entity) {
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        BloodDomainAbility.Domain domain = BloodDomainAbility.domainOf(entity);
+        if (domain != null) domainSpikes(level, entity, domain, seq);
+        else singleSpike(level, entity, seq);
+    }
+
+    private void singleSpike(ServerLevel level, LivingEntity entity, int seq) {
+        if (!spendBlood(entity, SPIKE_COST)) return;
+
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, SPIKE_RANGE, 1.5f);
+        Vec3 from = entity.getEyePosition().add(0, -0.3, 0);
+        Vec3 to = target != null
+                ? target.position().add(0, target.getBbHeight() / 2, 0)
+                : entity.getEyePosition().add(entity.getLookAngle().scale(SPIKE_RANGE));
+
+        int steps = (int) (from.distanceTo(to) * 2);
+        for (int i = 0; i <= steps; i++) {
+            Vec3 p = from.lerp(to, i / (double) Math.max(1, steps));
+            level.sendParticles(BLOOD_RED, p.x, p.y, p.z, 2, 0.04, 0.04, 0.04, 0);
+            if (i % 3 == 0) level.sendParticles(BLOOD_DARK, p.x, p.y, p.z, 1, 0.08, 0.08, 0.08, 0);
+        }
+        level.playSound(null, BlockPos.containing(from), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 2f, 0.5f);
+
+        if (target != null && canHit(entity, target, seq)) {
+            target.hurt(ModDamageTypes.source(level, ModDamageTypes.CORROSION, entity), SPIKE_DAMAGE);
+            level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, to.x, to.y, to.z, 10, 0.4, 0.3, 0.4, 0.05);
+        }
+    }
+
+
+    /** Inside the domain, spikes erupt at random positions throughout the blood field. */
+    private void domainSpikes(ServerLevel level, LivingEntity entity, BloodDomainAbility.Domain domain, int seq) {
+        List<LivingEntity> targets = AbilityUtil.getNearbyEntities(entity, level, domain.center(), BloodDomainAbility.RADIUS)
+                .stream()
+                .filter(domain::contains)
+                .filter(t -> canHit(entity, t, seq))
+                .limit(DOMAIN_SPIKE_LIMIT)
+                .toList();
+        if (targets.isEmpty()) {
+            return;
+        }
+        if (!spendBlood(entity, SPIKE_COST)) return;
+        float damage = DOMAIN_SPIKE_DAMAGE * BloodDomainAbility.DAMAGE_BOOST;
+        for (int i = 0; i < DOMAIN_SPIKE_LIMIT; i++) {
+            // Random position within the domain radius.
+            double angle = level.random.nextDouble() * Math.PI * 2;
+            double radius = Math.sqrt(level.random.nextDouble()) * BloodDomainAbility.RADIUS;
+            double x = domain.center().x + Math.cos(angle) * radius;
+            double z = domain.center().z + Math.sin(angle) * radius;
+            // Find the ground.
+            BlockPos ground = BlockPos.containing(x, domain.center().y, z);
+            while (level.isEmptyBlock(ground) && ground.getY() > level.getMinBuildHeight()) {
+                ground = ground.below();
+            }
+            Vec3 base = Vec3.atBottomCenterOf(ground.above());
+            // Telegraph ring.
+            for (int j = 0; j < 20; j++) {
+                double a = j / 20.0 * Math.PI * 2;
+                level.sendParticles(BLOOD_RED,
+                        base.x + Math.cos(a), base.y + 0.1,
+                        base.z + Math.sin(a), 1, 0, 0, 0, 0);
+            }
+            ServerScheduler.scheduleDelayed(10, () -> {
+                // Spawn spike.
+                for (int y = 0; y < 12; y++) {
+                    double w = 0.5 * (1 - y / 12.0);
+                    level.sendParticles(BLOOD_RED, base.x, base.y + y * 0.3, base.z, 4, w, 0.05, w, 0);
+                    level.sendParticles(BLOOD_DARK, base.x, base.y + y * 0.3, base.z, 2, w, 0.05, w, 0);
+                }
+                level.playSound(null, BlockPos.containing(base),
+                        SoundEvents.POINTED_DRIPSTONE_LAND,
+                        SoundSource.PLAYERS, 2f, 0.5f);
+                // Damage nearby enemies.
+                AABB damageArea = new AABB(base, base).inflate(1.5, 2.0, 1.5);
+                for (LivingEntity target : level.getEntitiesOfClass(
+                        LivingEntity.class, damageArea,
+                        t -> t.isAlive() && t != entity && canHit(entity, t, seq))) {
+
+                    target.hurt(ModDamageTypes.source(level, ModDamageTypes.CORROSION, entity), damage);
+                    target.setDeltaMovement(target.getDeltaMovement().add(0, 0.6, 0));
+                    target.hurtMarked = true;
+                }
+            }, level);
+        }
+    }
+
+
+    // ======================= Bloody Chains =======================
+
+    private void castBloodyChains(ServerLevel level, LivingEntity entity) {
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        BloodDomainAbility.Domain domain = BloodDomainAbility.domainOf(entity);
+        boolean seal = domain != null;
+        List<LivingEntity> targets;
+
+        if (seal) {
+            targets = AbilityUtil.getNearbyEntities(entity, level, domain.center(), BloodDomainAbility.RADIUS)
+                    .stream().filter(domain::contains).filter(t -> canHit(entity, t, seq)).toList();
+        } else {
+            LivingEntity t = AbilityUtil.getTargetEntity(entity, 30, 2.0f);
+            targets = (t != null && canHit(entity, t, seq)) ? List.of(t) : List.of();
+        }
+        if (targets.isEmpty()) {
+            AbilityUtil.sendActionBar(entity,
+                    Component.translatable("ability.lotmcraft.blood_sovereign.no_target")
+                            .withColor(0xFFa3070c));
+            return;
+        }
+        if (!spendBlood(entity, CHAINS_COST)) return;
+
+        long end = level.getGameTime() + (seal ? SEAL_TICKS : TETHER_TICKS);
+        for (LivingEntity t : targets) {
+            BINDS.removeIf(b -> b.target().equals(t.getUUID()));
+            BINDS.add(new Bind(t.getUUID(), entity.getUUID(), level, end, seal));
+            level.playSound(null, BlockPos.containing(t.position()),
+                    SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 2f, 0.5f);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (BINDS.isEmpty()) return;
+        for (Bind b : BINDS) {
+            ServerLevel level = b.level();
+            long now = level.getGameTime();
+            Entity te = level.getEntity(b.target());
+            Entity ce = level.getEntity(b.caster());
+            if (!(te instanceof LivingEntity t) || !t.isAlive() || ce == null || !ce.isAlive() || now >= b.end()) {
+                BINDS.remove(b);
+                continue;
+            }
+            if (b.seal()) sealMovement(t);
+            else tether(t, ce);
+            if (now % 4 == 0) chainParticles(level, t, ce, b.seal());
+        }
+    }
+
+    /** Full movement seal: no walking, no jumping. */
+    private static void sealMovement(LivingEntity t) {
+        Vec3 m = t.getDeltaMovement();
+        t.setDeltaMovement(0, Math.min(0, m.y), 0);
+        t.hurtMarked = true;
+        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 7, false, false));
+    }
+
+    /** Soft leash: yanks the target back whenever it passes the radius around the caster. */
+    private static void tether(LivingEntity t, Entity caster) {
+        Vec3 toCaster = caster.position().subtract(t.position());
+        double dist = toCaster.length();
+        if (dist <= TETHER_RADIUS) return;
+        double pull = Math.min(2.0, 0.4 + (dist - TETHER_RADIUS) * 0.35);
+        t.setDeltaMovement(toCaster.normalize().scale(pull));
+        t.hurtMarked = true;
+        t.fallDistance = 0;
+    }
+
+    private static void chainParticles(ServerLevel level, LivingEntity t, Entity caster, boolean seal) {
+        if (seal) {
+            for (int y = 0; y < 8; y++) {
+                level.sendParticles(BLOOD_DARK, t.getX(), t.getY() + y * 0.25, t.getZ(), 2, 0.3, 0.02, 0.3, 0);
+            }
+            return;
+        }
+        Vec3 a = caster.position().add(0, caster.getBbHeight() * 0.6, 0);
+        Vec3 b = t.position().add(0, t.getBbHeight() * 0.6, 0);
+        int steps = (int) Math.max(2, a.distanceTo(b) * 2);
+        for (int i = 0; i <= steps; i++) {
+            Vec3 p = a.lerp(b, i / (double) steps);
+            level.sendParticles(i % 2 == 0 ? BLOOD_DARK : BLOOD_RED, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0);
+        }
+    }
+
+    // ======================= shared helpers =======================
+
+    private static boolean canHit(LivingEntity caster, LivingEntity t, int seq) {
+        return AbilityUtil.mayDamage(caster, t)
+                && !AbilityUtil.isTargetSignificantlyStronger(seq, BeyonderData.getSequence(t));
+    }
+
+    /** Players pay Undying Blood (discounted in their domain); NPCs cast for free. */
+    private static boolean spendBlood(LivingEntity entity, float baseCost) {
+        return !(entity instanceof ServerPlayer player) || BloodDomainAbility.spend(player, baseCost);
+    }
+
     @SubscribeEvent
     public static void onTargetDeath(LivingDeathEvent event) {
         corrodedEntities.remove(event.getEntity().getUUID());

@@ -1,0 +1,9 @@
+{
+  "vertex": "ldlib2:fast_blit",
+  "fragment": "abysskingdom:postfx/sf_abyss_shock",
+  "samplers": [ { "name": "DiffuseSampler" } ],
+  "uniforms": [
+    { "name": "GameTime", "type": "float", "count": 1, "values": [0] },
+    { "name": "Strength", "type": "float", "count": 1, "values": [0] }
+  ]
+}

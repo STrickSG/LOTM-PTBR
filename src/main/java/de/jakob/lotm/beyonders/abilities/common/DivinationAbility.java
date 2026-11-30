@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.common;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.abyss.CorruptingVoiceAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAbility;
@@ -253,6 +254,7 @@ public class DivinationAbility extends SelectableAbility {
         if(level.isClientSide) return;
 
         if(!(entity instanceof ServerPlayer player)) return;
+        CorruptingVoiceAbility.onAntiDivination(player);
 
         level.playSound(null,
                 player.blockPosition(),

@@ -7,6 +7,7 @@ import de.jakob.lotm.network.packets.toClient.CharmPullPacket;
 import de.jakob.lotm.network.packets.toServer.RenameArtifactDesignPacket;
 import de.jakob.lotm.network.packets.toClient.OpenArtifactDesignNamePacket;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.abyss.evil.CourtNetwork;
 import de.jakob.lotm.network.packets.toServer.CreateContractPayload;
 import de.jakob.lotm.network.packets.toClient.*;
 import de.jakob.lotm.network.packets.toServer.*;
@@ -39,6 +40,7 @@ public class PacketHandler {
 
         registerClientPackets(registrar);
 
+        DangerPremonitionPacket.register(registrar);
     }
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
@@ -916,6 +918,16 @@ public class PacketHandler {
                 FearAuraDelayPacket::handle
         );
         registrar.playToClient(
+                SyncSanityCapPacket.TYPE,
+                SyncSanityCapPacket.STREAM_CODEC,
+                SyncSanityCapPacket::handle
+        );
+        registrar.playToClient(
+                CourtNetwork.OpenScreen.TYPE,
+                CourtNetwork.OpenScreen.STREAM_CODEC,
+                CourtNetwork.OpenScreen::handle
+        );
+        registrar.playToClient(
                 SyncControlsInversionPacket.TYPE,
                 SyncControlsInversionPacket.STREAM_CODEC,
                 SyncControlsInversionPacket::handle
@@ -1575,6 +1587,11 @@ public class PacketHandler {
                 StruggleInFilthPacket.TYPE,
                 StruggleInFilthPacket.STREAM_CODEC,
                 StruggleInFilthPacket::handle
+        );
+        registrar.playToServer(
+                CourtNetwork.Action.TYPE,
+                CourtNetwork.Action.STREAM_CODEC,
+                CourtNetwork.Action::handle
         );
         registrar.playToServer(
                 RequestCorruptionPacket.TYPE,

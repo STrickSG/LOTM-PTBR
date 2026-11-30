@@ -20,10 +20,10 @@ public class ModFilth {
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(BuiltInRegistries.FLUID, LOTMCraft.MOD_ID);
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(LOTMCraft.MOD_ID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(LOTMCraft.MOD_ID);
-    public static final DeferredHolder<FluidType, FluidType> LIQUID_FILTH_TYPE = FLUID_TYPES.register("liquid_filth", () -> new FluidType(FluidType.Properties.create().descriptionId("block.lotmcraft.liquid_filth").canSwim(true).canDrown(false).canConvertToSource(true).fallDistanceModifier(0.0f).density(2000).viscosity(3000)));
+    public static final DeferredHolder<FluidType, FluidType> LIQUID_FILTH_TYPE = FLUID_TYPES.register("liquid_filth", () -> new FluidType(FluidType.Properties.create().descriptionId("block.lotmcraft.liquid_filth").lightLevel(3)  .canSwim(true).canDrown(false).canConvertToSource(true).fallDistanceModifier(0.0f).density(2000).viscosity(3000)));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> SOURCE = FLUIDS.register("liquid_filth", () -> new BaseFlowingFluid.Source(ModFilth.PROPERTIES));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING = FLUIDS.register("flowing_liquid_filth", () -> new BaseFlowingFluid.Flowing(ModFilth.PROPERTIES));
-    public static final DeferredBlock<LiquidBlock> BLOCK = BLOCKS.register("liquid_filth", () -> new LiquidBlock(SOURCE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_BLACK)));
+    public static final DeferredBlock<LiquidBlock> BLOCK = BLOCKS.register("liquid_filth", () -> new LiquidBlock(SOURCE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_BLACK).lightLevel(state -> 8).emissiveRendering((state, level, pos) -> true) ));
     private static final BaseFlowingFluid.Properties PROPERTIES = new BaseFlowingFluid.Properties(LIQUID_FILTH_TYPE, SOURCE, FLOWING)
             .block(BLOCK)
             .slopeFindDistance(8)

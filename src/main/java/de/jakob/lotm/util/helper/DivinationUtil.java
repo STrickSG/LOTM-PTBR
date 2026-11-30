@@ -183,6 +183,7 @@ public class DivinationUtil {
     private static int getLowerSequenceConcealmentPower(String pathway) {
         return switch (pathway) {
             case "demoness" -> 1;
+            case "abyss" -> 1;
             default -> 0;
         };
     }
@@ -207,6 +208,7 @@ public class DivinationUtil {
             case "visionary" -> 3;
             case "darkness" -> 3;
             case "wheel_of_fortune" -> 3;
+            case "abyss" -> 3;
             default -> 2;
         };
     }
@@ -216,6 +218,7 @@ public class DivinationUtil {
             case "fool" -> 5;
             case "visionary" -> 5;
             case "darkness" -> 5;
+            case "abyss" -> 5;
             default -> 4;
         };
     }

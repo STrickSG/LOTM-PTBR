@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness;
 
 import de.jakob.lotm.attachments.TransformationComponent;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.MaliceAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.common.Enthrallment;
 import net.minecraft.world.phys.Vec3;
 import de.jakob.lotm.util.helper.AllyUtil;
@@ -124,6 +125,12 @@ public class CharmAbility extends ToggleAbility {
         for (LivingEntity viewer : serverLevel.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(RANGE),
                 living -> living != entity && living.isAlive() && !living.isSpectator() && living.distanceTo(entity) <= RANGE)) {
             if (AllyUtil.areAllies(entity, viewer)) continue;
+            if (MaliceAuthorityAbility.isActiveFor(viewer)) {
+                if (viewer instanceof ServerPlayer player && looksAt(viewer, entity, 0)) {
+                    PacketHandler.sendToPlayer(player, new CharmPullPacket(entity.getId(), 0.5f, false));
+                }
+                continue;
+            }
             if ((looksAt(viewer, entity, 0.95) || shadowed && viewer.distanceTo(entity) <= 6) && CharmStacks.stacks(viewer) < cap) {
                 if (level.random.nextDouble() >= AbilityUtil.getSequenceResistanceFactor(sequence, BeyonderData.getSequence(viewer))
                         && CharmStacks.charm(entity, viewer, sequence, false, false) == CharmStacks.Result.CHARMED) {
