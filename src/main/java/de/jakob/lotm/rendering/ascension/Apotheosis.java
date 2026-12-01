@@ -330,7 +330,8 @@ public class Apotheosis {
     }
 
     private void onPhase(Phase p) {
-        ApotheosisClient.subtitle(this, "lotm.apotheosis.subtitle." + p.name().toLowerCase(), false);
+        // Divinity passes without a title
+        if (p != Phase.DIVINITY) ApotheosisClient.subtitle(this, "lotm.apotheosis.subtitle." + p.name().toLowerCase(), false);
         switch (p) {
             case CONVERGENCE -> globalSound(SoundEvents.END_PORTAL_FRAME_FILL, 1f, 0.5f, 0.1f);
             case DIVINITY -> {

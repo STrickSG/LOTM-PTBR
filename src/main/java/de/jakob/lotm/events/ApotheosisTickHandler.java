@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ApotheosisComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.UniquenessComponent;
+import de.jakob.lotm.beyonders.abilities.common.MythicalCreatureFormAbility;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.AscensionVisualPacket;
 import de.jakob.lotm.network.packets.toClient.ChangePlayerPerspectivePacket;
@@ -107,6 +108,7 @@ public class ApotheosisTickHandler {
 
         if (!preview) {
             BeyonderData.setBeyonder(player, pathway, 0);
+            ((MythicalCreatureFormAbility) LOTMCraft.abilityHandler.getById("mythical_creature_form_ability")).useAbility(level, player);
 
             UniquenessComponent comp = player.getData(ModAttachments.UNIQUENESS_COMPONENT);
             comp.setHasUniqueness(false);
