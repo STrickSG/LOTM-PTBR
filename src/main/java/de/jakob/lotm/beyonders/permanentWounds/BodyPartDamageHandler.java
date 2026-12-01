@@ -1,12 +1,14 @@
 package de.jakob.lotm.beyonders.permanentWounds;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
@@ -20,9 +22,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.BiPredicate;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
@@ -33,6 +33,7 @@ public final class BodyPartDamageHandler {
     private static final double BEHIND_DOT = -0.3;
     private static final double LEG_FRACTION = 0.45;
     private static final float ARM_TORSO_THRESHOLD = 0.5f;
+    private static final float SEVER_CHANCE = 0.05f;
     private static final ThreadLocal<Targeted> TARGETED = new ThreadLocal<>();
     private static final List<List<WoundData.BodyPart>> MOB_HIT_GROUPS = List.of(
             List.of(WoundData.BodyPart.LEFT_LEG, WoundData.BodyPart.RIGHT_LEG),
@@ -54,6 +55,9 @@ public final class BodyPartDamageHandler {
 
     public static boolean hurtPart(LivingEntity target, DamageSource source, float amount, WoundData.BodyPart part, boolean destroys) {
         return hurtTargeted(target, source, amount, new Targeted(List.of(part), destroys));
+    }
+    private static boolean isPhysical(DamageSource source) {
+        return !(source.is(ModDamageTypes.SOUL) || source.is(ModDamageTypes.MIND));
     }
 
     public static boolean hurtSpread(LivingEntity target, DamageSource source, float amount) {
@@ -134,6 +138,7 @@ public final class BodyPartDamageHandler {
     public static void onDamage(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
         if (!Wounds.enabled(player.level()) || event.getNewDamage() <= 0) return;
+        if (!isPhysical(event.getSource())) return;
         Targeted targeted = TARGETED.get();
         WoundData data = Wounds.get(player);
         List<WoundData.BodyPart> parts = targeted != null ? targeted.parts() : route(player, event.getSource(), data);
@@ -141,6 +146,8 @@ public final class BodyPartDamageHandler {
         float maxHealth = player.getMaxHealth();
         boolean torsoHit = parts.contains(WoundData.BodyPart.TORSO);
         float torsoBefore = data.health(WoundData.BodyPart.TORSO);
+        Map<WoundData.BodyPart, Float> before = new EnumMap<>(WoundData.BodyPart.class);
+        for (WoundData.BodyPart part : parts) before.put(part, data.health(part));
         List<WoundData.Injury> rolled = new ArrayList<>();
         for (WoundData.BodyPart part : parts) {
             if (data.severed(part)) continue;
@@ -154,6 +161,14 @@ public final class BodyPartDamageHandler {
             wounds.injuries().addAll(rolled);
             wounds.clampHealth();
         });
+        // 5% chance to sever each part that was just reduced to 0 by this hit (forced hits always sever)
+        boolean force = targeted != null && targeted.destroys();
+        WoundData after = Wounds.get(player);
+        for (WoundData.BodyPart part : parts) {
+            if (part == WoundData.BodyPart.TORSO) continue;
+            boolean justDestroyed = before.get(part) > 0f && after.health(part) <= 0f;
+            if (justDestroyed && (force || player.getRandom().nextFloat() < SEVER_CHANCE)) WoundLimbs.allowSever(player, part);
+        }
         DiseaseHandler.onInjuries(player, rolled);
         boolean torsoDestroyed = torsoHit && torsoBefore > 0f && Wounds.get(player).health(WoundData.BodyPart.TORSO) <= 0f;
         if (torsoDestroyed && player.isDeadOrDying() && event.getNewDamage() >= maxHealth) {

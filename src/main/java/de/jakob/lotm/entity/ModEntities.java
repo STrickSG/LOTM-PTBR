@@ -1,11 +1,11 @@
 package de.jakob.lotm.entity;
 
+import de.jakob.lotm.entity.custom.ability_entities.abyss_pathway.*;
 import de.jakob.lotm.entity.custom.ability_entities.demoness_pathway.DemonessSnakeEntity;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
 import de.jakob.lotm.entity.custom.*;
 import de.jakob.lotm.entity.custom.ability_entities.*;
-import de.jakob.lotm.entity.custom.ability_entities.abyss_pathway.AbyssGateEntity;
 import de.jakob.lotm.entity.custom.ability_entities.hanged_man_pathway.*;
 import de.jakob.lotm.entity.custom.ability_entities.darkness_pathway.ConcealedDomainEntity;
 import de.jakob.lotm.entity.custom.ability_entities.darkness_pathway.DarknessPourEntity;
@@ -879,6 +879,60 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .updateInterval(1)
                     .build("abyss_gate"));
+    public static final Supplier<EntityType<BloodSpikeEntity>> BLOOD_SPIKE =
+            ENTITY_TYPES.register("blood_spike", () -> EntityType.Builder.<BloodSpikeEntity>of(BloodSpikeEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSummon()
+                    .noSave()
+                    .build("blood_spike"));
+    public static final Supplier<EntityType<BloodDomainEntity>> BLOOD_DOMAIN =
+            ENTITY_TYPES.register("blood_domain", () -> EntityType.Builder.<BloodDomainEntity>of(BloodDomainEntity::new, MobCategory.MISC)
+                    .sized(20.0F, 1.0F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSummon()
+                    .noSave()
+                    .build("blood_domain"));
+    public static final Supplier<EntityType<BloodBladeEntity>> BLOOD_BLADE =
+            ENTITY_TYPES.register("blood_blade", () -> EntityType.Builder.<BloodBladeEntity>of(BloodBladeEntity::new, MobCategory.MISC)
+                    .sized(3.0F, 5.0F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSummon()
+                    .noSave()
+                    .build("blood_blade"));
+    public static final Supplier<EntityType<BloodChainEntity>> BLOOD_CHAIN =
+            ENTITY_TYPES.register("blood_chain", () -> EntityType.Builder.<BloodChainEntity>of(BloodChainEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSummon()
+                    .noSave()
+                    .build("blood_chain"));
+    public static final Supplier<EntityType<BloodCloneEntity>> BLOOD_CLONE =
+            ENTITY_TYPES.register("blood_clone", () -> EntityType.Builder.<BloodCloneEntity>of(BloodCloneEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSummon()
+                    .noSave()
+                    .build("blood_clone"));
+    public static final Supplier<EntityType<BloodClawEntity>> BLOOD_CLAW =
+            ENTITY_TYPES.register("blood_claw", () -> EntityType.Builder.<BloodClawEntity>of(BloodClawEntity::new, MobCategory.MISC)
+                    .sized(3.0F, 3.0F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSummon()
+                    .noSave()
+                    .build("blood_claw"));
     public static final DeferredHolder<EntityType<?>, EntityType<de.jakob.lotm.entity.custom.uniqueness.UniquenessEntity>> UNIQUENESS_ENTITY =
             ENTITY_TYPES.register("uniqueness_entity", () ->
                     EntityType.Builder.<de.jakob.lotm.entity.custom.uniqueness.UniquenessEntity>of(

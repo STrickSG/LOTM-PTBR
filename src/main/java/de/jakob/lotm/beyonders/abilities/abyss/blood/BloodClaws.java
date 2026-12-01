@@ -3,6 +3,8 @@ package de.jakob.lotm.beyonders.abilities.abyss.blood;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.UndyingBloodAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.entity.custom.ability_entities.abyss_pathway.BloodClawEntity;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -40,7 +42,7 @@ public class BloodClaws {
     public static final float DAMAGE_MULT = 1.5f;
     public static final int MAX_CHARGES = 3;
     public static final float SPIRIT_PER_HIT = 60f;
-    public static final float MIN_FIST_DAMAGE = 18f;
+    public static final float MIN_FIST_DAMAGE = 14f;
     public static final float BLOOD_PER_DAMAGE = 0.5f;
     public static final double PROJECTILE_RANGE = 2;
     public static final double PROJECTILE_WIDTH = 1.0;
@@ -123,11 +125,8 @@ public class BloodClaws {
     private static int fireProjectile(ServerLevel level, ServerPlayer attacker, LivingEntity primary, float damage, boolean bloody) {
         Vec3 origin = attacker.getEyePosition();
         Vec3 dir = attacker.getLookAngle();
-        DustParticleOptions dust = bloody ? BLOOD : FILTH;
-        for (int i = 0; i <= PROJECTILE_RANGE * 4; i++) {
-            Vec3 p = origin.add(dir.scale(i * 0.25));
-            level.sendParticles(dust, p.x, p.y - 0.2, p.z, 2, 0.05, 0.05, 0.05, 0);
-        }
+        spawnAirSlash(level, attacker, bloody ? 1.3f : 1.1f);   // replaces the old dust line
+
         int hits = 0;
         List<LivingEntity> nearby = AbilityUtil.getNearbyEntities(attacker, level, attacker.position(), PROJECTILE_RANGE + 1);
         IN_CLAW_HIT.set(true);
@@ -157,6 +156,20 @@ public class BloodClaws {
         if (current < BloodClaws.SPIRIT_PER_HIT) return false;
         BeyonderData.setSpirituality(player, current - BloodClaws.SPIRIT_PER_HIT);
         return true;
+    }
+    private static void spawnAirSlash(ServerLevel level, ServerPlayer attacker, float scale) {
+        Vec3 look = attacker.getLookAngle();
+        Vec3 c = attacker.getEyePosition().add(look.scale(PROJECTILE_RANGE * 0.75)).add(0, -0.2, 0);
+
+        // the slash plane faces the attacker; "up" must be perpendicular to the normal
+        Vec3 n = look.scale(-1);
+        Vec3 u = new Vec3(0, 1, 0).subtract(n.scale(n.y));   // remove the component along n
+        u = u.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : u.normalize();
+
+        BloodClawEntity claw = new BloodClawEntity(ModEntities.BLOOD_CLAW.get(), level);
+        claw.setPos(c.x, c.y, c.z);
+        claw.setup(0, -1, Vec3.ZERO, n, u, scale);
+        level.addFreshEntity(claw);
     }
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {

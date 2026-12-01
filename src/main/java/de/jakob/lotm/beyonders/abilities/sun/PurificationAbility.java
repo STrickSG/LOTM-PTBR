@@ -3,6 +3,8 @@ package de.jakob.lotm.beyonders.abilities.sun;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactItem;
+import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
+import de.jakob.lotm.beyonders.corruption.effect.sun.SunMajorEffects;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -25,8 +27,9 @@ import java.util.*;
 
 public class PurificationAbility extends SelectableAbility {
 
-    private static final int ENEMY = 0, ITEM = 1;
+    private static final int ENEMY = 0, ITEM = 1, SELF = 2;
     private static final int COLOR = 0xffd04f;
+    private static final float METER_REDUCTION = 100f;
 
     public PurificationAbility(String id) {
         super(id, 8, "purification", "purification_holy");
@@ -34,6 +37,7 @@ public class PurificationAbility extends SelectableAbility {
         baseDamage = 18f;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(3000f, 1500f, 900f, 650f, 600f));
+        isHoldable(20*50,2);
     }
 
     @Override
@@ -48,16 +52,28 @@ public class PurificationAbility extends SelectableAbility {
 
     @Override
     protected String[] getAllAbilityNames() {
-        return new String[]{"ability.lotmcraft.purification.enemy", "ability.lotmcraft.purification.item"};
+        return new String[]{"ability.lotmcraft.purification.enemy", "ability.lotmcraft.purification.item","ability.lotmcraft.purification.self"};
     }
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int selected) {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        if (selected == ITEM) purifyItem(serverLevel, entity);
-        else purifyEnemy(serverLevel, entity);
+        switch (selected) {
+            case ITEM -> purifyItem(serverLevel, entity);
+            case SELF -> purifySelf(serverLevel, entity);
+            default -> purifyEnemy(serverLevel, entity);
+        }
     }
-
+    private void purifySelf(ServerLevel level, LivingEntity caster) {
+        FxHandler.playOnBody(level, "purification_strike", caster);
+        level.playSound(null, caster.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.5f, 1.8f);
+        level.playSound(null, caster.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5f, 1.2f);
+        SunPurity.purify(caster, caster, 20 * 8, 1);
+        if (caster instanceof ServerPlayer player) {
+            CorruptionHealing.lowerMeter(player, METER_REDUCTION);
+            SunMajorEffects.voluntaryPurge(player);
+        }
+    }
     private void purifyEnemy(ServerLevel level, LivingEntity caster) {
         LivingEntity target = AbilityUtil.getTargetEntity(caster, 16, 2, true);
         if (target == null || AllyUtil.areAllies(caster, target)) {
