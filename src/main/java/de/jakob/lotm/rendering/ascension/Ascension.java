@@ -44,6 +44,8 @@ public class Ascension {
     State state = State.CHANNEL;
     int age;
     int stateAge;
+    // set by the apotheosis, which runs its own soundscape over the long channel
+    boolean quiet;
     private float frozenCharge;
     private double groundY = Double.NaN;
     private Vec3 lastPos = Vec3.ZERO;
@@ -204,8 +206,12 @@ public class Ascension {
         if (level != null) level.addParticle(o, true, p.x, p.y, p.z, vx, vy, vz);
     }
 
+    void setGroundY(double groundY) {
+        this.groundY = groundY;
+    }
+
     public void sound(SoundEvent s, float volume, float pitch) {
-        if (level == null) return;
+        if (level == null || (quiet && state == State.CHANNEL)) return;
         Vec3 c = center();
         level.playLocalSound(c.x, c.y, c.z, s, SoundSource.PLAYERS, volume, pitch, false);
     }

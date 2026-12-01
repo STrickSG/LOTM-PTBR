@@ -1,0 +1,41 @@
+{
+  "id": "lotmcraft:veil_of_the_hermit",
+  "discovered_from": "lotmcraft:mystery_pryer_notes",
+  "candle": "minecraft:black_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:ink_sac",
+      "count": 2
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 1
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "The curtain drawn before every eye",
+      "The darkness that rests what has seen too much",
+      "Veil my sight, that I may not see what should not be seen."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 9
+  },
+  "particle_color": {
+    "r": 0.25,
+    "g": 0.15,
+    "b": 0.4
+  },
+  "book_color": "BLACK",
+  "duration_ticks": 160,
+  "failure_chance": 0.05,
+  "backlash": {
+    "type": "spiritual_recoil",
+    "power": 1
+  },
+  "result": {
+    "type": "hermit_veil",
+    "params": {}
+  }
+}

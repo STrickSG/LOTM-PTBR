@@ -142,7 +142,16 @@ public class IngredientDrops {
         m (EntityType.WITHER,          "head_of_a_demon_prince",            0.01f),
         mx("completely_corrupted_divine_creatures", 0.01f, IN_FORSAKEN_LAND),
         mx("abomination_from_a_land_of_ruin_defilement_or_curse", 0.001f, IN_FORSAKEN_LAND),
-        mx("souls_drowning_in_desire",          0.10f, IN_ABYSS)
+        mx("souls_drowning_in_desire",          0.10f, IN_ABYSS),
+        // Hermit
+        m (EntityType.ENDERMAN,        "nightmare_evil_eye_cornea",         0.05f),
+        m (EntityType.WITCH,           "cursed_crystal",                    0.08f),
+        m (EntityType.TURTLE,          "four_eyed_green_turtle_heart",      0.25f),
+        m (EntityType.SHULKER,         "star_patterned_monster_cerebrum",   0.04f),
+        m (EntityType.ELDER_GUARDIAN,  "destiny_crystal",                   0.35f),
+        m (EntityType.GUARDIAN,        "stargazer_eyeballs",                0.03f),
+        m (EntityType.WITHER,          "crystal_of_an_ancient_fantasy_demon", 0.15f),
+        m (EntityType.WARDEN,          "tentacle_of_the_mind_wanderer",     0.08f)
     );
 
     @SubscribeEvent
@@ -305,19 +314,19 @@ public class IngredientDrops {
         ld("ancient_wraith_artifact",               0.25f, "archaeology/trail_ruins_rare"),
         ld("mummy_ashes",                           0.20f, "archaeology/desert_pyramid", "archaeology/desert_well"),
         ld("illusory_chime_tree_fruit",             0.15f, "archaeology/ocean_ruin_warm"),
-            ld("crystal_feather_of_a_murderous_black_crow", 0.50f, "chests/abandoned_mineshaft"),
-            ld("piece_of_ill_gotten_gain",              0.80f, "chests/pillager_outpost", "chests/woodland_mansion"),
-            ld("drops_of_tears_from_a_crime_victim",    0.50f, "chests/pillager_outpost", "chests/woodland_mansion"),
-            ld("bottle_of_blood_from_a_rat_king",       0.50f, "chests/simple_dungeon"),
-            ld("remains_from_a_rat_king",               0.50f, "chests/simple_dungeon"),
-            ld("beak_of_a_man_eating_vulture",          0.20f, "archaeology/desert_pyramid", "archaeology/desert_well"),
-            ld("bottle_of_blood_from_a_shadow_serpent", 0.40f, "chests/ancient_city", "chests/ancient_city_ice_box"),
-            ld("fangs_of_a_shadow_serpent",             0.20f, "chests/ancient_city", "chests/ancient_city_ice_box"),
-            ld ("son_of_sorrows_eyes",                  0.30f, "chests/nether_bridge"),
-            ld("desire_devil_blood",                    0.05f, "chests/bastion_treasure", "chests/bastion_other"),
-            ld("bottle_of_tears_from_those_who_fell_into_despair", 0.20f, "chests/stronghold_corridor", "chests/stronghold_crossing"),
-            ld("native_creature_from_the_sea_of_consciousness",    0.30f, "chests/end_city_treasure"),
-            ld("curse_from_a_demon_of_souls",           0.05f, "chests/stronghold_library")
+        ld("crystal_feather_of_a_murderous_black_crow", 0.50f, "chests/abandoned_mineshaft"),
+        ld("piece_of_ill_gotten_gain",              0.80f, "chests/pillager_outpost", "chests/woodland_mansion"),
+        ld("drops_of_tears_from_a_crime_victim",    0.50f, "chests/pillager_outpost", "chests/woodland_mansion"),
+        ld("bottle_of_blood_from_a_rat_king",       0.50f, "chests/simple_dungeon"),
+        ld("remains_from_a_rat_king",               0.50f, "chests/simple_dungeon"),
+        ld("beak_of_a_man_eating_vulture",          0.20f, "archaeology/desert_pyramid", "archaeology/desert_well"),
+        ld("bottle_of_blood_from_a_shadow_serpent", 0.40f, "chests/ancient_city", "chests/ancient_city_ice_box"),
+        ld("fangs_of_a_shadow_serpent",             0.20f, "chests/ancient_city", "chests/ancient_city_ice_box"),
+        ld ("son_of_sorrows_eyes",                  0.30f, "chests/nether_bridge"),
+        ld("desire_devil_blood",                    0.05f, "chests/bastion_treasure", "chests/bastion_other"),
+        ld("bottle_of_tears_from_those_who_fell_into_despair", 0.20f, "chests/stronghold_corridor", "chests/stronghold_crossing"),
+        ld("native_creature_from_the_sea_of_consciousness",    0.30f, "chests/end_city_treasure"),
+        ld("curse_from_a_demon_of_souls",           0.05f, "chests/stronghold_library")
     );
 
     @SubscribeEvent

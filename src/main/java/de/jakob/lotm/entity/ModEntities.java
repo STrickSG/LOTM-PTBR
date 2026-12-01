@@ -441,6 +441,27 @@ public class ModEntities {
             ENTITY_TYPES.register("war_banner", () -> EntityType.Builder.<WarBannerEntity>of(WarBannerEntity::new, MobCategory.MISC)
                     .sized(1.5f, 4f).build("war_banner"));
 
+    // ---- Hermit ----
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarEntity>> HERMIT_STAR =
+            ENTITY_TYPES.register("hermit_star", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarEntity>of(
+                            de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarEntity::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f).clientTrackingRange(8).updateInterval(2).noSave().fireImmune().build("hermit_star"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarlightAmberEntity>> STARLIGHT_AMBER =
+            ENTITY_TYPES.register("starlight_amber", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarlightAmberEntity>of(
+                            de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarlightAmberEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(8).updateInterval(1).noSave().fireImmune().build("starlight_amber"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarDomeEntity>> STAR_DOME =
+            ENTITY_TYPES.register("star_dome", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarDomeEntity>of(
+                            de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarDomeEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(10).updateInterval(20).noSave().fireImmune().build("star_dome"));
+
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.SpiritBarrierEntity>> SPIRIT_BARRIER =
+            ENTITY_TYPES.register("spirit_barrier", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.SpiritBarrierEntity>of(
+                            de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.SpiritBarrierEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(8).updateInterval(20).noSave().fireImmune().build("spirit_barrier"));
+
     public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.HunterTrapEntity>> HUNTER_TRAP =
             ENTITY_TYPES.register("hunter_trap", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.HunterTrapEntity>of(
                             de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.HunterTrapEntity::new, MobCategory.MISC)

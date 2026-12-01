@@ -44,6 +44,8 @@ public class ModEffects {
             () -> new LoosingControlEffect(MobEffectCategory.HARMFUL, 0x493269)
                     .addAttributeModifier(Attributes.MOVEMENT_SPEED, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "loosing_control"), -.45f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     public static final DeferredHolder<MobEffect, MobEffect> CORRODED = MOB_EFFECTS.register("corroded", CorrodedEffect::new);
+    public static final Holder<MobEffect> KNOWLEDGE_FLOOD = MOB_EFFECTS.register("knowledge_flood", KnowledgeFloodEffect::new);
+
     public static final Holder<MobEffect> CONCEALMENT = MOB_EFFECTS.register("concealment",
             () -> new ConcealmentEffect(MobEffectCategory.BENEFICIAL, 0x161718));
 

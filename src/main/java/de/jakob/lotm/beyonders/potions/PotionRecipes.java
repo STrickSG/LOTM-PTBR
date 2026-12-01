@@ -1283,6 +1283,116 @@ public class PotionRecipes {
                 ))
         ));
 
+// ===== HERMIT =====
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.MYSTERY_PRYER.get(),
+                new ItemStack(ModIngredients.NIGHTMARE_EVIL_EYE_CORNEA.get()),
+                new ItemStack(ModIngredients.CURSED_CRYSTAL.get()),
+                new ItemStack(Items.WRITTEN_BOOK),
+                new ItemStack(ModIngredients.ROSEMARY.get()),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hermit", 9)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.MELEE_SCHOLAR.get(),
+                new ItemStack(ModIngredients.IRON_ARMED_THERIANTHROPE_SPINE.get()),
+                new ItemStack(ModIngredients.FOUR_EYED_GREEN_TURTLE_HEART.get()),
+                new ItemStack(Items.TURTLE_SCUTE),
+                new ItemStack(Items.IRON_NUGGET),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hermit", 8)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.WARLOCK.get(),
+                new ItemStack(ModIngredients.DEER_HEADED_THERIANTHROPE_ANTLERS.get()),
+                new ItemStack(ModIngredients.GRANDMOTHER_GRAY_BIRD_EYEBALL.get()),
+                new ItemStack(Items.FEATHER),
+                new ItemStack(Items.WRITABLE_BOOK),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hermit", 7)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.SCROLLS_PROFESSOR.get(),
+                new ItemStack(ModIngredients.TREANT_PRIEST_TREE_HEART.get()),
+                new ItemStack(ModIngredients.PAPER_DEMON_ILLUSORY_EYE.get()),
+                new ItemStack(de.jakob.lotm.item.HermitItems.BLANK_SCROLL.get()),
+                new ItemStack(Items.PAPER),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hermit", 6)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.CONSTELLATIONS_MASTER.get(),
+                new ItemStack(ModIngredients.STAR_PATTERNED_MONSTER_CEREBRUM.get()),
+                new ItemStack(ModIngredients.DESTINY_CRYSTAL.get()),
+                new ItemStack(Items.MAP),
+                new ItemStack(Items.TORCHFLOWER),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hermit", 5)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.MYSTICOLOGIST.get(),
+                new ItemStack(ModIngredients.SCALP_OF_AN_ARCANE_SPIRIT.get()),
+                new ItemStack(ModIngredients.EYE_OF_EVIL_GODS_PUPIL.get()),
+                new ItemStack(PotionItemHandler.WARLOCK.get()),
+                new ItemStack(Items.ECHO_SHARD),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hermit", 4)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.CLAIRVOYANT.get(),
+                new ItemStack(ModIngredients.STARGAZER_EYEBALLS.get()),
+                new ItemStack(ModIngredients.STARDUST_SKIN_OF_A_TREANT_HIGH_PRIEST.get()),
+                new ItemStack(ModIngredients.SEGMENT_OF_CONCEALED_FATE.get()),
+                new ItemStack(Items.WRITTEN_BOOK),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hermit", 3)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.SAGE.get(),
+                new ItemStack(ModIngredients.CRYSTAL_OF_AN_ANCIENT_FANTASY_DEMON.get()),
+                new ItemStack(ModIngredients.TENTACLE_OF_THE_MIND_WANDERER.get()),
+                new ItemStack(Items.MUSIC_DISC_OTHERSIDE),
+                new ItemStack(Items.TOTEM_OF_UNDYING),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hermit", 2)
+                ))
+        ));
+
+        RECIPES.add(new PotionRecipe(
+                (BeyonderPotion) PotionItemHandler.KNOWLEDGE_EMPEROR.get(),
+                new ItemStack(ModIngredients.BROKEN_CROWN_OF_A_FALLEN_NOBLE.get()),
+                new ItemStack(ModIngredients.ASTRONOMICAL_GEOGRAPHICAL_AND_FOLKLORIC_KNOWLEDGE_OF_THREE_GALAXIES.get()),
+                new ItemStack(Items.CHISELED_BOOKSHELF),
+                new ItemStack(Items.WRITTEN_BOOK),
+                new ItemStack(Objects.requireNonNull(
+                        BeyonderCharacteristicItemHandler
+                                .selectCharacteristicOfPathwayAndSequence("hermit", 1)
+                ))
+        ));
+
 // ===== PARAGON =====
 
         RECIPES.add(new PotionRecipe(

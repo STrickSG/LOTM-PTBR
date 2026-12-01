@@ -162,7 +162,7 @@ public class ActingTaskRegistry {
         register("door", 2, new EventActingTask("use_respawn_anchor", 0.1f, 20 * 20));
         register("door", 2, new EventActingTask("craft_ender_eye", 0.1f, 20 * 20));
 
-        register("door", 1, new EventActingTask("use_door_authority_ability", 0.3f, 20 * 20));
+        register("door", 1, new EventActingTask("use_space_time_labyrinth_ability", 0.3f, 20 * 20));
         register("door", 1, new EventActingTask("stay_awake_through_night", 0.1f, 20 * 30));
         register("door", 1, new EventActingTask("trade_with_villager", 0.1f, 20 * 20));
         register("door", 1, new EventActingTask("stand_at_high_altitude", 0.05f, 20 * 30));
@@ -205,7 +205,7 @@ public class ActingTaskRegistry {
         register("error", 5, new EventActingTask("kill_in_darkness", 0.1f, 20 * 2));
         register("error", 5, new EventActingTask("stand_in_complete_darkness", 0.03f, 20 * 20));
         register("error", 5, new EventActingTask("drink_night_vision_potion", 0.05f, 20 * 10));
-        register("error", 5, new EventActingTask("kill_in_darkness", 0.08f, 20 * 5));
+        register("error", 5, new EventActingTask("open_chest_at_night", 0.06f, 20 * 10));
         register("error", 5, new EventActingTask("pickup_item", 0.04f, 20 * 5));
 
         register("error", 4, new EventActingTask("tame_animal", 0.1f, 20 * 10));
@@ -218,7 +218,7 @@ public class ActingTaskRegistry {
 
         register("error", 3, new EventActingTask("trade_with_villager", 0.15f, 20 * 20));
         register("error", 3, new EventActingTask("attack_stronger_mob", 0.1f, 20 * 5));
-        register("error", 3, new EventActingTask("use_deceit_ability", 0.2f, 20 * 15));
+        register("error", 3, new EventActingTask("use_deceive_minds_ability", 0.2f, 20 * 15));
         register("error", 3, new EventActingTask("interact_with_villager", 0.06f, 20 * 10));
         register("error", 3, new EventActingTask("use_name_tag", 0.05f, 20 * 10));
         register("error", 3, new EventActingTask("place_sign", 0.05f, 20 * 15));
@@ -717,7 +717,7 @@ public class ActingTaskRegistry {
 
         register("abyss", 3, new EventActingTask("kill_strong_mobs", 0.15f, 20 * 5));
         register("abyss", 3, new EventActingTask("place_mob_head", 0.1f, 20 * 10));
-        register("abyss", 3, new EventActingTask("use_fear_aura_ability", 0.2f, 20 * 20));
+        register("abyss", 3, new EventActingTask("use_corrupting_voice_ability", 0.2f, 20 * 20));
         register("abyss", 3, new EventActingTask("place_banner", 0.06f, 20 * 20));
         register("abyss", 3, new EventActingTask("kill_undead", 0.05f, 20 * 5));
 
@@ -725,10 +725,11 @@ public class ActingTaskRegistry {
         register("abyss", 2, new EventActingTask("kill_burning_mob", 0.1f, 20 * 5));
         register("abyss", 2, new EventActingTask("enter_nether", 0.08f, 20 * 30));
         register("abyss", 2, new EventActingTask("kill_boss", 0.15f, 20 * 60));
+        register("abyss", 2, new EventActingTask("use_fear_aura_ability", 0.2f, 20 * 20));
 
         register("abyss", 1, new EventActingTask("kill_strong_mobs", 0.15f, 20 * 5));
         register("abyss", 1, new EventActingTask("place_tnt", 0.1f, 20 * 10));
-        register("abyss", 2, new EventActingTask("use_flames_of_the_abyss_ability", 0.3f, 20 * 20));
+        register("abyss", 1, new EventActingTask("use_flames_of_the_abyss_ability", 0.3f, 20 * 20));
         register("abyss", 1, new EventActingTask("stand_in_complete_darkness", 0.04f, 20 * 20));
         register("abyss", 1, new EventActingTask("kill_boss", 0.2f, 20 * 60));
 
@@ -743,7 +744,7 @@ public class ActingTaskRegistry {
         register("justiciar", 8, new EventActingTask("use_recognition_ability", 0.2f, 20 * 15));
         register("justiciar", 8, new EventActingTask("kill_undead", 0.08f, 20 * 5));
         register("justiciar", 8, new EventActingTask("use_bell", 0.06f, 20 * 10));
-        register("justiciar", 8, new EventActingTask("patrol_ability", 0.05f, 20 * 20));
+        register("justiciar", 8, new EventActingTask("use_jurisdiction_ability", 0.1f, 20 * 20));
 
         register("justiciar", 7, new EventActingTask("use_lectern", 0.15f, 20 * 15));
         register("justiciar", 7, new EventActingTask("use_enchanting_table", 0.05f, 20 * 10));
@@ -773,7 +774,7 @@ public class ActingTaskRegistry {
         register("justiciar", 3, new EventActingTask("kill_strong_mobs", 0.15f, 20 * 5));
         register("justiciar", 3, new EventActingTask("outnumbered_kill", 0.1f, 20 * 5));
         register("justiciar", 3, new EventActingTask("attack_stronger_mob", 0.1f, 20 * 5));
-        register("justiciar", 3, new EventActingTask("use_balancing_ability", 0.2f, 20 * 20));
+        register("justiciar", 3, new EventActingTask("use_delivering_judgment_ability", 0.2f, 20 * 20));
         register("justiciar", 3, new EventActingTask("kill_undead", 0.08f, 20 * 5));
         register("justiciar", 3, new EventActingTask("kill_with_bow", 0.06f, 20 * 5));
 
@@ -794,7 +795,7 @@ public class ActingTaskRegistry {
         register("darkness", 9, new EventActingTask("kill_untargeted_mob", 0.05f, 20 * 5));
         register("darkness", 9, new EventActingTask("stay_awake_through_night", 0.2f, 20 * 30));
         register("darkness", 9, new EventActingTask("stand_in_complete_darkness", 0.03f, 20 * 15));
-        register("darkness", 9, new EventActingTask("kill_in_darkness", 0.08f, 20 * 5));
+        register("darkness", 9, new EventActingTask("drink_night_vision_potion", 0.05f, 20 * 10));
 
         register("darkness", 8, new EventActingTask("use_note_block", 0.15f, 20 * 10));
         register("darkness", 8, new EventActingTask("use_lectern", 0.15f, 20 * 15));
@@ -852,7 +853,7 @@ public class ActingTaskRegistry {
 
         register("death", 9, new EventActingTask("place_mob_head", 0.15f, 20 * 10));
         register("death", 9, new EventActingTask("mine_ore", 0.05f, 20 * 10));
-        register("death", 9, new EventActingTask("use_eye_of_death_ability", 0.2f, 20 * 15));
+        register("death", 9, new EventActingTask("stand_in_complete_darkness", 0.03f, 20 * 15));
         register("death", 9, new EventActingTask("pickup_bone", 0.1f, 20 * 5));
         register("death", 9, new EventActingTask("pickup_rotten_flesh", 0.08f, 20 * 5));
         register("death", 9, new EventActingTask("kill_undead", 0.06f, 20 * 5));
@@ -860,6 +861,7 @@ public class ActingTaskRegistry {
         register("death", 8, new EventActingTask("mine_ore", 0.1f, 20 * 10));
         register("death", 8, new EventActingTask("catch_fish", 0.05f, 20 * 10));
         register("death", 8, new EventActingTask("use_spirit_communication_ability", 0.2f, 20 * 15));
+        register("death", 8, new EventActingTask("use_eye_of_death_ability", 0.15f, 20 * 15));
         register("death", 8, new EventActingTask("brush_suspicious_block", 0.1f, 20 * 20));
         register("death", 8, new EventActingTask("pickup_bone", 0.08f, 20 * 5));
         register("death", 8, new EventActingTask("stand_at_bedrock_level", 0.04f, 20 * 20));
@@ -974,6 +976,44 @@ public class ActingTaskRegistry {
         register("twilight_giant", 1, new EventActingTask("pickup_bone", 0.1f, 20 * 5));
         register("twilight_giant", 1, new EventActingTask("pickup_rotten_flesh", 0.08f, 20 * 5));
         register("twilight_giant", 1, new EventActingTask("kill_undead", 0.06f, 20 * 5));
+
+        register("hermit", 9, new EventActingTask("pry_new_entity", 0.2f, 20 * 5));
+        register("hermit", 9, new EventActingTask("read_written_book", 0.12f, 20 * 15));
+        register("hermit", 9, new EventActingTask("use_lectern", 0.08f, 20 * 15));
+        register("hermit", 9, new EventActingTask("open_chiseled_bookshelf", 0.05f, 20 * 10));
+        register("hermit", 9, new EventActingTask("use_divination_ability", 0.15f, 20 * 20));
+        register("hermit", 9, new EventActingTask("brush_suspicious_block", 0.08f, 20 * 10));
+        register("hermit", 9, new EventActingTask("complete_ritual", 0.3f, 20 * 30));
+        register("hermit", 9, new EventActingTask("gain_knowledge", 0.04f, 20 * 5));
+
+        register("hermit", 8, new EventActingTask("attack_stronger_mob", 0.15f, 20 * 10));
+        register("hermit", 8, new EventActingTask("kill_unarmed", 0.12f, 20 * 5));
+        register("hermit", 8, new EventActingTask("kill_strong_mobs", 0.15f, 20 * 15));
+        register("hermit", 8, new EventActingTask("insight_mastered", 0.6f));
+        register("hermit", 8, new EventActingTask("pry_new_entity", 0.1f, 20 * 10));
+        register("hermit", 8, new EventActingTask("gain_knowledge", 0.03f, 20 * 10));
+
+        register("hermit", 7, new EventActingTask("cast_spell", 0.15f, 20 * 5));
+        register("hermit", 7, new EventActingTask("learn_spell_symbol", 0.2f, 20 * 10));
+        register("hermit", 7, new EventActingTask("craft_spell_powder", 0.08f, 20 * 10));
+        register("hermit", 7, new EventActingTask("use_enchanting_table", 0.05f, 20 * 20));
+        register("hermit", 7, new EventActingTask("brew_potion", 0.08f, 20 * 20));
+        register("hermit", 7, new EventActingTask("complete_ritual", 0.2f, 20 * 30));
+
+        register("hermit", 6, new EventActingTask("write_scroll", 0.2f, 20 * 5));
+        register("hermit", 6, new EventActingTask("use_scroll", 0.15f, 20 * 5));
+        register("hermit", 6, new EventActingTask("cast_spell", 0.08f, 20 * 10));
+        register("hermit", 6, new EventActingTask("learn_spell_symbol", 0.12f, 20 * 15));
+        register("hermit", 6, new EventActingTask("craft_book", 0.05f, 20 * 15));
+        register("hermit", 6, new EventActingTask("interact_with_book", 0.04f, 20 * 15));
+
+        register("hermit", 5, new EventActingTask("stargaze", 0.3f, 20 * 30));
+        register("hermit", 5, new EventActingTask("use_star_pillar_ability", 0.15f, 20 * 30));
+        register("hermit", 5, new EventActingTask("use_starlight_cage_ability", 0.1f, 20 * 20));
+        register("hermit", 5, new EventActingTask("use_spyglass", 0.05f, 20 * 10));
+        register("hermit", 5, new EventActingTask("stand_at_high_altitude", 0.04f, 20 * 20));
+        register("hermit", 5, new EventActingTask("gain_knowledge", 0.03f, 20 * 10));
+        register("hermit", 5, new EventActingTask("write_scroll", 0.08f, 20 * 15));
     }
 
     record PathwaySequenceKey(String pathway, int sequence) {

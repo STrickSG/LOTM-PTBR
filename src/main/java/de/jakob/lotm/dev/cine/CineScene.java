@@ -19,6 +19,8 @@ public class CineScene {
     public boolean screens;
     /** with gui: only these HUD layers are drawn (e.g. "minecraft:boss_overlay"); null = all */
     public List<String> hud;
+    /** Iris shader pack on (true) or off (false) for this take; null = leave as it is */
+    public Boolean shaders;
 
     public boolean quit;
     public Scan scan;
@@ -35,6 +37,8 @@ public class CineScene {
     }
 
     public static class World {
+        /** dimension to stage the scene in (e.g. "lotmcraft:spirit_world"); null = the overworld */
+        public String dimension;
         public Long time;
         public String weather;
         public String biome;

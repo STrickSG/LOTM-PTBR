@@ -258,6 +258,7 @@ public class LOTMCraft
 
         ModItems.register(modEventBus);
         ModIngredients.register(modEventBus);
+        de.jakob.lotm.item.HermitItems.register(modEventBus);
         ModMenuTypes.register(modEventBus);
         ModParticles.register(modEventBus);
         ModEntities.register(modEventBus);
@@ -356,6 +357,10 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.APPRENTICE_DOOR.get(), ApprenticeDoorRenderer::new);
             EntityRenderers.register(ModEntities.FROST_SPEAR.get(), FrostSpearProjectileRenderer::new);
             EntityRenderers.register(ModEntities.ELECTRIC_SHOCK.get(), ElectricShockRenderer::new);
+            EntityRenderers.register(ModEntities.HERMIT_STAR.get(), de.jakob.lotm.entity.client.ability_entities.hermit_pathway.StarRenderer::new);
+            EntityRenderers.register(ModEntities.STARLIGHT_AMBER.get(), de.jakob.lotm.entity.client.ability_entities.hermit_pathway.StarlightAmberRenderer::new);
+            EntityRenderers.register(ModEntities.STAR_DOME.get(), de.jakob.lotm.entity.client.ability_entities.hermit_pathway.StarDomeRenderer::new);
+            EntityRenderers.register(ModEntities.SPIRIT_BARRIER.get(), de.jakob.lotm.entity.client.ability_entities.hermit_pathway.SpiritBarrierRenderer::new);
             EntityRenderers.register(ModEntities.LIGHTNING.get(), LightningRenderer::new);
             EntityRenderers.register(ModEntities.TENDRIL.get(), TendrilRenderer::new);
             EntityRenderers.register(ModEntities.STRONG_LIGHTNING.get(), StrongLightningRenderer::new);

@@ -13,6 +13,7 @@ import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -152,11 +154,15 @@ public class SpaceFragmentationAbility extends SelectableAbility {
     private void starfall(ServerLevel level, LivingEntity entity) {
         Vec3 targetLoc =  AbilityUtil.getTargetLocation(entity, (int) (35*multiplier(entity)), 2);
 
-        BlockPos blockPos = BlockPos.containing(targetLoc);
+        // The space_fragmentation FX is built with its origin on the ground (the cracks lie 0.2 above it, the planets
+        // 16.5). The target is often a mob's body centre, so anchor the visual on the surface below it; damage and
+        // grief keep using targetLoc.
+        Vec3 fxLoc = groundBelow(level, targetLoc, 6);
+        BlockPos blockPos = BlockPos.containing(fxLoc);
 
-        double offsetX = targetLoc.x - (blockPos.getX() + 0.5);
-        double offsetY = targetLoc.y - (blockPos.getY() + 0.5) + .25;
-        double offsetZ = targetLoc.z - (blockPos.getZ() + 0.5);
+        double offsetX = fxLoc.x - (blockPos.getX() + 0.5);
+        double offsetY = fxLoc.y - (blockPos.getY() + 0.5);
+        double offsetZ = fxLoc.z - (blockPos.getZ() + 0.5);
 
         PacketHandler.sendToNearbyPlayers(
                 new PlayPhotonBlockEffectPacket("space_fragmentation", blockPos, offsetX, offsetY, offsetZ, 1, null, -1, false, true, null),
@@ -237,6 +243,18 @@ public class SpaceFragmentationAbility extends SelectableAbility {
 
             tick.getAndIncrement();
         }, null, level);
+    }
+
+    private static Vec3 groundBelow(ServerLevel level, Vec3 pos, int maxDrop) {
+        BlockPos.MutableBlockPos p = BlockPos.containing(pos).mutable();
+        for (int i = 0; i < 3 && !level.getBlockState(p).getCollisionShape(level, p).isEmpty(); i++) p.move(Direction.UP);
+        for (int i = 0; i <= maxDrop; i++) {
+            BlockPos below = p.below();
+            VoxelShape shape = level.getBlockState(below).getCollisionShape(level, below);
+            if (!shape.isEmpty()) return new Vec3(pos.x, below.getY() + shape.max(Direction.Axis.Y), pos.z);
+            p.move(Direction.DOWN);
+        }
+        return pos.add(0, .25, 0);
     }
 
     @Override

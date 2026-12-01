@@ -18,6 +18,8 @@ public final class RitualResultRegistry {
         register("open_portal", new RitualMagicOpenPortal());
         register("higher_sequence_recipe", new RitualHigherSequenceRecipe());
         register("give_item", new RitualGiveItem());
+        register("hermit_contract", new RitualHermitContract());
+        register("hermit_veil", new RitualHermitVeil());
     }
 
     private RitualResultRegistry() {}

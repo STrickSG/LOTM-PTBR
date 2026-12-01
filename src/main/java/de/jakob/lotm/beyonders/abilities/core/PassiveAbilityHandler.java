@@ -126,6 +126,14 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new PhysicalEnhancementsWheelOfFortuneAbility("physical_enhancements_wheel_of_fortune_ability"));
         passiveAbilities.add(new PhysicalEnhancementsJusticiarAbility("physical_enhancements_justiciar_ability"));
         passiveAbilities.add(new PhysicalEnhancementsParagonAbility("physical_enhancements_paragon_ability"));
+        // Hermit
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.EyesOfMysteryPryingAbility("eyes_of_mystery_prying_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.KnowledgePursuitAbility("knowledge_pursuit_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.QuickRitualsAbility("quick_rituals_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.PhysicalEnhancementsHermitAbility("physical_enhancements_hermit_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.CombatPryingAbility("combat_prying_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.WitchcraftAbility("witchcraft_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.SpiritualIntuitionAbility("spiritual_intuition_ability"));
         passiveAbilities.add(new RecallAbility("recall_ability"));
         passiveAbilities.add(new AdaptationAbility("adaptation_ability"));
         passiveAbilities.add(new AppraisalPassiveAbility("appraisal_passive_ability"));

@@ -96,6 +96,19 @@ public class AbilityHandler {
         abilities.add(new LuckPerceptionAbility("luck_perception_ability"));
         abilities.add(new ArtifactSealingAbility("artifact_sealing_ability"));
 
+        // HERMIT
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.MysticRitesAbility("mystic_rites_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.MartialArtsAbility("martial_arts_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.WarlockSpellsAbility("warlock_spells_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.ScrollMakingAbility("scroll_making_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StarRefinementAbility("star_refinement_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StarlightCageAbility("starlight_cage_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StarPillarAbility("star_pillar_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StellarSelfAbility("stellar_self_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StarConcealmentAbility("star_concealment_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StarrySeaShuttleAbility("starry_sea_shuttle_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StarlightArtsAbility("starlight_arts_ability"));
+
         // PARAGON
         abilities.add(new KnowledgeParagonAbility("knowledge_paragon_ability"));
         abilities.add(new SurvivalKnowledgeAbility("survival_knowledge_ability"));

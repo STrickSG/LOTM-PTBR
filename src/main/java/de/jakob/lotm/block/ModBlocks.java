@@ -217,6 +217,18 @@ public class ModBlocks {
                     .sound(SoundType.GLASS)
                     .pushReaction(PushReaction.BLOCK)));
 
+    public static final DeferredBlock<Block> STARLIGHT = BLOCKS.register("starlight",
+            () -> new de.jakob.lotm.block.custom.StarlightBlock(BlockBehaviour.Properties.of()
+                    .strength(0.3f)
+                    .noOcclusion()
+                    .noLootTable()
+                    .sound(SoundType.AMETHYST)
+                    .lightLevel(state -> 12)
+                    .isValidSpawn((s, l, p, e) -> false)
+                    .isRedstoneConductor((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false)
+                    .isViewBlocking((s, l, p) -> false)));
+
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);
         registerBlockItem(name, toReturn);

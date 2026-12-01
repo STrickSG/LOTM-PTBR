@@ -2,6 +2,8 @@ package de.jakob.lotm.beyonders.acting;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
+import de.jakob.lotm.beyonders.boss.BossRegistry;
+import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -12,6 +14,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -30,6 +33,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.brewing.PlayerBrewedPotionEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
@@ -77,6 +81,17 @@ public class ActingEventHandler {
 
     private static boolean isDark(Player player) {
         return player.level().getMaxLocalRawBrightness(player.blockPosition()) <= DARK_LIGHT_LEVEL;
+    }
+
+    private static boolean isStrongOpponent(Player player, LivingEntity target) {
+        if (target.getMaxHealth() >= player.getMaxHealth()) return true;
+        return BeyonderData.isBeyonder(target) && BeyonderData.getSequence(target) <= BeyonderData.getSequence(player);
+    }
+
+    private static boolean isBoss(LivingEntity entity) {
+        if (entity instanceof WitherBoss || entity instanceof EnderDragon) return true;
+        if (entity.getType().is(Tags.EntityTypes.BOSSES)) return true;
+        return entity instanceof Mob mob && BossRegistry.getDefinition(mob).isPresent();
     }
 
     private static final Map<Item, String> ITEM_USE_EVENTS = Map.of(
@@ -341,7 +356,8 @@ public class ActingEventHandler {
 
         BlockPos pos = player.blockPosition();
 
-        if (level.isRaining() && level.canSeeSky(pos))
+        // isRainingAt also excludes snowy and dry biomes, where it doesn't actually rain
+        if (level.isRainingAt(pos) || level.isRainingAt(pos.above()))
             act(player, "stand_in_rain");
 
         boolean nearLava = false;
@@ -490,7 +506,7 @@ public class ActingEventHandler {
         if (!(event.getSource().getEntity() instanceof Player player)) return;
         if (player.level().isClientSide()) return;
 
-        if (event.getEntity().getMaxHealth() >= player.getMaxHealth()) fire(player, "kill_strong_mobs");
+        if (isStrongOpponent(player, event.getEntity())) fire(player, "kill_strong_mobs");
         if (event.getEntity().isOnFire())                              fire(player, "kill_burning_mob");
 
         if (event.getEntity() instanceof Mob mob) {
@@ -517,7 +533,7 @@ public class ActingEventHandler {
         if (event.getEntity().getType().is(EntityTypeTags.UNDEAD))
             fire(player, "kill_undead");
 
-        if (event.getEntity() instanceof WitherBoss || event.getEntity() instanceof EnderDragon)
+        if (isBoss(event.getEntity()))
             fire(player, "kill_boss");
 
         float hp = player.getHealth() / player.getMaxHealth();
@@ -539,7 +555,7 @@ public class ActingEventHandler {
         Player player = event.getEntity();
         if (player.level().isClientSide()) return;
         if (!(event.getTarget() instanceof Mob mob)) return;
-        if (mob.getMaxHealth() >= player.getMaxHealth())
+        if (isStrongOpponent(player, mob))
             fire(player, "attack_stronger_mob");
     }
 

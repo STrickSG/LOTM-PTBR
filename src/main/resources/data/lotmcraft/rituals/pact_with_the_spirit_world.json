@@ -1,0 +1,41 @@
+{
+  "id": "lotmcraft:pact_with_the_spirit_world",
+  "discovered_from": "lotmcraft:mystery_pryer_notes",
+  "candle": "minecraft:white_candle",
+  "sacrifices": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:ink_sac",
+      "count": 1
+    }
+  ],
+  "honorific": {
+    "lines": [
+      "Denizen of the Spirit World beyond the veil",
+      "Bearer of the hidden knowledge of the stars",
+      "Answer my summons and bind yourself to me by contract."
+    ]
+  },
+  "conditions": {
+    "min_sequence": 9
+  },
+  "particle_color": {
+    "r": 0.61,
+    "g": 0.36,
+    "b": 0.94
+  },
+  "book_color": "PURPLE",
+  "duration_ticks": 200,
+  "failure_chance": 0.15,
+  "backlash": {
+    "type": "spiritual_recoil",
+    "power": 2
+  },
+  "result": {
+    "type": "hermit_contract",
+    "params": {}
+  }
+}

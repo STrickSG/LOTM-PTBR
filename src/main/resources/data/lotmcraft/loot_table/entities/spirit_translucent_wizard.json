@@ -12,7 +12,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.34
+          "chance": 0.33
         }
       ]
     },
@@ -57,7 +57,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.27
+          "chance": 0.26
         }
       ]
     },
@@ -193,6 +193,21 @@
         {
           "condition": "minecraft:random_chance",
           "chance": 0.11
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:scalp_of_an_arcane_spirit"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.032
         }
       ]
     }
