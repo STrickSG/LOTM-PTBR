@@ -6543,6 +6543,7 @@
   "ability.lotmcraft.god_says.silenced": "God says your speaking is ineffective",
   "ability.lotmcraft.purification.enemy": "Purify Enemy",
   "ability.lotmcraft.purification.item": "Purify Artifact",
+  "ability.lotmcraft.purification.self": "Purify Self",
   "ability.lotmcraft.purification.no_target": "No one to purify",
   "ability.lotmcraft.purification.no_artifact": "Hold a sealed artifact",
   "ability.lotmcraft.purification.too_strong": "This artifact is beyond your sequence",
