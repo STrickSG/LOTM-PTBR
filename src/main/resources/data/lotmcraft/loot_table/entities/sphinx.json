@@ -66,6 +66,24 @@
           "chance": 0.36
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:star_patterned_monster_cerebrum"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.072
+        }
+      ]
     }
   ],
   "random_sequence": "lotmcraft:entities/sphinx"

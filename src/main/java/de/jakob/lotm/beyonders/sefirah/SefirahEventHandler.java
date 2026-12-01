@@ -9,7 +9,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import de.jakob.lotm.events.custom.ChangeBeyonderDataEvent;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
 
 import java.util.ArrayList;
 
@@ -20,6 +23,11 @@ public class SefirahEventHandler {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if(!(event.getEntity() instanceof ServerPlayer player)) return;
         if(player.tickCount % 10 != 0) return;
+
+        // Safety net for pathway changes that bypass BeyonderData.setBeyonder (and for data loaded on login)
+        if(player.tickCount % 40 == 0 && SefirahHandler.hasSefirot(player)) {
+            SefirahHandler.validateSefirot(player);
+        }
 
         if(!SefirahHandler.hasSefirot(player) && !SefirahHandler.isInSefirot(player)) return;
 
@@ -65,6 +73,28 @@ public class SefirahEventHandler {
 
             BeyonderData.addModifierWithTimeLimit(player, "sefirot_damage_boost", multiplier, 2000);
         }
+    }
+
+    // Fires before the change is applied, so check once the new pathway is in place
+    @SubscribeEvent
+    public static void onBeyonderDataChange(ChangeBeyonderDataEvent event) {
+        if(!(event.getEntity() instanceof ServerPlayer player)) return;
+        ServerScheduler.scheduleDelayed(1, () -> {
+            if(!player.isRemoved() && SefirahHandler.hasSefirot(player)) {
+                SefirahHandler.validateSefirot(player);
+            }
+        });
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if(!(event.getEntity() instanceof ServerPlayer player)) return;
+        // after the login handlers restored Beyonder data
+        ServerScheduler.scheduleDelayed(5, () -> {
+            if(!player.isRemoved() && SefirahHandler.hasSefirot(player)) {
+                SefirahHandler.validateSefirot(player);
+            }
+        });
     }
 
 }

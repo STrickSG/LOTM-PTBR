@@ -58,17 +58,24 @@ public class SefirotCommand {
                                     continue;
                                 }
 
-                                var target = source.getLevel().getPlayerByUUID(obj.getId());
+                                var target = source.getServer().getPlayerList().getPlayer(obj.getId());
                                 if (target == null) {
                                     StoredData data = BeyonderData.playerMap.get(obj.getId()).get();
+
+                                    if (!sefirot.equals("empty") && !SefirahHandler.pathwayMatchesSefirot(data.pathway(), sefirot)) {
+                                        source.sendFailure(Component.literal(obj.getName() + "'s pathway does not belong to " + sefirot));
+                                        continue;
+                                    }
 
                                     BeyonderData.playerMap.put(obj.getId(), StoredData.builder
                                             .copyFrom(data)
                                             .sefirot(sefirot)
                                             .modified(true)
                                             .build());
-                                } else {
-                                    SefirahHandler.claimSefirot((ServerPlayer) target, sefirot);
+                                } else if (!sefirot.equals("empty") && !SefirahHandler.canOwnSefirot(target, sefirot)) {
+                                    source.sendFailure(Component.literal(obj.getName() + "'s pathway does not belong to " + sefirot));
+                                } else if (!SefirahHandler.claimSefirot(target, sefirot) && !sefirot.equals("empty")) {
+                                    source.sendFailure(Component.literal(sefirot + " is already claimed, or " + obj.getName() + " already holds a Sefirot"));
                                 }
                             }
 

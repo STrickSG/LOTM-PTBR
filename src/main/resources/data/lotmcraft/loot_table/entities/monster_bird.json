@@ -49,6 +49,24 @@
           "chance": 0.5
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:grandmother_gray_bird_eyeball"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.11
+        }
+      ]
     }
   ],
   "random_sequence": "lotmcraft:entities/monster_bird"

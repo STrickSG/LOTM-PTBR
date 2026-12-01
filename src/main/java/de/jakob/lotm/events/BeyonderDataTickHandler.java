@@ -54,6 +54,9 @@ public class BeyonderDataTickHandler {
 
     public static void invalidateCache(LivingEntity entity) {
         cachedAbilities.remove(entity.getUUID());
+        // each passive also caches shouldApplyTo for up to a second; a stale "yes" right after a pathway change
+        // would let its tick re-apply effects (e.g. the Twilight Giant scale) that onPassiveAbilityRemoved just undid
+        for (PassiveAbility ability : PassiveAbilityHandler.passiveAbilities) ability.invalidateCache(entity);
     }
 
     private static final Object INIT_LOCK = new Object();

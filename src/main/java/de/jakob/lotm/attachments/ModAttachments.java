@@ -474,6 +474,14 @@ public class ModAttachments {
                             .build()
             );
 
+    public static final Supplier<AttachmentType<HermitComponent>> HERMIT_COMPONENT =
+            ATTACHMENT_TYPES.register("hermit_component", () ->
+                    AttachmentType.serializable(HermitComponent::new)
+                            .sync(HermitComponent.STREAM_CODEC)
+                            .copyOnDeath()
+                            .build()
+            );
+
     public static final Supplier<AttachmentType<HangedManComponent>> HANGED_MAN_COMPONENT =
             ATTACHMENT_TYPES.register("hanged_man_component", () ->
                     AttachmentType.serializable(HangedManComponent::new)

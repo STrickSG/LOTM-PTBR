@@ -348,6 +348,35 @@ public class ModDataComponents {
                             .networkSynchronized(ByteBufCodecs.STRING_UTF8)
                             .build());
 
+    // Hermit: the spell inside a scroll, the power its writer gave it, and whose portrait a Mystery Pryer drew
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> HERMIT_SPELL =
+            DATA_COMPONENT_TYPES.register("hermit_spell",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> HERMIT_SPELL_POWER =
+            DATA_COMPONENT_TYPES.register("hermit_spell_power",
+                    () -> DataComponentType.<Float>builder()
+                            .persistent(Codec.FLOAT)
+                            .networkSynchronized(ByteBufCodecs.FLOAT)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> PORTRAIT_TARGET =
+            DATA_COMPONENT_TYPES.register("portrait_target",
+                    () -> DataComponentType.<UUID>builder()
+                            .persistent(UUIDUtil.CODEC)
+                            .networkSynchronized(UUIDUtil.STREAM_CODEC)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> PORTRAIT_NAME =
+            DATA_COMPONENT_TYPES.register("portrait_name",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
     public static void register(IEventBus eventBus) {
         DATA_COMPONENT_TYPES.register(eventBus);
     }

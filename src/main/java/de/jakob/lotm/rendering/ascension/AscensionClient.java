@@ -72,6 +72,11 @@ public final class AscensionClient {
             case AscensionVisualPacket.SUCCESS -> {
                 Ascension a = ACTIVE.get(p.entityId());
                 if (a == null) {
+                    // an apotheosis hands over its five-minute channel, so the climax picks up its wings and rings
+                    a = ApotheosisClient.takeCore(p.entityId(), mc.level);
+                    if (a != null) ACTIVE.put(p.entityId(), a);
+                }
+                if (a == null) {
                     // joined mid-advancement: still show the climax
                     a = new Ascension(p.entityId(), p.pathway(), p.sequence(), 20);
                     if (!a.prime(mc.level)) return;

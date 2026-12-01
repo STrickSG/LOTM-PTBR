@@ -48,6 +48,24 @@
           "chance": 0.1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:tentacle_of_the_mind_wanderer"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.0087
+        }
+      ]
     }
   ],
   "random_sequence": "lotmcraft:entities/dream_catcher"

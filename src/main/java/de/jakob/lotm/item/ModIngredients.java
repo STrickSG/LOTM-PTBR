@@ -240,6 +240,23 @@ public class ModIngredients {
     public static final DeferredItem<Item> REMAINS_FROM_A_RAT_KING = ITEMS.registerItem("remains_from_a_rat_king", (properties) -> new PotionIngredient(properties, 8, true, "abyss"), new Item.Properties());
     public static final DeferredItem<Item> REPRODUCTIVE_ORGANS_OF_A_DESIRE_DEMON = ITEMS.registerItem("reproductive_organs_of_a_desire_demon", (properties) -> new PotionIngredient(properties, 4, false, "abyss"), new Item.Properties());
     public static final DeferredItem<Item> ROOT_OF_MIST_TREANT = ITEMS.registerItem("true_root_of_mist_treant", (properties) -> new PotionIngredient(properties, 7, true, "fool"), new Item.Properties());
+    // Hermit (main ingredients of the canon formulas)
+    public static final DeferredItem<Item> NIGHTMARE_EVIL_EYE_CORNEA = ITEMS.registerItem("nightmare_evil_eye_cornea", (properties) -> new PotionIngredient(properties, 9, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> CURSED_CRYSTAL = ITEMS.registerItem("cursed_crystal", (properties) -> new PotionIngredient(properties, 9, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> IRON_ARMED_THERIANTHROPE_SPINE = ITEMS.registerItem("iron_armed_therianthrope_spine", (properties) -> new PotionIngredient(properties, 8, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> FOUR_EYED_GREEN_TURTLE_HEART = ITEMS.registerItem("four_eyed_green_turtle_heart", (properties) -> new PotionIngredient(properties, 8, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> DEER_HEADED_THERIANTHROPE_ANTLERS = ITEMS.registerItem("deer_headed_therianthrope_antlers", (properties) -> new PotionIngredient(properties, 7, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> GRANDMOTHER_GRAY_BIRD_EYEBALL = ITEMS.registerItem("grandmother_gray_bird_eyeball", (properties) -> new PotionIngredient(properties, 7, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> TREANT_PRIEST_TREE_HEART = ITEMS.registerItem("treant_priest_tree_heart", (properties) -> new PotionIngredient(properties, 6, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> PAPER_DEMON_ILLUSORY_EYE = ITEMS.registerItem("paper_demon_illusory_eye", (properties) -> new PotionIngredient(properties, 6, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> STAR_PATTERNED_MONSTER_CEREBRUM = ITEMS.registerItem("star_patterned_monster_cerebrum", (properties) -> new PotionIngredient(properties, 5, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> DESTINY_CRYSTAL = ITEMS.registerItem("destiny_crystal", (properties) -> new PotionIngredient(properties, 5, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> SCALP_OF_AN_ARCANE_SPIRIT = ITEMS.registerItem("scalp_of_an_arcane_spirit", (properties) -> new PotionIngredient(properties, 4, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> EYE_OF_EVIL_GODS_PUPIL = ITEMS.registerItem("eye_of_evil_gods_pupil", (properties) -> new PotionIngredient(properties, 4, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> STARGAZER_EYEBALLS = ITEMS.registerItem("stargazer_eyeballs", (properties) -> new PotionIngredient(properties, 3, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> STARDUST_SKIN_OF_A_TREANT_HIGH_PRIEST = ITEMS.registerItem("stardust_skin_of_a_treant_high_priest", (properties) -> new PotionIngredient(properties, 3, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> CRYSTAL_OF_AN_ANCIENT_FANTASY_DEMON = ITEMS.registerItem("crystal_of_an_ancient_fantasy_demon", (properties) -> new PotionIngredient(properties, 2, true, "hermit"), new Item.Properties());
+    public static final DeferredItem<Item> TENTACLE_OF_THE_MIND_WANDERER = ITEMS.registerItem("tentacle_of_the_mind_wanderer", (properties) -> new PotionIngredient(properties, 2, true, "hermit"), new Item.Properties());
     public static final DeferredItem<Item> ROSEMARY = ITEMS.registerItem("rosemary", (properties) -> new PotionIngredient(properties, 5, false, "sun"), new Item.Properties());
     public static final DeferredItem<Item> ROYAL_JELLYFISH_VENOM_CRYSTAL = ITEMS.registerItem("royal_jellyfish_venom_crystal", (properties) -> new PotionIngredient(properties, 9, true, "moon"), new Item.Properties());
     public static final DeferredItem<Item> SAPPHIRE = ITEMS.registerItem("sapphire", (properties) -> new PotionIngredient(properties, 9, false, "error,darkness"), new Item.Properties());

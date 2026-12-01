@@ -119,7 +119,8 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
             return;
         }
 
-        if (ritual.failureChance() > 0 && player.getRandom().nextFloat() < ritual.failureChance()) {
+        float failureChance = de.jakob.lotm.beyonders.abilities.hermit.passives.QuickRitualsAbility.failureChance(player, ritual.failureChance());
+        if (failureChance > 0 && player.getRandom().nextFloat() < failureChance) {
             playRitualVisuals(ritual, player, tablePos);
             ServerScheduler.scheduleDelayed(30, () -> RitualBacklash.apply(ritual, id, player, tablePos, RitualBacklash.Cause.FAILURE_CHANCE, 0));
             return;
@@ -128,6 +129,7 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
         performRitual(ritual, player, tablePos, sacrifices);
         if (!ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, FAILURE_RITUAL_ID).equals(id)) {
             RitualMemory.memorize(player, id);
+            de.jakob.lotm.beyonders.abilities.hermit.passives.QuickRitualsAbility.onRitualCompleted(player);
         }
     }
 

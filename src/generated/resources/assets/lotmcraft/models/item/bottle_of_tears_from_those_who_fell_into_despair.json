@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lotmcraft:item/bottle_of_tears_from_those_who_fell_into_despair"
+  }
+}

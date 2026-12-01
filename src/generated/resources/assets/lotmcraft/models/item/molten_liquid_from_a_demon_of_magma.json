@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lotmcraft:item/molten_liquid_from_a_demon_of_magma"
+  }
+}

@@ -66,6 +66,24 @@
           "chance": 0.65
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deer_headed_therianthrope_antlers"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.13
+        }
+      ]
     }
   ],
   "random_sequence": "lotmcraft:entities/hornacis_goat"

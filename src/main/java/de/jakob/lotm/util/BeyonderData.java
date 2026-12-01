@@ -67,6 +67,7 @@ public class BeyonderData {
         implementedRecipes.put("twilight_giant", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
         implementedRecipes.put("paragon", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
         implementedRecipes.put("hanged_man", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
+        implementedRecipes.put("hermit", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
 
     }
 
@@ -113,7 +114,8 @@ public class BeyonderData {
             "black_emperor",
             "twilight_giant",
             "paragon",
-            "hanged_man"
+            "hanged_man",
+            "hermit"
     );
 
     public static int getHighestImplementedSequence(String pathway) {
@@ -121,6 +123,7 @@ public class BeyonderData {
             case "mother", "darkness", "fool", "wheel_of_fortune", "error", "visionary", "demoness", "red_priest", "sun", "tyrant", "door", "abyss", "death","justiciar" -> 1;
             case "paragon" -> 1;
             case "hanged_man" -> 1;
+            case "hermit" -> 5;
             default -> 9;
         };
     }

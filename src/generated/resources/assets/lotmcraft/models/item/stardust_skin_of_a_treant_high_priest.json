@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lotmcraft:item/stardust_skin_of_a_treant_high_priest"
+  }
+}

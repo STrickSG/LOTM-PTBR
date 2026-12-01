@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lotmcraft:item/fingers_left_behind_by_an_infant_killed_by_its_parents"
+  }
+}

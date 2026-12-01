@@ -46,6 +46,30 @@ public class SefirahHandler {
         return ControllingUtils.isControlling(player) || player.getData(ModAttachments.DISCERNMENT_DATA.get()).isDiscerning();
     }
 
+    public static boolean pathwayMatchesSefirot(String pathway, String sefirot) {
+        return pathway != null && Arrays.asList(getPathwaysForSefirot(sefirot)).contains(pathway.toLowerCase());
+    }
+
+    public static boolean canOwnSefirot(ServerPlayer player, String sefirot) {
+        return BeyonderData.isBeyonder(player) && pathwayMatchesSefirot(BeyonderData.getPathway(player, true), sefirot);
+    }
+
+    public static boolean validateSefirot(ServerPlayer player) {
+        String claimed = getClaimedSefirot(player);
+        if (claimed == null || claimed.isEmpty() || canOwnSefirot(player, claimed)) {
+            return false;
+        }
+
+        if (isInSefirot(player)) {
+            leaveSefirah(player, true);
+        }
+        unclaimSefirot(player);
+
+        player.sendSystemMessage(Component.translatable("lotm.sefirot.connection_lost",
+                Component.translatable("lotm.sefirot." + claimed)).withStyle(ChatFormatting.DARK_PURPLE));
+        return true;
+    }
+
     public static boolean claimSefirot(ServerPlayer player, String sefirot, boolean playClaimEffect) {
         if(!Arrays.asList(implementedSefirah).contains(sefirot)) {
             return false;
@@ -58,6 +82,10 @@ public class SefirahHandler {
 
         if (de.jakob.lotm.beyonders.abilities.twilight_giant.ProxyAbility.blocksAccommodation(player)) {
             player.sendSystemMessage(Component.translatable("ability.lotmcraft.proxy.cannot_accommodate").withStyle(ChatFormatting.RED));
+            return false;
+        }
+
+        if (!canOwnSefirot(player, sefirot)) {
             return false;
         }
 

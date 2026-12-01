@@ -270,6 +270,7 @@ public final class CineDirector {
         Files.deleteIfExists(statusFile(mc, parsed));
 
         applySkin(mc, parsed.caster.skin);
+        if (parsed.shaders != null) applyShaders(parsed.shaders);
         scene = parsed;
         origin = null;
         setupDone = false;
@@ -518,12 +519,19 @@ public final class CineDirector {
         if (ENABLED) serverTicksDone++;
     }
 
+    private static ServerLevel level(MinecraftServer server, CineScene s) {
+        if (s == null || s.world == null || s.world.dimension == null) return server.overworld();
+        ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(s.world.dimension)));
+        if (level == null) throw new IllegalArgumentException("unknown dimension " + s.world.dimension);
+        return level;
+    }
+
     private static void stage(MinecraftServer server, CineScene s) throws Exception {
-        ServerLevel level = server.overworld();
+        ServerLevel level = level(server, s);
         ServerPlayer player = server.getPlayerList().getPlayers().get(0);
         clearStage(server);
 
-        if (s.world.time != null) level.setDayTime(s.world.time);
+        if (s.world.time != null) server.overworld().setDayTime(s.world.time); // other dimensions share the overworld's clock
         String weather = s.world.weather == null ? "clear" : s.world.weather;
         command(server, player, "weather " + weather);
         command(server, player, "gamerule allowAbilityGriefing " + s.world.griefing);
@@ -573,7 +581,7 @@ public final class CineDirector {
     }
 
     private static void scan(MinecraftServer server, CineScene s, Path out) throws IOException {
-        ServerLevel level = server.overworld();
+        ServerLevel level = level(server, s);
         var generator = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
         StringBuilder csv = new StringBuilder("x,z,surface,floor,biome").append(System.lineSeparator());
@@ -592,8 +600,10 @@ public final class CineDirector {
 
     private static void clearStage(MinecraftServer server) {
         List<Entity> stale = new ArrayList<>();
-        for (Entity entity : server.overworld().getAllEntities()) {
-            if (entity != null && !(entity instanceof Player)) stale.add(entity);
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (entity != null && !(entity instanceof Player)) stale.add(entity);
+            }
         }
         stale.forEach(Entity::discard);
         actors.clear();
@@ -678,7 +688,7 @@ public final class CineDirector {
     }
 
     private static void play(MinecraftServer server, CineScene s, CineScene.Event e) {
-        ServerLevel level = server.overworld();
+        ServerLevel level = level(server, s);
         ServerPlayer player = server.getPlayerList().getPlayers().get(0);
         LivingEntity who = e.who == null ? player : (LivingEntity) actors.get(e.who);
         if (who == null) throw new IllegalArgumentException("unknown actor " + e.who);
@@ -748,6 +758,22 @@ public final class CineDirector {
             }
             if (ability instanceof SelectableAbility selectable && e.sub >= 0) selectable.addSubAbilityOverride(who, e.sub);
             ability.useAbility(level, who, false, false, false, false);
+        }
+    }
+
+    private static void applyShaders(boolean enabled) {
+        try {
+            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Object config = api.getMethod("getConfig").invoke(api.getMethod("getInstance").invoke(null));
+            boolean now = (boolean) config.getClass().getMethod("areShadersEnabled").invoke(config);
+            if (now != enabled) {
+                config.getClass().getMethod("setShadersEnabledAndApply", boolean.class).invoke(config, enabled);
+                log("shaders " + (enabled ? "on" : "off"));
+            }
+        } catch (ClassNotFoundException e) {
+            log("shaders requested but Iris is not installed");
+        } catch (ReflectiveOperationException e) {
+            LOGGER.warn("[cine] could not switch shaders", e);
         }
     }
 

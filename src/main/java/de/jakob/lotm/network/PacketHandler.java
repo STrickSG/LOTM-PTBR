@@ -50,6 +50,18 @@ public class PacketHandler {
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
         registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.hermit.HermitPryPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.hermit.HermitPryPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.hermit.HermitPryPacket::handle);
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.hermit.HermitScenePacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.hermit.HermitScenePacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.hermit.HermitScenePacket::handle);
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.hermit.HermitSightPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.hermit.HermitSightPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.hermit.HermitSightPacket::handle);
+        registrar.playToClient(
                 de.jakob.lotm.network.packets.toClient.DemonessStatusPacket.TYPE,
                 de.jakob.lotm.network.packets.toClient.DemonessStatusPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toClient.DemonessStatusPacket::handle);

@@ -35,11 +35,12 @@
         { "id": "lotmcraft:asmann", "note": "guide.lotmcraft.rarity.uncommon" },
         { "id": "lotmcraft:headless_bride", "note": "guide.lotmcraft.rarity.uncommon" },
         { "id": "lotmcraft:abscessed_hand", "note": "guide.lotmcraft.rarity.uncommon" },
-        { "id": "lotmcraft:grim_reaper", "note": "guide.lotmcraft.rarity.uncommon" },
         { "id": "lotmcraft:rabbit_of_knowledge", "note": "guide.lotmcraft.rarity.uncommon" },
         { "id": "lotmcraft:spirit_bizarro_bane", "note": "guide.lotmcraft.rarity.uncommon" },
         { "id": "lotmcraft:spirit_bane", "note": "guide.lotmcraft.rarity.rare" },
-        { "id": "lotmcraft:knowledge_demon", "note": "guide.lotmcraft.rarity.rare" }
+        { "id": "lotmcraft:thousand_eyed_evil", "note": "guide.lotmcraft.rarity.rare" },
+        { "id": "lotmcraft:grim_reaper", "note": "guide.lotmcraft.rarity.rare" },
+        { "id": "lotmcraft:knowledge_demon", "note": "guide.lotmcraft.rarity.very_rare" }
       ]
     },
     { "type": "note", "style": "warning", "text": "guide.lotmcraft.spirit_world.creatures_warning" }

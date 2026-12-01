@@ -65,6 +65,9 @@ public class ModCreativeModTabs {
                         output.accept(ModItems.PARAGON_SCHEMATIC.get());
                         output.accept(ModItems.BLANK_CHARM);
                         output.accept(ModItems.SPIRITUALITY_GEM);
+                        HermitItems.ITEMS.getEntries().forEach(item -> {
+                            if (item.get() != HermitItems.SPELL_SCROLL.get() && item.get() != HermitItems.PORTRAIT.get()) output.accept(item.get());
+                        });
                         ModItems.SPAWN_EGGS.forEach(output::accept);
                     })
                     .build());

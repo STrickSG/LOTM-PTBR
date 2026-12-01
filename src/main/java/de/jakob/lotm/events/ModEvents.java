@@ -602,6 +602,7 @@ public class ModEvents {
         AgeCommand.register(event.getDispatcher());
         DigestionCommand.register(event.getDispatcher());
         de.jakob.lotm.command.AscensionPreviewCommand.register(event.getDispatcher());
+        de.jakob.lotm.command.ApotheosisPreviewCommand.register(event.getDispatcher());
         SpawnBeyonderCommand.register(event.getDispatcher());
         QuestCommand.register(event.getDispatcher());
         BeyonderMapCommand.register(event.getDispatcher());

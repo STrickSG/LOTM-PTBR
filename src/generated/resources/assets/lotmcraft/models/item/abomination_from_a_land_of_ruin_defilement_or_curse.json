@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lotmcraft:item/abomination_from_a_land_of_ruin_defilement_or_curse"
+  }
+}

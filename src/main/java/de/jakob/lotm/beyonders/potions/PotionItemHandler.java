@@ -314,6 +314,42 @@ public class PotionItemHandler {
                     new BeyonderPotion(properties, 2, "paragon"),
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
+    public static DeferredItem<Item> MYSTERY_PRYER = ITEMS.registerItem("mystery_pryer_potion", properties ->
+                    new BeyonderPotion(properties, 9, "hermit"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> MELEE_SCHOLAR = ITEMS.registerItem("melee_scholar_potion", properties ->
+                    new BeyonderPotion(properties, 8, "hermit"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> WARLOCK = ITEMS.registerItem("warlock_potion", properties ->
+                    new BeyonderPotion(properties, 7, "hermit"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> SCROLLS_PROFESSOR = ITEMS.registerItem("scrolls_professor_potion", properties ->
+                    new BeyonderPotion(properties, 6, "hermit"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> CONSTELLATIONS_MASTER = ITEMS.registerItem("constellations_master_potion", properties ->
+                    new BeyonderPotion(properties, 5, "hermit"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> MYSTICOLOGIST = ITEMS.registerItem("mysticologist_potion", properties ->
+                    new BeyonderPotion(properties, 4, "hermit"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> CLAIRVOYANT = ITEMS.registerItem("clairvoyant_potion", properties ->
+                    new BeyonderPotion(properties, 3, "hermit"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> SAGE = ITEMS.registerItem("sage_potion", properties ->
+                    new BeyonderPotion(properties, 2, "hermit"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    public static DeferredItem<Item> KNOWLEDGE_EMPEROR = ITEMS.registerItem("knowledge_emperor_potion", properties ->
+                    new BeyonderPotion(properties, 1, "hermit"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
     public static DeferredItem<Item> ILLUMINATOR = ITEMS.registerItem("illuminator_potion", properties ->
                     new BeyonderPotion(properties, 1, "paragon"),
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));

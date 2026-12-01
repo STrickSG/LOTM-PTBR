@@ -87,7 +87,11 @@ public class StrengthOfGiantsAbility extends PassiveAbility {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (!applies(player)) return;
+        if (!applies(player)) {
+            // lost the pathway without onPassiveAbilityRemoved firing (e.g. switched by command): drop the giant size
+            if (!player.level().isClientSide() && player.tickCount % 20 == 0) setScale(player, false);
+            return;
+        }
         ignoreCobwebs(player);
         if (!player.level().isClientSide()) slowHunger(player);
     }

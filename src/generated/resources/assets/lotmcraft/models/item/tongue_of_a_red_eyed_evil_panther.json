@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lotmcraft:item/tongue_of_a_red_eyed_evil_panther"
+  }
+}

@@ -97,10 +97,9 @@ public record RequestUniquenessApotheosisPacket() implements CustomPacketPayload
                 )
         );
 
-        apotheosis.setPathway(pathway);
-        apotheosis.setApotheosisTicksLeftAndSync(20 * 60 * 5, (ServerLevel) player.level(), player);
+        // pathway is the uniqueness' id, which can differ in case from the player's pathway
+        apotheosis.start(player, BeyonderData.getPathway(player), ApotheosisComponent.DEFAULT_DURATION);
 
-        player.level().players().forEach(p -> p.playSound(SoundEvents.WITHER_SPAWN));
         player.closeContainer();
     }
 }

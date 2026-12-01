@@ -1040,9 +1040,14 @@ public class ClientHandler {
 
         Entity entity = level.getEntity(packet.entityId());
         if (entity instanceof LivingEntity living) {
-            living.getData(ModAttachments.APOTHEOSIS_COMPONENT).setApotheosisTicksLeft(packet.ticks());
-            living.getData(ModAttachments.APOTHEOSIS_COMPONENT).setPathway(packet.pathway());
+            var component = living.getData(ModAttachments.APOTHEOSIS_COMPONENT);
+            component.setApotheosisTicksLeft(packet.ticks());
+            component.setTotalTicks(packet.total());
+            component.setPathway(packet.pathway());
+            component.setAnchor(new net.minecraft.world.phys.Vec3(packet.anchorX(), packet.anchorY(), packet.anchorZ()));
         }
+
+        de.jakob.lotm.rendering.ascension.ApotheosisClient.handle(packet);
     }
 
     public static void playAnimation(PlayAnimationPacket packet) {
