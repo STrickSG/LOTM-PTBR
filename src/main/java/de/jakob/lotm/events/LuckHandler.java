@@ -440,13 +440,11 @@ public class LuckHandler {
         boolean real = iswof(entity);
         if (component.getNextGain() <= 0) component.setNextGain(now + regen.gainTicks());
         else if (now >= component.getNextGain()) {
-            boolean off = PassiveLuckAbility.luckOff(entity);
-            boolean paused = real && now < component.getRegenPausedUntil();
-            float chance = GlobalLuckAbility.gainChance(entity, regen.gainChance());
-            int amount = wof ? GlobalLuckAbility.personalAmount(entity, regen.gain(), true) : GlobalLuckAbility.passiveGain(level, entity);
-            int gain = SoothsayerMythic.gain(entity, amount);
-            int cap = wof ? capForSequence(sequence) + FateAbility.extraCap(entity) : GlobalLuckAbility.cap(entity);
-            if (!off && !paused && level.getRandom().nextFloat() < chance) {
+            component.setNextGain(now + regen.gainTicks());
+            if (!PassiveLuckAbility.luckOff(entity) && now >= component.getRegenPausedUntil() && level.getRandom().nextFloat() < GlobalLuckAbility.gainChance(entity, regen.gainChance())) {
+                int amount = wof ? GlobalLuckAbility.personalAmount(entity, regen.gain(), true) : GlobalLuckAbility.passiveGain(level, entity);
+                int gain = SoothsayerMythic.gain(entity, amount);
+                int cap = wof ? capForSequence(sequence) + FateAbility.extraCap(entity) : GlobalLuckAbility.cap(entity);
                 int newLuck = Math.min(cap, component.getLuck() + gain);
                 if (real) AbilityUtil.setTargetLuck(entity, entity, newLuck);
                 else component.setLuck(newLuck);
