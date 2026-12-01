@@ -86,17 +86,6 @@ public class HealingAbility extends SelectableAbility {
             }
         }
     }
-    private void soulSuture(Level level, LivingEntity entity) {
-        if (!(level instanceof ServerLevel serverLevel)) return;
-
-        LivingEntity looked = AbilityUtil.getTargetEntity(entity, 10, 2);
-        LivingEntity target = looked != null ? looked : entity;
-        if (!(target instanceof ServerPlayer player)) return;
-
-        level.playSound(null, target.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1, 1.3f);
-        boolean healed = CorruptionHealing.CorruptionHeal(entity, player);
-        AbilityUtil.sendActionBar(entity, Component.literal(healed ? "The wounds of the soul are sewn shut." : "There is nothing to mend.").withColor(0x6bdb94));
-    }
 
     private void traumaTreatment(ServerLevel level, LivingEntity entity) {
         LivingEntity patient = AbilityUtil.getTargetEntity(entity, 6, 1.5f, false, true);
@@ -212,6 +201,9 @@ public class HealingAbility extends SelectableAbility {
         patient.removeEffect(ModEffects.MENTAL_PLAGUE);
         patient.removeEffect(MobEffects.BAD_OMEN);
         patient.removeEffect(MobEffects.UNLUCK);
+        if (caster instanceof ServerPlayer self) {
+            CorruptionHealing.CorruptionHeal(patient, self);
+        }
     }
 
     private static void root(LivingEntity entity, boolean rooted) {

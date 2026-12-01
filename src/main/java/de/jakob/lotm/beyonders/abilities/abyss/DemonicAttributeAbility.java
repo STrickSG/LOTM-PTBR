@@ -238,7 +238,7 @@ public class DemonicAttributeAbility extends SelectableAbility {
         boolean hasSingleTarget = target != null;
         Set<LivingEntity> targets = hasSingleTarget ? Set.of(target) : new HashSet<>(AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 20, false, true));
         int drainDuration = 100;
-        float damage = hasSingleTarget ? baseDamage : baseDamage * .85f;
+        float damage = hasSingleTarget ? baseDamage : baseDamage * .95f;
         serverLevel.playSound(null, BlockPos.containing(entity.position()), SoundEvents.WITHER_SPAWN, entity.getSoundSource(), 1f, 1f);
         Map<LivingEntity, Vec3> startPositions = new HashMap<>();
         for (LivingEntity e : targets) {

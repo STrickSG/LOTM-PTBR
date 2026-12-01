@@ -23,7 +23,13 @@ public final class ExtraCharacteristics {
     }
     @Nullable
     public static Integer pick(ServerPlayer player) {
-        List<Integer> options = eligible(player);
+        return pick(player, false);
+    }
+    public static Integer pick(ServerPlayer player, boolean skipSeq1AtSeq0) {
+        List<Integer> options = new ArrayList<>(eligible(player));
+        if (skipSeq1AtSeq0 && BeyonderData.getSequence(player, false, true) == 0) {
+            options.removeIf(s -> s == 1);
+        }
         return options.isEmpty() ? null : options.get(player.getRandom().nextInt(options.size()));
     }
     public static void consume(ServerPlayer player, int sequence) {

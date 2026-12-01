@@ -4,6 +4,8 @@ package de.jakob.lotm.beyonders.abilities.abyss;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.UndyingBloodAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.entity.custom.ability_entities.abyss_pathway.BloodCloneEntity;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class BloodDodgeAbility extends ToggleAbility {
 
-    private static final float BLOOD_COST = 30f;
+    private static final float BLOOD_COST = 100f;
     private static final int COOLDOWN_TICKS = 7;
     private static final int DODGE_TICKS = 7;
     private static final double DODGE_DISTANCE = 0.65;
@@ -45,7 +47,7 @@ public class BloodDodgeAbility extends ToggleAbility {
     private static final Map<UUID, Long> LAST_DODGE = new ConcurrentHashMap<>();
     private static final Map<UUID, DodgeState> DODGING = new ConcurrentHashMap<>();
 
-    private record DodgeState(Vec3 direction, Vec3 forward, int tick) {}
+    private record DodgeState(Vec3 direction, Vec3 threat, int tick) {}
 
     public BloodDodgeAbility(String id) {
         super(id);
@@ -77,11 +79,7 @@ public class BloodDodgeAbility extends ToggleAbility {
     public void tick(Level level, LivingEntity entity) {}
     private static boolean isDodgeable(DamageSource source) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || UndyingBloodAbility.isPurification(source)) return false;
-        if (source.is(DamageTypeTags.IS_EXPLOSION)
-                || source.is(DamageTypeTags.IS_FIRE)
-                || source.is(DamageTypeTags.IS_LIGHTNING)
-                || source.is(DamageTypeTags.IS_DROWNING)) return false;
-
+        if (source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_LIGHTNING) || source.is(DamageTypeTags.IS_DROWNING)) return false;
         return source.getDirectEntity() != null;
     }
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -89,7 +87,7 @@ public class BloodDodgeAbility extends ToggleAbility {
         if (!(event.getEntity() instanceof ServerPlayer player) || !ACTIVE.contains(player.getUUID())) return;
         if (!(player.level() instanceof ServerLevel level)) return;
         DamageSource source = event.getSource();
-        if (!isDodgeable(source)) return;
+        if (!isDodgeable(source))return;
         long now = level.getGameTime();
         Long last = LAST_DODGE.get(player.getUUID());
         if (last != null && now - last < COOLDOWN_TICKS) return;
@@ -103,16 +101,9 @@ public class BloodDodgeAbility extends ToggleAbility {
         }
         LAST_DODGE.put(player.getUUID(), now);
         event.setCanceled(true);
-        Vec3 from = player.position().add(0, player.getBbHeight() / 2, 0);
-        ParticleUtil.spawnSphereParticles(level, AFTERIMAGE, from, 0.8, 40);
+        spawnClone(level, player, threat);
         Vec3 dodgeDirection = dest.subtract(player.position()).normalize();
-        Vec3 forward = player.getLookAngle();
-        forward = new Vec3(forward.x, 0, forward.z);
-        if (forward.lengthSqr() < 1.0E-4) {
-            forward = dodgeDirection;
-        }
-        forward = forward.normalize();
-        DODGING.put(player.getUUID(), new DodgeState(dodgeDirection, forward, 0));
+        DODGING.put(player.getUUID(), new DodgeState(dodgeDirection, threat, 0));
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 1.0f, 0.6f);
     }
 
@@ -152,11 +143,17 @@ public class BloodDodgeAbility extends ToggleAbility {
         }
         double progress = (tick + 1.0) / DODGE_TICKS;
         double sidewaysStrength = Math.cos(progress * Math.PI / 2);
-        double forwardStrength = Math.sin(progress * Math.PI / 2);
-        Vec3 movement = state.direction().scale(sidewaysStrength).add(state.forward().scale(forwardStrength)).normalize().scale(0.45);
+        double aroundStrength = Math.sin(progress * Math.PI / 2);
+        // direction toward the attacker, recomputed each tick so the arc follows them
+        Vec3 toThreat = new Vec3(state.threat().x - player.getX(), 0, state.threat().z - player.getZ());
+        double dist = toThreat.length();
+        if (dist < 1.5) aroundStrength = 0;
+        toThreat = dist < 1.0E-4 ? Vec3.ZERO : toThreat.scale(1.0 / dist);
+        Vec3 movement = state.direction().scale(sidewaysStrength).add(toThreat.scale(aroundStrength));
+        if (movement.lengthSqr() > 1.0E-6) movement = movement.normalize().scale(0.45);
         player.setDeltaMovement(movement.x, player.getDeltaMovement().y, movement.z);
         player.hurtMarked = true;
-        DODGING.put(player.getUUID(), new DodgeState(state.direction(), state.forward(), tick + 1));
+        DODGING.put(player.getUUID(), new DodgeState(state.direction(), state.threat(), tick + 1));
     }
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -164,5 +161,15 @@ public class BloodDodgeAbility extends ToggleAbility {
         ACTIVE.remove(id);
         DODGING.remove(id);
         LAST_DODGE.remove(id);
+    }
+    private static void spawnClone(ServerLevel level, ServerPlayer player, Vec3 threat) {
+        BloodCloneEntity clone = new BloodCloneEntity(ModEntities.BLOOD_CLONE.get(), level);
+        clone.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
+        clone.setYBodyRot(player.yBodyRot);
+        clone.setYHeadRot(player.getYHeadRot());
+        // if the attacker is directly on top of the player the direction is ignored
+        // and the clone falls back to spraying behind itself
+        clone.setSprayDirection(threat.x - player.getX(), threat.z - player.getZ());
+        level.addFreshEntity(clone);
     }
 }

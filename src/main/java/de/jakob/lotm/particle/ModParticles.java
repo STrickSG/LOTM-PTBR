@@ -29,6 +29,18 @@ public class ModParticles {
     public static final Supplier<SimpleParticleType> LIGHTNING = PARTICLE_TYPES.register("lightning_particles", () -> new SimpleParticleType(true));
     public static final Supplier<SimpleParticleType> STAR = PARTICLE_TYPES.register("star_particles", () -> new SimpleParticleType(true));
     public static final Supplier<SimpleParticleType> FOG_OF_WAR = PARTICLE_TYPES.register("fog_of_war_particles", () -> new SimpleParticleType(true));
+    public static final Supplier<SimpleParticleType> BLOOD_DROP = PARTICLE_TYPES.register("blood_drop", () -> new SimpleParticleType(true));
+    // sovigen of blood particles
+    public static final Supplier<SimpleParticleType> BLOOD_SPLAT = PARTICLE_TYPES.register("blood_splat", () -> new SimpleParticleType(true));
+    public static final Supplier<SimpleParticleType> BLOOD_SPLASH = PARTICLE_TYPES.register("blood_splash", () -> new SimpleParticleType(true));
+    public static final Supplier<SimpleParticleType> BLOOD_BUBBLE = PARTICLE_TYPES.register("blood_bubble", () -> new SimpleParticleType(true));
+    public static final Supplier<SimpleParticleType> BLOOD_RIPPLE = PARTICLE_TYPES.register("blood_ripple", () -> new SimpleParticleType(true));
+    public static final Supplier<SimpleParticleType> BLOOD_SPIT = PARTICLE_TYPES.register("blood_spit", () -> new SimpleParticleType(true));
+    public static final Supplier<SimpleParticleType> BLOOD_STREAK = PARTICLE_TYPES.register("blood_streak", () -> new SimpleParticleType(true));
+    public static final Supplier<SimpleParticleType> BLOOD_VEIN = PARTICLE_TYPES.register("blood_vein", () -> new SimpleParticleType(true));
+    public static final Supplier<SimpleParticleType> BLOOD_SOOT = PARTICLE_TYPES.register("blood_soot", () -> new SimpleParticleType(true));
+    public static final Supplier<SimpleParticleType> BLOOD_MIST = PARTICLE_TYPES.register("blood_mist", () -> new SimpleParticleType(true));
+
     public static void register(IEventBus eventBus) {
         PARTICLE_TYPES.register(eventBus);
     }

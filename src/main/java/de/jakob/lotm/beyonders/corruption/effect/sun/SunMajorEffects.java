@@ -53,7 +53,7 @@ public class SunMajorEffects implements CorruptionEffectProvider {
             player.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, player), PURIFICATION_DAMAGE);
             if (!player.isAlive()) return;
         }
-        Integer sequence = ExtraCharacteristics.pick(player);
+        Integer sequence = ExtraCharacteristics.pick(player, true);
         if (sequence == null) {
             if (PlayableMythicalCreatures.isMythical(player) && BeyonderData.getSequence(player, false, true) >= 4) return;
             if (deSequence(player, target)) AbilityUtil.sendActionBar(player, Component.literal("The sun purifies you, and you fall a Sequence.").withColor(0xffad33));
@@ -100,6 +100,21 @@ public class SunMajorEffects implements CorruptionEffectProvider {
         BeyonderData.setDigestionProgress(player, 1.0f);
         player.drop(stack, false);
         return true;
+    }
+    public static void voluntaryPurge(ServerPlayer player) {
+        String target = highestOther(player);
+        if (target == null) {
+            AbilityUtil.sendActionBar(player, Component.literal("There is no corruption to purify.").withColor(0xffad33));
+            return;
+        }
+        Integer sequence = ExtraCharacteristics.pick(player, true);
+        if (sequence == null) {
+            AbilityUtil.sendActionBar(player, Component.literal("You have no spare characteristic to cast the corruption into.").withColor(0xffad33));
+            return;
+        }
+        if (!expel(player, sequence, target)) return;
+        TriggerTimers.forget(player.getUUID(), TIMER);
+        AbilityUtil.sendActionBar(player, Component.literal("You purify yourself, and the corruption is cast out.").withColor(0xffad33));
     }
     @Override
     public void reset(ServerPlayer player) {
