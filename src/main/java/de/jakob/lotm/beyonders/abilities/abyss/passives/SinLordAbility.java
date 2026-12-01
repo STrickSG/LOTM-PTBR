@@ -15,8 +15,8 @@ import java.util.Set;
 
 
 public class SinLordAbility extends PassiveAbility {
-    private static final double NEAR_RANGE = 30.0D;
-    private static final double LOOK_RANGE = 128.0D;
+    private static final double NEAR_RANGE = 10.0D;
+    private static final double LOOK_RANGE = 64.0D;
     private static final double LOOK_COS = Math.cos(Math.toRadians(15.0));
 
     private static final float CORRUPTION_PER_TICK = 2f;
@@ -36,7 +36,7 @@ public class SinLordAbility extends PassiveAbility {
     public void tick(Level level, LivingEntity entity) {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) return;
 
-        for (ServerPlayer target : serverLevel.players()) {
+        for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(LOOK_RANGE))) {
             if (target == entity || !target.isAlive() || target.isSpectator()) continue;
             if (isExempt(entity, target)) continue;
             if (!AbilityUtil.mayTarget(entity, target)) continue;
