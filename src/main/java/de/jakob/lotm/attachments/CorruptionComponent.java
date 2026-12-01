@@ -37,6 +37,9 @@ public class CorruptionComponent {
     private int absorbedAtSequence = 10;
     private String originPathway = "";
     private final List<String> nonAdjMajorPathways = new ArrayList<>();
+    private int nonAdjFloor = 0;
+    public int getNonAdjFloor() { return nonAdjFloor; }
+    public void setNonAdjFloor(int level) { nonAdjFloor = level; }
 
     public boolean hasNonAdj() { return !nonAdjPathway.isEmpty(); }
     public String getNonAdjPathway() { return nonAdjPathway; }
@@ -56,7 +59,10 @@ public class CorruptionComponent {
         nonAdjMajorPathways.addAll(majorPathways);
     }
     public void addNonAdj(int charSequence) {
-        if (hasNonAdj() && charSequence >= 0 && charSequence <= 10) nonAdjStacks[charSequence]++;
+        if (hasNonAdj() && charSequence >= 0 && charSequence <= 10) {
+            nonAdjStacks[charSequence]++;
+            if (charSequence < nonAdjPivot) nonAdjPivot = charSequence;
+        }
     }
     public void clearNonAdj() {
         nonAdjPathway = "";
@@ -65,6 +71,7 @@ public class CorruptionComponent {
         absorbedAtSequence = 10;
         originPathway = "";
         nonAdjMajorPathways.clear();
+        nonAdjFloor = 0;
     }
     public Map<String, Integer> nonAdjChars() {
         Map<String, Integer> chars = new LinkedHashMap<>(adjChars());
@@ -127,7 +134,7 @@ public class CorruptionComponent {
 
     //locks: corruption that cannot be lowered
     public CorruptionTier lockedFloor(String pathway) {
-        int level = hasNonAdj() && nonAdjMajorPathways.contains(pathway) ? CorruptionTier.MAJOR.level() : 0;
+        int level = hasNonAdj() && nonAdjMajorPathways.contains(pathway) ? nonAdjFloor : 0;
         for (CharRecord r : records) {
             if (r.pathway().equals(pathway)) level = Math.max(level, r.lock());
         }
@@ -293,6 +300,7 @@ public class CorruptionComponent {
                         component.addTemporary(key, temp.getFloat(key));
                     }
                     CompoundTag na = tag.getCompound("nonAdj");
+                    component.nonAdjFloor = na.contains("floor") ? na.getInt("floor") : 3;
                     component.nonAdjPathway = na.getString("pathway");
                     int[] savedStacks = na.getIntArray("stacks");
                     System.arraycopy(savedStacks, 0, component.nonAdjStacks, 0, Math.min(savedStacks.length, 11));
@@ -337,6 +345,7 @@ public class CorruptionComponent {
                     ListTag majors = new ListTag();
                     component.nonAdjMajorPathways.forEach(m -> majors.add(StringTag.valueOf(m)));
                     na.put("majors", majors);
+                    na.putInt("floor", component.nonAdjFloor);
                     tag.put("nonAdj", na);
                     tag.putString("stackPathway", component.stackPathway);
                     tag.putInt("lastSequence", component.lastSequence);

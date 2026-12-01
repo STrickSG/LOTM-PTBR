@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.death;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
+import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.entity.custom.spirits.*;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.BeyonderData;
@@ -125,7 +126,7 @@ public class InternalUnderworldAbility extends SelectableAbility {
             return;
         }
 
-        if (!BeyonderData.isBeyonder(player) || !BeyonderData.getPathway(player).equals("death") || BeyonderData.getSequence(player) > 5) return;
+        if (!BeyonderData.isBeyonder(player) || BeyonderData.getSequence(player) > 5) return;
 
         int playerSeq = BeyonderData.getSequence(player);
 
@@ -466,7 +467,7 @@ public class InternalUnderworldAbility extends SelectableAbility {
 
         list.add(soulData);
 
-        int maxSouls = getMaxSouls(BeyonderData.getSequence(player));
+        int maxSouls = getMaxSouls(Math.max(0, effectiveSeq(player)) == 0 && effectiveSeq(player) < 0 ? 5 : effectiveSeq(player));
         while (list.size() > maxSouls) list.remove(0);
 
         data.put(STORED_SOULS_TAG, list);
@@ -478,5 +479,10 @@ public class InternalUnderworldAbility extends SelectableAbility {
         ListTag list = data.getList(STORED_SOULS_TAG, Tag.TAG_COMPOUND);
         list.remove(soulData);
         data.put(STORED_SOULS_TAG, list);
+    }
+    private static int effectiveSeq(LivingEntity e) {
+        if (BeyonderData.isBeyonder(e) && "death".equals(BeyonderData.getPathway(e)) && BeyonderData.getSequence(e) <= 5)
+            return BeyonderData.getSequence(e);
+        return ForeignCharacteristics.grantedSequence(e, Map.of("death", 5)); // -1 if none
     }
 }

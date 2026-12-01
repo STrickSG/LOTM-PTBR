@@ -59,7 +59,7 @@ public class LuckComponent implements INBTSerializable<CompoundTag> {
 
     private int scaleGain(int amount) {
         if (!fatesIre || amount == 0) return amount;
-        return amount > 0 ? Math.round(amount * 0.5f) : Math.round(amount * 1.5f);
+        return amount > 0 ? Math.round(amount * 0.1f) : Math.round(amount * 2f);
     }
 
     public int getLuck() {

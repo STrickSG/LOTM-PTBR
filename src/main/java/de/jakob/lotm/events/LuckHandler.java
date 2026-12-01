@@ -23,6 +23,7 @@ import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Meteor;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Tornado;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.ForesightAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAbility;
+import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
 import de.jakob.lotm.beyonders.potions.BeyonderPotion;
@@ -153,6 +154,7 @@ public class LuckHandler {
         boolean surged = GlobalLuckAbility.hold(entity);
         LuckComponent component = entity.getData(ModAttachments.LUCK_COMPONENT.get());
         boolean wof = iswof(entity);
+        int foreign = wof ? -1 : ForeignCharacteristics.strongestSequence(entity, "wheel_of_fortune", 1, 7);
         int luck = component.getLuck();
         int held = GlobalLuckAbility.cap(entity);
         if (!surged && !wof && luck > held) {
@@ -175,6 +177,10 @@ public class LuckHandler {
             tickSpeed(entity, now);
             tickHeal(entity, level, now);
             tickCleanse(entity, level, now);
+        } else if (foreign >= 0) {
+            int cap = capForSequence(foreign);
+            if (!surged && luck > cap) AbilityUtil.setTargetLuck(entity, entity, cap);
+            if (!surged) tickRegen(entity, component, level, foreign, now, true);
         } else if (!surged) {
             tickRegen(entity, component, level, rateSequence(entity), now, false);
         }
@@ -431,14 +437,19 @@ public class LuckHandler {
     private static void tickRegen(LivingEntity entity, LuckComponent component, ServerLevel level, int sequence, long now, boolean wof) {
         Regen regen = regenFor(sequence);
         if (regen == null) return;
+        boolean real = iswof(entity);
         if (component.getNextGain() <= 0) component.setNextGain(now + regen.gainTicks());
         else if (now >= component.getNextGain()) {
-            component.setNextGain(now + regen.gainTicks());
-            if (!PassiveLuckAbility.luckOff(entity) && now >= component.getRegenPausedUntil() && level.getRandom().nextFloat() < GlobalLuckAbility.gainChance(entity, regen.gainChance())) {
-                int amount = wof ? GlobalLuckAbility.personalAmount(entity, regen.gain(), true) : GlobalLuckAbility.passiveGain(level, entity);
-                int gain = SoothsayerMythic.gain(entity, amount);
-                int cap = wof ? capForSequence(sequence) + FateAbility.extraCap(entity) : GlobalLuckAbility.cap(entity);
-                AbilityUtil.setTargetLuck(entity, entity, Math.min(cap, component.getLuck() + gain));
+            boolean off = PassiveLuckAbility.luckOff(entity);
+            boolean paused = real && now < component.getRegenPausedUntil();
+            float chance = GlobalLuckAbility.gainChance(entity, regen.gainChance());
+            int amount = wof ? GlobalLuckAbility.personalAmount(entity, regen.gain(), true) : GlobalLuckAbility.passiveGain(level, entity);
+            int gain = SoothsayerMythic.gain(entity, amount);
+            int cap = wof ? capForSequence(sequence) + FateAbility.extraCap(entity) : GlobalLuckAbility.cap(entity);
+            if (!off && !paused && level.getRandom().nextFloat() < chance) {
+                int newLuck = Math.min(cap, component.getLuck() + gain);
+                if (real) AbilityUtil.setTargetLuck(entity, entity, newLuck);
+                else component.setLuck(newLuck);
             }
         }
         float lossChance = GlobalLuckAbility.lossChance(entity, regen.lossChance());
@@ -451,7 +462,10 @@ public class LuckHandler {
         else if (now >= component.getNextLoss()) {
             component.setNextLoss(now + lossTicks);
             int loss = wof ? GlobalLuckAbility.personalAmount(entity, regen.loss(), false) : GlobalLuckAbility.passiveLoss(level, entity);
-            if (level.getRandom().nextFloat() < lossChance) AbilityUtil.addTargetLuck(entity, entity, -loss);
+            if (level.getRandom().nextFloat() < lossChance) {
+                if (real) AbilityUtil.addTargetLuck(entity, entity, -loss);
+                else component.addLuck(-loss);
+            }
         }
     }
 
@@ -1637,6 +1651,8 @@ public class LuckHandler {
     }
 
     private static int rateSequence(LivingEntity entity) {
+        int granted = ForeignCharacteristics.strongestSequence(entity, "wheel_of_fortune", 1, 7);
+        if (granted >= 0) return granted;
         if (!BeyonderData.isBeyonder(entity)) return 7;
         int sequence = BeyonderData.getSequence(entity);
         if (sequence < 0 || sequence > 7) return 7;

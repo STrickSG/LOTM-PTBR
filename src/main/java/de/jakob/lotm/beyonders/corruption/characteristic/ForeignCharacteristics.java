@@ -27,15 +27,31 @@ public final class ForeignCharacteristics {
         }
         return entity instanceof ServerPlayer player ? CorruptionManager.get(player).nonAdjChars() : Collections.emptyMap();
     }
-    public static boolean grantsAbility(LivingEntity entity, Map<String, Integer> requirements) {
+    public static int grantedSequence(LivingEntity entity, Map<String, Integer> requirements) {
+        int best = -1;
         for (Map.Entry<String, Integer> entry : nonAdjChars(entity).entrySet()) {
-            String key = entry.getKey().startsWith("!") ? entry.getKey().substring(1) : entry.getKey();   // "!" = the non-adjacent row
+            String key = entry.getKey().startsWith("!") ? entry.getKey().substring(1) : entry.getKey();
             int split = key.lastIndexOf(':');
             if (split < 0) continue;
             Integer required = requirements.get(key.substring(0, split));
-            if (required != null && required == Integer.parseInt(key.substring(split + 1))) return true;
+            int seq = Integer.parseInt(key.substring(split + 1));
+            if (required != null && required == seq && (best == -1 || seq < best)) best = seq;
         }
-        return false;
+        return best;
+    }
+    public static int strongestSequence(LivingEntity entity, String pathway, int minSeq, int maxSeq) {
+        int best = -1;
+        for (String raw : nonAdjChars(entity).keySet()) {
+            String key = raw.startsWith("!") ? raw.substring(1) : raw;
+            int split = key.lastIndexOf(':');
+            if (split < 0 || !key.substring(0, split).equals(pathway)) continue;
+            int seq = Integer.parseInt(key.substring(split + 1));
+            if (seq >= minSeq && seq <= maxSeq && (best == -1 || seq < best)) best = seq;
+        }
+        return best;
+    }
+    public static boolean grantsAbility(LivingEntity entity, Map<String, Integer> requirements) {
+        return grantedSequence(entity, requirements) >= 0;
     }
     public static boolean isBorrowingSequence(ServerPlayer player) {
         HistoricalVoidComponent data = player.getData(ModAttachments.HISTORICAL_VOID_COMPONENT.get());
@@ -79,6 +95,7 @@ public final class ForeignCharacteristics {
     private static void say(ServerPlayer player, String text) {
         AbilityUtil.sendActionBar(player, Component.literal(text).withColor(0xa3a3ff));
     }
+
 
     //Beyonder Map text
 
