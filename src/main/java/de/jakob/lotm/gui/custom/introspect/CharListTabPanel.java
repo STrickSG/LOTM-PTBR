@@ -82,7 +82,10 @@ public class CharListTabPanel {
         }
         for (Map.Entry<String, int[]> e : nonAdjacent.entrySet()) {
             int[] row = rows.computeIfAbsent(e.getKey(), k -> new int[11]);
-            for (int i = 0; i < 11; i++) row[i] += e.getValue()[i];
+            for (int i = 0; i < 11; i++) {
+                int v = e.getValue()[i];
+                if (v > 0) row[i] += v + (row[i] == 0 ? 1 : 0);
+            }
         }
         return rows;
     }

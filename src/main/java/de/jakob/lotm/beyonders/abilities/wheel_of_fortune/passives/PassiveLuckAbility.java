@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives;
 
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
+import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.events.LuckHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -70,14 +71,14 @@ public class PassiveLuckAbility extends PassiveAbility {
             return 0;
         }
 
-        if (!instance.shouldApplyTo(livingEntity)) {
-            return 0;
+        int sequence;
+        if (instance.shouldApplyTo(livingEntity)) {
+            sequence = BeyonderData.getSequence(livingEntity);
+        } else {
+            sequence = ForeignCharacteristics.strongestSequence(livingEntity, "wheel_of_fortune", 1, 7);
+            if (sequence < 0) return 0;
         }
-
-        int sequence = BeyonderData.getSequence(livingEntity);
-        if (sequence < 0 || sequence > 9) {
-            return 0;
-        }
+        if (sequence < 0 || sequence > 9) return 0;
 
         int cap = LuckHandler.capForSequence(sequence);
         return cap <= 0 ? 0 : cap;

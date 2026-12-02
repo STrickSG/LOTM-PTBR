@@ -15,10 +15,11 @@ import java.util.Set;
 
 
 public class SinLordAbility extends PassiveAbility {
-    private static final double NEAR_RANGE = 30.0D;
-    private static final double LOOK_RANGE = 128.0D;
+    private static final double NEAR_RANGE = 15.0D;
+    private static final double LOOK_RANGE = 64.0D;
     private static final double LOOK_COS = Math.cos(Math.toRadians(15.0));
 
+    private static final int INTERVAL_TICKS = 20;
     private static final float CORRUPTION_PER_TICK = 2f;
     private static final String CORRUPTION_PATHWAY = "abyss";
     private static final Set<String> EXEMPT_PATHWAYS = Set.of("sun", "twilight_giant", "abyss");
@@ -35,8 +36,9 @@ public class SinLordAbility extends PassiveAbility {
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) return;
+        if (entity.tickCount % INTERVAL_TICKS != 0) return;
 
-        for (ServerPlayer target : serverLevel.players()) {
+        for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(LOOK_RANGE))) {
             if (target == entity || !target.isAlive() || target.isSpectator()) continue;
             if (isExempt(entity, target)) continue;
             if (!AbilityUtil.mayTarget(entity, target)) continue;

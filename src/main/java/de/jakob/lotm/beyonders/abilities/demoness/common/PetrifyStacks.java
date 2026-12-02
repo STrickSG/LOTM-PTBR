@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.demoness.common;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.abyss.TheCorroderAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.effect.ModEffects;
@@ -37,6 +38,7 @@ public final class PetrifyStacks {
     public static final int MAX_STACKS = 7;
     private static final ResourceLocation LOCKED = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "petrifying_locked");
     private static final int FORGET_TICKS = 20 * 3;
+    private static final float CORRODER_DECAY_MULT = 2f;
 
     private static final Map<String, Double> PATHWAY_RESISTANCE = Map.of(
             "demoness", 0.35,
@@ -98,6 +100,11 @@ public final class PetrifyStacks {
 
     public static void add(LivingEntity caster, LivingEntity target, int casterSeq, float amount) {
         if (!(target.level() instanceof ServerLevel level) || !target.isAlive()) return;
+        if (TheCorroderAbility.isCorroding(target.getUUID())) {
+            State held = STATES.get(target.getUUID());
+            if (held != null) held.lastAdded = level.getGameTime();
+            return;
+        }
         if (target.hasEffect(ModEffects.PETRIFICATION) && stacks(target) >= 6) return;
         float gained = (float) (amount * (1 - resistance(casterSeq, target)));
         if (gained <= 0.001f) return;
@@ -175,7 +182,7 @@ public final class PetrifyStacks {
             }
             long now = level.getGameTime();
             if (now - state.lastAdded > FORGET_TICKS) {
-                float decay = state.progress >= 6 ? 0.12f : 0.25f;
+                float decay = (state.progress >= 6 ? 0.12f : 0.25f) * (TheCorroderAbility.isCorroding(target.getUUID()) ? CORRODER_DECAY_MULT : 1f);
                 state.progress -= decay;
                 if (state.progress <= 0) {
                     iterator.remove();

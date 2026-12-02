@@ -183,28 +183,56 @@ public final class PathwayConflicts {
         }
         majors.remove(LOTMCraft.NON_BEYONDER_PATHWAY);
         component.startNonAdj(pathway, charSequence, BeyonderData.getSequence(player, false, true), own, new ArrayList<>(majors));
-        for (String major : majors) {
-            if (!component.getTier(major).isAbove(CorruptionTier.NORMAL)) component.setTier(major, CorruptionTier.MAJOR);
-        }
+        refreshNonAdjTier(player);
         CorruptionManager.sync(player);
         BeyonderData.playerMap.syncNonAdjCharacteristics(player);
     }
     private static void addNonAdjacent(ServerPlayer player, int charSequence) {
-        CorruptionManager.get(player).addNonAdj(charSequence);
-        CorruptionManager.sync(player);
+        CorruptionComponent component = CorruptionManager.get(player);
+        component.addNonAdj(charSequence);
+        refreshNonAdjTier(player);
         BeyonderData.playerMap.syncNonAdjCharacteristics(player);
+        if (component.isMeterFull()) CorruptionManager.awardPermanentTier(player);
     }
     public static void wipeNonAdjacent(ServerPlayer player) {
         CorruptionComponent component = CorruptionManager.get(player);
         if (!component.hasNonAdj()) return;
 
         for (String pathway : component.getNonAdjMajorPathways()) {
-            if (component.getTier(pathway) == CorruptionTier.MAJOR) component.setTier(pathway, CorruptionTier.NONE);
+            CorruptionTier t = component.getTier(pathway);
+            if (t == CorruptionTier.MAJOR || t == CorruptionTier.NORMAL) component.setTier(pathway, CorruptionTier.NONE);
         }
         component.clearNonAdj();
         CorruptionManager.sync(player);
         BeyonderData.playerMap.syncNonAdjCharacteristics(player);
     }
+    private static int topNonAdjSeq(CorruptionComponent c) {
+        int[] s = c.getNonAdjStacks();
+        for (int i = 0; s != null && i < Math.min(s.length, 10); i++) if (s[i] > 0) return i;
+        return -1;
+    }
+
+    private static CorruptionTier floorFor(int top, int ownSeq) {
+        if (top < 0) return CorruptionTier.NONE;
+        return top == ownSeq + 1 ? CorruptionTier.NORMAL : CorruptionTier.MAJOR;
+    }
+
+    public static void refreshNonAdjTier(ServerPlayer player) {
+        CorruptionComponent component = CorruptionManager.get(player);
+        CorruptionTier floor = floorFor(topNonAdjSeq(component), BeyonderData.getSequence(player, false, true));
+        if (floor == CorruptionTier.NONE) return;
+        CorruptionTier old = CorruptionTier.fromLevel(component.getNonAdjFloor());
+        component.setNonAdjFloor(floor.level());
+        for (String pathway : component.getNonAdjMajorPathways()) {
+            CorruptionTier current = component.getTier(pathway);
+            if (current == CorruptionTier.COMPLETE) continue;
+            boolean raise = floor.isAbove(current);
+            boolean drop = current == old && old.isAbove(floor);
+            if (raise || drop) CorruptionManager.setPermanentTier(player, pathway, floor);
+        }
+        CorruptionManager.sync(player);
+    }
+
     //per second
     @SubscribeEvent
     public static void onTick(EntityTickEvent.Post event) {
@@ -215,6 +243,7 @@ public final class PathwayConflicts {
         int last = component.getLastSequence();
         if (sequence > last) loseCharsAbove(player, component, sequence);
         if (sequence != last && CosmosVeil.holds(component)) CorruptionManager.sync(player);
+        if (sequence != last && component.hasNonAdj()) refreshNonAdjTier(player);
         component.setLastSequence(sequence);
         if (sequence == 0 && component.releaseMajorLocks()) CorruptionManager.sync(player);
         if (!component.hasNonAdj()) return;
