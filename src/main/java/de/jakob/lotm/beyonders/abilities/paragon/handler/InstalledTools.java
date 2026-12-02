@@ -1,53 +1,138 @@
 package de.jakob.lotm.beyonders.abilities.paragon.handler;
 
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.entity.item.ItemEntity;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
-import de.jakob.lotm.beyonders.artifacts.SealedArtifactItem;
 import de.jakob.lotm.data.ModDataComponents;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.ShearsItem;
-import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerDestroyItemEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class InstalledTools {
     public static final String ID = "installed_tool";
     public static final int MAX = 2;
+    private static final Set<UUID> LENT = ConcurrentHashMap.newKeySet();
+    private static final Map<Player, List<Pair<Holder<Attribute>, AttributeModifier>>> APPLIED = Collections.synchronizedMap(new WeakHashMap<>());
 
     private InstalledTools() {
     }
 
     public static boolean installable(ItemStack stack) {
         if (stack.isEmpty() || stack.has(ModDataComponents.INSTALLED_TOOL)) return false;
-        if (stack.getItem() instanceof SealedArtifactItem) return stack.has(ModDataComponents.SEALED_ARTIFACT_DATA) && !stack.has(ModDataComponents.MANUFACTURED_EXPIRES);
-        return stack.getItem() instanceof TieredItem || stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem
-                || stack.getItem() instanceof TridentItem || stack.getItem() instanceof MaceItem || stack.getItem() instanceof ShearsItem
-                || stack.getItem() instanceof FishingRodItem || stack.getItem() instanceof ShieldItem
-                || stack.getMaxStackSize() == 1 && stack.isDamageableItem();
+        return stack.getItem() instanceof TieredItem || stack.getItem() instanceof TridentItem || stack.getItem() instanceof MaceItem
+                || stack.getItem() instanceof ShearsItem;
+    }
+
+    public static boolean bareHand(Player player) {
+        return player.getMainHandItem().isEmpty() && !player.isSpectator() && BodyModifications.count(player, ID) > 0 && !get(player).isEmpty();
+    }
+
+    private static int toolFor(Player player, BlockState state) {
+        List<ItemStack> tools = get(player);
+        int best = 0;
+        float bestScore = -1f;
+        for (int i = 0; i < tools.size(); i++) {
+            ItemStack tool = tools.get(i);
+            float score = tool.getDestroySpeed(state) + (tool.isCorrectToolForDrops(state) ? 1000f : 0f);
+            if (score > bestScore) {
+                bestScore = score;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private static int weapon(Player player) {
+        List<ItemStack> tools = get(player);
+        int best = 0;
+        double bestDamage = -1;
+        for (int i = 0; i < tools.size(); i++) {
+            double[] damage = {0};
+            tools.get(i).forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+                if (attribute.equals(Attributes.ATTACK_DAMAGE)) damage[0] += modifier.amount();
+            });
+            if (damage[0] > bestDamage) {
+                bestDamage = damage[0];
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private static float efficiency(Player player, ItemStack tool) {
+        int level = EnchantmentHelper.getItemEnchantmentLevel(player.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.EFFICIENCY), tool);
+        return level > 0 ? level * level + 1 : 0;
+    }
+
+    private static void lend(ServerPlayer player, int index) {
+        List<ItemStack> tools = get(player);
+        if (index >= tools.size()) return;
+        player.getInventory().setItem(player.getInventory().selected, marked(tools.get(index), index));
+        LENT.add(player.getUUID());
+    }
+
+    private static void applyModifiers(Player player) {
+        List<Pair<Holder<Attribute>, AttributeModifier>> wanted = new ArrayList<>();
+        if (bareHand(player)) {
+            get(player).get(weapon(player)).forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> wanted.add(Pair.of(attribute,
+                    new AttributeModifier(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "installed_tool/" + modifier.id().getNamespace() + "/" + modifier.id().getPath()),
+                            modifier.amount(), modifier.operation()))));
+        }
+        List<Pair<Holder<Attribute>, AttributeModifier>> previous = APPLIED.get(player);
+        if (previous != null && !previous.equals(wanted)) {
+            for (Pair<Holder<Attribute>, AttributeModifier> entry : previous) {
+                AttributeInstance instance = player.getAttribute(entry.getFirst());
+                if (instance != null) instance.removeModifier(entry.getSecond().id());
+            }
+        }
+        for (Pair<Holder<Attribute>, AttributeModifier> entry : wanted) {
+            AttributeInstance instance = player.getAttribute(entry.getFirst());
+            if (instance != null && !instance.hasModifier(entry.getSecond().id())) instance.addTransientModifier(entry.getSecond());
+        }
+        if (wanted.isEmpty()) APPLIED.remove(player);
+        else APPLIED.put(player, wanted);
     }
 
     public static List<ItemStack> get(LivingEntity entity) {
@@ -120,24 +205,12 @@ public final class InstalledTools {
     }
 
     private static void tick(ServerPlayer player) {
-        List<ItemStack> tools = get(player);
-        boolean active = BodyModifications.count(player, ID) > 0;
         Inventory inventory = player.getInventory();
-        int selected = inventory.selected;
-        int offhand = Inventory.SLOT_OFFHAND;
-        boolean mainShown = false;
-        boolean offShown = false;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             Integer index = index(stack);
             if (index == null) continue;
             store(player, index, stack);
-            boolean keep = active && index < tools.size() && (index == 0 && i == selected && !mainShown || index == 1 && i == offhand && !offShown);
-            if (keep) {
-                if (index == 0) mainShown = true;
-                else offShown = true;
-                continue;
-            }
             inventory.setItem(i, ItemStack.EMPTY);
         }
         ItemStack carried = player.containerMenu.getCarried();
@@ -155,10 +228,6 @@ public final class InstalledTools {
                 slot.set(ItemStack.EMPTY);
             }
         }
-        if (!active) return;
-        tools = get(player);
-        if (!mainShown && tools.size() > 0 && inventory.getItem(selected).isEmpty()) inventory.setItem(selected, marked(tools.get(0), 0));
-        if (!offShown && tools.size() > 1 && inventory.getItem(offhand).isEmpty()) inventory.setItem(offhand, marked(tools.get(1), 1));
     }
 
     public static void equipGolem(Mob mob) {
@@ -172,6 +241,54 @@ public final class InstalledTools {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && (!get(player).isEmpty() || player.tickCount % 20 == 0)) tick(player);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTickPre(PlayerTickEvent.Pre event) {
+        Player player = event.getEntity();
+        if (APPLIED.containsKey(player) || !get(player).isEmpty()) applyModifiers(player);
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Pre event) {
+        if (LENT.isEmpty()) return;
+        for (UUID uuid : LENT) {
+            ServerPlayer player = event.getServer().getPlayerList().getPlayer(uuid);
+            if (player != null) tick(player);
+        }
+        LENT.clear();
+    }
+
+    @SubscribeEvent
+    public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        Player player = event.getEntity();
+        if (!bareHand(player)) return;
+        BlockState state = event.getState();
+        ItemStack tool = get(player).get(toolFor(player, state));
+        float speed = tool.getDestroySpeed(state);
+        if (speed <= 1f) return;
+        speed += (float) player.getAttributeValue(Attributes.MINING_EFFICIENCY) + efficiency(player, tool);
+        event.setNewSpeed(event.getNewSpeed() * speed);
+    }
+
+    @SubscribeEvent
+    public static void onHarvestCheck(PlayerEvent.HarvestCheck event) {
+        Player player = event.getEntity();
+        if (event.canHarvest() || !bareHand(player)) return;
+        BlockState state = event.getTargetBlock();
+        if (get(player).get(toolFor(player, state)).isCorrectToolForDrops(state)) event.setCanHarvest(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer player) || player.isCreative() || !bareHand(player)) return;
+        lend(player, toolFor(player, event.getState()));
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onAttack(AttackEntityEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player) || !bareHand(player)) return;
+        lend(player, weapon(player));
     }
 
     @SubscribeEvent

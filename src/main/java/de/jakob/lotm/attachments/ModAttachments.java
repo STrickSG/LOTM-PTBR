@@ -88,6 +88,7 @@ public class ModAttachments {
     public static final Supplier<AttachmentType<List<ItemStack>>> INSTALLED_TOOLS = ATTACHMENT_TYPES.register("installed_tools",
             () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
                     .serialize(ItemStack.CODEC.listOf())
+                    .sync(ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()))
                     .copyOnDeath()
                     .build());
 
