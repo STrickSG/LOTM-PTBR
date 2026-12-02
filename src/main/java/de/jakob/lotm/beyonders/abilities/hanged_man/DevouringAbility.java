@@ -41,7 +41,7 @@ public class DevouringAbility extends Ability {
     public DevouringAbility(String id) {
         super(id, 14f, "flesh");
         optimalDistance = 3.0f;
-        baseDamage = 3.5f;
+        baseDamage = 1.05f;
     }
 
     public static boolean consumeDevoured(LivingEntity entity) {
@@ -117,7 +117,7 @@ public class DevouringAbility extends Ability {
             cleanup.run();
             if (!target.isAlive()) {
                 absorb(serverLevel, entity, target, soul);
-            } else if (target.getHealth() <= target.getMaxHealth() * 0.3f) {
+            } else if (target.getHealth() <= target.getMaxHealth() * 0.15f) {
                 DEVOURED.add(target.getUUID());
                 if (soul != null) GrazingHandler.markSwallowed(target);
                 target.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.CORROSION, entity), Float.MAX_VALUE);

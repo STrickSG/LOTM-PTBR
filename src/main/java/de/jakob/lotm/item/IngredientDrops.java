@@ -151,7 +151,10 @@ public class IngredientDrops {
         m (EntityType.ELDER_GUARDIAN,  "destiny_crystal",                   0.35f),
         m (EntityType.GUARDIAN,        "stargazer_eyeballs",                0.03f),
         m (EntityType.WITHER,          "crystal_of_an_ancient_fantasy_demon", 0.15f),
-        m (EntityType.WARDEN,          "tentacle_of_the_mind_wanderer",     0.08f)
+        m (EntityType.WARDEN,          "tentacle_of_the_mind_wanderer",     0.08f),
+        // Overworld routes for ingredients that low sequences need but that otherwise only drop in the Spirit World / Forsaken Land
+        m (EntityType.FROG,            "shadow_lizard_scales",              0.12f),
+        m (EntityType.PHANTOM,         "grandmother_gray_bird_eyeball",     0.08f)
     );
 
     @SubscribeEvent
@@ -326,7 +329,12 @@ public class IngredientDrops {
         ld("desire_devil_blood",                    0.05f, "chests/bastion_treasure", "chests/bastion_other"),
         ld("bottle_of_tears_from_those_who_fell_into_despair", 0.20f, "chests/stronghold_corridor", "chests/stronghold_crossing"),
         ld("native_creature_from_the_sea_of_consciousness",    0.30f, "chests/end_city_treasure"),
-        ld("curse_from_a_demon_of_souls",           0.05f, "chests/stronghold_library")
+        ld("curse_from_a_demon_of_souls",           0.05f, "chests/stronghold_library"),
+        // Overworld routes (see the comment on MOB_DROPS)
+        ld("ancient_clock",                         0.25f, "chests/village/village_cartographer", "archaeology/trail_ruins_rare", "chests/shipwreck_map"),
+        ld("real_ancient_historical_records",       0.30f, "chests/stronghold_library", "chests/woodland_mansion", "archaeology/trail_ruins_rare"),
+        ld("self_designed_cipher",                  0.30f, "chests/stronghold_library", "chests/woodland_mansion"),
+        ld("paper_demon_illusory_eye",              0.20f, "chests/stronghold_library", "chests/woodland_mansion")
     );
 
     @SubscribeEvent

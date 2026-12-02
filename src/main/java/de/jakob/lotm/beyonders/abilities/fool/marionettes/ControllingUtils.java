@@ -440,6 +440,8 @@ public class ControllingUtils {
         EntityControllingComponent component = player.getData(ModAttachments.ENTITY_CONTROLLING_COMPONENT);
         return component.getAllowedAbilitiesWhileControlling().contains(abilityId);
     }
+    private static final java.util.Map<UUID, GameType> spiritModes = new java.util.concurrent.ConcurrentHashMap<>();
+
     public static boolean startSpiritProjection(ServerPlayer caster, LivingEntity viewTarget) {
         if (spiritBodies.containsKey(caster.getUUID())) return false;
         if (!(caster.level() instanceof ServerLevel level)) return false;
@@ -451,6 +453,7 @@ public class ControllingUtils {
         level.addFreshEntity(spiritBody);
 
         spiritBodies.put(caster.getUUID(), spiritBody);
+        spiritModes.put(caster.getUUID(), caster.gameMode.getGameModeForPlayer());
         caster.setGameMode(GameType.SPECTATOR);
         caster.setCamera(viewTarget);
         return true;
@@ -461,11 +464,15 @@ public class ControllingUtils {
 
     public static void endSpiritProjection(ServerPlayer caster, boolean returnToSpiritBody) {
         ControlBodyDouble spiritBody = spiritBodies.remove(caster.getUUID());
+        GameType previous = spiritModes.remove(caster.getUUID());
+        // nothing to end: never touch the game mode (the return-to-body key used to put creative players in survival)
+        if (spiritBody == null && previous == null) return;
+        GameType restore = previous == null || previous == GameType.SPECTATOR ? GameType.SURVIVAL : previous;
 
         if (spiritBody != null && spiritBody.isAlive()) {
             ServerLevel level = (ServerLevel) spiritBody.level();
 
-            caster.setGameMode(GameType.SURVIVAL);
+            caster.setGameMode(restore);
 
             if (returnToSpiritBody && caster.level() == level) {
                 caster.teleportTo(level, spiritBody.getX(), spiritBody.getY(), spiritBody.getZ(),
@@ -475,7 +482,7 @@ public class ControllingUtils {
             caster.setDeltaMovement(0, 0, 0);
             spiritBody.discard();
         } else {
-            caster.setGameMode(GameType.SURVIVAL);
+            caster.setGameMode(restore);
         }
 
         caster.setCamera(caster);

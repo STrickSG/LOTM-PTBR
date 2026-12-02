@@ -20,6 +20,7 @@ public class DisabledAbilitiesComponent implements INBTSerializable<CompoundTag>
 
     private final HashMap<String, Integer> hasAllAbilitiesDisabled = new HashMap<>();
     private final HashMap<String, List<DisabledAbility>> disabledAbilities = new HashMap<>();
+    private final HashMap<String, List<Long>> timedAllDisabled = new HashMap<>();
 
     public List<DisabledAbility> getAllDisabledAbilities() {
         List<DisabledAbility> all = new ArrayList<>();
@@ -35,21 +36,26 @@ public class DisabledAbilitiesComponent implements INBTSerializable<CompoundTag>
 
     public void enableAbilityUsage(String cause) {
         hasAllAbilitiesDisabled.remove(cause);
+        timedAllDisabled.remove(cause);
     }
 
+    /**
+     * Timed seals store their expiry (wall clock) instead of relying on ServerScheduler: the client copy never had a
+     * ticking scheduler on a dedicated server, so it stayed sealed forever (and survived death).
+     */
     public void disableAbilityUsageForTime(String cause, int ticks, LivingEntity entity) {
-        hasAllAbilitiesDisabled.put(cause, hasAllAbilitiesDisabled.getOrDefault(cause, 0) + 1);
-
-        ServerScheduler.scheduleDelayed(ticks, () -> {
-            hasAllAbilitiesDisabled.put(cause, hasAllAbilitiesDisabled.getOrDefault(cause, 1) - 1);
-            if (hasAllAbilitiesDisabled.getOrDefault(cause, 0) <= 0) {
-                hasAllAbilitiesDisabled.remove(cause);
-            }
-        });
+        timedAllDisabled.computeIfAbsent(cause, k -> new ArrayList<>()).add(System.currentTimeMillis() + ticks * 50L);
 
         if(entity instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new DisableAbilityUsageForTimePacket(entity.getId(), cause, ticks));
         }
+    }
+
+    private void pruneTimed() {
+        if (timedAllDisabled.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        timedAllDisabled.values().forEach(list -> list.removeIf(until -> until <= now));
+        timedAllDisabled.values().removeIf(List::isEmpty);
     }
 
     public void disableSpecificAbility(String ability, String cause) {
@@ -80,7 +86,8 @@ public class DisabledAbilitiesComponent implements INBTSerializable<CompoundTag>
         ServerScheduler.scheduleDelayed(ticks, () -> {
             List<DisabledAbility> abilities = disabledAbilities.get(cause);
             if (abilities != null) {
-                DisabledAbility da = abilities.stream().filter(d -> d.ability.equals(ability)).findFirst().orElseThrow();
+                DisabledAbility da = abilities.stream().filter(d -> d.ability.equals(ability)).findFirst().orElse(null);
+                if (da == null) return;
                 abilities.remove(da);
                 if (da.amountDisabled > 1) {
                     abilities.add(new DisabledAbility(ability, da.amountDisabled - 1));
@@ -93,7 +100,8 @@ public class DisabledAbilitiesComponent implements INBTSerializable<CompoundTag>
     }
 
     public boolean isAbilityUsageDisabled() {
-        return !hasAllAbilitiesDisabled.isEmpty();
+        pruneTimed();
+        return !hasAllAbilitiesDisabled.isEmpty() || !timedAllDisabled.isEmpty();
     }
 
     public boolean isSpecificAbilityDisabled(String ability) {
@@ -103,6 +111,7 @@ public class DisabledAbilitiesComponent implements INBTSerializable<CompoundTag>
     public void enableAllAbilities() {
         hasAllAbilitiesDisabled.clear();
         disabledAbilities.clear();
+        timedAllDisabled.clear();
     }
 
     @Override
@@ -130,6 +139,16 @@ public class DisabledAbilitiesComponent implements INBTSerializable<CompoundTag>
         });
         tag.put("specificDisabled", specificDisabledList);
 
+        pruneTimed();
+        ListTag timedList = new ListTag();
+        timedAllDisabled.forEach((cause, untils) -> untils.forEach(until -> {
+            CompoundTag t = new CompoundTag();
+            t.putString("cause", cause);
+            t.putLong("until", until);
+            timedList.add(t);
+        }));
+        tag.put("timedDisabled", timedList);
+
         return tag;
     }
 
@@ -137,6 +156,16 @@ public class DisabledAbilitiesComponent implements INBTSerializable<CompoundTag>
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag compoundTag) {
         hasAllAbilitiesDisabled.clear();
         disabledAbilities.clear();
+        timedAllDisabled.clear();
+
+        if (compoundTag.contains("timedDisabled", Tag.TAG_LIST)) {
+            ListTag timedList = compoundTag.getList("timedDisabled", Tag.TAG_COMPOUND);
+            for (int i = 0; i < timedList.size(); i++) {
+                CompoundTag t = timedList.getCompound(i);
+                timedAllDisabled.computeIfAbsent(t.getString("cause"), k -> new ArrayList<>()).add(t.getLong("until"));
+            }
+            pruneTimed();
+        }
 
         if (compoundTag.contains("allDisabled", Tag.TAG_LIST)) {
             ListTag allDisabledList = compoundTag.getList("allDisabled", Tag.TAG_COMPOUND);

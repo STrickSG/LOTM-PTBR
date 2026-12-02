@@ -37,6 +37,16 @@ public final class MotherUtil {
     private MotherUtil() {
     }
 
+    private static final int COMBAT_WINDOW = 20 * 10;
+
+    /** Hurt by, or hurting, another living thing within the last ten seconds. */
+    public static boolean inCombat(LivingEntity entity) {
+        int now = entity.tickCount;
+        boolean hurt = entity.getLastHurtByMob() != null && now - entity.getLastHurtByMobTimestamp() < COMBAT_WINDOW;
+        boolean hit = entity.getLastHurtMob() != null && now - entity.getLastHurtMobTimestamp() < COMBAT_WINDOW;
+        return hurt || hit;
+    }
+
     public static void msg(LivingEntity entity, String key, Object... args) {
         AbilityUtil.sendActionBar(entity, Component.translatable(key, args).withColor(COLOR));
     }

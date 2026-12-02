@@ -126,7 +126,7 @@ public class AnimalTransformationAbility extends ToggleAbility {
         Ability ability = LOTMCraft.abilityHandler.getById(ID);
         int seq = ability != null ? AbilityUtil.getSeqWithArt(entity, ability) : BeyonderData.getSequence(entity);
         String form = activeForm(entity);
-        float scale = form.startsWith("mythic:") ? 1.4f : form.startsWith("beyonder:") ? 1.15f : 1f;
+        float scale = form.startsWith("mythic:") ? 1.4f : form.startsWith("beyonder:") ? 1.15f : isBear(entity) ? 1.25f : 1f;
         return (18f + Math.max(0, 5 - seq) * 6f) * scale * (float) BeyonderData.getMultiplier(entity);
     }
 

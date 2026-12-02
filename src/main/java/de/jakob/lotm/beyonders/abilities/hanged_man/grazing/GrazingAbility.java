@@ -66,7 +66,7 @@ public class GrazingAbility extends Ability {
                 AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.grazing.too_faint").withColor(HangedManUtil.SHADOW_COLOR));
                 return;
             }
-            if (!GrazingHandler.hasAuthority(player) && target.getHealth() > target.getMaxHealth() * 0.25f && HangedManUtil.depravity(target) < 100f) {
+            if (!GrazingHandler.hasAuthority(player) && target.getHealth() > target.getMaxHealth() * 0.10f && HangedManUtil.depravity(target) < 100f) {
                 AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.grazing.anchored").withColor(HangedManUtil.SHADOW_COLOR));
                 return;
             }

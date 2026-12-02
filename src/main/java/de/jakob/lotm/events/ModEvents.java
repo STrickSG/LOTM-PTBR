@@ -71,8 +71,6 @@ import de.jakob.lotm.item.models.HolyArmour;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSharedAbilitiesDataPacket;
-import de.jakob.lotm.rendering.models.abyss.AbyssMythicalCreatureModel;
-import de.jakob.lotm.rendering.models.black_emperor.BlackEmperorMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.door.DoorHighMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.justiciar.JusticiarMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.mother.MotherMythicalCreatureModel;
@@ -196,11 +194,9 @@ public class ModEvents {
         event.registerLayerDefinition(TyrantMythicalCreatureModel.LAYER_LOCATION, TyrantMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(DoorMythicalCreatureModel.LAYER_LOCATION, DoorMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(RedPriestMythicalCreatureModel.LAYER_LOCATION, RedPriestMythicalCreatureModel::createBodyLayer);
-        event.registerLayerDefinition(BlackEmperorMythicalCreatureModel.LAYER_LOCATION, BlackEmperorMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(DoorHighMythicalCreatureModel.LAYER_LOCATION, DoorHighMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(MotherMythicalCreatureModel.LAYER_LOCATION, MotherMythicalCreatureModel::createBodyLayer);
         event.registerLayerDefinition(JusticiarMythicalCreatureModel.LAYER_LOCATION, JusticiarMythicalCreatureModel::createBodyLayer);
-        event.registerLayerDefinition(AbyssMythicalCreatureModel.LAYER_LOCATION, AbyssMythicalCreatureModel::createBodyLayer);
 
         event.registerLayerDefinition(HolyArmour.LAYER_LOCATION, HolyArmour::createBodyLayer);
     }

@@ -143,12 +143,15 @@ public class DisasterManifestationAbility extends SelectableAbility {
                 }
             });
 
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get() * scale, radius.get() * scale,
+            // the freezing front is a band between last step's radius and this one (min == max used to hit nothing)
+            double outer = radius.get() * scale;
+            double inner = Math.max(0, (radius.get() - 0.5) * scale - 1);
+            AbilityUtil.damageNearbyEntities(serverLevel, entity, inner, outer,
                     damage/2,
                     startPos, true, false, false,
-                    20,
+                    0,
                     ModDamageTypes.source(serverLevel, ModDamageTypes.WATER, entity));
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, radius.get() * scale, radius.get() * scale,
+            AbilityUtil.damageNearbyEntities(serverLevel, entity, inner, outer,
                     damage/2,
                     startPos, true, false, false,
                     20,

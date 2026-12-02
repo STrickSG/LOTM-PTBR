@@ -11,6 +11,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SyncPlayerActingDataPayload(CompoundTag data) implements CustomPacketPayload {
+
+    // senders pass the player's live tag; Netty encodes later on its own thread, so snapshot it here
+    public SyncPlayerActingDataPayload {
+        data = data == null ? new CompoundTag() : data.copy();
+    }
     
     public static final Type<SyncPlayerActingDataPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "sync_player_acting_data"));

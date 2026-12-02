@@ -88,6 +88,21 @@ public class VectorUtil {
         return calculatePoint(t, next);
     }
 
+    /**
+     * Pulls a projectile spawn point offset from the caster back to the caster's side of any wall in the way,
+     * so a spear summoned beside you never starts (and sticks) inside a tree or wall.
+     */
+    public static Vec3 clearSpawn(net.minecraft.world.entity.Entity owner, Vec3 start) {
+        Vec3 eye = owner.getEyePosition();
+        net.minecraft.world.phys.BlockHitResult hit = owner.level().clip(new net.minecraft.world.level.ClipContext(eye, start,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, owner));
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return start;
+        Vec3 back = eye.subtract(hit.getLocation());
+        double len = back.length();
+        if (len < 1.0E-4) return eye;
+        return hit.getLocation().add(back.scale(Math.min(0.6, len) / len));
+    }
+
     public static Vec3 getRelativePosition(Vec3 position, Vec3 direction, double forward, double right, double up) {
         Vec3 result = position;
 

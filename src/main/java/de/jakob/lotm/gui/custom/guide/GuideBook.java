@@ -64,28 +64,29 @@ public final class GuideBook {
         return new GuideChapter(id, order, title, icon, color, quote, cover, elements);
     }
 
-    public record Pagination(List<GuidePage> pages, Map<ResourceLocation, Integer> chapterStart) {}
+    public record Pagination(List<GuidePage> pages, Map<ResourceLocation, Integer> chapterStart, Map<String, Integer> anchors) {}
 
     public Pagination paginate(Font font, int contentW, int contentH) {
         List<GuidePage> pages = new ArrayList<>();
         Map<ResourceLocation, Integer> starts = new LinkedHashMap<>();
+        Map<String, Integer> anchors = new HashMap<>();
         GuideElement.Layout layout = new GuideElement.Layout(font, contentW);
 
         pages.add(new GuidePage(GuidePage.Kind.TITLE, null));
-        flow(pages, GuidePage.Kind.CONTENTS, null, contentsElements(), layout, contentH);
+        flow(pages, GuidePage.Kind.CONTENTS, null, contentsElements(), layout, contentH, anchors);
 
         for (GuideChapter chapter : chapters) {
             if (pages.size() % 2 == 1) pages.add(new GuidePage(GuidePage.Kind.FILLER, null));
             starts.put(chapter.id(), pages.size());
             pages.add(new GuidePage(GuidePage.Kind.CHAPTER_COVER, chapter));
-            flow(pages, GuidePage.Kind.CONTENT, chapter, chapter.elements(), layout, contentH);
+            flow(pages, GuidePage.Kind.CONTENT, chapter, chapter.elements(), layout, contentH, anchors);
         }
         if (pages.size() % 2 == 1) pages.add(new GuidePage(GuidePage.Kind.FILLER, null));
-        return new Pagination(pages, starts);
+        return new Pagination(pages, starts, anchors);
     }
 
     private static void flow(List<GuidePage> pages, GuidePage.Kind kind, GuideChapter chapter,
-                             List<GuideElement> elements, GuideElement.Layout layout, int contentH) {
+                             List<GuideElement> elements, GuideElement.Layout layout, int contentH, Map<String, Integer> anchors) {
         GuidePage page = new GuidePage(kind, chapter);
         pages.add(page);
         for (GuideElement element : elements) {
@@ -101,12 +102,13 @@ public final class GuideBook {
                 GuidePiece piece = pieces.get(i);
                 int gap = i == 0 && !page.pieces.isEmpty() ? element.spacingBefore() : 0;
                 int need = gap + piece.height() + (piece.keepWithNext() ? 3 * GuideGraphics.LINE_H : 0);
-                if (page.used + need > contentH && !page.pieces.isEmpty()) {
+                if ((page.used + need > contentH || piece.breakBefore()) && !page.pieces.isEmpty()) {
                     page = new GuidePage(kind, chapter);
                     pages.add(page);
                     gap = 0;
                 }
                 page.add(piece, gap);
+                if (piece.anchor() != null) anchors.putIfAbsent(piece.anchor(), pages.size() - 1);
             }
         }
     }

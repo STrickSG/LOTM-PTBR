@@ -1,10 +1,9 @@
 package de.jakob.lotm.block.entity.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import de.jakob.lotm.block.entity.BrewingCauldronBlockEntity;
-import net.minecraft.client.Minecraft;
+import de.jakob.lotm.rendering.bbmodel.BBModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -12,10 +11,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -24,10 +20,9 @@ import java.util.List;
 
 public class BrewingCauldronBlockEntityRenderer implements BlockEntityRenderer<BrewingCauldronBlockEntity> {
 
-    private static final ResourceLocation WATER_STILL = ResourceLocation.withDefaultNamespace("block/water_still");
-
-    private static final float INNER_MIN = 2f / 16f + 0.002f;
-    private static final float INNER_MAX = 14f / 16f - 0.002f;
+    /** Blockbench model built by tools/blockbench/build_custom_models.py; its liquid bars use their own texture. */
+    private static final String MODEL = "brewing_cauldron";
+    private static final float LIQUID_TOP = 11f / 16f;
 
     private final ItemRenderer itemRenderer;
 
@@ -48,48 +43,47 @@ public class BrewingCauldronBlockEntityRenderer implements BlockEntityRenderer<B
         int block = Math.max(LightTexture.block(packedLight), Math.round(brew * 13f));
         int glowLight = LightTexture.pack(block, LightTexture.sky(packedLight));
 
-        float surface = fill;
-        if (be.hasLiquid(pt)) {
-            surface += brew * (0.6f / 16f + Mth.sin(time * 0.35f) * 0.25f / 16f);
-            renderLiquid(be, pose, buffers, surface, time, pt, brew, glowLight);
+        BBModel model = BBModel.get("bb_models", MODEL);
+        int liquid = model.textureIndex("liquid");
+        float seconds = time / 20f;
+        float finish = be.getFinishAnimSeconds(pt);
+        model.resetPose();
+        if (finish >= 0f && finish < model.length("brewfinish")) model.apply("brewfinish", finish, 1f);
+        model.apply("animation", seconds, 1f);
+
+        pose.pushPose();
+        pose.translate(0.5f, 0f, 0.5f);
+        for (int texture = 0; texture < model.textureCount(); texture++) {
+            if (texture == liquid) continue;
+            model.renderTexture(texture, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(model.texture(texture))),
+                    packedLight, OverlayTexture.NO_OVERLAY, -1);
         }
+
+        float surface = fill;
+        if (be.hasLiquid(pt) && liquid >= 0) {
+            surface += brew * (0.6f / 16f + Mth.sin(time * 0.35f) * 0.25f / 16f);
+            pose.pushPose();
+            pose.translate(0f, surface - LIQUID_TOP, 0f);
+            model.renderTexture(liquid, pose, buffers.getBuffer(RenderType.entityTranslucent(model.texture(liquid))),
+                    glowLight, OverlayTexture.NO_OVERLAY, liquidColor(be, pt, time, brew));
+            pose.popPose();
+        }
+        pose.popPose();
 
         renderIngredients(be, pose, buffers, surface, time, brew, progress, glowLight);
         renderOutput(be, pose, buffers, surface, time, pt, packedLight);
     }
 
-    private void renderLiquid(BrewingCauldronBlockEntity be, PoseStack pose, MultiBufferSource buffers,
-                              float y, float time, float pt, float brew, int light) {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WATER_STILL);
+    private static int liquidColor(BrewingCauldronBlockEntity be, float pt, float time, float brew) {
         int rgb = be.getLiquidColor(pt);
         float r = ((rgb >> 16) & 0xFF) / 255f;
         float g = ((rgb >> 8) & 0xFF) / 255f;
         float b = (rgb & 0xFF) / 255f;
-
         float lift = 0.25f * brew * (0.8f + 0.2f * Mth.sin(time * 0.2f));
         r = Math.min(1f, r + lift * (1f - r) * 0.6f + 0.08f);
         g = Math.min(1f, g + lift * (1f - g) * 0.6f + 0.08f);
         b = Math.min(1f, b + lift * (1f - b) * 0.6f + 0.08f);
-        float alpha = 0.88f;
-
-        VertexConsumer vc = buffers.getBuffer(RenderType.translucent());
-        PoseStack.Pose last = pose.last();
-
-        float angle = (float) Math.toRadians(be.getSwirl(pt));
-        float cu = (sprite.getU0() + sprite.getU1()) / 2f;
-        float cv = (sprite.getV0() + sprite.getV1()) / 2f;
-        float hu = (sprite.getU1() - sprite.getU0()) * 0.35f;   // 0.35 * sqrt(2) < 0.5: corners stay inside the sprite
-        float hv = (sprite.getV1() - sprite.getV0()) * 0.35f;
-        float cos = Mth.cos(angle), sin = Mth.sin(angle);
-
-        float[][] corners = {{INNER_MIN, INNER_MIN, -1, -1}, {INNER_MIN, INNER_MAX, -1, 1},
-                {INNER_MAX, INNER_MAX, 1, 1}, {INNER_MAX, INNER_MIN, 1, -1}};
-        for (float[] c : corners) {
-            float u = cu + (c[2] * cos - c[3] * sin) * hu;
-            float v = cv + (c[2] * sin + c[3] * cos) * hv;
-            vc.addVertex(last, c[0], y, c[1]).setColor(r, g, b, alpha).setUv(u, v).setLight(light)
-                    .setNormal(last, 0f, 1f, 0f);
-        }
+        return 0xE0000000 | (Math.round(r * 255f) << 16) | (Math.round(g * 255f) << 8) | Math.round(b * 255f);
     }
 
     private void renderIngredients(BrewingCauldronBlockEntity be, PoseStack pose, MultiBufferSource buffers,

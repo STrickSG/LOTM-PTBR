@@ -24,6 +24,12 @@ public class PlagueToggleAbility extends ToggleAbility {
     public static final String SLOT = "plague";
 
     private record Choice(Affliction.Type type, @Nullable CustomPlague custom) {
+        // CustomPlague holds an int[], so record equality was identity: picking the same custom plague again never turned it off
+        boolean same(@Nullable Choice other) {
+            if (other == null || other.type != type) return false;
+            if (custom == null || other.custom == null) return custom == other.custom;
+            return custom.name().equalsIgnoreCase(other.custom.name());
+        }
     }
 
     private static final Map<UUID, Choice> CHOICES = new ConcurrentHashMap<>();
@@ -61,7 +67,7 @@ public class PlagueToggleAbility extends ToggleAbility {
         Choice wanted = new Choice(type, custom);
         if (toggle.isActiveForEntity(entity)) {
             Choice current = CHOICES.get(entity.getUUID());
-            if (wanted.equals(current)) {
+            if (wanted.same(current)) {
                 toggle.forceCancel(level, entity);
                 return;
             }
@@ -99,7 +105,12 @@ public class PlagueToggleAbility extends ToggleAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        if (level.isClientSide || Affliction.cloud(entity, SLOT) != null) return;
+        if (level.isClientSide) return;
+        if (!entity.isAlive() || !hasAbility(entity, true)) {
+            forceCancel((ServerLevel) level, entity);
+            return;
+        }
+        if (Affliction.cloud(entity, SLOT) != null) return;
         Choice choice = CHOICES.get(entity.getUUID());
         if (choice != null) spread(entity, choice, AbilityUtil.getSeqWithArt(entity, this), multiplier(entity));
     }

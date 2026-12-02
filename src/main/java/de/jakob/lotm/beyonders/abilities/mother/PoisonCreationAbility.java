@@ -65,7 +65,7 @@ public class PoisonCreationAbility extends SelectableAbility {
     }
 
     private static double cloudRadius(int seq) {
-        return seq >= 6 ? 5 : seq == 5 ? 6 : seq == 4 ? 7 : seq == 3 ? 8 : seq == 2 ? 9 : seq == 1 ? 10 : 12;
+        return seq >= 6 ? 8 : seq == 5 ? 10 : seq == 4 ? 12 : seq == 3 ? 14 : seq == 2 ? 16 : seq == 1 ? 18 : 22;
     }
 
     private void afflict(LivingEntity caster, LivingEntity target, int seq, int ticks) {

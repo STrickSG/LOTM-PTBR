@@ -14,6 +14,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
@@ -76,7 +78,9 @@ public class DamageResistanceHandler {
                 default -> 1.0f;
             };
 
-            boolean sequenceReductionApplies = !sourceIsBeyonder || BeyonderData.getSequence(livingSource) > seq + 2;
+            // poison and wither ticks keep hurting angels: otherwise every poison/wither based ability is useless from Seq 2 on
+            boolean lingeringAffliction = source.is(DamageTypes.WITHER) || (source.is(DamageTypes.MAGIC) && entity.hasEffect(MobEffects.POISON));
+            boolean sequenceReductionApplies = !lingeringAffliction && (!sourceIsBeyonder || BeyonderData.getSequence(livingSource) > seq + 2);
             if (!ModDamageTypes.isModDamage(source) && damage < Float.MAX_VALUE / 2 && sequenceReductionApplies) {
                 damage = mult == 0f ? 0f : damage * mult;
             }

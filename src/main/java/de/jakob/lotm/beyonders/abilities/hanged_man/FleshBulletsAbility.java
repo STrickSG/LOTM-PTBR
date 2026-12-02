@@ -20,7 +20,7 @@ public class FleshBulletsAbility extends Ability {
     public FleshBulletsAbility(String id) {
         super(id, 1.5f, "flesh");
         optimalDistance = 10.0f;
-        baseDamage = 3.5f;
+        baseDamage = 2.8f;
     }
 
     @Override

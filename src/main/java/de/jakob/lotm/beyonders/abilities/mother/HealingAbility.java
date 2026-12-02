@@ -69,6 +69,12 @@ public class HealingAbility extends SelectableAbility {
     }
 
     @Override
+    protected boolean shouldConsumeSpirituality(LivingEntity entity) {
+        if (getCastSubAbilityIndex(entity) == SURGERY) return false;
+        return super.shouldConsumeSpirituality(entity);
+    }
+
+    @Override
     protected String[] getAllAbilityNames() {
         return new String[]{"ability.lotmcraft.healing.surgical_mastery", "ability.lotmcraft.healing.soul_suture", "ability.lotmcraft.healing.trauma_treatment",
                 "ability.lotmcraft.healing.soul_rupture"};
@@ -81,6 +87,10 @@ public class HealingAbility extends SelectableAbility {
             case TRAUMA -> traumaTreatment(serverLevel, entity);
             case RUPTURE -> soulRupture(serverLevel, entity);
             case SURGERY, SUTURE -> {
+                if (abilityIndex == SURGERY && MotherUtil.inCombat(entity)) {
+                    MotherUtil.warn(entity, "ability.lotmcraft.healing.in_combat");
+                    return;
+                }
                 treat(serverLevel, entity, entity, abilityIndex, AbilityUtil.getSeqWithArt(entity, this));
                 if (abilityIndex == SUTURE) suture(serverLevel, entity, entity, AbilityUtil.getSeqWithArt(entity, this), true);
             }
@@ -133,6 +143,12 @@ public class HealingAbility extends SelectableAbility {
             if (op != null) endOperation(level, entity);
             LivingEntity patient = AbilityUtil.getTargetEntity(entity, (int) Math.ceil(SURGERY_REACH), 1.2f, false, true);
             if (patient == null || patient.distanceTo(entity) > SURGERY_REACH) patient = entity;
+            if (subIndex == SURGERY && (MotherUtil.inCombat(entity) || MotherUtil.inCombat(patient))) {
+                MotherUtil.warn(entity, "ability.lotmcraft.healing.in_combat");
+                OPERATIONS.put(entity.getUUID(), new Operation(entity.getUUID(), -1, new long[]{now}));
+                watchForAbandon(level, entity);
+                return;
+            }
             op = new Operation(patient.getUUID(), subIndex, new long[]{now});
             OPERATIONS.put(entity.getUUID(), op);
             root(entity, true);
@@ -159,9 +175,17 @@ public class HealingAbility extends SelectableAbility {
             patient.hurtMarked = true;
         }
 
+        if (subIndex == SURGERY && (MotherUtil.inCombat(entity) || MotherUtil.inCombat(patient))) {
+            MotherUtil.warn(entity, "ability.lotmcraft.healing.in_combat");
+            endOperation(level, entity);
+            OPERATIONS.put(entity.getUUID(), new Operation(entity.getUUID(), -1, new long[]{now}));
+            return;
+        }
+
         if (ticks % 20 != 0) return;
         int seq = AbilityUtil.getSeqWithArt(entity, this);
-        if (entity instanceof Player player && !player.isCreative()) {
+        // Surgical Mastery is a learned skill, not magic: only the soul work costs spirituality
+        if (subIndex == SUTURE && entity instanceof Player player && !player.isCreative()) {
             float upkeep = spiritualityCost(seq) * 0.35f;
             if (BeyonderData.getSpirituality(player) < upkeep) {
                 MotherUtil.warn(entity, "ability.lotmcraft.healing.exhausted");

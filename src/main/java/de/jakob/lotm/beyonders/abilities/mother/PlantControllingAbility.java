@@ -45,7 +45,7 @@ public class PlantControllingAbility extends SelectableAbility {
         baseDamage = 15;
     }
 
-    private static final float[] LASH_DAMAGE = {120f, 90f, 70f, 55f, 40f, 30f, 22f, 15f, 15f, 15f};
+    private static final float[] LASH_DAMAGE = {60f, 45f, 35f, 27.5f, 20f, 15f, 11f, 7.5f, 7.5f, 7.5f};
 
     static int ensnareTicks(int casterSeq, LivingEntity target) {
         int targetSeq = BeyonderData.isBeyonder(target) ? BeyonderData.getSequence(target) : 9;

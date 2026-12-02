@@ -353,6 +353,8 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
     // ------------------------------------------------------------------------------------------------------------
 
     private boolean visualsDirty = true;
+    private boolean visualsInitialized;
+    private long finishAnimStart = Long.MIN_VALUE;
     private int potionColor = BASE_LIQUID_COLOR;
     @Nullable
     private BeyonderPotion visualPotion;
@@ -369,7 +371,13 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
     private float colRO = colR, colGO = colG, colBO = colB;
 
     public void clientTick(Level level, BlockPos pos, BlockState state) {
-        if (visualsDirty) refreshVisuals();
+        if (visualsDirty) {
+            boolean wasReady = outputReady;
+            refreshVisuals();
+            // the "brewfinish" flourish only plays when a brew completes in view, not when a chunk loads
+            if (visualsInitialized && !wasReady && outputReady) finishAnimStart = level.getGameTime();
+            visualsInitialized = true;
+        }
         boolean brewing = isBrewingState(state);
 
         if (brewing) {
@@ -537,6 +545,11 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
 
     public float getBrewAnim(float pt) {
         return Mth.lerp(pt, brewAnimO, brewAnim);
+    }
+
+    public float getFinishAnimSeconds(float pt) {
+        if (finishAnimStart == Long.MIN_VALUE || level == null) return -1f;
+        return (level.getGameTime() - finishAnimStart + pt) / 20f;
     }
 
     public float getFill(float pt) {

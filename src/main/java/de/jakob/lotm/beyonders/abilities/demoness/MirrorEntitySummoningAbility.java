@@ -41,6 +41,18 @@ public class MirrorEntitySummoningAbility extends HistoricalVoidSummoningAbility
         super.castSelectedAbility(level, entity, SUBS[abilityIndex]);
     }
 
+    private static final java.util.Set<String> OWN_TEXT = java.util.Set.of("select_entity", "entity_returned", "returned_all", "summoned_entity");
+
+    @Override
+    protected String textKey(String key) {
+        return OWN_TEXT.contains(key) ? "ability.lotmcraft.mirror_entity_summoning." + key : super.textKey(key);
+    }
+
+    @Override
+    protected boolean announcesProjection() {
+        return false;
+    }
+
     @Override
     protected void onEntitySummoned(ServerLevel level, Entity entity) {
         MirrorClones.markGlass(entity);

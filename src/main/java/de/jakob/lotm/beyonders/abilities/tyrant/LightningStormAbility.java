@@ -6,8 +6,6 @@ import de.jakob.lotm.entity.custom.ability_entities.TornadoEntity;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.StrongLightningEntity;
-import de.jakob.lotm.network.PacketHandler;
-import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
@@ -43,8 +41,9 @@ public class LightningStormAbility extends Ability {
     private static final int HURRICANES_NEEDED = 3;
     private static final double HURRICANE_RANGE = 80;
     private static final double CLOUD_HEIGHT = 22;
-    private static final double CLOUD_SPREAD = 18;
+    private static final double CLOUD_SPREAD = 28;
     private static final int CAST_DELAY = 8;
+    private static final int BOLT_COLOR = 0xB8CCEB;
     private static final List<Storm> storms = new CopyOnWriteArrayList<>();
     private static final Set<UUID> delayed = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> replaying = ConcurrentHashMap.newKeySet();
@@ -119,7 +118,6 @@ public class LightningStormAbility extends Ability {
         if (hurricanes.size() >= HURRICANES_NEEDED) {
             for (TornadoEntity hurricane : hurricanes) {
                 Vec3 pos = hurricane.position();
-                FxHandler.play(serverLevel, "spells_wind", pos.add(0, 2, 0), 3);
                 serverLevel.sendParticles(ParticleTypes.CLOUD, pos.x, pos.y + 4, pos.z, 120, 2.5, 6, 2.5, 0.25);
                 serverLevel.playSound(null, hurricane.blockPosition(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.WEATHER, 4f, 0.4f);
                 hurricane.discard();
@@ -129,30 +127,23 @@ public class LightningStormAbility extends Ability {
         else {
             Vec3 targetLoc = ground(level, AbilityUtil.getTargetLocation(entity, (int) (25* multiplier(entity)), 2, true));
             for (int i = 0; i < HURRICANES_NEEDED; i++) {
-                clouds.add(ground(level, targetLoc.add(random.nextDouble(-20, 20), 6, random.nextDouble(-20, 20))));
+                clouds.add(ground(level, targetLoc.add(random.nextDouble(-32, 32), 6, random.nextDouble(-32, 32))));
             }
         }
 
         Vec3 center = clouds.stream().reduce(Vec3.ZERO, Vec3::add).scale(1.0 / clouds.size());
-        double radius = clouds.stream().mapToDouble(c -> c.distanceTo(center)).max().orElse(0) + CLOUD_SPREAD + 8;
+        double radius = clouds.stream().mapToDouble(c -> c.distanceTo(center)).max().orElse(0) + CLOUD_SPREAD + 16;
         int duration = (int) (20 * 8 * multiplier);
         storms.add(new Storm(serverLevel, center, radius, serverLevel.getGameTime() + duration, entity.getUUID()));
-
-        for (Vec3 cloud : clouds) {
-            PacketHandler.sendToNearbyPlayers(
-                    new PlayPhotonBlockEffectPacket("torrential_downpour", BlockPos.containing(cloud.add(0, CLOUD_HEIGHT, 0)), 0, 0, 0, 1.2, null, -1, false, true, null),
-                    serverLevel, cloud, 160
-            );
-        }
 
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
         ServerScheduler.scheduleForDuration(0, 4, duration, () -> {
             for (Vec3 cloud : clouds) {
                 serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, cloud.x, cloud.y + CLOUD_HEIGHT, cloud.z, 14, CLOUD_SPREAD * 0.5, 1.2, CLOUD_SPREAD * 0.5, 0.01);
                 serverLevel.sendParticles(ParticleTypes.CLOUD, cloud.x, cloud.y + CLOUD_HEIGHT, cloud.z, 10, CLOUD_SPREAD * 0.5, 1, CLOUD_SPREAD * 0.5, 0.01);
-                for(int j = 0; j < random.nextInt(2, 7); j++) {
+                for(int j = 0; j < random.nextInt(2, 5); j++) {
                     Vec3 loc = ground(level, cloud.add(random.nextDouble(-CLOUD_SPREAD, CLOUD_SPREAD), 6, random.nextDouble(-CLOUD_SPREAD, CLOUD_SPREAD)));
-                    StrongLightningEntity lightning = new StrongLightningEntity(level, entity, loc, 65, 10, damage, griefing, 0, 200, 0x4a23e8);
+                    StrongLightningEntity lightning = new StrongLightningEntity(level, entity, loc, 65, 10, damage, griefing, 0, 200, BOLT_COLOR);
                     level.addFreshEntity(lightning);
                 }
             }
