@@ -914,6 +914,56 @@ public class ActingTaskRegistry {
         register("death", 1, new EventActingTask("kill_undead", 0.1f, 20 * 5));
         register("death", 1, new EventActingTask("place_mob_head", 0.08f, 20 * 10));
 
+        register("black_emperor", 9, new EventActingTask("interact_with_villager", 0.04f, 20 * 8));
+        register("black_emperor", 9, new EventActingTask("trade_with_villager", 0.04f, 20 * 10));
+        register("black_emperor", 9, new EventActingTask("use_blackemperor_eloquence_ability", 0.15f, 20 * 5));
+        register("black_emperor", 9, new EventActingTask("talk_in_chat", 0.08f, 20 * 10));
+        register("black_emperor", 9, new EventActingTask("place_beacon", 0.03f, 20 * 20));
+
+        register("black_emperor", 8, new EventActingTask("attack_stronger_mob", 0.1f, 20 * 5));
+        register("black_emperor", 8, new EventActingTask("outnumbered_kill", 0.1f, 20 * 5));
+        register("black_emperor", 8, new EventActingTask("kill_strong_mobs", 0.08f, 20 * 5));
+
+        register("black_emperor", 7, new EventActingTask("throw_splash_potion", 0.08f, 20 * 5));
+        register("black_emperor", 7, new EventActingTask("use_briber_ability", 0.15f, 20 * 5));
+        register("black_emperor", 7, new EventActingTask("kill_while_low_health", 0.1f, 20 * 2));
+        register("black_emperor", 7, new EventActingTask("craft_golden_tool", 0.04f, 20 * 20));
+        register("black_emperor", 7, new EventActingTask("pickup_gold", 0.06f, 20 * 8));
+
+        register("black_emperor", 6, new EventActingTask("use_corrosion_ability", 0.15f, 20 * 5));
+        register("black_emperor", 6, new EventActingTask("mine_ore", 0.06f, 20 * 10));
+        register("black_emperor", 6, new EventActingTask("kill_in_darkness", 0.08f, 20 * 5));
+        register("black_emperor", 6, new EventActingTask("use_distortion_ability", 0.1f, 20 * 5));
+
+        register("black_emperor", 5, new EventActingTask("use_lead", 0.05f, 20 * 10));
+        register("black_emperor", 5, new EventActingTask("use_majesty_ability", 0.1f, 20 * 10));
+        register("black_emperor", 5, new EventActingTask("kill_in_darkness", 0.08f, 20 * 5));
+        register("black_emperor", 5, new EventActingTask("use_disorder_ability", 0.08f, 20 * 5));
+
+        register("black_emperor", 4, new EventActingTask("sneak_kill", 0.08f, 20 * 2));
+        register("black_emperor", 4, new EventActingTask("use_exploit_ability", 0.15f, 20 * 5));
+        register("black_emperor", 4, new EventActingTask("use_magnify_ability", 0.15f, 20 * 5));
+        register("black_emperor", 4, new EventActingTask("place_beacon", 0.08f, 20 * 15));
+        register("black_emperor", 4, new EventActingTask("kill_untargeted_mob", 0.05f, 20 * 5));
+
+        register("black_emperor", 3, new EventActingTask("use_gigantification_ability", 0.15f, 20 * 5));
+        register("black_emperor", 3, new EventActingTask("craft_bow", 0.05f, 20 * 20));
+        register("black_emperor", 3, new EventActingTask("trade_with_villager", 0.15f, 20 * 15));
+        register("black_emperor", 3, new EventActingTask("kill_with_bow", 0.08f, 20 * 5));
+        register("black_emperor", 3, new EventActingTask("use_commanding_presence_ability", 0.1f, 20 * 10));
+
+        register("black_emperor", 2, new EventActingTask("use_entropy_ability", 0.15f, 20 * 5));
+        register("black_emperor", 2, new EventActingTask("use_distort_rule_ability", 0.15f, 20 * 5));
+        register("black_emperor", 2, new EventActingTask("use_distortion_ability", 0.12f, 20 * 5));
+        register("black_emperor", 2, new EventActingTask("kill_untargeted_mob", 0.08f, 20 * 5));
+        register("black_emperor", 2, new EventActingTask("use_seal_ability", 0.08f, 20 * 5));
+
+        register("black_emperor", 1, new EventActingTask("use_abolition_ability", 0.15f, 20 * 3));
+        register("black_emperor", 1, new EventActingTask("use_distortion_authority_ability", 0.1f, 20 * 5));
+        register("black_emperor", 1, new EventActingTask("use_definition_authority_ability", 0.1f, 20 * 5));
+        register("black_emperor", 1, new EventActingTask("kill_in_darkness", 0.1f, 20 * 3));
+        register("black_emperor", 1, new EventActingTask("use_seal_ability", 0.08f, 20 * 5));
+        
         register("twilight_giant", 9, new EventActingTask("kill_strong_mobs", 0.15f, 20 * 10));
         register("twilight_giant", 9, new EventActingTask("mine_ore", 0.05f, 20 * 10));
         register("twilight_giant", 9, new EventActingTask("open_chest", 0.2f, 20 * 15));
