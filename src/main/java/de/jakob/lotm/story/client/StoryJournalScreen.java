@@ -42,8 +42,19 @@ public final class StoryJournalScreen extends Screen {
     private int laidOutVersion = -1;
     private boolean stickToBottom = true;
 
-    private record Entry(Component label, @Nullable StoryView.QuestView quest, @Nullable StoryView.ChoiceView choice, int count) {
+    private record Entry(Component label, @Nullable StoryView.QuestView quest, @Nullable StoryView.ChoiceView choice, int count, boolean complete) {
+        Entry(Component label, @Nullable StoryView.QuestView quest, @Nullable StoryView.ChoiceView choice, int count) {
+            this(label, quest, choice, count, false);
+        }
         boolean header() { return quest == null && choice == null; }
+        /** Header rows and the creative "complete quest" rows can't be selected. */
+        boolean selectable() { return !header() && !complete; }
+    }
+
+    private boolean builtCreative;
+
+    private boolean creative() {
+        return minecraft != null && minecraft.player != null && minecraft.player.isCreative();
     }
 
     private final List<Entry> entries = new ArrayList<>();
@@ -143,7 +154,11 @@ public final class StoryJournalScreen extends Screen {
             }
         }
         entries.add(new Entry(Component.translatable("story.lotmcraft.journal.active"), null, null, v.active().size()));
-        for (StoryView.QuestView q : v.active()) entries.add(new Entry(q.title(), q, null, 0));
+        builtCreative = creative();
+        for (StoryView.QuestView q : v.active()) {
+            entries.add(new Entry(q.title(), q, null, 0));
+            if (builtCreative) entries.add(new Entry(Component.translatable("story.lotmcraft.journal.complete_quest"), q, null, 0, true));
+        }
         if (!v.history().isEmpty()) {
             entries.add(new Entry(Component.translatable("story.lotmcraft.journal.history"), null, null, v.history().size()));
             for (StoryView.QuestView q : v.history()) entries.add(new Entry(q.title(), q, null, 0));
@@ -151,11 +166,11 @@ public final class StoryJournalScreen extends Screen {
         selected = -1;
         for (int i = 0; i < entries.size(); i++) {
             Entry e = entries.get(i);
-            if (e.header()) continue;
+            if (!e.selectable()) continue;
             if (selectedId == null) { selected = i; break; }
             if (e.quest() != null && e.quest().id().equals(selectedId)) { selected = i; break; }
         }
-        if (selected < 0) for (int i = 0; i < entries.size(); i++) if (!entries.get(i).header()) { selected = i; break; }
+        if (selected < 0) for (int i = 0; i < entries.size(); i++) if (entries.get(i).selectable()) { selected = i; break; }
     }
 
     private @Nullable Entry selectedEntry() {
@@ -164,7 +179,7 @@ public final class StoryJournalScreen extends Screen {
 
     @Override
     public void tick() {
-        if (lastView != StoryClient.view()) {
+        if (lastView != StoryClient.view() || builtCreative != creative()) {
             lastView = StoryClient.view();
             rebuildEntries();
             if (tab != TAB_QUESTS) StoryClient.requestHistory();
@@ -190,7 +205,17 @@ public final class StoryJournalScreen extends Screen {
         if (tab != TAB_QUESTS) return false;
         if (mx >= listX() && mx < listX() + listW() && my >= listY() && my < listY() + listH()) {
             int i = (int) ((my - listY()) / ROW) + scroll;
-            if (i >= 0 && i < entries.size() && !entries.get(i).header()) selected = i;
+            if (i >= 0 && i < entries.size()) {
+                Entry e = entries.get(i);
+                if (e.complete()) {
+                    if (creative()) {
+                        net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                                new de.jakob.lotm.story.network.StoryNetwork.CompleteQuest(e.quest().id()));
+                        minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                                net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                    }
+                } else if (e.selectable()) selected = i;
+            }
             return true;
         }
         return false;
@@ -552,6 +577,15 @@ public final class StoryJournalScreen extends Screen {
                 continue;
             }
             boolean hover = mx >= lx && mx < lx + lw && my >= ry && my < ry + ROW;
+            if (e.complete()) {
+                int bx0 = lx + 16, bx1 = lx + lw - 4;
+                boolean over = mx >= bx0 && mx < bx1 && my >= ry + 1 && my < ry + ROW - 1;
+                g.fill(bx0, ry + 1, bx1, ry + ROW - 1, over ? 0x5530502C : 0x30372B1C);
+                g.renderOutline(bx0, ry + 1, bx1 - bx0, ROW - 2, over ? 0xC09DB596 : 0x60B08D57);
+                Component label = Component.literal(font.substrByWidth(e.label(), bx1 - bx0 - 8).getString());
+                StoryUi.text(g, font, label, (bx0 + bx1 - font.width(label)) / 2, ry + 3, over ? StoryUi.DONE : StoryUi.GOLD_DIM);
+                continue;
+            }
             if (i == selected) g.blitSprite(StoryUi.SELECT, lx, ry, lw, ROW);
             else if (hover) g.fill(lx, ry, lx + lw, ry + ROW, 0x18E3C58B);
             ResourceLocation icon;

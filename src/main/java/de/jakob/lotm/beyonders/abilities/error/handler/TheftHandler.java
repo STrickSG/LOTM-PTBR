@@ -491,7 +491,9 @@ public class TheftHandler {
             stolen.add(stolenAbility);
             AbilityUtil.sealSpecificTargetAbility(entity, target, stolenAbility.getId(), "theft_" + entity.getUUID(), disableTicks);
 
-            if (entity instanceof ServerPlayer player) {
+            // a worm avatar's thefts go to its owner, so the main body and every avatar share them
+            ServerPlayer player = entity instanceof ServerPlayer self ? self : de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.ownerOfAvatarBody(entity);
+            if (player != null) {
                 if(entityAbilities.contains(stolenAbility))
                     continue;
 

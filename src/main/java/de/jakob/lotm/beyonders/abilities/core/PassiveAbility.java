@@ -97,7 +97,8 @@ public abstract class PassiveAbility {
             return true;
         }
 
-        if (GrazingHandler.grantsPassive(entity, this)) {
+        if (GrazingHandler.grantsPassive(entity, this)
+                || de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteAbilityAccess.grantsPassive(entity, this)) {
             cached.put(entity.getUUID(), true);
             return true;
         }

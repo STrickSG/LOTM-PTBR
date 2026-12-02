@@ -6,7 +6,6 @@ import de.jakob.lotm.item.custom.SpiritualityGemItem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Phantom.BloodlinePhantomAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
-import de.jakob.lotm.beyonders.abilities.error.ParasitationAbility;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazedSoul;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
 import de.jakob.lotm.attachments.*;
@@ -152,6 +151,10 @@ public abstract class Ability {
                 return;
             }
             artifactScalingMap.put(newUser.getUUID(), grazedSoul.sequence());
+        } else if(hasToHaveAbility && !isCopied && !hasNativeAbility(newUser, false)) {
+            // powers borrowed from a parasitized body work at that body's sequence, not the parasite's
+            Integer borrowed = de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteAbilityAccess.borrowedSequence(newUser, this);
+            if(borrowed != null) artifactScalingMap.put(newUser.getUUID(), Math.max(borrowed, BeyonderData.getSequence(newUser)));
         }
 
         //Sequence for dynamic cooldown and spirituality
@@ -323,7 +326,8 @@ public abstract class Ability {
         if (PathwayAuthority.blocked(entity, getId())) return false;
         Boolean shifted = PathwayAuthority.shiftedAccess(entity, this);
         if (shifted != null) return shifted || InstalledArtifacts.grants(entity, getId()) || GrazingHandler.grants(entity, this);
-        return hasNativeAbility(entity, ignoreCreativeMode) || GrazingHandler.grants(entity, this);
+        return hasNativeAbility(entity, ignoreCreativeMode) || GrazingHandler.grants(entity, this)
+                || de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteAbilityAccess.grants(entity, this);
     }
 
     public boolean hasNativeAbility(LivingEntity entity, boolean ignoreCreativeMode) {
@@ -421,7 +425,8 @@ public abstract class Ability {
 
         if(!(entity instanceof Player) && !canBeUsedByNPC) return false;
 
-        if(entity instanceof Player player && player.isSpectator() && !ParasitationAbility.isConcealed(player.getUUID())) return false;
+        if(entity instanceof Player player && player.isSpectator()
+                && !de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.allowsWhileAway(player, this)) return false;
 
         if(!canBeUsedWhileControlling && entity instanceof Player player && ControllingUtils.isControlling(player)) return false;
 

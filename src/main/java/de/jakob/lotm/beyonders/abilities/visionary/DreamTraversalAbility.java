@@ -3,7 +3,6 @@ package de.jakob.lotm.beyonders.abilities.visionary;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
-import de.jakob.lotm.attachments.ParasitationComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritualityAbility;
@@ -163,17 +162,7 @@ public class DreamTraversalAbility extends SelectableAbility {
 
         // If currently hiding, jump to new host without cancelling hide
         if (hideMap.containsKey(entity.getUUID())) {
-            Entity oldHostEntity = serverLevel.getEntity(hideMap.get(entity.getUUID()));
-            if (oldHostEntity instanceof LivingEntity oldHost) {
-                ParasitationComponent oldParasite = oldHost.getData(ModAttachments.PARASITE_COMPONENT);
-                oldParasite.setParasited(false);
-                oldParasite.setParasiteUUID(null);
-            }
-
             hideMap.put(entity.getUUID(), target.getUUID());
-            ParasitationComponent newParasite = target.getData(ModAttachments.PARASITE_COMPONENT);
-            newParasite.setParasited(true);
-            newParasite.setParasiteUUID(entity.getUUID());
         }
 
         performTeleport(entity, target);

@@ -2,7 +2,6 @@ package de.jakob.lotm.beyonders.abilities.twilight_giant.handlers;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
-import de.jakob.lotm.beyonders.abilities.error.ParasitationAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ArsenalOfDawnAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.LightOfDawnCoatingAbility;
@@ -202,17 +201,9 @@ public final class DemonHunterOil {
         ServerPlayer possessor = null;
         if (target instanceof ServerPlayer player && ControllingUtils.isControlling(player)) {
             possessor = player;
-            if (ParasitationAbility.isControlling(player.getUUID())) {
-                ParasitationAbility.expel(level, player);
-            } else {
-                ControllingUtils.cancel(player, 0, true, false);
-            }
+            ControllingUtils.cancel(player, 0, true, false);
         } else {
-            UUID parasite = target.getData(ModAttachments.PARASITE_COMPONENT).getParasiteUUID();
-            if (parasite != null && level.getPlayerByUUID(parasite) instanceof ServerPlayer player) {
-                possessor = player;
-                ParasitationAbility.expel(level, player);
-            }
+            possessor = de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.clearParasites(level, target);
         }
         if (possessor == null) return;
 

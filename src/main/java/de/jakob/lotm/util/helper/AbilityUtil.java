@@ -306,17 +306,7 @@ public class AbilityUtil {
     // ==================== HELPER METHODS FOR TARGETING VALIDATION ====================
 
     private static boolean mayDamageParasitation(LivingEntity source, LivingEntity target) {
-        ParasitationComponent targetParasitation = target.getData(ModAttachments.PARASITE_COMPONENT.get());
-        if (targetParasitation.isParasited() && targetParasitation.getParasiteUUID().equals(source.getUUID())) {
-            return false;
-        }
-
-        ParasitationComponent sourceParasitation = source.getData(ModAttachments.PARASITE_COMPONENT.get());
-        if (sourceParasitation.isParasited() && sourceParasitation.getParasiteUUID().equals(target.getUUID())) {
-            return false;
-        }
-
-        return true;
+        return de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.mayDamage(source, target);
     }
 
     private static boolean mayDamageMarionette(LivingEntity source, LivingEntity target) {

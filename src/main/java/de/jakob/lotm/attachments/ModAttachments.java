@@ -122,10 +122,17 @@ public class ModAttachments {
                             .build()
             );
 
-    public static final Supplier<AttachmentType<ParasitationComponent>> PARASITE_COMPONENT =
-            ATTACHMENT_TYPES.register("parasite_component", () ->
-                    AttachmentType.builder(ParasitationComponent::new)
-                            .serialize(ParasitationComponent.SERIALIZER)
+    // Error parasitism: the parasite's own state (synced to that player only) and the mark on a host entity
+    public static final Supplier<AttachmentType<de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteState>> PARASITE_STATE =
+            ATTACHMENT_TYPES.register("parasite_state", () ->
+                    AttachmentType.serializable(de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteState::new)
+                            .sync((holder, to) -> holder == to, de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteState.STREAM_CODEC)
+                            .build()
+            );
+
+    public static final Supplier<AttachmentType<de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteHostData>> PARASITE_HOST =
+            ATTACHMENT_TYPES.register("parasite_host", () ->
+                    AttachmentType.serializable(de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteHostData::new)
                             .build()
             );
 

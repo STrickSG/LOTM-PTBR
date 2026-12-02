@@ -82,10 +82,6 @@ public class BeyonderEventHandler {
                 }
             }
 
-            ParasitationComponent parasitationComponent = serverPlayer.getData(ModAttachments.PARASITE_COMPONENT);
-            parasitationComponent.setParasited(false);
-            parasitationComponent.setParasiteUUID(null);
-
             VirtualPersonaComponent personaComponent = serverPlayer.getData(ModAttachments.VIRTUAL_PERSONAS);
             personaComponent.onJoin((ServerLevel) serverPlayer.level(), serverPlayer.getName().getString());
 

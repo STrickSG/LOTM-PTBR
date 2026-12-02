@@ -8,7 +8,6 @@ import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.InvisibilityAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.ShadowConcealmentAbility;
 import de.jakob.lotm.beyonders.abilities.error.DeceitAbility;
-import de.jakob.lotm.beyonders.abilities.error.ParasitationAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.LightConcealmentAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.MercuryArmoryAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.MindConcealmentAbility;
@@ -433,7 +432,7 @@ public class DimensionSightAbility extends SelectableAbility {
                // || MindConcealmentAbility.isHiddenFrom(viewer, target)
                 || LightConcealmentAbility.isHidden(target)
                 || MercuryArmoryAbility.isHidden(target)
-                || ParasitationAbility.isConcealed(uuid)
+                || de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.isUndetectable(uuid)
                 || ShadowConcealmentAbility.invisiblePlayers.contains(uuid)
                 || InvisibilityAbility.invisiblePlayers.contains(uuid)
                 || (DeceitAbility.cannotBeTargeted.contains(uuid) && seq > BeyonderData.getSequence(target));

@@ -5,9 +5,7 @@ import de.jakob.lotm.attachments.AbilityCooldownComponent;
 import de.jakob.lotm.beyonders.acting.ActingCapHelper;
 import de.jakob.lotm.attachments.EntityControllingComponent;
 import de.jakob.lotm.attachments.ModAttachments;
-import de.jakob.lotm.attachments.ParasitationComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
-import de.jakob.lotm.beyonders.abilities.error.ParasitationAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
@@ -189,14 +187,8 @@ public class RebootAbility extends SelectableAbility {
     }
 
     private static void release(ServerPlayer player) {
-        ParasitationAbility.expel(player.serverLevel(), player);
-        ParasitationComponent host = player.getData(ModAttachments.PARASITE_COMPONENT);
-        if (host.isParasited() && host.getParasiteUUID() != null) {
-            ServerPlayer parasite = player.server.getPlayerList().getPlayer(host.getParasiteUUID());
-            if (parasite != null) ParasitationAbility.expel(parasite.serverLevel(), parasite);
-            host.setParasited(false);
-            host.setParasiteUUID(null);
-        }
+        if (de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.state(player).isHidden()) de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.leaveHost(player);
+        de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.clearParasites(player.serverLevel(), player);
         EntityControllingComponent control = player.getData(ModAttachments.ENTITY_CONTROLLING_COMPONENT);
         if (control.isControlling()) ControllingUtils.cancel(player, 0, true, false);
         if (control.isControlled()) {

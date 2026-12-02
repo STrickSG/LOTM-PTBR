@@ -395,6 +395,8 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.SPEAR_OF_DESTRUCTION.get(), SpearOfDestructionProjectileRenderer::new);
             EntityRenderers.register(ModEntities.RETURN_PORTAL.get(), ReturnPortalRenderer::new);
             EntityRenderers.register(ModEntities.AVATAR.get(), ErrorAvatarRenderer::new);
+            EntityRenderers.register(ModEntities.PARASITE_WORM.get(), de.jakob.lotm.entity.client.parasite.ParasiteWormRenderer::new);
+            EntityRenderers.register(ModEntities.PARASITE_AVATAR.get(), de.jakob.lotm.entity.client.parasite.ParasiteAvatarRenderer::new);
             EntityRenderers.register(ModEntities.BLINK_AFTERIMAGE.get(), BlinkAfterimageRenderer::new);
             EntityRenderers.register(ModEntities.BIG_SUN.get(), BigSunRenderer::new);
             EntityRenderers.register(ModEntities.BIG_MOON.get(), BigMoonRenderer::new);
@@ -453,7 +455,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.SHADOW_LURKER.get(), de.jakob.lotm.entity.client.forsaken_land.ShadowLurkerRenderer::new);
             EntityRenderers.register(ModEntities.DEGENERATE.get(), de.jakob.lotm.entity.client.forsaken_land.DegenerateRenderer::new);
             EntityRenderers.register(ModEntities.DEGENERATED_BEAST.get(), de.jakob.lotm.entity.client.forsaken_land.DegeneratedBeastRenderer::new);
-            EntityRenderers.register(ModEntities.SIX_WINGED_GARGOYLE.get(), context -> new BBCreatureRenderer<>(context, "six_winged_gargoyle", 180f, 0.7f));
+            EntityRenderers.register(ModEntities.SIX_WINGED_GARGOYLE.get(), context -> new BBCreatureRenderer<>(context, "six_winged_gargoyle", 0f, 0.7f));
             EntityRenderers.register(ModEntities.STORM_REMNANT.get(), de.jakob.lotm.entity.client.forsaken_land.StormRemnantRenderer::new);
             EntityRenderers.register(ModEntities.ANCIENT_WRAITH.get(), context -> new BBCreatureRenderer<>(context, "ancient_wraith", 0f, 0.0f));
             EntityRenderers.register(ModEntities.BLACK_HUNTING_GIANT_LIZARD.get(), de.jakob.lotm.entity.client.forsaken_land.BlackHuntingGiantLizardRenderer::new);
@@ -473,15 +475,15 @@ public class LOTMCraft
             }
             EntityRenderers.register(ModEntities.DEEP_SEA_NAGA.get(), context -> new BBCreatureRenderer<>(context, "deep_sea_naga", 0f, 0.5f));
             EntityRenderers.register(ModEntities.LAVOS_SQUID.get(), context -> new BBCreatureRenderer<>(context, "lavos_squid", 0.0f, 0.7f));
-            EntityRenderers.register(ModEntities.HORNACIS_GOAT.get(), context -> new BBCreatureRenderer<>(context, "hornacis_goat", 180.0f, 0.4f));
+            EntityRenderers.register(ModEntities.HORNACIS_GOAT.get(), context -> new BBCreatureRenderer<>(context, "hornacis_goat", 0f, 0.4f));
             EntityRenderers.register(ModEntities.FACELESS_HUNTER.get(), context -> new BBCreatureRenderer<>(context, "faceless_hunter", 0.0f, 0.45f));
             EntityRenderers.register(ModEntities.SPIRIT_WORLD_PLUNDERER.get(), context -> new BBCreatureRenderer<>(context, "spirit_world_plunderer", 0.0f, 0.4f));
             EntityRenderers.register(ModEntities.MANHAL_FISH.get(), context -> new BBCreatureRenderer<>(context, "manhal_fish", 0.0f, 0.45f));
             EntityRenderers.register(ModEntities.RAINBOW_SALAMANDER.get(), context -> new BBCreatureRenderer<>(context, "rainbow_salamander", 0.0f, 0.5f));
-            EntityRenderers.register(ModEntities.ELDER_TREE.get(), context -> new BBCreatureRenderer<>(context, "elder_tree", 180.0f, 0.7f));
+            EntityRenderers.register(ModEntities.ELDER_TREE.get(), context -> new BBCreatureRenderer<>(context, "elder_tree", 0f, 0.7f));
             EntityRenderers.register(ModEntities.MIRROR_DRAGON.get(), context -> new BBCreatureRenderer<>(context, "mirror_dragon", 0.0f, 0.6f));
             EntityRenderers.register(ModEntities.DREAM_CATCHER.get(), context -> new BBCreatureRenderer<>(context, "dream_catcher", 0.0f, 0.4f));
-            EntityRenderers.register(ModEntities.TREE_MENTOR.get(), context -> new BBCreatureRenderer<>(context, "tree_mentor", 180.0f, 0.6f));
+            EntityRenderers.register(ModEntities.TREE_MENTOR.get(), context -> new BBCreatureRenderer<>(context, "tree_mentor", 0f, 0.6f));
             EntityRenderers.register(ModEntities.BLACK_MOSQUITO.get(), context -> new BBCreatureRenderer<>(context, "black_mosquito", 0.0f, 0.4f));
             EntityRenderers.register(ModEntities.SPHINX.get(), context -> new BBCreatureRenderer<>(context, "sphinx", 0.0f, 0.5f));
             EntityRenderers.register(ModEntities.LIONMAN.get(), context -> new BBCreatureRenderer<>(context, "lionman", 0.0f, 0.4f));

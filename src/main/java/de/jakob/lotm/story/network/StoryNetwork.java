@@ -51,6 +51,7 @@ public final class StoryNetwork {
         registrar.playToServer(RequestHistory.TYPE, RequestHistory.STREAM_CODEC, RequestHistory::handle);
         registrar.playToServer(DialogueRead.TYPE, DialogueRead.STREAM_CODEC, DialogueRead::handle);
         registrar.playToServer(RecoverItems.TYPE, RecoverItems.STREAM_CODEC, RecoverItems::handle);
+        registrar.playToServer(CompleteQuest.TYPE, CompleteQuest.STREAM_CODEC, CompleteQuest::handle);
         registrar.playToServer(CutsceneEnded.TYPE, CutsceneEnded.STREAM_CODEC, CutsceneEnded::handle);
     }
 
@@ -154,6 +155,23 @@ public final class StoryNetwork {
                         : Component.translatable("story.lotmcraft.journal.nothing_lost").withStyle(net.minecraft.ChatFormatting.GRAY), false);
                 if (n > 0) player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                         net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 0.8f);
+            });
+        }
+    }
+
+    /** Creative-only debug shortcut from the journal: force-completes one of the player's active quests. */
+    public record CompleteQuest(String quest) implements CustomPacketPayload {
+        public static final Type<CompleteQuest> TYPE = new Type<>(id("story_complete_quest"));
+        public static final StreamCodec<ByteBuf, CompleteQuest> STREAM_CODEC =
+                ByteBufCodecs.STRING_UTF8.map(CompleteQuest::new, CompleteQuest::quest);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        static void handle(CompleteQuest payload, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (!(context.player() instanceof ServerPlayer player) || !player.isCreative()) return;
+                de.jakob.lotm.story.engine.StoryContext ctx = StoryManager.contextFor(player);
+                if (ctx == null || ctx.story().quest(payload.quest()) == null || !ctx.progress().isActive(payload.quest())) return;
+                StoryManager.completeQuest(ctx, payload.quest());
             });
         }
     }

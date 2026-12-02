@@ -148,6 +148,10 @@ public final class ErrorClientHandler {
             case "deceit_wheel" -> mc.setScreen(new DeceitWheelScreen(data.getCompound("config"), data.getBoolean("area")));
             case "trap_setup" -> mc.setScreen(new TrapSetupScreen(data));
             case "self_characteristic" -> mc.setScreen(new SelfCharacteristicScreen(data));
+            case "parasite_network" -> {
+                if (mc.screen instanceof de.jakob.lotm.gui.custom.error.ParasiteNetworkScreen screen) screen.update(data);
+                else mc.setScreen(new de.jakob.lotm.gui.custom.error.ParasiteNetworkScreen(data));
+            }
             case "deceit" -> handleDeceit(mc, data, now);
             default -> {
             }

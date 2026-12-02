@@ -603,9 +603,10 @@ public class AbilityHandler {
         abilities.add(new GiftAbility("gift_ability"));
         abilities.add(new AbilityTheftAbility("ability_theft_ability"));
         abilities.add(new MundaneConceptualTheft("mundane_conceptual_theft_ability"));
-        abilities.add(new ParasitationAbility("parasitation_ability"));
-        abilities.add(new HostControllingAbility("host_controlling_ability"));
-        abilities.add(new AvatarCreationAbility("avatar_creation_ability"));
+        // ids kept from the old parasitation abilities so existing wheels and bars keep working
+        abilities.add(new ParasitismAbility("parasitation_ability"));
+        abilities.add(new AvatarNetworkAbility("host_controlling_ability"));
+        abilities.add(new WormSplittingAbility("avatar_creation_ability"));
         abilities.add(new DeceitAbility("deceit_ability"));
         abilities.add(new LoopHoleCreationAbility("loophole_creation_ability"));
         abilities.add(new FateSiphoningAbility("fate_siphoning_ability"));

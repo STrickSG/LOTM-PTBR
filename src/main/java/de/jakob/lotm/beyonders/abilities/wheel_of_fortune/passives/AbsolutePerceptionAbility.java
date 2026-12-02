@@ -131,7 +131,7 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         for (LivingEntity other : nearby) {
             if (!(other instanceof Player subject)) continue;
             String id = subject.getUUID().toString();
-            if (subject.getData(ModAttachments.PARASITE_COMPONENT).getParasiteUUID() != null) {
+            if (de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.isDetectableHost(subject, de.jakob.lotm.util.BeyonderData.getSequence(player))) {
                 present.add(new Notice(id + ":parasite", "ability.lotmcraft.absolute_perception.parasitized", subject));
             }
             if (subject.getData(ModAttachments.MARIONETTE_COMPONENT).isMarionette()) {

@@ -471,7 +471,7 @@ public class DeceitHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity().level() instanceof ServerLevel serverLevel) {
-            LivingEntity host = de.jakob.lotm.beyonders.abilities.error.ParasitationAbility.getHostForEntity(serverLevel, event.getEntity());
+            LivingEntity host = event.getEntity() instanceof net.minecraft.server.level.ServerPlayer parasite ? de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.hostOf(parasite) : null;
             if (host != null) onParasiteReleased(host);
         }
 

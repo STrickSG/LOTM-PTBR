@@ -458,11 +458,14 @@ public final class TwilightAging {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide() || !player.isAlive() || player.isSpectator() || unaging(player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide() || !player.isAlive() || unaging(player)) return;
+        // an Error parasite hiding inside a host is a spectator, but still ages, only at half the speed
+        boolean hiddenParasite = de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.state(player).isHidden();
+        if (player.isSpectator() && !hiddenParasite) return;
         if (!player.serverLevel().getGameRules().getBoolean(ModGameRules.PASSIVE_TWILIGHT_AGING)) return;
         if (player.tickCount % 20 != 0) return;
         CompoundTag tag = player.getPersistentData();
-        long played = tag.getLong(PASSIVE_TICKS) + 20;
+        long played = tag.getLong(PASSIVE_TICKS) + (hiddenParasite ? 10 : 20);
         float passive = tag.getFloat(PASSIVE_YEARS);
         boolean gained = false;
         boolean earned = false;

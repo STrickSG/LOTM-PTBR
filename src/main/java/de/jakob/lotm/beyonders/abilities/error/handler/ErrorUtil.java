@@ -208,6 +208,9 @@ public final class ErrorUtil {
 
     @Nullable
     public static LivingEntity getMainBody(ServerLevel level, LivingEntity entity) {
+        LivingEntity parasiteOwner = de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.mainBodyOf(level, entity);
+        if (parasiteOwner != null) return parasiteOwner;
+
         if (entity instanceof AvatarEntity avatar && avatar.getOriginalOwner() != null) {
             return findLiving(level, avatar.getOriginalOwner());
         }
@@ -258,6 +261,10 @@ public final class ErrorUtil {
             if (candidate.getPersistentData().getBoolean("VoidSummoned")
                     && candidate.getPersistentData().hasUUID("VoidSummonOwner")
                     && owner.getUUID().equals(candidate.getPersistentData().getUUID("VoidSummonOwner"))) {
+                bodies.add(candidate);
+                continue;
+            }
+            if (de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.isOwnAvatarBody(owner.getUUID(), candidate)) {
                 bodies.add(candidate);
             }
         }

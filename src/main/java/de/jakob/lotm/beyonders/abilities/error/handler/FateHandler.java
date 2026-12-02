@@ -2,7 +2,6 @@ package de.jakob.lotm.beyonders.abilities.error.handler;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
-import de.jakob.lotm.attachments.ParasitationComponent;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
@@ -217,9 +216,9 @@ public class FateHandler {
             owner = avatar.getOriginalOwner();
             kind = "avatar";
         } else {
-            ParasitationComponent parasite = dead.getData(ModAttachments.PARASITE_COMPONENT);
-            if (parasite.isParasited() && parasite.getParasiteUUID() != null) {
-                owner = parasite.getParasiteUUID();
+            UUID parasiteOwner = de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.ownerOf(dead);
+            if (parasiteOwner != null) {
+                owner = parasiteOwner;
                 kind = "host";
             }
         }

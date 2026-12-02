@@ -170,8 +170,7 @@ public class DangerPremonitionAbility extends PassiveAbility {
     public static Boolean isThreatChanged(LivingEntity threat) {
         if (threat instanceof Player player && ControllingUtils.isControlling(player)) return true;
 
-        ParasitationComponent parasitationComponent = threat.getData(ModAttachments.PARASITE_COMPONENT);
-        if (parasitationComponent.getParasiteUUID() != null) return true;
+        if (de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.isHost(threat) || de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.isInVessel(threat)) return true;
 
         ShapeShiftComponent shapeShiftComponent = threat.getData(ModAttachments.SHAPE_SHIFT);
         if (!(shapeShiftComponent.getShape().isEmpty())) return true;

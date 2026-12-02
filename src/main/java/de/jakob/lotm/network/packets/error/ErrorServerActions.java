@@ -22,6 +22,10 @@ public final class ErrorServerActions {
     }
 
     public static void handle(ServerPlayer player, String key, CompoundTag data) {
+        if (key.startsWith("parasite_")) {
+            de.jakob.lotm.beyonders.abilities.error.parasitism.AvatarNetwork.handle(player, key, data);
+            return;
+        }
         switch (key) {
             case "typing" -> {
                 if (LOTMCraft.abilityHandler.getById("error_eloquence_ability") instanceof ErrorEloquenceAbility ability && ability.isActiveForEntity(player)) {

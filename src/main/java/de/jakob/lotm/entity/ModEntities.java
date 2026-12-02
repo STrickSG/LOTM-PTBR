@@ -780,6 +780,22 @@ public class ModEntities {
                     .updateInterval(2)
                     .build("fors_wall"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<de.jakob.lotm.entity.custom.ParasiteWormEntity>> PARASITE_WORM =
+            ENTITY_TYPES.register("parasite_worm", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ParasiteWormEntity>of(de.jakob.lotm.entity.custom.ParasiteWormEntity::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .noSummon()
+                    .noSave()
+                    .build("parasite_worm"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<de.jakob.lotm.entity.custom.ParasiteAvatarEntity>> PARASITE_AVATAR =
+            ENTITY_TYPES.register("parasite_avatar", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ParasiteAvatarEntity>of(de.jakob.lotm.entity.custom.ParasiteAvatarEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f)
+                    .clientTrackingRange(10)
+                    .noSummon()
+                    .build("parasite_avatar"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<AvatarEntity>> AVATAR =
             ENTITY_TYPES.register("avatar", () -> EntityType.Builder.<AvatarEntity>of(AvatarEntity::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f)

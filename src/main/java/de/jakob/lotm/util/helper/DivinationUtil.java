@@ -9,7 +9,6 @@ import de.jakob.lotm.beyonders.abilities.darkness.NightDomainAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.InvisibilityAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.ShadowConcealmentAbility;
 import de.jakob.lotm.beyonders.abilities.door.SpaceConcealmentAbility;
-import de.jakob.lotm.beyonders.abilities.error.ParasitationAbility;
 import de.jakob.lotm.beyonders.abilities.fool.HistoricalVoidHidingAbility;
 import de.jakob.lotm.beyonders.abilities.red_priest.FogOfWarAbility;
 import de.jakob.lotm.beyonders.abilities.tyrant.LightningStormAbility;
@@ -291,7 +290,7 @@ public class DivinationUtil {
         if (ConcealedDomainEntity.ENTITIES_INSIDE_DOMAIN.contains(serverPlayer.getUUID())) {
             addedValue += 99;
         }
-        if (ParasitationAbility.isConcealed(serverPlayer.getUUID())) {
+        if (de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.isUndetectable(serverPlayer.getUUID())) {
             addedValue += 99;
         }
         if (activeAbilities.stream().anyMatch(ability -> ability instanceof MindConcealmentAbility)) {

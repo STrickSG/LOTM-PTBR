@@ -430,7 +430,7 @@ public class LoopHoleCreationAbility extends SelectableAbility {
         Ability ability = event.getAbility();
         if (ability != null && user.level() instanceof ServerLevel serverLevel && ability.canBeUsedByNPC
                 && !(ability instanceof LoopHoleCreationAbility)
-                && !(ability instanceof AvatarCreationAbility)
+                && !(ability instanceof WormSplittingAbility)
                 && !(ability instanceof VirtualPersonaAbility)) {
             isRedirecting.set(true);
             try {

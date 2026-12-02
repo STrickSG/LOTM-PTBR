@@ -3,7 +3,6 @@ package de.jakob.lotm.beyonders.abilities.error.handler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.MarionetteComponent;
 import de.jakob.lotm.attachments.ModAttachments;
-import de.jakob.lotm.attachments.ParasitationComponent;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.demoness.InvisibilityAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.MirrorSelfAbility;
@@ -286,9 +285,10 @@ public class ObservationHandler {
                     }
                     type = "marionette";
                 }
-                ParasitationComponent parasite = entity.getData(ModAttachments.PARASITE_COMPONENT);
-                if (controller == null && parasite.isParasited() && parasite.getParasiteUUID() != null) {
-                    controller = level.getEntity(parasite.getParasiteUUID());
+                UUID parasiteOwner = de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.isDetectableHost(entity, de.jakob.lotm.util.BeyonderData.getSequence(player))
+                        ? de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.ownerOf(entity) : null;
+                if (controller == null && parasiteOwner != null) {
+                    controller = level.getEntity(parasiteOwner);
                     type = "parasite";
                 }
                 if (controller == null && entity.getPersistentData().getBoolean("VoidSummoned") && entity.getPersistentData().hasUUID("VoidSummonOwner")) {

@@ -3,7 +3,6 @@ package de.jakob.lotm.beyonders.abilities.sun;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
-import de.jakob.lotm.beyonders.abilities.error.ParasitationAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
@@ -136,11 +135,7 @@ public final class SunPurity {
             }
         }
 
-        for (ServerPlayer parasite : level.players()) {
-            if (parasite == target || !reaches(purifierSeq, BeyonderData.getSequence(parasite))) continue;
-            if (!ParasitationAbility.isControlling(parasite.getUUID()) && !ParasitationAbility.isConcealed(parasite.getUUID())) continue;
-            if (ParasitationAbility.getHostForEntity(level, parasite) == target) ParasitationAbility.expel(level, parasite);
-        }
+        de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.purgeHost(level, target, purifierSeq);
     }
 
     private static boolean protectedByPurification(LivingEntity entity, LivingEntity inflictor) {

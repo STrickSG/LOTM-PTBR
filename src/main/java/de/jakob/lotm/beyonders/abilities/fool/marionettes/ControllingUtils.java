@@ -336,6 +336,8 @@ public class ControllingUtils {
         EntityControllingComponent component = player.getData(ModAttachments.ENTITY_CONTROLLING_COMPONENT);
         if(component.bodyDouble == null) return;
         if(component.bodyDouble.level() != player.level() || !component.bodyDouble.isAlive()) return;
+        // Error worm avatars can be controlled from anywhere
+        if(de.jakob.lotm.beyonders.abilities.error.parasitism.AvatarManager.isControllingAvatar(player)) return;
 
         boolean projection = de.jakob.lotm.beyonders.abilities.demoness.MirrorProjectionAbility.isProjecting(player);
         int maxDistance = projection ? de.jakob.lotm.beyonders.abilities.demoness.MirrorProjectionAbility.RANGE / 5 : getManipulationDistance(BeyonderData.getSequence(player, false, true));
