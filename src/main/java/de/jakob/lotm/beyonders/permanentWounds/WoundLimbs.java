@@ -203,17 +203,23 @@ public final class WoundLimbs {
     @SubscribeEvent
     public static void onEmptyLostHands(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        boolean moved = false;
+        Inventory inventory = player.getInventory();
         if (handLost(player, InteractionHand.OFF_HAND) && !player.getOffhandItem().isEmpty()) {
-            ItemStack stack = player.getOffhandItem();
+            if (player.isUsingItem() && player.getUsedItemHand() == InteractionHand.OFF_HAND) player.stopUsingItem();
+            ItemStack stack = player.getOffhandItem().copyAndClear();
             player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-            stash(player, stack, -1);
+            stash(player, stack, inventory.selected);
+            moved = true;
         }
         if (handLost(player, InteractionHand.MAIN_HAND) && !player.getMainHandItem().isEmpty()) {
-            Inventory inventory = player.getInventory();
-            ItemStack stack = inventory.getSelected();
+            if (player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND) player.stopUsingItem();
+            ItemStack stack = inventory.getSelected().copyAndClear();
             inventory.setItem(inventory.selected, ItemStack.EMPTY);
             stash(player, stack, inventory.selected);
+            moved = true;
         }
+        if (moved) player.inventoryMenu.sendAllDataToRemote();
     }
 
     private static void stash(ServerPlayer player, ItemStack stack, int skip) {
