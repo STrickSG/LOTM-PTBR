@@ -122,6 +122,13 @@ public final class HangedManEvents {
         return entity instanceof Player player && HangedManUtil.data(player).getForm() != HangedManComponent.FORM_NORMAL;
     }
 
+    private static boolean rugExposed(LivingEntity target, Entity attacker, DamageSource source) {
+        if (!(target instanceof Player player) || HangedManUtil.data(player).getForm() != HangedManComponent.FORM_RUG) return false;
+        if (source.is(ModDamageTypes.PURIFICATION) || source.is(ModDamageTypes.HOLY) || source.is(ModDamageTypes.LIGHT)) return true;
+        return attacker instanceof LivingEntity living && living != target && BeyonderData.isBeyonder(living)
+                && BeyonderData.getSequence(living) <= BeyonderData.getSequence(target) - 2;
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
@@ -129,7 +136,7 @@ public final class HangedManEvents {
         Entity attacker = source.getEntity();
         boolean bypass = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
 
-        if (!bypass && (isFused(target) || ShadowChrysalisEntity.isHeld(target) || ProfaneWords.isImprisoned(target))) {
+        if (!bypass && ((isFused(target) && !rugExposed(target, attacker, source)) || ShadowChrysalisEntity.isHeld(target) || ProfaneWords.isImprisoned(target))) {
             event.setCanceled(true);
             return;
         }

@@ -93,6 +93,11 @@ public class GuideBookScreen extends Screen {
         if (page >= 0) setSpread(page / 2);
     }
 
+    public void goToAnchor(String anchor) {
+        Integer page = pagination.anchors().get(anchor);
+        if (page != null) setSpread(page / 2);
+    }
+
     public void goToPage(int page) {
         setSpread(page / 2);
     }

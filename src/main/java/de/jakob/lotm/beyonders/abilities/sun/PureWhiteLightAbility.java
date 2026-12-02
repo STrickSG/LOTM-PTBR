@@ -18,7 +18,7 @@ import java.util.*;
 
 public class PureWhiteLightAbility extends SelectableAbility {
 
-    private static final int FORM = 0, SURGE = 1;
+    private static final int FORM = 0, SURGE = 1, DISMISS = 2;
     private static final double FORM_DISTANCE = 10;
     private static final int TARGET_RANGE = 80;
 
@@ -44,7 +44,7 @@ public class PureWhiteLightAbility extends SelectableAbility {
 
     @Override
     protected String[] getAllAbilityNames() {
-        return new String[]{"ability.lotmcraft.pure_white_light.form", "ability.lotmcraft.pure_white_light.surge"};
+        return new String[]{"ability.lotmcraft.pure_white_light.form", "ability.lotmcraft.pure_white_light.surge", "ability.lotmcraft.pure_white_light.dismiss"};
     }
 
     private static boolean trueSun(int seq) { return seq <= 0; }
@@ -61,7 +61,8 @@ public class PureWhiteLightAbility extends SelectableAbility {
         if (!(level instanceof ServerLevel serverLevel)) return;
         int seq = AbilityUtil.getSeqWithArt(entity, this);
         float damage = baseDamage * (float) multiplier(entity);
-        if (selected == SURGE) surge(serverLevel, entity, damage);
+        if (selected == DISMISS) dismiss(serverLevel, entity);
+        else if (selected == SURGE) surge(serverLevel, entity, damage);
         else form(serverLevel, entity, seq, damage);
     }
 
@@ -76,6 +77,19 @@ public class PureWhiteLightAbility extends SelectableAbility {
         level.addFreshEntity(PureWhiteLightEntity.mass(ModEntities.PURE_WHITE_LIGHT.get(), level, entity, pos, damage, lifetime));
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 4f, .6f);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 4f, .5f);
+    }
+
+    private void dismiss(ServerLevel level, LivingEntity entity) {
+        List<PureWhiteLightEntity> list = masses(level, entity);
+        for (PureWhiteLightEntity mass : list) mass.discard();
+        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.pure_white_light.dismissed", list.size()).withColor(0xffffff));
+        if (!list.isEmpty()) level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2f, .8f);
+    }
+
+    @Override
+    protected boolean shouldConsumeSpirituality(LivingEntity entity) {
+        if (getCastSubAbilityIndex(entity) == DISMISS) return false;
+        return super.shouldConsumeSpirituality(entity);
     }
 
     private void surge(ServerLevel level, LivingEntity entity, float damage) {

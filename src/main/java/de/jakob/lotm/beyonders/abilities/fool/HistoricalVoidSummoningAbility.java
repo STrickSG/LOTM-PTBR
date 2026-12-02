@@ -326,13 +326,13 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
     private void summonItem(ServerLevel level, ServerPlayer player) {
         int currentSummoned = getSummonedCount(player);
         if(currentSummoned >= getMaxSummoned(player)) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.max_summoned").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable(textKey("max_summoned")).withStyle(ChatFormatting.RED));
             return;
         }
 
         List<ItemStack> markedItems = getMarkedItems(player);
         if (markedItems.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.no_marked_items").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable(textKey("no_marked_items")).withStyle(ChatFormatting.RED));
             return;
         }
 
@@ -357,16 +357,16 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
                                 // Re-check count before summoning
                                 if(getSummonedCount(player) < getMaxSummoned(player)) {
                                     createTemporaryItem(level, player, clickedItem.copy());
-                                    player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.summoned_item", clickedItem.getHoverName().getString()).withStyle(ChatFormatting.GREEN));
+                                    player.sendSystemMessage(Component.translatable(textKey("summoned_item"), clickedItem.getHoverName().getString()).withStyle(ChatFormatting.GREEN));
                                 } else {
-                                    player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.max_summoned").withStyle(ChatFormatting.RED));
+                                    player.sendSystemMessage(Component.translatable(textKey("max_summoned")).withStyle(ChatFormatting.RED));
                                 }
                                 player.closeContainer();
                             }
                         }
                     }
                 },
-                Component.translatable("ability.lotmcraft.historical_void_summoning.select_item")
+                Component.translatable(textKey("select_item"))
         ));
     }
 
@@ -452,13 +452,13 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
     private void summonEntity(ServerLevel level, ServerPlayer player) {
         int currentSummoned = getSummonedCount(player);
         if(currentSummoned >= getMaxSummoned(player)) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.max_summoned").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable(textKey("max_summoned")).withStyle(ChatFormatting.RED));
             return;
         }
 
         List<CompoundTag> markedEntities = getMarkedEntities(player);
         if(markedEntities.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.no_marked_entities").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable(textKey("no_marked_entities")).withStyle(ChatFormatting.RED));
             return;
         }
 
@@ -569,7 +569,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
                                                 spawnTemporaryEntity(level, player, entityData);
                                             });
                                         } else {
-                                            player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.max_summoned").withStyle(ChatFormatting.RED));
+                                            player.sendSystemMessage(Component.translatable(textKey("max_summoned")).withStyle(ChatFormatting.RED));
                                         }
                                         player.closeContainer();
                                     }
@@ -578,7 +578,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
                         }
                     }
                 },
-                Component.translatable("ability.lotmcraft.historical_void_summoning.select_entity")
+                Component.translatable(textKey("select_entity"))
         ));
     }
 
@@ -639,7 +639,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
             Optional<EntityType<?>> optionalType = EntityType.byString(entityTypeId);
 
             if(optionalType.isEmpty()) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.unknown_entity_type").withStyle(ChatFormatting.RED));
+                player.sendSystemMessage(Component.translatable(textKey("unknown_entity_type")).withStyle(ChatFormatting.RED));
                 return;
             }
 
@@ -688,7 +688,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
             }
 
             if(entity == null) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.failed_create_entity").withStyle(ChatFormatting.RED));
+                player.sendSystemMessage(Component.translatable(textKey("failed_create_entity")).withStyle(ChatFormatting.RED));
                 return;
             }
 
@@ -710,19 +710,19 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
             int targetSequence = entity instanceof LivingEntity livingTarget ? getEffectiveSequence(livingTarget) : 10;
 
             if(targetSequence == 0) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.cannot_summon_sequence_zero").withStyle(ChatFormatting.RED));
+                player.sendSystemMessage(Component.translatable(textKey("cannot_summon_sequence_zero")).withStyle(ChatFormatting.RED));
                 return;
             }
 
             int slotCost = getSlotCost(targetSequence);
             if(getSummonedCount(player) + slotCost > getMaxSummoned(player)) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.max_summoned").withStyle(ChatFormatting.RED));
+                player.sendSystemMessage(Component.translatable(textKey("max_summoned")).withStyle(ChatFormatting.RED));
                 return;
             }
 
             double failureChance = getFailureChance(BeyonderData.getSequence(player), targetSequence);
             if(failureChance > 0 && player.getRandom().nextDouble() < failureChance) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.summon_failed", entity.getName().getString()).withStyle(ChatFormatting.RED));
+                player.sendSystemMessage(Component.translatable(textKey("summon_failed"), entity.getName().getString()).withStyle(ChatFormatting.RED));
                 return;
             }
 
@@ -770,10 +770,10 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
 
                 incrementSummonedCount(player, summonTime, SummonType.ENTITY, entityUUID, slotCost);
 
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.summoned_entity", entity.getName().getString()).withStyle(ChatFormatting.GREEN));
+                player.sendSystemMessage(Component.translatable(textKey("summoned_entity"), entity.getName().getString()).withStyle(ChatFormatting.GREEN));
                 if(entity instanceof LivingEntity living)
                     AllyUtil.makeAllies(player, living);
-                if (isPlayer && entity instanceof BeyonderNPCEntity npc)
+                if (isPlayer && announcesProjection() && entity instanceof BeyonderNPCEntity npc)
                     de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAbility.projectionSummoned(level, player, npc);
 
                 ServerScheduler.scheduleDelayed(duration, () -> {
@@ -783,12 +783,21 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
                     }
                 }, level);
             } else {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.failed_spawn_entity").withStyle(ChatFormatting.RED));
+                player.sendSystemMessage(Component.translatable(textKey("failed_spawn_entity")).withStyle(ChatFormatting.RED));
             }
         } catch(Exception e) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.error_summoning", e.getMessage()).withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable(textKey("error_summoning"), e.getMessage()).withStyle(ChatFormatting.RED));
             e.printStackTrace();
         }
+    }
+
+    /** Chat/menu text key; subclasses (Mirror Entity Summoning) swap the Historical Void wording for their own. */
+    protected String textKey(String key) {
+        return "ability.lotmcraft.historical_void_summoning." + key;
+    }
+
+    protected boolean announcesProjection() {
+        return true;
     }
 
     protected void onEntitySummoned(ServerLevel level, Entity entity) {
@@ -833,7 +842,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
         if(removed) {
             decrementSummonedCount(player, summonTime, cost);
             if(player.isAlive()) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.entity_returned").withStyle(ChatFormatting.GRAY));
+                player.sendSystemMessage(Component.translatable(textKey("entity_returned")).withStyle(ChatFormatting.GRAY));
             }
         }
     }
@@ -880,25 +889,25 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
         ItemStack toMark = !mainHand.isEmpty() ? mainHand : offHand;
 
         if (toMark.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.no_item_held").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable(textKey("no_item_held")).withStyle(ChatFormatting.RED));
             return;
         }
 
         if (isExcludedFromSummoning(toMark)) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.item_cannot_be_marked").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable(textKey("item_cannot_be_marked")).withStyle(ChatFormatting.RED));
             return;
         }
 
         addMarkedItem(player, toMark.copy());
 
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.marked_item", toMark.getHoverName().getString()).withStyle(ChatFormatting.GREEN));
+        player.sendSystemMessage(Component.translatable(textKey("marked_item"), toMark.getHoverName().getString()).withStyle(ChatFormatting.GREEN));
     }
 
     private void markEntity(ServerLevel level, ServerPlayer player) {
         LivingEntity target = AbilityUtil.getTargetEntity(player, 20, 2f, true, true, true, false);
 
         if(target == null){
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.no_nearby_entities").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable(textKey("no_nearby_entities")).withStyle(ChatFormatting.RED));
             return;
         }
 
@@ -930,7 +939,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
 
         addMarkedEntity(player, entityData);
 
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.marked_entity", target.getName().getString()).withStyle(ChatFormatting.GREEN));
+        player.sendSystemMessage(Component.translatable(textKey("marked_entity"), target.getName().getString()).withStyle(ChatFormatting.GREEN));
     }
 
 
@@ -953,7 +962,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
         }
         addMarkedEntity(player, entityData);
 
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.historical_void_summoning.marked_entity", player.getName().getString()).withStyle(ChatFormatting.GREEN));
+        player.sendSystemMessage(Component.translatable(textKey("marked_entity"), player.getName().getString()).withStyle(ChatFormatting.GREEN));
     }
 
 

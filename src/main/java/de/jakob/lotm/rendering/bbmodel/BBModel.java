@@ -31,6 +31,7 @@ public class BBModel extends EntityModel<Entity> {
 
     private final ResourceLocation[] textures;
     private final int[] parents;
+    private final String[] boneNames;
     private final float[] origins;
     private final float[] restRotations;
     private final int[][] children;
@@ -75,6 +76,7 @@ public class BBModel extends EntityModel<Entity> {
         JsonArray boneArray = json.getAsJsonArray("bones");
         int count = boneArray.size();
         parents = new int[count];
+        boneNames = new String[count];
         origins = new float[count * 3];
         restRotations = new float[count * 3];
         List<List<Integer>> childLists = new ArrayList<>();
@@ -82,6 +84,7 @@ public class BBModel extends EntityModel<Entity> {
         for (int i = 0; i < count; i++) {
             JsonObject bone = boneArray.get(i).getAsJsonObject();
             parents[i] = bone.get("parent").getAsInt();
+            boneNames[i] = bone.has("name") ? bone.get("name").getAsString() : "";
             JsonArray origin = bone.getAsJsonArray("origin");
             JsonArray rest = bone.getAsJsonArray("rotation");
             for (int axis = 0; axis < 3; axis++) {
@@ -272,6 +275,36 @@ public class BBModel extends EntityModel<Entity> {
         for (int texture = 0; texture < textures.length; texture++) {
             renderBone(0, poseStack, buffers.getBuffer(RenderType.entityTranslucent(textures[texture])), texture, light, overlay, color);
         }
+    }
+
+    public int boneIndex(String name) {
+        for (int i = 0; i < boneNames.length; i++) if (boneNames[i].equals(name)) return i;
+        return -1;
+    }
+
+    /** Adds a procedural rotation (radians, Blockbench axes) on top of the rest pose and any applied animation. */
+    public void addRotation(int bone, float x, float y, float z) {
+        if (bone < 0) return;
+        rotation[bone * 3] += x;
+        rotation[bone * 3 + 1] += y;
+        rotation[bone * 3 + 2] += z;
+    }
+
+    public int textureCount() {
+        return textures.length;
+    }
+
+    public ResourceLocation texture(int index) {
+        return textures[index];
+    }
+
+    public int textureIndex(String part) {
+        for (int i = 0; i < textures.length; i++) if (textures[i].getPath().contains(part)) return i;
+        return -1;
+    }
+
+    public void renderTexture(int texture, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, int color) {
+        renderBone(0, poseStack, consumer, texture, light, overlay, color);
     }
 
     @Override

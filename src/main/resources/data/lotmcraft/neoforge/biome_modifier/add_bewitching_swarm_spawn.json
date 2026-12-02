@@ -3,15 +3,16 @@
   "spawn_group": "mob",
   "biomes": [
     "minecraft:swamp",
+    "minecraft:mangrove_swamp",
     "minecraft:jungle",
     "minecraft:lush_caves"
   ],
   "spawners": [
     {
       "type": "lotmcraft:bewitching_swarm",
-      "weight": 5,
+      "weight": 20,
       "minCount": 1,
-      "maxCount": 1,
+      "maxCount": 2,
       "category": "monster"
     }
   ]

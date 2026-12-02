@@ -10,6 +10,15 @@ public interface GuidePiece {
         return false;
     }
 
+    default boolean breakBefore() {
+        return false;
+    }
+
+    /** A name other pieces can jump to with {@code GuideBookScreen.goToAnchor}. */
+    default String anchor() {
+        return null;
+    }
+
     static GuidePiece of(int height, Renderer renderer) {
         return new GuidePiece() {
             @Override public int height() { return height; }

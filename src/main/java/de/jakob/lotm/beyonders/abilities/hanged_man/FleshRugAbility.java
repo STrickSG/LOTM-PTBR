@@ -25,7 +25,7 @@ import java.util.Map;
 
 public class FleshRugAbility extends ToggleAbility {
 
-    public static final double HALF_SIZE = 3.5;
+    public static final double HALF_SIZE = 7;
     private static final ResourceLocation ROOTED = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "flesh_rug");
 
     public FleshRugAbility(String id) {
@@ -61,7 +61,7 @@ public class FleshRugAbility extends ToggleAbility {
             speed.removeModifier(ROOTED);
             speed.addTransientModifier(new AttributeModifier(ROOTED, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
-        FxHandler.play(serverLevel, "flesh_rug_spread", player.position(), 1);
+        FxHandler.play(serverLevel, "flesh_rug_spread", player.position(), 2);
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 2f, 0.3f);
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.PLAYERS, 1.5f, 0.4f);
     }

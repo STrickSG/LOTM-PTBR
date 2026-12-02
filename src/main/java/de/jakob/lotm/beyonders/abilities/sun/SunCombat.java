@@ -134,8 +134,9 @@ public final class SunCombat {
         boolean praise = has(victim, State.PRAISE_THE_SUN);
         float r = 0f;
         if (praise) r = 0.3f;
-        boolean decay = attacker != null && BeyonderData.isBeyonder(attacker) && "twilight_giant".equals(BeyonderData.getPathway(attacker));
-        if ((evil || decay) && isLightseeker(victim)) r = Math.max(r, praise ? 0.5f : 0.3f);
+        // corrupting decay (death, abyss, ...) is covered by "evil"; Twilight Giant decay is the dusk of a natural
+        // cycle, not corruption, so the Sun gets no extra resistance against it
+        if (evil && isLightseeker(victim)) r = Math.max(r, praise ? 0.5f : 0.3f);
         if (has(victim, State.SOLAR_ENVOY)) r = Math.max(r, praise ? 0.5f : 0.3f);
         if (has(victim, State.SUN)) r = Math.max(r, praise ? 0.6f : 0.5f);
         int holiness = holinessTier(victim);

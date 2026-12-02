@@ -203,7 +203,10 @@ public class DangerPremonitionAbility extends ToggleAbility {
             refreshStatic(profile, target);
             if (profile.directionPos == null) snapshotDirection(profile, target);   // <- add (old saves, stages 0-3)
             int interval = coordIntervalMinutes(profile.stage);
-            if (interval >= 0 && gameTime - profile.lastSlowUpdateTick >= (long) interval * TICKS_PER_MINUTE) {
+            // Long.MIN_VALUE means "snapshot now"; gameTime - MIN_VALUE overflowed negative, so coords/allies never updated
+            boolean due = profile.lastSlowUpdateTick == Long.MIN_VALUE || profile.lastSlowUpdateTick > gameTime
+                    || gameTime - profile.lastSlowUpdateTick >= (long) interval * TICKS_PER_MINUTE;
+            if (interval >= 0 && due) {
                 profile.lastKnownPos = target.position();
                 snapshotDirection(profile, target);                                  // <- add
                 profile.allies = profile.stage >= 6 ? alliesOf(server, target) : List.of();

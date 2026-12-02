@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.sun;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.rewards.CosmeticWardrobe;
 import de.jakob.lotm.network.packets.toClient.CancelPhotonEntityEffectPacket;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonEntityEffectPacket;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -50,6 +51,10 @@ public class SunHaloAbility extends ToggleAbility {
         if(level.isClientSide)
             return;
 
+        // a cosmetic crown (e.g. the Error glitch crown) takes the place of the halo of light
+        if(CosmeticWardrobe.hidesSunHalo(entity))
+            return;
+
         UUID effectUUID = UUID.randomUUID();
         activeEffects.put(entity.getUUID(), effectUUID);
         PacketHandler.sendToAllPlayersInSameLevel(
@@ -82,6 +87,7 @@ public class SunHaloAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         if(!(level instanceof ServerLevel)) return;
         UUID effectUUID = activeEffects.remove(entity.getUUID());
+        if(effectUUID == null) return;
         PacketHandler.sendToAllPlayersInSameLevel(
                 new CancelPhotonEntityEffectPacket(effectUUID),
                 (ServerLevel) level

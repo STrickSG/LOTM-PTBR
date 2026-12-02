@@ -50,6 +50,10 @@ public class PacketHandler {
 
     private static void registerClientPackets(PayloadRegistrar registrar) {
         registrar.playToClient(
+                SyncCosmeticsPacket.TYPE,
+                SyncCosmeticsPacket.STREAM_CODEC,
+                SyncCosmeticsPacket::handle);
+        registrar.playToClient(
                 de.jakob.lotm.network.packets.toClient.hermit.HermitPryPacket.TYPE,
                 de.jakob.lotm.network.packets.toClient.hermit.HermitPryPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toClient.hermit.HermitPryPacket::handle);
@@ -691,6 +695,12 @@ public class PacketHandler {
                 PendingTeamInvitePacket.TYPE,
                 PendingTeamInvitePacket.STREAM_CODEC,
                 PendingTeamInvitePacket::handle
+        );
+
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.SyncBestiaryPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.SyncBestiaryPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.SyncBestiaryPacket::handle
         );
 
         registrar.playToClient(

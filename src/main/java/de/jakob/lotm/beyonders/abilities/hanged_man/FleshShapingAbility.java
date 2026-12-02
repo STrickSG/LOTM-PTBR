@@ -42,7 +42,7 @@ public class FleshShapingAbility extends Ability {
         data.setHardenedUntil(serverLevel.getGameTime() + DURATION);
         data.sync(entity);
         entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, DURATION, 1));
-        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, DURATION, 0, false, false));
+        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, DURATION, 2, false, false));
         FxHandler.play(serverLevel, "flesh_shape", entity.position(), FxHandler.bodyScale(entity));
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.BONE_BLOCK_PLACE, SoundSource.PLAYERS, 1.4f, 0.6f);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1f, 0.5f);

@@ -382,10 +382,13 @@ public final class JusticeManager {
             if (attackerAllied == victimAllied) continue;
             if (!JusticeEnforcement.inHaloOf(mentor.getUUID(), attacker) && !JusticeEnforcement.inHaloOf(mentor.getUUID(), victim)) continue;
             int allies = 0, enemies = 0;
+            LivingEntity opponent = attackerAllied ? victim : attacker;
             for (LivingEntity e : ((ServerLevel) mentor.level()).getEntitiesOfClass(LivingEntity.class, mentor.getBoundingBox().inflate(radius))) {
-                if (!e.isAlive() || !JusticeEnforcement.inHaloOf(mentor.getUUID(), e) || !counts(e)) continue;
+                // whoever is actually in the fight always counts, so fighting a plain mob alone is one against one
+                if (!e.isAlive() || !JusticeEnforcement.inHaloOf(mentor.getUUID(), e) || (!counts(e) && e != opponent && e != attacker && e != victim)) continue;
                 if (AllyUtil.areAllies(mentor, e)) allies++; else enemies++;
             }
+            if (enemies == 0) continue;
             if (allies > enemies) fail(mentor, JusticePrinciple.BALANCE, false);
             else if (enemies > allies) JusticeEnforcement.penalizeFor(mentor, JusticePrinciple.BALANCE, attackerAllied ? victim : attacker);
         }

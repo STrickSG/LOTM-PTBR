@@ -198,6 +198,12 @@ public class ProhibitionHandler {
     }
 
     @SubscribeEvent
+    public static void onBalancedDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        ExileOfBalanceAbility.EXILED_ENTITIES.remove(event.getEntity().getUUID());
+        IndividualBalanceAbility.INDIVIDUALLY_BALANCED.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
     public static void onAbilityUseIndividualBalance(AbilityUseEvent event) {
         LivingEntity entity = event.getEntity();
         if (!(entity.level() instanceof ServerLevel sl)) return;

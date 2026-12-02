@@ -136,9 +136,15 @@ public final class FxHandler {
                 bodyScale(entity), null, false, true, UUID.randomUUID(), false));
     }
 
-    public static void playAtHeadFor(ServerPlayer viewer, String fx, Entity entity) {
+    public static UUID playAtHeadFor(ServerPlayer viewer, String fx, Entity entity) {
+        UUID id = UUID.randomUUID();
         PacketHandler.sendToPlayer(viewer, new PlayPhotonEntityEffectPacket(fx, entity.getId(), 0, 0, 0,
-                bodyScale(entity), null, false, true, UUID.randomUUID(), false));
+                bodyScale(entity), null, false, true, id, false));
+        return id;
+    }
+
+    public static void cancelFor(ServerPlayer viewer, UUID id) {
+        if (id != null) PacketHandler.sendToPlayer(viewer, new de.jakob.lotm.network.packets.toClient.CancelPhotonEntityEffectPacket(id));
     }
 
     public static void playAlong(ServerLevel level, String fx, java.util.List<Vec3> points, double ticksPerPoint) {

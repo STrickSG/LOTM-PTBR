@@ -1301,7 +1301,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         tooltipLines.add(name.withStyle(ChatFormatting.BOLD).withColor(color));
         if (description != null && !description.getString().startsWith("ability.")) {
             String descText = description.getString();
-            List<String> wrappedLines = wrapText(descText, 100);
+            List<String> wrappedLines = wrapToFit(descText, 6);
             for (String line : wrappedLines) {
                 tooltipLines.add(Component.literal(line).withStyle(ChatFormatting.DARK_GRAY));
             }
@@ -1851,7 +1851,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             Component description = hoveredAbility.getDescription();
             if (description != null) {
                 String descText = description.getString();
-                List<String> wrappedLines = wrapText(descText, 100);
+                List<String> wrappedLines = wrapToFit(descText, 6);
                 for (String line : wrappedLines) {
                     tooltipLines.add(Component.literal(line).withStyle(ChatFormatting.DARK_GRAY));
                 }
@@ -1872,6 +1872,18 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
             guiGraphics.renderTooltip(this.font, tooltipLines, java.util.Optional.empty(), mouseX, mouseY);
         }
+    }
+
+    /**
+     * Wraps a tooltip description so the whole tooltip fits on screen: widens the column (from 100px) until the
+     * lines fit the screen height, since long descriptions at a fixed 100px ran far off the top of the screen.
+     */
+    private List<String> wrapToFit(String text, int otherLines) {
+        int maxLines = Math.max(4, (this.height - 16) / 10 - otherLines);
+        int widest = Math.max(100, this.width - 40);
+        List<String> lines = wrapText(text, 100);
+        for (int w = 140; lines.size() > maxLines && w <= widest; w += 40) lines = wrapText(text, w);
+        return lines;
     }
 
     private List<String> wrapText(String text, int maxWidth) {

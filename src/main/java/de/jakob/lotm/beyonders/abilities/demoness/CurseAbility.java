@@ -196,7 +196,9 @@ public class CurseAbility extends Ability {
     private void descend(ServerLevel level, ServerPlayer caster, LivingEntity target, int sequence) {
         float power = sequence <= 4 ? 1f : 0.7f;
         float damage = baseDamage;
-        FxHandler.playAtHeadFor(caster, "profane_curse_mark", target);
+        UUID mark = FxHandler.playAtHeadFor(caster, "profane_curse_mark", target);
+        // the mark loops; always clear it once the curse window is over (it used to linger forever)
+        ServerScheduler.scheduleDelayed(WINDOW + 10, () -> FxHandler.cancelFor(caster, mark), level);
         if (target.level() instanceof ServerLevel targetLevel) {
             targetLevel.playSound(null, target.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.2f, 0.6f);
             targetLevel.sendParticles(ModParticles.BLACK_FLAME.get(), target.getX(), target.getEyeY() + 0.6, target.getZ(), 10, 0.3, 0.1, 0.3, 0.005);

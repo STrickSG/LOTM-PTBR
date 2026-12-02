@@ -314,6 +314,11 @@ public class PotionItemHandler {
                     new BeyonderPotion(properties, 2, "paragon"),
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
+    public static DeferredItem<Item> ILLUMINATOR = ITEMS.registerItem("illuminator_potion", properties ->
+                    new BeyonderPotion(properties, 1, "paragon"),
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+
     public static DeferredItem<Item> MYSTERY_PRYER = ITEMS.registerItem("mystery_pryer_potion", properties ->
                     new BeyonderPotion(properties, 9, "hermit"),
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
@@ -348,10 +353,6 @@ public class PotionItemHandler {
 
     public static DeferredItem<Item> KNOWLEDGE_EMPEROR = ITEMS.registerItem("knowledge_emperor_potion", properties ->
                     new BeyonderPotion(properties, 1, "hermit"),
-            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
-
-    public static DeferredItem<Item> ILLUMINATOR = ITEMS.registerItem("illuminator_potion", properties ->
-                    new BeyonderPotion(properties, 1, "paragon"),
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
     public static DeferredItem<Item> ARBITER = ITEMS.registerItem("arbiter_potion", properties ->

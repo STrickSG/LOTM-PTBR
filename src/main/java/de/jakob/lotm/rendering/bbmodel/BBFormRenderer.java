@@ -20,15 +20,19 @@ public final class BBFormRenderer {
         }
     }
 
-    private static final Map<String, Form> FORMS = Map.of(
-            "darkness", new Form("darkness", 2.0f, 180f, "idle", "walk", null, "attack"),
-            "death", new Form("death", 1.5f, 0f, "idle", "walk", "fly", "attack"),
-            "demoness", new Form("demoness", 2.0f, 0f, "invitation_idle", "catwalk", null, "serpent_surge"),
-            "error", new Form("error", 2.0f, 0f, "idle", "walk", null, "attack"),
-            "fool", new Form("fool", 3.5f, 0f, "idle", "walk", null, "attack"),
-            "sun", new Form("sun", 1.6f, 0f, "hover", "fly", null, "dive_strike"),
-            "visionary", new Form("visionary", 0.5f, 0f, "idle", "walk", "fly", "bite"),
-            "wheel_of_fortune", new Form("wheel_of_fortune", 2.5f, 0f, "idle", "walk", null, "attack"));
+    // abyss, black_emperor and hanged_man come from tools/blockbench/build_custom_models.py (Blockbench space, unmirrored)
+    private static final Map<String, Form> FORMS = Map.ofEntries(
+            Map.entry("abyss", new Form("abyss", 1.0f, 0f, "idle", "walk", "flight", "claw_strike")),
+            Map.entry("black_emperor", new Form("black_emperor", 1.0f, 0f, "idle", "walk", null, "attack")),
+            Map.entry("darkness", new Form("darkness", 2.0f, 180f, "idle", "walk", null, "attack")),
+            Map.entry("death", new Form("death", 1.5f, 0f, "idle", "walk", "fly", "attack")),
+            Map.entry("demoness", new Form("demoness", 2.0f, 0f, "invitation_idle", "catwalk", null, "serpent_surge")),
+            Map.entry("error", new Form("error", 2.0f, 0f, "idle", "walk", null, "attack")),
+            Map.entry("fool", new Form("fool", 3.5f, 0f, "idle", "walk", null, "attack")),
+            Map.entry("hanged_man", new Form("hanged_man", 2.5f, 0f, "idle", "walk", null, "attack")),
+            Map.entry("sun", new Form("sun", 1.6f, 0f, "hover", "fly", null, "dive_strike")),
+            Map.entry("visionary", new Form("visionary", 0.5f, 0f, "idle", "walk", "fly", "bite")),
+            Map.entry("wheel_of_fortune", new Form("wheel_of_fortune", 2.5f, 0f, "idle", "walk", null, "attack")));
     private static final Map<String, Frame> FRAMES = new HashMap<>();
     private static final Map<Integer, float[]> STATES = new HashMap<>();
     private static final float BLEND_SPEED = 0.1f;

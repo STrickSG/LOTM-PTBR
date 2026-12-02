@@ -133,10 +133,23 @@ public final class BossRuntime {
         }
     }
 
+    private static final java.util.Map<String, Long> LAST_ALERT = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long ALERT_COOLDOWN = 20L * 60 * 5;
+
     static void alertPlayer(Mob mob, Player player, BossDefinition definition) {
         if (!definition.hasAlert() || !(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
+        // the boss AI drops and re-picks its target during a fight; only announce once per encounter
+        long now = mob.level().getGameTime();
+        String key = mob.getUUID() + ":" + player.getUUID();
+        Long last = LAST_ALERT.get(key);
+        if (last != null && now - last < ALERT_COOLDOWN && now >= last) {
+            LAST_ALERT.put(key, now);
+            return;
+        }
+        LAST_ALERT.put(key, now);
+        if (LAST_ALERT.size() > 512) LAST_ALERT.entrySet().removeIf(e -> now - e.getValue() > ALERT_COOLDOWN || now < e.getValue());
         serverPlayer.connection.send(new ClientboundSetTitlesAnimationPacket(
             definition.alertFadeIn(), definition.alertStay(), definition.alertFadeOut()
         ));

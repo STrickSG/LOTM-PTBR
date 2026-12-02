@@ -26,7 +26,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 
 public final class CorruptedCharacteristics {
 
@@ -54,7 +53,8 @@ public final class CorruptedCharacteristics {
                 MARK_A,
                 MARK_B
         };
-        long nonce = ThreadLocalRandom.current().nextLong();
+        // deterministic per (pathway, tier): a random nonce made every characteristic unique, so they never stacked
+        long nonce = mix(SECRET * 31 + ((long) tier.level() << 16) + index);
         long stream = mix(nonce ^ SECRET);
         StringBuilder sb = new StringBuilder(String.format("%016x", nonce));
         for (int i = 0; i < payload.length; i++) {
@@ -86,7 +86,17 @@ public final class CorruptedCharacteristics {
         return data != null && data.copyTag().contains(KEY);
     }
     public static void stamp(ItemStack stack) {
-        if (!hasStamp(stack)) write(stack, "", CorruptionTier.NONE);
+        if (!hasStamp(stack)) {
+            write(stack, "", CorruptionTier.NONE);
+            return;
+        }
+        // stamps written before the nonce became deterministic are rewritten so old characteristics stack too
+        Corruption corruption = read(stack);
+        String canonical = corruption == null ? encode("", CorruptionTier.NONE) : encode(corruption.pathway(), corruption.tier());
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data != null && !canonical.equals(data.copyTag().getString(KEY))) {
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(KEY, canonical));
+        }
     }
     public static void attach(ItemStack stack, String pathway, CorruptionTier tier) {
         if (tier == CorruptionTier.NONE) return;

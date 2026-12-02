@@ -501,4 +501,7 @@ public class ModAttachments {
     public static void register(IEventBus eventBus) {
         ATTACHMENT_TYPES.register(eventBus);
     }
+
+    public static final Supplier<AttachmentType<BestiaryData>> BESTIARY = ATTACHMENT_TYPES.register("bestiary",
+            () -> AttachmentType.serializable(BestiaryData::new).copyOnDeath().build());
 }

@@ -46,6 +46,7 @@ turning 3D model. Text fields take a lang key (preferred, so the book can be tra
 | `link` | `chapter`: chapter file name (or `namespace:name`), `text` |
 | `redacted` | optional `lines` (3), `stamp`, `tooltip` |
 | `image` | `texture`, `width`, `height`, optional `tex_width`, `tex_height`, `caption` |
+| `bestiary` | `entities`: ids. An index (click to jump) plus one page per mob with model, base stats, `guide.lotmcraft.bestiary.habitat.<path>`, `guide.lotmcraft.entity.<path>` and an optional `guide.lotmcraft.bestiary.subtitle.<path>`. Drops appear once the player has killed one (tracked server-side by `BestiaryHandler`) |
 | `spacer` | `height` |
 | `divider` | — |
 | `page_break` | — |

@@ -78,7 +78,6 @@ public final class HangedManClientEvents {
         event.registerLayerDefinition(BlackArmorLayer.LAYER, BlackArmorLayer::createLayer);
         event.registerLayerDefinition(TrinityHeadsLayer.LAYER, TrinityHeadsLayer::createLayer);
         event.registerLayerDefinition(ShadowWingsLayer.LAYER, ShadowWingsLayer::createLayer);
-        event.registerLayerDefinition(HangedManMythicalModel.LAYER_LOCATION, HangedManMythicalModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -199,7 +198,7 @@ public final class HangedManClientEvents {
 
     private static void renderRug(AbstractClientPlayer player, float partial, PoseStack poseStack, MultiBufferSource buffers, int light) {
         float time = player.tickCount + partial;
-        int cells = 14;
+        int cells = 24;
         float half = (float) FleshRugAbility.HALF_SIZE;
         float cell = half * 2 / cells;
         float[][] height = new float[cells + 1][cells + 1];

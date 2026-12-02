@@ -5,6 +5,7 @@ import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.bus.api.EventPriority;
 import net.minecraft.world.phys.HitResult;
@@ -384,6 +385,12 @@ public class NightmareAbility extends SelectableAbility {
             restore(dream);
             dream.level.getEntitiesOfClass(ItemEntity.class, new AABB(BlockPos.containing(dream.center)).inflate(dream.radius + 32),
                     item -> uuid.equals(layer(item))).forEach(Entity::discard);
+            dream.level.getEntitiesOfClass(Entity.class, new AABB(BlockPos.containing(dream.center)).inflate(dream.radius + 64),
+                    e -> !(e instanceof LivingEntity) && e.getPersistentData().hasUUID(LAYER_TAG)
+                            && uuid.equals(e.getPersistentData().getUUID(LAYER_TAG))).forEach(e -> {
+                if (e instanceof net.minecraft.world.Container container) container.clearContent();
+                e.discard();
+            });
             sendBack(server, uuid, dream.casterSpot);
             discard(server, dream.casterBody);
             for (Target target : dream.targets) {
@@ -797,6 +804,20 @@ public class NightmareAbility extends SelectableAbility {
     }
 
     @SubscribeEvent
+    public static void onDreamEntitySpawn(EntityJoinLevelEvent event) {
+        if (dreams.isEmpty() || event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)) return;
+        Entity entity = event.getEntity();
+        if (entity instanceof LivingEntity || entity instanceof ItemEntity || entity.getPersistentData().hasUUID(LAYER_TAG)) return;
+        for (Map.Entry<UUID, Dream> e : dreams.entrySet()) {
+            Dream dream = e.getValue();
+            if (dream.level != level) continue;
+            if (entity.position().distanceToSqr(dream.center) > (dream.radius + 8.0) * (dream.radius + 8.0)) continue;
+            entity.getPersistentData().putUUID(LAYER_TAG, e.getKey());
+            return;
+        }
+    }
+
+    @SubscribeEvent
     public static void onDreamToss(ItemTossEvent event) {
         if (dreams.isEmpty() || event.getPlayer().level().isClientSide) return;
         UUID session = dreamOf(event.getPlayer().getUUID());
@@ -891,6 +912,7 @@ public class NightmareAbility extends SelectableAbility {
             carried.save(player.registryAccess(), carriedTag);
             tag.put("carried", carriedTag);
         }
+        tag.put("ender", player.getEnderChestInventory().createTag(player.registryAccess()));
         player.getPersistentData().put(RETURN_TAG, tag);
     }
 
@@ -899,6 +921,7 @@ public class NightmareAbility extends SelectableAbility {
         if (!tag.contains("items")) return;
         player.getInventory().load(tag.getList("items", 10));
         player.getInventory().selected = tag.getInt("selected");
+        if (tag.contains("ender")) player.getEnderChestInventory().fromTag(tag.getList("ender", 10), player.registryAccess());
         ItemStack carried = tag.contains("carried")
                 ? ItemStack.parse(player.registryAccess(), tag.getCompound("carried")).orElse(ItemStack.EMPTY)
                 : ItemStack.EMPTY;

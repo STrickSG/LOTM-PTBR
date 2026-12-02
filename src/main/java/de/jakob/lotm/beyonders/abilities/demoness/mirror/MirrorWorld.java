@@ -575,7 +575,7 @@ public final class MirrorWorld {
         long now = server.overworld().getGameTime();
         if (!TRAPS.isEmpty()) tickTraps(server, mirrorLevel, now);
         if (mirrorLevel == null || server.getTickCount() % 4 != 0) return;
-        for (ServerPlayer player : mirrorLevel.players()) tickVisitor(server, mirrorLevel, player, now);
+        for (ServerPlayer player : new ArrayList<>(mirrorLevel.players())) tickVisitor(server, mirrorLevel, player, now);
         if (server.getTickCount() % 20 == 0) shimmerGates(server, mirrorLevel);
     }
 

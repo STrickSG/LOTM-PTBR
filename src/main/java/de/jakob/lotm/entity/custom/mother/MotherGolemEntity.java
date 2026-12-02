@@ -57,12 +57,12 @@ import java.util.UUID;
 public class MotherGolemEntity extends IronGolem {
 
     public enum Variant {
-        COBBLESTONE(80, 20, 0, 0.25, Items.COBBLESTONE),
-        MUD(90, 18, 2, 0.23, Items.MUD),
-        STEEL(110, 26, 10, 0.25, Items.IRON_INGOT),
-        MAGMA(100, 26, 4, 0.26, Items.MAGMA_BLOCK),
-        ORE(150, 30, 14, 0.22, Items.RAW_IRON),
-        VERDANT(100, 22, 4, 0.27, Items.MOSS_BLOCK);
+        COBBLESTONE(200, 20, 0, 0.25, Items.COBBLESTONE),
+        MUD(225, 18, 2, 0.23, Items.MUD),
+        STEEL(410, 26, 10, 0.25, Items.IRON_INGOT),
+        MAGMA(375, 26, 4, 0.26, Items.MAGMA_BLOCK),
+        ORE(560, 30, 14, 0.22, Items.RAW_IRON),
+        VERDANT(375, 22, 4, 0.27, Items.MOSS_BLOCK);
 
         public final double health, damage, armor, speed;
         public final Item repairItem;

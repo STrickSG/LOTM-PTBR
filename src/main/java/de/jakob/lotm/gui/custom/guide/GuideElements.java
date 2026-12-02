@@ -35,6 +35,7 @@ public final class GuideElements {
         register("redacted", RedactedElement::new);
         register("image", ImageElement::new);
         register("spacer", SpacerElement::new);
+        register("bestiary", de.jakob.lotm.gui.custom.guide.bestiary.BestiaryElement::new);
         register("divider", json -> new DividerElement());
         register("page_break", json -> new GuideElement() {
             @Override public List<GuidePiece> layout(Layout layout) { return List.of(); }

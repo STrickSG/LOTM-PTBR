@@ -1,7 +1,6 @@
 package de.jakob.lotm.rewards;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.CancelPhotonEntityEffectPacket;
@@ -16,7 +15,6 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -30,46 +28,19 @@ public final class RewardEffectHandler {
     private static final double RANGE = 160;
     private static final int KEEP_ALIVE_TICKS = 40;
 
-    private static final Map<UUID, List<RewardEffect>> owned = new HashMap<>();
-    private static final Map<UUID, Set<String>> previews = new HashMap<>();
     private static final Map<UUID, Set<String>> running = new HashMap<>();
 
     private RewardEffectHandler() {
     }
 
-    public static List<RewardEffect> ownedEffects(ServerPlayer player) {
-        return owned.computeIfAbsent(player.getUUID(),
-                id -> ContestRewards.effectsOf(player.getGameProfile(), player.server.usesAuthentication()));
-    }
-
-    public static boolean togglePreview(ServerPlayer player, RewardEffect effect) {
-        Set<String> set = previews.computeIfAbsent(player.getUUID(), id -> new HashSet<>());
-        if (set.remove(effect.id)) return false;
-        set.add(effect.id);
-        return true;
-    }
-
-    private static List<RewardEffect> activeEffects(ServerPlayer player) {
-        List<RewardEffect> own = ownedEffects(player);
-        Set<String> preview = previews.get(player.getUUID());
-        if (preview == null || preview.isEmpty()) return own;
-        List<RewardEffect> all = new ArrayList<>(own);
-        for (String id : preview) {
-            RewardEffect effect = ContestRewards.effectById(id);
-            if (effect != null && !all.contains(effect)) all.add(effect);
-        }
-        return all;
-    }
-
     private static boolean canShow(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && !player.isInvisible()
-                && player.getData(ModAttachments.COSMETIC_REWARD_COMPONENT).isEffectEnabled();
+        return player.isAlive() && !player.isSpectator() && !player.isInvisible();
     }
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        List<RewardEffect> effects = activeEffects(player);
+        List<RewardEffect> effects = CosmeticWardrobe.activeEffects(player);
         Set<String> shown = running.get(player.getUUID());
         if (effects.isEmpty() && (shown == null || shown.isEmpty())) return;
 
@@ -78,14 +49,14 @@ public final class RewardEffectHandler {
         for (RewardEffect effect : effects) {
             switch (effect.mode) {
                 case LOOP -> {
-                    if (canShow && effect.conditionsMet(player)) {
+                    if (canShow && CosmeticWardrobe.effectConditionsMet(player, effect)) {
                         boolean wasShown = shown != null && shown.contains(effect.id);
                         if (!wasShown || player.tickCount % KEEP_ALIVE_TICKS == 0) play(player, effect, true);
                         stillShown.add(effect.id);
                     }
                 }
                 case REPEAT -> {
-                    if (player.tickCount % effect.interval == 0 && canShow && effect.conditionsMet(player)) play(player, effect, false);
+                    if (player.tickCount % effect.interval == 0 && canShow && CosmeticWardrobe.effectConditionsMet(player, effect)) play(player, effect, false);
                 }
                 case ON_ABILITY_USE -> {
                 }
@@ -106,10 +77,10 @@ public final class RewardEffectHandler {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onAbilityUse(AbilityUseEvent event) {
         if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        List<RewardEffect> effects = activeEffects(player);
+        List<RewardEffect> effects = CosmeticWardrobe.activeEffects(player);
         if (effects.isEmpty() || !canShow(player)) return;
         for (RewardEffect effect : effects) {
-            if (effect.mode == RewardEffect.Mode.ON_ABILITY_USE && effect.triggeredBy(event.getAbility()) && effect.conditionsMet(player)) {
+            if (effect.mode == RewardEffect.Mode.ON_ABILITY_USE && effect.triggeredBy(event.getAbility()) && CosmeticWardrobe.effectConditionsMet(player, effect)) {
                 play(player, effect, false);
             }
         }
@@ -135,10 +106,7 @@ public final class RewardEffectHandler {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        UUID id = event.getEntity().getUUID();
-        owned.remove(id);
-        previews.remove(id);
-        running.remove(id);
+        running.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
@@ -153,8 +121,6 @@ public final class RewardEffectHandler {
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
-        owned.clear();
-        previews.clear();
         running.clear();
     }
 }

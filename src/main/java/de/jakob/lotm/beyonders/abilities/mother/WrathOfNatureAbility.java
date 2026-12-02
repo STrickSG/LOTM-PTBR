@@ -176,7 +176,7 @@ public class WrathOfNatureAbility extends SelectableAbility {
             NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, center, entity, this, new String[]{"burning"}, 55, 20 * 15));
 
             double multiplier = multiplier(entity);
-            float damage = baseDamage * 4;
+            float damage = baseDamage * 40;
             // Affect entities
             ServerScheduler.scheduleForDuration(0, 4, 20 * 5, () -> {
                 AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 55, ModDamageTypes.FIRE, damage, center, true, false, 20 * 8);
@@ -240,7 +240,7 @@ public class WrathOfNatureAbility extends SelectableAbility {
         if(!level.isClientSide)
             NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, targetLocFinak, entity, this, new String[]{"explosion"}, 50, 20 * 4));
 
-        float damage = baseDamage * 10;
+        float damage = baseDamage * 25;
 
         ServerScheduler.scheduleForDuration(0, 20, 20 * 4, () -> {
             Vec3 targetLoc = new Vec3(targetLocFinak.x, targetLocFinak.y, targetLocFinak.z);
@@ -250,10 +250,19 @@ public class WrathOfNatureAbility extends SelectableAbility {
                     targetLoc = targetLoc.subtract(0, 1, 0);
             }
 
-            GiantLightningEntity lightning = new GiantLightningEntity(level, entity, targetLoc, 50, 6, damage, BeyonderData.isGriefingEnabled(entity), 0, 200, 0x6522a8);
+            // the bolt itself only hurts what it touches directly, so the strike carries its own wide blast
+            GiantLightningEntity lightning = new GiantLightningEntity(level, entity, targetLoc, 50, 6, damage * 0.25f, BeyonderData.isGriefingEnabled(entity), 0, 200, 0x6522a8);
             level.addFreshEntity(lightning);
+
+            if (level instanceof ServerLevel serverLevel) {
+                Vec3 impact = targetLoc;
+                ServerScheduler.scheduleDelayed(3, () -> AbilityUtil.damageNearbyEntities(serverLevel, entity, LIGHTNING_RADIUS,
+                        ModDamageTypes.LIGHTNING, damage, impact, true, true, true, 0), serverLevel);
+            }
         });
     }
+
+    private static final double LIGHTNING_RADIUS = 14;
 
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
