@@ -43,7 +43,7 @@ public class BloodStreakParticle extends TextureSheetParticle {
         super.tick();
         if (!this.removed && this.onGround) {
             if (this.random.nextFloat() < 0.6F) {
-                this.level.addParticle(BloodBurst.BLOOD_SPLAT.get(), this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                this.level.addParticle(ModParticles.BLOOD_SPLAT.get(), this.x, this.y, this.z, 0.0, 0.0, 0.0);
             }
             this.remove();
         }

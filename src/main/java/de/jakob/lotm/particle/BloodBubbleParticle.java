@@ -43,10 +43,10 @@ public class BloodBubbleParticle extends TextureSheetParticle {
     }
 
     private void pop() {
-        this.level.addParticle(BloodBurst.BLOOD_RIPPLE.get(), this.x, this.y - 0.02, this.z, 0.0, 0.0, 0.0);
+        this.level.addParticle(ModParticles.BLOOD_RIPPLE.get(), this.x, this.y - 0.02, this.z, 0.0, 0.0, 0.0);
         int n = 1 + this.random.nextInt(3);
         for (int i = 0; i < n; i++) {
-            this.level.addParticle(BloodBurst.BLOOD_SPIT.get(), this.x, this.y, this.z,
+            this.level.addParticle(ModParticles.BLOOD_SPIT.get(), this.x, this.y, this.z,
                     this.random.nextGaussian() * 0.03, 0.10 + this.random.nextDouble() * 0.10,
                     this.random.nextGaussian() * 0.03);
         }
