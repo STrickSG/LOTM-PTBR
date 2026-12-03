@@ -59,7 +59,7 @@ public class PetrificationAbility extends SelectableAbility {
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 8, 12, 18));
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(8000f, 3500f, 2200f, 1500f));
+        dynamicSpirituality = new LinkedList<>(List.of(4800f, 2100f, 1320f, 900f));
     }
 
     @Override
@@ -69,7 +69,7 @@ public class PetrificationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 1500;
+        return 900;
     }
 
     @Override

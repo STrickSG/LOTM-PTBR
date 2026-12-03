@@ -59,7 +59,7 @@ public class CurseOfDestinyAbility extends SelectableAbility {
         canBeCopied = false;
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(6000f, 4000f, 2500f));
+        dynamicSpirituality = new LinkedList<>(List.of(4200f, 2800f, 1750f));
     }
 
     @Override
@@ -69,7 +69,7 @@ public class CurseOfDestinyAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 2500;
+        return 1750;
     }
 
     @Override

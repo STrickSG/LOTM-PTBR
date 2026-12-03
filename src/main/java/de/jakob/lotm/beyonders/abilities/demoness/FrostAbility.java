@@ -200,7 +200,13 @@ public class FrostAbility extends SelectableAbility {
                 }
             }
 
-            AbilityUtil.addPotionEffectToNearbyEntities((ServerLevel) level, entity, radius.get(), startPos, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 5, 10, false, false, false));
+            boolean fullFreeze = seq <= 3;
+            for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, startPos, radius.get())) {
+                // Lower sequence = higher number (weaker). Non-beyonders count as weaker.
+                boolean targetIsWeaker = BeyonderData.getSequence(target) > seq;
+                int amplifier = (fullFreeze && targetIsWeaker) ? 10 : 1; // 10 = movement cancel, 1 = Slowness II
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, amplifier, false, false, false));
+            }
 
             if (BeyonderData.isGriefingEnabled(entity)) {
                 AbilityUtil.getBlocksInCircleOutline((ServerLevel) level, startPos, radius.get(), 100).forEach(b -> {

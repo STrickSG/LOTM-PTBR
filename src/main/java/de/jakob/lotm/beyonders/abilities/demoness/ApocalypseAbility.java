@@ -46,7 +46,7 @@ public class ApocalypseAbility extends Ability {
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 20));
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 12000f));
+        dynamicSpirituality = new LinkedList<>(List.of(10000f, 6000f));
         baseDamage = 17f;
     }
 
@@ -57,7 +57,7 @@ public class ApocalypseAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 2500;
+        return 6000;
     }
 
     @Override

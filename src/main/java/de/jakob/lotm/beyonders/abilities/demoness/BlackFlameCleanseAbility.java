@@ -39,15 +39,15 @@ public class BlackFlameCleanseAbility extends SelectableAbility {
         super(id, 14, "cleansing");
         hasOptimalDistance = false;
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(2, 3, 4, 6, 8, 10, 12));
+        dynamicCooldown = new LinkedList<>(List.of(4, 6, 8, 10, 12));
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(1400f, 900f, 520f, 300f, 240f, 170f, 130f));
+        dynamicSpirituality = new LinkedList<>(List.of(1400f, 900f, 520f, 300f, 240f));
         baseDamage = 6f;
     }
 
     @Override
     public Map<String, Integer> getRequirements() {
-        return new HashMap<>(Map.of("demoness", 6));
+        return new HashMap<>(Map.of("demoness", 4));
     }
 
     @Override

@@ -39,6 +39,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class BlackFlameAbility extends SelectableAbility {
+    private static final float FLAME_BASE_DAMAGE = 7f;
+    private static final float FLAME_DAMAGE_MULT = 1.35f;
 
     public BlackFlameAbility(String id) {
         super(id, 1f, "soul_burn", "burning");
@@ -51,7 +53,7 @@ public class BlackFlameAbility extends SelectableAbility {
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 750f, 360f, 280f, 200f, 150f, 100f, 40f, 40f));
 
-        baseDamage = 7f;
+        baseDamage = 1.4f;
     }
 
     @Override
@@ -98,6 +100,7 @@ public class BlackFlameAbility extends SelectableAbility {
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
         double maxRadius = 9 + (4 - Math.min(4, sequence)) * 3 * multiplier(entity);
         float damage = baseDamage * 1.4f;
+        float flameDamage = FLAME_BASE_DAMAGE * 1.4f * 0.3f * FLAME_DAMAGE_MULT;
 
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 2.0f, 0.5f);
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.SOUL_ESCAPE.value(), entity.getSoundSource(), 2.0f, 0.4f);
@@ -109,7 +112,7 @@ public class BlackFlameAbility extends SelectableAbility {
             AbilityUtil.damageNearbyEntities(serverLevel, entity, r - 1.2, r + 0.6, damage, startPos, true, false, true, 0, 0,
                     ModDamageTypes.source(level, ModDamageTypes.BLACK_FLAME, entity));
             for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, startPos, r + 0.6)) {
-                if (target.position().distanceTo(startPos) >= r - 1.2) BlackFlame.ignite(target, entity, 20 * 7, damage * 0.3f, sequence);
+                if (target.position().distanceTo(startPos) >= r - 1.2) BlackFlame.ignite(target, entity, 20 * 7, flameDamage , sequence);
             }
             if (griefing) BlackFlame.spreadFire(serverLevel, entity.position(), r, 6, true);
             radius.addAndGet(maxRadius / 18);
@@ -134,6 +137,7 @@ public class BlackFlameAbility extends SelectableAbility {
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.SOUL_ESCAPE.value(), entity.getSoundSource(), 1.0f, 0.5f);
 
         float damage = baseDamage;
+        float flameDamage = FLAME_BASE_DAMAGE * 0.35f * FLAME_DAMAGE_MULT;
         int sequence = AbilityUtil.getSeqWithArt(entity, this);
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
         FxProjectileEntity bolt = new FxProjectileEntity(level, entity, startPos, direction.scale(1.2), "black_flame_bolt", 1.0f)
@@ -144,7 +148,7 @@ public class BlackFlameAbility extends SelectableAbility {
                             ModDamageTypes.source(level, ModDamageTypes.BLACK_FLAME, entity)))
                         return false;
                     for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, pos, 2.5)) {
-                        BlackFlame.ignite(target, entity, 20 * 6, damage * 0.35f, sequence);
+                        BlackFlame.ignite(target, entity, 20 * 6, flameDamage * 0.35f, sequence);
                     }
                     NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, pos, entity, this, interactionFlags, 2.5, 10));
                     return true;

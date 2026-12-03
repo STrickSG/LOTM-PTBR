@@ -53,7 +53,7 @@ public class FuseToggleAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 900;
+        return 1000;
     }
 
     @Override

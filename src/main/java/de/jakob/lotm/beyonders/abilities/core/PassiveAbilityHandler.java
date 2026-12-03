@@ -36,7 +36,6 @@ import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
 import de.jakob.lotm.beyonders.abilities.death.passives.UndeadIgnoranceAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.passives.*;
 import de.jakob.lotm.beyonders.abilities.demoness.passives.FeatherFallAbility;
-import de.jakob.lotm.beyonders.abilities.demoness.passives.MirrorRevivalAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.passives.PhysicalEnhancementsDemonessAbility;
 import de.jakob.lotm.beyonders.abilities.door.passives.PhysicalEnhancementsDoorAbility;
 import de.jakob.lotm.beyonders.abilities.door.passives.SpiritWorldAwarenessAbility;
@@ -229,7 +228,7 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new RulerOfMirrorWorldAbility(RulerOfMirrorWorldAbility.ID));
         passiveAbilities.add(new IceSkatingAbility(IceSkatingAbility.ID));
         passiveAbilities.add(new MirrorSightAbility(MirrorSightAbility.ID));
-        passiveAbilities.add(new MirrorRevivalAbility("mirror_revival_ability"));
+        //passiveAbilities.add(new MirrorRevivalAbility("mirror_revival_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.FearfulNameAbility(de.jakob.lotm.beyonders.abilities.demoness.passives.FearfulNameAbility.ID));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.SovereignOfDarkMagicAbility(de.jakob.lotm.beyonders.abilities.demoness.passives.SovereignOfDarkMagicAbility.ID));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.CharmAuthorityAbility("charm_authority_ability"));

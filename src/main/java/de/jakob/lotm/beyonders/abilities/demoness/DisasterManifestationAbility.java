@@ -57,12 +57,12 @@ public class DisasterManifestationAbility extends SelectableAbility {
         canBeShared = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 8000f, 5000f));
+        dynamicSpirituality = new LinkedList<>(List.of(10000f, 4000f, 2500f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 15, 20));
 
-        baseDamage = 1; //to hook into multiplier
+        baseDamage = 25; //to hook into multiplier
     }
 
     @Override
@@ -72,7 +72,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 1200;
+        return 2500;
     }
 
     @Override
@@ -123,7 +123,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
         Catastrophe.markAll(serverLevel, entity, startPos, 55 * scale);
 
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
-        float damage = baseDamage * 1.3f;
+        float damage = baseDamage;
 
         PacketDistributor.sendToPlayersNear(
                 serverLevel, null,
@@ -179,7 +179,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
     private void spawnMeteor(ServerLevel serverLevel, LivingEntity entity) {
         Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, baseDistance, 3);
 
-        float damage = baseDamage * 25;
+        float damage = baseDamage * 1.2f;
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, targetLoc, entity, this, new String[]{"burning", "explosion"}, 18, 20 * 10));
 
@@ -275,7 +275,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
         MirrorWorldOwnerAbility.shatterFusion(level, center, radius * 2);
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(level, center, entity, this, new String[]{"space_warp", "destruction"}, radius * 2, 60));
 
-        float damage = baseDamage * 6;
+        float damage = baseDamage * 1.2f;
         ServerScheduler.scheduleForDuration(0, 5, 60, () -> {
             for (LivingEntity victim : AbilityUtil.getNearbyEntities(entity, level, center, radius)) {
                 victim.setDeltaMovement(victim.getDeltaMovement().add((random.nextDouble() - 0.5) * 0.9, 0.15 + random.nextDouble() * 0.3, (random.nextDouble() - 0.5) * 0.9));

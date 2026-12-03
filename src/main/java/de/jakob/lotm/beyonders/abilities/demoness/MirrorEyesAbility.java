@@ -62,7 +62,7 @@ public class MirrorEyesAbility extends SelectableAbility {
         canBeUsedByNPC = false;
         canBeCopied = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(1200f, 900f, 700f, 500f));
+        dynamicSpirituality = new LinkedList<>(List.of(960f, 720f, 560f, 400f));
     }
 
     @Override
@@ -72,7 +72,7 @@ public class MirrorEyesAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 500;
+        return 400;
     }
 
     @Override
