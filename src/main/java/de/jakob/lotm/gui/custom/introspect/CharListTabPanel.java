@@ -84,7 +84,7 @@ public class CharListTabPanel {
             int[] row = rows.computeIfAbsent(e.getKey(), k -> new int[11]);
             for (int i = 0; i < 11; i++) {
                 int v = e.getValue()[i];
-                if (v > 0) row[i] += v + (row[i] == 0 ? 1 : 0);
+                if (v > 0) row[i] += v;
             }
         }
         return rows;
@@ -166,7 +166,7 @@ public class CharListTabPanel {
                 String header = String.valueOf(seq);
                 g.drawString(font, header, cx + (cell - font.width(header)) / 2, y + 13, state == 1 ? 0xFFFFF3C4 : state == 2 ? 0xFFFFC4C4 : TEXT_DIM, false);
                 int count = row.getValue()[seq];
-                String text = count > 0 ? String.valueOf(count - 1) : "-";
+                String text = count > 0 ? String.valueOf(count) : "-";
                 int color = count > 0 ? (state == 2 ? 0xFFFFD0D0 : GREEN) : (state == 1 ? 0xFFE6D08A : state == 2 ? 0xFFE89A9A : TEXT_DIM);
                 g.drawString(font, text, cx + (cell - font.width(text)) / 2, y + 23, color, false);
             }
