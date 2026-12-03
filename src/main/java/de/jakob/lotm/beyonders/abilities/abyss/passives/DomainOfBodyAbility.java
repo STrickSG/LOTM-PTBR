@@ -31,12 +31,20 @@ public class DomainOfBodyAbility extends PassiveAbility {
     private static final long RETALIATION_COOLDOWN_TICKS = 20L * 20L;
     private static final Map<UUID, Long> retaliationCooldowns = new ConcurrentHashMap<>();
     private static boolean retaliating = false;
-
+    private static final Map<UUID, Long> domainHealTick = new ConcurrentHashMap<>();
     public DomainOfBodyAbility(String id) {super(id);}
 
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 2));}
 
+    public static boolean isDomainHeal(LivingEntity entity) {
+        Long tick = domainHealTick.get(entity.getUUID());
+        return tick != null && tick == entity.level().getGameTime();
+    }
+    private static void domainHeal(LivingEntity entity, float amount) {
+        domainHealTick.put(entity.getUUID(), entity.level().getGameTime());
+        entity.heal(amount);
+    }
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (level.isClientSide()) return;
@@ -48,10 +56,9 @@ public class DomainOfBodyAbility extends PassiveAbility {
             if (level.getGameTime() < blockedUntil) return;
             regenBlockedUntil.remove(entity.getUUID());
         }
-        if (entity.getHealth() < entity.getMaxHealth()) {
-            int seq = BeyonderData.getSequence(entity);
-            entity.setHealth(Math.min(entity.getMaxHealth(), entity.getHealth() + (BASE_REGEN_AMOUNT*(3-seq))));
-        }
+        int seq = BeyonderData.getSequence(entity);
+        float amount = BASE_REGEN_AMOUNT * (3 - seq);
+        domainHeal(entity, amount);
     }
     @SubscribeEvent
     public static void onPurificationDamage(LivingDamageEvent.Post event) {

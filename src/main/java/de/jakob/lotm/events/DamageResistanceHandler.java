@@ -2,6 +2,7 @@ package de.jakob.lotm.events;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DomainOfBodyAbility;
 import de.jakob.lotm.beyonders.abilities.red_priest.CullAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.DisorderFateAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.passives.WeaponMasteryAbility;
@@ -175,10 +176,11 @@ public class DamageResistanceHandler {
     @SubscribeEvent
     public static void onPlayerHeal(LivingHealEvent event) {
         LivingEntity entity = event.getEntity();
-        if(!BeyonderData.isBeyonder(entity)) return;
+        if (DomainOfBodyAbility.isDomainHeal(entity)) return;
+        if (!BeyonderData.isBeyonder(entity)) return;
 
         var component = entity.getData(ModAttachments.REGEN_DISABLER.get());
-        if(component.isDisabled()){
+        if (component.isDisabled()) {
             event.setAmount(0);
             event.setCanceled(true);
         }

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DomainOfBodyAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.gamerule.ModGameRules;
@@ -667,6 +668,7 @@ public abstract class PhysicalEnhancementsAbility extends PassiveAbility {
 
         @SubscribeEvent
         public static void onLivingHeal(LivingHealEvent event) {
+            if (DomainOfBodyAbility.isDomainHeal(event.getEntity())) return;
             UUID uuid = event.getEntity().getUUID();
             Long expiry = reducedRegen.get(uuid);
             if (expiry == null) return;
