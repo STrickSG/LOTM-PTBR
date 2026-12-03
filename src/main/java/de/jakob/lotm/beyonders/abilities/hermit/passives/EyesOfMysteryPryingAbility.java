@@ -68,7 +68,7 @@ public class EyesOfMysteryPryingAbility extends PassiveAbility {
         HermitComponent data = HermitUtil.data(player);
         boolean myopia = HermitUtil.hasMyopia(player);
 
-        LivingEntity target = AbilityUtil.getTargetEntity(player, myopia ? range(seq) / 2 : range(seq), 1.2f, true, true);
+        LivingEntity target = AbilityUtil.getTargetEntity(player, myopia ? range(seq) / 2 : range(seq), 1f, true, true);
         if (target != null) pry(player, target, seq, data, myopia);
         if (seq <= 7) study(player, data);
         if (seq <= 5) stargaze(player);

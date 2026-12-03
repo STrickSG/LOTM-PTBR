@@ -1708,7 +1708,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep it up."
+                    "Logged. Good work, and keep it up."
                   ]
                 }
               ]
@@ -1929,7 +1929,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep it up."
+                    "Logged. Good work, and keep it up."
                   ]
                 }
               ]
@@ -2232,7 +2232,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep it up."
+                    "Logged. Good work, and keep it up."
                   ]
                 }
               ]
@@ -2515,7 +2515,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep it up."
+                    "Logged. Good work, and keep it up."
                   ]
                 }
               ]
@@ -2777,7 +2777,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "Mission logged. Good work. Keep it up."
+                    "Logged. Good work, and keep it up."
                   ]
                 }
               ]
@@ -2917,7 +2917,7 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "Ready? Then how are you going to do it? Tell me your plan."
+                "Ready? Then tell me your plan."
               ]
             }
           ]
@@ -4609,7 +4609,7 @@
               "italic": true,
               "color": "gray"
             },
-            "Lord Chancellor Aldric Harrow. He's speaking at the Founders' Memorial in three days. Is he a good man? I'm told he is. Does that matter?",
+            "Lord Chancellor Aldric Harrow. He's speaking at the Founders' Memorial in three days. I'm told he's a good man. I don't see that it matters.",
             "He's in the way. He's started reading old files again, ones that are better left closed.",
             "You're going to remove him. The next formula is yours, but the ingredients aren't. Find them yourself in the market under Crane's. Think of it as a test of independence.",
             "The doorman's password is \"a grey lantern, unlit\". Don't look so surprised. We know all the passwords."
@@ -4730,7 +4730,7 @@
             },
             "The Lord Chancellor, at the Memorial, with the Order behind it.",
             "I can't decide something like this on my own. I'll take it to the bishop tonight.",
-            "Come back in the morning. And get some sleep if you can. You look like you've been burning the candle at both ends."
+            "Come back in the morning, and get some sleep if you can. You look worn through."
           ]
         },
         {
@@ -5070,8 +5070,8 @@
                   "color": "gray"
                 },
                 "We sent you a letter with grey wax. You kept it. Good.",
-                "The Chancellor dies at the Memorial, and we'd prefer it to be by your hand. You'd get a formula, access, and answers about your mother afterwards. Real answers.",
-                "Or you could say no. People do. Will you?"
+                "The Chancellor dies at the Memorial, and we'd prefer it to be by your hand. You'd get a formula, access, and real answers about your mother afterwards.",
+                "Or you could say no. People do."
               ]
             },
             {

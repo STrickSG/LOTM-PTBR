@@ -789,7 +789,7 @@
                   "speaker": "You",
                   "lines": [
                     {
-                      "text": "On the other side, the library isn't drowned. It's whole and lit, and full of people reading, who all look up at once.",
+                      "text": "On the other side, the library is whole and lit, full of people reading, who all look up at once.",
                       "color": "gray",
                       "italic": true
                     },
@@ -2963,7 +2963,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "Then the storm parts around me. Only around me. There's a clear circle on the deck, as if the storm is afraid to touch it.",
+                  "text": "Then the storm parts around me, and only me. There's a clear circle on the deck, as if the storm is afraid to touch it.",
                   "color": "gray",
                   "italic": true
                 }
@@ -3277,7 +3277,7 @@
                       "speaker": "You",
                       "lines": [
                         {
-                          "text": "The keel scrapes on stone. Not sand, but ash, and under it, carved stone. Steps, too big for any human foot.",
+                          "text": "The keel scrapes on stone: ash on top, and under it carved steps too big for any human foot.",
                           "color": "gray",
                           "italic": true
                         }
@@ -3368,7 +3368,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Ash under my boots, pillars older than the gods, and a sky the colour of a bruise.",
+              "text": "Ash underfoot, pillars older than the gods, and that same bruised sky.",
               "color": "gray",
               "italic": true
             },
@@ -5666,7 +5666,7 @@
               "target": "all",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "Good. Do you ever wonder why we keep asking you questions? Never mind. You board at the east pier."
+                "Good. You may wonder why we keep asking you questions. Never mind. You board at the east pier."
               ]
             },
             {

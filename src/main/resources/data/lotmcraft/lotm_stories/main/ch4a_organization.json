@@ -161,9 +161,9 @@
               "italic": true,
               "color": "gray"
             },
-            "A potion isn't medicine. It's a piece of something much bigger, poured into a body that may or may not be able to hold it.",
-            "You drink it, and then you live the role it gives you until you become what its name says. That's the whole trick, and most people never figure it out.",
-            "We don't hand out finished potions. We give people the formula and the ingredients, and they brew it themselves. Whatever you drink, you'll have made yourself.",
+            "Think of a potion as a piece of something much bigger, poured into a body that may or may not hold it.",
+            "You drink it, then live the role it gives you until you become what its name says. Most people never work out that that's the whole trick.",
+            "We don't hand out finished potions. You get the formula and the ingredients and you brew it yourself, so whatever you drink, you made.",
             "We have three formulas we can spare tonight."
           ]
         },
@@ -405,7 +405,7 @@
               "target": "all",
               "speaker": "The Figure",
               "lines": [
-                "Sit down. These are the people who matter, for now. Learn their faces. Before long you'll be trusting them with your life.",
+                "Sit down. These are the people who matter for now, so learn their faces. Before long you'll be trusting them with your life.",
                 {
                   "text": "It's not a cellar after all. There's a long table with maps held down by bottles, a stove, and a cot nobody admits to sleeping in.",
                   "color": "gray",
@@ -533,7 +533,7 @@
           "target": "self",
           "speaker": "Hester",
           "lines": [
-            "The chapel's east of here. It's marked on your map.",
+            "Some people would keep Him asleep forever. Grey, quiet people who lock every door and call it safety.",
             "Whatever you hear in there, don't run."
           ]
         }

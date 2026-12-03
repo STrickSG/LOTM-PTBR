@@ -13,50 +13,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Contest rewards. This is the only file to edit when adding a winner.
- *
- * <h2>Personal photon effect</h2>
- * Add a {@link RewardEffect} to {@link #EFFECTS}. The fx name is the file name in {@code assets/lotmcraft/fx/} without
- * ".fx". Effects only play on beyonders, are visible to everyone nearby, and the owner switches theirs on/off with
- * {@code /cosmetic effect}. Ops can try any effect on themselves with {@code /cosmetic preview <id>}.
- * <pre>{@code
- * RewardEffect.builder("steve_halo", "sun_halo")      // reward id, fx name
- *         .owner("Steve", "8667ba71-b85a-4004-af54-457a9734eed7")   // or .owner("Steve") without a UUID
- *         .atHead().offset(0.3).scale(0.5)             // anchor: atFeet() (default) / atBody() / atHead()
- *         .loop()                                      // loop() (default) / every(ticks) / onAbilityUse("ability_id", ...)
- *         .pathways("sun").sequences(5, 0)             // optional: pathway(s), sequence range (5 or stronger)
- *         .whileActive("sun_halo")                     // optional: only while a toggle ability is active
- *         .build(),
- * }</pre>
- * Use {@code loop()} for fx authored to loop forever, {@code every(ticks)} or {@code onAbilityUse(...)} for one-shots.
- *
- * <h2>Worn cosmetic</h2>
- * Code-rendered extras (crowns, glasses, wings, pets...) go in {@link #COSMETICS}; each picks a
- * {@link RewardCosmetic.Look} drawn by {@code rendering.cosmetics.CosmeticLayer}. They show on anyone, beyonder or not,
- * unless {@code pathways(...)} narrows them. Owners switch them with {@code /cosmetic wear|remove <id>} ({@code /cosmetic
- * mine} lists them); new looks need a renderer there too.
- * <pre>{@code
- * RewardCosmetic.builder("steve_wings", RewardCosmetic.Look.ANGEL_WINGS)
- *         .owner("Steve", "8667ba71-b85a-4004-af54-457a9734eed7")
- *         .pathways("sun")                             // optional
- *         .build(),
- * }</pre>
- *
- * <h2>All-access</h2>
- * Players in {@link #ALL_ACCESS} (and the {@code Dev} account of a {@code runClient} dev launch, never in a built jar)
- * may wear every effect and cosmetic and switch them freely. Their pathway conditions are skipped unless they turn
- * them on with {@code /cosmetic conditions on}.
- *
- * <h2>NPC skin</h2>
- * Put the 64x64 skin at {@code assets/lotmcraft/textures/entity/npc/contest/<id>.png} and add a {@link RewardSkin} to
- * {@link #SKINS}. Every beyonder NPC that would get a random skin has a {@link #SKIN_CHANCE} chance to pick one of the
- * contest skins allowed for its pathway instead. Ops can spawn an NPC wearing one with {@code /cosmetic spawnskin <id>}.
- * <pre>{@code
- * RewardSkin.of("steve", "Steve"),                         // any pathway
- * RewardSkin.of("alex", "Alex").slimArms().pathways("fool"), // Alex model, only fool NPCs
- * }</pre>
- */
 public final class ContestRewards {
 
     public static final float SKIN_CHANCE = 0.05f;
@@ -66,9 +22,8 @@ public final class ContestRewards {
     );
 
     public static final List<RewardCosmetic> COSMETICS = List.of(
-            // TODO: replace the placeholder owner with the winner's real name + UUID
             RewardCosmetic.builder("glitch_crown", RewardCosmetic.Look.GLITCH_CROWN)
-                    .owner("TODO-error-crown", "00000000-0000-0000-0000-000000000000")
+                    .owner("Liam_Theta", "2c08243f-2e6b-4a99-86a8-4a3e742bdcd1")
                     .pathways("error")
                     .replacesSunHalo()
                     .build(),

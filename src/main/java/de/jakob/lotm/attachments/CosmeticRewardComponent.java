@@ -11,9 +11,7 @@ import java.util.Map;
 
 public class CosmeticRewardComponent {
     private boolean effectDisabled = false;
-    /** Per effect/cosmetic id: explicitly worn (true) or taken off (false). Missing = default (worn if owned). */
     private final Map<String, Boolean> choices = new HashMap<>();
-    /** All-access players: also apply the pathway conditions of what they wear. */
     private boolean strictConditions = false;
 
     public boolean isEffectEnabled() {

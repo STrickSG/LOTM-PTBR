@@ -90,6 +90,26 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         return NEGATIVES_PER_GRADE[grade] + (corrupted ? 1 : 0);
     }
 
+    private boolean incompatibleInputs() {
+        ItemStack base = main();
+        ItemStack characteristicStack = ingredient();
+
+        if (base.isEmpty() || characteristicStack.isEmpty()) return false;
+        if (!(characteristicStack.getItem() instanceof BeyonderCharacteristicItem characteristic)) return false;
+
+        // Weapons and armor are allowed regardless of grade
+        if (SealedArtifactHandler.isTypedBaseItem(base.getItem())) return false;
+
+        // Check whether the base item is valid
+        if (!SealedArtifactHandler.isValidBaseItem(base.getItem())) return true;
+
+        // Check whether the base item matches the characteristic's grade
+        return !SealedArtifactHandler.isBaseForGrade(
+                SealedArtifactHandler.getBaseTypeName(base.getItem()),
+                SealedArtifactHandler.getGrade(characteristic.getSequence())
+        );
+    }
+
     private List<Ability> abilityPool(BeyonderCharacteristicItem characteristic) {
         List<Ability> pool = new ArrayList<>();
         for (Ability ability : LOTMCraft.abilityHandler.getByPathwayAndSequence(characteristic.getPathway(), characteristic.getSequence())) {
@@ -107,6 +127,14 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         pendingNegatives.clear();
         pendingAbilities.clear();
         pendingActions.clear();
+        if (incompatibleInputs()) {
+            resetChoice();
+            options.add("I:not_compatible:0:0");
+            pendingActions.add("");
+            costs.add(0f);
+            return;
+        }
+
         if (!validInputs()) {
             resetChoice();
             return;

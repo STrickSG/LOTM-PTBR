@@ -300,9 +300,9 @@
         "This was no ordinary fire. Ordinary fires don't leave ash that won't settle, or a door without a single burn on it.",
         "If you want to understand what happened, you need to know about Beyonders. Most people go their whole lives without hearing the word.",
         "There are potions brewed from things that shouldn't exist: the remains of unnatural creatures, and of people who stopped being human.",
-        "Drink one and you become a Beyonder, with abilities ordinary people don't have. Some see hidden things, some bend luck, some move through shadows or call down storms.",
-        "Each potion is one step along a Pathway. The first is Sequence 9, and they go up from there, toward things nobody living has seen.",
-        "The power is real, and it comes at a cost. Every potion tries to turn you into whatever it's named after.",
+        "Drink one and you become a Beyonder. Some see things that are hidden. Others bend luck or call down storms.",
+        "Each potion is a step along a Pathway. Sequence 9 is the first, and it climbs from there toward things nobody living has seen.",
+        "The power is real. So is the price: every potion tries to turn you into whatever it's named after.",
         "Play that role and you'll master the potion. Fight it, or push too far, and you lose control. Whatever's left of you afterwards isn't you anymore.",
         "What happened to your village was Beyonder business. And a degeneration that far along doesn't burn itself out, someone has to-",
         {
@@ -406,7 +406,7 @@
               "lines": [
                 "Of course.",
                 {
-                  "text": "He says it like he's agreeing with you, but it sounds more like he's making a note.",
+                  "text": "He agrees too easily, the way someone does when he's writing it down.",
                   "italic": true,
                   "color": "gray"
                 }

@@ -7845,5 +7845,7 @@
   "guide.lotmcraft.bestiary.drops": "Drops",
   "guide.lotmcraft.bestiary.drops_unknown": "Slay one to learn what it leaves behind.",
   "guide.lotmcraft.bestiary.drops_none": "It left nothing behind.",
-  "item.lotmcraft.pituitary_gland_of_a_intelligent_being": "Pituitary Gland of an Intelligent Being"
+  "item.lotmcraft.pituitary_gland_of_a_intelligent_being": "Pituitary Gland of an Intelligent Being",
+  "lotm.manufacturing.info.not_compatible": "Not compatible!",
+  "ability.lotmcraft.disaster_manifestation.catastrophe": "Catastrophe"
 }

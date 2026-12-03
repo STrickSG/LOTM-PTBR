@@ -11,26 +11,26 @@
           "type": "dialogue",
           "speaker": "The Figure",
           "lines": [
-            "Right. There are three ways out of here. I'll explain each one, and then it's your choice.",
+            "Right. Three ways out of here. I'll go through them, then you choose.",
             {
               "text": "The first is to come with me.",
               "color": "gold"
             },
-            "My people are few, we keep our heads down, and we move quickly.",
-            "Do one small job for us and you'd have a formula within days, plus people around you who know what they're doing. In return we'd ask things of you, and we wouldn't always tell you why.",
+            "We're few, and we keep our heads down.",
+            "Do one small job for us and you'd have a formula within days, and people around you who know what they're doing. We'd ask things of you in return. Not always with reasons.",
             {
               "text": "The second is the Church.",
               "color": "gold"
             },
             "Go to the city and tell a priest what happened to you. Hardly anyone walks away from a Beyonder incident alive. That alone might be enough for a church to take you in.",
-            "The churches are old and cautious, and their people tend to live long lives. They'll even open a file on this village. But they'll want your loyalty first. Your mother would come second, if she comes into it at all.",
+            "The churches are old and careful, and their people tend to die in bed. They'd even open a file on this village. But they want your loyalty first. Your mother comes second, if at all.",
             {
               "text": "The third is to do it on your own.",
               "color": "gold"
             },
             "Search these ruins for whatever's left, then go to the city and find the markets that only open after dark. A lot of people who try that die. Some don't.",
-            "Whatever you learn on your own is yours. Nobody can take it from you or keep it from you. Then again, nobody will come looking for you if it goes wrong.",
-            "Take your time. I'll be here, and you can't leave until you've decided anyway."
+            "What you learn on your own is yours. Nobody takes it from you, nobody holds it back. But nobody comes looking for you if it goes wrong, either.",
+            "Take your time. You can't leave until you've decided anyway."
           ]
         },
         {
@@ -221,7 +221,7 @@
                   "italic": true,
                   "color": "gray"
                 },
-                "That's the sensible choice. The city is south along the old road. I've marked it for you. Tell them what you survived; they'll want to hear it."
+                "Sensible. The city is south along the old road, and I've marked it for you. Tell them what you survived. They'll want to hear it."
               ]
             },
             {
@@ -262,7 +262,7 @@
                   "color": "gray"
                 },
                 "...Some don't.",
-                "Here. I wrote this down before you woke up. I had a feeling you'd pick this one."
+                "I wrote this down before you woke up. Somehow I knew you'd pick this one."
               ]
             },
             {

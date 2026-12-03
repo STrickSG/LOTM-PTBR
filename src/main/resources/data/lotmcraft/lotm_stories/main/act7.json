@@ -1390,7 +1390,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The sky changes. Not the weather, the sky itself. The darkness lifts a hand's width, and behind it is a light that is very, very old.",
+                  "text": "The sky changes, the sky itself and not just the weather. The darkness lifts a hand's width, and behind it is a light that is very, very old.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1523,7 +1523,7 @@
                   "speaker": "Lieutenant Hester",
                   "lines": [
                     "Come with us. You're truly one of us now. There's a lot of work to do, and a god to serve.",
-                    "Do you ever wonder why we keep asking you questions? You'll find out. Soon."
+                    "You may have wondered why we keep asking you questions. You'll find out soon."
                   ]
                 },
                 {
@@ -1573,7 +1573,7 @@
                   "italic": true
                 },
                 {
-                  "text": "The charm is gone. Not dark, gone. And so is the fold I've been living in since the village.",
+                  "text": "The charm is gone, not just dark. And so is the fold I've been living in since the village.",
                   "color": "gray",
                   "italic": true
                 }
@@ -1600,7 +1600,7 @@
                       "italic": true
                     },
                     {
-                      "text": "Very far away, something enormous turns its head toward this place, and for the first time, it looks straight at me.",
+                      "text": "Very far away, something enormous turns its head toward this place and looks straight at me.",
                       "color": "gray",
                       "italic": true
                     }
@@ -2120,7 +2120,7 @@
                   "color": "white"
                 },
                 {
-                  "text": "I wrote what I could in the locket. It was a warning dressed up as a love letter. It was both.",
+                  "text": "I wrote what I could in the locket. It was a warning and a love letter at once.",
                   "color": "white"
                 }
               ]
@@ -2197,7 +2197,7 @@
                   "color": "white"
                 },
                 {
-                  "text": "As for you, the True Creator hid you. Not because you're good, but because you're something He couldn't read. That frightened Him. It frightens me a little, too.",
+                  "text": "As for you, the True Creator hid you because you're something He couldn't read, and that frightened Him. It frightens me a little, too.",
                   "color": "white"
                 }
               ]
@@ -2374,7 +2374,7 @@
               "speaker": "Mother",
               "lines": [
                 {
-                  "text": "I don't want to become the thing that traps a god. I don't want to hurt anyone. That's all I want. That's everything.",
+                  "text": "I don't want to become the thing that traps a god. I don't want to hurt anyone. That's all I want.",
                   "color": "white"
                 },
                 {

@@ -770,7 +770,7 @@
             },
             "There you are. You're from the valley, right? Where the fire didn't act like a fire.",
             "I'm Wren. I find things for people: things, places, people who don't want to be found. I was on that road the morning after the fire. Someone pays well for news like that.",
-            "But you walked out of it, and nobody's paying for that news yet. So I'd rather have you as a friend than sell you as a story."
+            "But you walked out of it, and nobody's paying for that news yet. So I'll be your friend instead, and keep the story to myself."
           ]
         },
         {
@@ -828,7 +828,7 @@
                   "target": "self",
                   "speaker": "Wren",
                   "lines": [
-                    "Crane will try to sell you two formulas. You only need one. Nobody needs two."
+                    "Crane will try to sell you two formulas. You only need one."
                   ]
                 }
               ]
@@ -1605,7 +1605,7 @@
               "target": "self",
               "speaker": "Lysander Crane",
               "lines": [
-                "Assassin. Quiet, quick, and lonely. You'll fit in nicely down here.",
+                "Assassin. Quiet work, and lonely. You'll fit in nicely down here.",
                 "The formula's in the envelope. Read it twice. Grisel has everything else."
               ]
             },

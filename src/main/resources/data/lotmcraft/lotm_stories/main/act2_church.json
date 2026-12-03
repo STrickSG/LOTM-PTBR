@@ -449,7 +449,7 @@
           "target": "self",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "There are cultists in the east market. Small-time, but small-time turns into big trouble if nobody keeps an eye on it. So keep an eye on it."
+            "There are cultists in the east market. Small-time, but small-time turns into big trouble if nobody's watching. So watch them."
           ]
         }
       ],
@@ -912,7 +912,7 @@
           "speaker": "{var:mentor_name}",
           "lines": [
             "Elsie Marr. Her husband drowned in the spring, and now someone knocks on her door every night at the time he used to come home.",
-            "She needs help from a member of the parish, not from a Beyonder. Can you tell the difference?"
+            "Go as a member of the parish. She doesn't need a Beyonder."
           ]
         },
         {
@@ -5387,7 +5387,7 @@
               "speaker": "{var:mentor_name}",
               "lines": [
                 "I burned a man once. A heretic, they told me. He prayed to the same Sun I do, right up to the end.",
-                "I still don't know if I was right. I keep doing the work anyway. That's what faith costs."
+                "I still don't know if I was right. I keep doing the work anyway."
               ]
             }
           ]
@@ -6674,7 +6674,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "The roots aren't rotten. They've turned, every one of them growing toward the middle of the field, like iron filings toward a magnet.",
+              "text": "The roots are healthy. Every one of them has turned and is growing toward the middle of the field, like iron filings toward a magnet.",
               "italic": true,
               "color": "gray"
             }
@@ -7249,7 +7249,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -7292,7 +7292,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -7335,7 +7335,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -7378,7 +7378,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -7421,7 +7421,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -7464,7 +7464,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -7507,7 +7507,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -7550,7 +7550,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -7593,7 +7593,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -7636,7 +7636,7 @@
           "target": "all",
           "speaker": "{var:mentor_name}",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {

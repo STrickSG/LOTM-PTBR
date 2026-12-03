@@ -107,7 +107,7 @@
       "actions": [
         {"type": "dialogue", "speaker": "Marta Glen", "lines": [
           "Welcome to the Drowned Lantern. Watch the step. My grandfather hung that lantern out front after the flood washed away the old road, and the name stuck.",
-          "You've got ash on your boots. Are you from the village up the road? Then your first night is on the house. Nobody should have to pay after a day like that."
+          "You've got ash on your boots. You're from the village up the road? Then your first night is on the house. Nobody should pay after a day like that."
         ]},
         {"type": "set_var", "name": "inn_met", "value": 1},
         {"type": "show_choice", "choice": "inn_rest"}
@@ -153,7 +153,7 @@
               {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
                 "There's a brook west of the city that nobody bothered to name, and an old chapel that sank into it. My mother always said if you hear singing out there, you turn around and don't look back."]}]},
               {"actions": [{"type": "dialogue", "speaker": "Marta Glen", "lines": [
-                "The shrines along the road? They're older than the road itself. Leave a candle if you've got one. It doesn't cost anything to be polite."]}]}
+                "The shrines along the road are older than the road itself. Leave a candle if you've got one, it costs nothing."]}]}
             ]}
           ]},
         {"id": "leave", "text": "Not tonight, thanks.", "actions": []}

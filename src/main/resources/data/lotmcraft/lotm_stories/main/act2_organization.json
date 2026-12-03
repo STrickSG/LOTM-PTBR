@@ -108,7 +108,7 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             "A package for Edgar Pell. Don't open it, and don't let anyone else open it either.",
-            "The constables are searching everyone on his street this week. Why do you suppose that is?"
+            "The constables are searching everyone on his street this week, so don't look like you're carrying anything."
           ]
         },
         {
@@ -260,7 +260,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Pell has it? Good. Did it hum for you? Hm. Interesting. Don't mention that to anyone else."
+            "Pell has it? Good. Did it hum for you? Hm. Don't mention that to anyone else."
           ]
         },
         {
@@ -500,8 +500,8 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Lord Vance borrowed a brass astrolabe from us forty years ago. Well, his father did. Debts outlive people. Isn't that the whole point of them?",
-            "Here's a purse, in case he turns out to be reasonable. Will he? We'll see."
+            "Lord Vance borrowed a brass astrolabe from us forty years ago. Well, his father did. Debts outlive people. That's rather the point of them.",
+            "Here's a purse, in case he turns out to be reasonable, though I wouldn't count on it."
           ]
         },
         {
@@ -772,7 +772,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "The sunken chapel. There are three things hidden there: a bell clapper, a wick and a jar of grave salt. The dead are guarding them. Do you think they'll let you in?"
+            "The sunken chapel. Three things are hidden there: a bell clapper, a wick and a jar of grave salt. The dead are guarding them, and I doubt they'll let you in politely."
           ]
         }
       ],
@@ -1064,7 +1064,7 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             "There's a ledger in the vault, guarded by the mirrors. Each one shows a person something different, and they only open for someone who touches them in the order the rhyme gives.",
-            "I'll tell you the rhyme. Will you remember it, or will it remember you?"
+            "Here's the rhyme. I won't say it twice, so it had better stay with you."
           ]
         },
         {
@@ -1092,7 +1092,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "You read it? Of course you did. So tell me, what did the mirrors show you? No, don't. Keep it to yourself."
+            "You read it? Of course you did. What did the mirrors show you? No, keep it to yourself."
           ]
         },
         {
@@ -1298,7 +1298,7 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             "A wagon leaves tonight. Officially, it's carrying crates of books.",
-            "Be behind the shop once it's dark. Will anything stop that wagon? Not if you're riding with it."
+            "Be behind the shop once it's dark. Nothing will stop that wagon as long as you're riding with it."
           ]
         },
         {
@@ -1843,7 +1843,7 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             "Odo Pratt, from Millbrook, the valley next to yours. He's been telling people in taverns that he saw what happened.",
-            "Find out what he saw. Then decide whether he should keep talking about it. Do you understand what I'm asking you?"
+            "Find out what he saw. Then decide whether he should keep talking about it. You understand what I'm asking."
           ]
         },
         {
@@ -2126,7 +2126,7 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             "Two jobs, and nobody died. Once your potion settles, there's a formula with your name on it.",
-            "Or there isn't, if you'd rather scrounge for one yourself. The cauldron doesn't care whose roof it's under. Do you?"
+            "Or there isn't, if you'd rather scrounge for one yourself. The cauldron doesn't care whose roof it's under, and neither do I."
           ]
         }
       ],
@@ -2202,7 +2202,7 @@
           "speaker": "Lieutenant Hester",
           "lines": [
             "You've done four jobs. The restricted wing is open to you now, on the east side behind the bars.",
-            "Look, but don't touch. Can you manage that?"
+            "Look, but don't touch."
           ]
         }
       ],
@@ -2429,7 +2429,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Well. Isn't that something."
+            "Well. That's something."
           ]
         },
         {
@@ -2493,7 +2493,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Time's up. You lasted longer than most. Did you really think you'd win?",
+            "Time's up. You lasted longer than most. You were never going to win, you know.",
             "The formula will still be here next time."
           ]
         },
@@ -2722,7 +2722,7 @@
               "color": "gray"
             },
             "I had a brother. He asked questions too, and they were good ones.",
-            "In the end the Order answered every one of them. Have you ever wondered what it costs, getting your answers?",
+            "In the end the Order answered every one of them. I've thought a lot about what that cost him.",
             {
               "text": "She sets the clock down perfectly square with the edge of the table, and the moment's gone.",
               "italic": true,
@@ -2764,11 +2764,11 @@
               "italic": true,
               "color": "gray"
             },
-            "Welcome to the undercroft. You remember me. Do you remember why you came?",
+            "Welcome to the undercroft. You remember me. I hope you remember why you came.",
             "Work goes up on that board. Take any job you like, as long as you finish it. After four, we'll talk about what comes next.",
-            "After two, you'll get your next formula. Is that fast? Fast enough for you?",
+            "After two, you get your next formula. Fast enough for you?",
             "Every potion wants you to become what it's named after. Jobs that suit it make it settle faster: a Spectator watching, a Seer reading, a Marauder taking. We call that acting. You'll feel the difference.",
-            "And jobs wear you down. Don't let it get too deep. Do you know how to tell when it has?"
+            "And jobs wear you down, so don't let it get too deep. Learn to tell when it has."
           ]
         },
         {
@@ -2780,7 +2780,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "The board's through there. Pick something. Do you know what you want yet? You will."
+            "The board's through there. Pick something. If you don't know what you want yet, you will."
           ]
         }
       ]
@@ -2956,7 +2956,7 @@
           "target": "self",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "The astrolabe. Did he give it to you, or did you take it? Do you care which?"
+            "The astrolabe. Did he give it to you, or did you take it? I suspect you don't care which."
           ]
         },
         {
@@ -3600,7 +3600,7 @@
             },
             "You're from there, aren't you? The valley. You've got that look.",
             "I was on the hill road that evening. A man in grey walked into your village like it was nothing. And then the singing started.",
-            "It wasn't a song exactly. It was your mother's voice, everyone in Millbrook knew her voice, but it sounded wrong. Like someone was playing her."
+            "It sounded like a song, but it was your mother's voice. Everyone in Millbrook knew her voice, and it sounded wrong, like someone was playing her."
           ]
         },
         {
@@ -3637,7 +3637,7 @@
               "color": "gray"
             },
             "That's enough. You're not ready for this yet.",
-            "What did you hear? No, whatever it was, it was the pipes. This building is old. Aren't we all?"
+            "What did you hear? No, don't tell me. It was the pipes. This building is old."
           ]
         },
         {
@@ -3668,7 +3668,7 @@
               "color": "gray"
             },
             {
-              "text": "He doesn't say a word about it, and that says more than anything he could have said.",
+              "text": "He doesn't say a word about it, which tells you plenty.",
               "italic": true,
               "color": "gray"
             },
@@ -3705,7 +3705,7 @@
               "target": "self",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "Nothing for you today. Disappointed? You shouldn't be.",
+                "Nothing for you today. Don't be disappointed.",
                 "Rest, read something, and come back later. The board fills itself back up, like a well."
               ]
             }
@@ -3716,7 +3716,7 @@
               "target": "self",
               "speaker": "Lieutenant Hester",
               "lines": [
-                "The board's behind me. Has anything on it caught your eye? Or are you waiting for something to catch you?"
+                "The board's behind me. Has anything caught your eye?"
               ]
             },
             {
@@ -3762,7 +3762,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {
@@ -3805,7 +3805,7 @@
           "target": "all",
           "speaker": "Lieutenant Hester",
           "lines": [
-            "Changed your mind? The offer still stands. Offers like this don't usually wait around."
+            "Changed your mind? The offer still stands, though not for long."
           ]
         },
         {

@@ -631,8 +631,8 @@
               "target": "all",
               "speaker": "Hermes",
               "lines": [
-                "You will never speak that name. Not out loud, not on paper, not in your sleep, not to a priest, not to a lover, not at a graveside.",
-                "Names are doors, and we keep our doors shut. Outside this place, we're \"the Order\", \"the house\" or \"friends\". Nothing more."
+                "You will never speak that name. Not aloud, not on paper, not in your sleep, not even to a priest.",
+                "Names are doors, and we keep ours shut. Outside this place we're \"the Order\", \"the house\" or \"friends\", and that's all."
               ]
             },
             {
@@ -1064,7 +1064,7 @@
                   "italic": true
                 },
                 {
-                  "text": "It isn't on any map I've ever seen. It's a sea the sailors' stories say swallows ships. And they're taking her out onto it.",
+                  "text": "It's on no map I've ever seen, only in sailors' stories of a sea that swallows ships. And they're taking her out onto it.",
                   "color": "gray",
                   "italic": true
                 },
@@ -1718,7 +1718,7 @@
                   "italic": true
                 },
                 {
-                  "text": "They made it off the wreck after all. Nobody says anything. Nobody needs to.",
+                  "text": "They made it off the wreck after all. Nobody says a word.",
                   "color": "gray",
                   "italic": true
                 }
@@ -2532,7 +2532,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                     "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
@@ -2612,7 +2612,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                     "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
@@ -2692,7 +2692,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                     "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
@@ -2772,7 +2772,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                     "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
@@ -2852,7 +2852,7 @@
                   "target": "all",
                   "speaker": "{var:mentor_name}",
                   "lines": [
-                    "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                    "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                     "So you'll get a job first. Come and talk to me when you're ready for it."
                   ]
                 }
@@ -2968,7 +2968,7 @@
               "speaker": "Hermes",
               "lines": [
                 "Because a secret you keep is a chain you wear. Now you belong to us a little, and we belong to you.",
-                "That's what an Order is."
+                "An Order is just people holding the same secret."
               ]
             },
             {

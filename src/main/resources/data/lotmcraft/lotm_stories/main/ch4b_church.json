@@ -818,7 +818,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                   "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
@@ -925,7 +925,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                   "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
@@ -1032,7 +1032,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                   "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
@@ -1139,7 +1139,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                   "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
@@ -1246,7 +1246,7 @@
                 "target": "all",
                 "speaker": "{var:mentor_name}",
                 "lines": [
-                  "The Church doesn't give potions to survivors. It gives them to people who've shown they can handle one.",
+                  "The Church doesn't hand potions to survivors, only to people who've shown they can handle one.",
                   "So you'll get a job first. Come and talk to me when you're ready for it."
                 ]
               }
@@ -1762,7 +1762,7 @@
                   "italic": true,
                   "color": "gray"
                 },
-                "Being lucky isn't worth much. Getting back up afterwards is.",
+                "Being lucky is worth little. Getting back up afterwards is what counts.",
                 "The God of Combat keeps a fighting order for people who've already lived through the worst day of their lives and stayed on their feet. It's called the Twilight Vanguard.",
                 "You'll earn your formula the same way everyone here earns everything."
               ]

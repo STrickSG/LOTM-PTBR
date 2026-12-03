@@ -941,7 +941,7 @@
           "speaker": "Miller Ansel Brook",
           "lines": [
             "Old Coll broke his leg on the mill steps, and nobody's lit the street lamps for a week.",
-            "People sleep badly without them. Something walks the road at night, we all hear it. Would you light them? After dark?"
+            "People sleep badly without them. Something walks the road at night, we all hear it. Would you light them after dark?"
           ]
         }
       ],
@@ -1488,7 +1488,7 @@
           "target": "all",
           "speaker": "Isra, a bard",
           "lines": [
-            "I want to write a song about this road. Not about kings, about the people who live along it.",
+            "I want to write a song about this road, and the people who live along it. Kings can have their own songs.",
             "Bring me a verse from Ferrow, one from Brookhollow and one from the marsh near Grey Haven. Ask the oldest person you can find in each."
           ]
         }
@@ -4073,7 +4073,7 @@
               "target": "all",
               "speaker": "Nell Ashby",
               "lines": [
-                "Do you ever wonder what she's like? Your mother, I mean. Not what they want her for. Her.",
+                "Do you ever wonder what she's like? Your mother, I mean, as a person, apart from what they want her for.",
                 "Sorry, that was a strange question. I just think you should get to say."
               ]
             }
@@ -4418,7 +4418,7 @@
               "target": "all",
               "speaker": "Gideon Rook",
               "lines": [
-                "Twenty-three years. I always wondered what the last one would be for. Now I know. It's for this. Go on."
+                "Twenty-three years. I always wondered what the last one would be for. Now I know. Go on."
               ]
             }
           ]

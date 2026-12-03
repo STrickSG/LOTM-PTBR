@@ -1752,7 +1752,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "One guard stares right at me from three steps away. He blinks, frowns and walks on, like I'm a coat hanging on a hook.",
+              "text": "One guard stares right at me from three steps away. He blinks, frowns and walks on, as if I were part of the wall.",
               "color": "gray",
               "italic": true
             }
@@ -2000,7 +2000,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "The fog is so thick the lamps just make halos instead of light.",
+                  "text": "The fog is so thick the lamps only make halos.",
                   "color": "gray",
                   "italic": true
                 },
@@ -2371,7 +2371,7 @@
               "speaker": "Nell Ashby",
               "lines": [
                 "Orders came in while you were asleep. We're officially on the escort now, posted by the sealed carriage.",
-                "I wasn't going to tell you this, but I'm supposed to be watching you. I'm telling you now. Make of that what you will."
+                "I wasn't going to tell you, but I'm supposed to be watching you. Make of that what you will."
               ]
             }
           ]
@@ -2886,7 +2886,7 @@
               "speaker": "You",
               "lines": [
                 {
-                  "text": "His blade comes for my throat. It should land. Everything says it's going to land.",
+                  "text": "His blade comes for my throat, and everything says it will land.",
                   "color": "gray",
                   "italic": true
                 },
@@ -3450,7 +3450,7 @@
                       "speaker": "Maud Teague",
                       "lines": [
                         "Easy now. My sister found you on the breakwater, too weak to stand, and brought you here in a fish cart.",
-                        "Orla says your friend held the gangway long enough. That's all any of us get, in the end."
+                        "Orla says your friend held the gangway long enough. That's more than most manage."
                       ]
                     }
                   ]
@@ -3503,7 +3503,7 @@
               "lines": [
                 "The black ship sailed at dawn, straight for the wall. I watched it from the lighthouse until the fog closed in.",
                 "Nothing comes back out of there. No ships, no people.",
-                "Except you seem to keep coming back out of things, don't you?"
+                "Though you seem to keep coming back out of things."
               ]
             },
             {
@@ -5074,7 +5074,7 @@
           "target": "all",
           "speaker": "Dr. Abel Quist",
           "lines": [
-            "It isn't a disease. A disease wants to spread. This wants to turn into something.",
+            "A disease wants to spread. This wants to turn into something.",
             "The grey coats were very interested. They didn't ask how to stop it. They asked how far along it was, and whether the baby was showing signs."
           ]
         },
@@ -5574,7 +5574,7 @@
           "target": "all",
           "speaker": "Pilot Orla Teague",
           "lines": [
-            "The fog's breathing tonight. Can you hear it?"
+            "The fog's breathing tonight, if you listen."
           ]
         }
       ]
@@ -5836,7 +5836,7 @@
           "italic": true
         },
         "Is it the Church? Ada said someone would come.",
-        "The grey coats were here. They asked about the baby. Not about me, just the baby."
+        "The grey coats were here. They only asked about the baby, never about me."
       ],
       "options": [
         {
@@ -6512,7 +6512,7 @@
               "target": "all",
               "speaker": "Gatekeeper Ostrander",
               "lines": [
-                "Good answer. The right one. In you go."
+                "Good answer, the right one. In you go."
               ]
             },
             {
@@ -7075,7 +7075,7 @@
               "speaker": "Dace Morrow",
               "lines": [
                 "The convoy's already here, at the rail yard past the breakwater. It's loaded and waiting for the last of the paperwork.",
-                "And the man guarding it isn't just a guard. He's an enforcer. Sequence 5, people say. I'm not going anywhere near him, and neither should you."
+                "And the man guarding it is an enforcer. Sequence 5, people say. I'm not going anywhere near him, and neither should you."
               ]
             },
             {

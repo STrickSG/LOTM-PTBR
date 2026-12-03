@@ -939,7 +939,7 @@
               "target": "all",
               "speaker": "{var:act6_leader}",
               "lines": [
-                "Take this. Keep it on you. Not in your pack, on you.",
+                "Take this, and keep it on you, not in your pack.",
                 {
                   "text": "A charm no bigger than a coin, as warm as a coal. A soft, steady light pours out of it.",
                   "color": "gray",
@@ -4125,7 +4125,7 @@
           "speaker": "You",
           "lines": [
             {
-              "text": "Lights on the horizon. Not just one, hundreds of them, burning steadily. Someone lives out here.",
+              "text": "Lights on the horizon, hundreds of them, burning steadily. Someone lives out here.",
               "color": "gray",
               "italic": true
             }
@@ -6819,7 +6819,7 @@
               "italic": true
             },
             {
-              "text": "One figure at the very edge isn't carrying a lamp. It's carrying a seed.",
+              "text": "One figure at the very edge carries a seed.",
               "color": "gray",
               "italic": true
             }
@@ -6854,10 +6854,10 @@
           "speaker": "First Speaker Aurenne",
           "lines": [
             "We are the City of Silver. Our ancestors came here generations ago, when the gods fell and the land closed up behind them.",
-            "We have lamps, because without them we die. We have walls, because without them we die slower. And we have rules, because everyone who lives out in the dark turns eventually.",
+            "We have lamps, because without them we die, and walls, because without them we die slower. The rules are for everyone who lives out in the dark, because they all turn eventually.",
             "You'll sleep in the gatehouse, under guard. Don't take it personally. We've buried people who were kind to us.",
             "There's one way out of this land: the Giant King's Court on the shore, where the Dark Angel Sasrir sleeps. We've been trying to open it for three hundred years.",
-            "And now you walk in carrying a light we've never seen before. Some of my people think you're a sign. I think you're a question."
+            "And now you walk in carrying a light we've never seen before. Some of my people think you're a sign. I'd rather wait and see."
           ]
         },
         {
@@ -7395,7 +7395,7 @@
       "speaker": "A voice in the well",
       "lines": [
         {
-          "text": "The water at the bottom isn't really water. It's listening.",
+          "text": "The water at the bottom is listening.",
           "color": "gray",
           "italic": true
         },
@@ -7693,7 +7693,7 @@
               "target": "all",
               "speaker": "First Speaker Aurenne",
               "lines": [
-                "The ridge, the singing, and the turn toward the sealed place. Yes, that sounds true. True things usually do."
+                "The ridge, the singing, and the turn toward the sealed place. Yes. That sounds true."
               ]
             },
             {
