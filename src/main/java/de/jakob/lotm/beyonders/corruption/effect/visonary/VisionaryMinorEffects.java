@@ -14,7 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 // Hallucinations: phantom sounds and fake particles (sent only to the player), plus a 95% max sanity cap. */
-public class MinorVisionaryCorruptionEffects implements CorruptionEffectProvider {
+public class VisionaryMinorEffects implements CorruptionEffectProvider {
 
     private static final SoundEvent[] PHANTOM_SOUNDS = {SoundEvents.ZOMBIE_AMBIENT, SoundEvents.SKELETON_AMBIENT, SoundEvents.SPIDER_AMBIENT, SoundEvents.CREEPER_PRIMED, SoundEvents.GRAVEL_STEP, SoundEvents.WOODEN_DOOR_OPEN, SoundEvents.GHAST_SCREAM, SoundEvents.WITHER_SPAWN};
     @Override public String getPathway() { return "visionary"; }

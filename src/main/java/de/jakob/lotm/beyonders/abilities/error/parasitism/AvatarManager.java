@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.error.parasitism;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.DeceitHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorUtil;
@@ -32,7 +33,6 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -152,7 +152,10 @@ public final class AvatarManager {
                 return false;
             }
         }
-
+        if (BloodlineFilthFlameSpiritAbility.shieldSpirit(seq, player, target)) {
+            tell(player, "ability.lotmcraft.parasitism.burned", WARN);
+            return false;
+        }
         ParasiteState state = ParasiteManager.state(player);
         String charPathway = ParasiteState.NONE;
         int charSeq = ParasiteState.NO_SEQ;
@@ -204,6 +207,11 @@ public final class AvatarManager {
             refund(server, ownerId, charPathway, charSeq);
             if (!silent) ParasiteManager.alertTarget(target, owner);
             tell(owner, "ability.lotmcraft.parasitism.worm_resisted", WARN, target.getDisplayName());
+            return;
+        }
+        if (BloodlineFilthFlameSpiritAbility.shieldSpirit(seq, owner, target)) {
+            refund(server, ownerId, charPathway, charSeq);
+            tell(owner, "ability.lotmcraft.parasitism.burned", WARN);
             return;
         }
 
@@ -862,5 +870,35 @@ public final class AvatarManager {
             refund(owner.server, owner.getUUID(), record.charPathway, record.charSeq);
             tell(owner, "ability.lotmcraft.parasitism.avatar_vanished", WARN, record.name);
         }
+    }
+    //Corruption: turns one of the player's extra characteristics into an avatar. Friendly for Error, a hostile double otherwise.
+    public static void spawnCorruptionAvatar(ServerPlayer player, int charSeq, boolean friendly) {
+        if (!characteristicOptions(player).contains(charSeq)) return;
+        ServerLevel level = player.serverLevel();
+        String pathway = pathwayAtSequence(player, charSeq);
+        int seq = BeyonderData.getSequence(player);
+
+        if (friendly) {
+            if (registry(player.server).count(player.getUUID()) >= ParasiteRules.maxAvatars(seq)) return;
+            LivingEntity host = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(24),
+                            e -> e instanceof Mob && e != player && ParasiteRules.check(player, e) == ParasiteRules.Refusal.NONE && !AllyUtil.areAllies(player, e))
+                    .stream().min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+            if (host == null) return;
+            BeyonderData.setCharStack(player, BeyonderData.getCharStack(player, charSeq) - 1, charSeq, true);
+            ParasiteWormEntity worm = new ParasiteWormEntity(ModEntities.PARASITE_WORM.get(), level);
+            worm.setup(player, host, pathway, charSeq, true);
+            level.addFreshEntity(worm);
+            tell(player, "ability.lotmcraft.parasitism.corruption_friendly", COLOR);
+            return;
+        }
+        BeyonderData.setCharStack(player, BeyonderData.getCharStack(player, charSeq) - 1, charSeq, true);
+        ParasiteAvatarEntity rogue = ParasiteAvatarEntity.imitate(level, player);
+        Vec3 spot = ParasiteManager.safeSpot(level, player.position().add(player.getLookAngle().scale(-3)));
+        rogue.setPos(spot.x, spot.y, spot.z);
+        level.addFreshEntity(rogue);
+        BeyonderData.setBeyonder(rogue, pathway, charSeq);
+        rogue.setHealth(rogue.getMaxHealth());
+        rogue.setTarget(player);
+        tell(player, "ability.lotmcraft.parasitism.corruption_hostile", WARN);
     }
 }

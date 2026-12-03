@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 
 // Kleptomania: you cannot let go of items. Anything you try to drop goes straight back into your inventory.
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class MinorErrorCorruptionEffects implements CorruptionEffectProvider {
+public class ErrorMinorEffects implements CorruptionEffectProvider {
 
     @Override public String getPathway() { return "error"; }
     @Override public void tick(ServerPlayer player, CorruptionTier tier) { }

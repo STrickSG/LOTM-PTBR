@@ -171,6 +171,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
                 .filter(e -> e.getValue().caster().equals(casterId))
                 .map(Map.Entry::getKey)
                 .toList();
+        if (participants.isEmpty()) return;
         for (UUID id : participants) endSummon(server, id);
         ServerPlayer caster = server.getPlayerList().getPlayer(casterId);
         if (caster != null) {
@@ -339,7 +340,13 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.getServer() == null) return;
         MinecraftServer server = p.getServer();
         UUID id = p.getUUID();
+        // leaving as a summoned guest: release the seal and send them home
+        endSummon(server, id);
+        // leaving while an invitation is still pending: cancel it
+        PENDING_SUMMONS.remove(id);
+        // leaving as the caster: dismiss their court
         endCourt(server, id);
+
         ALLY_DISABLED.remove(id);
         WILD_CASTING.remove(id);
     }

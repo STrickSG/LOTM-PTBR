@@ -1738,6 +1738,8 @@
   "ability.lotmcraft.parasitism.body_attacked": "Your main body is under attack!",
   "ability.lotmcraft.parasitism.out_of_range": "Too far away to reach its belongings (%s blocks)",
   "ability.lotmcraft.parasitism.no_destination": "Look at the place it should go",
+  "ability.lotmcraft.parasitism.corruption_friendly": "A worm slips out of your body and burrows into a nearby host...",
+  "ability.lotmcraft.parasitism.corruption_hostile": "Something crawls out of you wearing your face, and it is not yours anymore...",
   "ability.lotmcraft.parasitism.locate": "%s is in %s at %s %s %s",
   "gui.lotmcraft.parasite_network.title": "Avatar Network",
   "gui.lotmcraft.parasite_network.count": "%s / %s avatars",

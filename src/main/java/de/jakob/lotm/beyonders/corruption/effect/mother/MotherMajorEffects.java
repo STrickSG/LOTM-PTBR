@@ -21,7 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
-// Sheet: every 1200s, with a 0.62% chance per tick after the cooldown, you get pregnant and lose 20 hearts unless you are a Mother). After 600s the child comes out.
+//every 1200s, with a 0.62% chance per tick after the cooldown, you get pregnant and lose 20 hearts unless you are a Mother). After 600s the child comes out.
 public class MotherMajorEffects implements CorruptionEffectProvider {
 
     private static final String TIMER = "mother_pregnancy";
