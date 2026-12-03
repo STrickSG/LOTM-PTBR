@@ -64,6 +64,9 @@ public class AbilityTheftAbility extends SelectableAbility {
         } else if (selectedAbility == 1) {
             openCopiedAbilityWheel(level, entity);
         }
+        else if (selectedAbility == 2){
+            stealCorruption(level,entity);
+        }
     }
 
     private void openCopiedAbilityWheel(Level level, LivingEntity entity) {

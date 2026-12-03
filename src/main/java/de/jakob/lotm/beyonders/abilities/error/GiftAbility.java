@@ -128,8 +128,7 @@ public class GiftAbility extends SelectableAbility {
     private void giftCorruption(Level level, LivingEntity entity) {
         if (!(entity instanceof ServerPlayer player)) return;
         LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2, true, true);
-        if (!(target instanceof ServerPlayer targetPlayer)) { AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.gift.no_target").withColor(0x6d32a8)); return; }
-        boolean gifted = CorruptionTransfer.gift(player, targetPlayer);
+        boolean gifted = CorruptionTransfer.gift(player, target);
         AbilityUtil.sendActionBar(entity, Component.translatable(gifted ? "ability.lotmcraft.gift.success" : "ability.lotmcraft.gift.failed", target.getName()).withColor(0x6d32a8));
     }
 

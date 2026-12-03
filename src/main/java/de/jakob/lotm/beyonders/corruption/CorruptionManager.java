@@ -128,7 +128,7 @@ public final class CorruptionManager {
         CorruptionEffectRegistry.resetAll(player);
         sync(player);
     }
-    public static void setPermanentTier(ServerPlayer player, String pathway, CorruptionTier tier) {
+    public static void setPermanentTier(LivingEntity player, String pathway, CorruptionTier tier) {
         get(player).setTier(pathway, tier);
         CorruptionEffectRegistry.onTierChanged(player, pathway, tier);
         sync(player);
