@@ -56,12 +56,11 @@ public class ModifyKnowledgeMenu extends ManufacturingMenu {
     @Override
     protected void computeOptions(List<String> options, List<Float> costs) {
         pending.clear();
-        if (page != Page.ROOT) add(options, costs, "S:back", "back");
+        if (page != Page.ROOT && page != Page.RECIPES) add(options, costs, "S:back", "back");
         switch (page) {
             case ROOT -> {
                 add(options, costs, "S:modify_negatives", "page:NEGATIVE_SEQUENCES");
                 add(options, costs, "S:modify_abilities", "page:ABILITY_PATHWAYS");
-                add(options, costs, "S:modify_recipes", "page:RECIPES");
                 add(options, costs, "I:fail_offset:" + Math.round(KnowledgeModifications.failOffset() * 100) + ":0", "");
                 add(options, costs, "S:fail_up", "fail:1");
                 add(options, costs, "S:fail_down", "fail:-1");
