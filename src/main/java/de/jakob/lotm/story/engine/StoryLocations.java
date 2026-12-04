@@ -631,6 +631,8 @@ public final class StoryLocations {
                     .setRotation(rotation)
                     .setRotationPivot(pivot)
                     .setIgnoreEntities(false)
+                    // Don't waterlog slabs/stairs/lanterns etc. when the build lands in water: they flood the interior.
+                    .setLiquidSettings(net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings.IGNORE_WATERLOGGING)
                     .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
             this.box = template.getBoundingBox(settings, origin);
             if (StoryTemplateTiles.worthTiling(template)) {

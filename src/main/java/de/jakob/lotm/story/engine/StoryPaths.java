@@ -501,6 +501,7 @@ public final class StoryPaths {
             if (water(cx, floor, cz)) return;
             BlockPos origin = new BlockPos(cx - pivot.getX(), floor + 1 - f.groundLevel(), cz - pivot.getZ());
             StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setRotationPivot(pivot)
+                    .setLiquidSettings(net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings.IGNORE_WATERLOGGING)
                     .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
             var box = template.getBoundingBox(settings, origin);
             var keepOut = box.inflatedBy(3);
