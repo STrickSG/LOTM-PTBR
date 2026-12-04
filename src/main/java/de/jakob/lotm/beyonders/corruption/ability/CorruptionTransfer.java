@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Map;
@@ -26,7 +27,7 @@ public final class CorruptionTransfer {
         for (Map.Entry<String, CorruptionTier> e : component.getPermanent().entrySet()) if (e.getValue().level() > level) { level = e.getValue().level(); best = e.getKey(); }
         return best;
     }
-    private static void merge(ServerPlayer receiver, String pathway, CorruptionTier incoming) {
+    private static void merge(LivingEntity receiver, String pathway, CorruptionTier incoming) {
         CorruptionTier existing = CorruptionManager.get(receiver).getTier(pathway);
         CorruptionTier result = existing == incoming ? incoming.next() : (incoming.isAbove(existing) ? incoming : existing);
         CorruptionManager.setPermanentTier(receiver, pathway, result);
@@ -49,7 +50,7 @@ public final class CorruptionTransfer {
         merge(caster, corruption.pathway(), corruption.tier());
         return true;
     }
-    public static boolean gift(ServerPlayer caster, ServerPlayer target) {
+    public static boolean gift(ServerPlayer caster, LivingEntity target) {
         if (!roll(caster, GIFT)) return false;
         CorruptionComponent component = CorruptionManager.get(caster);
         String pathway = highest(component);

@@ -1,13 +1,10 @@
 package de.jakob.lotm.beyonders.abilities.demoness.passives;
 
-import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
-import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritualityAbility;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
-import de.jakob.lotm.beyonders.abilities.justiciar.LawAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
@@ -30,8 +27,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-public class MirrorRevivalAbility extends PassiveAbility {
-    public MirrorRevivalAbility(String id) {
+public class NOT_IN_USE_MirrorRevivalAbility extends PassiveAbility {
+    public NOT_IN_USE_MirrorRevivalAbility(String id) {
         super(id);
     }
 

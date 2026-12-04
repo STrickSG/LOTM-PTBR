@@ -17,7 +17,7 @@ public final class ExtraCharacteristics {
         for (int i = 1; i < LOTMCraft.NON_BEYONDER_SEQ && i < stacks.length; i++) {
             if (own >= i) continue;
             if (i == 1 && own == 0) continue;
-            if (stacks[i] > 1) result.add(i);
+            if (stacks[i] >= 1) result.add(i);
         }
         return result;
     }

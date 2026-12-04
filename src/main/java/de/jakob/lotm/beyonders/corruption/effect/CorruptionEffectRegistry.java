@@ -49,6 +49,7 @@ import de.jakob.lotm.beyonders.corruption.effect.wheel_of_fortune.WheelOfFortune
 import de.jakob.lotm.beyonders.corruption.effect.wheel_of_fortune.WheelOfFortuneMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.wheel_of_fortune.WheelOfFortuneNormalEffects;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -127,7 +128,8 @@ public final class CorruptionEffectRegistry {
         return list == null || list.isEmpty() ? null : list.get(0);
     }
 
-    public static void onTierChanged(ServerPlayer player, String pathway, @Nullable CorruptionTier newTier) {
+    public static void onTierChanged(LivingEntity entity, String pathway, @Nullable CorruptionTier newTier) {
+        if (!(entity instanceof ServerPlayer player)) return;
         int newLevel = newTier == null ? 0 : newTier.level();
         for (CorruptionEffectProvider p : getAll(pathway)) {
             if (p.minimumTier().level() > newLevel) p.reset(player);

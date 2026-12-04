@@ -46,6 +46,8 @@ public final class Affliction {
 
     public static final int MAX_STACKS = 15;
     private static final int FORGET_TICKS = 20 * 3;
+    private static final int FLESH_SLOW_THRESHOLD = (MAX_STACKS + 1) / 2;
+    private static final float FLESH_SLOW_GAIN_CHANCE = 0.5f;
     private static final ResourceLocation ROT_ARMOR = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "plague_rigidity_armor");
     private static final ResourceLocation ROT_TOUGHNESS = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "plague_rigidity_toughness");
     private static final DustParticleOptions SICK_HAZE = new DustParticleOptions(new Vector3f(0.42f, 0.5f, 0.18f), 2.2f);
@@ -199,6 +201,10 @@ public final class Affliction {
         state.caster = cloud.caster.getUUID();
         state.sequence = cloud.sequence;
         state.power = cloud.power;
+        if (cloud.type == Type.FLESH && state.stacks >= FLESH_SLOW_THRESHOLD
+                && target.getRandom().nextFloat() >= FLESH_SLOW_GAIN_CHANCE) {
+            gain = 0; // past the threshold, only half of exposures add a stack
+        }
         state.stacks = Math.min(MAX_STACKS, state.stacks + gain);
         state.lastExposure = now;
         state.lastDecay = now;

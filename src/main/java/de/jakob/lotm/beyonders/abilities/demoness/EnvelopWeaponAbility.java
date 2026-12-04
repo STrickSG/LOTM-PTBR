@@ -52,7 +52,7 @@ public class EnvelopWeaponAbility extends SelectableAbility {
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 4, 5));
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(1800f, 900f, 600f, 320f, 240f, 160f, 110f, 70f));
+        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 750f, 360f, 280f, 200f, 150f, 100f));
         baseDamage = 6f;
     }
 

@@ -39,7 +39,7 @@ public class MirrorWorldManipulationAbility extends SelectableAbility {
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 15, 20, 25));
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(9000f, 5000f, 3000f, 2000f));
+        dynamicSpirituality = new LinkedList<>(List.of(7200f, 4000f, 2400f, 1600f));
     }
 
     @Override
@@ -49,7 +49,7 @@ public class MirrorWorldManipulationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 2000;
+        return 1600;
     }
 
     @Override
