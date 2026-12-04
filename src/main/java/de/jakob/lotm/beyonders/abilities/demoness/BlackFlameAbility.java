@@ -115,7 +115,7 @@ public class BlackFlameAbility extends SelectableAbility {
             radius.addAndGet(maxRadius / 18);
         }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
-        Vec3 fxPos = startPos.add(0, 0.4, 0);
+        Vec3 fxPos = startPos.add(0, 0.9, 0);
         FxHandler.play(serverLevel, "black_flame_wave", fxPos, maxRadius / 7.0);
         ServerScheduler.scheduleDelayed(8, () -> FxHandler.play(serverLevel, "black_flame_wave", fxPos, maxRadius / 4.5), serverLevel,
                 () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));

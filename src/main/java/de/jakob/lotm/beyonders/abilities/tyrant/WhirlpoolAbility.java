@@ -20,6 +20,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -103,6 +104,7 @@ public class WhirlpoolAbility extends Ability {
 
             for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, whirl, RADIUS)) {
                 if (AllyUtil.areAllies(entity, target)) continue;
+                if (!level.getBlockState(target.blockPosition()).is(Blocks.WATER)) return;
                 Vec3 offset = whirl.subtract(target.position());
                 double distance = offset.length();
                 if (distance < 1.0E-3) continue;
