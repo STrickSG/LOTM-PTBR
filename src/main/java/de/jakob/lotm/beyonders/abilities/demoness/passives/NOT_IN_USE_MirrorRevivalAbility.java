@@ -26,7 +26,8 @@ import org.joml.Vector3f;
 import java.util.HashMap;
 import java.util.Map;
 
-@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
+// Not registered in PassiveAbilityHandler (commented out there), so it must not listen to events either.
+// Re-add @EventBusSubscriber(modid = LOTMCraft.MOD_ID) when it is registered again.
 public class NOT_IN_USE_MirrorRevivalAbility extends PassiveAbility {
     public NOT_IN_USE_MirrorRevivalAbility(String id) {
         super(id);
@@ -48,7 +49,8 @@ public class NOT_IN_USE_MirrorRevivalAbility extends PassiveAbility {
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
         if (event.isCanceled() || !(entity.level() instanceof ServerLevel serverLevel)) return;
-        if (!PassiveAbilityHandler.getById("mirror_revival_ability").shouldApplyTo(entity)) return;
+        PassiveAbility ability = PassiveAbilityHandler.getById("mirror_revival_ability");
+        if (ability == null || !ability.shouldApplyTo(entity)) return;
         if (event.getSource().is(ModDamageTypes.MIND)) return;
 
         BlockPos glassPos = getNearestGlassBlock(serverLevel, entity.position(), 100);

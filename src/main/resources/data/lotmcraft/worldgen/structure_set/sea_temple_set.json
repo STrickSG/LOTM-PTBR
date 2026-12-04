@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "lotmcraft:sea_temple",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 582917364,
+    "spacing": 72,
+    "separation": 28
+  }
+}

@@ -5,6 +5,7 @@ import de.jakob.lotm.LOTMCraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -23,6 +24,11 @@ public class ModStructures {
     public static final DeferredHolder<StructureType<?>, StructureType<PairedStructure>> PAIRED_STRUCTURE =
             DEFERRED_REGISTRY_STRUCTURE.register("paired_structure", () -> () -> PairedStructure.CODEC);
 
+    public static final DeferredRegister<StructureProcessorType<?>> DEFERRED_REGISTRY_PROCESSOR = DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, LOTMCraft.MOD_ID);
+
+    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<FloodAirProcessor>> FLOOD_AIR_PROCESSOR =
+            DEFERRED_REGISTRY_PROCESSOR.register("flood_air", () -> () -> FloodAirProcessor.CODEC);
+
     /**
      * Originally, I had a double lambda ()->()-> for the RegistryObject line above, but it turns out that
      * some IDEs cannot resolve the typing correctly. This method explicitly states what the return type
@@ -34,6 +40,7 @@ public class ModStructures {
 
     public static void register(IEventBus eventBus) {
         DEFERRED_REGISTRY_STRUCTURE.register(eventBus);
+        DEFERRED_REGISTRY_PROCESSOR.register(eventBus);
     }
 
 }

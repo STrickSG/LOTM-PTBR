@@ -28,6 +28,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
@@ -49,7 +50,11 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
@@ -635,6 +640,19 @@ public final class CineDirector {
         }
 
         BlockPos from = world.searchFrom != null ? BlockPos.containing(world.searchFrom[0], 80, world.searchFrom[1]) : player.blockPosition();
+        if (world.structure != null) {
+            Holder<Structure> holder = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                    .getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.parse(world.structure)));
+            Pair<BlockPos, Holder<Structure>> hit = level.getChunkSource().getGenerator()
+                    .findNearestMapStructure(level, HolderSet.direct(holder), from, 200, false);
+            if (hit == null) throw new IllegalStateException("no " + world.structure + " within range");
+            BlockPos p = hit.getFirst();
+            StructureStart start = level.getChunk(p.getX() >> 4, p.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(holder.value());
+            if (start == null || !start.isValid()) throw new IllegalStateException("no valid start for " + world.structure + " at " + p);
+            BoundingBox box = start.getBoundingBox();
+            log("structure " + world.structure + " box " + box);
+            return new double[]{box.getCenter().getX() + 0.5, box.minY(), box.getCenter().getZ() + 0.5};
+        }
         BlockPos found = from;
         if (world.biome != null) {
             ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.parse(world.biome));

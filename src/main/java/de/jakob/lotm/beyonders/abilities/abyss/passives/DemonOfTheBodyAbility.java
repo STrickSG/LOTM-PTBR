@@ -17,7 +17,7 @@ public class DemonOfTheBodyAbility extends PassiveAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        PassiveAbility ability = PassiveAbilityHandler.getById("demon_of_body_ability");
+        PassiveAbility ability = PassiveAbilityHandler.getById("demon_of_the_body_ability");
         if (ability == null || !ability.shouldApplyTo(entity)) return;
         if (level.isClientSide)
             return;

@@ -36,7 +36,7 @@ public class PoisonResistanceAbility extends PassiveAbility {
         if (entity.level().isClientSide()) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity caster)) return;
         if (caster == entity) return;
-        PassiveAbility ability = PassiveAbilityHandler.getById("poison_resistance_abyss_ability");
+        PassiveAbility ability = PassiveAbilityHandler.getById("poison_resistance_ability");
         if (ability == null || !ability.shouldApplyTo(entity)) return;
         int difference = BeyonderData.getSequence(entity) - BeyonderData.getSequence(caster);
         float multiplier = Math.max(0.0F, 1.0F + difference * 0.25f);

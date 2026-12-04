@@ -48,6 +48,8 @@ public class CineScene {
         public boolean griefing;
         public int flat;
         public String surface;
+        /** centre the scene on the nearest generated structure of this id (origin = box centre, bottom y) */
+        public String structure;
     }
 
     public static class Caster {
