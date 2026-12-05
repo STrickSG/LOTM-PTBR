@@ -272,13 +272,10 @@ public class AdvancementUtil {
         int finalDuration = event.getDuration();
 
         scheduleAdvancementEffects(entity, finalPathway, finalDuration, finalSequence);
+        startCogitationCount(entity);
 
-        if (finalFailureChance >= 1.0 || Math.random() < finalFailureChance) {
-            scheduleFailure(entity, finalDuration, finalPathway, finalSequence);
-            return;
-        }
-
-        ServerScheduler.scheduleDelayed(finalDuration, () -> {
+        Runnable success = () -> {
+            COGITATION.remove(entity.getUUID());
             if (!activeAdvancements.containsKey(entity.getUUID())) return;
             BeyonderPotion potion = activeAdvancements.remove(entity.getUUID());
             if (entity.isDeadOrDying()) {
@@ -289,7 +286,15 @@ public class AdvancementUtil {
             absorbPotionCorruption(entity, potion);
             sendAscension(entity, finalPathway, finalSequence, finalDuration, AscensionVisualPacket.SUCCESS);
             sendThirdPersonPacket(entity);
-        });
+        };
+
+        if (finalFailureChance >= 1.0 || Math.random() < finalFailureChance) {
+            // uma falha certa (ritual que faltou, por exemplo) a Cogitação não salva
+            scheduleFailure(entity, finalDuration, finalPathway, finalSequence, finalFailureChance >= 1.0 ? null : success);
+            return;
+        }
+
+        ServerScheduler.scheduleDelayed(finalDuration, success);
     }
 
     // Fires the event, schedules effects, then schedules failure-death or success-setBeyonder.
@@ -322,13 +327,10 @@ public class AdvancementUtil {
         int finalDuration = event.getDuration();
 
         scheduleAdvancementEffects(entity, finalPathway, finalDuration, finalSequence);
+        startCogitationCount(entity);
 
-        if (finalFailureChance >= 1.0 || Math.random() < finalFailureChance) {
-            scheduleFailure(entity, finalDuration, finalPathway, finalSequence);
-            return;
-        }
-
-        ServerScheduler.scheduleDelayed(finalDuration, () -> {
+        Runnable success = () -> {
+            COGITATION.remove(entity.getUUID());
             if (!activeAdvancements.containsKey(entity.getUUID())) return;
             BeyonderPotion potion = activeAdvancements.remove(entity.getUUID());
             if (entity.isDeadOrDying()) { // died mid-advancement; don't apply the sequence-up
@@ -349,7 +351,15 @@ public class AdvancementUtil {
 
             entity.resetFallDistance();
             entity.fallDistance = 0;
-        });
+        };
+
+        if (finalFailureChance >= 1.0 || Math.random() < finalFailureChance) {
+            // uma falha certa (ritual que faltou, por exemplo) a Cogitação não salva
+            scheduleFailure(entity, finalDuration, finalPathway, finalSequence, finalFailureChance >= 1.0 ? null : success);
+            return;
+        }
+
+        ServerScheduler.scheduleDelayed(finalDuration, success);
     }
     private static void executeAdvancement(LivingEntity entity, String pathway, int sequence,
                                            double failureChance, Runnable onSuccessPreSet) {
@@ -377,11 +387,46 @@ public class AdvancementUtil {
         PacketHandler.sendToNearbyPlayers(new AscensionVisualPacket(entity.getId(), pathway, sequence, duration, phase), level, entity.position(), radius);
     }
 
-    private static void scheduleFailure(LivingEntity entity, int duration, String pathway, int sequence) {
+    /** Quantos ticks o Beyonder passou em Cogitação desde que a ascensão começou: [tick do começo, ticks cogitando] */
+    private static final Map<UUID, int[]> COGITATION = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static void startCogitationCount(LivingEntity entity) {
+        if (entity.getServer() != null) COGITATION.put(entity.getUUID(), new int[]{entity.getServer().getTickCount(), 0});
+    }
+
+    /** Chamado pela Cogitação a cada tick dela; só conta durante uma ascensão */
+    public static void noteCogitation(LivingEntity entity, int ticks) {
+        int[] c = COGITATION.get(entity.getUUID());
+        if (c != null) c[1] += ticks;
+    }
+
+    /**
+     * Quem cogita durante a ascensão pode escapar de uma falha: cogitando ao menos 40% do tempo até ali, a chance de se
+     * salvar é de 50%, subindo até 90% para quem cogitou o tempo todo.
+     */
+    private static boolean savedByCogitation(LivingEntity entity) {
+        int[] c = COGITATION.get(entity.getUUID());
+        if (c == null || entity.getServer() == null) return false;
+        int elapsed = Math.max(1, entity.getServer().getTickCount() - c[0]);
+        double fraction = Math.min(1.0, c[1] / (double) elapsed);
+        if (fraction < 0.4) return false;
+        double chance = Math.min(0.9, 0.5 + (fraction - 0.4) * (0.4 / 0.6));
+        return Math.random() < chance;
+    }
+
+    private static void scheduleFailure(LivingEntity entity, int duration, String pathway, int sequence, Runnable success) {
         // the visuals shatter only once the channel is underway, so there is something to break
         int deathTime = (int) (duration * 0.25 + Math.random() * duration * 0.75);
         ServerScheduler.scheduleDelayed(deathTime, () -> {
             if (!activeAdvancements.containsKey(entity.getUUID())) return;
+            if (success != null && !entity.isDeadOrDying() && savedByCogitation(entity)) {
+                // a mente se manteve firme: a ascensão segue até o fim (no chat, porque a Cogitação ocupa a barra de ação)
+                if (entity instanceof ServerPlayer player)
+                    player.displayClientMessage(Component.translatable("lotm.advancement.saved_by_cogitation").withColor(0xB9E3FF), false);
+                ServerScheduler.scheduleDelayed(Math.max(1, duration - deathTime), success);
+                return;
+            }
+            COGITATION.remove(entity.getUUID());
             activeAdvancements.remove(entity.getUUID());
             drunkPotions.remove(entity.getUUID());
             sendAscension(entity, pathway, sequence, duration, AscensionVisualPacket.FAILURE);

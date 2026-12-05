@@ -55,6 +55,14 @@ public class CogitationAbility extends ToggleAbility {
             entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20 * 5, 1, false, false, false));
 
             player.getData(ModAttachments.SANITY_COMPONENT).increaseSanityAndSync(.0025f, player);
+
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                // a mente em repouso segura a corrupção: 1 ponto a cada 10 segundos, somado uma vez por segundo
+                if (player.tickCount % 20 < tickRate)
+                    de.jakob.lotm.addons.corruption.DailyCorruption.relieve(serverPlayer, 0.1f);
+                // cogitar no meio da ascensão ajuda a não perder o controle
+                de.jakob.lotm.util.helper.AdvancementUtil.noteCogitation(serverPlayer, tickRate);
+            }
             DisabledAbilitiesComponent component = entity.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT);
             component.disableAbilityUsageForTime("cogitation", 30, entity);
 
