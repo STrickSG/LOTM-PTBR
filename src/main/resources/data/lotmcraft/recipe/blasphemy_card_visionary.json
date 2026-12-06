@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:spectator"
+    },
+    {
+      "item": "lotmcraft:telepathist"
+    },
+    {
+      "item": "lotmcraft:psychiatrist"
+    },
+    {
+      "item": "lotmcraft:hypnotist"
+    },
+    {
+      "item": "lotmcraft:dreamwalker_complete_formula"
+    },
+    {
+      "item": "lotmcraft:manipulator_complete_formula"
+    },
+    {
+      "item": "lotmcraft:dream_weaver_complete_formula"
+    },
+    {
+      "item": "lotmcraft:discerner_complete_formula"
+    },
+    {
+      "item": "lotmcraft:author_complete_formula"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_visionary",
+    "count": 1
+  }
+}

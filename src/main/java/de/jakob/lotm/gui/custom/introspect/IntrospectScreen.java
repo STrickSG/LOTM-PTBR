@@ -49,6 +49,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import de.jakob.lotm.util.LotmText;
 
 public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
@@ -108,6 +109,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private static final ResourceLocation ICON_CHARLIST = ICON_MISSED;
     private static final ResourceLocation ICON_WOUNDS = ICON_ACTING;
 
+    private static final ResourceLocation ICON_ANCHORS = sprite("icon_anchors");
+    private static final ResourceLocation ICON_CHARACTERISTICS = sprite("icon_characteristics");
 
     // =====================================================================================
     //  Palette (text)
@@ -177,6 +180,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private boolean showActing = false;
 
     private boolean showAllies = false;
+    private boolean showAnchors = false;
+    private boolean showCharacteristics = false;
 
     private boolean showCorruption = false;
     private boolean showCharList = false;
@@ -186,7 +191,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private final CharListTabPanel charListPanel = new CharListTabPanel();
     private float displayCorruption = 0f;
 
-    private enum SidePanel {ABILITIES, QUESTS, ACTING, ALLIES, CORRUPTION, CHARLIST, WOUNDS}
+    private enum SidePanel {ABILITIES, QUESTS, ACTING, ALLIES, CORRUPTION, CHARLIST, WOUNDS, ANCHORS, CHARACTERISTICS}
 
     private enum Tab {
         ABILITY_WHEEL,
@@ -342,7 +347,19 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             int textY = y + (h - 8) / 2;
 
             g.enableScissor(x + 3, y + 1, x + w - 3, y + h - 1);
-            g.drawString(font, getMessage(), Math.max(textX, x + 3), textY, color, true);
+            // rótulo comprido demais (ex.: "Características"): encolhe para caber, em vez de cortar
+            int room = x + w - 4 - Math.max(textX, x + 3);
+            int tw = font.width(getMessage());
+            if (tw > room && room > 0) {
+                float sc = room / (float) tw;
+                g.pose().pushPose();
+                g.pose().translate(Math.max(textX, x + 3), textY + (8 - 8 * sc) / 2f, 0);
+                g.pose().scale(sc, sc, 1f);
+                g.drawString(font, getMessage(), 0, 0, color, true);
+                g.pose().popPose();
+            } else {
+                g.drawString(font, getMessage(), Math.max(textX, x + 3), textY, color, true);
+            }
             g.disableScissor();
         }
     }
@@ -373,7 +390,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         private final boolean on;
 
         LeverButton(int x, int y, boolean on, OnPress onPress) {
-            super(x, y, 60, 16, Component.literal("All"), onPress, DEFAULT_NARRATION);
+            super(x, y, 60, 16, Component.translatableWithFallback("lotmcraft.text.all", "All"), onPress, DEFAULT_NARRATION);
             this.on = on;
         }
 
@@ -384,11 +401,24 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
             g.blitSprite(on ? SPR_LEVER_ON : SPR_LEVER_OFF, getX() + getWidth() - 24, getY(), 24, 16);
             int color = on ? 0xFF8FD694 : (isHoveredOrFocused() ? 0xFFFFFFFF : TEXT_DIM);
-            g.drawString(font, "All", getX() + 4, getY() + 4, color, true);
+            g.drawString(font, LotmText.t("lotmcraft.text.all", "All"), getX() + 4, getY() + 4, color, true);
         }
     }
 
     // =====================================================================================
+
+    /*
+     * The whole screen (tabs on the left + frame + panels on the right) needs about 423 x 264 GUI pixels.
+     * With Minecraft's automatic GUI scale, 1440p, 4K, 1366x768 and 720p monitors only get 240-256 of height
+     * and ~427-455 of width, so part of the abilities, the wheel and the buttons were cut off. While this
+     * screen is open the GUI scale goes down as much as needed (always a whole number, so the pixel art stays
+     * sharp) and goes back to the configured one when it closes.
+     */
+    private static final int CONTENT_LEFT = TAB_W + 6;
+    private static final int CONTENT_RIGHT = 192 + 5 + 140 + 2;
+    private static final int CONTENT_HEIGHT = 15 + 115 + 5 + 100 + 5 + 20 + 4;
+    private static final int COG_HEIGHT = 26;
+    private boolean scaleChanged = false;
 
     public IntrospectScreen(IntrospectMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -645,9 +675,28 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     @Override
     protected void init() {
+        if (this.minecraft != null) {
+            com.mojang.blaze3d.platform.Window window = this.minecraft.getWindow();
+            int wanted = window.calculateScale(this.minecraft.options.guiScale().get(), this.minecraft.isEnforceUnicode());
+            int fits = (int) Math.floor(Math.min(window.getWidth() / (double) (CONTENT_LEFT + CONTENT_RIGHT),
+                    window.getHeight() / (double) CONTENT_HEIGHT));
+            int scale = Math.max(1, Math.min(wanted, fits));
+            if (scale != (int) window.getGuiScale()) {
+                window.setGuiScale(scale);
+                scaleChanged = true;
+            }
+            this.width = window.getGuiScaledWidth();
+            this.height = window.getGuiScaledHeight();
+        }
         super.init();
 
         if (this.minecraft == null) return;
+
+        // Center everything, not just the frame (the tabs and the right panels have different widths)
+        this.leftPos = (this.width - (CONTENT_LEFT + CONTENT_RIGHT)) / 2 + CONTENT_LEFT;
+        this.topPos = this.height >= CONTENT_HEIGHT + COG_HEIGHT
+                ? (this.height - CONTENT_HEIGHT - COG_HEIGHT) / 2 + COG_HEIGHT
+                : Math.max(0, (this.height - CONTENT_HEIGHT) / 2);
 
         this.killCount = ClientSacrificeCache.getKillCount();
 
@@ -677,9 +726,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int inputX = panelX + 5;
         int inputY = this.topPos + ALLY_PANEL_HEIGHT + 5;
 
-        allyNameInput = new EditBox(this.font, inputX, inputY, inputWidth, inputHeight, Component.literal("Ally name"));
+        allyNameInput = new EditBox(this.font, inputX, inputY, inputWidth, inputHeight, Component.translatableWithFallback("lotmcraft.text.ally_name", "Ally name"));
         allyNameInput.setMaxLength(32);
-        allyNameInput.setHint(Component.literal("Enter player name"));
+        allyNameInput.setHint(Component.translatableWithFallback("lotmcraft.text.enter_player_name", "Enter player name"));
         this.addWidget(allyNameInput);
 
         updateCompletedQuestsScroll();
@@ -689,9 +738,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private String abbreviateKeybind(String keybind) {
         if (keybind.startsWith("Button ")) return "B" + keybind.substring(7);
         if (keybind.equalsIgnoreCase("Not Bound") || keybind.equalsIgnoreCase("Unbound")) return "-";
-        if (keybind.equalsIgnoreCase("Middle Mouse Button")) return "MMB";
-        if (keybind.equalsIgnoreCase("Left Mouse Button")) return "LMB";
-        if (keybind.equalsIgnoreCase("Right Mouse Button")) return "RMB";
+        if (keybind.equalsIgnoreCase("Middle Mouse Button") || keybind.equalsIgnoreCase(net.minecraft.client.resources.language.I18n.get("key.mouse.middle"))) return "MMB";
+        if (keybind.equalsIgnoreCase("Left Mouse Button") || keybind.equalsIgnoreCase(net.minecraft.client.resources.language.I18n.get("key.mouse.left"))) return "LMB";
+        if (keybind.equalsIgnoreCase("Right Mouse Button") || keybind.equalsIgnoreCase(net.minecraft.client.resources.language.I18n.get("key.mouse.right"))) return "RMB";
         if (keybind.length() > 5) return keybind.substring(0, 4) + "…";
         return keybind;
     }
@@ -706,6 +755,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             case CORRUPTION -> showCorruption;
             case CHARLIST -> showCharList;
             case WOUNDS -> showWounds;
+            case ANCHORS -> showAnchors;
+            case CHARACTERISTICS -> showCharacteristics;
         };
 
         showAbilities = false;
@@ -715,6 +766,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         showCorruption = false;
         showCharList = false;
         showWounds = false;
+        showAnchors = false;
+        showCharacteristics = false;
         allyNameInput.setFocused(false);
 
         if (!wasOpen) {
@@ -726,6 +779,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 case CORRUPTION -> showCorruption = true;
                 case CHARLIST -> showCharList = true;
                 case WOUNDS -> showWounds = true;
+                case ANCHORS -> showAnchors = true;
+                case CHARACTERISTICS -> showCharacteristics = true;
             }
         }
         updateButtonPositions();
@@ -757,8 +812,10 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         addSideTab("Acting", ICON_ACTING, 60, showActing, b -> togglePanel(SidePanel.ACTING));
         addSideTab("Corruption", ICON_CORRUPTION, 85, showCorruption, b -> togglePanel(SidePanel.CORRUPTION));
         addSideTab("Characteristics", ICON_CHARLIST, 110, showCharList, b -> togglePanel(SidePanel.CHARLIST));
+        // a nossa aba: as características do corpo, as dos vizinhos e a Unicidade
+        addSideTab(Component.translatable("lotm.characteristics").getString(), ICON_CHARACTERISTICS, 135, showCharacteristics, b -> togglePanel(SidePanel.CHARACTERISTICS));
         if (menu.getSequence() < 4) {
-            addSideTab("Honorific", ICON_HONORIFIC, 135, false, b -> openHonorificNamesMenu());
+            addSideTab("Honorific", ICON_HONORIFIC, 235, false, b -> openHonorificNamesMenu());
         }
 
         if (ClientUniquenessCache.hasUniqueness() && menu.getSequence() == 1) {
@@ -769,7 +826,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             }
             final boolean finalCanApotheosize = canApotheosize;
 
-            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 210, TAB_W, TAB_H,
+            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 260, TAB_W, TAB_H,
                     Component.literal("Apotheosis").withStyle(finalCanApotheosize ? ChatFormatting.GOLD : ChatFormatting.GRAY),
                     ICON_APOTHEOSIS,
                     button -> {
@@ -780,8 +837,20 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             this.addRenderableWidget(apotheosisButton);
         }
 
+        // o Ritual de Ascensão: o Deus que reuniu tudo vira o Grande Antigo do grupo
+        if (menu.getSequence() == 0 && !de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientGreatOldOne) {
+            boolean ready = de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientAscensionReady;
+            BrassButton ascension = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 260, TAB_W, TAB_H,
+                    Component.translatable("lotmcraft.text.ascension").withStyle(ready ? ChatFormatting.GOLD : ChatFormatting.GRAY),
+                    ICON_APOTHEOSIS,
+                    button -> { if (ready) PacketHandler.sendToServer(new de.jakob.lotm.addons.characteristics.RequestAscensionPacket()); })
+                    .glow(0xFFAA00);
+            ascension.active = ready;
+            this.addRenderableWidget(ascension);
+        }
+
         if (isCreativeOp()) {
-            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 235, showAllAbilities,
+            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 285, showAllAbilities,
                     button -> {
                         showAllAbilities = !showAllAbilities;
                         initializeAbilities();
@@ -794,6 +863,10 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             addSideTab("Wounds", ICON_WOUNDS, 160, showWounds, b -> togglePanel(SidePanel.WOUNDS));
         }
         addSideTab("Allies", ICON_ALLIES, 185, showAllies, b -> togglePanel(SidePanel.ALLIES));
+        // Âncoras (fiéis): só quem pode ter fiéis, Sequência 3 ou maior
+        if (menu.getSequence() <= de.jakob.lotm.addons.rituals.Believers.MAX_SEQUENCE) {
+            addSideTab("Anchors", ICON_ANCHORS, 210, showAnchors, b -> togglePanel(SidePanel.ANCHORS));
+        }
 
         if (showAbilities) {
             addAbilityButtons(baseLeftPos);
@@ -842,7 +915,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int tabX = panelX;
 
         this.addRenderableWidget(new BrassButton(tabX, tabButtonY, tabButtonWidth, 15,
-                Component.literal(tabLabel("Wheel", "Whl", tabButtonWidth)), null,
+                Component.literal(tabLabel(LotmText.t("lotmcraft.text.wheel", "Wheel"), LotmText.t("lotmcraft.text.whl", "Whl"), tabButtonWidth)), null,
                 button -> {
                     currentTab = Tab.ABILITY_WHEEL;
                     copiedScrollOffset = 0;
@@ -852,7 +925,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         tabX += tabButtonWidth;
 
         this.addRenderableWidget(new BrassButton(tabX, tabButtonY, tabButtonWidth, 15,
-                Component.literal("Bar"), null,
+                Component.translatableWithFallback("lotmcraft.text.bar", "Bar"), null,
                 button -> {
                     currentTab = Tab.ABILITY_BAR;
                     copiedScrollOffset = 0;
@@ -863,7 +936,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         if (showSharedTab) {
             this.addRenderableWidget(new BrassButton(tabX, tabButtonY, tabButtonWidth, 15,
-                    Component.literal(tabLabel("Shared", "Shr", tabButtonWidth)), null,
+                    Component.literal(tabLabel(LotmText.t("lotmcraft.text.shared", "Shared"), LotmText.t("lotmcraft.text.shr", "Shr"), tabButtonWidth)), null,
                     button -> {
                         currentTab = Tab.SHARED_ABILITIES;
                         sharedPoolScrollOffset = 0;
@@ -878,7 +951,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         if (showCopiedTab) {
             this.addRenderableWidget(new BrassButton(tabX, tabButtonY, tabButtonWidth, 15,
-                    Component.literal("Cop").withStyle(ChatFormatting.LIGHT_PURPLE), null,
+                    Component.translatableWithFallback("lotmcraft.text.cop", "Cop").withStyle(ChatFormatting.LIGHT_PURPLE), null,
                     button -> {
                         currentTab = Tab.RECORDED_ABILITIES;
                         copiedScrollOffset = 0;
@@ -894,7 +967,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         // Sub-abilities toggle — only for non-copied tabs
         if (showSubToggle) {
             this.addRenderableWidget(new BrassButton(panelX + ABILITIES_PANEL_WIDTH - subButtonWidth, tabButtonY, subButtonWidth, 15,
-                    Component.literal("Sub").withStyle(showSubAbilities ? ChatFormatting.AQUA : ChatFormatting.GRAY), null,
+                    Component.translatableWithFallback("lotmcraft.text.sub", "Sub").withStyle(showSubAbilities ? ChatFormatting.AQUA : ChatFormatting.GRAY), null,
                     button -> {
                         showSubAbilities = !showSubAbilities;
                         initializeAbilities();
@@ -910,7 +983,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             clearButtonY = this.topPos + 15 + ABILITIES_PANEL_HEIGHT + 5 + ABILITY_WHEEL_HEIGHT + 5;
             addWheelSwitchButtons(clearButtonX, clearButtonY);
             this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY + 22, ABILITIES_PANEL_WIDTH, 20,
-                    Component.literal("Clear Wheel").withStyle(ChatFormatting.RED), null,
+                    Component.translatableWithFallback("lotmcraft.text.clear_wheel", "Clear Wheel").withStyle(ChatFormatting.RED), null,
                     button -> {
                         abilityWheelSlots.clear();
                         abilityWheelSubIndexes.clear();
@@ -920,7 +993,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         } else if (currentTab == Tab.ABILITY_BAR) {
             clearButtonY = this.topPos + 15 + ABILITIES_PANEL_HEIGHT + 5 + ABILITY_BAR_HEIGHT + 5;
             this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY, ABILITIES_PANEL_WIDTH, 20,
-                    Component.literal("Clear Bar").withStyle(ChatFormatting.RED), null,
+                    Component.translatableWithFallback("lotmcraft.text.clear_bar", "Clear Bar").withStyle(ChatFormatting.RED), null,
                     button -> {
                         abilityBarSlots.clear();
                         abilityBarSubIndexes.clear();
@@ -934,7 +1007,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             addWheelSwitchButtons(clearButtonX, clearButtonY);
             clearButtonY += 22;
             this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY, ABILITIES_PANEL_WIDTH / 2 - 1, 20,
-                    Component.literal("Clear Wheel").withStyle(ChatFormatting.RED), null,
+                    Component.translatableWithFallback("lotmcraft.text.clear_wheel", "Clear Wheel").withStyle(ChatFormatting.RED), null,
                     button -> {
                         abilityWheelSlots.clear();
                         abilityWheelSubIndexes.clear();
@@ -947,7 +1020,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private void addWheelSwitchButtons(int x, int y) {
         int mini = 18;
         this.addRenderableWidget(new BrassButton(x, y, ABILITIES_PANEL_WIDTH - mini * 2 - 4, 20,
-                Component.literal("Wheel " + (abilityWheelIndex + 1) + "/" + abilityWheelCount), null,
+                Component.translatableWithFallback("lotmcraft.text.wheel_3", "Wheel %s/%s", String.valueOf((abilityWheelIndex + 1)), String.valueOf(abilityWheelCount)), null,
                 button -> PacketHandler.sendToServer(new SwitchAbilityWheelPacket(0))));
         BrassButton remove = new BrassButton(x + ABILITIES_PANEL_WIDTH - mini * 2 - 2, y, mini, 20,
                 Component.literal("−").withStyle(ChatFormatting.RED), null,
@@ -968,7 +1041,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             int discardButtonY = this.topPos + COMPLETED_QUESTS_HEIGHT + 5 + ACTIVE_QUEST_HEIGHT + 5;
 
             this.addRenderableWidget(new BrassButton(panelX, discardButtonY, QUESTS_PANEL_WIDTH, 20,
-                    Component.literal("Discard Quest").withStyle(ChatFormatting.RED), null,
+                    Component.translatableWithFallback("lotmcraft.text.discard_quest", "Discard Quest").withStyle(ChatFormatting.RED), null,
                     button -> {
                         PacketHandler.sendToServer(new DiscardQuestPacket());
                         PacketHandler.sendToServer(new RequestQuestDataPacket());
@@ -1017,6 +1090,17 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     // =====================================================================================
     //  Render
     // =====================================================================================
+
+    /** Closed (or another screen opened on top): the GUI scale goes back to the one in the options. */
+    @Override
+    public void removed() {
+        super.removed();
+        if (scaleChanged && this.minecraft != null) {
+            com.mojang.blaze3d.platform.Window window = this.minecraft.getWindow();
+            window.setGuiScale(window.calculateScale(this.minecraft.options.guiScale().get(), this.minecraft.isEnforceUnicode()));
+            scaleChanged = false;
+        }
+    }
 
     @Override
     public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -1089,6 +1173,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             renderMissedActingPanel(guiGraphics, this.topPos + ACTING_PANEL_HEIGHT + 5);
         }
         if (showAllies) renderAlliesPanel(guiGraphics);
+        if (showAnchors) renderAnchorsPanel(guiGraphics);
+        if (showCharacteristics) renderCharacteristicsPanel(guiGraphics);
         RenderSystem.disableBlend();
     }
 
@@ -1115,12 +1201,24 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 
         // --- sequence counter ---
-        heading(g, Component.translatable("lotm.sequence"), x + 16, y + SEQ_LABEL_Y);
-        drawCounter(g, x + 16, y + SEQ_COUNTER_Y, 30, 16, String.valueOf(menu.getSequence()), TEXT_HEADING);
+        // o Grande Antigo está Além da Sequência: a frase toma o lugar do número (e não volta à Seq 1 ao tirar as próprias)
+        boolean beyond = menu.getSequence() == 0 && de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientGreatOldOne;
+        if (beyond) {
+            Component phrase = Component.translatable("lotm.beyond_the_sequence").withStyle(ChatFormatting.BOLD);
+            float sc = Math.min(1f, (ICON_FRAME_X - 22) / (float) Math.max(1, this.font.width(phrase)));
+            g.pose().pushPose();
+            g.pose().translate(x + 16, y + SEQ_LABEL_Y, 0);
+            g.pose().scale(sc, sc, 1f);
+            g.drawString(this.font, phrase, 0, 0, TEXT_HEADING, true);
+            g.pose().popPose();
+        } else {
+            heading(g, Component.translatable("lotm.sequence"), x + 16, y + SEQ_LABEL_Y);
+            drawCounter(g, x + 16, y + SEQ_COUNTER_Y, 30, 16, String.valueOf(menu.getSequence()), TEXT_HEADING);
+        }
 
         Player player = playerInventory.player;
         int charStackCount = 0;
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide && !beyond) {
             charStackCount = ClientBeyonderCache.getCharStack(player.getUUID());
         }
         if (charStackCount > 0) {
@@ -1129,8 +1227,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         float years = menu.getYears();
-        String yearsLabel = "Age: " + (years == (int) years ? String.valueOf((int) years) : String.format(java.util.Locale.ROOT, "%.1f", years));
-        int yearsX = x + 50;
+        String yearsLabel = LotmText.f("lotmcraft.text.age", "Age: %s", (years == (int) years ? String.valueOf((int) years) : String.format(java.util.Locale.ROOT, "%.1f", years)));
+        int yearsX = beyond ? x + 16 : x + 50;
         if (charStackCount > 0) yearsX += this.font.width("+" + charStackCount) + 4;
         g.drawString(this.font, yearsLabel, yearsX, y + SEQ_COUNTER_Y + 4, TEXT_NORMAL, true);
 
@@ -1139,6 +1237,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         g.blitSprite(SPR_NAMEPLATE, x + 16, y + NAMEPLATE_Y, NAMEPLATE_W, NAMEPLATE_H);
 
         String name = BeyonderData.getSequenceName(menu.getPathway(), menu.getSequence());
+        // o Grande Antigo leva o nome do grupo no lugar do da Sequência (ex.: Senhor dos Mistérios)
+        if (menu.getSequence() == 0 && de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientGreatOldOne)
+            name = de.jakob.lotm.addons.characteristics.GreatOldOnes.titleOf(menu.getPathway()).getString();
         List<String> nameLines = wrapText(name, NAMEPLATE_W - 20);
         if (nameLines.size() > 2) {
             nameLines = new ArrayList<>(nameLines.subList(0, 2));
@@ -1185,13 +1286,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         String state;
         int stateColor;
         if (sanity > 0.66f) {
-            state = "Stable";
+            state = LotmText.t("lotmcraft.text.stable", "Stable");
             stateColor = 0xFF8FD694;
         } else if (sanity > 0.33f) {
-            state = "Strained";
+            state = LotmText.t("lotmcraft.text.strained", "Strained");
             stateColor = 0xFFE8BB68;
         } else {
-            state = "Critical";
+            state = LotmText.t("lotmcraft.text.critical", "Critical");
             stateColor = 0xFFE36C54;
         }
         g.drawString(this.font, state, tx + 36, y + DIAL_Y + 15, stateColor, true);
@@ -1201,7 +1302,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                     .getFloat(de.jakob.lotm.beyonders.acting.ActingCapHelper.CAP_REDUCTION_KEY);
             if (capReduction > 0.001f) {
                 int capPct = Math.round((1f - capReduction) * 100);
-                g.drawString(this.font, Component.literal("Acting cap: " + capPct + "%").withStyle(ChatFormatting.GOLD),
+                g.drawString(this.font, Component.translatableWithFallback("lotmcraft.text.acting_cap", "Acting cap: %s%%", String.valueOf(capPct)).withStyle(ChatFormatting.GOLD),
                         tx, y + DIAL_Y + 26, 0xFFFFAA00, true);
             } else {
                 float sanityCap = de.jakob.lotm.util.helper.SanityCapHelper.getCap(minecraft.player);
@@ -1269,7 +1370,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private void renderBottomRow(GuiGraphics g, int x, int y) {
         // Red priest kill counter (right aligned)
         if (menu.getPathway().equals("red_priest") && menu.getSequence() <= 3) {
-            Component text = Component.literal("Kills: " + killCount).withStyle(ChatFormatting.BOLD);
+            Component text = Component.translatableWithFallback("lotmcraft.text.kills_3", "Kills: %s", String.valueOf(killCount)).withStyle(ChatFormatting.BOLD);
             int w = this.font.width(text);
             g.drawString(this.font, text, x + PAD_X + CONTENT_W - w, y + BOTTOM_Y + 5, TEXT_BODY, true);
         } else if(menu.getPathway().equals("black_emperor") && menu.getSequence() <= 3) {
@@ -1292,7 +1393,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         g.blit(textureLocation, x + PAD_X + 1, y + BOTTOM_Y + 1, 0, 0, 16, 16, 16, 16);
 
         int kills = ClientUniquenessCache.getKillCount();
-        Component killText = Component.literal(kills + "/" + RequestUniquenessApotheosisPacket.KILLS_REQUIRED_FOR_APOTHEOSIS + " kills")
+        Component killText = Component.translatableWithFallback("lotmcraft.text.kills_progress", "%s/%s kills", String.valueOf(kills), String.valueOf(RequestUniquenessApotheosisPacket.KILLS_REQUIRED_FOR_APOTHEOSIS))
                 .withStyle(ChatFormatting.GOLD);
         g.drawString(this.font, killText, x + PAD_X + 22, y + BOTTOM_Y + 5, 0xFFFFAA00, true);
     }
@@ -1325,7 +1426,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int panelY = this.topPos;
 
         drawDrawer(guiGraphics, panelX, panelY, ACTING_PANEL_WIDTH, ACTING_PANEL_HEIGHT);
-        heading(guiGraphics, Component.literal("Acting"), panelX + 5, panelY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.acting", "Acting"), panelX + 5, panelY + 5);
         drawTitleRule(guiGraphics, panelX, panelY, ACTING_PANEL_WIDTH);
 
         int listY = panelY + 15;
@@ -1364,7 +1465,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (actingRequirements.isEmpty()) {
-            Component noReqs = Component.literal("No acting requirements yet").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            Component noReqs = Component.translatableWithFallback("lotmcraft.text.no_acting_requirements_yet", "No acting requirements yet").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             int textWidth = this.font.width(noReqs);
             guiGraphics.drawString(this.font, noReqs, panelX + (ACTING_PANEL_WIDTH - textWidth) / 2,
                     panelY + ACTING_PANEL_HEIGHT / 2 - this.font.lineHeight / 2, TEXT_DIM, false);
@@ -1460,7 +1561,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int buttonY = inputY + 16 + 5;
 
         BrassButton requestAllyButton = new BrassButton(inputX, buttonY, inputWidth, 20,
-                Component.literal("Request Ally"), null,
+                Component.translatableWithFallback("lotmcraft.text.request_ally", "Request Ally"), null,
                 button -> {
                     String targetName = allyNameInput.getValue();
                     if (!targetName.isBlank()) {
@@ -1479,7 +1580,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int panelY = this.topPos;
 
         drawDrawer(guiGraphics, panelX, panelY, ALLY_PANEL_WIDTH, ALLY_PANEL_HEIGHT);
-        heading(guiGraphics, Component.literal("Allies"), panelX + 5, panelY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.allies", "Allies"), panelX + 5, panelY + 5);
         drawTitleRule(guiGraphics, panelX, panelY, ALLY_PANEL_WIDTH);
 
         List<AllyComponent.AllyInfo> allies = playerAllies(false);
@@ -1487,13 +1588,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             drawAllyRow(guiGraphics, panelX, allyRowY(panelY, i), allies.get(i).playerName());
         }
         if (allies.isEmpty()) {
-            guiGraphics.drawString(this.font, Component.literal("No allies yet").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC),
+            guiGraphics.drawString(this.font, Component.translatableWithFallback("lotmcraft.text.no_allies_yet", "No allies yet").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC),
                     panelX + 8, allyRowY(panelY, 0) + 2, TEXT_DIM, false);
         }
 
         int requestsY = allyRequestsLabelY(panelY);
         guiGraphics.fill(panelX + 4, requestsY - 4, panelX + ALLY_PANEL_WIDTH - 4, requestsY - 3, 0x66D9A94F);
-        heading(guiGraphics, Component.literal("Ally Requests"), panelX + 5, requestsY);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.ally_requests", "Ally Requests"), panelX + 5, requestsY);
 
         List<AllyComponent.AllyInfo> requests = playerAllies(true);
         for (int i = 0; i < Math.min(requests.size(), ALLY_MAX_REQUESTS); i++) {
@@ -1511,6 +1612,191 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 panelX + 8 + this.font.width("- "), rowY + 2, 0xFFCCCCCC, false);
     }
 
+    // -------------------------------------------------------------- Anchors drawer
+
+    /** Âncoras: quantos fiéis seguram o jogador (só o número, sem o que o ritual pede). */
+    private void renderAnchorsPanel(GuiGraphics guiGraphics) {
+        int panelX = this.leftPos + this.imageWidth + 5;
+        int panelY = this.topPos;
+        int panelW = ACTING_PANEL_WIDTH;
+        int panelH = 52;
+
+        drawDrawer(guiGraphics, panelX, panelY, panelW, panelH);
+        heading(guiGraphics, Component.literal(LotmText.t("lotmcraft.text.anchors", "Anchors")), panelX + 5, panelY + 5);
+        drawTitleRule(guiGraphics, panelX, panelY, panelW);
+
+        Component number = Component.literal(String.valueOf(menu.getAnchors())).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(panelX + panelW / 2f, panelY + 22, 0);
+        guiGraphics.pose().scale(2f, 2f, 1f);
+        guiGraphics.drawString(this.font, number, -this.font.width(number) / 2, 0, TEXT_HEADING, true);
+        guiGraphics.pose().popPose();
+    }
+
+    // -------------------------------------------------------------- Characteristics drawer
+
+    /**
+     * Características: as que estão no corpo, da Sequência 9 até a atual, com quantas cópias de cada e quanto as cópias
+     * extras pesam na corrupção. Embaixo, a corrupção total e quanto ela sobe por dia.
+     */
+    /** O caminho que a pessoa tinha naquela Sequência (quem trocou de caminho tem mais de um) */
+    private String pathOf(int seq, String fallback) {
+        if (this.minecraft == null || this.minecraft.player == null) return fallback;
+        String[] h = ClientBeyonderCache.getPathwayHistory(this.minecraft.player.getUUID());
+        return h != null && seq >= 0 && seq < h.length && h[seq] != null && !h[seq].isEmpty() ? h[seq] : fallback;
+    }
+
+    private void renderCharacteristicsPanel(GuiGraphics g) {
+        int panelX = this.leftPos + this.imageWidth + 5;
+        int panelY = this.topPos;
+        String pathway = menu.getPathway();
+        int current = menu.getSequence();
+        // larga só o bastante para o nome mais comprido não encolher (com um teto)
+        int longest = 0;
+        for (int sq = 9; sq >= Math.max(1, current); sq--)
+            longest = Math.max(longest, this.font.width(sq + " · " + BeyonderData.getSequenceName(pathOf(sq, pathway), sq)));
+        for (String n : de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientCounts.keySet())
+            longest = Math.max(longest, this.font.width("1 · " + BeyonderData.getSequenceName(n, 1)));
+        for (String n : de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientUniquenesses)
+            longest = Math.max(longest, this.font.width(Component.translatable("lotm.characteristics.neighbor_uniqueness", Component.translatable("lotm.pathway." + n)).getString()));
+        int panelW = Math.max(ACTING_PANEL_WIDTH + 20, Math.min(ACTING_PANEL_WIDTH + 90, longest + 58));
+        // nunca passa da borda da tela (os nomes compridos encolhem)
+        panelW = Math.max(ACTING_PANEL_WIDTH, Math.min(panelW, this.width - panelX - 4));
+        int[] stacks = this.minecraft != null && this.minecraft.player != null
+                ? ClientBeyonderCache.getCharStacks(this.minecraft.player.getUUID()) : new int[10];
+        var neighbors = de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientCounts;
+        var neighborUniq = de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientUniquenesses;
+        boolean greatOldOne = false;   // o título aparece no quadro da Sequência
+        int rows = Math.max(0, 9 - current + 1) + neighbors.size() + neighborUniq.size();
+        // muitas linhas (um Deus com vizinhos): as linhas apertam para o painel caber na tela
+        int extraH = 22 + 36 + (greatOldOne ? 12 : 0);
+        int rowH = Math.max(12, Math.min(18, (this.height - panelY - 6 - extraH) / Math.max(1, rows)));
+        int panelH = extraH + rows * rowH;
+        // linhas apertadas: a porcentagem vai para o lado da contagem (o nome encolhe um pouco)
+        int shift = rowH < 18 ? 24 : 0;
+
+        drawDrawer(g, panelX, panelY, panelW, panelH);
+        heading(g, Component.translatable("lotm.characteristics"), panelX + 5, panelY + 5);
+        drawTitleRule(g, panelX, panelY, panelW);
+
+        int y = panelY + 19;
+        for (int seq = 9; seq >= current && seq >= 0; seq--) {
+            int extra = stacks != null && seq < stacks.length ? Math.max(0, stacks[seq]) : 0;
+            // o Deus é a soma das 3 de Sequência 1 com a Unicidade (as 2 extras ficam guardadas; tiradas, o número cai)
+            if (seq == 0) {
+                var uniq = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, pathway + "_uniqueness"));
+                if (uniq != net.minecraft.world.item.Items.AIR) {
+                    g.pose().pushPose();
+                    g.pose().translate(panelX + 5, y, 0);
+                    g.pose().scale(0.875f, 0.875f, 1f);
+                    g.renderItem(new ItemStack(uniq), 0, 0);
+                    g.pose().popPose();
+                }
+                g.drawString(this.font, Component.translatable("lotm.characteristics.uniqueness"), panelX + 22, y + 4, TEXT_HEADING, true);
+                y += rowH;
+                continue;
+            }
+            String seqPath = pathOf(seq, pathway);
+            var item = de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(seqPath, seq);
+            if (item != null) {
+                g.pose().pushPose();
+                g.pose().translate(panelX + 5, y, 0);
+                g.pose().scale(0.875f, 0.875f, 1f);
+                g.renderItem(new ItemStack(item), 0, 0);
+                g.pose().popPose();
+            }
+            String name = BeyonderData.getSequenceName(seqPath, seq);
+            Component line = Component.literal(seq + " · " + name);
+            int maxW = panelW - 24 - 34 - shift;
+            float sc = Math.min(1f, maxW / (float) Math.max(1, this.font.width(line)));
+            g.pose().pushPose();
+            g.pose().translate(panelX + 22, y + 4, 0);
+            g.pose().scale(sc, sc, 1f);
+            g.drawString(this.font, line, 0, 0, seq == current ? TEXT_HEADING : TEXT_BODY, true);
+            g.pose().popPose();
+            Component count = Component.literal("×" + (1 + extra)).withStyle(extra > 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY);
+            g.drawString(this.font, count, panelX + panelW - 32 - shift, y + 4, TEXT_NORMAL, true);
+            if (extra > 0) {
+                int pct = Math.round(extra * (0.04f + 0.02f * (9 - seq)) * 100);
+                Component w = Component.literal("+" + pct + "%");
+                g.pose().pushPose();
+                g.pose().translate(panelX + panelW - 6 - this.font.width(w) * 0.75f, (shift > 0 ? y + 5 : y + 13), 0);
+                g.pose().scale(0.75f, 0.75f, 1f);
+                g.drawString(this.font, w, 0, 0, 0xFFC0506E, true);
+                g.pose().popPose();
+            }
+            y += rowH;
+        }
+
+        // as de Sequência 1 dos caminhos vizinhos guardadas no corpo
+        for (var e : neighbors.entrySet()) {
+            var item = de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(e.getKey(), 1);
+            if (item != null) {
+                g.pose().pushPose();
+                g.pose().translate(panelX + 5, y, 0);
+                g.pose().scale(0.875f, 0.875f, 1f);
+                g.renderItem(new ItemStack(item), 0, 0);
+                g.pose().popPose();
+            }
+            Component line = Component.literal("1 · " + BeyonderData.getSequenceName(e.getKey(), 1));
+            int maxW = panelW - 24 - 34 - shift;
+            float sc = Math.min(1f, maxW / (float) Math.max(1, this.font.width(line)));
+            g.pose().pushPose();
+            g.pose().translate(panelX + 22, y + 4, 0);
+            g.pose().scale(sc, sc, 1f);
+            g.drawString(this.font, line, 0, 0, 0xFFB9A7E8, true);
+            g.pose().popPose();
+            g.drawString(this.font, Component.literal("×" + e.getValue()).withStyle(ChatFormatting.LIGHT_PURPLE), panelX + panelW - 32 - shift, y + 4, TEXT_NORMAL, true);
+            Component w = Component.literal("+" + Math.round(e.getValue() * de.jakob.lotm.addons.characteristics.NeighborCharacteristics.WEIGHT * 100) + "%");
+            g.pose().pushPose();
+            g.pose().translate(panelX + panelW - 6 - this.font.width(w) * 0.75f, (shift > 0 ? y + 5 : y + 13), 0);
+            g.pose().scale(0.75f, 0.75f, 1f);
+            g.drawString(this.font, w, 0, 0, 0xFFC0506E, true);
+            g.pose().popPose();
+            y += rowH;
+        }
+
+        // as Unicidades dos caminhos vizinhos (só um Deus as guarda)
+        for (String n : neighborUniq) {
+            var uniq = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, n + "_uniqueness"));
+            if (uniq != net.minecraft.world.item.Items.AIR) {
+                g.pose().pushPose();
+                g.pose().translate(panelX + 5, y, 0);
+                g.pose().scale(0.875f, 0.875f, 1f);
+                g.renderItem(new ItemStack(uniq), 0, 0);
+                g.pose().popPose();
+            }
+            Component line = Component.translatable("lotm.characteristics.neighbor_uniqueness", Component.translatable("lotm.pathway." + n));
+            int maxW = panelW - 24 - 34 - shift;
+            float sc = Math.min(1f, maxW / (float) Math.max(1, this.font.width(line)));
+            g.pose().pushPose();
+            g.pose().translate(panelX + 22, y + 4, 0);
+            g.pose().scale(sc, sc, 1f);
+            g.drawString(this.font, line, 0, 0, 0xFFB9A7E8, true);
+            g.pose().popPose();
+            Component w = Component.literal("+" + Math.round(de.jakob.lotm.addons.characteristics.GreatOldOnes.WEIGHT * 100) + "%");
+            g.pose().pushPose();
+            g.pose().translate(panelX + panelW - 6 - this.font.width(w) * 0.75f, (shift > 0 ? y + 5 : y + 13), 0);
+            g.pose().scale(0.75f, 0.75f, 1f);
+            g.drawString(this.font, w, 0, 0, 0xFFC0506E, true);
+            g.pose().popPose();
+            y += rowH;
+        }
+        if (greatOldOne) {
+            g.drawCenteredString(this.font, Component.translatable("lotm.characteristics.great_old_one").withStyle(ChatFormatting.BOLD), panelX + panelW / 2, y + 3, 0xFFD9B36A);
+            y += 12;
+        }
+
+        g.fill(panelX + 6, y + 1, panelX + panelW - 6, y + 2, 0x60F4D58A);
+        float corruption = (de.jakob.lotm.util.ClientCorruptionCache.getMeterValue() / 100f);
+        float daily = de.jakob.lotm.addons.corruption.Corruption.dailyGrowth(current, stacks);
+        int neighborTotal = 0;
+        for (int n : neighbors.values()) neighborTotal += n;
+        daily += (0.01f + 0.004f * (9 - Math.max(0, Math.min(9, current)))) * 4f * neighborTotal * de.jakob.lotm.addons.characteristics.NeighborCharacteristics.WEIGHT;
+        g.drawString(this.font, Component.translatable("lotm.characteristics.corruption", (int) (corruption * 100)), panelX + 6, y + 6, 0xFFD06A8A, true);
+        g.drawString(this.font, Component.translatable("lotm.characteristics.rate", String.format(java.util.Locale.ROOT, "%.1f", daily * 100)), panelX + 6, y + 18, TEXT_DIM, true);
+    }
+
     // -------------------------------------------------------------- Missed acting drawer
 
     private void renderMissedActingPanel(GuiGraphics guiGraphics, int panelY) {
@@ -1518,7 +1804,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int panelHeight = MISSED_PANEL_HEIGHT;
 
         drawDrawer(guiGraphics, panelX, panelY, ACTING_PANEL_WIDTH, panelHeight);
-        heading(guiGraphics, Component.literal("Missed Acting"), panelX + 5, panelY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.missed_acting", "Missed Acting"), panelX + 5, panelY + 5);
         drawTitleRule(guiGraphics, panelX, panelY, ACTING_PANEL_WIDTH);
 
         net.minecraft.nbt.CompoundTag missed = new net.minecraft.nbt.CompoundTag();
@@ -1532,7 +1818,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int maxY = panelY + panelHeight - 4;
 
         if (missed.isEmpty()) {
-            Component none = Component.literal("No missed acting").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            Component none = Component.translatableWithFallback("lotmcraft.text.no_missed_acting", "No missed acting").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             int textWidth = this.font.width(none);
             guiGraphics.drawString(this.font, none,
                     panelX + (ACTING_PANEL_WIDTH - textWidth) / 2,
@@ -1562,7 +1848,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 MutableComponent taskName = getActingTaskName(taskId).withStyle(ChatFormatting.OBFUSCATED);
                 guiGraphics.drawString(this.font,
                         Component.literal("- ").withStyle(ChatFormatting.YELLOW)
-                                .append(Component.literal("[Seq " + seqStr + "] ")
+                                .append(Component.translatableWithFallback("lotmcraft.text.seq_2", "[Seq %s] ", String.valueOf(seqStr))
                                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
                                 .append(taskName),
                         panelX + 5, currentY, 0xFFCCCCCC, false);
@@ -1626,7 +1912,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     private void renderCompletedQuestsSection(GuiGraphics guiGraphics, int panelX, int panelY) {
         drawDrawer(guiGraphics, panelX, panelY, QUESTS_PANEL_WIDTH, COMPLETED_QUESTS_HEIGHT);
-        heading(guiGraphics, Component.literal("Completed Quests"), panelX + 5, panelY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.completed_quests", "Completed Quests"), panelX + 5, panelY + 5);
         drawTitleRule(guiGraphics, panelX, panelY, QUESTS_PANEL_WIDTH);
 
         int listY = panelY + 15;
@@ -1650,7 +1936,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (maxCompletedQuestsScroll > 0) {
-            Component scrollHint = Component.literal("(Scroll)").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            Component scrollHint = Component.translatableWithFallback("lotmcraft.text.scroll", "(Scroll)").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             int hintWidth = this.font.width(scrollHint);
             guiGraphics.drawString(this.font, scrollHint, panelX + QUESTS_PANEL_WIDTH - hintWidth - 5,
                     panelY + COMPLETED_QUESTS_HEIGHT - 12, TEXT_DIM, false);
@@ -1659,11 +1945,11 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     private void renderActiveQuestSection(GuiGraphics guiGraphics, int panelX, int panelY) {
         drawDrawer(guiGraphics, panelX, panelY, QUESTS_PANEL_WIDTH, ACTIVE_QUEST_HEIGHT);
-        heading(guiGraphics, Component.literal("Active Quest"), panelX + 5, panelY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.active_quest", "Active Quest"), panelX + 5, panelY + 5);
         drawTitleRule(guiGraphics, panelX, panelY, QUESTS_PANEL_WIDTH);
 
         if (!ClientQuestData.hasActiveQuest()) {
-            Component noQuest = Component.literal("No active quest").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            Component noQuest = Component.translatableWithFallback("lotmcraft.text.no_active_quest", "No active quest").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             int textWidth = this.font.width(noQuest);
             guiGraphics.drawString(this.font, noQuest, panelX + (QUESTS_PANEL_WIDTH - textWidth) / 2,
                     panelY + 40, TEXT_DIM, false);
@@ -1706,7 +1992,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         contentY += TUBE_H + 5;
 
-        Component rewardsLabel = Component.literal("Rewards:").withStyle(ChatFormatting.BOLD);
+        Component rewardsLabel = Component.translatableWithFallback("lotmcraft.text.rewards", "Rewards:").withStyle(ChatFormatting.BOLD);
         guiGraphics.drawString(this.font, rewardsLabel, panelX + 5, contentY, TEXT_HEADING, false);
         contentY += this.font.lineHeight + 3;
 
@@ -1729,7 +2015,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         int digestion = ClientQuestData.getActiveQuestDigestionReward();
         if (digestion > 0) {
-            Component digestionText = Component.literal("+" + digestion + " Digestion").withStyle(ChatFormatting.GOLD);
+            Component digestionText = Component.translatableWithFallback("lotmcraft.text.digestion", "+%s Digestion", String.valueOf(digestion)).withStyle(ChatFormatting.GOLD);
             guiGraphics.drawString(this.font, digestionText, panelX + 5, contentY, 0xFFFFAA00, false);
         }
     }
@@ -1867,13 +2153,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
             float cooldown = hoveredAbility.getCooldown(menu.getSequence());
             if (cooldown > 0) {
-                tooltipLines.add(Component.literal("Cooldown: ").withStyle(ChatFormatting.DARK_GRAY)
+                tooltipLines.add(Component.translatableWithFallback("lotmcraft.text.cooldown", "Cooldown: ").withStyle(ChatFormatting.DARK_GRAY)
                         .append(Component.literal(Math.round(cooldown / 20f) + "s").withStyle(ChatFormatting.BLUE)));
             }
 
             float spiritualityCost = hoveredAbility.spiritualityCost(menu.getSequence());
             if (spiritualityCost > 0) {
-                tooltipLines.add(Component.literal("Spirituality Cost: ").withStyle(ChatFormatting.DARK_GRAY)
+                tooltipLines.add(Component.translatableWithFallback("lotmcraft.text.spirituality_cost", "Spirituality Cost: ").withStyle(ChatFormatting.DARK_GRAY)
                         .append(Component.literal(spiritualityCost + "").withStyle(ChatFormatting.DARK_PURPLE)));
             }
 
@@ -1928,7 +2214,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         drawDrawer(guiGraphics, panelX, panelY, ABILITIES_PANEL_WIDTH, ABILITIES_PANEL_HEIGHT);
-        heading(guiGraphics, Component.literal("Abilities"), panelX + 5, panelY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.abilities", "Abilities"), panelX + 5, panelY + 5);
 
         int hoverIdx = draggedAbility == null ? getAbilityIndexAt(mouseX, mouseY, panelX, panelY) : -1;
         renderAvailableAbilities(guiGraphics, panelX, panelY + 15, hoverIdx);
@@ -1950,7 +2236,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         List<String> ids = AbilityWheelClientData.getCopiedAbilityIds();
         List<Integer> remainingUses = AbilityWheelClientData.getCopiedAbilityRemainingUses();
 
-        String tabLabel = "Copied";
+        String tabLabel = LotmText.t("lotmcraft.text.copied", "Copied");
 
         // Upper panel – copied ability pool
         drawDrawer(guiGraphics, panelX, panelY, ABILITIES_PANEL_WIDTH, COPIED_PANEL_HEIGHT);
@@ -1982,7 +2268,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (ids.isEmpty()) {
-            Component empty = Component.literal("No " + tabLabel.toLowerCase() + " abilities")
+            Component empty = Component.translatableWithFallback("lotmcraft.text.no_abilities", "No %s abilities", String.valueOf(tabLabel.toLowerCase()))
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             int w = this.font.width(empty);
             guiGraphics.drawString(this.font, empty,
@@ -1992,7 +2278,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (maxCopiedScroll > 0) {
-            Component scrollHint = Component.literal("(Scroll)").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            Component scrollHint = Component.translatableWithFallback("lotmcraft.text.scroll", "(Scroll)").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             int hintWidth = this.font.width(scrollHint);
             guiGraphics.drawString(this.font, scrollHint,
                     panelX + ABILITIES_PANEL_WIDTH - hintWidth - 5,
@@ -2082,14 +2368,14 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     private void renderAbilityWheelSection(GuiGraphics guiGraphics, int panelX, int wheelY, int mouseX, int mouseY) {
         drawDrawer(guiGraphics, panelX, wheelY, ABILITIES_PANEL_WIDTH, ABILITY_WHEEL_HEIGHT);
-        heading(guiGraphics, Component.literal("Wheel " + (abilityWheelIndex + 1)), panelX + 5, wheelY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.wheel_2", "Wheel %s", String.valueOf((abilityWheelIndex + 1))), panelX + 5, wheelY + 5);
 
         renderAbilityWheel(guiGraphics, panelX, wheelY + 15, mouseX, mouseY);
     }
 
     private void renderAbilityBarSection(GuiGraphics guiGraphics, int panelX, int barY, int mouseX, int mouseY) {
         drawDrawer(guiGraphics, panelX, barY, ABILITIES_PANEL_WIDTH, ABILITY_BAR_HEIGHT);
-        heading(guiGraphics, Component.literal("Ability Bar"), panelX + 5, barY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.ability_bar", "Ability Bar"), panelX + 5, barY + 5);
 
         renderAbilityBar(guiGraphics, panelX, barY, mouseX, mouseY);
     }
@@ -2155,7 +2441,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         List<String> allPooled = getAllPooledAbilities();
 
         drawDrawer(guiGraphics, panelX, sectionY, ABILITIES_PANEL_WIDTH, SHARED_POOL_HEIGHT);
-        guiGraphics.drawString(this.font, Component.literal("Sharing").withStyle(ChatFormatting.BOLD), panelX + 5, sectionY + 3, TEXT_HEADING, true);
+        guiGraphics.drawString(this.font, Component.translatableWithFallback("lotmcraft.text.sharing", "Sharing").withStyle(ChatFormatting.BOLD), panelX + 5, sectionY + 3, TEXT_HEADING, true);
 
         int iconsPerRow = (ABILITIES_PANEL_WIDTH - 10) / (ABILITY_ICON_SIZE + 2);
 
@@ -2199,7 +2485,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         int wheelY = sectionY + SHARED_POOL_HEIGHT + 5;
         drawDrawer(guiGraphics, panelX, wheelY, ABILITIES_PANEL_WIDTH, SHARED_WHEEL_HEIGHT);
-        guiGraphics.drawString(this.font, Component.literal("Shared Wheel").withStyle(ChatFormatting.BOLD), panelX + 5, wheelY + 3, TEXT_HEADING, true);
+        guiGraphics.drawString(this.font, Component.translatableWithFallback("lotmcraft.text.shared_wheel", "Shared Wheel").withStyle(ChatFormatting.BOLD), panelX + 5, wheelY + 3, TEXT_HEADING, true);
 
         int startX = panelX + 5;
         int startY = wheelY + 14;
@@ -2207,7 +2493,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int maxWheelSlots = iconsPerRowW * 2;
 
         if (allPooled.isEmpty()) {
-            Component empty = Component.literal("No shared abilities").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            Component empty = Component.translatableWithFallback("lotmcraft.text.no_shared_abilities", "No shared abilities").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             int w = this.font.width(empty);
             guiGraphics.drawString(this.font, empty, panelX + (ABILITIES_PANEL_WIDTH - w) / 2, wheelY + 28, TEXT_DIM, false);
         } else {
@@ -2766,7 +3052,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                             int reqSeq = draggedAbility.lowestSequenceUsable();
                             if (reqSeq >= 0 && mySeq > reqSeq) {
                                 this.minecraft.player.displayClientMessage(
-                                        Component.literal("Your sequence is too low to use this ability.").withStyle(ChatFormatting.RED), true);
+                                        Component.translatableWithFallback("lotmcraft.text.your_sequence_is_too_low_to", "Your sequence is too low to use this ability.").withStyle(ChatFormatting.RED), true);
                             } else {
                                 if (targetWheelSlot < sharedWheelSlots.size()) {
                                     sharedWheelSlots.add(targetWheelSlot, draggedId);

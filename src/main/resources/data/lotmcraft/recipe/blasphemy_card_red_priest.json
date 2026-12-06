@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:hunter"
+    },
+    {
+      "item": "lotmcraft:provoker"
+    },
+    {
+      "item": "lotmcraft:pyromaniac"
+    },
+    {
+      "item": "lotmcraft:conspirer"
+    },
+    {
+      "item": "lotmcraft:reaper_complete_formula"
+    },
+    {
+      "item": "lotmcraft:iron_blooded_knight_complete_formula"
+    },
+    {
+      "item": "lotmcraft:war_bishop_complete_formula"
+    },
+    {
+      "item": "lotmcraft:weather_warlock_complete_formula"
+    },
+    {
+      "item": "lotmcraft:conqueror_complete_formula"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_red_priest",
+    "count": 1
+  }
+}

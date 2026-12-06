@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:seer"
+    },
+    {
+      "item": "lotmcraft:clown"
+    },
+    {
+      "item": "lotmcraft:magician"
+    },
+    {
+      "item": "lotmcraft:faceless"
+    },
+    {
+      "item": "lotmcraft:marionettist_complete_formula"
+    },
+    {
+      "item": "lotmcraft:bizarro_sorcerer_complete_formula"
+    },
+    {
+      "item": "lotmcraft:scholar_of_yore_complete_formula"
+    },
+    {
+      "item": "lotmcraft:miracle_invoker_complete_formula"
+    },
+    {
+      "item": "lotmcraft:attendant_of_mysteries_complete_formula"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_fool",
+    "count": 1
+  }
+}

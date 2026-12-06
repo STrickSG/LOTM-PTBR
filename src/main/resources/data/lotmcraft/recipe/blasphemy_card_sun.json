@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:bard"
+    },
+    {
+      "item": "lotmcraft:light_supplicant"
+    },
+    {
+      "item": "lotmcraft:solar_high_priest"
+    },
+    {
+      "item": "lotmcraft:notary"
+    },
+    {
+      "item": "lotmcraft:priest_of_light_complete_formula"
+    },
+    {
+      "item": "lotmcraft:unshadowed_complete_formula"
+    },
+    {
+      "item": "lotmcraft:justice_mentor_complete_formula"
+    },
+    {
+      "item": "lotmcraft:lightseeker_complete_formula"
+    },
+    {
+      "item": "lotmcraft:white_angel_complete_formula"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_sun",
+    "count": 1
+  }
+}

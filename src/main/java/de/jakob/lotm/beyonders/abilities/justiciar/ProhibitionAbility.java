@@ -30,6 +30,7 @@ import org.joml.Vector3f;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import de.jakob.lotm.util.LotmText;
 
 public class ProhibitionAbility extends SelectableAbility {
 
@@ -112,7 +113,7 @@ public class ProhibitionAbility extends SelectableAbility {
             FAIL_COUNT_BY_ENTITY.merge(resistor.get().getUUID(), 1, Integer::sum);
             spawnResistEffect(serverLevel, entity.position());
             if (entity instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(Component.translatable("ability.lotmcraft.prohibition.verdict_failed")
+                de.jakob.lotm.util.helper.MessageUtil.actionBar(sp, Component.translatable("ability.lotmcraft.prohibition.verdict_failed")
                         .withStyle(ChatFormatting.RED));
             }
             return;
@@ -145,8 +146,8 @@ public class ProhibitionAbility extends SelectableAbility {
             EffectManager.playEffect(EffectIds.PROHIBITION, px, py, pz, serverLevel);
         }, null, serverLevel);
 
-        String typeName = type.displayName;
-        Component message = Component.literal("§6⚖ §fProhibition declared: §e" + typeName + " §6⚖")
+        String typeName = LotmText.tr(type.displayName);
+        Component message = Component.translatableWithFallback("lotmcraft.text.prohibition_declared", "§6⚖ §fProhibition declared: §e%s §6⚖", String.valueOf(typeName))
                 .withStyle(ChatFormatting.WHITE);
 
         serverLevel.getServer().getPlayerList().getPlayers().forEach(p -> {
@@ -227,15 +228,15 @@ public class ProhibitionAbility extends SelectableAbility {
     }
 
     public enum ProhibitionType {
-        BEYONDER_ABILITIES("Beyonder Abilities"),
-        COMBAT("Combat"),
-        FLYING("Flying"),
-        ITEM_USE("Item Use"),
-        PLAYERS("Players"),
-        OUTSIDE_WORLD("Outside World"),
-        STAND_INS("Stand-ins"),
-        MARIONETTE_INTERCHANGE("Marionette Interchange"),
-        THEFT("Theft");
+        BEYONDER_ABILITIES(LotmText.reg("lotmcraft.text.beyonder_abilities", "Beyonder Abilities")),
+        COMBAT(LotmText.reg("lotmcraft.text.combat", "Combat")),
+        FLYING(LotmText.reg("lotmcraft.text.flying", "Flying")),
+        ITEM_USE(LotmText.reg("lotmcraft.text.item_use", "Item Use")),
+        PLAYERS(LotmText.reg("lotmcraft.text.players", "Players")),
+        OUTSIDE_WORLD(LotmText.reg("lotmcraft.text.outside_world", "Outside World")),
+        STAND_INS(LotmText.reg("lotmcraft.text.stand_ins", "Stand-ins")),
+        MARIONETTE_INTERCHANGE(LotmText.reg("lotmcraft.text.marionette_interchange", "Marionette Interchange")),
+        THEFT(LotmText.reg("lotmcraft.text.theft", "Theft"));
 
         public final String displayName;
 

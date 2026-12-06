@@ -45,6 +45,9 @@ public class ModItems {
     public static final DeferredItem<Item> MYSTERIOUS_SILVER_PLATE = ITEMS.registerItem("mysterious_silver_plate", Item::new, new Item.Properties());
     public static final DeferredItem<Item> ONE_POUND = ITEMS.registerItem("one_pound", Item::new, new Item.Properties());
     public static final DeferredItem<Item> ONE_SOLI = ITEMS.registerItem("one_soli", Item::new, new Item.Properties());
+    /** O convite para a reunião de Beyonders de um reino de NPC */
+    public static final DeferredItem<Item> GATHERING_INVITATION = ITEMS.registerItem("gathering_invitation",
+            de.jakob.lotm.addons.colonies.GatheringInvitationItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> CRYSTAL_BALL = ITEMS.registerItem("crystal_ball", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BLOOD_LANCET = ITEMS.registerItem("blood_lancet", BloodLancetItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> CHARM = ITEMS.registerItem("charm", CharmItem::new, new Item.Properties().stacksTo(16));
@@ -163,6 +166,16 @@ public class ModItems {
                     .stacksTo(1)
             )
     );
+    // Registro Sagrado: registra aldeões como fiéis de quem usa (qualquer jogador, de qualquer Caminho)
+    public static final Supplier<Item> SACRED_REGISTER = ITEMS.register("sacred_register",
+            () -> new de.jakob.lotm.item.custom.SacredRegisterItem(new Item.Properties()
+                    .stacksTo(1)
+                    .rarity(Rarity.RARE)
+            )
+    );
+    // Roupas de quem teve a vida tomada pelo Erro (Cavalo de Troia do Destino): disfarce, sem poderes
+    public static final Supplier<Item> DISGUISE_CLOTHES = ITEMS.register("disguise_clothes",
+            () -> new de.jakob.lotm.item.custom.DisguiseClothesItem(new Item.Properties().stacksTo(1)));
     public static final Supplier<Item> MOON_ITEM = ITEMS.register("moon",
             () -> new MoonItem(new Item.Properties()
                     .stacksTo(1)

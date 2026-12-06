@@ -25,6 +25,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 import java.util.HashMap;
 import java.util.UUID;
+import de.jakob.lotm.util.LotmText;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
 public class SpiritVisionOverlayRenderer {
@@ -53,13 +54,6 @@ public class SpiritVisionOverlayRenderer {
         LivingEntity entity = entitiesLookedAt.get(mc.player.getUUID());
         if (entity == null) return;
 
-        int width = screenWidth / 3;
-        int height = 42;
-        int x = screenWidth / 2 - width / 2;
-        int y = 12;
-
-        renderPanel(guiGraphics, x, y, width, height);
-
         String name = entity.getName().getString();
         float maxHealth = entity.getMaxHealth();
         float health = entity.getHealth();
@@ -79,7 +73,7 @@ public class SpiritVisionOverlayRenderer {
                     || (ClientBeyonderCache.getPathway(mc.player.getUUID()).equals("visionary") && ClientBeyonderCache.getSequence(mc.player.getUUID()) < ClientBeyonderCache.getSequence(entity.getUUID()))
                     || AbilityUtil.isTargetSignificantlyStronger(ClientBeyonderCache.getSequence(entity.getUUID()), ClientBeyonderCache.getSequence(mc.player.getUUID()))) {
 
-                name = name + " (Shape Shifting)";
+                name = LotmText.f("lotmcraft.text.shape_shifting", "%s (Shape Shifting)", name);
                 maxHealth = entity.getMaxHealth();
                 health = entity.getHealth();
             }
@@ -88,17 +82,10 @@ public class SpiritVisionOverlayRenderer {
             name = FoolCorruptionClient.getFakeIdentity();
         }
 
-        if (!VisionaryHandler.shouldStayInvisible(ClientBeyonderCache.getSequence(mc.player.getUUID()), entity)){
-            guiGraphics.drawString(mc.font, name, x + width / 2 - mc.font.width(name) / 2 + 1, y + 7 + 1, 0x55000000);
-            guiGraphics.drawCenteredString(mc.font, name, x + width / 2, y + 7, ACCENT_LIGHT);
-
-            int barWidth = (int) (width / 1.3);
-            int barHeight = 12;
-            int barX = x + (width - barWidth) / 2;
-            int barY = y + height - barHeight - 7;
-
-            renderHealthBar(guiGraphics, mc.font, barX, barY, barWidth, barHeight,
-                    health, maxHealth);
+        if (!VisionaryHandler.shouldStayInvisible(ClientBeyonderCache.getSequence(mc.player.getUUID()), entity)) {
+            // quanto mais alta a sequência, mais aparece
+            VisionInfo.Content content = VisionInfo.build(VisionInfo.Kind.SPIRIT, entity, health, ClientBeyonderCache.getSequence(mc.player.getUUID()));
+            VisionInfo.card(guiGraphics, mc.font, name, VisionInfo.titleColor(entity), 0xFF9B6BD6, content);
         }
     }
 

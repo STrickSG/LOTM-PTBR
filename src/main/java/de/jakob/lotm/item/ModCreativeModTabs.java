@@ -28,6 +28,8 @@ public class ModCreativeModTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.FOOL_Card.get());
                         output.accept(ModItems.CRYSTAL_BALL.get());
+                        output.accept(de.jakob.lotm.addons.church.ChurchRegistry.CHURCH_HUT_ITEM.get());
+                        output.accept(de.jakob.lotm.addons.church.ChurchRegistry.ALTAR_ITEM.get());
                         output.accept(ModItems.CANE.get());
                         output.accept(ModItems.METALLIC_FIGURINE.get());
                         //output.accept(ModItems.MYSTICAL_RING.get());
@@ -69,6 +71,7 @@ public class ModCreativeModTabs {
                             if (item.get() != HermitItems.SPELL_SCROLL.get() && item.get() != HermitItems.PORTRAIT.get()) output.accept(item.get());
                         });
                         ModItems.SPAWN_EGGS.forEach(output::accept);
+                        output.accept(ModItems.SACRED_REGISTER.get());
                     })
                     .build());
 
@@ -106,6 +109,9 @@ public class ModCreativeModTabs {
                         PotionRecipeItemHandler.ITEMS.getEntries().forEach(itemHolder -> {
                             output.accept(itemHolder.get());
                         });
+                        de.jakob.lotm.beyonders.blasphemy.BlasphemyCardItemHandler.ITEMS.getEntries().forEach(itemHolder -> output.accept(itemHolder.get()));
+                        // Pergaminhos de ritual de avanço
+                        de.jakob.lotm.beyonders.potions.RitualRecipeItemHandler.ITEMS.getEntries().forEach(itemHolder -> output.accept(itemHolder.get()));
                     })
                     .build());
 

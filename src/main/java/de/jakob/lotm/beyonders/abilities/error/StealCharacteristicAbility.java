@@ -143,6 +143,10 @@ public class StealCharacteristicAbility extends SelectableAbility {
 
     public static ItemStack extractCharacteristic(LivingEntity entity, int sequence) {
         String pathway = BeyonderData.getPathway(entity);
+        // quem trocou de caminho tem, em cada Sequência, a característica do caminho que tinha nela
+        String[] history = BeyonderData.getPathwayHistory(entity);
+        if (history != null && sequence >= 0 && sequence < history.length && history[sequence] != null && !history[sequence].isEmpty())
+            pathway = history[sequence];
         BeyonderCharacteristicItem item = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathway, sequence);
         if (item == null) return ItemStack.EMPTY;
 
@@ -170,6 +174,15 @@ public class StealCharacteristicAbility extends SelectableAbility {
     }
 
     private void openSelfMenu(ServerPlayer player) {
+        openSelfMenu(player, true);
+    }
+
+    /** Quem abriu o menu só para tirar as características extras (Autoridade Angelical): esses não podem regredir */
+    private final java.util.Set<java.util.UUID> extrasOnly = new java.util.HashSet<>();
+
+    /** Abre o menu para tirar uma característica de si; sem allowRegress só aparecem as extras acumuladas */
+    public void openSelfMenu(ServerPlayer player, boolean allowRegress) {
+        if (allowRegress) extrasOnly.remove(player.getUUID()); else extrasOnly.add(player.getUUID());
         int seq = BeyonderData.getSequence(player);
         ListTag options = new ListTag();
 
@@ -180,11 +193,13 @@ public class StealCharacteristicAbility extends SelectableAbility {
                 option.putInt("seq", s);
                 option.putBoolean("regress", false);
                 option.putInt("stacks", stacks);
+                String[] hist = BeyonderData.getPathwayHistory(player);
+                if (hist != null && s < hist.length && hist[s] != null && !hist[s].isEmpty()) option.putString("path", hist[s]);
                 options.add(option);
             }
         }
 
-        if (seq >= 1 && seq <= 9 && BeyonderData.getCharStack(player, seq) == 0) {
+        if (allowRegress && seq >= 1 && seq <= 9 && BeyonderData.getCharStack(player, seq) == 0) {
             CompoundTag option = new CompoundTag();
             option.putInt("seq", seq);
             option.putBoolean("regress", true);
@@ -194,8 +209,34 @@ public class StealCharacteristicAbility extends SelectableAbility {
         CompoundTag data = new CompoundTag();
         data.putString("pathway", BeyonderData.getPathway(player));
         data.put("options", options);
+        data.putBoolean("extrasOnly", !allowRegress);
+        if (!allowRegress) {
+            ListTag neighbors = new ListTag();
+            for (var e : de.jakob.lotm.addons.characteristics.NeighborCharacteristics.all(player).entrySet()) {
+                CompoundTag n = new CompoundTag();
+                n.putString("path", e.getKey());
+                n.putInt("stacks", e.getValue());
+                neighbors.add(n);
+            }
+            data.put("neighbors", neighbors);
+        }
         openMenus.put(player.getUUID(), player.serverLevel().getGameTime() + 20 * 60);
         ErrorUtil.send(player, "self_characteristic", data);
+    }
+
+    /** Tira do corpo uma característica de Sequência 1 de um caminho vizinho (Autoridade Angelical) */
+    public void extractNeighborFromSelf(ServerPlayer player, String pathway) {
+        Long until = openMenus.remove(player.getUUID());
+        extrasOnly.remove(player.getUUID());
+        if (until == null || until < player.serverLevel().getGameTime()) return;
+        ItemStack characteristic = de.jakob.lotm.addons.characteristics.NeighborCharacteristics.remove(player, pathway);
+        if (characteristic.isEmpty()) return;
+        var sanity = player.getData(ModAttachments.SANITY_COMPONENT);
+        sanity.setSanityAndSync(sanity.getSanity() - 0.05f, player);
+        ErrorUtil.giveOrDrop(player, characteristic);
+        de.jakob.lotm.addons.corruption.Corruption.set(player, de.jakob.lotm.addons.corruption.Corruption.get(player));
+        FxHandler.playOnEntity(player.serverLevel(), "characteristic_theft", player, player.getBbHeight() * 0.5, 1);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.2f, 0.7f);
     }
 
     public void extractFromSelf(ServerPlayer player, int sequence) {
@@ -204,6 +245,7 @@ public class StealCharacteristicAbility extends SelectableAbility {
 
         int seq = BeyonderData.getSequence(player);
         if (sequence < Math.max(1, seq) || sequence > 9) return;
+        if (extrasOnly.remove(player.getUUID()) && BeyonderData.getCharStack(player, sequence) <= 0) return;
 
         ItemStack characteristic = extractCharacteristic(player, sequence);
         if (characteristic.isEmpty()) return;

@@ -109,7 +109,12 @@ public class BroodHiveEventHandler {
         // Disable ability use
         if(!(entity instanceof ServerPlayer player) || !SefirahHandler.getClaimedSefirot(player).equalsIgnoreCase("brood_hive")) {
             DisabledAbilitiesComponent component = entity.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT);
-            component.disableAbilityUsageForTime("brood_hive", 20 * 20, entity);
+            // Renew every second instead of every tick (and right away if not active yet). Each call
+            // schedules a 20 s task and sends a packet, so every entity used to pile up ~400 tasks
+            // in the scheduler. The block stays continuous while the entity is in the dimension.
+            if (!component.isAbilityUsageDisabledBy("brood_hive") || entity.tickCount % 20 == 0) {
+                component.disableAbilityUsageForTime("brood_hive", 20 * 20, entity);
+            }
         }
     }
 

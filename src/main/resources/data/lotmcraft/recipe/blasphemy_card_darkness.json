@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:sleepless"
+    },
+    {
+      "item": "lotmcraft:midnight_poet"
+    },
+    {
+      "item": "lotmcraft:nightmare"
+    },
+    {
+      "item": "lotmcraft:soul_assurer"
+    },
+    {
+      "item": "lotmcraft:spirit_warlock_complete_formula"
+    },
+    {
+      "item": "lotmcraft:nightwatcher_complete_formula"
+    },
+    {
+      "item": "lotmcraft:horror_bishop_complete_formula"
+    },
+    {
+      "item": "lotmcraft:servant_of_concealment_complete_formula"
+    },
+    {
+      "item": "lotmcraft:knight_of_misfortune_complete_formula"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_darkness",
+    "count": 1
+  }
+}

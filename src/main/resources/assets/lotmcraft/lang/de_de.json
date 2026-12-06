@@ -3442,5 +3442,9 @@
   "item.lotmcraft.succubus_skin": "Sukkubushaut",
   "item.lotmcraft.tongue_of_a_red_eyed_evil_panther": "Zunge eines rotäugigen bösen Panthers",
   "item.lotmcraft.twin_flower_hydrolat": "Zwillingsblumen-Hydrolat",
-  "item.lotmcraft.withering_entropy_crystal": "Verdorrender Entropiekristall"
+  "item.lotmcraft.withering_entropy_crystal": "Verdorrender Entropiekristall",
+  "lotm.potion_recipe.named": "%s Trankrezept",
+  "lotm.pathway.named": "%s Weg",
+  "lotm.beyonder_characteristic.named": "%s Beyonder-Merkmal",
+  "lotm.potion.named": "%s Trank"
 }

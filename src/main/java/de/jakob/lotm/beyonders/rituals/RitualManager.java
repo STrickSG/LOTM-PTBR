@@ -64,6 +64,8 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
         for (var entry : jsonMap.entrySet()) {
             try {
                 RitualRecipe ritual = GSON.fromJson(entry.getValue(), RitualRecipe.class);
+                // rituais de outros mods (ex.: cartuchos do Immersive) só valem com o mod no modpack
+                if (!itemsExist(ritual)) continue;
                 newRituals.put(entry.getKey(), ritual);
             } catch (Exception e) {
                 LOGGER.error("Failed to parse ritual recipe {}", entry.getKey(), e);
@@ -71,6 +73,15 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
         }
         rituals = newRituals;
         LOGGER.info("Loaded {} ritual recipes", rituals.size());
+    }
+
+    private static boolean itemsExist(RitualRecipe ritual) {
+        if (!BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(ritual.candle()))) return false;
+        for (RitualRecipe.Sacrifice sacrifice : ritual.sacrifices()) {
+            if ("lotmcraft:beyonder_characteristic".equals(sacrifice.item())) continue;
+            if (!BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(sacrifice.item()))) return false;
+        }
+        return true;
     }
 
     @Nullable
@@ -109,6 +120,11 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
         }
         ResourceLocation id = entry.getKey();
         RitualRecipe ritual = entry.getValue();
+        // ritual exclusivo de um Caminho: para os outros é como se a receita não existisse
+        if (!ritual.allowsPathway(BeyonderData.isBeyonder(player) ? BeyonderData.getPathway(player) : null)) {
+            performRitual(null, player, tablePos, sacrifices);
+            return;
+        }
 
         int sequence = BeyonderData.getSequence(player);
         int required = ritual.conditions().minSequence();

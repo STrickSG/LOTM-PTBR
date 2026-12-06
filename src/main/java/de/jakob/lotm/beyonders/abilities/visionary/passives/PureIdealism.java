@@ -61,10 +61,13 @@ public class PureIdealism extends PassiveAbility {
         if (event.getEntity() instanceof LivingEntity entity && entity.hasData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT)) {
 
             MultiplierModifierComponent component = entity.getData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT);
+            if (!component.hasMultiplier("pure_idealism")) {
+                return;
+            }
 
             String path = BeyonderData.getPathway(entity);
             int seq = BeyonderData.getSequence(entity);
-            if (component.hasMultiplier("pure_idealism") && (!path.equals("visionary") || seq > 2)) {
+            if (!path.equals("visionary") || seq > 2) {
                 component.removeMultiplier("pure_idealism");
             }
         }

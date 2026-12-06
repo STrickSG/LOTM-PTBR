@@ -50,25 +50,8 @@ public class EyeOfDeathOverlayRenderer {
         LivingEntity entity = entitiesLookedAt.get(mc.player.getUUID());
         if (entity == null) return;
 
-        int width = screenWidth / 3;
-        int height = 42;
-        int x = screenWidth / 2 - width / 2;
-        int y = 12;
-
-        renderPanel(guiGraphics, x, y, width, height, 0xFF6897cc);
-
-        String name = entity.getName().getString();
-        guiGraphics.drawString(mc.font, name, x + width / 2 - mc.font.width(name) / 2 + 1, y + 7 + 1, 0x55000000);
-        guiGraphics.drawCenteredString(mc.font, name, x + width / 2, y + 7, 0xFF95bfed);
-
-        int barWidth = (int) (width / 1.3);
-        int barHeight = 12;
-        int barX = x + (width - barWidth) / 2;
-        int barY = y + height - barHeight - 7;
-
-        renderHealthBar(guiGraphics, mc.font, barX, barY, barWidth, barHeight,
-                entity.getHealth(), entity.getMaxHealth(),
-                0xFF6897cc, 0xFF95bfed);
+        VisionInfo.Content content = VisionInfo.build(VisionInfo.Kind.DEATH, entity, entity.getHealth(), de.jakob.lotm.util.ClientBeyonderCache.getSequence(mc.player.getUUID()));
+        VisionInfo.card(guiGraphics, mc.font, entity.getName().getString(), VisionInfo.titleColor(entity), 0xFF6897CC, content);
     }
 
     private static void renderPanel(GuiGraphics guiGraphics, int x, int y, int width, int height, int accentColor) {

@@ -1,6 +1,8 @@
 package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
+import de.jakob.lotm.util.LotmText;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
@@ -53,7 +55,7 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
         ResourceLocation biomeKey = ResourceLocation.tryParse(packet.biomeId());
 
         if (biomeKey == null) {
-            player.sendSystemMessage(Component.literal("§cInvalid biome id"));
+            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.invalid_biome_id", "§cInvalid biome id"));
             return;
         }
 
@@ -76,7 +78,7 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
 
             context.enqueueWork(() -> {
                 if (result == null) {
-                    player.sendSystemMessage(Component.literal("§cNo such biome nearby in the sensed area"));
+                    de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.no_such_biome_nearby_in_the", "§cNo such biome nearby in the sensed area"));
                     return;
                 }
 
@@ -102,12 +104,7 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
                 }
                 biomeName = biomeName.replace('_', ' ');
 
-                player.sendSystemMessage(Component.literal(String.format(
-                        "§5You sense §d%s§5 to the §d%s§5, about §d%d blocks §5away...",
-                        biomeName,
-                        direction,
-                        distance
-                )));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_distance", "§5You sense §d%s§5 to the §d%s§5, about §d%s blocks §5away...", biomeName, LotmText.trc(direction), String.valueOf(distance)));
             });
         }, AsyncSearch.EXECUTOR);
     }

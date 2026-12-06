@@ -13,8 +13,8 @@
     "lotmcraft:black_flame",
     "lotmcraft:curse",
     "lotmcraft:darkness",
-    "lotmcraft:corruption",
-    "lotmcraft:abyss",
-    "lotmcraft:forsaken_darkness"
+    { "id": "lotmcraft:corruption", "required": false },
+    { "id": "lotmcraft:abyss", "required": false },
+    { "id": "lotmcraft:forsaken_darkness", "required": false }
   ]
 }

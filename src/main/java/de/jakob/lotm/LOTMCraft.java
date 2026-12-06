@@ -251,6 +251,11 @@ public class LOTMCraft
 
         BeyonderData.initPathwayInfos();
 
+        // Cartuchos Beyonder: só com o Immersive Engineering no modpack, registrados antes dele criar os itens
+        if (net.neoforged.fml.ModList.get().isLoaded("immersiveengineering")) {
+            de.jakob.lotm.addons.compat.ImmersiveCartridges.register();
+        }
+
         // Register ourselves for server and other game events we are interested in
         NeoForge.EVENT_BUS.register(this);
 
@@ -269,6 +274,7 @@ public class LOTMCraft
         ModBiomeModifiers.register(modEventBus);
         ModVillagers.register(modEventBus);
         ModBlocks.register(modEventBus);
+        de.jakob.lotm.addons.church.ChurchRegistry.register(modEventBus);
         ModFilth.register(modEventBus);
         de.jakob.lotm.beyonders.abilities.sun.holy_water.ModHolyWater.register(modEventBus);
         ModBlockEntities.register(modEventBus);
@@ -277,7 +283,9 @@ public class LOTMCraft
         KnowledgeRecipe.SERIALIZERS.register(modEventBus);
         de.jakob.lotm.item.custom.FigurineInfusionRecipe.SERIALIZERS.register(modEventBus);
         PotionRecipeItemHandler.registerRecipes(modEventBus);
+        de.jakob.lotm.beyonders.potions.RitualRecipeItemHandler.registerRituals(modEventBus);
         BeyonderCharacteristicItemHandler.registerCharacteristics(modEventBus);
+        de.jakob.lotm.beyonders.blasphemy.BlasphemyCardItemHandler.registerCards(modEventBus);
         ModAttachments.register(modEventBus);
         PhantomFormAttachment.ATTACHMENTS.register(modEventBus);
         ModDimensions.register(modEventBus);
@@ -312,6 +320,10 @@ public class LOTMCraft
     private void commonSetup(final FMLCommonSetupEvent event) {
         // Boss definitions are server logic; registering them in client setup left dedicated servers without any.
         event.enqueueWork(BossRegistry::registerBosses);
+        // Runs on both physical sides: in ClientModEvents (Dist.CLIENT only) dedicated servers never initialized the recipes.
+        event.enqueueWork(PotionRecipes::initPotionRecipes);
+        event.enqueueWork(PotionRecipeItemHandler::initializeRecipes);
+        de.jakob.lotm.addons.colonies.ColonyRituals.register();
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -449,6 +461,7 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.MURLOC.get(), MurlocRenderer::new);
             EntityRenderers.register(ModEntities.GRIM_REAPER.get(), GrimReaperRenderer::new);
             EntityRenderers.register(ModEntities.ASMANN.get(), AsmannRenderer::new);
+            EntityRenderers.register(ModEntities.MIRROR_SELF.get(), de.jakob.lotm.entity.client.MirrorSelfRenderer::new);
             EntityRenderers.register(ModEntities.KNOWLEDGE_DEMON.get(), KnowledgeDemonRenderer::new);
             EntityRenderers.register(ModEntities.STONE_GOLEM.get(), StoneGolemRenderer::new);
             EntityRenderers.register(ModEntities.HEADLESS_BRIDE.get(), HeadlessBrideRenderer::new);
@@ -507,12 +520,6 @@ public class LOTMCraft
                         )
                 );
             });
-        }
-
-        @SubscribeEvent
-        public static void onCommonSetup(FMLCommonSetupEvent event) {
-            event.enqueueWork(PotionRecipes::initPotionRecipes);
-            event.enqueueWork(PotionRecipeItemHandler::initializeRecipes);
         }
 
         @SubscribeEvent

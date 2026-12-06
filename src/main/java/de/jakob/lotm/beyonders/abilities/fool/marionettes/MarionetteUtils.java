@@ -89,6 +89,11 @@ public class MarionetteUtils {
     }
 
     public static boolean isMarionette(LivingEntity entity) {
+        // Called for every living entity almost every tick (onSanityDrop); without the component it's no marionette,
+        // and this way no marionette component gets created for every mob in the world
+        if (!entity.hasData(ModAttachments.MARIONETTE_COMPONENT)) {
+            return false;
+        }
         MarionetteComponent component = entity.getData(ModAttachments.MARIONETTE_COMPONENT);
         return component.isMarionette();
     }
@@ -161,13 +166,9 @@ public class MarionetteUtils {
         try {
             UUID uuid = UUID.fromString(uuidString);
 
+            // the server's player list finds the player in any dimension (it used to search all ~15 of them)
             if (marionette.getServer() != null) {
-                for (ServerLevel level : marionette.getServer().getAllLevels()) {
-                    Player player = level.getPlayerByUUID(uuid);
-                    if (player != null) {
-                        return player;
-                    }
-                }
+                return marionette.getServer().getPlayerList().getPlayer(uuid);
             }
         } catch (IllegalArgumentException e) {
         }

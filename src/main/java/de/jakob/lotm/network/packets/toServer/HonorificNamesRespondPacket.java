@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.UUID;
+import de.jakob.lotm.util.LotmText;
 
 /**
  * Sent by the client when the player responds to a pending prayer from the Honorific Names menu.
@@ -18,7 +19,12 @@ import java.util.UUID;
  * @param senderUUID UUID of the player who sent the prayer (the one who typed the honorific name in chat)
  * @param teleport   true → teleport the sender to the target; false → queue a message transfer
  */
-public record HonorificNamesRespondPacket(UUID senderUUID, boolean teleport) implements CustomPacketPayload {
+public record HonorificNamesRespondPacket(UUID senderUUID, int action) implements CustomPacketPayload {
+    public static final int MESSAGE = 0, TELEPORT = 1, GRANT = 2, IGNORE = 3;
+
+    public boolean teleport() {
+        return action == TELEPORT;
+    }
 
     public static final CustomPacketPayload.Type<HonorificNamesRespondPacket> TYPE =
             new CustomPacketPayload.Type<>(
@@ -28,9 +34,9 @@ public record HonorificNamesRespondPacket(UUID senderUUID, boolean teleport) imp
             StreamCodec.of(
                     (buf, pkt) -> {
                         buf.writeUUID(pkt.senderUUID());
-                        buf.writeBoolean(pkt.teleport());
+                        buf.writeVarInt(pkt.action());
                     },
-                    buf -> new HonorificNamesRespondPacket(buf.readUUID(), buf.readBoolean())
+                    buf -> new HonorificNamesRespondPacket(buf.readUUID(), buf.readVarInt())
             );
 
     @Override
@@ -52,6 +58,15 @@ public record HonorificNamesRespondPacket(UUID senderUUID, boolean teleport) imp
                 return;
             }
 
+            // o pedido de um fiel da Igreja: atender ou ignorar
+            var petition = HonorificNamesEventHandler.getPendingPrayers(targetUUID).stream()
+                    .filter(p -> p.senderUUID().equals(senderUUID) && p.isPetition()).findFirst().orElse(null);
+            if (petition != null) {
+                if (pkt.action() == GRANT || pkt.action() == IGNORE)
+                    de.jakob.lotm.addons.church.ChurchPrayers.answer(target, petition, pkt.action() == GRANT);
+                return;
+            }
+
             ServerPlayer sender = target.server.getPlayerList().getPlayer(senderUUID);
             if (sender == null) {
                 HonorificNamesEventHandler.answerState.remove(key);
@@ -69,8 +84,8 @@ public record HonorificNamesRespondPacket(UUID senderUUID, boolean teleport) imp
             } else {
                 // Queue message transfer: target's next chat message goes to sender
                 HonorificNamesEventHandler.isInTransferring.put(targetUUID, senderUUID);
-                target.sendSystemMessage(
-                        net.minecraft.network.chat.Component.literal("Your next message will be sent to " + sender.getName().getString() + ".")
+                de.jakob.lotm.util.helper.MessageUtil.actionBar(target, 
+                        net.minecraft.network.chat.Component.literal(LotmText.f("lotmcraft.text.your_next_message_will_be_sent", "Your next message will be sent to %s.", sender.getName().getString()))
                                 .withStyle(net.minecraft.ChatFormatting.GREEN)
                 );
             }

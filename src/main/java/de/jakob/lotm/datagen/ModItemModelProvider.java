@@ -30,6 +30,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.SUN_ITEM.get());
         basicItem(ModItems.MOON_ITEM.get());
         basicItem(ModItems.GUIDING_BOOK.get());
+        basicItem(ModItems.SACRED_REGISTER.get());
         basicItem(ModItems.INGREDIENT_ENCYCLOPEDIA.get());
         basicItem(ModItems.RITUAL_BOOK.get());
         basicItem(ModItems.CRYSTAL_BALL.get());
@@ -80,6 +81,14 @@ public class ModItemModelProvider extends ItemModelProvider {
 
         PotionRecipeItemHandler.ITEMS.getEntries().forEach(i -> {
             potionRecipeItem(i.get());
+        });
+
+        // Pergaminhos de ritual: mesmo desenho da receita de poção, em roxo
+        de.jakob.lotm.beyonders.potions.RitualRecipeItemHandler.ITEMS.getEntries().forEach(i -> {
+            // Fórmula Completa: metade receita, metade ritual, com costura dourada
+            String texture = i.get() instanceof de.jakob.lotm.beyonders.potions.CompleteFormulaItem ? "item/complete_formula" : "item/ritual_recipe";
+            withExistingParent(BuiltInRegistries.ITEM.getKey(i.get()).getPath(), "item/generated")
+                    .texture("layer0", modLoc(texture));
         });
 
         BeyonderCharacteristicItemHandler.ITEMS.getEntries().forEach(i -> {

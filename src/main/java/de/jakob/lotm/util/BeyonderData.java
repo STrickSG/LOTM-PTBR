@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.acting.ActingCapHelper;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
+import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.MultiplierModifierComponent;
@@ -141,11 +142,11 @@ public class BeyonderData {
 
     public static String getSequenceName(String pathway, int sequence) {
         if(!pathwayInfos.containsKey(pathway))
-            return "Unknown";
+            return LotmText.t("lotmcraft.text.unknown", "Unknown");
 
         PathwayInfos infos = pathwayInfos.get(pathway);
         if(sequence == LOTMCraft.NON_BEYONDER_SEQ || sequence >= infos.sequenceNames().length)
-            return "Unknown";
+            return LotmText.t("lotmcraft.text.unknown", "Unknown");
 
         return infos.getSequenceName(sequence);
     }
@@ -292,6 +293,7 @@ public class BeyonderData {
         }
 
         BeyonderDataTickHandler.invalidateCache(entity);
+        resetPhysicalEnhancements(entity);
 
         if(clearPathwayHistory) {
             component.setPathwayHistory(new String[10]);
@@ -340,11 +342,12 @@ public class BeyonderData {
     }
 
     public static boolean hasRitual(LivingEntity entity){
-        return hasRitual(getSequence(entity) - 1);
+        return hasRitual(getPathway(entity), getSequence(entity) - 1);
     }
 
-    public static boolean hasRitual(int seq){
-        return false;
+    // Os rituais ligados ficam em AdvancementRituals (por enquanto só o do Sol, para virar Sequência 5)
+    public static boolean hasRitual(String pathway, int seq){
+        return de.jakob.lotm.addons.rituals.AdvancementRituals.get(pathway, seq) != null;
     }
 
     public static int getMaxWormAmount(int sequence) {
@@ -551,6 +554,7 @@ public class BeyonderData {
     }
 
 
+    // Callers pass the sequence of any entity, including non-beyonders (sequence 10), so clamp the index
     public static double getMultiplierForSequence(int sequence) {
         if (sequence < 0 || sequence >= multiplier.length) return 1.0;
         return multiplier[sequence];
@@ -571,7 +575,9 @@ public class BeyonderData {
 
         float current = getSpirituality(player);
         float newAmount = Math.min(getMaxSpirituality(getPathway(player, true), getSequence(player, false, true), player), current + amount);
-        player.getData(ModAttachments.BEYONDER_COMPONENT).setSpirituality(newAmount);
+        BeyonderComponent component = player.getData(ModAttachments.BEYONDER_COMPONENT);
+        float previous = component.getSpirituality();
+        component.setSpirituality(newAmount);
 
         // Sync to client if this is server-side
         if (sync && !player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
@@ -618,10 +624,22 @@ public class BeyonderData {
         return spiritualityLookup[sequence] * mult;
     }
 
+    /**
+     * The physical enhancements of the previous pathway/sequence are cached and were only recomputed
+     * every 10 seconds; drop them so the new ones apply right away.
+     */
+    private static void resetPhysicalEnhancements(LivingEntity entity) {
+        if (entity.level() instanceof ServerLevel) {
+            PhysicalEnhancementsAbility.resetEnhancements(entity.getUUID(), entity, false);
+        }
+    }
+
     public static void clearBeyonderData(LivingEntity entity) {
         BeyonderComponent component = entity.getData(ModAttachments.BEYONDER_COMPONENT);
         component.setPathway("none");
         component.setSequence(LOTMCraft.NON_BEYONDER_SEQ);
+        BeyonderDataTickHandler.invalidateCache(entity);
+        resetPhysicalEnhancements(entity);
         component.setSpirituality(0);
         component.setGriefingEnabled(true);
         component.setDigestionProgress(0);

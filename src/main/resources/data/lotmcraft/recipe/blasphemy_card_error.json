@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:marauder"
+    },
+    {
+      "item": "lotmcraft:swindler"
+    },
+    {
+      "item": "lotmcraft:cryptologist"
+    },
+    {
+      "item": "lotmcraft:prometheus"
+    },
+    {
+      "item": "lotmcraft:dream_stealer_complete_formula"
+    },
+    {
+      "item": "lotmcraft:parasite_complete_formula"
+    },
+    {
+      "item": "lotmcraft:mentor_of_deceit_complete_formula"
+    },
+    {
+      "item": "lotmcraft:trojan_horse_of_destiny_complete_formula"
+    },
+    {
+      "item": "lotmcraft:worm_of_time_complete_formula"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_error",
+    "count": 1
+  }
+}

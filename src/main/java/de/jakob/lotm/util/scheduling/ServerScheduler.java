@@ -1,5 +1,6 @@
 package de.jakob.lotm.util.scheduling;
 
+import de.jakob.lotm.LOTMCraft;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -16,6 +17,14 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 public class ServerScheduler {
+    // IDs only need to be unique within this scheduler: a counter is much faster than UUID.randomUUID(),
+    // which uses a cryptographic generator (abilities schedule thousands of tasks, e.g. particles)
+    private static final java.util.concurrent.atomic.AtomicLong NEXT_ID = new java.util.concurrent.atomic.AtomicLong();
+
+    private static UUID newId() {
+        return new UUID(0x4C4F544D53434845L, NEXT_ID.incrementAndGet());
+    }
+
     private static final Map<UUID, ScheduledTask> tasks = new ConcurrentHashMap<>();
     private static boolean registered = false;
     private static final AtomicLong ID_COUNTER = new AtomicLong();
@@ -237,8 +246,7 @@ public class ServerScheduler {
                     try {
                         task.task.run();
                     } catch (Exception e) {
-                        System.err.println("Error executing scheduled task: " + e.getMessage());
-                        e.printStackTrace();
+                        LOTMCraft.LOGGER.error("Error executing scheduled task", e);
                     }
 
                     task.incrementExecutions();
@@ -318,8 +326,7 @@ public class ServerScheduler {
             try {
                 onFinish.run();
             } catch (Exception e) {
-                System.err.println("Error executing onFinish task: " + e.getMessage());
-                e.printStackTrace();
+                LOTMCraft.LOGGER.error("Error executing onFinish task", e);
             }
         }
 

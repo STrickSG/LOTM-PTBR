@@ -314,6 +314,20 @@ public abstract class Ability {
 
     }
 
+    private Boolean hasOnHold;
+
+    /** Does this ability do anything while held (overrides onHold)? If not, there is nothing to run or sync. */
+    public boolean hasOnHold() {
+        if (hasOnHold == null) {
+            try {
+                hasOnHold = getClass().getMethod("onHold", Level.class, LivingEntity.class).getDeclaringClass() != Ability.class;
+            } catch (NoSuchMethodException e) {
+                hasOnHold = true;
+            }
+        }
+        return hasOnHold;
+    }
+
     public boolean shouldUseAbility(LivingEntity entity) {
         return de.jakob.lotm.entity.goals.NPCAI.hasTarget(entity);
     }
@@ -349,15 +363,19 @@ public abstract class Ability {
         String pathway = BeyonderData.getPathway(entity, true);
         int sequence = BeyonderData.getSequence(entity, false, true);
 
+        // getRequirements() and getPathwayHistory() allocate on every call; this method used to call them
+        // inside the loops below, so fetch both once.
+        Map<String, Integer> requirements = getRequirements();
+
         if(entity instanceof Player player && player.isCreative() && player.hasPermissions(2) && !ignoreCreativeMode) {
-            return getRequirements().values().stream().anyMatch(reqSeq -> reqSeq >= sequence);
+            return requirements.values().stream().anyMatch(reqSeq -> reqSeq >= sequence);
         }
 
         if (entity instanceof Player player && ControllingUtils.isControlling(player)) {
             ControllingUtils.PathwayData pathwayData = ControllingUtils.currentlyControlling(player);
             boolean canUseOwnAbilities = ControllingUtils.canUseOwnAbilitiesWhileControlling(player);
 
-            boolean hasTargetAbility = getRequirements().containsKey(pathwayData.pathway()) && getRequirements().get(pathwayData.pathway()) >= pathwayData.sequence();
+            boolean hasTargetAbility = requirements.containsKey(pathwayData.pathway()) && requirements.get(pathwayData.pathway()) >= pathwayData.sequence();
 
             if (!canUseOwnAbilities) {
                 if (ControllingUtils.isAbilityAllowedWhileControlling(player, getId())) {
@@ -371,24 +389,35 @@ public abstract class Ability {
 
         DiscernmentComponent discernmentComponent = entity.getData(ModAttachments.DISCERNMENT_DATA.get());
         if(discernmentComponent.isDiscerning()){
-            if(getRequirements().containsKey(pathway) && getRequirements().get(pathway) >= sequence)
+            if(requirements.containsKey(pathway) && requirements.get(pathway) >= sequence)
                 return true;
         }
 
         // Check pathway
-        for(int i = sequence; i < BeyonderData.getPathwayHistory(entity).length; i++) {
-            if(BeyonderData.getPathwayHistory(entity)[i] == null) continue;
-            String userPath = BeyonderData.getPathwayHistory(entity)[i];
-            if(getRequirements().containsKey(userPath) && getRequirements().get(userPath) == i) {
+        String[] pathwayHistory = BeyonderData.getPathwayHistory(entity);
+        for(int i = sequence; i < pathwayHistory.length; i++) {
+            String userPath = pathwayHistory[i];
+            if(userPath == null) continue;
+            Integer requiredSequence = requirements.get(userPath);
+            if(requiredSequence != null && requiredSequence == i) {
                 return true;
             }
         }
         if (BeyonderData.hasNonAdjAbility(entity, getRequirements())) return true;
+
+        // características de Sequência 1 de caminhos vizinhos guardadas no corpo: as habilidades e passivas dessa Sequência
+        if (entity instanceof Player holder) {
+            for (String neighbor : de.jakob.lotm.addons.characteristics.NeighborCharacteristics.pathwaysOf(holder)) {
+                Integer req = requirements.get(neighbor);
+                if (req != null && req == 1) return true;
+            }
+        }
+
         // Check sefirot
         if(entity instanceof Player player) {
             String[] sefirotPathways = SefirahHandler.getAdditionalPathwaysForPlayer(player);
             for (String sefirotPathway : sefirotPathways) {
-                if (getRequirements().containsKey(sefirotPathway) && getRequirements().get(sefirotPathway) >= sequence) {
+                if (requirements.containsKey(sefirotPathway) && requirements.get(sefirotPathway) >= sequence) {
                     return true;
                 }
             }
@@ -413,7 +442,7 @@ public abstract class Ability {
         if(!hasAbility(entity, false) && hasToHaveAbility && !isCopied) return false;
         if (!(this instanceof BloodlinePhantomAbility) && BloodlinePhantomAbility.blocksAbilities(entity)) {
             if (entity instanceof ServerPlayer player) {
-                AbilityUtil.sendActionBar(player, Component.literal("You can't use abilities in Phantom form.").withColor(0xBFA7FF));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.you_can_t_use_abilities_in", "You can't use abilities in Phantom form.").withColor(0xBFA7FF));
             }
             return false;
         }
@@ -431,7 +460,8 @@ public abstract class Ability {
         if(!canBeUsedWhileControlling && entity instanceof Player player && ControllingUtils.isControlling(player)) return false;
 
         DisabledAbilitiesComponent disabledComponent = entity.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT);
-        if((disabledComponent.isAbilityUsageDisabled() || disabledComponent.isSpecificAbilityDisabled(this.getId())) && !this.canAlwaysBeUsed) return false;
+        if((disabledComponent.isAbilityUsageDisabled() || disabledComponent.isSpecificAbilityDisabled(this.getId())) && !this.canAlwaysBeUsed
+                && !de.jakob.lotm.addons.characteristics.NeighborCharacteristics.mayUseWhileOverloaded(entity, this.getId())) return false;
 
         if(LOTMCraft.abilityHandler.isDisabled(this)) return false;
 

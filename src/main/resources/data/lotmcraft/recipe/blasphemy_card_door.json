@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:apprentice"
+    },
+    {
+      "item": "lotmcraft:trickmaster"
+    },
+    {
+      "item": "lotmcraft:astrologer"
+    },
+    {
+      "item": "lotmcraft:scribe"
+    },
+    {
+      "item": "lotmcraft:traveler_complete_formula"
+    },
+    {
+      "item": "lotmcraft:secrets_sorcerer_complete_formula"
+    },
+    {
+      "item": "lotmcraft:wanderer_complete_formula"
+    },
+    {
+      "item": "lotmcraft:planeswalker_complete_formula"
+    },
+    {
+      "item": "lotmcraft:key_of_stars_complete_formula"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_door",
+    "count": 1
+  }
+}

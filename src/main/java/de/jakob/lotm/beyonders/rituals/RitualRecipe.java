@@ -30,13 +30,28 @@ public record  RitualRecipe(
         return backlash != null && backlash.type() != null ? backlash : new Backlash("spiritual_recoil", 3);
     }
 
+    /** {@code count} 0 = qualquer quantidade desse item */
     public record Sacrifice(String item, int count) {}
 
-    public record Honorific(List<String> lines) {}
+    /** {@code translated}: as mesmas linhas em português (a mesa aceita as duas) */
+    public record Honorific(List<String> lines, List<String> translated) {}
 
+    /** Compara sem maiúsculas, acentos, vírgulas e pontos */
+    private static List<String> normalized(List<String> lines) {
+        return lines.stream().map(s -> java.text.Normalizer.normalize(s.toLowerCase().strip(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").replace(",", "").replace(".", "").replaceAll("\\s+", " ")).toList();
+    }
+
+    /** {@code pathway}: só Beyonders desse Caminho podem fazer o ritual (vazio = qualquer um) */
     public record Conditions(
-            int minSequence
+            int minSequence,
+            String pathway
     ) {}
+
+    /** Se o ritual é exclusivo de um Caminho, só esse Caminho pode fazê-lo */
+    public boolean allowsPathway(String pathway) {
+        return this.conditions.pathway() == null || this.conditions.pathway().isEmpty() || this.conditions.pathway().equals(pathway);
+    }
 
     public record ParticleColor(
             float r,
@@ -56,7 +71,20 @@ public record  RitualRecipe(
             int sequence,
             List<String> honorificLines
     ) {
+        return matches(candle, sacrifices, sequence, honorificLines, null);
+    }
+
+    public boolean matches(
+            ItemStack candle,
+            List<ItemStack> sacrifices,
+            int sequence,
+            List<String> honorificLines,
+            String pathway
+    ) {
         if (sequence > this.conditions.minSequence()) {
+            return false;
+        }
+        if (pathway != null && !allowsPathway(pathway)) {
             return false;
         }
 
@@ -86,13 +114,24 @@ public record  RitualRecipe(
             }
         } else {
             Map<String, Integer> providedSacrifices = new HashMap<>();
-            for (ItemStack sacrifice : sacrifices) {
+            java.util.List<ItemStack> remaining = new java.util.ArrayList<>(sacrifices);
+            // quantidade livre: qualquer pilha desse item serve
+            for (Sacrifice requiredSacrifice : this.sacrifices) {
+                if (requiredSacrifice.count() != 0) continue;
+                ItemStack found = remaining.stream()
+                        .filter(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(requiredSacrifice.item()))
+                        .findFirst().orElse(null);
+                if (found == null) return false;
+                remaining.remove(found);
+            }
+            for (ItemStack sacrifice : remaining) {
                 String key = BuiltInRegistries.ITEM.getKey(sacrifice.getItem()) + "|" + sacrifice.getCount();
                 providedSacrifices.merge(key, 1, Integer::sum);
             }
 
             Map<String, Integer> requiredSacrifices = new HashMap<>();
             for (Sacrifice requiredSacrifice : this.sacrifices) {
+                if (requiredSacrifice.count() == 0) continue;
                 String key = requiredSacrifice.item() + "|" + requiredSacrifice.count();
                 requiredSacrifices.merge(key, 1, Integer::sum);
             }
@@ -102,9 +141,11 @@ public record  RitualRecipe(
             }
         }
 
-        if (!honorificLines.stream()
-                .map(s -> s.toLowerCase().strip().replace(",", "").replace(".", "")).toList()
-                .equals(this.honorific.lines().stream().map(s -> s.toLowerCase().strip().replace(",", "").replace(".", "")).toList())) {
+        // o nome honorífico vale em inglês ou em português
+        List<String> typed = normalized(honorificLines);
+        boolean english = typed.equals(normalized(this.honorific.lines()));
+        boolean portuguese = this.honorific.translated() != null && typed.equals(normalized(this.honorific.translated()));
+        if (!english && !portuguese) {
             return false;
         }
         return true;

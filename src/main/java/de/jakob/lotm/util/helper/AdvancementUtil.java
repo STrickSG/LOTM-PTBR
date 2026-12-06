@@ -1,6 +1,7 @@
 package de.jakob.lotm.util.helper;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.addons.rituals.RitualChecks;
 import de.jakob.lotm.addons.rituals.RitualEffectHandlerEvent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
@@ -50,11 +51,21 @@ public class AdvancementUtil {
     private static final Map<UUID, Long> environmentImmunity = new ConcurrentHashMap<>();
     private static final int IMMUNITY_GRACE_TICKS = 100;
 
+    /** Está no meio de um avanço agora (bebeu a poção e a ascensão ainda não acabou) */
+    public static boolean isAdvancing(UUID entity) {
+        return activeAdvancements.containsKey(entity);
+    }
+
+    /** Os grupos de caminhos vizinhos (a Roda da Fortuna é um caminho solo) */
     private static final List<HashSet<String>> PATHWAY_DOMAINS = List.of(
             new HashSet<>(Set.of("fool", "error", "door")),
+            new HashSet<>(Set.of("visionary", "sun", "tyrant", "white_tower", "hanged_man")),
+            new HashSet<>(Set.of("darkness", "death", "twilight_giant")),
             new HashSet<>(Set.of("red_priest", "demoness")),
-            new HashSet<>(Set.of("sun", "tyrant", "visionary","hanged_man")),
-            new HashSet<>(Set.of("darkness", "death", "twilight_giant"))
+            new HashSet<>(Set.of("mother", "moon")),
+            new HashSet<>(Set.of("abyss", "chained")),
+            new HashSet<>(Set.of("black_emperor", "justiciar")),
+            new HashSet<>(Set.of("hermit", "paragon"))
     );
 
 
@@ -211,10 +222,13 @@ public class AdvancementUtil {
         boolean secondNonAdjacent =
                 potionOutcome == PathwayConflicts.Outcome.MORE_NON_ADJACENT;
 
-        boolean adjacentSwitch = prevSequence <= 5
+        // troca de caminho: só para um vizinho, do 5 para o 4, do 4 para o 3 ou do 3 para o 2,
+        // e no máximo duas vezes, com uma Sequência de intervalo (5→4 e depois 3→2)
+        boolean adjacentSwitch = prevSequence >= 3 && prevSequence <= 5
                 && sequence == prevSequence - 1
                 && (PathwayConflicts.adjacent(prevPathway, pathway)
-                || sameDomain(prevPathway, pathway));
+                || sameDomain(prevPathway, pathway))
+                && canSwitchAgain(entity, prevSequence);
 
         double failureChance;
 
@@ -243,6 +257,8 @@ public class AdvancementUtil {
         } else {
             failureChance = adjacentSwitch ? 0.0 : 1.0;
         }
+        // uma troca proibida a Cogitação não salva
+        if (failureChance >= 1.0) NO_RESCUE.add(entity.getUUID());
 
         Runnable onSuccess = adjacentSwitch
                 ? () -> playerMap.recordPathwaySwitch(entity, prevSequence, prevPathway)
@@ -302,8 +318,16 @@ public class AdvancementUtil {
     private static void executeAdvancement(LivingEntity entity, String pathway, int sequence,
                                            double failureChance, Runnable onSuccessPreSet, Runnable onSuccessPostSet) {
         if(entity instanceof ServerPlayer player) {
-            if (hasRitual(sequence)) {
+            if (hasRitual(pathway, sequence)) {
                 var component = player.getData(ModAttachments.RITUALS.get());
+
+                // sem o pergaminho do ritual ou a Carta da Blasfêmia na Sequência certa, o ritual não vale
+                if (!RitualChecks.knowsRitual(player, pathway, sequence)) {
+                    component.setCompleted(false);
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("lotmcraft.ritual.unknown").withColor(0xFF7A7A), false);
+                }
+                // rituais feitos na hora de beber a poção são conferidos agora
+                else if (RitualChecks.completedWhileDrinking(player, pathway, sequence)) component.setCompleted(true);
 
                 if(entity.level() instanceof ServerLevel level) {
                     if(level.getGameRules().getBoolean(ModGameRules.APPLY_RITUALS)) {
@@ -376,7 +400,8 @@ public class AdvancementUtil {
     private static void scheduleAdvancementEffects(LivingEntity entity, String pathway, int duration, int sequence) {
         sendAscension(entity, pathway, sequence, duration, AscensionVisualPacket.START);
         grantEnvironmentImmunity(entity, duration);
-        scheduleFloating(entity, duration);
+        // o jogador só levita na apoteose (avanço para a Sequência 0)
+        if (sequence == 0 && getSequence(entity) > 0) scheduleFloating(entity, duration);
         scheduleThirdPerson(entity, duration);
         scheduleRandomDamage(entity, duration, sequence);
     }
@@ -405,6 +430,7 @@ public class AdvancementUtil {
      * salvar é de 50%, subindo até 90% para quem cogitou o tempo todo.
      */
     private static boolean savedByCogitation(LivingEntity entity) {
+        if (NO_RESCUE.remove(entity.getUUID())) return false;
         int[] c = COGITATION.get(entity.getUUID());
         if (c == null || entity.getServer() == null) return false;
         int elapsed = Math.max(1, entity.getServer().getTickCount() - c[0]);
@@ -441,6 +467,43 @@ public class AdvancementUtil {
                     entity.getId(), ChangePlayerPerspectivePacket.PERSPECTIVE.THIRD.getValue()));
         }
     }
+
+    /** Os caminhos vizinhos (do mesmo grupo), sem o próprio */
+    public static Set<String> neighbors(String pathway) {
+        for (HashSet<String> domain : PATHWAY_DOMAINS) {
+            if (domain.contains(pathway)) {
+                Set<String> out = new HashSet<>(domain);
+                out.remove(pathway);
+                return out;
+            }
+        }
+        return Set.of();
+    }
+
+    /**
+     * Até duas trocas de caminho, com uma Sequência de intervalo entre elas: quem trocou do 5 para o 4
+     * só pode trocar de novo do 3 para o 2 (ex.: Caçador 5 → Demônia 4 … Demônia 3 → Caçador 2).
+     */
+    private static boolean canSwitchAgain(LivingEntity entity, int fromSequence) {
+        String[] history = BeyonderData.getPathwayHistory(entity);
+        String current = getPathway(entity);
+        int switches = 0, lastFrom = Integer.MAX_VALUE;
+        String below = current;                     // o caminho na Sequência logo abaixo da que está sendo olhada
+        for (int i = Math.min(fromSequence, 9); i <= 9; i++) {
+            String at = history != null && i < history.length && history[i] != null && !history[i].isEmpty() ? history[i] : (i == fromSequence ? current : null);
+            if (at == null) continue;
+            if (i > fromSequence && below != null && !at.equals(below)) {
+                switches++;
+                lastFrom = Math.min(lastFrom, i);   // trocou ao sair da Sequência i
+            }
+            below = at;
+        }
+        if (switches == 0) return true;
+        return switches == 1 && fromSequence <= lastFrom - 2;
+    }
+
+    /** Ascensões que não podem dar certo: a Cogitação não salva */
+    private static final Set<UUID> NO_RESCUE = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static boolean sameDomain(String pathway1, String pathway2) {
         for (HashSet<String> domain : PATHWAY_DOMAINS) {

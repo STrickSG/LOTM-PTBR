@@ -77,7 +77,7 @@ public final class ParasiteAbilityAccess {
         Set<PassiveAbility> before = GRANTED_PASSIVES.getOrDefault(player.getUUID(), Set.of());
         for (PassiveAbility passive : before) {
             if (now.contains(passive)) continue;
-            passive.invalidateCache(player);
+            passive.invalidateOwnCache(player);
             if (!passive.shouldApplyTo(player)) passive.onPassiveAbilityRemoved(player, player.serverLevel());
         }
         if (now.isEmpty()) GRANTED_PASSIVES.remove(player.getUUID());

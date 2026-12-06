@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.core;
 import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazedSoul;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncToggleAbilityPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -11,7 +12,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -118,7 +122,9 @@ public abstract class ToggleAbility extends Ability {
             return activeAbilities.containsKey(entity.getUUID()) && activeAbilities.get(entity.getUUID()).contains(this);
         }
         else {
-            return activeAbilitiesClientCache.containsKey(entity.getUUID()) && activeAbilitiesClientCache.get(entity.getUUID()).contains(this);
+            // Must read the client cache: the server map is empty on a remote client
+            Set<ToggleAbility> cached = activeAbilitiesClientCache.get(entity.getUUID());
+            return cached != null && cached.contains(this);
         }
     }
 
@@ -161,4 +167,15 @@ public abstract class ToggleAbility extends Ability {
         abilities.addAll(newAbilities);
         activeAbilities.put(entity.getUUID(), abilities);
     }
+
+    @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
+    public static class LifecycleHandler {
+        @SubscribeEvent
+        public static void onServerStopped(ServerStoppedEvent event) {
+            // Same behaviour as a dedicated server restart: nothing stays toggled on. In singleplayer this
+            // map outlives the integrated server and kept the old world's toggles ticking in the next one.
+            activeAbilities.clear();
+        }
+    }
+
 }

@@ -34,7 +34,7 @@ public class SanityComponent {
 
     public void setSanityAndSync(float sanity, LivingEntity entity) {
         float maxSanity = maxSanityFor(entity);
-        this.sanity = Math.clamp(sanity, 0.0f, maxSanity);
+        this.sanity = anchored(Math.clamp(sanity, 0.0f, maxSanity), this.sanity, entity);
 
         if (entity instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new SyncSanityPacket(this.sanity, entity.getId()));
@@ -74,6 +74,7 @@ public class SanityComponent {
         float maxSanity = maxSanityFor(entity);
         if (this.sanity > maxSanity) this.sanity = maxSanity;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
+        this.sanity = anchored(this.sanity, before, entity);
         MentalHealth.onSanityChange(entity, before, amount, restoresMind);
 
         if (entity instanceof ServerPlayer player) {
@@ -88,6 +89,7 @@ public class SanityComponent {
         float maxSanity = maxSanityFor(entity);
         if (this.sanity > maxSanity) this.sanity = maxSanity;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
+        this.sanity = anchored(this.sanity, before, entity);
         MentalHealth.onSanityChange(entity, before, amount, true);
 
         if (entity instanceof ServerPlayer player) {
@@ -132,6 +134,7 @@ public class SanityComponent {
         float maxSanitySeq = maxSanityFor(entity);
         if (this.sanity > maxSanitySeq) this.sanity = maxSanitySeq;
         else if (this.sanity < 0.0f) this.sanity = 0.0f;
+        this.sanity = anchored(this.sanity, before, entity);
         MentalHealth.onSanityChange(entity, before, amount, true);
 
         if (entity instanceof ServerPlayer player) {
@@ -141,6 +144,15 @@ public class SanityComponent {
 
     public void decreaseSanityWithSequenceDifference(float amount, LivingEntity entity, int casterSequence, int targetSequence) {
         increaseSanityWithSequenceDifference(-amount, entity, casterSequence, targetSequence);
+    }
+
+    /**
+     * Âncoras (fiéis): a sanidade não cai abaixo do piso dos fiéis.
+     * Se já estava abaixo dele, só não cai mais do que já estava.
+     */
+    private static float anchored(float sanity, float before, LivingEntity entity) {
+        float floor = Math.min(de.jakob.lotm.addons.rituals.Believers.anchorFloor(entity), before);
+        return Math.max(sanity, floor);
     }
 
     private float getSanityDifferenceMultiplier(int casterSequence, int targetSequence) {

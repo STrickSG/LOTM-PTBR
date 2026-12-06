@@ -5,7 +5,6 @@ import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.data.PathwayInfos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,7 +39,9 @@ public class BeyonderCharacteristicItem extends Item {
 
     @Override
     public @NotNull Component getName(ItemStack stack) {
-        return Component.literal(PathwayInfos.getSequenceNameByRegisteredItemName(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().replace("_characteristic", "")) + " ").append(Component.translatable("lotm.beyonder_characteristic")).append(
+        // One translatable format keeps the word order right in every language ("Seer Beyonder Characteristic")
+        String sequenceName = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().replace("_characteristic", "");
+        return Component.translatable("lotm.beyonder_characteristic.named", Component.translatable("lotm.sequence." + sequenceName)).append(
                 Component.literal(" (").append(Component.translatable("lotm.sequence")).append(Component.literal(" " + getSequence() + ")")));
     }
 
@@ -64,6 +65,18 @@ public class BeyonderCharacteristicItem extends Item {
         if (!ForeignCharacteristics.isFullyDigested(serverPlayer)) return InteractionResultHolder.fail(stack);
         int seq = beChar.getSequence();
         String path = beChar.getPathway();
+
+        // um Anjo (Seq 1) consome a de Sequência 1 de um caminho vizinho: não muda de caminho,
+        // só ganha as habilidades e passivas dessa Sequência do vizinho (e o peso dela na corrupção)
+        if (seq == 1 && player instanceof net.minecraft.server.level.ServerPlayer sp
+                && de.jakob.lotm.addons.characteristics.NeighborCharacteristics.canAbsorb(sp, path)
+                && BeyonderData.getDigestionProgress(player) == 1.0) {
+            de.jakob.lotm.addons.characteristics.NeighborCharacteristics.add(sp, path);
+            BeyonderData.setDigestionProgress(player, 0);
+            player.setItemInHand(hand, ItemStack.EMPTY);
+            return InteractionResultHolder.success(ItemStack.EMPTY);
+        }
+
         boolean withinRank = seq >= BeyonderData.getSequence(player) && seq >= 1;
         if (withinRank && PathwayConflicts.matchesHistory(serverPlayer, path, seq)) {
             var stacks = BeyonderData.getCharStacks(player);

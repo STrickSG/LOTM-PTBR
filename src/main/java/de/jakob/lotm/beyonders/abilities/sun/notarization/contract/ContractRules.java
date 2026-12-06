@@ -1,4 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.sun.notarization.contract;
+import de.jakob.lotm.util.LotmText;
+
 
 public final class ContractRules {
     private ContractRules() {}

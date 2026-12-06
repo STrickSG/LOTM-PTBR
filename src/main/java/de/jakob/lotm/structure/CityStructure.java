@@ -1,5 +1,8 @@
 package de.jakob.lotm.structure;
 
+import com.mojang.datafixers.util.Either;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -103,6 +106,8 @@ public class CityStructure extends Structure {
         return TerrainFitting.place(context, this.startPool, this.startJigsawName, this.size,
                 this.maxDistanceFromCenter, this.dimensionPadding, this.liquidSettings, fit);
     }
+
+    private static final int MAX_HEIGHT_DIFFERENCE = 8;
 
     @Override
     public StructureType<?> type() {

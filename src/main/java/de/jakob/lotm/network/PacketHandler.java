@@ -127,6 +127,48 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                de.jakob.lotm.addons.church.ChurchMembersPacket.TYPE,
+                de.jakob.lotm.addons.church.ChurchMembersPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.church.ChurchMembersPacket::handle
+        );
+
+        registrar.playToClient(
+                de.jakob.lotm.addons.church.OpenChurchPacket.TYPE,
+                de.jakob.lotm.addons.church.OpenChurchPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.church.OpenChurchPacket::handle
+        );
+
+        registrar.playToClient(
+                de.jakob.lotm.addons.subconscious.DreamMindPacket.TYPE,
+                de.jakob.lotm.addons.subconscious.DreamMindPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.subconscious.DreamMindPacket::handle
+        );
+
+        registrar.playToClient(
+                de.jakob.lotm.addons.rituals.DisguiseCitizenWindowPacket.TYPE,
+                de.jakob.lotm.addons.rituals.DisguiseCitizenWindowPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.rituals.DisguiseCitizenWindowPacket::handle
+        );
+
+        registrar.playToClient(
+                de.jakob.lotm.addons.rituals.DisguiseSyncPacket.TYPE,
+                de.jakob.lotm.addons.rituals.DisguiseSyncPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.rituals.DisguiseSyncPacket::handle
+        );
+
+        registrar.playToClient(
+                de.jakob.lotm.beyonders.abilities.door.passives.SpiritCoordinatesPacket.TYPE,
+                de.jakob.lotm.beyonders.abilities.door.passives.SpiritCoordinatesPacket.STREAM_CODEC,
+                de.jakob.lotm.beyonders.abilities.door.passives.SpiritCoordinatesPacket::handle
+        );
+
+        registrar.playToClient(
+                de.jakob.lotm.addons.colonies.MarionetteSkinPacket.TYPE,
+                de.jakob.lotm.addons.colonies.MarionetteSkinPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.colonies.MarionetteSkinPacket::handle
+        );
+
+        registrar.playToClient(
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.TYPE,
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.error.ErrorSyncPacket::handle
@@ -154,6 +196,12 @@ public class PacketHandler {
                 SyncDimensionSightPacket.TYPE,
                 SyncDimensionSightPacket.STREAM_CODEC,
                 SyncDimensionSightPacket::handle
+        );
+
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.ParticleBatchPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.ParticleBatchPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.ParticleBatchPacket::handle
         );
 
         registrar.playToClient(
@@ -644,6 +692,18 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.VisionTargetPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.VisionTargetPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.VisionTargetPacket::handle
+        );
+
+        registrar.playToClient(
+                de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.TYPE,
+                de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket::handle
+        );
+
+        registrar.playToClient(
                 SyncSpiritVisionAbilityPacket.TYPE,
                 SyncSpiritVisionAbilityPacket.STREAM_CODEC,
                 SyncSpiritVisionAbilityPacket::handle
@@ -987,6 +1047,18 @@ public class PacketHandler {
                 de.jakob.lotm.network.packets.toServer.CohortActionPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toServer.CohortActionPacket::handle);
 
+        registrar.playToServer(
+                de.jakob.lotm.addons.church.ChurchActionPacket.TYPE,
+                de.jakob.lotm.addons.church.ChurchActionPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.church.ChurchActionPacket::handle
+        );
+
+
+        registrar.playToServer(
+                de.jakob.lotm.addons.subconscious.DreamActionPacket.TYPE,
+                de.jakob.lotm.addons.subconscious.DreamActionPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.subconscious.DreamActionPacket::handle
+        );
 
         registrar.playToServer(
                 de.jakob.lotm.network.packets.error.ErrorActionPacket.TYPE,
@@ -1549,6 +1621,12 @@ public class PacketHandler {
                 SyncArtifactAbilityWheel.TYPE,
                 SyncArtifactAbilityWheel.STREAM_CODEC,
                 SyncArtifactAbilityWheel::handle
+        );
+
+        registrar.playToServer(
+                de.jakob.lotm.addons.characteristics.RequestAscensionPacket.TYPE,
+                de.jakob.lotm.addons.characteristics.RequestAscensionPacket.STREAM_CODEC,
+                de.jakob.lotm.addons.characteristics.RequestAscensionPacket::handle
         );
 
         registrar.playToServer(

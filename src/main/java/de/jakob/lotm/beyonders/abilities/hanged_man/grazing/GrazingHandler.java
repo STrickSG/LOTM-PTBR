@@ -560,11 +560,11 @@ public final class GrazingHandler {
         if (now.equals(before)) return;
         for (PassiveAbility passive : before) {
             if (now.contains(passive)) continue;
-            passive.invalidateCache(player);
+            passive.invalidateOwnCache(player);
             if (!passive.shouldApplyTo(player)) passive.onPassiveAbilityRemoved(player, player.serverLevel());
         }
         for (PassiveAbility passive : now) {
-            if (!before.contains(passive)) passive.invalidateCache(player);
+            if (!before.contains(passive)) passive.invalidateOwnCache(player);
         }
         if (now.isEmpty()) GRANTED_PASSIVES.remove(player.getUUID());
         else GRANTED_PASSIVES.put(player.getUUID(), now);

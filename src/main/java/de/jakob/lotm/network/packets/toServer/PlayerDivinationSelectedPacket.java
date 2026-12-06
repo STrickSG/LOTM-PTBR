@@ -3,6 +3,8 @@ package de.jakob.lotm.network.packets.toServer;
 import de.jakob.lotm.beyonders.abilities.abyss.CorruptingVoiceAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.GolemHandler;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
+import de.jakob.lotm.util.LotmText;
+
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
@@ -89,7 +91,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
                 .getPlayer(packet.selectedPlayerUuid);
 
         if(targetPlayer == null){
-            player.sendSystemMessage(Component.literal("§cPlayer not found"));
+            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.player_not_found", "§cPlayer not found"));
             return;
         }
 
@@ -102,7 +104,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         }
 
         if (!(player.level().dimension() == targetPlayer.level().dimension())) {
-            player.sendSystemMessage(Component.literal("§cPlayer not found"));
+            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.player_not_found", "§cPlayer not found"));
             return;
         }
 
@@ -130,7 +132,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
                 .getPlayer(packet.selectedPlayerUuid);
 
         if (targetPlayer != null && CombatAuthorityAbility.blocksDivination(player, targetPlayer)) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.combat_authority.divination_blocked"));
+            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("ability.lotmcraft.combat_authority.divination_blocked"));
             return;
         }
 
@@ -163,7 +165,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         if (de.jakob.lotm.beyonders.abilities.error.handler.DeceitHandler.handleDivination(player, targetPlayer)) return;
 
         if (targetPlayer == null || !(player.level().dimension() == targetPlayer.level().dimension())) {
-            player.sendSystemMessage(Component.literal("§cPlayer not found"));
+            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.player_not_found", "§cPlayer not found"));
             return;
         }
 
@@ -173,7 +175,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
 
         int divinationDifference = 3 + DivinationUtil.getDivinationPower(player) - DivinationUtil.getConcealmentPower(targetPlayer);
         if (divinationDifference <= 0){
-            player.sendSystemMessage(Component.literal("§cDivination failed"));
+            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
             if(playerSequence < 4 && targetSequence > 3){
                 player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 200, 2));
             }
@@ -199,13 +201,13 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             };
 
         if (distance >= maxDistance) {
-            player.sendSystemMessage(Component.literal("§cPlayer is very far from you"));
+            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.player_is_very_far_from_you", "§cPlayer is very far from you"));
             return;
         }
 
         if (divinationDifference < 4){
             if(playerSequence < 4 && targetSequence > 3){
-                player.sendSystemMessage(Component.literal("§cDivination failed"));
+                de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
                 return;
             }
             CorruptingVoiceAbility.onDivination(player, targetPlayer);

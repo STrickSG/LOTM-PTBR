@@ -2,6 +2,7 @@ package de.jakob.lotm.attachments;
 
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.DisableAbilityUsageForTimePacket;
+import de.jakob.lotm.util.scheduling.ClientScheduler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -102,6 +103,11 @@ public class DisabledAbilitiesComponent implements INBTSerializable<CompoundTag>
     public boolean isAbilityUsageDisabled() {
         pruneTimed();
         return !hasAllAbilitiesDisabled.isEmpty() || !timedAllDisabled.isEmpty();
+    }
+
+    /** Whether this specific cause is currently disabling abilities. */
+    public boolean isAbilityUsageDisabledBy(String cause) {
+        return hasAllAbilitiesDisabled.containsKey(cause);
     }
 
     public boolean isSpecificAbilityDisabled(String ability) {
