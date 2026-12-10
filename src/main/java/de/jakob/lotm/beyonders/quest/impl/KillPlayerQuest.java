@@ -109,7 +109,7 @@ public class KillPlayerQuest extends Quest {
             targetName = data.map(StoredData::trueName).orElse(targetUuid.toString());
         }
 
-        return Component.translatable("lotm.quest.impl." + id + ".description").append(LotmText.f("lotmcraft.text.target", " Target: %s", targetName));
+        return Component.translatable("lotm.quest.impl." + id + ".description").append(Component.translatableWithFallback("lotmcraft.text.target", " Target: %s", String.valueOf(targetName)));
     }
 
 

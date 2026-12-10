@@ -86,7 +86,7 @@ public class CorrosionAbility extends Ability {
             corrupted++;
 
             if (target instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(Component.literal("§8Dark, greedy thoughts cloud your mind…"));
+                sp.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.corrosion_ability.dark_greedy_thoughts_cloud_your_mind", "§8Dark, greedy thoughts cloud your mind…"));
             }
         }
         serverLevel.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
@@ -96,8 +96,7 @@ public class CorrosionAbility extends Ability {
                 30, RADIUS * 0.4, 0.5, RADIUS * 0.4, 0.01);
 
         if (entity instanceof ServerPlayer caster && (damaged > 0 || corrupted > 0)) {
-            caster.sendSystemMessage(Component.literal(
-                    "§5Corrosion: §f" + damaged + " hit, §5" + corrupted + " corrupted."));
+            caster.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.corrosion_ability.corrosion_s_hit_s_corrupted", "§5Corrosion: §f%s hit, §5%s corrupted.", String.valueOf(damaged), String.valueOf(corrupted)));
         }
     }
 
@@ -134,8 +133,7 @@ public class CorrosionAbility extends Ability {
         if (attacker instanceof ServerPlayer sp) {
             CorrosionUtil.forcePlayerAction(sp, sl);
             event.setAmount(event.getAmount()/2);
-            sp.sendSystemMessage(Component.literal(
-                    "§8You can't focus, the thought slips away…"));
+            sp.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.corrosion_ability.you_can_t_focus_the_thought", "§8You can't focus, the thought slips away…"));
 
             LivingEntity victim = event.getEntity();
             sl.sendParticles(ParticleTypes.SMOKE,

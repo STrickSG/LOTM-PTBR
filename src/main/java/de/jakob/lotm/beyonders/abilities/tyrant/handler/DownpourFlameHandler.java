@@ -128,7 +128,7 @@ public final class DownpourFlameHandler {
                 if (player == owner || player.isSpectator()) continue;
                 boolean underRain = player.distanceToSqr(center) <= RADIUS * RADIUS || (global && level.isRainingAt(player.blockPosition().above()));
                 if (!underRain) continue;
-                felt.add(player.getName().getString() + " (" + direction(player.getBlockX() - owner.getBlockX(), player.getBlockZ() - owner.getBlockZ()) + ", " + (int) player.distanceTo(owner) + "m)");
+                felt.add(player.getName().getString() + " (" + de.jakob.lotm.util.LotmText.tr(direction(player.getBlockX() - owner.getBlockX(), player.getBlockZ() - owner.getBlockZ())) + ", " + (int) player.distanceTo(owner) + "m)");
             }
             if (felt.isEmpty()) continue;
             owner.sendSystemMessage(Component.translatable("ability.lotmcraft.torrential_downpour.sense", String.join(", ", felt)).withColor(0xFF1e78ff));

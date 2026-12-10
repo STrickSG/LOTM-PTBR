@@ -45,7 +45,7 @@ public class ContractBuilderConverter {
         if (!caster.getInventory().add(contractItem)) {
             caster.drop(contractItem, false);
         }
-        AbilityUtil.sendActionBar(caster, Component.literal(data.hasBothParties() ? LotmText.t("lotmcraft.text.contract_formed", "Contract formed.") : LotmText.t("lotmcraft.text.contract_created_right_click_players_to", "Contract created — right-click players to assign the open roles.")).withColor(0x9932cc)
+        AbilityUtil.sendActionBar(caster, (data.hasBothParties() ? Component.translatableWithFallback("lotmcraft.text.contract_formed", "Contract formed.") : Component.translatableWithFallback("lotmcraft.text.contract_created_right_click_players_to", "Contract created — right-click players to assign the open roles.")).withColor(0x9932cc)
         );
     }
     static Result match(List<BuilderToken> t) {

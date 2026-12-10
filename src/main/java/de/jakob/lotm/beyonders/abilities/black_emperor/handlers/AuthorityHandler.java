@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor.handlers;
 
+import net.minecraft.network.chat.Component;
+
 import de.jakob.lotm.LOTMCraft;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
@@ -77,7 +79,7 @@ public final class AuthorityHandler {
             event.setAmount(0f);
             ABOLISHED.put(victim.getUUID(), abolished.consume());
             AuthoritySupport.negationBurst(victim);
-            AuthoritySupport.bar(victim, "Consequence abolished.");
+            AuthoritySupport.bar(victim, Component.translatableWithFallback("lotmcraft.msg.authority_handler.consequence_abolished", "Consequence abolished."));
             return;
         }
 
@@ -97,14 +99,14 @@ public final class AuthorityHandler {
                     resolvingRedirect = false;
                 }
                 AuthoritySupport.negationBurst(attacker);
-                AuthoritySupport.bar(attacker, "Cause and effect reverse. Your own blow returns.");
+                AuthoritySupport.bar(attacker, Component.translatableWithFallback("lotmcraft.msg.authority_handler.cause_and_effect_reverse_your_own", "Cause and effect reverse. Your own blow returns."));
             }
             return;
         }
 
         if (attackerEntity instanceof LivingEntity attacker && active(NULLIFIED, attacker) != null) {
             event.setAmount(0f);
-            AuthoritySupport.bar(attacker, "Your attack was defined as nothing.");
+            AuthoritySupport.bar(attacker, Component.translatableWithFallback("lotmcraft.msg.authority_handler.your_attack_was_defined_as_nothing", "Your attack was defined as nothing."));
             return;
         }
 

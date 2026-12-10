@@ -29,7 +29,7 @@ public class MinorBlackEmperorCorruptionEffects implements CorruptionEffectProvi
         int extra = Math.max(1, Math.round(price.getCount() * SURCHARGE_FRACTION));
         removeUpTo(player, price, extra);
         player.giveExperiencePoints(-XP_LOSS);
-        player.displayClientMessage(Component.literal("You couldn't resist overpaying.").withStyle(ChatFormatting.DARK_PURPLE), true);
+        player.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.minor_black_emperor_corruption_effects.you_couldn_t_resist_overpaying", "You couldn't resist overpaying.").withStyle(ChatFormatting.DARK_PURPLE), true);
     }
     private static void removeUpTo(ServerPlayer player, ItemStack type, int amount) {
         for (ItemStack stack : player.getInventory().items) {

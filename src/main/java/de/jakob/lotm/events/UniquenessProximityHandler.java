@@ -59,7 +59,7 @@ public class UniquenessProximityHandler {
     }
 
     private static void sendProximityMessage(ServerPlayer player, double distance) {
-        String message;
+        net.minecraft.network.chat.MutableComponent message;
         int color = 0xFFFFFF; // Default white
 
         // Get pathway color if available
@@ -70,19 +70,19 @@ public class UniquenessProximityHandler {
 
         // Determine message based on proximity
         if (distance <= 50) {
-            message = LotmText.t("lotmcraft.text.you_feel_the_uniqueness_very_strongly", "You feel the uniqueness VERY strongly nearby... It's almost within reach!");
+            message = Component.translatableWithFallback("lotmcraft.text.you_feel_the_uniqueness_very_strongly", "You feel the uniqueness VERY strongly nearby... It's almost within reach!");
         } else if (distance <= 100) {
-            message = LotmText.t("lotmcraft.text.you_feel_the_uniqueness_strongly_nearby", "You feel the uniqueness strongly nearby. It draws closer...");
+            message = Component.translatableWithFallback("lotmcraft.text.you_feel_the_uniqueness_strongly_nearby", "You feel the uniqueness strongly nearby. It draws closer...");
         } else if (distance <= 200) {
-            message = LotmText.t("lotmcraft.text.you_sense_the_uniqueness_is_nearby", "You sense the uniqueness is nearby...");
+            message = Component.translatableWithFallback("lotmcraft.text.you_sense_the_uniqueness_is_nearby", "You sense the uniqueness is nearby...");
         } else if (distance <= 350) {
-            message = LotmText.t("lotmcraft.text.you_faintly_feel_the_uniqueness_in", "You faintly feel the uniqueness in this world...");
+            message = Component.translatableWithFallback("lotmcraft.text.you_faintly_feel_the_uniqueness_in", "You faintly feel the uniqueness in this world...");
         } else {
-            message = LotmText.t("lotmcraft.text.you_vaguely_sense_your_uniqueness_exists", "You vaguely sense your uniqueness exists somewhere in this realm...");
+            message = Component.translatableWithFallback("lotmcraft.text.you_vaguely_sense_your_uniqueness_exists", "You vaguely sense your uniqueness exists somewhere in this realm...");
         }
 
         player.sendSystemMessage(
-                Component.literal(message).withColor(color),
+                message.withColor(color),
                 true
         );
     }

@@ -42,7 +42,7 @@ public class SealAbility extends ToggleAbility {
         SealedRegion region = SealRegistry.getByOwner(player.getUUID());
         if (region != null && SealRegistry.isBreached(serverLevel, region)) {
             unseal(player, region);
-            player.sendSystemMessage(Component.literal("Your seal has been breached!").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.your_seal_has_been_breached", "Your seal has been breached!").withStyle(ChatFormatting.RED));
             forceOff(player, serverLevel);
         }
         SealedRegion inside = SealRegistry.getRegionContaining(serverLevel, player.position());
@@ -76,21 +76,21 @@ public class SealAbility extends ToggleAbility {
         if (!(entity instanceof ServerPlayer player) || !(level instanceof ServerLevel serverLevel)) return;
 
         if (SealRegistry.getByOwner(player.getUUID()) != null) {
-            player.sendSystemMessage(Component.literal("You already have an active seal.").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.you_already_have_an_active_seal", "You already have an active seal.").withStyle(ChatFormatting.RED));
             forceOff(player, serverLevel);
             return;
         }
 
         SealedRegion existing = SealRegistry.getRegionContaining(serverLevel, player.position());
         if (existing != null) {
-            player.sendSystemMessage(Component.literal("You cannot seal from inside another seal.").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.you_cannot_seal_from_inside_another", "You cannot seal from inside another seal.").withStyle(ChatFormatting.RED));
             forceOff(player, serverLevel);
             return;
         }
 
         RoomDetector.DetectedRoom room = RoomDetector.detect(serverLevel, player.blockPosition());
         if (room == null) {
-            player.sendSystemMessage(Component.literal("You are not in an enclosed room (min 3x3x2 max 16x16x16).").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.you_are_not_in_an_enclosed", "You are not in an enclosed room (min 3x3x2 max 16x16x16).").withStyle(ChatFormatting.RED));
             forceOff(player, serverLevel);
             return;
         }
@@ -110,8 +110,7 @@ public class SealAbility extends ToggleAbility {
         );
         SealRegistry.add(region);
 
-        player.sendSystemMessage(Component.literal(
-                "Seal established.").withStyle(ChatFormatting.GOLD).append("(" + room.interior().size() + " air blocks)").withStyle(ChatFormatting.GRAY));
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.seal_established", "Seal established.").withStyle(ChatFormatting.GOLD).append(Component.translatableWithFallback("lotmcraft.msg.seal_ability.air_blocks", " (%s air blocks)", String.valueOf(room.interior().size()))).withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -123,7 +122,7 @@ public class SealAbility extends ToggleAbility {
 
     private void unseal(ServerPlayer player, SealedRegion region) {
         SealRegistry.remove(region);
-        player.sendSystemMessage(Component.literal("Seal released.").withStyle(ChatFormatting.GREEN));
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.seal_released", "Seal released.").withStyle(ChatFormatting.GREEN));
     }
 
     private void forceOff(ServerPlayer player, ServerLevel level) {

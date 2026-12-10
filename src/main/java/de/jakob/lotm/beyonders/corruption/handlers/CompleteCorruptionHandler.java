@@ -39,7 +39,7 @@ public final class CompleteCorruptionHandler {
         Long at = doomAt.get(id);
         if (at == null) {
             doomAt.put(id, now + DOOM_TICKS);
-            AbilityUtil.sendActionBar(player, Component.literal("Complete corruption. You have five minutes left.").withColor(0xb04bd6));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.complete_corruption_handler.complete_corruption_you_have_five_minutes", "Complete corruption. You have five minutes left.").withColor(0xb04bd6));
             return;
         }
         if (now >= at) {
@@ -48,7 +48,7 @@ public final class CompleteCorruptionHandler {
             return;
         }
         long secondsLeft = (at - now) / 20;
-        if (secondsLeft == 120 || secondsLeft == 60 || secondsLeft == 30 || secondsLeft == 10) AbilityUtil.sendActionBar(player, Component.literal(secondsLeft + " seconds remain.").withColor(0xb04bd6));
+        if (secondsLeft == 120 || secondsLeft == 60 || secondsLeft == 30 || secondsLeft == 10) AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.complete_corruption_handler.s_seconds_remain", "%s seconds remain.", String.valueOf(secondsLeft)).withColor(0xb04bd6));
     }
     private static String completePathway(CorruptionComponent component) {
         for (Map.Entry<String, CorruptionTier> entry : component.getPermanent().entrySet()) if (entry.getValue() == CorruptionTier.COMPLETE) return entry.getKey();

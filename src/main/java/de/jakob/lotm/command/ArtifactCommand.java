@@ -56,7 +56,7 @@ public class ArtifactCommand {
         String pathway = StringArgumentType.getString(context, "pathway");
         int sequence = IntegerArgumentType.getInteger(context, "sequence");
         if (!BeyonderData.pathwayInfos.containsKey(pathway) || !BeyonderData.implementedPathways.contains(pathway)) {
-            source.sendFailure(Component.literal("Unknown pathway: " + pathway));
+            source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.unknown_pathway_s", "Unknown pathway: %s", String.valueOf(pathway)));
             return 0;
         }
         for (ServerPlayer player : targets) {
@@ -73,7 +73,7 @@ public class ArtifactCommand {
             artifact.set(ModDataComponents.SEALED_ARTIFACT_APPRAISED, true);
             if (!player.getInventory().add(artifact)) player.drop(artifact, false);
         }
-        source.sendSuccess(() -> Component.literal("Gave a " + pathway + " sequence " + sequence + " artifact to " + targets.size() + " player(s)"), true);
+        source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.artifact_command.gave_a_s_sequence_s_artifact", "Gave a %s sequence %s artifact to %s player(s)", String.valueOf(pathway), String.valueOf(sequence), String.valueOf(targets.size())), true);
         return targets.size();
     }
 }

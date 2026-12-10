@@ -38,7 +38,7 @@ public class DoorNormalEffects implements CorruptionEffectProvider {
         player.teleportTo(spot.x, spot.y, spot.z);
         player.fallDistance = 0;
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 0.7f);
-        player.displayClientMessage(Component.literal("Space folds around you...").withStyle(ChatFormatting.DARK_PURPLE), true);
+        player.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.door_normal_effects.space_folds_around_you", "Space folds around you...").withStyle(ChatFormatting.DARK_PURPLE), true);
     }
     @Override
     public void reset(ServerPlayer player) {

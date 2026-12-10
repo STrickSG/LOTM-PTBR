@@ -43,14 +43,14 @@ public final class ContractDisplayBuilder {
         String killer = data.isKillerPartyA() ? safeName(data.partyAName(), LotmText.t("lotmcraft.text.party_a", "Party A")) : safeName(data.partyBName(), LotmText.t("lotmcraft.text.party_b", "Party B"));
         String victim = safeName(data.victimName(), LotmText.t("lotmcraft.text.unknown", "Unknown"));
         builder.line(Component.translatableWithFallback("lotmcraft.text.kills_2", "%s kills %s", String.valueOf(killer), String.valueOf(victim)));
-        builder.line(Component.translatableWithFallback("lotmcraft.text.status", "Status: ").append(Component.literal(data.killPaidOut() ? LotmText.t("lotmcraft.text.kill_complete", "Kill Complete") : LotmText.t("lotmcraft.text.pending_kill", "Pending Kill")).withStyle(data.killPaidOut() ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
+        builder.line(Component.translatableWithFallback("lotmcraft.text.status", "Status: ").append((data.killPaidOut() ? Component.translatableWithFallback("lotmcraft.text.kill_complete", "Kill Complete") : Component.translatableWithFallback("lotmcraft.text.pending_kill", "Pending Kill")).withStyle(data.killPaidOut() ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
         if (data.termAType() != ContractData.TermType.NONE) {
             builder.blank();
             String payer = data.isKillerPartyA() ? safeName(data.partyBName(), LotmText.t("lotmcraft.text.party_b", "Party B")) : safeName(data.partyAName(), LotmText.t("lotmcraft.text.party_a", "Party A"));
             String reward = describeKillReward(data);
             builder.line(Component.translatableWithFallback("lotmcraft.text.paid_by", "Paid by: %s", String.valueOf(payer)).withStyle(ChatFormatting.AQUA));
             builder.line(Component.translatableWithFallback("lotmcraft.text.reward", "Reward: %s", String.valueOf(reward)));
-            builder.line(Component.translatableWithFallback("lotmcraft.text.payment", "Payment: ").append(Component.literal(data.termAFulfilled() ? LotmText.t("lotmcraft.text.paid_2", "Paid") : LotmText.t("lotmcraft.text.pending", "Pending")).withStyle(data.termAFulfilled() ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
+            builder.line(Component.translatableWithFallback("lotmcraft.text.payment", "Payment: ").append((data.termAFulfilled() ? Component.translatableWithFallback("lotmcraft.text.paid_2", "Paid") : Component.translatableWithFallback("lotmcraft.text.pending", "Pending")).withStyle(data.termAFulfilled() ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
         } else {
             builder.blank();
             builder.line(Component.translatableWithFallback("lotmcraft.text.no_payment", "No payment").withStyle(ChatFormatting.GRAY));
@@ -155,7 +155,7 @@ public final class ContractDisplayBuilder {
     }
 
     private static Component statusLine(boolean fulfilled) {
-        return Component.literal(fulfilled ? LotmText.t("lotmcraft.text.fulfilled_2", "Fulfilled") : LotmText.t("lotmcraft.text.pending", "Pending")).withStyle(fulfilled ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
+        return (fulfilled ? Component.translatableWithFallback("lotmcraft.text.fulfilled_2", "Fulfilled") : Component.translatableWithFallback("lotmcraft.text.pending", "Pending")).withStyle(fulfilled ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
     }
     // DURATION
     private static String formatDuration(long ticks) {

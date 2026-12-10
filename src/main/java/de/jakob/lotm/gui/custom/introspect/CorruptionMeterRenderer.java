@@ -50,7 +50,7 @@ public final class CorruptionMeterRenderer {
         pose.pushPose();
         pose.translate(x + SIZE / 2f, y + SIZE, 0);
         pose.scale(0.5f, 0.5f, 1f);
-        g.drawString(font, LABEL, -font.width(LABEL) / 2, 0, 0xFFC9A0FF, false);
+        String label = de.jakob.lotm.util.LotmText.t("lotmcraft.msg.corruption_tab_panel.corruption", "Corruption"); g.drawString(font, label, -font.width(label) / 2, 0, 0xFFC9A0FF, false);
         pose.popPose();
     }
 
@@ -60,25 +60,25 @@ public final class CorruptionMeterRenderer {
     //tooltip
     public static List<Component> tooltip(int sequence) {
         List<Component> lines = new ArrayList<>();
-        lines.add(Component.literal("Corruption Meter: " + Math.round(ClientCorruptionCache.getMeterValue()) + "%").withStyle(ChatFormatting.BOLD).withColor(0xC9A0FF));
+        lines.add(Component.translatableWithFallback("lotmcraft.msg.corruption_meter_renderer.corruption_meter_s", "Corruption Meter: %s%%", String.valueOf(Math.round(ClientCorruptionCache.getMeterValue()))).withStyle(ChatFormatting.BOLD).withColor(0xC9A0FF));
         Map<String, Float> temporary = ClientCorruptionCache.getTemporary();
-        if (temporary.isEmpty()) lines.add(Component.literal("No active corruption").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        if (temporary.isEmpty()) lines.add(Component.translatableWithFallback("lotmcraft.msg.corruption_meter_renderer.no_active_corruption", "No active corruption").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         else temporary.entrySet().stream().sorted(Map.Entry.<String, Float>comparingByValue().reversed()).forEach(e -> lines.add(Component.literal(pathwayName(e.getKey()) + ": " + String.format(Locale.ROOT, "%.1f%%", e.getValue())).withColor(pathwayColor(e.getKey()))));
         lines.add(Component.literal(""));
         lines.add(deathThreshold(sequence));
         float penalty = ClientCorruptionCache.getAdvancementPenalty();
-        if (penalty > 0.0001f) lines.add(Component.literal("Advancement: -" + Math.round(penalty * 100) + "%").withStyle(ChatFormatting.RED));
+        if (penalty > 0.0001f) lines.add(Component.translatableWithFallback("lotmcraft.msg.corruption_meter_renderer.advancement_s", "Advancement: -%s%%", String.valueOf(Math.round(penalty * 100))).withStyle(ChatFormatting.RED));
         return lines;
     }
     //shared text helpers
     public static Component deathThreshold(int sequence) {
-        if (ClientCorruptionCache.isImmune()) return Component.literal("Immune to corruption death").withStyle(ChatFormatting.GREEN);
+        if (ClientCorruptionCache.isImmune()) return Component.translatableWithFallback("lotmcraft.msg.corruption_meter_renderer.immune_to_corruption_death", "Immune to corruption death").withStyle(ChatFormatting.GREEN);
         CorruptionTier survivable = ClientCorruptionCache.getSurvivableTier(sequence);
-        return Component.literal("Resists: " + tierLabel(survivable)).withStyle(survivable == CorruptionTier.NONE ? ChatFormatting.RED : ChatFormatting.GRAY);
+        return Component.translatableWithFallback("lotmcraft.msg.corruption_meter_renderer.resists_s", "Resists: %s", String.valueOf(tierLabel(survivable))).withStyle(survivable == CorruptionTier.NONE ? ChatFormatting.RED : ChatFormatting.GRAY);
     }
     public static String tierLabel(CorruptionTier tier) {
         String n = tier.name().toLowerCase(Locale.ROOT);
-        return Character.toUpperCase(n.charAt(0)) + n.substring(1);
+        return de.jakob.lotm.util.LotmText.t("lotmcraft.corruption.tier." + n, Character.toUpperCase(n.charAt(0)) + n.substring(1));
     }
     public static int tierColor(CorruptionTier tier) {
         return switch (tier) {

@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.corruption.ability;
 
+import net.minecraft.network.chat.Component;
+
 import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
@@ -19,12 +21,12 @@ public final class CorruptionDamageBonus {
     public static float multiplier(LivingEntity entity) {
         return 1f + Math.min(1f, points(entity) / 9f);
     }
-    public static String describe(LivingEntity entity) {
+    public static net.minecraft.network.chat.MutableComponent describe(LivingEntity entity) {
         CorruptionComponent component = CorruptionManager.get(entity);
         CorruptionTier highest = CorruptionTier.NONE;
         for (CorruptionTier tier : component.getPermanent().values()) if (tier.isAbove(highest)) highest = tier;
         if (highest == CorruptionTier.NONE && component.getMeterValue() <= 0f) return null;
         String name = highest.name().charAt(0) + highest.name().substring(1).toLowerCase(Locale.ROOT);
-        return "Corruption: " + (highest == CorruptionTier.NONE ? "None" : name) + " (" + Math.round(component.getMeterValue()) + "%)";
+        return Component.translatableWithFallback("lotmcraft.msg.corruption_damage_bonus.describe", "Corruption: %s (%s%%)", net.minecraft.network.chat.Component.translatableWithFallback("lotmcraft.corruption.tier." + highest.name().toLowerCase(Locale.ROOT), name), String.valueOf(Math.round(component.getMeterValue())));
     }
 }

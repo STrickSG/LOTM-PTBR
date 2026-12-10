@@ -248,7 +248,7 @@ public class DefilingSeedAbility extends SelectableAbility {
                 CompoundTag seed = seeds.getCompound(key);
                 String name = Desire.values()[Mth.clamp(seed.getInt("desire"), 0, 2)].name();
                 String state = seed.getBoolean("sprouted") ? "sprouted" : seed.getFloat("growth") >= 1f ? "READY" : Math.round(seed.getFloat("growth") * 100) + "%";
-                AbilityUtil.sendActionBar(p, Component.literal("Defiling Seed (" + name + "): " + state).withColor(RED));
+                AbilityUtil.sendActionBar(p, Component.translatableWithFallback("lotmcraft.msg.defiling_seed_ability.defiling_seed_s_s", "Defiling Seed (%s): %s", String.valueOf(name), String.valueOf(state)).withColor(RED));
                 break;
             }
         }

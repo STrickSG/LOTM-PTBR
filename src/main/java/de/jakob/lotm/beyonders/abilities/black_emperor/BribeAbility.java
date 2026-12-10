@@ -94,7 +94,7 @@ public class BribeAbility extends SelectableAbility {
 
         ItemStack offhand = entity.getOffhandItem();
         if (offhand.isEmpty()) {
-            entity.sendSystemMessage(Component.literal("You must be holding an item in your off-hand").withStyle(ChatFormatting.RED));
+            entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.bribe_ability.you_must_be_holding_an_item", "You must be holding an item in your off-hand").withStyle(ChatFormatting.RED));
             if(entity instanceof Player player) AbilityUtil.refund(player, this);
             return;
         }
@@ -130,7 +130,7 @@ public class BribeAbility extends SelectableAbility {
         if(BeyonderData.isBeyonder(target)) {
             double chance = BlackEmperorEloquenceAbility.calculateMultiplier(BeyonderData.getSequence(player), BeyonderData.getSequence(target));
             if(RANDOM.nextDouble() > chance) {
-                player.sendSystemMessage(Component.literal("Your bribe attempt failed due to sequence gap").withStyle(ChatFormatting.DARK_GRAY));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.bribe_ability.your_bribe_attempt_failed_due_to", "Your bribe attempt failed due to sequence gap").withStyle(ChatFormatting.DARK_GRAY));
                 return;
             }
 
@@ -195,7 +195,7 @@ public class BribeAbility extends SelectableAbility {
     private static void applyCharm(LivingEntity player, LivingEntity target, ServerLevel level) {
         if(charmed.containsKey(target.getUUID()) || onCharmedCooldown.contains(target.getUUID())) {
             if(player instanceof ServerPlayer serverPlayer) {
-                ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.literal("The entity was charmed already.").withColor(0xFFf980ff));
+                ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.translatableWithFallback("lotmcraft.text.the_entity_was_charmed_already", "The entity was charmed already.").withColor(0xFFf980ff));
                 serverPlayer.connection.send(packet);
                 AbilityUtil.refund(serverPlayer, new BribeAbility("briber_ability"));
             }
@@ -211,8 +211,8 @@ public class BribeAbility extends SelectableAbility {
             charmed.remove(target.getUUID());
         });
 
-        target.sendSystemMessage(Component.literal("You feel yourself being charmed.").withStyle(ChatFormatting.DARK_GRAY));
-        player.sendSystemMessage(Component.literal("You charmed " + target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.bribe_ability.you_feel_yourself_being_charmed", "You feel yourself being charmed.").withStyle(ChatFormatting.DARK_GRAY));
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.bribe_ability.you_charmed_s", "You charmed %s", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
 
         // Force-ally the direct target
         if (RANDOM.nextDouble() < 0.20) {
@@ -230,7 +230,7 @@ public class BribeAbility extends SelectableAbility {
                 if (nearby == target || nearby == player) continue;
                 if(AllyUtil.areAllies(nearby, target)) {
                     AllyUtil.removeAllies(nearby, target);
-                    target.sendSystemMessage(Component.literal("You feel your self compelled to betray " + nearby.getName()).withStyle(ChatFormatting.GOLD));
+                    target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.bribe_ability.you_feel_your_self_compelled_to", "You feel your self compelled to betray %s", String.valueOf(nearby.getName())).withStyle(ChatFormatting.GOLD));
                 }
             }
         }
@@ -240,7 +240,7 @@ public class BribeAbility extends SelectableAbility {
     private static void applyConnection(LivingEntity player, LivingEntity target, ServerLevel level) {
         int duration = 600; // 30s
         BribeConnectionRegistry.link(player, target, duration);
-        player.sendSystemMessage(Component.literal("You established a connection with " + target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.bribe_ability.you_established_a_connection_with_s", "You established a connection with %s", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
         applyTagFor(player, target, CONNECTION_TAG, duration);
     }
 

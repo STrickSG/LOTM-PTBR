@@ -107,7 +107,7 @@ public final class KnowledgeSpiritHandler {
         if (target.getPersistentData().getUUID(INFECT_KEY).equals(diviner.getUUID())) return false;
         target.getPersistentData().remove(INFECT_KEY);
         strike(diviner, "paragon");
-        diviner.sendSystemMessage(Component.literal("§cDivination failed"));
+        diviner.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
         return true;
     }
 
@@ -177,7 +177,7 @@ public final class KnowledgeSpiritHandler {
             int dx = info.x() - diviner.blockPosition().getX();
             int dz = info.z() - diviner.blockPosition().getZ();
             int distance = (int) Math.sqrt((double) dx * dx + (double) dz * dz);
-            return Component.literal(String.format("§5You sense §d%s§5 to the §d%s§5, about §d%d blocks §5away...", name, direction(dx, dz), distance));
+            return Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_distance", "§5You sense §d%s§5 to the §d%s§5, about §d%s blocks §5away...", name, de.jakob.lotm.util.LotmText.trc(direction(dx, dz)), String.valueOf(distance));
         }
         return null;
     }
@@ -188,7 +188,7 @@ public final class KnowledgeSpiritHandler {
     }
 
     private static String direction(int dx, int dz) {
-        if (dx == 0 && dz == 0) return "directly below/above";
+        if (dx == 0 && dz == 0) return de.jakob.lotm.util.LotmText.reg("lotmcraft.text.direction.below_above", "directly below/above");
         double angle = Math.toDegrees(Math.atan2(dz, dx));
         if (angle < 0) angle += 360;
         String[] directions = {"East", "South-East", "South", "South-West", "West", "North-West", "North", "North-East", "East"};

@@ -108,7 +108,7 @@ public class AbilityTheftAbility extends SelectableAbility {
             }
             stolen = CorruptionTransfer.steal(caster, targetPlayer);
         }
-        AbilityUtil.sendActionBar(entity, Component.literal(stolen ? "You take the corruption into yourself." : "The corruption slips away.").withColor(0x6d32a8));
+        AbilityUtil.sendActionBar(entity, (stolen ? Component.translatableWithFallback("lotmcraft.msg.ability_theft_ability.you_take_the_corruption_into_yourself", "You take the corruption into yourself.") : Component.translatableWithFallback("lotmcraft.msg.ability_theft_ability.the_corruption_slips_away", "The corruption slips away.")).withColor(0x6d32a8));
     }
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {

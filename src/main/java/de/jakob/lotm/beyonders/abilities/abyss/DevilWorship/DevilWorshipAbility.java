@@ -148,28 +148,28 @@ public class DevilWorshipAbility extends SelectableAbility {
             return;
         }
         if (!isValidTribute(target)) {
-            say(player, LotmText.t("lotmcraft.text.the_devils_are_not_interested_this", "The Devils are not interested this offering They wish for the blood  of Villagers, Pillagers, Piglins, Beyonder's."), 0xFF124D);
+            say(player, Component.translatableWithFallback("lotmcraft.text.the_devils_are_not_interested_this", "The Devils are not interested this offering They wish for the blood  of Villagers, Pillagers, Piglins, Beyonder's."), 0xFF124D);
             return;
         }
         long now = player.level().getGameTime();
         long remaining = Data.cooldownRemaining(player, now);
         if (remaining > 0) {
-            say(player, LotmText.f("lotmcraft.text.the_devils_will_not_listen_yet", "The Devils will not listen yet. Try again in %s.", formatTicks(remaining)), 0xFF124D);
+            say(player, Component.translatableWithFallback("lotmcraft.text.the_devils_will_not_listen_yet", "The Devils will not listen yet. Try again in %s.", String.valueOf(formatTicks(remaining))), 0xFF124D);
             return;
         }
         Data.setPreferred(player, typeId(target));
         Data.setPleasure(player, 0f);
         Data.setLastSelect(player, now);
-        say(player, LotmText.f("lotmcraft.text.you_offer_the_devils_a_new", "You offer the Devils a new tribute: %s. Their attention vanishes.", target.getType().getDescription().getString()), 0x9932CC);
+        say(player, Component.translatableWithFallback("lotmcraft.text.you_offer_the_devils_a_new", "You offer the Devils a new tribute: %s. Their attention vanishes.", target.getType().getDescription().getString()), 0x9932CC);
     }
     private static void sendStatus(ServerPlayer player) {
         String preferred = Data.preferred(player);
         if (preferred.isEmpty()) {
-            say(player, LotmText.t("lotmcraft.text.you_have_chosen_no_tribute_look", "You have chosen no tribute. Look at a mob and use Select Mob."), 0x9932CC);
+            say(player, Component.translatableWithFallback("lotmcraft.text.you_have_chosen_no_tribute_look", "You have chosen no tribute. Look at a mob and use Select Mob."), 0x9932CC);
             return;
         }
         long remaining = Data.cooldownRemaining(player, player.level().getGameTime());
-        say(player, LotmText.f("lotmcraft.text.tribute_devil_pleasure_swap_available", "Tribute: %s | Devil pleasure: %s%% | Swap available %s", displayName(preferred), Math.round(Data.pleasure(player)), (remaining > 0 ? LotmText.f("lotmcraft.text.in", "in %s", formatTicks(remaining)) : LotmText.t("lotmcraft.text.now", "now"))), 0x9932CC);
+        say(player, Component.translatableWithFallback("lotmcraft.text.tribute_devil_pleasure_swap_available", "Tribute: %s | Devil pleasure: %s%% | Swap available %s", String.valueOf(displayName(preferred)), String.valueOf(Math.round(Data.pleasure(player))), String.valueOf((remaining > 0 ? LotmText.f("lotmcraft.text.in", "in %s", formatTicks(remaining)) : LotmText.t("lotmcraft.text.now", "now")))), 0x9932CC);
     }
     //summon devil
     private static void openSummonMenu(ServerPlayer player) {
@@ -191,21 +191,21 @@ public class DevilWorshipAbility extends SelectableAbility {
             mission = MISSIONS.get(missionIndex);
         }
         if (Data.pleasure(player) < 100f) {
-            say(player, LotmText.f("lotmcraft.text.the_devils_are_not_pleased_enough", "The Devils are not pleased enough to answer (%s%%).", Math.round(Data.pleasure(player))), 0xFF124D);
+            say(player, Component.translatableWithFallback("lotmcraft.text.the_devils_are_not_pleased_enough", "The Devils are not pleased enough to answer (%s%%).", String.valueOf(Math.round(Data.pleasure(player)))), 0xFF124D);
             return;
         }
         if (hasPendingOrActive(player.getUUID())) {
-            say(player, LotmText.t("lotmcraft.text.a_devil_s_projection_still_lingers", "A Devil's projection still lingers. You cannot call another yet."), 0xFF124D);
+            say(player, Component.translatableWithFallback("lotmcraft.text.a_devil_s_projection_still_lingers", "A Devil's projection still lingers. You cannot call another yet."), 0xFF124D);
             return;
         }
         UUID target = null;
         if (mission.needsTarget()) {
             try {
                 ServerPlayer t = player.server.getPlayerList().getPlayer(UUID.fromString(targetUuid));
-                if (t == null || t == player) { say(player, LotmText.t("lotmcraft.text.that_player_cannot_be_found", "That player cannot be found."), 0xFF124D); return; }
+                if (t == null || t == player) { say(player, Component.translatableWithFallback("lotmcraft.text.that_player_cannot_be_found", "That player cannot be found."), 0xFF124D); return; }
                 target = t.getUUID();
             } catch (IllegalArgumentException e) {
-                say(player, LotmText.t("lotmcraft.text.that_player_cannot_be_found", "That player cannot be found."), 0xFF124D);
+                say(player, Component.translatableWithFallback("lotmcraft.text.that_player_cannot_be_found", "That player cannot be found."), 0xFF124D);
                 return;
             }
         }
@@ -219,7 +219,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         }
         boolean escaped = player.getRandom().nextInt(100) < ESCAPE_CHANCE[idx];
         PENDING.put(player.getUUID(), new PendingSummon(player.getUUID(), mission, target, player.server.getTickCount(), DEVIL_SEQUENCE[idx], escaped));
-        say(player, LotmText.f("lotmcraft.text.the_devils_stir_one_will_answer", "The Devils stir. One will answer in %s seconds.", SUMMON_DELAY_TICKS / 20), 0x9932CC);
+        say(player, Component.translatableWithFallback("lotmcraft.text.the_devils_stir_one_will_answer", "The Devils stir. One will answer in %s seconds.", String.valueOf(SUMMON_DELAY_TICKS / 20)), 0x9932CC);
         notifyResponders(player);
     }
 
@@ -260,7 +260,7 @@ public class DevilWorshipAbility extends SelectableAbility {
             ));
     //Factions
     public static final List<Faction> FACTIONS = List.of(
-            new Faction(LotmText.reg("lotmcraft.text.evernight_church", "Evernight Church"), "the Evernight Goddess", "Nighthawks",
+            new Faction(LotmText.reg("lotmcraft.text.evernight_church", "Evernight Church"), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.deity.the_evernight_goddess", "the Evernight Goddess"), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.order.nighthawks", "Nighthawks"),
                     raid(LotmText.reg("lotmcraft.text.raid_the_nighthawks", "Raid the Nighthawks"),
                             LotmText.reg("lotmcraft.text.the_devil_attacks_the_nighthawks", "The Devil attacks the Nighthawks."),
                             50, 10 * 60, List.of(
@@ -289,7 +289,7 @@ public class DevilWorshipAbility extends SelectableAbility {
                                     recipe(80, any(9, 5))
                             ))
             ),
-            new Faction(LotmText.reg("lotmcraft.text.church_of_the_lord_of_storms", "Church of the Lord of Storms"), "the Lord of Storms", "Mandated Punishers",
+            new Faction(LotmText.reg("lotmcraft.text.church_of_the_lord_of_storms", "Church of the Lord of Storms"), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.deity.the_lord_of_storms", "the Lord of Storms"), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.order.mandated_punishers", "Mandated Punishers"),
                     raid(LotmText.reg("lotmcraft.text.raid_the_mandated_punishers", "Raid the Mandated Punishers"),
                             LotmText.reg("lotmcraft.text.the_devil_attacks_the_mandated_punishers", "The Devil attacks the Mandated Punishers."),
                             50, 15 * 60,  List.of(
@@ -318,7 +318,7 @@ public class DevilWorshipAbility extends SelectableAbility {
                                     recipe(80, any(9, 5))
                             ))
             ),
-            new Faction(LotmText.reg("lotmcraft.text.church_of_the_earth_mother", "Church of the Earth Mother"), "the Earth Mother", "Fertility Order",
+            new Faction(LotmText.reg("lotmcraft.text.church_of_the_earth_mother", "Church of the Earth Mother"), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.deity.the_earth_mother", "the Earth Mother"), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.order.fertility_order", "Fertility Order"),
                     raid(LotmText.reg("lotmcraft.text.raid_the_fertility_order", "Raid the Fertility Order"),
                             LotmText.reg("lotmcraft.text.the_devil_attacks_the_fertility_order", "The Devil attacks the Fertility Order."),
                             40, 15 * 60,  List.of(
@@ -347,7 +347,7 @@ public class DevilWorshipAbility extends SelectableAbility {
                                     recipe(80, any(9, 5))
                             ))
             ),
-            new Faction(LotmText.reg("lotmcraft.text.church_of_the_eternal_blazing_sun", "Church of the Eternal Blazing Sun"), "the Eternal Blazing Sun", "Inquisition",
+            new Faction(LotmText.reg("lotmcraft.text.church_of_the_eternal_blazing_sun", "Church of the Eternal Blazing Sun"), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.deity.the_eternal_blazing_sun", "the Eternal Blazing Sun"), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.order.inquisition", "Inquisition"),
                     raid(LotmText.reg("lotmcraft.text.raid_the_inquisition", "Raid the Inquisition"),
                             LotmText.reg("lotmcraft.text.the_devil_attacks_the_inquisition", "The Devil attacks the Inquisition."),
                             60, 10 * 60,  List.of(
@@ -376,7 +376,7 @@ public class DevilWorshipAbility extends SelectableAbility {
                                     recipe(80, any(9, 5))
                             ))
             ),
-            new Faction(LotmText.reg("lotmcraft.text.blood_sanctify_sect", "Blood Sanctify Sect"), "Dark Side of the Universe.", "The Butchers",
+            new Faction(LotmText.reg("lotmcraft.text.blood_sanctify_sect", "Blood Sanctify Sect"), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.deity.dark_side_of_the_universe", "Dark Side of the Universe."), de.jakob.lotm.util.LotmText.reg("lotmcraft.text.order.the_butchers", "The Butchers"),
                     raid(LotmText.reg("lotmcraft.text.raid_the_butchers", "Raid The Butchers"),
                             LotmText.reg("lotmcraft.text.the_devil_attacks_the_butchers", "The Devil attacks the Butchers."),
                             60, 15 * 60,  List.of(
@@ -486,7 +486,7 @@ public class DevilWorshipAbility extends SelectableAbility {
             return LotmText.f("lotmcraft.text.random_sequence", "Random %s%s (Sequence %s%s)", (range.pathway() == null ? "" : prettyPathway(range.pathway()) + " "), what, sequenceText(range), (range.pathway() == null ? LotmText.t("lotmcraft.text.any_pathway", ", any pathway") : ""));
         }
         List<String> parts = new ArrayList<>();
-        for (PathwayRange range : ranges) {parts.add((range.pathway() == null ? "Any" : prettyPathway(range.pathway())) + " " + sequenceText(range));}
+        for (PathwayRange range : ranges) {parts.add((range.pathway() == null ? de.jakob.lotm.util.LotmText.t("lotmcraft.text.any", "Any") : prettyPathway(range.pathway())) + " " + sequenceText(range));}
         return LotmText.f("lotmcraft.text.random", "Random %s (%s)", what, String.join(", ", parts));
     }
     private static String sequenceText(PathwayRange range) {return range.weakest() == range.strongest() ? String.valueOf(range.weakest()) : range.weakest() + "-" + range.strongest();}
@@ -497,7 +497,7 @@ public class DevilWorshipAbility extends SelectableAbility {
             if (!result.isEmpty()) result.append(' ');
             result.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
         }
-        return result.toString();
+        return LotmText.t("lotm.pathway." + pathway, result.toString());
     }
     private static ItemStack stackOf(Item item) {
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
@@ -608,7 +608,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         for (ServerPlayer other : owner.server.getPlayerList().getPlayers()) {
             if (other == owner || canHear(other, owner)) continue;
             String where = other.level() == owner.level() ? LotmText.f("lotmcraft.text.to_the_blocks", "to the %s (%s blocks)", direction(other, owner), Math.round(other.distanceTo(owner))) : LotmText.t("lotmcraft.text.in_another_dimension", "in another dimension");
-            say(other, LotmText.f("lotmcraft.text.you_feel_a_devil_worship_ritual", "You feel a Devil Worship ritual %s. Use Projection within %s seconds to answer it.", where, SUMMON_DELAY_TICKS / 20), 0xB22222);
+            say(other, Component.translatableWithFallback("lotmcraft.text.you_feel_a_devil_worship_ritual", "You feel a Devil Worship ritual %s. Use Projection within %s seconds to answer it.", String.valueOf(where), String.valueOf(SUMMON_DELAY_TICKS / 20)), 0xB22222);
         }
     }
     private static String direction(ServerPlayer from, ServerPlayer to) {
@@ -616,7 +616,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         String[] names = { "east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east" };
         return names[Math.floorMod(Math.round(angle / 45.0), 8)];
     }
-    private static void tellResponder(MinecraftServer server, UUID responderId, String text) {
+    private static void tellResponder(MinecraftServer server, UUID responderId, net.minecraft.network.chat.MutableComponent text) {
         if (responderId == null) return;
         ServerPlayer responder = server.getPlayerList().getPlayer(responderId);
         if (responder != null) say(responder, text, 0xB22222);
@@ -634,7 +634,7 @@ public class DevilWorshipAbility extends SelectableAbility {
     private static void toggleTakeover(ServerPlayer responder, ActiveMission m) {
         BeyonderNPCEntity devil = findDevil(responder.server, m);
         if (devil == null) {
-            say(responder, LotmText.t("lotmcraft.text.your_projection_is_still_on_its", "Your projection is still on its way."), 0xB22222);
+            say(responder, Component.translatableWithFallback("lotmcraft.text.your_projection_is_still_on_its", "Your projection is still on its way."), 0xB22222);
             return;
         }
         if (isControlledByResponder(responder.server, m)) {
@@ -643,21 +643,21 @@ public class DevilWorshipAbility extends SelectableAbility {
             // The original Devil was discarded by ControllingUtils.
             // Spawn a replacement so the mission can continue.
             BeyonderNPCEntity replacement = respawnControlledDevil(responder.server, m);
-            if (replacement == null) say(responder, LotmText.t("lotmcraft.text.you_release_your_projection_but_it", "You release your projection, but it cannot reform."), 0xFF124D);
-            else say(responder, LotmText.t("lotmcraft.text.you_release_your_projection_it_reforms", "You release your projection. It reforms nearby."), 0xB22222);
+            if (replacement == null) say(responder, Component.translatableWithFallback("lotmcraft.text.you_release_your_projection_but_it", "You release your projection, but it cannot reform."), 0xFF124D);
+            else say(responder, Component.translatableWithFallback("lotmcraft.text.you_release_your_projection_it_reforms", "You release your projection. It reforms nearby."), 0xB22222);
             return;
         }
         m.responderControlling = false;
         if (ControllingUtils.isControlling(responder)) {
-            say(responder, LotmText.t("lotmcraft.text.you_are_already_controlling_something_else", "You are already controlling something else."), 0xFF124D);
+            say(responder, Component.translatableWithFallback("lotmcraft.text.you_are_already_controlling_something_else", "You are already controlling something else."), 0xFF124D);
             return;
         }
         if (!ControllingUtils.startControlling(responder, devil, false, true)) {
-            say(responder, LotmText.t("lotmcraft.text.you_cannot_take_over_your_projection", "You cannot take over your projection."), 0xFF124D);
+            say(responder, Component.translatableWithFallback("lotmcraft.text.you_cannot_take_over_your_projection", "You cannot take over your projection."), 0xFF124D);
             return;
         }
         m.responderControlling = true;
-        say(responder, LotmText.t("lotmcraft.text.you_take_over_your_projection_use", "You take over your projection. Use Projection again to release it."), 0xFFD700);
+        say(responder, Component.translatableWithFallback("lotmcraft.text.you_take_over_your_projection_use", "You take over your projection. Use Projection again to release it."), 0xFFD700);
     }
     public static void castProjection(ServerPlayer responder) {
         ActiveMission mine = activeMissionAnsweredBy(responder.getUUID());
@@ -667,7 +667,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         }
         for (PendingSummon p : PENDING.values()) {
             if (responder.getUUID().equals(p.responder)) {
-                say(responder, LotmText.t("lotmcraft.text.your_projection_is_already_on_its", "Your projection is already on its way."), 0xB22222);
+                say(responder, Component.translatableWithFallback("lotmcraft.text.your_projection_is_already_on_its", "Your projection is already on its way."), 0xB22222);
                 return;
             }
         }
@@ -684,13 +684,13 @@ public class DevilWorshipAbility extends SelectableAbility {
             if (best == null || dist < bestDist) { best = p; bestOwner = owner; bestDist = dist; }
         }
         if (best == null) {
-            say(responder, LotmText.t("lotmcraft.text.you_hear_no_devil_worship_ritual", "You hear no Devil Worship ritual that still awaits an answer."), 0xFF124D);
+            say(responder, Component.translatableWithFallback("lotmcraft.text.you_hear_no_devil_worship_ritual", "You hear no Devil Worship ritual that still awaits an answer."), 0xFF124D);
             return;
         }
         best.responder = responder.getUUID();
         long left = Math.max(0, (SUMMON_DELAY_TICKS - (now - best.startTick)) / 20);
-        say(responder, LotmText.f("lotmcraft.text.your_projection_slips_into_the_ritual", "Your projection slips into the ritual. It will answer in %s seconds.", left), 0xB22222);
-        say(bestOwner, LotmText.t("lotmcraft.text.the_ritual_trembles_as_another_presence", "The ritual trembles as another presence reaches for it..."), 0x9932CC);
+        say(responder, Component.translatableWithFallback("lotmcraft.text.your_projection_slips_into_the_ritual", "Your projection slips into the ritual. It will answer in %s seconds.", String.valueOf(left)), 0xB22222);
+        say(bestOwner, Component.translatableWithFallback("lotmcraft.text.the_ritual_trembles_as_another_presence", "The ritual trembles as another presence reaches for it..."), 0x9932CC);
     }
     public static float digestBoostPercent(int answerSeq, int rolledSeq) {return Math.max(0f, DIGEST_BOOST_MAX_PERCENT - Math.abs(answerSeq - rolledSeq) * DIGEST_LOSS_PER_SEQ);}
     private static void addDigestion(ServerPlayer player, float percent) {BeyonderData.digest(player, percent / 100f, false);}
@@ -701,16 +701,16 @@ public class DevilWorshipAbility extends SelectableAbility {
         UUID responderId = responder == null ? null : responder.getUUID();
         int seq = responder != null ? BeyonderData.getSequence(responder) : p.rolledSeq;
         long now = server.getTickCount();
-        say(owner, LotmText.f("lotmcraft.text.a_projection_of_a_sequence_devil", "A projection of a Sequence %s Devil answers your call.", seq), 0x9932CC);
+        say(owner, Component.translatableWithFallback("lotmcraft.text.a_projection_of_a_sequence_devil", "A projection of a Sequence %s Devil answers your call.", String.valueOf(seq)), 0x9932CC);
         if (p.escaped) {
-            say(owner, LotmText.t("lotmcraft.text.the_devil_breaks_free_of_your", "The Devil breaks free of your control and turns on you!"), 0xFF124D);
+            say(owner, Component.translatableWithFallback("lotmcraft.text.the_devil_breaks_free_of_your", "The Devil breaks free of your control and turns on you!"), 0xFF124D);
             spawnDevil(server, owner, p, seq, responderId);
             return;
         }
         // Mission failure is rolled here
         int failurePercent = Math.max(0, p.mission.failurePercent() - successBonus(seq));
         boolean failed = owner.getRandom().nextInt(100) < failurePercent;
-        say(owner, LotmText.f("lotmcraft.text.the_devil_accepts_your_mission", "The Devil accepts your mission: %s.", p.mission.title()), 0xFFD700);
+        say(owner, Component.translatableWithFallback("lotmcraft.text.the_devil_accepts_your_mission", "The Devil accepts your mission: %s.", String.valueOf(p.mission.title())), 0xFFD700);
         if (p.mission.kind() == Kind.PROTECTION) {
             spawnDevil(server, owner, p, seq, responderId); // guards you in person
             return;
@@ -718,7 +718,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         // LOOT and KILL_PLAYER: the Devil departs and the timer starts.
         ActiveMission m = new ActiveMission(owner.getUUID(), null, null, p.mission, p.target, now + p.mission.timerTicks(), false, failed, responderId, seq, p.rolledSeq);
         ACTIVE.put(m.id, m);
-        say(owner, LotmText.f("lotmcraft.text.the_devil_departs_it_will_report", "The Devil departs. It will report back in %s.", p.mission.timerLabel()), 0x9932CC);
+        say(owner, Component.translatableWithFallback("lotmcraft.text.the_devil_departs_it_will_report", "The Devil departs. It will report back in %s.", String.valueOf(p.mission.timerLabel())), 0x9932CC);
     }
     private static BeyonderNPCEntity createDevil(ServerLevel level, int seq, Vec3 pos, UUID ownerId) {
         BeyonderNPCEntity devil = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false, BeyonderNPCEntity.RANDOM_SKIN, "abyss", seq, false, false);
@@ -747,7 +747,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         boolean failed = !p.escaped && owner.getRandom().nextInt(100) < failurePercent;
         ActiveMission m = new ActiveMission(owner.getUUID(), devil.getUUID(), level.dimension(), p.mission, p.target, server.getTickCount() + lifetime, p.escaped, failed, responder, seq, p.rolledSeq);
         ACTIVE.put(m.id, m);
-        if (!p.escaped) tellResponder(server, responder, LotmText.t("lotmcraft.text.your_projection_has_arrived_use_projection", "Your projection has arrived. Use Projection again to take it over."));
+        if (!p.escaped) tellResponder(server, responder, Component.translatableWithFallback("lotmcraft.text.your_projection_has_arrived_use_projection", "Your projection has arrived. Use Projection again to take it over."));
     }
     private static boolean startHunt(MinecraftServer server, ServerPlayer owner, ActiveMission m, long now) {
         ServerPlayer target = m.target == null ? null : server.getPlayerList().getPlayer(m.target);
@@ -760,9 +760,9 @@ public class DevilWorshipAbility extends SelectableAbility {
         m.dimension = level.dimension();
         m.hunting = true;
         m.endTick = now + KILL_HUNT_TICKS;
-        if (owner != null) say(owner, LotmText.t("lotmcraft.text.the_devil_has_found_its_prey", "The Devil has found its prey."), 0x9932CC);
-        say(target, LotmText.t("lotmcraft.text.a_devil_s_shadow_has_found", "A Devil's shadow has found you!"), 0xFF124D);
-        tellResponder(server, m.responder, LotmText.t("lotmcraft.text.your_projection_has_found_its_prey", "Your projection has found its prey. Use Projection again to take it over."));
+        if (owner != null) say(owner, Component.translatableWithFallback("lotmcraft.text.the_devil_has_found_its_prey", "The Devil has found its prey."), 0x9932CC);
+        say(target, Component.translatableWithFallback("lotmcraft.text.a_devil_s_shadow_has_found", "A Devil's shadow has found you!"), 0xFF124D);
+        tellResponder(server, m.responder, Component.translatableWithFallback("lotmcraft.text.your_projection_has_found_its_prey", "Your projection has found its prey. Use Projection again to take it over."));
         return true;
     }
     private static BeyonderNPCEntity findDevil(MinecraftServer server, ActiveMission m) {
@@ -832,10 +832,10 @@ public class DevilWorshipAbility extends SelectableAbility {
         }
         if (devil != null) devil.discard(); // its beyonder data is cleared in Events.onDevilLeave
         if (owner != null) {
-            if (m.escaped) say(owner, LotmText.t("lotmcraft.text.the_rogue_devil_s_projection_fades", "The rogue Devil's projection fades."), 0x9932CC);
-            else if (m.failed || !success) say(owner, LotmText.f("lotmcraft.text.the_devil_fails_its_task_and", "The Devil fails its task and withdraws from %s", m.mission.title()), 0xFF124D);
+            if (m.escaped) say(owner, Component.translatableWithFallback("lotmcraft.text.the_rogue_devil_s_projection_fades", "The rogue Devil's projection fades."), 0x9932CC);
+            else if (m.failed || !success) say(owner, Component.translatableWithFallback("lotmcraft.text.the_devil_fails_its_task_and", "The Devil fails its task and withdraws from %s", String.valueOf(m.mission.title())), 0xFF124D);
             else if (m.mission.kind() == Kind.LOOT) deliverLoot(owner, m.mission);
-            else say(owner, LotmText.f("lotmcraft.text.the_devil_completes_its_task_and", "The Devil completes its task and withdraws from %s", m.mission.title()), 0xFFD700);
+            else say(owner, Component.translatableWithFallback("lotmcraft.text.the_devil_completes_its_task_and", "The Devil completes its task and withdraws from %s", String.valueOf(m.mission.title())), 0xFFD700);
         }
         if (success && !m.failed && !m.escaped && m.responder != null) {
             ServerPlayer responder = server.getPlayerList().getPlayer(m.responder);
@@ -843,7 +843,7 @@ public class DevilWorshipAbility extends SelectableAbility {
                 float boost = digestBoostPercent(m.answerSeq, m.rolledSeq);
                 if (boost > 0f) {
                     addDigestion(responder, boost);
-                    say(responder, LotmText.f("lotmcraft.text.your_projection_succeeded_digestion_boost_earned", "Your projection succeeded. Digestion boost earned: %s%%.", String.format("%.1f", boost)), 0xFFD700);
+                    say(responder, Component.translatableWithFallback("lotmcraft.text.your_projection_succeeded_digestion_boost_earned", "Your projection succeeded. Digestion boost earned: %s%%.", String.valueOf(String.format("%.1f", boost))), 0xFFD700);
                 }
             }
         }
@@ -857,14 +857,15 @@ public class DevilWorshipAbility extends SelectableAbility {
             got.add(stack.getHoverName().getString() + (stack.getCount() > 1 ? " x" + stack.getCount() : ""));
             if (!owner.getInventory().add(stack)) owner.drop(stack, false);
         }
-        if (got.isEmpty()) {say(owner, LotmText.f("lotmcraft.text.the_devil_returns_from_empty_handed", "The Devil returns from %s empty-handed.", mission.title()), 0xFF124D);}
-        else {say(owner, LotmText.f("lotmcraft.text.the_devil_returns_from_with", "The Devil returns from %s with: %s.", mission.title(), String.join(", ", got)), 0xFFD700);}
+        if (got.isEmpty()) {say(owner, Component.translatableWithFallback("lotmcraft.text.the_devil_returns_from_empty_handed", "The Devil returns from %s empty-handed.", String.valueOf(mission.title())), 0xFF124D);}
+        else {say(owner, Component.translatableWithFallback("lotmcraft.text.the_devil_returns_from_with", "The Devil returns from %s with: %s.", String.valueOf(mission.title()), String.valueOf(String.join(", ", got))), 0xFFD700);}
     }
     //helpers
     // Short status lines go above the hotbar; longer ones stay in chat, where they can be read in full
-    private static void say(ServerPlayer player, String text, int color) {
-        Component message = Component.literal(text).withColor(color);
-        if (text.length() <= 70 && !text.contains("\n")) player.displayClientMessage(message, true);
+    private static void say(ServerPlayer player, net.minecraft.network.chat.MutableComponent text, int color) {
+        Component message = text.withColor(color);
+        String plain = text.getString();
+        if (plain.length() <= 70 && !plain.contains("\n")) player.displayClientMessage(message, true);
         else player.sendSystemMessage(message);
     }
     private static String typeId(LivingEntity entity) { return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString(); }
@@ -951,10 +952,10 @@ public class DevilWorshipAbility extends SelectableAbility {
             float before = Data.pleasure(killer);
             float after = Math.min(100f, before + 100f / getKillsForFull(dead));
             Data.setPleasure(killer, after);
-            if (after >= 100f && before < 100f) {say(killer, LotmText.t("lotmcraft.text.the_devils_have_accepted_your_offering", "The Devils have accepted your offering. Open Summon Devil to call one..."), 0xFFD700);}
-            else if (before < 25f && after >= 25f) {say(killer, LotmText.t("lotmcraft.text.a_devil_senses_the_blood_split", "A Devil senses the blood split.."), 0xFFa3070c);}
-            else if (before < 50f && after >= 50f) {say(killer, LotmText.t("lotmcraft.text.the_devil_watches_with_glee_continue", "The Devil watches with glee. Continue your offering..."), 0xFFa3070c);}
-            else if (before < 75f && after >= 75f) {say(killer, LotmText.t("lotmcraft.text.the_devil_has_seen_what_you", "The Devil has seen what you are. It is pleased you no longer hide it..."), 0xFFa3070c);}
+            if (after >= 100f && before < 100f) {say(killer, Component.translatableWithFallback("lotmcraft.text.the_devils_have_accepted_your_offering", "The Devils have accepted your offering. Open Summon Devil to call one..."), 0xFFD700);}
+            else if (before < 25f && after >= 25f) {say(killer, Component.translatableWithFallback("lotmcraft.text.a_devil_senses_the_blood_split", "A Devil senses the blood split.."), 0xFFa3070c);}
+            else if (before < 50f && after >= 50f) {say(killer, Component.translatableWithFallback("lotmcraft.text.the_devil_watches_with_glee_continue", "The Devil watches with glee. Continue your offering..."), 0xFFa3070c);}
+            else if (before < 75f && after >= 75f) {say(killer, Component.translatableWithFallback("lotmcraft.text.the_devil_has_seen_what_you", "The Devil has seen what you are. It is pleased you no longer hide it..."), 0xFFa3070c);}
         }
     }
 }

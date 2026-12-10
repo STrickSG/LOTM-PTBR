@@ -146,7 +146,7 @@ public class JurisdictionAbility extends Ability {
                             zone.level.playSound(null, owner.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.4f, 1.5f);
 
                             if(owner instanceof ServerPlayer ownerServer && e instanceof ServerPlayer eServer)
-                                MetaAwarenessAbility.sendWithMessage(ownerServer, eServer, LotmText.f("lotmcraft.text.you_are_under_effect_of", "You are under effect of %s", this.getId()));
+                                MetaAwarenessAbility.sendWithMessage(ownerServer, eServer, LotmText.k("lotmcraft.text.you_are_under_effect_of", "You are under effect of %s", this.getId()));
                         }
 
                         if (!inside && zone.inside.contains(id)) {
@@ -155,7 +155,7 @@ public class JurisdictionAbility extends Ability {
                             zone.level.playSound(null, owner.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.4f, 0.8f);
 
                             if(owner instanceof ServerPlayer ownerServer && e instanceof ServerPlayer eServer)
-                                MetaAwarenessAbility.sendWithMessage(ownerServer, eServer, LotmText.f("lotmcraft.text.you_are_no_longer_under_effect", "You are no longer under effect of %s", this.getId()));
+                                MetaAwarenessAbility.sendWithMessage(ownerServer, eServer, LotmText.k("lotmcraft.text.you_are_no_longer_under_effect", "You are no longer under effect of %s", this.getId()));
                         }
                     }
 

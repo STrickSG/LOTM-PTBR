@@ -128,11 +128,9 @@ public class DefinitionAuthorityAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2f, 0.5f);
 
         if (target instanceof ServerPlayer targetPlayer) {
-            AuthoritySupport.bar(targetPlayer, "You have been defined as frail. Your body obeys.");
+            AuthoritySupport.bar(targetPlayer, Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.you_have_been_defined_as_frail", "You have been defined as frail. Your body obeys."));
         }
-        AuthoritySupport.bar(player, stripped > 0
-                ? "Defined as frail. " + stripped + " blessing(s) would not agree with the definition."
-                : "Defined as frail.");
+        AuthoritySupport.bar(player, (stripped > 0 ? Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.defined_as_frail_s_blessing_s", "Defined as frail. %s blessing(s) would not agree with the definition.", String.valueOf(stripped)) : Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.defined_as_frail", "Defined as frail.")));
     }
 
     private void nothingness(ServerLevel level, ServerPlayer player) {
@@ -157,9 +155,9 @@ public class DefinitionAuthorityAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 1.2f, 0.5f);
 
         if (target instanceof ServerPlayer targetPlayer) {
-            AuthoritySupport.bar(targetPlayer, "Your violence has been defined as nothing. It lands as nothing.");
+            AuthoritySupport.bar(targetPlayer, Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.your_violence_has_been_defined_as", "Your violence has been defined as nothing. It lands as nothing."));
         }
-        AuthoritySupport.bar(player, "Their violence is defined as nothing for ten seconds.");
+        AuthoritySupport.bar(player, Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.their_violence_is_defined_as_nothing", "Their violence is defined as nothing for ten seconds."));
     }
 
     private void mortality(ServerLevel level, ServerPlayer player) {
@@ -189,7 +187,7 @@ public class DefinitionAuthorityAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), SoundEvents.WITHER_DEATH, SoundSource.PLAYERS, 0.8f, 0.6f);
 
         if (target instanceof ServerPlayer targetPlayer) {
-            AuthoritySupport.bar(targetPlayer, "You have been defined as mortal. The definition is being enforced.");
+            AuthoritySupport.bar(targetPlayer, Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.you_have_been_defined_as_mortal", "You have been defined as mortal. The definition is being enforced."));
         }
     }
 
@@ -202,8 +200,7 @@ public class DefinitionAuthorityAbility extends SelectableAbility {
 
         LivingEntity realBody = realBodyOf(level, target);
         if (realBody == null || realBody == target || realBody.getUUID().equals(player.getUUID())) {
-            AbilityUtil.sendActionBar(player, Component
-                    .literal("That shape is already a true body of its own.").withColor(0xFF5555));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.that_shape_is_already_a_true", "That shape is already a true body of its own.").withColor(0xFF5555));
             AbilityUtil.refund(player, this);
             return;
         }
@@ -223,14 +220,13 @@ public class DefinitionAuthorityAbility extends SelectableAbility {
 
         if (target instanceof ServerPlayer shapePlayer) {
             AuthoritySupport.bar(shapePlayer,
-                    "You have been defined as real. Attacks will apply to your real body.");
+                    Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.you_have_been_defined_as_real", "You have been defined as real. Attacks will apply to your real body."));
         }
         if (realBody instanceof ServerPlayer bodyPlayer) {
             AuthoritySupport.bar(bodyPlayer,
-                    "You have been defined as real. Attacks will apply to your real body.");
+                    Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.you_have_been_defined_as_real", "You have been defined as real. Attacks will apply to your real body."));
         }
-        AuthoritySupport.bar(player, "Defined as real. For fifteen seconds, every attack that shape takes lands on "
-                + realBody.getName().getString() + " as well.");
+        AuthoritySupport.bar(player, Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.defined_as_real_for_fifteen_seconds", "Defined as real. For fifteen seconds, every attack that shape takes lands on %s as well.", realBody.getName().getString()));
     }
 
     private void sovereignty(ServerLevel level, ServerPlayer player) {
@@ -265,17 +261,16 @@ public class DefinitionAuthorityAbility extends SelectableAbility {
             }
         }
 
-        AuthoritySupport.bar(player, "You have defined yourself as the sovereign of this ground.");
+        AuthoritySupport.bar(player, Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.you_have_defined_yourself_as_the", "You have defined yourself as the sovereign of this ground."));
     }
 
     private void noTarget(ServerPlayer player) {
-        AbilityUtil.sendActionBar(player, Component.literal("No one in range to be defined.").withColor(0xFF5555));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.no_one_in_range_to_be", "No one in range to be defined.").withColor(0xFF5555));
         AbilityUtil.refund(player, this);
     }
 
     private void resist(ServerPlayer player) {
-        AbilityUtil.sendActionBar(player, Component
-                .literal("Their definition was written before yours.").withColor(0xFF5555));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.definition_authority_ability.their_definition_was_written_before_yours", "Their definition was written before yours.").withColor(0xFF5555));
         AbilityUtil.refund(player, this, true, false);
     }
 

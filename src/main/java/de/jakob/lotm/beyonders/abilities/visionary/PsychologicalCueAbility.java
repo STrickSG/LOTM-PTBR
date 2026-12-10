@@ -155,7 +155,7 @@ public class PsychologicalCueAbility extends ToggleAbility {
         }
 
         if(target instanceof ServerPlayer playerTarget)
-            MetaAwarenessAbility.sendWithMessage(player, playerTarget, LotmText.t("lotmcraft.text.tried_to_use_cue", "Tried to use cue"));
+            MetaAwarenessAbility.sendWithMessage(player, playerTarget, LotmText.k("lotmcraft.text.tried_to_use_cue", "Tried to use cue"));
 
         int targetSeq = BeyonderData.getSequence(target);
         int window = DisorderAuthorityPassiveAbility.cueWindow(player.getUUID(), target);

@@ -80,7 +80,7 @@ public class ContractAbility extends SelectableAbility {
         partyB.sendSystemMessage(Component.literal("══════════════════════════════").withColor(0x9932cc));
         partyB.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.contract_request", "       CONTRACT REQUEST").withColor(0xFFa3070c));
         partyB.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.wants_you_to_accept", "%s wants you to accept:", String.valueOf(partyA.getName().getString())).withColor(0xFFa3070c));
-        partyB.sendSystemMessage(Component.literal(data.describe()).withColor(0xFFa3070c));
+        partyB.sendSystemMessage(de.jakob.lotm.util.LotmText.comp(data.describe()).withColor(0xFFa3070c));
         partyB.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.type_accept_or_decline", "Type 'accept' or 'decline'").withColor(0xFFa3070c));
         partyB.sendSystemMessage(Component.literal("══════════════════════════════").withColor(0x9932cc));
         if (!caster.getUUID().equals(partyB.getUUID())) {AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.text.proposal_sent_to", "Proposal sent to %s.", String.valueOf(partyB.getName().getString())).withColor(0x9932cc));

@@ -50,6 +50,8 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         public final String title;
         public final String description;
         public final float cost;
+        public String key() { return "lotmcraft.punishment." + name().toLowerCase(java.util.Locale.ROOT); }
+        public Component titleComponent() { return Component.translatableWithFallback(key(), title); }
         Punishment(String title, String description, float cost) {
             this.title = title;
             this.description = description;
@@ -109,8 +111,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
 
         float stacks = EvilStacks.get(player);
         if (!EvilStacks.isEvil(player)) {
-            AbilityUtil.sendActionBar(player, Component.literal(String.format(Locale.ROOT,
-                    "You are not evil enough (%.2f / %.0f stacks).", stacks, EvilStacks.EVIL_THRESHOLD)).withColor(COLOR));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.not_evil_enough", "You are not evil enough (%s / %s stacks).", String.format(Locale.ROOT, "%.2f", stacks), String.format(Locale.ROOT, "%.0f", EvilStacks.EVIL_THRESHOLD)).withColor(COLOR));
             return;
         }
         int seq = AbilityUtil.getSeqWithArt(entity, this);
@@ -148,16 +149,16 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
                     && !valid.contains(t)) valid.add(t);
         }
         if (valid.isEmpty()) {
-            AbilityUtil.sendActionBar(caster, Component.literal("No one answered your invitation.").withColor(COLOR));
+            AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.no_one_answered_your_invitation", "No one answered your invitation.").withColor(COLOR));
             return;
         }
         long summonAt = level.getGameTime() + COURT_SUMMON_DELAY;
         int seconds = COURT_SUMMON_DELAY / 20;
         for (ServerPlayer t : valid) {
             PENDING_SUMMONS.put(t.getUUID(), new PendingSummon(caster.getUUID(), t.level().dimension(), t.position(), t.getYRot(), t.getXRot(), summonAt));
-            t.sendSystemMessage(Component.literal(caster.getName().getString() + " has invited you to their court. You will be brought before them in " + seconds + " seconds, and your abilities will be sealed.").withColor(COLOR));
+            t.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_has_invited_you_to_their", "%s has invited you to their court. You will be brought before them in %s seconds, and your abilities will be sealed.", caster.getName().getString(), String.valueOf(seconds)).withColor(COLOR));
         }
-        AbilityUtil.sendActionBar(caster, Component.literal(valid.size() + " of " + names.size() + " guest(s) answered your invitation. They arrive in " + seconds + " seconds.").withColor(COLOR));
+        AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_of_s_guest_s_answered", "%s of %s guest(s) answered your invitation. They arrive in %s seconds.", String.valueOf(valid.size()), String.valueOf(names.size()), String.valueOf(seconds)).withColor(COLOR));
     }
     public static boolean hasActiveCourt(UUID caster) {
         return SUMMONED.values().stream().anyMatch(s -> s.caster().equals(caster));
@@ -175,7 +176,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         for (UUID id : participants) endSummon(server, id);
         ServerPlayer caster = server.getPlayerList().getPlayer(casterId);
         if (caster != null) {
-            AbilityUtil.sendActionBar(caster, Component.literal("Your court has been dismissed.").withColor(COLOR));
+            AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.your_court_has_been_dismissed", "Your court has been dismissed.").withColor(COLOR));
         }
     }
     private static boolean isCourtParticipant(UUID caster, UUID player) {
@@ -208,7 +209,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         if (dest != null) {
             t.teleportTo(dest, s.origin().x, s.origin().y, s.origin().z, s.yRot(), s.xRot());
         }
-        t.sendSystemMessage(Component.literal("The court is dismissed.").withColor(COLOR));
+        t.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.the_court_is_dismissed", "The court is dismissed.").withColor(COLOR));
     }
     //punish the court
     public static void punish(ServerPlayer caster, String targetName, Punishment punishment, int casterSeq) {
@@ -216,11 +217,11 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         MinecraftServer server = level.getServer();
         ServerPlayer target = server.getPlayerList().getPlayerByName(targetName);
         if (target == null || !isCandidate(caster, target, casterSeq)) {
-            AbilityUtil.sendActionBar(caster, Component.literal("That sinner is beyond your reach.").withColor(COLOR));
+            AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.that_sinner_is_beyond_your_reach", "That sinner is beyond your reach.").withColor(COLOR));
             return;
         }
         if (!EvilStacks.spend(caster, punishment.cost)) {
-            AbilityUtil.sendActionBar(caster, Component.literal("Not enough evil stacks.").withColor(COLOR));
+            AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.not_enough_evil_stacks", "Not enough evil stacks.").withColor(COLOR));
             return;
         }
         long now = level.getGameTime();
@@ -231,8 +232,8 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         }
         ServerLevel targetLevel = target.serverLevel();
         targetLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY() + 1, target.getZ(), 40, 0.5, 0.9, 0.5, 0.03);
-        target.sendSystemMessage(Component.literal(caster.getName().getString() + " punishes you: " + punishment.title + ".").withColor(COLOR));
-        AbilityUtil.sendActionBar(caster, Component.literal(punishment.title + " inflicted on " + target.getName().getString() + ".").withColor(COLOR));
+        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_punishes_you_s", "%s punishes you: %s.", caster.getName().getString(), punishment.titleComponent()).withColor(COLOR));
+        AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_inflicted_on_s", "%s inflicted on %s.", punishment.titleComponent(), target.getName().getString()).withColor(COLOR));
     }
     private static final Set<String> WILD_CAST_EXCLUDED = Set.of(
             "cogitation_ability",
@@ -324,7 +325,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
             float yaw = (float) (Mth.atan2(caster.getZ() - spot.z, caster.getX() - spot.x) * 180.0 / Math.PI) - 90f;
             target.teleportTo(level, spot.x, spot.y, spot.z, yaw, 0f);
             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, spot.x, spot.y + 1, spot.z, 30, 0.4, 0.8, 0.4, 0.02);
-            target.sendSystemMessage(Component.literal("You have been brought before the Monarch's court. Your abilities are sealed.").withColor(COLOR));
+            target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.you_have_been_brought_before_the", "You have been brought before the Monarch's court. Your abilities are sealed.").withColor(COLOR));
         }
     }
     @SubscribeEvent

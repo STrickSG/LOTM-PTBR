@@ -95,9 +95,9 @@ public record StructureDivinationSelectedPacket(String structureId) implements C
                 int dz = structurePos.getZ() - playerPos.getZ();
                 int distance = (int) Math.sqrt(dx * dx + dz * dz);
 
-                String mislead = ConcealmentAuthorityAbility.misleadPlace(player, structurePos);
+                net.minecraft.network.chat.MutableComponent mislead = ConcealmentAuthorityAbility.misleadPlace(player, structurePos);
                 if (mislead != null) {
-                    player.sendSystemMessage(Component.literal(mislead));
+                    player.sendSystemMessage(mislead);
                     return;
                 }
 
@@ -116,7 +116,7 @@ public record StructureDivinationSelectedPacket(String structureId) implements C
     }
 
     private static String getDirection(int dx, int dz) {
-        if (dx == 0 && dz == 0) return "directly below/above";
+        if (dx == 0 && dz == 0) return de.jakob.lotm.util.LotmText.reg("lotmcraft.text.direction.below_above", "directly below/above");
 
         double angle = Math.toDegrees(Math.atan2(dz, dx));
         if (angle < 0) angle += 360;

@@ -151,7 +151,7 @@ public final class CorruptedCharacteristics {
         CorruptionComponent component = CorruptionManager.get(player);
         CorruptionTier current = component.getTier(corruption.pathway());
         if (!corruption.tier().isAbove(current)) return;
-        player.sendSystemMessage(Component.literal("The characteristic's corruption seeps into you."));
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.corrupted_characteristics.the_characteristic_s_corruption_seeps_into", "The characteristic's corruption seeps into you."));
         CorruptionManager.setPermanentTier(player, corruption.pathway(), corruption.tier());
     }
     // Divination
@@ -179,7 +179,7 @@ public final class CorruptedCharacteristics {
             CorruptionTier tier = corruption == null ? CorruptionTier.NONE : corruption.tier();
             int grade = SealedArtifactHandler.getGrade(held.get(ModDataComponents.SEALED_ARTIFACT_DATA).sequence());
             Component text = AbilityUtil.getSeqWithArt(player, divination) > neededSequence(tier)
-                    ? Component.literal("No danger was divined.")
+                    ? Component.translatableWithFallback("lotmcraft.msg.corrupted_characteristics.no_danger_was_divined", "No danger was divined.")
                     : Component.translatable(corruption == null ? "lotm.sealed_artifact.divined" : "lotm.sealed_artifact.divined_corrupted", grade);
             AbilityUtil.sendActionBar(player, text.copy().withColor(0xa3a3ff));
             return true;
@@ -191,18 +191,15 @@ public final class CorruptedCharacteristics {
         int power = strength(AbilityUtil.getSeqWithArt(player, divination));
         int needed = strength(neededSequence(tier));
 
-        String text;
-        if (power < needed) {
-            text = "No danger was divined.";
-        } else if (corruption == null) {
-            text = "No danger was divined.";
+        net.minecraft.network.chat.MutableComponent text;
+        if (power < needed || corruption == null) {
+            text = Component.translatableWithFallback("lotmcraft.msg.corrupted_characteristics.no_danger_was_divined", "No danger was divined.");
+        } else if (power >= needed * 1.5f) {
+            text = isFatalFor(player, tier) ? Component.translatableWithFallback("lotmcraft.msg.corrupted_characteristics.fatal", "This characteristic is fatally corrupted to you.") : Component.translatableWithFallback("lotmcraft.msg.corrupted_characteristics.corrupted", "This characteristic is corrupted.");
         } else {
-            text = "This characteristic is";
-            if (power >= needed * 1.5f) {
-                text += isFatalFor(player, tier) ? " fatally corrupted to you." : " corrupted.";
-            }
+            text = Component.translatableWithFallback("lotmcraft.msg.corrupted_characteristics.is", "This characteristic is...");
         }
-        AbilityUtil.sendActionBar(player, Component.literal(text).withColor(0xa3a3ff));
+        AbilityUtil.sendActionBar(player, text.withColor(0xa3a3ff));
         return true;
     }
 }

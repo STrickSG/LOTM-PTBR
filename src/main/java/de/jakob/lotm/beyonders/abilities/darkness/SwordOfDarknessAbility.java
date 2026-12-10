@@ -139,7 +139,7 @@ public class SwordOfDarknessAbility extends Ability {
         float cost = instance.spiritualityCost(AbilityUtil.getSeqWithArt(player, instance)) * 0.25f * BeyonderData.getSpiritualityCostMultiplier();
         if (!player.isCreative()) {
             if (BeyonderData.getSpirituality(player) + SpiritualityGemItem.offhandValue(player) < cost) {
-                AbilityUtil.sendActionBar(player, Component.literal("Not enough spirituality.").withColor(0xFFff124d));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.sword_of_darkness_ability.not_enough_spirituality", "Not enough spirituality.").withColor(0xFFff124d));
                 return;
             }
             cost -= SpiritualityGemItem.consumeFor(player, cost);

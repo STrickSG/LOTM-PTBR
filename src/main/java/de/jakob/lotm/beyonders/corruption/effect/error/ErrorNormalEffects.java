@@ -33,7 +33,7 @@ public class ErrorNormalEffects implements CorruptionEffectProvider {
         if (current != null) {
             if (now >= current.restoreAt()) {
                 lost.remove(player.getUUID());
-                AbilityUtil.sendActionBar(player, Component.literal("You remember ").append(current.name()).withStyle(ChatFormatting.DARK_PURPLE));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.error_normal_effects.you_remember", "You remember ").append(current.name()).withStyle(ChatFormatting.DARK_PURPLE));
             }
             return;
         }
@@ -43,6 +43,6 @@ public class ErrorNormalEffects implements CorruptionEffectProvider {
         Ability picked = pool.get(player.getRandom().nextInt(pool.size()));
         AbilityUtil.sealSpecificTargetAbility(player, player, picked.getId(), SEAL_ID, LOSS_TICKS);
         lost.put(player.getUUID(), new Lost(picked.getName(), now + LOSS_TICKS));
-        AbilityUtil.sendActionBar(player, Component.literal("You can no longer recall ").append(picked.getName()).withStyle(ChatFormatting.DARK_PURPLE));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.error_normal_effects.you_can_no_longer_recall", "You can no longer recall ").append(picked.getName()).withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

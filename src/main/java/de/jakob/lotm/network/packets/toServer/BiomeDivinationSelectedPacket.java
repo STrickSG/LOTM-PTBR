@@ -89,9 +89,9 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
                 int dz = biomePos.getZ() - playerPos.getZ();
                 int distance = (int) Math.sqrt(dx * dx + dz * dz);
 
-                String mislead = ConcealmentAuthorityAbility.misleadPlace(player, biomePos);
+                net.minecraft.network.chat.MutableComponent mislead = ConcealmentAuthorityAbility.misleadPlace(player, biomePos);
                 if (mislead != null) {
-                    player.sendSystemMessage(Component.literal(mislead));
+                    player.sendSystemMessage(mislead);
                     return;
                 }
 

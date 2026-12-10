@@ -152,7 +152,8 @@ public class LoosingControlOverlayRenderer {
         }
 
         if (losingControl(player) && TEXTS.size() < 6 && RANDOM.nextFloat() < 0.08F) {
-            TEXTS.add(new Whisper(WHISPERS[RANDOM.nextInt(WHISPERS.length)], 0.1F + RANDOM.nextFloat() * 0.8F,
+            int whisper = RANDOM.nextInt(WHISPERS.length);
+            TEXTS.add(new Whisper(de.jakob.lotm.util.LotmText.t("lotmcraft.whisper." + whisper, WHISPERS[whisper]), 0.1F + RANDOM.nextFloat() * 0.8F,
                     0.15F + RANDOM.nextFloat() * 0.7F, 20 + RANDOM.nextInt(40), new int[]{0}, RANDOM.nextFloat() < 0.25F));
         }
         TEXTS.removeIf(w -> ++w.age()[0] > w.life());

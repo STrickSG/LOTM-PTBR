@@ -112,15 +112,15 @@ public class CorruptingVoiceAbility extends SelectableAbility {
     private static void armVoice(ServerPlayer player) {
         UUID id = player.getUUID();
         if (ARMED_ECHO.containsKey(id)) {
-            AbilityUtil.sendActionBar(player, Component.literal("You already have an Echo transmission prepared.").withColor(0x9932cc));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.you_already_have_an_echo_transmission", "You already have an Echo transmission prepared.").withColor(0x9932cc));
             return;
         }
         if (ARMED.containsKey(id)) {
-            AbilityUtil.sendActionBar(player, Component.literal("Your next message already carries the Corrupting Voice.").withColor(0x9932cc));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.your_next_message_already_carries_the", "Your next message already carries the Corrupting Voice.").withColor(0x9932cc));
             return;
         }
         ARMED.put(id, player.serverLevel().getGameTime());
-        AbilityUtil.sendActionBar(player, Component.literal("Your next message carries the Corrupting Voice.").withColor(0x3d005c));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.your_next_message_carries_the_corrupting", "Your next message carries the Corrupting Voice.").withColor(0x3d005c));
         ParticleUtil.spawnParticles(player.serverLevel(), ParticleTypes.SMOKE, player.getEyePosition(), 20, 0.4, 0.4, 0.4, 0.05);
     }
 
@@ -135,7 +135,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
             event.setCanceled(true);
             ServerPlayer target = Objects.requireNonNull(player.getServer()).getPlayerList().getPlayer(echoTargetId);
             if (target == null || !target.isAlive() || !hasAbility(player)) {
-                AbilityUtil.sendActionBar(player, Component.literal("Echo transmission failed.").withColor(0x9932cc));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.echo_transmission_failed", "Echo transmission failed.").withColor(0x9932cc));
                 return;
             }
             target.sendSystemMessage(Component.literal("<" + player.getGameProfile().getName() + "> " + message));
@@ -167,7 +167,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
             if (strike(speaker, target, damage, 1.0, keywords)) total++;
         }
         total += echoHits(player, speaker, damage, keywords, hit);
-        AbilityUtil.sendActionBar(player, Component.literal("Corrupting Voice: " + charCount + " chars, " + total + " struck").withColor(0x6600cc));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.corrupting_voice_s_chars_s_struck", "Corrupting Voice: %s chars, %s struck", String.valueOf(charCount), String.valueOf(total)).withColor(0x6600cc));
     }
 
     private static int echoHits(ServerPlayer player, LivingEntity speaker, float damage, Map<String, Integer> keywords, Set<UUID> alreadyHit) {
@@ -283,7 +283,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
         Long until = ANTI_DIVINATION_UNTIL.get(target.getUUID());
         if (until != null) {
             if (target.serverLevel().getGameTime() < until) {
-                AbilityUtil.sendActionBar(caster, Component.literal("The divination slips away.").withColor(0x9932cc));
+                AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.the_divination_slips_away", "The divination slips away.").withColor(0x9932cc));
                 return;
             }
             ANTI_DIVINATION_UNTIL.remove(target.getUUID());
@@ -292,12 +292,12 @@ public class CorruptingVoiceAbility extends SelectableAbility {
         if (link.connected) return;
         link.divinations++;
         if (link.divinations == LINK_NOTIFY_AT) {
-            target.sendSystemMessage(Component.literal("Abyss gazes at you").withColor(0xA3070C));
+            target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.abyss_gazes_at_you", "Abyss gazes at you").withColor(0xA3070C));
         }
         if (link.divinations >= LINK_DIVINATIONS_NEEDED) {
             connect(caster, target, link);
         } else {
-            AbilityUtil.sendActionBar(caster, Component.literal("Echo of Corruption: " + link.divinations + "/" + LINK_DIVINATIONS_NEEDED).withColor(0x9932cc));
+            AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.echo_of_corruption_s_s", "Echo of Corruption: %s/%s", String.valueOf(link.divinations), String.valueOf(LINK_DIVINATIONS_NEEDED)).withColor(0x9932cc));
             saveFor(caster);
         }
     }
@@ -324,7 +324,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
     private static void connect(ServerPlayer caster, ServerPlayer target, Link link) {
         link.connected = true;
         link.divinations = Math.max(link.divinations, LINK_DIVINATIONS_NEEDED);
-        AbilityUtil.sendActionBar(caster, Component.literal("Echo of Corruption: connected to " + target.getGameProfile().getName()).withColor(0x6600cc));
+        AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.echo_of_corruption_connected_to_s", "Echo of Corruption: connected to %s", String.valueOf(target.getGameProfile().getName())).withColor(0x6600cc));
         saveFor(caster);
     }
 
@@ -332,12 +332,12 @@ public class CorruptingVoiceAbility extends SelectableAbility {
         if (!hasAbility(player)) return;
         Map<UUID, Link> links = LINKS.get(player.getUUID());
         if (ARMED.containsKey(player.getUUID())) {
-            AbilityUtil.sendActionBar(player, Component.literal("Your Corrupting Voice is already prepared.").withColor(0x9932cc));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.your_corrupting_voice_is_already_prepared", "Your Corrupting Voice is already prepared.").withColor(0x9932cc));
             return;
         }
         if (links == null || links.isEmpty()) {
             AbilityUtil.sendActionBar(player,
-                    Component.literal("You have no Echo connections.").withColor(0x9932cc));
+                    Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.you_have_no_echo_connections", "You have no Echo connections.").withColor(0x9932cc));
             return;
         }
         // Find the first available connected target.
@@ -346,10 +346,10 @@ public class CorruptingVoiceAbility extends SelectableAbility {
             ServerPlayer target = Objects.requireNonNull(player.getServer()).getPlayerList().getPlayer(entry.getKey());
             if (target == null || !target.isAlive()) continue;
             ARMED_ECHO.put(player.getUUID(), target.getUUID());
-            AbilityUtil.sendActionBar(player, Component.literal("Your next message will echo to " + target.getGameProfile().getName()).withColor(0x9932cc));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.your_next_message_will_echo_to", "Your next message will echo to %s", String.valueOf(target.getGameProfile().getName())).withColor(0x9932cc));
             return;
         }
-        AbilityUtil.sendActionBar(player, Component.literal("None of your Echo connections are online.").withColor(0x9932cc));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.none_of_your_echo_connections_are", "None of your Echo connections are online.").withColor(0x9932cc));
     }
     //persistence
     private static final String NBT_ROOT = "lotm_voice_of_corruption";

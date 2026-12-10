@@ -46,7 +46,7 @@ public class CraftingElement implements GuideElement {
         Minecraft mc = Minecraft.getInstance();
         Optional<RecipeHolder<?>> holder = mc.level == null ? Optional.empty() : mc.level.getRecipeManager().byKey(recipeId);
         if (holder.isEmpty()) {
-            gg.text(Component.literal("Missing recipe " + recipeId), x, y, 0.6f, 0xFFAA2222);
+            gg.text(Component.translatableWithFallback("lotmcraft.msg.crafting_element.missing_recipe_s", "Missing recipe %s", String.valueOf(recipeId)), x, y, 0.6f, 0xFFAA2222);
             return;
         }
         Recipe<?> recipe = holder.get().value();

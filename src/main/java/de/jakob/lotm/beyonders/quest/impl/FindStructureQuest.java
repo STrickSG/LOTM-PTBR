@@ -68,7 +68,7 @@ public class FindStructureQuest extends Quest {
         }
 
         return Component.translatable("lotm.quest.impl." + id + ".description")
-                .append(LotmText.f("lotmcraft.text.target", " Target: %s", toDisplayName(targetStructure)));
+                .append(Component.translatableWithFallback("lotmcraft.text.target", " Target: %s", String.valueOf(toDisplayName(targetStructure))));
     }
 
 

@@ -42,7 +42,7 @@ public class DeathMinorEffects implements CorruptionEffectProvider {
         if (TriggerTimers.roll(player, TIMER, MESSAGE_COOLDOWN_TICKS, 1f)) {
             for (ServerPlayer other : level.players()) {
                 if (other == player || other.distanceToSqr(player) > MESSAGE_RANGE * MESSAGE_RANGE) continue;
-                other.displayClientMessage(Component.literal("Something smells rotten...")
+                other.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.death_minor_effects.something_smells_rotten", "Something smells rotten...")
                         .withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.ITALIC), true);
             }
         }

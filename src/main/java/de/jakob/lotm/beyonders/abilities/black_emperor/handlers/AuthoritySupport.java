@@ -37,8 +37,8 @@ public final class AuthoritySupport {
     private AuthoritySupport() {
     }
 
-    public static void bar(LivingEntity entity, String text) {
-        AbilityUtil.sendActionBar(entity, Component.literal(text).withColor(AUTHORITY_COLOR));
+    public static void bar(LivingEntity entity, net.minecraft.network.chat.MutableComponent text) {
+        AbilityUtil.sendActionBar(entity, text.withColor(AUTHORITY_COLOR));
     }
 
     

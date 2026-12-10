@@ -137,18 +137,18 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         }
 
         if (targetPlayer != null && FateAbility.fateHidden(targetPlayer) && !FateAbility.commandsFate(player)) {
-            player.sendSystemMessage(Component.literal("§cDivination failed"));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
             return;
         }
 
         if (ConcealmentAuthorityAbility.undivinable(targetPlayer) || LordOfShadowsAbility.concealed(targetPlayer)) {
-            player.sendSystemMessage(Component.literal("§cDivination failed"));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
             return;
         }
 
-        String mislead = ConcealmentAuthorityAbility.misleadPlayer(player, targetPlayer);
+        net.minecraft.network.chat.MutableComponent mislead = ConcealmentAuthorityAbility.misleadPlayer(player, targetPlayer);
         if (mislead != null) {
-            player.sendSystemMessage(Component.literal(mislead));
+            player.sendSystemMessage(mislead);
             return;
         }
 
@@ -211,32 +211,32 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
                 return;
             }
             CorruptingVoiceAbility.onDivination(player, targetPlayer);
-            player.sendSystemMessage(Component.literal(String.format(
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_sense_direction",
                     "§5You sense §d%s§5 to the §d%s§5",
                     targetPlayer.getGameProfile().getName(),
-                    getDirection(dx, dz)
-            )));
+                    de.jakob.lotm.util.LotmText.trc(getDirection(dx, dz))
+            ));
 
         } else if(divinationDifference < 10) {
             CorruptingVoiceAbility.onDivination(player, targetPlayer);
-            player.sendSystemMessage(Component.literal(String.format(
-                    "§5You sense §d%s§5 to the §d%s§5, about §d%d blocks §5away...",
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_distance",
+                    "§5You sense §d%s§5 to the §d%s§5, about §d%s blocks §5away...",
                     targetPlayer.getGameProfile().getName(),
-                    getDirection(dx, dz),
-                    distance
-            )));
+                    de.jakob.lotm.util.LotmText.trc(getDirection(dx, dz)),
+                    String.valueOf(distance)
+            ));
         }
         else if (divinationDifference >= 10) {
             CorruptingVoiceAbility.onDivination(player, targetPlayer);
-            player.sendSystemMessage(Component.literal(String.format(
-                    "§5You sense §d%s§5 to the §d%s§5 at cords §d%d, %d, %d§5, about §d%d blocks §5away...",
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_cords",
+                    "§5You sense §d%s§5 to the §d%s§5 at cords §d%s, %s, %s§5, about §d%s blocks §5away...",
                     targetPlayer.getGameProfile().getName(),
-                    getDirection(dx, dz),
-                    targetPlayer.blockPosition().getX(),
-                    targetPlayer.blockPosition().getY(),
-                    targetPlayer.blockPosition().getZ(),
-                    distance
-            )));
+                    de.jakob.lotm.util.LotmText.trc(getDirection(dx, dz)),
+                    String.valueOf(targetPlayer.blockPosition().getX()),
+                    String.valueOf(targetPlayer.blockPosition().getY()),
+                    String.valueOf(targetPlayer.blockPosition().getZ()),
+                    String.valueOf(distance)
+            ));
         }     // Trigger MetaAwareness passive if target has it
     }
 

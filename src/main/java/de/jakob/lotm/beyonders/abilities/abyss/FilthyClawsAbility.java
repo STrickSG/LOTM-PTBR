@@ -48,11 +48,11 @@ public class FilthyClawsAbility extends Ability {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
         if (BloodClaws.tierOf(player) != BloodClaws.Tier.FILTHY) return;
         if (BloodClaws.isFull(player)) {
-            AbilityUtil.sendActionBar(player, Component.literal("You are already fully charged.").withColor(COLOR));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.filthy_claws_ability.you_are_already_fully_charged", "You are already fully charged.").withColor(COLOR));
             return;
         }
         int charges = BloodClaws.addCharge(player);
         ParticleUtil.spawnSphereParticles(serverLevel, BloodClaws.FILTH, player.position().add(0, 1, 0), 0.8, 30);
-        AbilityUtil.sendActionBar(player, Component.literal("Filth charges: " + charges + "/" + BloodClaws.MAX_CHARGES).withColor(COLOR));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.filthy_claws_ability.filth_charges_s_s", "Filth charges: %s/%s", String.valueOf(charges), String.valueOf(BloodClaws.MAX_CHARGES)).withColor(COLOR));
     }
 }

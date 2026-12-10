@@ -30,14 +30,14 @@ public class ContractAssignmentHandler {
         String role;
         if (preview.getPartyA() == null) {
             preview.setPartyAName(target.getName().getString());
-            role = LotmText.t("lotmcraft.text.party_a", "Party A");
+            role = LotmText.k("lotmcraft.text.party_a", "Party A");
         } else {
             preview.setPartyBName(target.getName().getString());
-            role = LotmText.t("lotmcraft.text.party_b", "Party B");
+            role = LotmText.k("lotmcraft.text.party_b", "Party B");
         }
         target.sendSystemMessage(Component.literal("══════════════════════════════").withColor(0xFFa3070c));
-        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.wants_to_bind_you_to_a", "%s wants to bind you to a contract as %s:", String.valueOf(caster.getName().getString()), String.valueOf(role)).withColor(0xFFa3070c));
-        target.sendSystemMessage(Component.literal(preview.describe()).withColor(0xCCCCCC));
+        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.wants_to_bind_you_to_a", "%s wants to bind you to a contract as %s:", String.valueOf(caster.getName().getString()), LotmText.comp(role)).withColor(0xFFa3070c));
+        target.sendSystemMessage(de.jakob.lotm.util.LotmText.comp(preview.describe()).withColor(0xCCCCCC));
         target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.type_i_accept_or_i_decline", "Type 'I accept' or 'I decline'").withColor(0xFFa3070c));
         target.sendSystemMessage(Component.literal("══════════════════════════════").withColor(0xFFa3070c));
         AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.text.request_sent_to", "Request sent to %s.", String.valueOf(target.getName().getString())).withColor(0xFFa3070c));

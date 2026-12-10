@@ -176,8 +176,8 @@ public class RecipeScreen extends AbstractContainerScreen<RecipeMenu> {
         if (layout.recipe()) {
             drawFrameTitle(g, this.title, PANEL_W / 2f, 9 + recipeY, TITLE_COLOR);
 
-            drawCentered(g, Component.literal(LotmText.t("lotmcraft.text.supplementary_ingredients", "Supplementary Ingredients")), 0, 28 + recipeY, CAPTION_COLOR);
-            drawCentered(g, Component.literal(LotmText.t("lotmcraft.text.main_ingredient", "Main Ingredient")), 0, 129 + recipeY, CAPTION_COLOR);
+            drawCentered(g, Component.translatableWithFallback("lotmcraft.text.supplementary_ingredients", "Supplementary Ingredients"), 0, 28 + recipeY, CAPTION_COLOR);
+            drawCentered(g, Component.translatableWithFallback("lotmcraft.text.main_ingredient", "Main Ingredient"), 0, 129 + recipeY, CAPTION_COLOR);
         }
         if (layout.ritual()) renderRitualLabels(g);
     }

@@ -80,7 +80,7 @@ public class DarknessAuthorityAbility extends SelectableAbility {
     private void pour(ServerLevel level, ServerPlayer player, boolean destination) {
         DarknessPourEntity pour = new DarknessPourEntity(level, player.getX(), player.getY(), player.getZ(), player, destination);
         level.addFreshEntity(pour);
-        bar(player, destination ? LotmText.t("lotmcraft.text.all_things_meet_their_destination", "All things meet their destination.") : LotmText.t("lotmcraft.text.darkness_pours", "Darkness pours."));
+        bar(player, (destination ? Component.translatableWithFallback("lotmcraft.text.all_things_meet_their_destination", "All things meet their destination.") : Component.translatableWithFallback("lotmcraft.text.darkness_pours", "Darkness pours.")));
     }
 
     private void slumber(ServerLevel level, ServerPlayer player) {
@@ -96,7 +96,7 @@ public class DarknessAuthorityAbility extends SelectableAbility {
             lifted = true;
         }
         if (lifted) {
-            bar(player, LotmText.t("lotmcraft.text.eternal_slumber_lifts", "Eternal slumber lifts."));
+            bar(player, Component.translatableWithFallback("lotmcraft.text.eternal_slumber_lifts", "Eternal slumber lifts."));
             return;
         }
         BlockPos center = target.blockPosition();
@@ -117,7 +117,7 @@ public class DarknessAuthorityAbility extends SelectableAbility {
         slumbers.add(new Slumber(level, target, center, replaced, level.getGameTime() + 20L * 15));
         clearMind(target);
         level.sendParticles(DUST, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 40, 1.2, 0.2, 1.2, 0.01);
-        bar(player, LotmText.t("lotmcraft.text.eternal_slumber_takes_them", "Eternal slumber takes them."));
+        bar(player, Component.translatableWithFallback("lotmcraft.text.eternal_slumber_takes_them", "Eternal slumber takes them."));
     }
 
     @SubscribeEvent
@@ -162,8 +162,8 @@ public class DarknessAuthorityAbility extends SelectableAbility {
         });
     }
 
-    private static void bar(ServerPlayer player, String text) {
-        player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(text).withColor(0xFF3300b5)));
+    private static void bar(ServerPlayer player, net.minecraft.network.chat.MutableComponent text) {
+        player.connection.send(new ClientboundSetActionBarTextPacket(text.withColor(0xFF3300b5)));
     }
 
     private static final class Slumber {

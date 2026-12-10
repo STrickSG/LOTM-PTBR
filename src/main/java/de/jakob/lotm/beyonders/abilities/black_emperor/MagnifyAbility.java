@@ -87,7 +87,7 @@ public class MagnifyAbility extends SelectableAbility {
         long now = serverLevel.getGameTime();
         if (now < entity.getPersistentData().getLong(COOLDOWN_TAG)) {
             entity.sendSystemMessage(
-                    Component.literal("You have to wait between consecutive uses.").withStyle(ChatFormatting.RED));
+                    Component.translatableWithFallback("lotmcraft.msg.magnify_ability.you_have_to_wait_between_consecutive", "You have to wait between consecutive uses.").withStyle(ChatFormatting.RED));
             if(entity instanceof ServerPlayer player) AbilityUtil.refund(player, this);
             return;
         }
@@ -105,7 +105,7 @@ public class MagnifyAbility extends SelectableAbility {
                     if (BeyonderData.getSpirituality(entity) >= BeyonderData.getMaxSpirituality(player)*0.75 && entity.getHealth() >= entity.getMaxHealth()*0.75) {
                         execution(serverLevel, player);
                     } else {
-                        entity.sendSystemMessage(Component.literal("You do not meet the requirements to perform an execution (75% HP and 75% Spirituality).").withStyle(ChatFormatting.RED));
+                        entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.you_do_not_meet_the_requirements", "You do not meet the requirements to perform an execution (75%% HP and 75%% Spirituality).").withStyle(ChatFormatting.RED));
                         AbilityUtil.refund(player, this);
                     }
                 }
@@ -116,7 +116,7 @@ public class MagnifyAbility extends SelectableAbility {
     private void execution(ServerLevel level, ServerPlayer player) {
         LivingEntity target = AbilityUtil.getTargetEntity(player, 90, 3);
         if(target == null) {
-            player.sendSystemMessage(Component.literal("Your target escaped the execution").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.your_target_escaped_the_execution", "Your target escaped the execution").withStyle(ChatFormatting.RED));
             AbilityUtil.refund(player, this, false, true);
             return;
         }
@@ -133,7 +133,7 @@ public class MagnifyAbility extends SelectableAbility {
         long until = level.getGameTime() + DAMAGE_BUFF_TICKS;
         entity.getPersistentData().putLong(DAMAGE_BUFF_TAG, until);
         AtomicBoolean stop = new AtomicBoolean(false);
-        entity.sendSystemMessage(Component.literal("Your damage have been magnified.").withStyle(ChatFormatting.DARK_GRAY));
+        entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.your_damage_have_been_magnified", "Your damage have been magnified.").withStyle(ChatFormatting.DARK_GRAY));
 
         ServerScheduler.scheduleUntil(level, () -> {
             if(level.getGameTime() >= until) {
@@ -143,7 +143,7 @@ public class MagnifyAbility extends SelectableAbility {
             BeyonderData.reduceSpirituality(entity, this.dynamicSpirituality.get(BeyonderData.getSequence(entity))/20);
         },5, () -> {
             entity.getPersistentData().remove(MAGNIFY_TAG);
-            entity.sendSystemMessage(Component.literal("Your damage magnification has faded.").withStyle(ChatFormatting.DARK_GRAY));
+            entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.your_damage_magnification_has_faded", "Your damage magnification has faded.").withStyle(ChatFormatting.DARK_GRAY));
         }, stop);
 
         level.sendParticles(ParticleTypes.CRIT,
@@ -156,7 +156,7 @@ public class MagnifyAbility extends SelectableAbility {
         if (target == null) {
 
             AbilityUtil.sendActionBar(entity,
-                    Component.literal("No entities within grasp.").withColor(0xAA77FF));
+                    Component.translatableWithFallback("lotmcraft.msg.magnify_ability.no_entities_within_grasp", "No entities within grasp.").withColor(0xAA77FF));
             if(entity instanceof ServerPlayer player) AbilityUtil.refund(player, this, true, true);
             return;
         }
@@ -192,7 +192,7 @@ public class MagnifyAbility extends SelectableAbility {
                 entity.getPersistentData().remove(MAGNIFY_WEATHER_TAG);
             }
 
-            entity.sendSystemMessage(Component.literal("The storm have been magnified into a terrifying lightning storm.").withStyle(ChatFormatting.DARK_GRAY));
+            entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.the_storm_have_been_magnified_into", "The storm have been magnified into a terrifying lightning storm.").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
 
@@ -205,7 +205,7 @@ public class MagnifyAbility extends SelectableAbility {
                 entity
         );
 
-        entity.sendSystemMessage(Component.literal("Winds have been magnified into a tornado.").withStyle(ChatFormatting.DARK_GRAY));
+        entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.winds_have_been_magnified_into_a", "Winds have been magnified into a tornado.").withStyle(ChatFormatting.DARK_GRAY));
 
     }
 
@@ -220,8 +220,8 @@ public class MagnifyAbility extends SelectableAbility {
 
         float damage = lostHp * WOUND_PERCENT.get(BeyonderData.getSequence(entity));
         target.setHealth(target.getHealth()-damage);
-        target.sendSystemMessage(Component.literal("You feel your injuries worsen.").withStyle(ChatFormatting.DARK_GRAY));
-        entity.sendSystemMessage(Component.literal("You magnified " + target.getDisplayName().getString() + "'s injuries.").withStyle(ChatFormatting.DARK_GRAY));
+        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.you_feel_your_injuries_worsen", "You feel your injuries worsen.").withStyle(ChatFormatting.DARK_GRAY));
+        entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.you_magnified_s_s_injuries", "You magnified %s's injuries.", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
         level.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
                 target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                 12, 0.3, 0.3, 0.3, 0.1);
@@ -378,20 +378,20 @@ public class MagnifyAbility extends SelectableAbility {
                 BeyonderData.setSpirituality(player, BeyonderData.getMaxSpirituality(player)*0.25f);
 
                 AbilityUtil.sendActionBar(player,
-                        Component.literal("Execution magnified.").withColor(0xAA77FF));
+                        Component.translatableWithFallback("lotmcraft.msg.magnify_ability.execution_magnified", "Execution magnified.").withColor(0xAA77FF));
                 player.getData(ModAttachments.COOLDOWN_COMPONENT.get()).setCooldown(this.getId(), 1200);
-                player.sendSystemMessage(Component.literal("After performing an execution you can not use magnify for 1 minute").withStyle(ChatFormatting.GRAY));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.after_performing_an_execution_you_can", "After performing an execution you can not use magnify for 1 minute").withStyle(ChatFormatting.GRAY));
 
             } else {
                 player.sendSystemMessage(
-                        Component.literal("Target escaped.").withStyle(ChatFormatting.RED));
+                        Component.translatableWithFallback("lotmcraft.msg.magnify_ability.target_escaped", "Target escaped.").withStyle(ChatFormatting.RED));
 
                 BeyonderData.setSpirituality(player, BeyonderData.getMaxSpirituality(player)*0.60f);
 
                 AbilityUtil.sendActionBar(player,
-                        Component.literal("Execution magnified.").withColor(0xAA77FF));
+                        Component.translatableWithFallback("lotmcraft.msg.magnify_ability.execution_magnified", "Execution magnified.").withColor(0xAA77FF));
                 player.getData(ModAttachments.COOLDOWN_COMPONENT.get()).setCooldown(this.getId(), 1200);
-                player.sendSystemMessage(Component.literal("After failing an execution you can not use magnify for 1 minute").withStyle(ChatFormatting.GRAY));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.magnify_ability.after_failing_an_execution_you_can", "After failing an execution you can not use magnify for 1 minute").withStyle(ChatFormatting.GRAY));
             }
             target.getPersistentData().remove(EXECUTED_TAG);
             if (target instanceof ServerPlayer targetPlayer) {

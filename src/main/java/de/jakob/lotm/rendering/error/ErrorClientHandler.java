@@ -110,7 +110,7 @@ public final class ErrorClientHandler {
                 ErrorClientState.decryptionFraction = data.getFloat("fraction");
                 List<String> lines = new ArrayList<>();
                 ListTag list = data.getList("lines", Tag.TAG_STRING);
-                for (int i = 0; i < list.size(); i++) lines.add(list.getString(i));
+                for (int i = 0; i < list.size(); i++) lines.add(de.jakob.lotm.util.LotmText.decode(list.getString(i)));
                 ErrorClientState.decryptionLines = lines;
                 ErrorClientState.decryptionReceived = now;
             }

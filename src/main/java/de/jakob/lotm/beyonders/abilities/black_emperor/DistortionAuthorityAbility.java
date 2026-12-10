@@ -151,7 +151,7 @@ public class DistortionAuthorityAbility extends SelectableAbility {
                 level, EffectParams.ofDuration(FIELD_DURATION));
         AuthoritySupport.ring(level, player.position(), (float) FIELD_RADIUS, 24);
         level.playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 1.2f, 0.5f);
-        player.sendSystemMessage(Component.literal("The lines of this place come apart. Nothing here keeps its shape.").withStyle(ChatFormatting.DARK_PURPLE));
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.the_lines_of_this_place_come", "The lines of this place come apart. Nothing here keeps its shape.").withStyle(ChatFormatting.DARK_PURPLE));
 
         AtomicBoolean stop = new AtomicBoolean(false);
         int[] ticks = {0};
@@ -191,7 +191,7 @@ public class DistortionAuthorityAbility extends SelectableAbility {
         ServerScheduler.scheduleDelayed(FIELD_DURATION, () -> {
             stop.set(true);
             if (player.level() == level) {
-                player.sendSystemMessage(Component.literal("Space remembers itself again.").withStyle(ChatFormatting.GRAY));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.space_remembers_itself_again", "Space remembers itself again.").withStyle(ChatFormatting.GRAY));
             }
         }, level);
     }
@@ -205,21 +205,19 @@ public class DistortionAuthorityAbility extends SelectableAbility {
                 30, 0.8, 1.0, 0.8, 0.2);
         level.playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 0.6f);
 
-        AuthoritySupport.bar(player, "The next wound dealt to you is returned to its cause.");
+        AuthoritySupport.bar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.the_next_wound_dealt_to_you", "The next wound dealt to you is returned to its cause."));
     }
 
 
     private void invertedFortune(ServerLevel level, ServerPlayer player) {
         LivingEntity target = AbilityUtil.getTargetEntity(player, 20, 3f);
         if (target == null) {
-            AbilityUtil.sendActionBar(player, Component
-                    .literal("No one in range to be distorted.").withColor(0xFF5555));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.no_one_in_range_to_be", "No one in range to be distorted.").withColor(0xFF5555));
             AbilityUtil.refund(player, this);
             return;
         }
         if (AuthoritySupport.resists(player, target)) {
-            AbilityUtil.sendActionBar(player, Component
-                    .literal("Their fate is written too firmly.").withColor(0xFF5555));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.their_fate_is_written_too_firmly", "Their fate is written too firmly.").withColor(0xFF5555));
             AbilityUtil.refund(player, this, true, false);
             return;
         }
@@ -235,11 +233,9 @@ public class DistortionAuthorityAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.0f, 0.7f);
 
         if (target instanceof ServerPlayer targetPlayer) {
-            AuthoritySupport.bar(targetPlayer, "Every blessing you carry turns against you.");
+            AuthoritySupport.bar(targetPlayer, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.every_blessing_you_carry_turns_against", "Every blessing you carry turns against you."));
         }
-        AuthoritySupport.bar(player, inverted > 0
-                ? inverted + " blessing(s) crossed out."
-                : "Nothing blessed in them. Only their fortune is inverted.");
+        AuthoritySupport.bar(player, (inverted > 0 ? Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.s_blessing_s_crossed_out", "%s blessing(s) crossed out.", String.valueOf(inverted)) : Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.nothing_blessed_in_them_only_their", "Nothing blessed in them. Only their fortune is inverted.")));
     }
 
     // Turns each beneficial effect into its harmful mirror image.
@@ -277,14 +273,12 @@ public class DistortionAuthorityAbility extends SelectableAbility {
     private void exchangedPlaces(ServerLevel level, ServerPlayer player) {
         LivingEntity target = AbilityUtil.getTargetEntity(player, 60, 2f);
         if (target == null || target.level() != level) {
-            AbilityUtil.sendActionBar(player, Component
-                    .literal("Nothing to exchange places with.").withColor(0xFF5555));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.nothing_to_exchange_places_with", "Nothing to exchange places with.").withColor(0xFF5555));
             AbilityUtil.refund(player, this);
             return;
         }
         if (AuthoritySupport.resists(player, target)) {
-            AbilityUtil.sendActionBar(player, Component
-                    .literal("The distance between you refuses to be rewritten.").withColor(0xFF5555));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.the_distance_between_you_refuses_to", "The distance between you refuses to be rewritten.").withColor(0xFF5555));
             AbilityUtil.refund(player, this, true, false);
             return;
         }
@@ -308,15 +302,15 @@ public class DistortionAuthorityAbility extends SelectableAbility {
         level.sendParticles(ParticleTypes.PORTAL, targetPos.x, targetPos.y + 1, targetPos.z, 40, 0.5, 0.8, 0.5, 0.2);
 
         if (target instanceof ServerPlayer targetPlayer) {
-            AuthoritySupport.bar(targetPlayer, "You are standing where your enemy stood a breath ago.");
+            AuthoritySupport.bar(targetPlayer, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.you_are_standing_where_your_enemy", "You are standing where your enemy stood a breath ago."));
         }
-        player.sendSystemMessage(Component.literal( "\"Your place was never yours.\"").withStyle( ChatFormatting.DARK_PURPLE));
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.your_place_was_never_yours", "\"Your place was never yours.\"").withStyle( ChatFormatting.DARK_PURPLE));
     }
 
     private void distortedSpace(ServerLevel level, ServerPlayer player) {
         if (releaseOwnSpace(player)) {
             level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.2f, 1.4f);
-            player.sendSystemMessage(Component.literal("\"That space was never yours.\"").withStyle(ChatFormatting.DARK_PURPLE));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.that_space_was_never_yours", "\"That space was never yours.\"").withStyle(ChatFormatting.DARK_PURPLE));
             return;
         }
 
@@ -324,14 +318,12 @@ public class DistortionAuthorityAbility extends SelectableAbility {
         LivingEntity target = self ? player : AbilityUtil.getTargetEntity(player, 18, 3f);
 
         if (target == null) {
-            AbilityUtil.sendActionBar(player, Component
-                    .literal("No one in range to distort.").withColor(0xFF5555));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.no_one_in_range_to_distort", "No one in range to distort.").withColor(0xFF5555));
             AbilityUtil.refund(player, this);
             return;
         }
         if (!self && AuthoritySupport.resists(player, target)) {
-            AbilityUtil.sendActionBar(player, Component
-                    .literal("Target resist your distortion.").withColor(0xFF5555));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.target_resist_your_distortion", "Target resist your distortion.").withColor(0xFF5555));
             AbilityUtil.refund(player, this, true, false);
             return;
         }
@@ -339,8 +331,7 @@ public class DistortionAuthorityAbility extends SelectableAbility {
         Vec3 from = target.position();
         Space space = take(player, target, self, self ? NO_TIMEOUT : TARGET_DURATION);
         if (space == null) {
-            AbilityUtil.sendActionBar(player, Component
-                    .literal("The mausoleum will not open.").withColor(0xFF5555));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.the_mausoleum_will_not_open", "The mausoleum will not open.").withColor(0xFF5555));
             AbilityUtil.refund(player, this);
             return;
         }
@@ -355,11 +346,11 @@ public class DistortionAuthorityAbility extends SelectableAbility {
         space.level().playSound(null, to.x, to.y, to.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 0.8f, 0.4f);
 
         if (self) {
-            AuthoritySupport.bar(player, "You concealed your self in the folds of space.");
+            AuthoritySupport.bar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.you_concealed_your_self_in_the", "You concealed your self in the folds of space."));
         } else {
-            AuthoritySupport.bar(player, "You fold them out of the world into a space of your own.");
+            AuthoritySupport.bar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.you_fold_them_out_of_the", "You fold them out of the world into a space of your own."));
             if (target instanceof ServerPlayer targetPlayer) {
-                AuthoritySupport.bar(targetPlayer, "There is nothing here but you. Not even the world.");
+                AuthoritySupport.bar(targetPlayer, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.there_is_nothing_here_but_you", "There is nothing here but you. Not even the world."));
             }
         }
     }
@@ -390,7 +381,7 @@ public class DistortionAuthorityAbility extends SelectableAbility {
         moveTo(target, mausoleum, center.x, interior.minY, center.z);
 
         if (target instanceof ServerPlayer victim && canBreakOut(space, victim)) {
-            AuthoritySupport.bar(victim, "This space cannot hold you. Hold sneak to tear it open.");
+            AuthoritySupport.bar(victim, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.this_space_cannot_hold_you_hold", "This space cannot hold you. Hold sneak to tear it open."));
         }
         return space;
     }
@@ -474,11 +465,11 @@ public class DistortionAuthorityAbility extends SelectableAbility {
         EffectManager.playEffect(EffectIds.SPACE_FRAGMENTATION, at.x, at.y, at.z, inside, EffectParams.ofDuration(30));
         AuthoritySupport.ring(inside, at, 3f, 24);
         inside.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.3f, 0.7f);
-        AuthoritySupport.bar(player, "You tear your way out of the distorted space.");
+        AuthoritySupport.bar(player, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.you_tear_your_way_out_of", "You tear your way out of the distorted space."));
 
         ServerPlayer owner = inside.getServer().getPlayerList().getPlayer(space.owner());
         if (owner != null) {
-            owner.sendSystemMessage(Component.literal("\"Someone forced their way out of the space you made.\"")
+            owner.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.someone_forced_their_way_out_of", "\"Someone forced their way out of the space you made.\"")
                     .withStyle(ChatFormatting.DARK_PURPLE));
             owner.playNotifySound(SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.9f, 0.6f);
         }
@@ -574,7 +565,7 @@ public class DistortionAuthorityAbility extends SelectableAbility {
                         breakOut(space, trapped);
                         continue;
                     }
-                    AuthoritySupport.bar(trapped, "The space strains against your will… keep holding.");
+                    AuthoritySupport.bar(trapped, Component.translatableWithFallback("lotmcraft.msg.distortion_authority_ability.the_space_strains_against_your_will", "The space strains against your will… keep holding."));
                 }
             }
 

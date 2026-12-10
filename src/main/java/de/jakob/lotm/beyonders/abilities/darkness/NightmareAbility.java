@@ -446,20 +446,20 @@ public class NightmareAbility extends SelectableAbility {
             if (otherSeq == playerSeq) same.add(entry.getKey());
         }
         if (!same.isEmpty()) {
-            bar(caster, LotmText.t("lotmcraft.text.both_nightmares_are_broken", "Both nightmares are broken."));
+            bar(caster, Component.translatableWithFallback("lotmcraft.text.both_nightmares_are_broken", "Both nightmares are broken."));
             for (UUID id : same) {
                 LivingEntity other = find(server, id);
-                if (other instanceof ServerPlayer player && player != caster) bar(player, LotmText.t("lotmcraft.text.both_nightmares_are_broken", "Both nightmares are broken."));
+                if (other instanceof ServerPlayer player && player != caster) bar(player, Component.translatableWithFallback("lotmcraft.text.both_nightmares_are_broken", "Both nightmares are broken."));
                 stopNightmare(id);
             }
             return;
         }
         if (dreamOf(caster.getUUID()) != null) {
-            bar(caster, LotmText.t("lotmcraft.text.you_are_already_dreaming", "You are already dreaming."));
+            bar(caster, Component.translatableWithFallback("lotmcraft.text.you_are_already_dreaming", "You are already dreaming."));
             return;
         }
         if (BeyonderData.getSequence(caster) >= 7 && !NightmareState.isActive(caster)) {
-            bar(caster, "You must enter the Nightmare State first.");
+            bar(caster, Component.translatableWithFallback("lotmcraft.msg.nightmare_ability.you_must_enter_the_nightmare_state", "You must enter the Nightmare State first."));
             return;
         }
 
@@ -474,7 +474,7 @@ public class NightmareAbility extends SelectableAbility {
         }
         pool.removeIf(candidate -> candidate instanceof NightmareBodyEntity || candidate instanceof ControlBodyDouble);
         if (pool.isEmpty()) {
-            bar(caster, LotmText.t("lotmcraft.text.no_target_in_sight", "No target in sight."));
+            bar(caster, Component.translatableWithFallback("lotmcraft.text.no_target_in_sight", "No target in sight."));
             return;
         }
 
@@ -497,7 +497,7 @@ public class NightmareAbility extends SelectableAbility {
             pulled.add(candidate);
         }
         if (pulled.isEmpty()) {
-            bar(caster, tooStrong ? LotmText.t("lotmcraft.text.their_spirituality_is_too_high", "Their spirituality is too high.") : dreaming ? LotmText.t("lotmcraft.text.they_are_already_dreaming", "They are already dreaming.") : LotmText.t("lotmcraft.text.no_target_in_sight", "No target in sight."));
+            bar(caster, (tooStrong ? Component.translatableWithFallback("lotmcraft.text.their_spirituality_is_too_high", "Their spirituality is too high.") : (dreaming ? Component.translatableWithFallback("lotmcraft.text.they_are_already_dreaming", "They are already dreaming.") : Component.translatableWithFallback("lotmcraft.text.no_target_in_sight", "No target in sight."))));
             return;
         }
 
@@ -889,8 +889,8 @@ public class NightmareAbility extends SelectableAbility {
         return false;
     }
 
-    private static void bar(ServerPlayer player, String text) {
-        player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(text).withColor(0xFFff124d)));
+    private static void bar(ServerPlayer player, net.minecraft.network.chat.MutableComponent text) {
+        player.connection.send(new ClientboundSetActionBarTextPacket(text.withColor(0xFFff124d)));
     }
 
     private static Spot spot(LivingEntity entity) {

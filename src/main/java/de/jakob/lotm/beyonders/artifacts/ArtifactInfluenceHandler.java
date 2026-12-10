@@ -260,7 +260,7 @@ public final class ArtifactInfluenceHandler {
         double angle = Math.toDegrees(Math.atan2(offset.z, offset.x));
         if (angle < 0) angle += 360;
         String direction = DIRECTIONS[(int) Math.floor((angle + 22.5) / 45)];
-        player.sendSystemMessage(Component.translatable("lotm.sealed_artifact.calling", direction, (int) Math.sqrt(best)).withStyle(ChatFormatting.DARK_PURPLE));
+        player.sendSystemMessage(Component.translatable("lotm.sealed_artifact.calling", de.jakob.lotm.util.LotmText.trc(direction), (int) Math.sqrt(best)).withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     private static boolean holdsPathway(Entity entity, String pathway) {

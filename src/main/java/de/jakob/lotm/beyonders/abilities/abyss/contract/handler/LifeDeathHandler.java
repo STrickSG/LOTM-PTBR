@@ -58,7 +58,7 @@ public class LifeDeathHandler {
                 //terms done start the link right away
                 data.setLifeDeathStartGameTime(now);
                 ContractItem.writeData(stack, data);
-                notifyParties(server, data, LotmText.t("lotmcraft.text.the_life_bond_has_begun", "The life-bond has begun."), 0x9932CC);
+                notifyParties(server, data, Component.translatableWithFallback("lotmcraft.text.the_life_bond_has_begun", "The life-bond has begun."), 0x9932CC);
             }
         }
     }
@@ -125,7 +125,7 @@ public class LifeDeathHandler {
         }
         data.setLifeDeathExpired(true);
         data.setComplete(true);
-        notifyParties(server, data, LotmText.t("lotmcraft.text.the_life_bond_has_ended", "The life-bond has ended."), 0x9932CC);
+        notifyParties(server, data, Component.translatableWithFallback("lotmcraft.text.the_life_bond_has_ended", "The life-bond has ended."), 0x9932CC);
         if (data.hasAnySoulTerm()) {ContractItem.writeData(stack, data);}
         else {
             data.setActive(false);
@@ -133,10 +133,10 @@ public class LifeDeathHandler {
             stack.shrink(1);
         }
     }
-    private static void notifyParties(MinecraftServer server, ContractData data, String message, int color) {
+    private static void notifyParties(MinecraftServer server, ContractData data, net.minecraft.network.chat.MutableComponent message, int color) {
         ServerPlayer partyA = server.getPlayerList().getPlayer(data.getPartyA());
         ServerPlayer partyB = server.getPlayerList().getPlayer(data.getPartyB());
-        if (partyA != null) {AbilityUtil.sendActionBar(partyA, Component.literal(message).withColor(color));}
-        if (partyB != null) {AbilityUtil.sendActionBar(partyB, Component.literal(message).withColor(color));}
+        if (partyA != null) {AbilityUtil.sendActionBar(partyA, message.copy().withColor(color));}
+        if (partyB != null) {AbilityUtil.sendActionBar(partyB, message.copy().withColor(color));}
     }
 }

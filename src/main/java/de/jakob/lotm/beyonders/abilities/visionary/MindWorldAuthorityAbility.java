@@ -209,13 +209,13 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
 
         var target = AbilityUtil.getTargetEntity(entity, 30, 1f, true, true);
         if(target == null){
-            StringBuilder resultBuilder = new StringBuilder(LotmText.t("lotmcraft.text.mind_world_granted_players", "List of granted players:"));
+            StringBuilder resultBuilder = new StringBuilder(LotmText.k("lotmcraft.text.mind_world_granted_players", "List of granted players:"));
             for(var obj : component.names){
                 resultBuilder.append("\n").append(obj);
             }
             var result = resultBuilder.toString();
 
-            entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.amount_of_granted_avatars", "\n\n%s\nAmount of granted avatars: %s", String.valueOf(result), String.valueOf(component.avatars.size()))
+            entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.amount_of_granted_avatars", "\n\n%s\nAmount of granted avatars: %s", de.jakob.lotm.util.LotmText.comp(result), String.valueOf(component.avatars.size()))
                     .withColor(0xf5c56c));
 
             return;

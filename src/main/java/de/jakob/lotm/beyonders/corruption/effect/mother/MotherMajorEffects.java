@@ -71,7 +71,7 @@ public class MotherMajorEffects implements CorruptionEffectProvider {
         FxHandler.playOnBody(level, "act_of_life", player);
         level.playSound(null, player.blockPosition(), SoundEvents.SNIFFER_EGG_PLOP, SoundSource.PLAYERS, 1.4f, 0.5f);
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 0.5f);
-        AbilityUtil.sendActionBar(player, Component.literal("You feel something stirring inside you...").withColor(0x6bdb94));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.mother_major_effects.you_feel_something_stirring_inside_you", "You feel something stirring inside you...").withColor(0x6bdb94));
         if (!isMother(player)) applyHealthLoss(player);
     }
 

@@ -143,7 +143,7 @@ public class VirtualPersonaAbility extends SelectableAbility {
             var affectedBy = component.getAffectedBy(seq);
             var avatars = component.getAvatars();
 
-            StringBuilder affectsResultBuilder = new StringBuilder(LotmText.t("lotmcraft.text.persona_affects", "Affects:"));
+            StringBuilder affectsResultBuilder = new StringBuilder(LotmText.k("lotmcraft.text.persona_affects", "Affects:"));
             for(var obj : affects){
                 var dataOp = BeyonderData.playerMap.get(BeyonderData.playerMap.getKeyByName(obj));
                 if(dataOp.isEmpty()) continue;
@@ -154,17 +154,17 @@ public class VirtualPersonaAbility extends SelectableAbility {
                 var targetLoop = level.getPlayerByUUID(BeyonderData.playerMap.getKeyByName(obj));
                 if(targetLoop != null){
                     var pos = targetLoop.position();
-                    location = LotmText.f("lotmcraft.text.persona_location", " Location: x = %s y = %s z = %s", (int) pos.x, (int) pos.y, (int) pos.z);
+                    location = LotmText.k("lotmcraft.text.persona_location", " Location: x = %s y = %s z = %s", (int) pos.x, (int) pos.y, (int) pos.z);
                 }
 
                 affectsResultBuilder.append("\n").append(obj)
-                        .append(LotmText.t("lotmcraft.text.persona_path", " --- Path: ")).append(data.pathway())
-                        .append(" Seq: ").append(data.sequence())
+                        .append(LotmText.k("lotmcraft.text.persona_path", " --- Path: ")).append(data.pathway())
+                        .append(LotmText.k("lotmcraft.text.persona_seq", " Seq: %s", data.sequence()))
                         .append(location);
             }
             var affectsResult = affectsResultBuilder.toString();
 
-            StringBuilder affectedByResultBuilder = new StringBuilder(LotmText.t("lotmcraft.text.persona_affected_by", "Affected by:"));
+            StringBuilder affectedByResultBuilder = new StringBuilder(LotmText.k("lotmcraft.text.persona_affected_by", "Affected by:"));
             for(var obj : affectedBy){
                 affectedByResultBuilder.append("\n").append(obj);
             }
@@ -172,7 +172,7 @@ public class VirtualPersonaAbility extends SelectableAbility {
 
             String avatarsResult = "";
             if(BeyonderData.getSequence(entity) <= 3) {
-                StringBuilder avatarsBuilder = new StringBuilder(LotmText.f("lotmcraft.text.persona_avatars", "Amount of avatars: %s\nAvatars:", component.getAvatarsSize()));
+                StringBuilder avatarsBuilder = new StringBuilder(LotmText.k("lotmcraft.text.persona_avatars", "Amount of avatars: %s\nAvatars:", component.getAvatarsSize()));
                 for (var obj : avatars) {
                     AvatarEntity avatar = (AvatarEntity) serverLevel.getEntity(obj);
 
@@ -181,12 +181,12 @@ public class VirtualPersonaAbility extends SelectableAbility {
                     var pos1 = avatar.position();
                     String pos = "x= " + (int) pos1.x + " y= " + (int) pos1.y + " z= " + (int) pos1.z;
 
-                    avatarsBuilder.append("\n").append("Seq: " + avatar.getSequence() + " --- " + pos);
+                    avatarsBuilder.append("\n").append(LotmText.k("lotmcraft.text.persona_avatar_line", "Seq: %s --- %s", avatar.getSequence(), pos));
                 }
                 avatarsResult = avatarsBuilder.toString() + "\n\n";
             }
 
-            entity.sendSystemMessage(Component.literal(
+            entity.sendSystemMessage(LotmText.comp(
                        "\n\n" + info +
                             "\n\n" + affectsResult +
                             "\n\n" + affectedByResult +
@@ -204,13 +204,13 @@ public class VirtualPersonaAbility extends SelectableAbility {
         var affectedBy = component.getAffectedBy(seq);
         var avatars = component.getAvatars();
 
-        StringBuilder affectsResultBuilder = new StringBuilder(LotmText.t("lotmcraft.text.persona_affects", "Affects:"));
+        StringBuilder affectsResultBuilder = new StringBuilder(LotmText.k("lotmcraft.text.persona_affects", "Affects:"));
         for(var obj : affects){
             affectsResultBuilder.append("\n").append(obj);
         }
         var affectsResult = affectsResultBuilder.toString();
 
-        StringBuilder affectedByResultBuilder = new StringBuilder(LotmText.t("lotmcraft.text.persona_affected_by", "Affected by:"));
+        StringBuilder affectedByResultBuilder = new StringBuilder(LotmText.k("lotmcraft.text.persona_affected_by", "Affected by:"));
         for(var obj : affectedBy){
             affectedByResultBuilder.append("\n").append(obj);
         }
@@ -218,7 +218,7 @@ public class VirtualPersonaAbility extends SelectableAbility {
 
         String avatarsResult = "";
         if(BeyonderData.getSequence(entity) <= 3) {
-            StringBuilder avatarsBuilder = new StringBuilder(LotmText.f("lotmcraft.text.persona_avatars", "Amount of avatars: %s\nAvatars:", component.getAvatarsSize()));
+            StringBuilder avatarsBuilder = new StringBuilder(LotmText.k("lotmcraft.text.persona_avatars", "Amount of avatars: %s\nAvatars:", component.getAvatarsSize()));
             for (var obj : avatars) {
                 AvatarEntity avatar = (AvatarEntity) serverLevel.getEntity(obj);
 
@@ -227,12 +227,12 @@ public class VirtualPersonaAbility extends SelectableAbility {
                 var pos1 = avatar.position();
                 String pos = "x= " + (int) pos1.x + " y= " + (int) pos1.y + " z= " + (int) pos1.z;
 
-                avatarsBuilder.append("\n").append("Seq: " + avatar.getSequence() + " --- " + pos);
+                avatarsBuilder.append("\n").append(LotmText.k("lotmcraft.text.persona_avatar_line", "Seq: %s --- %s", avatar.getSequence(), pos));
             }
             avatarsResult = avatarsBuilder.toString() + "\n\n";
         }
 
-        entity.sendSystemMessage(Component.literal(
+        entity.sendSystemMessage(LotmText.comp(
                         "\n\n" + info +
                                 "\n\n" + affectsResult +
                                 "\n\n" + affectedByResult +

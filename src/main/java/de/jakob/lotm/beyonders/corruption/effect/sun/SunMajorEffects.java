@@ -56,11 +56,11 @@ public class SunMajorEffects implements CorruptionEffectProvider {
         Integer sequence = ExtraCharacteristics.pick(player, true);
         if (sequence == null) {
             if (PlayableMythicalCreatures.isMythical(player) && BeyonderData.getSequence(player, false, true) >= 4) return;
-            if (deSequence(player, target)) AbilityUtil.sendActionBar(player, Component.literal("The sun purifies you, and you fall a Sequence.").withColor(0xffad33));
+            if (deSequence(player, target)) AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.the_sun_purifies_you_and_you", "The sun purifies you, and you fall a Sequence.").withColor(0xffad33));
             return;
         }
         if (expel(player, sequence, target)) {
-            AbilityUtil.sendActionBar(player, Component.literal("The sun purifies you, and the corruption is cast out.").withColor(0xffad33));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.the_sun_purifies_you_and_the", "The sun purifies you, and the corruption is cast out.").withColor(0xffad33));
         }
     }
     private static String highestOther(ServerPlayer player) {
@@ -104,17 +104,17 @@ public class SunMajorEffects implements CorruptionEffectProvider {
     public static void voluntaryPurge(ServerPlayer player) {
         String target = highestOther(player);
         if (target == null) {
-            AbilityUtil.sendActionBar(player, Component.literal("There is no corruption to purify.").withColor(0xffad33));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.there_is_no_corruption_to_purify", "There is no corruption to purify.").withColor(0xffad33));
             return;
         }
         Integer sequence = ExtraCharacteristics.pick(player, true);
         if (sequence == null) {
-            AbilityUtil.sendActionBar(player, Component.literal("You have no spare characteristic to cast the corruption into.").withColor(0xffad33));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.you_have_no_spare_characteristic_to", "You have no spare characteristic to cast the corruption into.").withColor(0xffad33));
             return;
         }
         if (!expel(player, sequence, target)) return;
         TriggerTimers.forget(player.getUUID(), TIMER);
-        AbilityUtil.sendActionBar(player, Component.literal("You purify yourself, and the corruption is cast out.").withColor(0xffad33));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.you_purify_yourself_and_the_corruption", "You purify yourself, and the corruption is cast out.").withColor(0xffad33));
     }
     @Override
     public void reset(ServerPlayer player) {

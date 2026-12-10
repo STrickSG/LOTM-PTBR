@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.quest.impl;
 
+import net.minecraft.network.chat.Component;
+
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.QuestComponent;
 import de.jakob.lotm.entity.ModEntities;
@@ -55,7 +57,7 @@ public class HelpBeyonderQuest extends Quest {
     @Override
     public void startQuest(ServerPlayer player) {
         spawnEnemies(player);
-        de.jakob.lotm.util.helper.MessageUtil.actionBar(player, net.minecraft.network.chat.Component.literal(LotmText.t("lotmcraft.text.help_fend_off_the_enemy_wave", "Help fend off the enemy wave!")));
+        de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.help_fend_off_the_enemy_wave", "Help fend off the enemy wave!"));
     }
 
     @Override

@@ -280,12 +280,12 @@ public class ContractData {
     public String describe() {
         if ("KILL".equals(contractKind())) {
             String status;
-            if (isComplete()) {status = LotmText.t("lotmcraft.text.fulfilled", " (Fulfilled)");}
-            else if (killPaidOut() && termAFulfilled()) {status = LotmText.t("lotmcraft.text.kill_complete_payment_complete", " (Kill Complete - Payment Complete)");}
-            else if (killPaidOut()) {status = LotmText.t("lotmcraft.text.kill_complete_payment_pending", " (Kill Complete - Payment Pending)");}
-            else if (termAFulfilled()) {status = LotmText.t("lotmcraft.text.payment_complete_kill_pending", " (Payment Complete - Kill Pending)");}
-            else {status = LotmText.t("lotmcraft.text.pending_kill_and_payment", " (Pending Kill and Payment)");}
-            return LotmText.f("lotmcraft.text.kills_paid_by", "%s kills %s%s\nPaid by %s: %s%s", killerName(), victimName(), status, payerName(), describeTerm(termAType(), termAItem(), termACount()), (termAFulfilled() ? LotmText.t("lotmcraft.text.paid", " (Paid)") : LotmText.t("lotmcraft.text.unpaid", " (Unpaid)")));
+            if (isComplete()) {status = LotmText.k("lotmcraft.text.fulfilled", " (Fulfilled)");}
+            else if (killPaidOut() && termAFulfilled()) {status = LotmText.k("lotmcraft.text.kill_complete_payment_complete", " (Kill Complete - Payment Complete)");}
+            else if (killPaidOut()) {status = LotmText.k("lotmcraft.text.kill_complete_payment_pending", " (Kill Complete - Payment Pending)");}
+            else if (termAFulfilled()) {status = LotmText.k("lotmcraft.text.payment_complete_kill_pending", " (Payment Complete - Kill Pending)");}
+            else {status = LotmText.k("lotmcraft.text.pending_kill_and_payment", " (Pending Kill and Payment)");}
+            return LotmText.k("lotmcraft.text.kills_paid_by", "%s kills %s%s\nPaid by %s: %s%s", killerName(), victimName(), status, payerName(), describeTerm(termAType(), termAItem(), termACount()), (termAFulfilled() ? LotmText.k("lotmcraft.text.paid", " (Paid)") : LotmText.k("lotmcraft.text.unpaid", " (Unpaid)")));
         }
         StringBuilder sb = new StringBuilder();
         if (isLifeDeathContract()) {
@@ -299,15 +299,15 @@ public class ContractData {
             if (!sb.isEmpty()) sb.append("\n");
             sb.append(partyBName()).append(" → ").append(partyAName()).append(": ").append(describeTermFull(true));
         }
-        return sb.isEmpty() ? LotmText.t("lotmcraft.text.no_terms", "No terms") : sb.toString();
+        return sb.isEmpty() ? LotmText.k("lotmcraft.text.no_terms", "No terms") : sb.toString();
     }
     public static String describeTerm(TermType type, String item, int count) {
         return switch (type) {
-            case SOUL -> LotmText.t("lotmcraft.text.their_soul", "their soul");
-            case RELEASE_SOUL -> LotmText.f("lotmcraft.text.the_soul_of", "the soul of %s", item);
+            case SOUL -> LotmText.k("lotmcraft.text.their_soul", "their soul");
+            case RELEASE_SOUL -> LotmText.k("lotmcraft.text.the_soul_of", "the soul of %s", item);
             case ITEM -> count + "x " + prettify(item);
-            case NONE -> LotmText.t("lotmcraft.text.nothing", "nothing");
-            case DIGEST -> LotmText.f("lotmcraft.text.digestion_progress", "%s%% digestion progress", count);
+            case NONE -> LotmText.k("lotmcraft.text.nothing", "nothing");
+            case DIGEST -> LotmText.k("lotmcraft.text.digestion_progress", "%s%% digestion progress", count);
         };
     }
     public static String prettify(String itemId) {

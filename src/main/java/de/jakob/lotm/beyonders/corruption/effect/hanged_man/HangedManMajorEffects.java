@@ -28,7 +28,7 @@ public class HangedManMajorEffects implements CorruptionEffectProvider {
     private static void gainDepravityStack(ServerPlayer player) {
         int sequence = BeyonderData.getSequence(player, false, true);
         HangedManCurses.curse(player.serverLevel(), player, player, HangedManCurses.Kind.PROFANE, CURSE_TICKS, CURSE_DAMAGE, sequence);
-        AbilityUtil.sendActionBar(player, Component.literal("Depravity takes root in you...").withColor(0xC8243A));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.hanged_man_major_effects.depravity_takes_root_in_you", "Depravity takes root in you...").withColor(0xC8243A));
     }
 
     @Override

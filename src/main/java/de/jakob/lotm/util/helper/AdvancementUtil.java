@@ -267,9 +267,7 @@ public class AdvancementUtil {
         Runnable postSet = nonAdjacentPotion && entity instanceof ServerPlayer sp
                 ? () -> {
             PathwayConflicts.applyOutcome(sp, potionOutcome, pathway, sequence);
-            AbilityUtil.sendActionBar(sp, Component.literal(
-                            potionOutcome == PathwayConflicts.Outcome.FIRST_NON_ADJACENT
-                                    ? "A foreign pathway takes root in you." : "The foreign pathway deepens.")
+            AbilityUtil.sendActionBar(sp, (potionOutcome == PathwayConflicts.Outcome.FIRST_NON_ADJACENT ? Component.translatableWithFallback("lotmcraft.msg.advancement_util.a_foreign_pathway_takes_root_in", "A foreign pathway takes root in you.") : Component.translatableWithFallback("lotmcraft.msg.advancement_util.the_foreign_pathway_deepens", "The foreign pathway deepens."))
                     .withColor(0xa3a3ff));
         }
                 : null;

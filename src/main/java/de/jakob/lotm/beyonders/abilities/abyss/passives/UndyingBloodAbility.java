@@ -188,7 +188,7 @@ public class UndyingBloodAbility extends PassiveAbility {
                             ServerPlayer revivedPlayer = (ServerPlayer) entity;
                             ParticleUtil.spawnSphereParticles(level, BLOOD_DUST, revivedPlayer.position().add(0, revivedPlayer.getBbHeight() / 2, 0), 2.5, 120);
                             level.playSound(null, revivedPlayer.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, revivedPlayer.getSoundSource(), 2f, 0.6f);
-                            AbilityUtil.sendActionBar(revivedPlayer, Component.literal("Reborn from your own blood. -" + percent(revivedPlayer, cost) + "% blood").withColor(0xB01818));
+                            AbilityUtil.sendActionBar(revivedPlayer, Component.translatableWithFallback("lotmcraft.text.reborn_from_your_own_blood_blood", "Reborn from your own blood. -%s%% blood", String.valueOf(percent(revivedPlayer, cost))).withColor(0xB01818));
                         })
         );
     }

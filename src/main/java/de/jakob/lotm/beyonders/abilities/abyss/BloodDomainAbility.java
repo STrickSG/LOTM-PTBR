@@ -112,7 +112,7 @@ public class BloodDomainAbility extends Ability {
         return UndyingBloodAbility.consumeBlood(player, cost);
     }
     private static void notEnoughBlood(ServerPlayer player) {
-        AbilityUtil.sendActionBar(player, Component.literal("Not enough blood.").withColor(0xB01818));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.blood_domain_ability.not_enough_blood", "Not enough blood.").withColor(0xB01818));
     }
     public static boolean activate(ServerPlayer owner, ServerLevel level) {
         if (DOMAINS.containsKey(owner.getUUID())) {

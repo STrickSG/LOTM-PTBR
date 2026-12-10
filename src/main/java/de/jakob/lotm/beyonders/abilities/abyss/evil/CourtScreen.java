@@ -61,7 +61,7 @@ public class CourtScreen extends Screen {
     }
 
     private CourtScreen(int mode, float stacks, boolean courtActive) {
-        super(Component.literal(mode == CourtNetwork.SUMMON ? "Guest List" : "The Accused"));
+        super((mode == CourtNetwork.SUMMON ? Component.translatableWithFallback("lotmcraft.msg.court_screen.guest_list", "Guest List") : Component.translatableWithFallback("lotmcraft.msg.court_screen.the_accused", "The Accused")));
         this.mode = mode;
         this.stacks = stacks;
         this.courtActive = courtActive;
@@ -132,40 +132,40 @@ public class CourtScreen extends Screen {
         int sx = sideX();
         int y = PAPER_TOP + 8;
         if (page == Page.WRITE) {
-            nameBox = new EditBox(font, sx, y, SIDE_W, 20, Component.literal("Full name"));
+            nameBox = new EditBox(font, sx, y, SIDE_W, 20, Component.translatableWithFallback("lotmcraft.msg.court_screen.full_name", "Full name"));
             nameBox.setMaxLength(CourtNetwork.MAX_NAME_LENGTH);
             nameBox.setFilter(s -> s.matches("[A-Za-z0-9_]*"));
-            nameBox.setHint(Component.literal("Type their full name..."));
+            nameBox.setHint(Component.translatableWithFallback("lotmcraft.msg.court_screen.type_their_full_name", "Type their full name..."));
             nameBox.setValue(draft);
             nameBox.setResponder(s -> draft = s);
             addRenderableWidget(nameBox);
             setInitialFocus(nameBox);
             y += 24;
-            Button write = add(sx, y, SIDE_W, "Write it down", "Write the name onto the paper", this::addName);
+            Button write = add(sx, y, SIDE_W, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.court_screen.write_it_down", "Write it down"), de.jakob.lotm.util.LotmText.t("lotmcraft.msg.court_screen.write_the_name", "Write the name onto the paper"), this::addName);
             write.active = guests.size() < maxGuests();
             y += 30;
             if (mode == CourtNetwork.SUMMON) {
-                Button send = add(sx, y, SIDE_W, "Send the invitations (" + guests.size() + ")", null, this::confirmSummon);
+                Button send = add(sx, y, SIDE_W, de.jakob.lotm.util.LotmText.f("lotmcraft.msg.court_screen.send", "Send the invitations (%s)", guests.size()), null, this::confirmSummon);
                 send.active = !guests.isEmpty();
                 y += 24;
             }
             if (mode == CourtNetwork.SUMMON && courtActive) {
-                add(sx, y, SIDE_W, "End your court early", "Send every guest home now", this::endCourt);
+                add(sx, y, SIDE_W, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.court_screen.end_early", "End your court early"), de.jakob.lotm.util.LotmText.t("lotmcraft.msg.court_screen.send_home", "Send every guest home now"), this::endCourt);
                 y += 24;
             }
-            add(sx, y, SIDE_W, "Close", null, this::onClose);
+            add(sx, y, SIDE_W, de.jakob.lotm.util.LotmText.t("gui.lotmcraft.close", "Close"), null, this::onClose);
         } else {
             MonarchOfTheSinfulAbility.Punishment[] options = MonarchOfTheSinfulAbility.Punishment.values();
             for (int i = 0; i < options.length; i++) {
                 MonarchOfTheSinfulAbility.Punishment p = options[i];
                 int index = i;
-                Button b = add(sx, y, SIDE_W, String.format(Locale.ROOT, "%s (%.1f)", p.title, p.cost),
-                        p.description + String.format(Locale.ROOT, " Costs %.1f of your evil stacks.", p.cost),
+                Button b = add(sx, y, SIDE_W, String.format(Locale.ROOT, "%s (%.1f)", de.jakob.lotm.util.LotmText.t(p.key(), p.title), p.cost),
+                        de.jakob.lotm.util.LotmText.t(p.key() + ".description", p.description) + de.jakob.lotm.util.LotmText.f("lotmcraft.msg.court_screen.costs", " Costs %s of your evil stacks.", String.format(Locale.ROOT, "%.1f", p.cost)),
                         () -> confirmPunish(index));
                 b.active = stacks >= p.cost;
                 y += 24;
             }
-            add(sx, y + 6, SIDE_W, "Cross the name out", null, this::backToWriting);
+            add(sx, y + 6, SIDE_W, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.court_screen.cross_out", "Cross the name out"), null, this::backToWriting);
         }
     }
 
@@ -247,8 +247,8 @@ public class CourtScreen extends Screen {
     public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         String hint = page == Page.OPTIONS
-                ? String.format(Locale.ROOT, "Choose their punishment  |  your evil stacks: %.2f", stacks)
-                : mode == CourtNetwork.SUMMON ? (courtActive ? "Your court is in session. Invite more guests, or end it early" : "Write down the full name of each guest"): "Write down the full name of the one to be punished";
+                ? de.jakob.lotm.util.LotmText.f("lotmcraft.msg.court_screen.hint_options", "Choose their punishment  |  your evil stacks: %s", String.format(Locale.ROOT, "%.2f", stacks))
+                : mode == CourtNetwork.SUMMON ? (courtActive ? de.jakob.lotm.util.LotmText.t("lotmcraft.msg.court_screen.hint_session", "Your court is in session. Invite more guests, or end it early") : de.jakob.lotm.util.LotmText.t("lotmcraft.msg.court_screen.hint_guests", "Write down the full name of each guest")): de.jakob.lotm.util.LotmText.t("lotmcraft.msg.court_screen.hint_accused", "Write down the full name of the one to be punished");
         g.drawCenteredString(font, hint, width / 2, 8, page == Page.OPTIONS ? PURPLE : GRAY);
         drawPaper(g, mouseX, mouseY, partialTick);
     }
@@ -275,7 +275,7 @@ public class CourtScreen extends Screen {
         }
 
         if (guests.isEmpty()) {
-            inkText(g, Component.literal("(no one yet)").withStyle(ChatFormatting.ITALIC), columnLeft(0) + 4, lineY(0), FAINT_INK);
+            inkText(g, Component.translatableWithFallback("lotmcraft.msg.court_screen.no_one_yet", "(no one yet)").withStyle(ChatFormatting.ITALIC), columnLeft(0) + 4, lineY(0), FAINT_INK);
             return;
         }
         int hovered = page == Page.WRITE ? hoveredGuest(mouseX, mouseY) : -1;
@@ -291,7 +291,7 @@ public class CourtScreen extends Screen {
             }
         }
         if (hovered >= 0) {
-            g.drawCenteredString(font, "Click a name to strike it out", pcx, py + ph + 6, GRAY);
+            g.drawCenteredString(font, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.court_screen.strike_hint", "Click a name to strike it out"), pcx, py + ph + 6, GRAY);
         }
     }
     @Override

@@ -106,7 +106,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private static final ResourceLocation ICON_ALLIES = sprite("icon_allies");
     private static final ResourceLocation ICON_APOTHEOSIS = sprite("icon_apotheosis");
     private static final ResourceLocation ICON_CORRUPTION = ICON_MISSED;
-    private static final ResourceLocation ICON_CHARLIST = ICON_MISSED;
     private static final ResourceLocation ICON_WOUNDS = ICON_ACTING;
 
     private static final ResourceLocation ICON_ANCHORS = sprite("icon_anchors");
@@ -184,14 +183,12 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private boolean showCharacteristics = false;
 
     private boolean showCorruption = false;
-    private boolean showCharList = false;
     private boolean showWounds = false;
     private final WoundsTabPanel woundsPanel = new WoundsTabPanel();
     private final CorruptionTabPanel corruptionPanel = new CorruptionTabPanel();
-    private final CharListTabPanel charListPanel = new CharListTabPanel();
     private float displayCorruption = 0f;
 
-    private enum SidePanel {ABILITIES, QUESTS, ACTING, ALLIES, CORRUPTION, CHARLIST, WOUNDS, ANCHORS, CHARACTERISTICS}
+    private enum SidePanel {ABILITIES, QUESTS, ACTING, ALLIES, CORRUPTION, WOUNDS, ANCHORS, CHARACTERISTICS}
 
     private enum Tab {
         ABILITY_WHEEL,
@@ -753,7 +750,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             case ACTING -> showActing;
             case ALLIES -> showAllies;
             case CORRUPTION -> showCorruption;
-            case CHARLIST -> showCharList;
             case WOUNDS -> showWounds;
             case ANCHORS -> showAnchors;
             case CHARACTERISTICS -> showCharacteristics;
@@ -764,7 +760,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         showActing = false;
         showAllies = false;
         showCorruption = false;
-        showCharList = false;
         showWounds = false;
         showAnchors = false;
         showCharacteristics = false;
@@ -777,7 +772,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 case ACTING -> showActing = true;
                 case ALLIES -> showAllies = true;
                 case CORRUPTION -> showCorruption = true;
-                case CHARLIST -> showCharList = true;
                 case WOUNDS -> showWounds = true;
                 case ANCHORS -> showAnchors = true;
                 case CHARACTERISTICS -> showCharacteristics = true;
@@ -807,15 +801,14 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         allyNameInput.setVisible(showAllies);
         allyNameInput.setEditable(showAllies);
 
-        addSideTab("Abilities", ICON_ABILITIES, 10, showAbilities, b -> togglePanel(SidePanel.ABILITIES));
-        addSideTab("Quests", ICON_QUESTS, 35, showQuests, b -> togglePanel(SidePanel.QUESTS));
-        addSideTab("Acting", ICON_ACTING, 60, showActing, b -> togglePanel(SidePanel.ACTING));
-        addSideTab("Corruption", ICON_CORRUPTION, 85, showCorruption, b -> togglePanel(SidePanel.CORRUPTION));
-        addSideTab("Characteristics", ICON_CHARLIST, 110, showCharList, b -> togglePanel(SidePanel.CHARLIST));
+        addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.abilities", "Abilities"), ICON_ABILITIES, 10, showAbilities, b -> togglePanel(SidePanel.ABILITIES));
+        addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.quests", "Quests"), ICON_QUESTS, 35, showQuests, b -> togglePanel(SidePanel.QUESTS));
+        addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.acting", "Acting"), ICON_ACTING, 60, showActing, b -> togglePanel(SidePanel.ACTING));
+        addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.corruption", "Corruption"), ICON_CORRUPTION, 85, showCorruption, b -> togglePanel(SidePanel.CORRUPTION));
         // a nossa aba: as características do corpo, as dos vizinhos e a Unicidade
-        addSideTab(Component.translatable("lotm.characteristics").getString(), ICON_CHARACTERISTICS, 135, showCharacteristics, b -> togglePanel(SidePanel.CHARACTERISTICS));
+        addSideTab(Component.translatable("lotm.characteristics").getString(), ICON_CHARACTERISTICS, 110, showCharacteristics, b -> togglePanel(SidePanel.CHARACTERISTICS));
         if (menu.getSequence() < 4) {
-            addSideTab("Honorific", ICON_HONORIFIC, 235, false, b -> openHonorificNamesMenu());
+            addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.honorific", "Honorific"), ICON_HONORIFIC, 210, false, b -> openHonorificNamesMenu());
         }
 
         if (ClientUniquenessCache.hasUniqueness() && menu.getSequence() == 1) {
@@ -826,8 +819,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             }
             final boolean finalCanApotheosize = canApotheosize;
 
-            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 260, TAB_W, TAB_H,
-                    Component.literal("Apotheosis").withStyle(finalCanApotheosize ? ChatFormatting.GOLD : ChatFormatting.GRAY),
+            BrassButton apotheosisButton = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 235, TAB_W, TAB_H,
+                    Component.translatableWithFallback("lotmcraft.msg.introspect_screen.apotheosis", "Apotheosis").withStyle(finalCanApotheosize ? ChatFormatting.GOLD : ChatFormatting.GRAY),
                     ICON_APOTHEOSIS,
                     button -> {
                         if (finalCanApotheosize) PacketHandler.sendToServer(new RequestUniquenessApotheosisPacket());
@@ -840,7 +833,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         // o Ritual de Ascensão: o Deus que reuniu tudo vira o Grande Antigo do grupo
         if (menu.getSequence() == 0 && !de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientGreatOldOne) {
             boolean ready = de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientAscensionReady;
-            BrassButton ascension = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 260, TAB_W, TAB_H,
+            BrassButton ascension = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 235, TAB_W, TAB_H,
                     Component.translatable("lotmcraft.text.ascension").withStyle(ready ? ChatFormatting.GOLD : ChatFormatting.GRAY),
                     ICON_APOTHEOSIS,
                     button -> { if (ready) PacketHandler.sendToServer(new de.jakob.lotm.addons.characteristics.RequestAscensionPacket()); })
@@ -850,7 +843,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (isCreativeOp()) {
-            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 285, showAllAbilities,
+            LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 260, showAllAbilities,
                     button -> {
                         showAllAbilities = !showAllAbilities;
                         initializeAbilities();
@@ -860,12 +853,12 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (ClientGameruleCache.isPermanentWoundsEnabled) {
-            addSideTab("Wounds", ICON_WOUNDS, 160, showWounds, b -> togglePanel(SidePanel.WOUNDS));
+            addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.wounds", "Wounds"), ICON_WOUNDS, 135, showWounds, b -> togglePanel(SidePanel.WOUNDS));
         }
-        addSideTab("Allies", ICON_ALLIES, 185, showAllies, b -> togglePanel(SidePanel.ALLIES));
+        addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.allies", "Allies"), ICON_ALLIES, 160, showAllies, b -> togglePanel(SidePanel.ALLIES));
         // Âncoras (fiéis): só quem pode ter fiéis, Sequência 3 ou maior
         if (menu.getSequence() <= de.jakob.lotm.addons.rituals.Believers.MAX_SEQUENCE) {
-            addSideTab("Anchors", ICON_ANCHORS, 210, showAnchors, b -> togglePanel(SidePanel.ANCHORS));
+            addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.anchors", "Anchors"), ICON_ANCHORS, 185, showAnchors, b -> togglePanel(SidePanel.ANCHORS));
         }
 
         if (showAbilities) {
@@ -1131,9 +1124,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             corruptionPanel.render(guiGraphics, this.font, this.leftPos + this.imageWidth + 5, this.topPos,
                     accentRgb(), menu.getSequence(), mouseX, mouseY);
         }
-        if (showCharList) {
-            charListPanel.render(guiGraphics, this.font, this.leftPos + this.imageWidth + 5, this.topPos, mouseX, mouseY);
-        }
         if (showWounds && ClientGameruleCache.isPermanentWoundsEnabled) {
             woundsPanel.render(guiGraphics, this.font, this.leftPos + this.imageWidth + 5, this.topPos, mouseX, mouseY);
         }
@@ -1308,7 +1298,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 float sanityCap = de.jakob.lotm.util.helper.SanityCapHelper.getCap(minecraft.player);
                 if (sanityCap < 0.999f) {
                     int pct = Math.round(sanityCap * 100);
-                    g.drawString(this.font, Component.literal("Sanity cap: " + pct + "%").withStyle(ChatFormatting.GOLD),
+                    g.drawString(this.font, Component.translatableWithFallback("lotmcraft.msg.introspect_screen.sanity_cap_s", "Sanity cap: %s%%", String.valueOf(pct)).withStyle(ChatFormatting.GOLD),
                             tx, y + DIAL_Y + 26, 0xFFAA55FF, true);
                 }
             }
@@ -1375,7 +1365,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             g.drawString(this.font, text, x + PAD_X + CONTENT_W - w, y + BOTTOM_Y + 5, TEXT_BODY, true);
         } else if(menu.getPathway().equals("black_emperor") && menu.getSequence() <= 3) {
             int stacks = menu.getFrenzyStacks();
-            Component text = Component.literal("Frenzy: " + stacks).withStyle(ChatFormatting.BOLD);
+            Component text = Component.translatableWithFallback("lotmcraft.msg.introspect_screen.frenzy_s", "Frenzy: %s", String.valueOf(stacks)).withStyle(ChatFormatting.BOLD);
             int w = this.font.width(text);
             g.drawString(this.font, text, x + PAD_X + CONTENT_W - w, y + BOTTOM_Y + 5, TEXT_BODY, true);
         }
@@ -1622,7 +1612,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int panelH = 52;
 
         drawDrawer(guiGraphics, panelX, panelY, panelW, panelH);
-        heading(guiGraphics, Component.literal(LotmText.t("lotmcraft.text.anchors", "Anchors")), panelX + 5, panelY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.anchors", "Anchors"), panelX + 5, panelY + 5);
         drawTitleRule(guiGraphics, panelX, panelY, panelW);
 
         Component number = Component.literal(String.valueOf(menu.getAnchors())).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
@@ -1646,6 +1636,45 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         return h != null && seq >= 0 && seq < h.length && h[seq] != null && !h[seq].isEmpty() ? h[seq] : fallback;
     }
 
+    /** Característica de outro caminho guardada no corpo (sistema da 1.14): "caminho:seq", com "!" quando não é vizinho */
+    private record ForeignChar(String pathway, int seq, int count, boolean adjacent) {}
+
+    private static java.util.List<ForeignChar> foreignChars() {
+        java.util.List<ForeignChar> out = new java.util.ArrayList<>();
+        for (var e : de.jakob.lotm.util.ClientCorruptionCache.getNonAdjChars().entrySet()) {
+            if (e.getValue() == null || e.getValue() <= 0) continue;
+            boolean nonAdj = e.getKey().startsWith("!");
+            String key = nonAdj ? e.getKey().substring(1) : e.getKey();
+            int split = key.lastIndexOf(':');
+            if (split <= 0) continue;
+            int seq;
+            try { seq = Integer.parseInt(key.substring(split + 1)); } catch (NumberFormatException ex) { continue; }
+            if (seq < 0 || seq > 9) continue;
+            out.add(new ForeignChar(key.substring(0, split), seq, e.getValue(), !nonAdj));
+        }
+        out.sort(java.util.Comparator.comparing(ForeignChar::adjacent).reversed().thenComparing(ForeignChar::pathway).thenComparing(f -> -f.seq()));
+        return out;
+    }
+
+    /** A cor do caminho, clareada para ler no fundo escuro */
+    private static int pathwayTint(String pathway) {
+        var info = BeyonderData.pathwayInfos.get(pathway);
+        int c = info == null ? 0xC8C0AC : info.color() & 0xFFFFFF;
+        int r = (c >> 16) & 0xFF, gr = (c >> 8) & 0xFF, b = c & 0xFF;
+        r = r + (255 - r) / 3; gr = gr + (255 - gr) / 3; b = b + (255 - b) / 3;
+        return 0xFF000000 | (r << 16) | (gr << 8) | b;
+    }
+
+    /** Linha pequena embaixo do nome (o caminho de onde a característica veio) */
+    private void subtitle(GuiGraphics g, Component text, int x, int y, int color, int maxW) {
+        float sc = Math.min(0.75f, maxW / (float) Math.max(1, this.font.width(text)));
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(sc, sc, 1f);
+        g.drawString(this.font, text, 0, 0, (color & 0xFFFFFF) | 0xB0000000, true);
+        g.pose().popPose();
+    }
+
     private void renderCharacteristicsPanel(GuiGraphics g) {
         int panelX = this.leftPos + this.imageWidth + 5;
         int panelY = this.topPos;
@@ -1659,6 +1688,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             longest = Math.max(longest, this.font.width("1 · " + BeyonderData.getSequenceName(n, 1)));
         for (String n : de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientUniquenesses)
             longest = Math.max(longest, this.font.width(Component.translatable("lotm.characteristics.neighbor_uniqueness", Component.translatable("lotm.pathway." + n)).getString()));
+        java.util.List<ForeignChar> foreign = foreignChars();
+        for (ForeignChar f : foreign)
+            longest = Math.max(longest, this.font.width(f.seq() + " · " + BeyonderData.getSequenceName(f.pathway(), f.seq())));
         int panelW = Math.max(ACTING_PANEL_WIDTH + 20, Math.min(ACTING_PANEL_WIDTH + 90, longest + 58));
         // nunca passa da borda da tela (os nomes compridos encolhem)
         panelW = Math.max(ACTING_PANEL_WIDTH, Math.min(panelW, this.width - panelX - 4));
@@ -1667,7 +1699,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         var neighbors = de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientCounts;
         var neighborUniq = de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientUniquenesses;
         boolean greatOldOne = false;   // o título aparece no quadro da Sequência
-        int rows = Math.max(0, 9 - current + 1) + neighbors.size() + neighborUniq.size();
+        int rows = Math.max(0, 9 - current + 1) + neighbors.size() + neighborUniq.size() + foreign.size();
         // muitas linhas (um Deus com vizinhos): as linhas apertam para o painel caber na tela
         int extraH = 22 + 36 + (greatOldOne ? 12 : 0);
         int rowH = Math.max(12, Math.min(18, (this.height - panelY - 6 - extraH) / Math.max(1, rows)));
@@ -1709,11 +1741,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             Component line = Component.literal(seq + " · " + name);
             int maxW = panelW - 24 - 34 - shift;
             float sc = Math.min(1f, maxW / (float) Math.max(1, this.font.width(line)));
+            boolean former = !seqPath.equals(pathway);   // tomada antes de trocar de caminho
             g.pose().pushPose();
             g.pose().translate(panelX + 22, y + 4, 0);
             g.pose().scale(sc, sc, 1f);
-            g.drawString(this.font, line, 0, 0, seq == current ? TEXT_HEADING : TEXT_BODY, true);
+            g.drawString(this.font, line, 0, 0, former ? pathwayTint(seqPath) : seq == current ? TEXT_HEADING : TEXT_BODY, true);
             g.pose().popPose();
+            if (former && shift == 0) subtitle(g, Component.translatable("lotm.characteristics.former_pathway", Component.translatable("lotm.pathway." + seqPath)), panelX + 22, y + 13, pathwayTint(seqPath), panelW - 24 - 40);
             Component count = Component.literal("×" + (1 + extra)).withStyle(extra > 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY);
             g.drawString(this.font, count, panelX + panelW - 32 - shift, y + 4, TEXT_NORMAL, true);
             if (extra > 0) {
@@ -1780,6 +1814,30 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             g.pose().scale(0.75f, 0.75f, 1f);
             g.drawString(this.font, w, 0, 0, 0xFFC0506E, true);
             g.pose().popPose();
+            y += rowH;
+        }
+        // as de outros caminhos guardadas no corpo (absorvidas de outro caminho): vizinho ou não vizinho
+        for (ForeignChar f : foreign) {
+            var item = de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(f.pathway(), f.seq());
+            if (item != null) {
+                g.pose().pushPose();
+                g.pose().translate(panelX + 5, y, 0);
+                g.pose().scale(0.875f, 0.875f, 1f);
+                g.renderItem(new ItemStack(item), 0, 0);
+                g.pose().popPose();
+            }
+            int color = f.adjacent() ? 0xFF9DBCE8 : 0xFFE88080;
+            Component line = Component.literal(f.seq() + " · " + BeyonderData.getSequenceName(f.pathway(), f.seq()));
+            int maxW = panelW - 24 - 34 - shift;
+            float sc = Math.min(1f, maxW / (float) Math.max(1, this.font.width(line)));
+            g.pose().pushPose();
+            g.pose().translate(panelX + 22, y + 4, 0);
+            g.pose().scale(sc, sc, 1f);
+            g.drawString(this.font, line, 0, 0, color, true);
+            g.pose().popPose();
+            g.drawString(this.font, Component.literal("×" + f.count()).withColor(color), panelX + panelW - 32 - shift, y + 4, TEXT_NORMAL, true);
+            if (shift == 0) subtitle(g, Component.translatable(f.adjacent() ? "lotm.characteristics.foreign_adjacent" : "lotm.characteristics.foreign_non_adjacent",
+                    Component.translatable("lotm.pathway." + f.pathway())), panelX + 22, y + 13, color, panelW - 24 - 40);
             y += rowH;
         }
         if (greatOldOne) {

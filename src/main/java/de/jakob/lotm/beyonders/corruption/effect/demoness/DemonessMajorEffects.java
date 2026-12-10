@@ -60,7 +60,7 @@ public class DemonessMajorEffects implements CorruptionEffectProvider {
         boolean inRealm = MirrorKingdomEntity.covers(level, player.blockPosition());
         if (!inRealm && !nearMirror(player)) return;
         if (!TriggerTimers.rollReady(player, TIMER, COOLDOWN_TICKS, CHANCE_PER_TICK)) return;
-        AbilityUtil.sendActionBar(player, Component.literal("Your reflection stirs...").withColor(0xc014c9));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.demoness_major_effects.your_reflection_stirs", "Your reflection stirs...").withColor(0xc014c9));
         SPAWN_AT.put(player.getUUID(), now + DELAY_TICKS);
     }
 

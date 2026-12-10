@@ -70,7 +70,7 @@ public class WoundCommand {
                                 data.setMentalHealth(WoundData.MAX_MENTAL_HEALTH);
                                 for (WoundData.BodyPart part : WoundData.BodyPart.values()) data.setHealth(part, 1f);
                             });
-                            context.getSource().sendSuccess(() -> Component.literal("Cleared wounds of " + target.getGameProfile().getName()), true);
+                            context.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.wound_command.cleared_wounds_of_s", "Cleared wounds of %s", String.valueOf(target.getGameProfile().getName())), true);
                             return 1;
                         }))));
     }
@@ -83,7 +83,7 @@ public class WoundCommand {
         WoundData.Organ organ = Arrays.stream(WoundData.Organ.values()).filter(value -> value.name().equals(location)).findFirst().orElse(null);
         WoundData.BodyPart part = Arrays.stream(WoundData.BodyPart.values()).filter(value -> value.name().equals(location)).findFirst().orElse(null);
         if (organ == null && part == null) {
-            context.getSource().sendFailure(Component.literal("Unknown body part or organ: " + location.toLowerCase(Locale.ROOT)));
+            context.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.wound_command.unknown_body_part_or_organ_s", "Unknown body part or organ: %s", String.valueOf(location.toLowerCase(Locale.ROOT))));
             return 0;
         }
         WoundData.Injury injury = WoundData.Injury.create(type, part, organ, severity);
@@ -91,7 +91,7 @@ public class WoundCommand {
             data.injuries().add(injury);
             data.clampHealth();
         });
-        context.getSource().sendSuccess(() -> Component.literal("Added " + type + " to " + location.toLowerCase(Locale.ROOT)), true);
+        context.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.wound_command.added_s_to_s", "Added %s to %s", String.valueOf(type), String.valueOf(location.toLowerCase(Locale.ROOT))), true);
         return 1;
     }
 
@@ -100,7 +100,7 @@ public class WoundCommand {
         String type = StringArgumentType.getString(context, "type").toLowerCase(Locale.ROOT);
         WoundData.Severity severity = WoundData.Severity.parse(StringArgumentType.getString(context, "severity"));
         Wounds.update(target, data -> data.diseases().add(new WoundData.Disease(type, incubation, severity)));
-        context.getSource().sendSuccess(() -> Component.literal("Added disease " + type), true);
+        context.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.wound_command.added_disease_s", "Added disease %s", String.valueOf(type)), true);
         return 1;
     }
 
@@ -108,7 +108,7 @@ public class WoundCommand {
         ServerPlayer target = EntityArgument.getPlayer(context, "target");
         float value = FloatArgumentType.getFloat(context, "value");
         Wounds.update(target, data -> data.setMentalHealth(value));
-        context.getSource().sendSuccess(() -> Component.literal("Mental health set to " + value), true);
+        context.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.wound_command.mental_health_set_to_s", "Mental health set to %s", String.valueOf(value)), true);
         return 1;
     }
 
@@ -117,7 +117,7 @@ public class WoundCommand {
         String type = StringArgumentType.getString(context, "type").toLowerCase(Locale.ROOT);
         WoundData.Severity severity = WoundData.Severity.parse(StringArgumentType.getString(context, "severity"));
         Wounds.update(target, data -> data.mentalInjuries().add(new WoundData.MentalInjury(type, severity)));
-        context.getSource().sendSuccess(() -> Component.literal("Added mental injury " + type), true);
+        context.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.wound_command.added_mental_injury_s", "Added mental injury %s", String.valueOf(type)), true);
         return 1;
     }
 
@@ -126,12 +126,12 @@ public class WoundCommand {
         String name = StringArgumentType.getString(context, "part").toUpperCase(Locale.ROOT);
         WoundData.BodyPart part = Arrays.stream(WoundData.BodyPart.values()).filter(value -> value.name().equals(name)).findFirst().orElse(null);
         if (part == null) {
-            context.getSource().sendFailure(Component.literal("Unknown body part: " + name.toLowerCase(Locale.ROOT)));
+            context.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.wound_command.unknown_body_part_s", "Unknown body part: %s", String.valueOf(name.toLowerCase(Locale.ROOT))));
             return 0;
         }
         float value = FloatArgumentType.getFloat(context, "value");
         Wounds.update(target, data -> data.setHealth(part, value));
-        context.getSource().sendSuccess(() -> Component.literal("Set " + name.toLowerCase(Locale.ROOT) + " health to " + value), true);
+        context.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.wound_command.set_s_health_to_s", "Set %s health to %s", String.valueOf(name.toLowerCase(Locale.ROOT)), String.valueOf(value)), true);
         return 1;
     }
 }

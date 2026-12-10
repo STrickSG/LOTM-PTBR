@@ -83,7 +83,7 @@ public class CorruptionTabPanel {
         boolean readable = current.level() >= tier.level();
         MutableComponent line = Component.literal(CorruptionMeterRenderer.tierLabel(tier) + ": ");
         if (readable) return line.append(real);
-        return line.append(Component.literal("Unknown effect").withStyle(ChatFormatting.OBFUSCATED));
+        return line.append(Component.translatableWithFallback("lotmcraft.msg.corruption_tab_panel.unknown_effect", "Unknown effect").withStyle(ChatFormatting.OBFUSCATED));
     }
     private static boolean matchesBeyonderMap(String pathway) {
         var player = Minecraft.getInstance().player;
@@ -99,20 +99,20 @@ public class CorruptionTabPanel {
         RenderSystem.enableBlend();
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         g.blitSprite(SPR_DRAWER, px, py, WIDTH, HEIGHT);
-        g.drawString(font, Component.literal("Corruption").withStyle(ChatFormatting.BOLD), px + 5, py + 5, TEXT_HEADING, true);
+        g.drawString(font, Component.translatableWithFallback("lotmcraft.msg.corruption_tab_panel.corruption", "Corruption").withStyle(ChatFormatting.BOLD), px + 5, py + 5, TEXT_HEADING, true);
         g.fill(px + 4, py + 14, px + WIDTH - 4, py + 15, RULE);
         int y = py + SUMMARY_Y;
         g.drawString(font, CorruptionMeterRenderer.deathThreshold(sequence), px + 5, y, 0xFFFFFFFF, false);
         y += font.lineHeight + 2;
         float penalty = ClientCorruptionCache.getAdvancementPenalty();
-        if (penalty > 0.0001f) g.drawString(font, Component.literal("Advancement: -" + Math.round(penalty * 100) + "%").withStyle(ChatFormatting.RED), px + 5, y, 0xFFFFFFFF, false);
-        else g.drawString(font, "Advancement: 0%", px + 5, y, TEXT_DIM, false);
+        if (penalty > 0.0001f) g.drawString(font, Component.translatableWithFallback("lotmcraft.msg.corruption_meter_renderer.advancement_s", "Advancement: -%s%%", String.valueOf(Math.round(penalty * 100))).withStyle(ChatFormatting.RED), px + 5, y, 0xFFFFFFFF, false);
+        else g.drawString(font, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.corruption_tab_panel.advancement_zero", "Advancement: 0%"), px + 5, y, TEXT_DIM, false);
         y += font.lineHeight + 2;
-        g.drawString(font, "Meter: " + Math.round(ClientCorruptionCache.getMeterValue()) + "%", px + 5, y, 0xFFC9A0FF, false);
+        g.drawString(font, de.jakob.lotm.util.LotmText.f("lotmcraft.msg.corruption_tab_panel.meter", "Meter: %s%%", Math.round(ClientCorruptionCache.getMeterValue())), px + 5, y, 0xFFC9A0FF, false);
         g.fill(px + 4, py + LIST_LABEL_Y - 4, px + WIDTH - 4, py + LIST_LABEL_Y - 3, RULE);
-        g.drawString(font, Component.literal("Permanent corruption").withStyle(ChatFormatting.BOLD), px + 5, py + LIST_LABEL_Y, TEXT_HEADING, false);
+        g.drawString(font, Component.translatableWithFallback("lotmcraft.msg.corruption_tab_panel.permanent_corruption", "Permanent corruption").withStyle(ChatFormatting.BOLD), px + 5, py + LIST_LABEL_Y, TEXT_HEADING, false);
         if (entries.isEmpty()) {
-            Component none = Component.literal("No permanent corruption").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            Component none = Component.translatableWithFallback("lotmcraft.msg.corruption_tab_panel.no_permanent_corruption", "No permanent corruption").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             g.drawString(font, none, px + (WIDTH - font.width(none)) / 2, py + LIST_Y + 22, TEXT_DIM, false);
             return;
         }
@@ -142,7 +142,7 @@ public class CorruptionTabPanel {
             g.drawString(font, tierText, px + WIDTH - 8 - tierW, textY, CorruptionMeterRenderer.tierColor(e.getValue()), true);
         }
         if (entries.size() > VISIBLE_ROWS) {
-            Component hint = Component.literal("(Scroll)").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            Component hint = Component.translatableWithFallback("lotmcraft.msg.corruption_tab_panel.scroll", "(Scroll)").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             g.drawString(font, hint, px + WIDTH - font.width(hint) - 5, py + LIST_LABEL_Y, TEXT_DIM, false);
         }
         hoverTip = null;
@@ -158,7 +158,7 @@ public class CorruptionTabPanel {
         g.drawString(font, Component.literal(CorruptionMeterRenderer.pathwayName(selected)).withStyle(ChatFormatting.BOLD), px + 5, py + DETAIL_Y, 0xFF000000 | CorruptionMeterRenderer.pathwayColor(selected), true);
         String share = String.format(Locale.ROOT, "%.1f%%", ClientCorruptionCache.getTemporary(selected));
         g.drawString(font, share, px + WIDTH - 5 - font.width(share), py + DETAIL_Y, 0xFFC9A0FF, false);
-        g.drawString(font, "Tier: " + CorruptionMeterRenderer.tierLabel(tier) + " (-" + Math.round(tier.advancementPenalty() * 100) + "%)", px + 5, py + DETAIL_Y + 10, CorruptionMeterRenderer.tierColor(tier), false);
+        g.drawString(font, de.jakob.lotm.util.LotmText.f("lotmcraft.msg.corruption_tab_panel.tier", "Tier: %s (-%s%%)", CorruptionMeterRenderer.tierLabel(tier), Math.round(tier.advancementPenalty() * 100)), px + 5, py + DETAIL_Y + 10, CorruptionMeterRenderer.tierColor(tier), false);
         int y = py + EFFECTS_Y;
         List<EffectLine> negatives = buildNegativeLines(selected, tier);
         for (int i = 0; i < negatives.size(); i++) {
@@ -174,7 +174,7 @@ public class CorruptionTabPanel {
         if (CorruptionEffectText.canGrantBeneficial(selected) && matchesBeyonderMap(selected)) {
             y += EFFECT_GROUP_GAP;
             boolean active = selected.equals(beneficial);
-            String strength = "Ability strength: +" + tier.level() * 5 + "%" + (active ? "" : " (inactive)");
+            String strength = de.jakob.lotm.util.LotmText.f("lotmcraft.msg.corruption_tab_panel.strength", "Ability strength: +%s%%", tier.level() * 5) + (active ? "" : de.jakob.lotm.util.LotmText.t("lotmcraft.msg.corruption_tab_panel.inactive", " (inactive)"));
             g.drawString(font, strength, px + 6, y, active ? GREEN : TEXT_DIM, false);
         }
     }

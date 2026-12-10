@@ -26,7 +26,7 @@ public class ErrorMinorEffects implements CorruptionEffectProvider {
         if (stack.isEmpty()) {
             event.setCanceled(true);
             player.inventoryMenu.sendAllDataToRemote();
-            player.displayClientMessage(Component.literal("You can't bring yourself to let go.")
+            player.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.error_minor_effects.you_can_t_bring_yourself_to", "You can't bring yourself to let go.")
                     .withStyle(ChatFormatting.DARK_PURPLE), true);
         } else {
             event.getEntity().setItem(stack);

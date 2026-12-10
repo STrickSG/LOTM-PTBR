@@ -63,7 +63,7 @@ public class SefirotCommand {
                                     StoredData data = BeyonderData.playerMap.get(obj.getId()).get();
 
                                     if (!sefirot.equals("empty") && !SefirahHandler.pathwayMatchesSefirot(data.pathway(), sefirot)) {
-                                        source.sendFailure(Component.literal(obj.getName() + "'s pathway does not belong to " + sefirot));
+                                        source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.sefirot_command.s_s_pathway_does_not_belong", "%s's pathway does not belong to %s", String.valueOf(obj.getName()), String.valueOf(sefirot)));
                                         continue;
                                     }
 
@@ -73,9 +73,9 @@ public class SefirotCommand {
                                             .modified(true)
                                             .build());
                                 } else if (!sefirot.equals("empty") && !SefirahHandler.canOwnSefirot(target, sefirot)) {
-                                    source.sendFailure(Component.literal(obj.getName() + "'s pathway does not belong to " + sefirot));
+                                    source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.sefirot_command.s_s_pathway_does_not_belong", "%s's pathway does not belong to %s", String.valueOf(obj.getName()), String.valueOf(sefirot)));
                                 } else if (!SefirahHandler.claimSefirot(target, sefirot) && !sefirot.equals("empty")) {
-                                    source.sendFailure(Component.literal(sefirot + " is already claimed, or " + obj.getName() + " already holds a Sefirot"));
+                                    source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.sefirot_command.s_is_already_claimed_or_s", "%s is already claimed, or %s already holds a Sefirot", String.valueOf(sefirot), String.valueOf(obj.getName())));
                                 }
                             }
 

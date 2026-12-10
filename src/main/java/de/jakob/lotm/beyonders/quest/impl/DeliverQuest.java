@@ -96,7 +96,7 @@ public class DeliverQuest extends Quest {
 
         BlockPos pos = BlockPos.containing(location);
         return Component.translatable("lotm.quest.impl." + id + ".description")
-                .append(LotmText.f("lotmcraft.text.target_chest_near_x", " Target: chest near X=%s", pos.getX()) );
+                .append(Component.translatableWithFallback("lotmcraft.text.target_chest_near_x", " Target: chest near X=%s", String.valueOf(pos.getX())));
     }
 
     private BlockPos createDeliveryChest(ServerLevel level, BlockPos origin) {

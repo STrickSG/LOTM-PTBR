@@ -68,9 +68,7 @@ public class DamageTrackerEntity extends PathfinderMob {
             regenCountdown = getRegenDelayTicks();
 
         // Print individual hit damage to all players on the server
-        broadcastMessage(Component.literal(
-                "[DamageTracker] Hit! Damage: " + String.format("%.2f", actualDamage)
-        ));
+        broadcastMessage(Component.translatableWithFallback("lotmcraft.msg.damage_tracker_entity.damagetracker_hit_damage_s", "[DamageTracker] Hit! Damage: %s", String.valueOf(String.format("%.2f", actualDamage))));
 
         return true;
     }
@@ -92,10 +90,7 @@ public class DamageTrackerEntity extends PathfinderMob {
                 float regenDelaySeconds = getRegenDelayTicks() / 20.0f;
                 float dps = accumulatedDamage / regenDelaySeconds;
 
-                broadcastMessage(Component.literal(
-                        "[DamageTracker] Session over! Total damage: " + String.format("%.2f", accumulatedDamage)
-                                + " | DPS: " + String.format("%.2f", dps) + " (over " + String.format("%.1f", regenDelaySeconds) + "s)"
-                ));
+                broadcastMessage(Component.translatableWithFallback("lotmcraft.msg.damage_tracker_entity.damagetracker_session_over_total_damage_s", "[DamageTracker] Session over! Total damage: %s | DPS: %s (over %ss)", String.valueOf(String.format("%.2f", accumulatedDamage)), String.valueOf(String.format("%.2f", dps)), String.valueOf(String.format("%.1f", regenDelaySeconds))));
 
                 // Regenerate all health
                 this.setHealth(MAX_HEALTH);

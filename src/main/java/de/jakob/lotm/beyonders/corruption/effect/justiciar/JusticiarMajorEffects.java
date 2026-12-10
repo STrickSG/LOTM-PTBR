@@ -58,7 +58,7 @@ public class JusticiarMajorEffects implements CorruptionEffectProvider {
         if (!TriggerTimers.roll(player, TIMER, COOLDOWN_TICKS, CHANCE_PER_TICK)) return;
         Deprivation type = Deprivation.values()[player.getRandom().nextInt(Deprivation.values().length)];
         active.put(player.getUUID(), new Active(type, player.level().getGameTime() + DURATION_TICKS, BeyonderData.getSpirituality(player)));
-        AbilityUtil.sendActionBar(player, Component.literal(type.message).withColor(0xfcd99f));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.corruption.justiciar.deprivation." + type.name().toLowerCase(java.util.Locale.ROOT), type.message).withColor(0xfcd99f));
     }
 
     @Override

@@ -43,7 +43,7 @@ public class DemonessNormalEffects implements CorruptionEffectProvider {
     public void tickFast(ServerPlayer player, CorruptionTier tier) {
         if (TriggerTimers.roll(player, TIMER, COOLDOWN_TICKS, CHANCE_PER_TICK)) {
             if (infect(player.serverLevel(), player, true)) {
-                AbilityUtil.sendActionBar(player, Component.literal("You have caught a plague.").withColor(0xc014c9));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.demoness_normal_effects.you_have_caught_a_plague", "You have caught a plague.").withColor(0xc014c9));
             }
         }
     }

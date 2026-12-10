@@ -110,7 +110,7 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
         return false;
     }
 
-    public static String misleadPlayer(ServerPlayer diviner, ServerPlayer target) {
+    public static net.minecraft.network.chat.MutableComponent misleadPlayer(ServerPlayer diviner, ServerPlayer target) {
         if (target == null || diviner.getServer() == null) return null;
         String name = target.getGameProfile().getName();
         for (Rule rule : rules) {
@@ -118,14 +118,14 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
             if (!undivinable(diviner.getServer().getPlayerList().getPlayer(rule.caster))) continue;
             if (rule.spirit) {
                 forceSpiritVision(diviner);
-                return LotmText.t("lotmcraft.text.spirit_vision_swallows_the_divination", "§5Spirit vision swallows the divination.");
+                return net.minecraft.network.chat.Component.translatableWithFallback("lotmcraft.text.spirit_vision_swallows_the_divination", "§5Spirit vision swallows the divination.");
             }
-            return LotmText.f("lotmcraft.text.you_sense", "§5You sense §d%s§5", rule.outcome);
+            return net.minecraft.network.chat.Component.translatableWithFallback("lotmcraft.text.you_sense", "§5You sense §d%s§5", rule.outcome);
         }
         return null;
     }
 
-    public static String misleadPlace(ServerPlayer diviner, BlockPos pos) {
+    public static net.minecraft.network.chat.MutableComponent misleadPlace(ServerPlayer diviner, BlockPos pos) {
         if (diviner.getServer() == null) return null;
         ResourceKey<Level> dimension = diviner.serverLevel().dimension();
         for (Rule rule : rules) {
@@ -136,9 +136,9 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
             if (dx * dx + dz * dz > (long) NEAR * NEAR) continue;
             if (rule.spirit) {
                 forceSpiritVision(diviner);
-                return LotmText.t("lotmcraft.text.spirit_vision_swallows_the_divination", "§5Spirit vision swallows the divination.");
+                return net.minecraft.network.chat.Component.translatableWithFallback("lotmcraft.text.spirit_vision_swallows_the_divination", "§5Spirit vision swallows the divination.");
             }
-            return LotmText.f("lotmcraft.text.you_sense", "§5You sense §d%s§5", rule.outcome);
+            return net.minecraft.network.chat.Component.translatableWithFallback("lotmcraft.text.you_sense", "§5You sense §d%s§5", rule.outcome);
         }
         return null;
     }
@@ -178,13 +178,13 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
                 double x = Double.parseDouble(parts[0]);
                 double z = Double.parseDouble(parts[1]);
                 rules.add(new Rule(player.getUUID(), trimmed, true, player.serverLevel().dimension(), x, z, result, spirit));
-                bar(player, LotmText.t("lotmcraft.text.the_divination_is_bent", "The divination is bent."));
+                bar(player, Component.translatableWithFallback("lotmcraft.text.the_divination_is_bent", "The divination is bent."));
                 return;
             } catch (NumberFormatException ignored) {
             }
         }
         rules.add(new Rule(player.getUUID(), trimmed, false, null, 0, 0, result, spirit));
-        bar(player, LotmText.t("lotmcraft.text.the_divination_is_bent", "The divination is bent."));
+        bar(player, Component.translatableWithFallback("lotmcraft.text.the_divination_is_bent", "The divination is bent."));
     }
 
     public static void releaseRule(ServerPlayer player, int index) {
@@ -193,7 +193,7 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
             if (!rules.get(i).caster.equals(player.getUUID())) continue;
             if (seen == index) {
                 rules.remove(i);
-                bar(player, LotmText.t("lotmcraft.text.that_mislead_fades", "That mislead fades."));
+                bar(player, Component.translatableWithFallback("lotmcraft.text.that_mislead_fades", "That mislead fades."));
                 return;
             }
             seen++;
@@ -232,10 +232,10 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
 //Door conceal name uses it
     public static void concealName(LivingEntity entity) {
         if (!(entity instanceof ServerPlayer player)) return;
-        if (hiddenNames.remove(player.getUUID())) bar(player, LotmText.t("lotmcraft.text.the_name_can_be_written_again", "The name can be written again."));
+        if (hiddenNames.remove(player.getUUID())) bar(player, Component.translatableWithFallback("lotmcraft.text.the_name_can_be_written_again", "The name can be written again."));
         else {
             hiddenNames.add(player.getUUID());
-            bar(player, LotmText.t("lotmcraft.text.the_name_will_not_be_written", "The name will not be written."));
+            bar(player, Component.translatableWithFallback("lotmcraft.text.the_name_will_not_be_written", "The name will not be written."));
         }
     }
 
@@ -351,8 +351,8 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
         long now = owner.serverLevel().getGameTime();
         if (now - told.getOrDefault(owner.getUUID(), 0L) < 60) return;
         told.put(owner.getUUID(), now);
-        String who = writer == null ? LotmText.t("lotmcraft.text.someone", "Someone") : writer.getGameProfile().getName();
-        de.jakob.lotm.util.helper.MessageUtil.actionBar(owner, Component.translatableWithFallback("lotmcraft.text.tried_to_write_your_name", "%s tried to write your name.", String.valueOf(who)).withColor(0xFF3300b5));
+        String who = writer == null ? LotmText.k("lotmcraft.text.someone", "Someone") : writer.getGameProfile().getName();
+        de.jakob.lotm.util.helper.MessageUtil.actionBar(owner, Component.translatableWithFallback("lotmcraft.text.tried_to_write_your_name", "%s tried to write your name.", LotmText.comp(who)).withColor(0xFF3300b5));
     }
 
     private static void pray(ServerPlayer owner, ServerPlayer writer) {
@@ -373,8 +373,8 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
         owner.sendSystemMessage(HonorificNamesEventHandler.formNotification(writer));
     }
 
-    private static void bar(ServerPlayer player, String text) {
-        player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(text).withColor(0xFF3300b5)));
+    private static void bar(ServerPlayer player, net.minecraft.network.chat.MutableComponent text) {
+        player.connection.send(new ClientboundSetActionBarTextPacket(text.withColor(0xFF3300b5)));
     }
 
     private record Rule(UUID caster, String label, boolean place, ResourceKey<Level> dimension, double x, double z, String outcome, boolean spirit) {}

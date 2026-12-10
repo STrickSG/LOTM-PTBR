@@ -46,7 +46,7 @@ public class EvilStacks {
         float after = Math.min(MAX_STACKS, before + amount);
         store(player, after, now(player));
         if (before < EVIL_THRESHOLD && after >= EVIL_THRESHOLD) {
-            player.sendSystemMessage(Component.literal("Sin clings to you. You are now considered evil by the order of the world.").withColor(COLOR));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.evil_stacks.sin_clings_to_you_you_are", "Sin clings to you. You are now considered evil by the order of the world.").withColor(COLOR));
         }
     }
 

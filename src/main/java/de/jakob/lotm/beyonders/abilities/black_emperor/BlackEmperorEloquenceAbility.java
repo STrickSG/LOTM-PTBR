@@ -132,15 +132,15 @@ public class BlackEmperorEloquenceAbility extends ToggleAbility {
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 1));
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 1));
         target.addEffect(new MobEffectInstance(MobEffects.GLOWING, duration, 1));
-        target.sendSystemMessage(Component.literal("You are experiencing hesitation with the magic of " + caster.getDisplayName().getString() + "'s words").withStyle(ChatFormatting.DARK_GRAY));
-        caster.sendSystemMessage(Component.literal("Your words caused "+target.getDisplayName().getString() + " to tremble").withStyle(ChatFormatting.DARK_GRAY));
+        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_are_experiencing_hesitation_with_the", "You are experiencing hesitation with the magic of %s's words", caster.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        caster.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.your_words_caused_s_to_tremble", "Your words caused %s to tremble", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static void applyVillagerDiscount(Villager villager, LivingEntity player, int amplifier) {
         GossipContainer gossip = villager.getGossips();
         gossip.add(player.getUUID(), GossipType.MAJOR_POSITIVE, 20*(amplifier+1));
         ServerScheduler.scheduleDelayed(10*20, () -> gossip.remove(player.getUUID(), GossipType.MAJOR_POSITIVE));
-        player.sendSystemMessage(Component.literal("You successfully persuaded the villager to give you a discount").withStyle(ChatFormatting.DARK_GRAY));
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_successfully_persuaded_the_villager_to", "You successfully persuaded the villager to give you a discount").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static void attemptDisarm(LivingEntity caster, LivingEntity target) {
@@ -149,8 +149,8 @@ public class BlackEmperorEloquenceAbility extends ToggleAbility {
         ItemStack toDrop = mainHand.copy();
         target.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         target.spawnAtLocation(toDrop, 1.0f);
-        target.sendSystemMessage(Component.literal("You were influenced by "+caster.getDisplayName().getString() + " and dropped your stuff").withStyle(ChatFormatting.DARK_GRAY));
-        caster.sendSystemMessage(Component.literal("You successfully persuaded " + target.getDisplayName().getString() + " to drop his stuff").withStyle(ChatFormatting.DARK_GRAY));
+        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_were_influenced_by_s_and", "You were influenced by %s and dropped your stuff", caster.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        caster.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_successfully_persuaded_s_to_drop", "You successfully persuaded %s to drop his stuff", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @SubscribeEvent

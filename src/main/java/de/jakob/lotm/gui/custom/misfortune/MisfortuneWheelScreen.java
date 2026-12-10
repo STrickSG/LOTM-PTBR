@@ -69,7 +69,7 @@ public class MisfortuneWheelScreen extends Screen {
     }
 
     private static String mark(int choice) {
-        if (choice < 0) return "All";
+        if (choice < 0) return de.jakob.lotm.util.LotmText.t("lotmcraft.text.all", "All");
         if (choice == MisfortuneGiftingAbility.EVENTS.length) return "Ul";
         if (choice > MisfortuneGiftingAbility.EVENTS.length) {
             String name = MisfortuneGiftingAbility.LUCK_EVENTS[choice - MisfortuneGiftingAbility.EVENTS.length - 1];

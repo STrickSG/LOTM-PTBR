@@ -61,7 +61,7 @@ public class VisionaryHandler {
         if(target instanceof ServerPlayer targetPlayer && caster instanceof ServerPlayer entityPlayer){
             if(!(BeyonderData.getPathway(entityPlayer).equals("visionary") && seq < seqTarget)) {
                 if (skill != null)
-                    MetaAwarenessAbility.sendWithMessage(entityPlayer, targetPlayer, LotmText.f("lotmcraft.text.tried_to_use", "Tried to use: %s", skill.getId()));
+                    MetaAwarenessAbility.sendWithMessage(entityPlayer, targetPlayer, LotmText.k("lotmcraft.text.tried_to_use", "Tried to use: %s", skill.getId()));
                 else
                     MetaAwarenessAbility.onDivined(entityPlayer, targetPlayer);
             }
@@ -93,7 +93,7 @@ public class VisionaryHandler {
         if(target instanceof ServerPlayer targetPlayer && caster instanceof ServerPlayer entityPlayer){
             if(!(BeyonderData.getPathway(entityPlayer).equals("visionary") && seq < seqTarget)) {
                 if (skill != null)
-                    MetaAwarenessAbility.sendWithMessage(entityPlayer, targetPlayer, LotmText.f("lotmcraft.text.tried_to_use", "Tried to use: %s", skill.getId()));
+                    MetaAwarenessAbility.sendWithMessage(entityPlayer, targetPlayer, LotmText.k("lotmcraft.text.tried_to_use", "Tried to use: %s", skill.getId()));
                 else
                     MetaAwarenessAbility.onDivined(entityPlayer, targetPlayer);
             }

@@ -36,7 +36,7 @@ public class DarknessMinorEffects implements CorruptionEffectProvider {
         player.addEffect(new MobEffectInstance(ModEffects.ASLEEP, SLEEP_TICKS, 1, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, SLEEP_TICKS, 5, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SLEEP_TICKS, 4, false, false, false));
-        player.displayClientMessage(Component.literal("You nod off...").withStyle(ChatFormatting.DARK_GRAY), true);
+        player.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.darkness_minor_effects.you_nod_off", "You nod off...").withStyle(ChatFormatting.DARK_GRAY), true);
 
         UUID[] id = new UUID[1];
         id[0] = ServerScheduler.scheduleForDuration(0, 3, SLEEP_TICKS, () -> {

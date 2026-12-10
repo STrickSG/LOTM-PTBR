@@ -173,7 +173,7 @@ public class ShapeShiftingUtil {
         ServerPlayer targetPlayer = player.getServer().getPlayerList().getPlayerByName(targetName);
 
         if (targetPlayer != null) {
-            MetaAwarenessAbility.sendWithMessage(player, targetPlayer, LotmText.t("lotmcraft.text.somebody_shape_shifted_into_you", "Somebody Shape Shifted into you"));
+            MetaAwarenessAbility.sendWithMessage(player, targetPlayer, LotmText.k("lotmcraft.text.somebody_shape_shifted_into_you", "Somebody Shape Shifted into you"));
         }
     }
 

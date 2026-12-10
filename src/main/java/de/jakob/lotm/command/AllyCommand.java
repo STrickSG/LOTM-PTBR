@@ -67,8 +67,8 @@ public class AllyCommand {
             } else {
                 String name = (allyInfo.playerName() != null && !allyInfo.playerName().isBlank())
                         ? allyInfo.playerName()
-                        : LotmText.t("lotmcraft.text.unknown", "Unknown");
-                playerEntries.add(Component.literal(name).withColor(0x9E9E9E));
+                        : LotmText.k("lotmcraft.text.unknown", "Unknown");
+                playerEntries.add(LotmText.comp(name).withColor(0x9E9E9E));
             }
         }
 

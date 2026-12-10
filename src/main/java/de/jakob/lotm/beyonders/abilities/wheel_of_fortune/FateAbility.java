@@ -290,7 +290,7 @@ public class FateAbility extends SelectableAbility {
                 return;
             }
 
-            MetaAwarenessAbility.sendWithMessage(player, target, "Tried to use cue");
+            MetaAwarenessAbility.sendWithMessage(player, target, de.jakob.lotm.util.LotmText.k("lotmcraft.text.tried_to_use_cue", "Tried to use cue"));
 
             if (!commandsFate(player) && AbilityUtil.isTargetSignificantlyStronger(sequence, BeyonderData.getSequence(target))) {
                 player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 25, VisionaryLoosingControlHandler.getBasePerSeq(BeyonderData.getSequence(target)), false, false, false));

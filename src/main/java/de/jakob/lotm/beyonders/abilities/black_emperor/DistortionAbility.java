@@ -88,7 +88,7 @@ public class DistortionAbility extends Ability {
                 false,
                 false
         ));
-        target.sendSystemMessage(Component.literal("You feel distorted as you begin to tremble").withStyle(ChatFormatting.DARK_GRAY));
+        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.distortion_ability.you_feel_distorted_as_you_begin", "You feel distorted as you begin to tremble").withStyle(ChatFormatting.DARK_GRAY));
         if (target instanceof Mob mob && mob.getTarget() == distorter) {
             mob.setTarget(null);
         }

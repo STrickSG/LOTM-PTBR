@@ -139,14 +139,14 @@ public class DisorderAbility extends SelectableAbility {
     private void entropy(ServerLevel sl, ServerPlayer player) {
         int sequence = BeyonderData.getSequence(player);
         if (sequence > 2) {
-            AbilityUtil.sendActionBar(player, Component.literal("Entropy requires Sequence 2.").withColor(0xFF5555));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.disorder_ability.entropy_requires_sequence", "Entropy requires Sequence 2.").withColor(0xFF5555));
             AbilityUtil.refund(player, this, true, false);
             return;
         }
 
         double scale = 1.0 + Math.max(0, 2 - sequence) * 0.25;
 
-        player.sendSystemMessage(Component.literal("Order begins to rot around you. The entropy field opens.")
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.disorder_ability.order_begins_to_rot_around_you", "Order begins to rot around you. The entropy field opens.")
                 .withStyle(ChatFormatting.DARK_PURPLE));
         sl.playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 1.0f, 0.6f);
         RingEffectManager.createRingForAll(player.position(), (float) ENTROPY_RADIUS, 40,
@@ -186,7 +186,7 @@ public class DisorderAbility extends SelectableAbility {
             pulseEntropy(sl, player, scale, stacks);
         }, ENTROPY_VISUAL_INTERVAL_TICKS, () -> {
             if (player.isAlive() && player.level() == sl) {
-                player.sendSystemMessage(Component.literal("The entropy field subsides.").withStyle(ChatFormatting.GRAY));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.disorder_ability.the_entropy_field_subsides", "The entropy field subsides.").withStyle(ChatFormatting.GRAY));
             }
         }, stop);
     }
@@ -197,7 +197,7 @@ public class DisorderAbility extends SelectableAbility {
 
         if (BeyonderData.getSpirituality(player) < cost) {
             AbilityUtil.sendActionBar(player,
-                    Component.literal("Not enough spirituality, the entropy field collapses.").withColor(0xFF5555));
+                    Component.translatableWithFallback("lotmcraft.msg.disorder_ability.not_enough_spirituality_the_entropy_field", "Not enough spirituality, the entropy field collapses.").withColor(0xFF5555));
             return false;
         }
 
@@ -239,7 +239,7 @@ public class DisorderAbility extends SelectableAbility {
                 player.position().add(0, 1, 0), 3.0f, 30);
         sl.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0f, 0.5f);
 
-        AbilityUtil.sendActionBar(player, Component.literal("Entropy pulses through the field.").withColor(0xAA55FF));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.disorder_ability.entropy_pulses_through_the_field", "Entropy pulses through the field.").withColor(0xAA55FF));
     }
 
     private static void applyEntropyOutcome(ServerLevel sl, ServerPlayer player, LivingEntity target,
@@ -250,19 +250,19 @@ public class DisorderAbility extends SelectableAbility {
             // Minor Entropy, the target's body and its selected ability both lose their order
             applyEntropyEffect(target, MobEffects.MOVEMENT_SLOWDOWN, debuffTicks, 0);
             EntropyUtil.randomizeSelectedMode(target);
-            notifyEntropy(target, "Order slips away, your body and abilities move on their own.");
+            notifyEntropy(target, Component.translatableWithFallback("lotmcraft.msg.disorder_ability.order_slips_away_your_body_and", "Order slips away, your body and abilities move on their own."));
         } else if (roll < 50) {
             // Control Collapse
             applyEntropyEffect(target, MobEffects.MOVEMENT_SLOWDOWN, debuffTicks, 0);
             EntropyUtil.applyLosingControl(target, 6 + stack, debuffTicks + 40);
             EntropyUtil.shuffleWheel(target);
-            notifyEntropy(target, "Your control collapses. Everything you knew is out of order.");
+            notifyEntropy(target, Component.translatableWithFallback("lotmcraft.msg.disorder_ability.your_control_collapses_everything_you_knew", "Your control collapses. Everything you knew is out of order."));
         } else if (roll < 70) {
             // Sensory Decay
             applyEntropyEffect(target, MobEffects.CONFUSION, debuffTicks, 0);
             applyEntropyEffect(target, MobEffects.MOVEMENT_SLOWDOWN, debuffTicks, 2);
             EntropyUtil.strainCooldowns(target, 1.0f + 0.10f + sl.random.nextFloat() * 0.40f);
-            notifyEntropy(target, "Your senses decay and your abilities feel distant.");
+            notifyEntropy(target, Component.translatableWithFallback("lotmcraft.msg.disorder_ability.your_senses_decay_and_your_abilities", "Your senses decay and your abilities feel distant."));
         } else if (roll < 86) {
             // Entropy Drain
             applyEntropyEffect(target, MobEffects.BLINDNESS, debuffTicks, 0);
@@ -270,11 +270,11 @@ public class DisorderAbility extends SelectableAbility {
             applyEntropyEffect(target, MobEffects.MOVEMENT_SLOWDOWN, debuffTicks, 2);
             EntropyUtil.applyLosingControl(target, 1 + stack, debuffTicks);
             EntropyUtil.drainSpirituality(target, 0.10f + sl.random.nextFloat() * 0.40f);
-            notifyEntropy(target, "Your spirituality drains away into the decay.");
+            notifyEntropy(target, Component.translatableWithFallback("lotmcraft.msg.disorder_ability.your_spirituality_drains_away_into_the", "Your spirituality drains away into the decay."));
         } else if (roll < 96) {
             // Entropy Effect
             EntropyUtil.applyAllHarmfulEffects(target, 20 * 15);
-            notifyEntropy(target, "Every kind of ruin takes hold of you at once.");
+            notifyEntropy(target, Component.translatableWithFallback("lotmcraft.msg.disorder_ability.every_kind_of_ruin_takes_hold", "Every kind of ruin takes hold of you at once."));
         } else {
             // Entropy Damage
             float damage = (float) (target.getMaxHealth() * 0.12 * scale) + (float) (stack * 2.5 * scale);
@@ -283,7 +283,7 @@ public class DisorderAbility extends SelectableAbility {
             sl.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                     8, 0.3, 0.3, 0.3, 0.1);
-            notifyEntropy(target, "Decay tears through you.");
+            notifyEntropy(target, Component.translatableWithFallback("lotmcraft.msg.disorder_ability.decay_tears_through_you", "Decay tears through you."));
         }
     }
 
@@ -291,9 +291,9 @@ public class DisorderAbility extends SelectableAbility {
         target.addEffect(new MobEffectInstance(effect, ticks, amplifier, false, true, true));
     }
 
-    private static void notifyEntropy(LivingEntity target, String message) {
+    private static void notifyEntropy(LivingEntity target, net.minecraft.network.chat.MutableComponent message) {
         if (target instanceof ServerPlayer player) {
-            AbilityUtil.sendActionBar(player, Component.literal(message).withColor(0xAA55FF));
+            AbilityUtil.sendActionBar(player, message.withColor(0xAA55FF));
         }
     }
 
@@ -315,19 +315,19 @@ public class DisorderAbility extends SelectableAbility {
     private void frenzy(ServerLevel sl, ServerPlayer player) {
         LivingEntity target = AbilityUtil.getTargetEntity(player, 10, 5);
         if(target == null || !BeyonderData.isBeyonder(target)) {
-            player.sendSystemMessage(Component.literal("No valid beyonder found").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.disorder_ability.no_valid_beyonder_found", "No valid beyonder found").withStyle(ChatFormatting.RED));
             AbilityUtil.refund(player, this);
             return;
         }
         if(MagnifyAbility.cantMagnify(player, target)) {
             AbilityUtil.sendActionBar(player,
-                    Component.literal("Target resists Disorder.").withColor(0xFF5555));
+                    Component.translatableWithFallback("lotmcraft.msg.disorder_ability.target_resists_disorder", "Target resists Disorder.").withColor(0xFF5555));
             AbilityUtil.refund(player, this, true, false);
             return;
         }
         if(target.getPersistentData().getInt(FRENZY_CHARGES) > 0) {
             AbilityUtil.sendActionBar(player,
-                    Component.literal("Target already in frenzied state.").withColor(0xFF5555));
+                    Component.translatableWithFallback("lotmcraft.msg.disorder_ability.target_already_in_frenzied_state", "Target already in frenzied state.").withColor(0xFF5555));
             AbilityUtil.refund(player, this, true, false);
             return;
         }
@@ -415,10 +415,10 @@ public class DisorderAbility extends SelectableAbility {
             }
         });
         toRemove.forEach(target::removeEffect);
-        if(target == player) target.sendSystemMessage(Component.literal("You cleansed all your harmful effects.").withStyle(ChatFormatting.GREEN));
+        if(target == player) target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.disorder_ability.you_cleansed_all_your_harmful_effects", "You cleansed all your harmful effects.").withStyle(ChatFormatting.GREEN));
         else {
-            target.sendSystemMessage(Component.literal(player.getDisplayName().getString()+" has cleansed your harmful effects.").withStyle(ChatFormatting.GREEN));
-            player.sendSystemMessage(Component.literal("You cleansed all harmful effects from "+ target.getDisplayName().getString()+".").withStyle(ChatFormatting.DARK_GRAY));
+            target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.disorder_ability.s_has_cleansed_your_harmful_effects", "%s has cleansed your harmful effects.", player.getDisplayName().getString()).withStyle(ChatFormatting.GREEN));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.disorder_ability.you_cleansed_all_harmful_effects_from", "You cleansed all harmful effects from %s.", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 
@@ -427,7 +427,7 @@ public class DisorderAbility extends SelectableAbility {
         player.getPersistentData().putBoolean(DOMAIN_TAG, true);
         ServerScheduler.scheduleDelayed(duration[BeyonderData.getSequence(player)]*20, () -> {
             player.getPersistentData().putBoolean(DOMAIN_TAG, false);
-            player.sendSystemMessage(Component.literal("The disorder domain vanished.").withStyle(ChatFormatting.GRAY));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.disorder_ability.the_disorder_domain_vanished", "The disorder domain vanished.").withStyle(ChatFormatting.GRAY));
         });
         AtomicBoolean stop = new AtomicBoolean(false);
         ServerScheduler.scheduleUntil(serverLevel, () ->  {
@@ -673,7 +673,7 @@ public class DisorderAbility extends SelectableAbility {
                 entity.getPersistentData().putFloat(FRENZY_OUTCOME, -0.3f);
             }
             if(event.isCanceled()) {
-                AbilityUtil.sendActionBar(entity, Component.literal("Your ability has experienced corruption of FRENZY").withColor(0xAA77FF));
+                AbilityUtil.sendActionBar(entity, Component.translatableWithFallback("lotmcraft.msg.disorder_ability.your_ability_has_experienced_corruption_of", "Your ability has experienced corruption of FRENZY").withColor(0xAA77FF));
             }
         } else {
 

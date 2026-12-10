@@ -53,7 +53,7 @@ public class HangedManNormalEffects implements CorruptionEffectProvider {
         level.addFreshEntity(shadow);
         FxHandler.play(level, "depravation_peel", spot, FxHandler.bodyScale(player));
         level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.PLAYERS, 0.5f, 1.5f);
-        AbilityUtil.sendActionBar(player, Component.literal(friendly ? "Your shadow steps free of you." : "Your shadow tears itself loose...").withColor(0xC8243A));
+        AbilityUtil.sendActionBar(player, (friendly ? Component.translatableWithFallback("lotmcraft.msg.hanged_man_normal_effects.your_shadow_steps_free_of_you", "Your shadow steps free of you.") : Component.translatableWithFallback("lotmcraft.msg.hanged_man_normal_effects.your_shadow_tears_itself_loose", "Your shadow tears itself loose...")).withColor(0xC8243A));
         SHADOWS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>()).add(shadow.getUUID());
     }
 

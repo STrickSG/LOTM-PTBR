@@ -29,7 +29,7 @@ public class MotherNormalEffects implements CorruptionEffectProvider {
     private static void applyMutation(ServerPlayer player) {
         if (player.hasEffect(ModEffects.MUTATED)) return;
         player.addEffect(new MobEffectInstance(ModEffects.MUTATED, MUTATION_TICKS, MUTATION_AMPLIFIER));
-        AbilityUtil.sendActionBar(player, Component.literal("Your body twists...").withColor(0x8abd93));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.mother_normal_effects.your_body_twists", "Your body twists...").withColor(0x8abd93));
     }
 
     @Override

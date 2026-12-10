@@ -54,7 +54,7 @@ public class DangerPremonitionScreen extends Screen {
     }
 
     private DangerPremonitionScreen(List<ProfileEntry> entries) {
-        super(Component.literal("Danger Premonition"));
+        super(Component.translatableWithFallback("ability.lotmcraft.divination.danger_premonition", "Danger Premonition"));
         this.entries = entries;
     }
 
@@ -154,11 +154,11 @@ public class DangerPremonitionScreen extends Screen {
     }
 
     private void drawLeftPage(GuiGraphics g, int mouseX, int mouseY) {
-        centered(g, "Danger Premonition", leftX + pageW / 2, pageY + 10, INK_RED);
+        centered(g, de.jakob.lotm.util.LotmText.t("ability.lotmcraft.divination.danger_premonition", "Danger Premonition"), leftX + pageW / 2, pageY + 10, INK_RED);
         g.fill(leftX + 14, pageY + 22, leftX + pageW - 14, pageY + 23, INK_FADED);
         if (entries.isEmpty()) {
             int y = listTop + 10;
-            for (FormattedCharSequence line : font.split(Component.literal("No one has drawn your attention yet."), listW)) {
+            for (FormattedCharSequence line : font.split(Component.translatableWithFallback("lotmcraft.msg.danger_premonition_screen.no_one_has_drawn_your_attention", "No one has drawn your attention yet."), listW)) {
                 int w = font.width(line);
                 g.drawString(font, line, listX + (listW - w) / 2, y, INK_FADED, false);
                 y += 11;
@@ -179,9 +179,9 @@ public class DangerPremonitionScreen extends Screen {
                 g.fill(listX, y, listX + listW, y + ROW_H - 2, HOVER_WASH);
             }
             int nameColor = e.pending() ? INK_FADED : INK;
-            g.drawString(font, e.name(), listX + 6, y + 3, nameColor, false);
+            g.drawString(font, de.jakob.lotm.util.LotmText.tr(e.name()), listX + 6, y + 3, nameColor, false);
 
-            String sub = e.pending() ? "logging " + Math.round(e.startFraction() * 100) + "%" : "Stage " + e.stage();
+            String sub = e.pending() ? de.jakob.lotm.util.LotmText.f("lotmcraft.msg.danger_premonition_screen.logging", "logging %s%%", Math.round(e.startFraction() * 100)) : de.jakob.lotm.util.LotmText.f("lotmcraft.msg.danger_premonition_screen.stage", "Stage %s", e.stage());
             g.drawString(font, sub, listX + 6, y + 13, INK_FADED, false);
             float fraction = e.pending() ? e.startFraction() : e.stageFraction();
             int bx1 = listX + 6, bx2 = listX + listW - 6, by = y + ROW_H - 4;
@@ -207,14 +207,14 @@ public class DangerPremonitionScreen extends Screen {
         ProfileEntry e = selected();
         if (e == null) {
             int y = pageY + pageH / 2 - 10;
-            for (FormattedCharSequence line : font.split(Component.literal("Choose a name from the left page."), pageW - 30)) {
+            for (FormattedCharSequence line : font.split(Component.translatableWithFallback("lotmcraft.msg.danger_premonition_screen.choose_a_name_from_the_left", "Choose a name from the left page."), pageW - 30)) {
                 g.drawString(font, line, cx - font.width(line) / 2, y, INK_FADED, false);
                 y += 11;
             }
             return;
         }
-        centered(g, e.name(), cx, pageY + 10, INK_RED);
-        centered(g, "Stage " + e.stage(), cx, pageY + 22, INK_FADED);
+        centered(g, de.jakob.lotm.util.LotmText.tr(e.name()), cx, pageY + 10, INK_RED);
+        centered(g, de.jakob.lotm.util.LotmText.f("lotmcraft.msg.danger_premonition_screen.stage", "Stage %s", e.stage()), cx, pageY + 22, INK_FADED);
 
         int barX1 = rightX + 22, barX2 = rightX + pageW - 22, barY = pageY + 34;
         g.fill(barX1, barY, barX2, barY + 3, BAR_BACK);
@@ -225,19 +225,19 @@ public class DangerPremonitionScreen extends Screen {
         int textW = pageW - 28;
         int y = pageY + 50;
 
-        y = entry(g, textX, y, textW, "Direction", e.direction().isEmpty() ? "?" : e.direction(), true, 0);
-        y = entry(g, textX, y, textW, "Pathway", e.pathway().isEmpty() ? "" : DevilWorshipAbility.prettyPathway(e.pathway()), e.stage() >= 1, 1);
-        y = entry(g, textX, y, textW, "Sequence", e.sequence() < 0 ? "" : String.valueOf(e.sequence()), e.stage() >= 2, 2);
-        y = entry(g, textX, y, textW, "Name", e.stage() >= 3 ? e.name() : "", e.stage() >= 3, 3);
-        String coords = e.coords().isEmpty() ? "" : e.coords() + " (every " + e.updateMinutes() + " min)";
-        y = entry(g, textX, y, textW, "Coordinates", coords, e.stage() >= 4, 4);
-        y = entry(g, textX, y, textW, "Allies", e.allies().isEmpty() ? "none known" : String.join(", ", e.allies()), e.stage() >= 6, 6);
-        entry(g, textX, y, textW, "Anchors", e.anchors().isEmpty() ? "none known" : String.join(", ", e.anchors()), e.stage() >= 7, 7);
+        y = entry(g, textX, y, textW, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.direction", "Direction"), e.direction().isEmpty() ? "?" : de.jakob.lotm.util.LotmText.tr(e.direction()), true, 0);
+        y = entry(g, textX, y, textW, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.pathway", "Pathway"), e.pathway().isEmpty() ? "" : DevilWorshipAbility.prettyPathway(e.pathway()), e.stage() >= 1, 1);
+        y = entry(g, textX, y, textW, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.sequence", "Sequence"), e.sequence() < 0 ? "" : String.valueOf(e.sequence()), e.stage() >= 2, 2);
+        y = entry(g, textX, y, textW, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.name", "Name"), e.stage() >= 3 ? e.name() : "", e.stage() >= 3, 3);
+        String coords = e.coords().isEmpty() ? "" : de.jakob.lotm.util.LotmText.f("lotmcraft.msg.danger_premonition_screen.coords", "%s (every %s min)", e.coords(), e.updateMinutes());
+        y = entry(g, textX, y, textW, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.coordinates", "Coordinates"), coords, e.stage() >= 4, 4);
+        y = entry(g, textX, y, textW, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.allies", "Allies"), e.allies().isEmpty() ? de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.none_known", "none known") : String.join(", ", e.allies()), e.stage() >= 6, 6);
+        entry(g, textX, y, textW, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.anchors", "Anchors"), e.anchors().isEmpty() ? de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.none_known", "none known") : String.join(", ", e.anchors()), e.stage() >= 7, 7);
 
         int echoY = pageY + pageH - 18;
         if (e.echoUnlocked()) {
             boolean ready = e.echoCooldownSecs() <= 0;
-            String text = ready ? "~ Echo of Corruption ~" : "~ Echo of Corruption (" + (e.echoCooldownSecs() / 60) + "m " + (e.echoCooldownSecs() % 60) + "s) ~";
+            String text = ready ? de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.echo_ready", "~ Echo of Corruption ~") : de.jakob.lotm.util.LotmText.f("lotmcraft.msg.danger_premonition_screen.echo_cooldown", "~ Echo of Corruption (%sm %ss) ~", e.echoCooldownSecs() / 60, e.echoCooldownSecs() % 60);
             int w = font.width(text);
             int x = cx - w / 2;
             boolean hovered = ready && mouseX >= x && mouseX <= x + w && mouseY >= echoY && mouseY <= echoY + 10;
@@ -249,11 +249,11 @@ public class DangerPremonitionScreen extends Screen {
                 echoUuid = e.uuid();
             }
         } else {
-            centered(g, "Echo of Corruption: ??? (stage 5)", cx, echoY, INK_FADED);
+            centered(g, de.jakob.lotm.util.LotmText.t("lotmcraft.msg.danger_premonition_screen.echo_locked", "Echo of Corruption: ??? (stage 5)"), cx, echoY, INK_FADED);
         }
     }
     private int entry(GuiGraphics g, int x, int y, int maxW, String label, String value, boolean unlocked, int stage) {
-        String text = unlocked ? label + ": " + value : label + ": ???  (stage " + stage + ")";
+        String text = unlocked ? label + ": " + value : de.jakob.lotm.util.LotmText.f("lotmcraft.msg.danger_premonition_screen.locked", "%s: ???  (stage %s)", label, stage);
         int color = unlocked ? INK : INK_FADED;
         for (FormattedCharSequence line : font.split(Component.literal(text), maxW)) {
             g.drawString(font, line, x, y, color, false);

@@ -471,8 +471,8 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
         };
 
         ItemStack deleteItem = new ItemStack(Items.BARRIER);
-        deleteItem.set(DataComponents.CUSTOM_NAME, Component.literal("Clear Entity Mode").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
-        deleteItem.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Click an entity after this to remove it from your records").withStyle(ChatFormatting.GRAY))));
+        deleteItem.set(DataComponents.CUSTOM_NAME, Component.translatableWithFallback("lotmcraft.text.clear_entity_mode", "Clear Entity Mode").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+        deleteItem.set(DataComponents.LORE, new ItemLore(List.of(Component.translatableWithFallback("lotmcraft.text.click_an_entity_after_this_to", "Click an entity after this to remove it from your records").withStyle(ChatFormatting.GRAY))));
 
         CompoundTag deleteTag = new CompoundTag();
         deleteTag.putBoolean("isDeleteMode", true);
@@ -516,7 +516,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
                         DataComponents.LORE,
                         new ItemLore(List.of(
                                 Component.literal("-------------------").withStyle(style -> style.withColor(0xFFa742f5).withItalic(false)),
-                                Component.translatable("lotm.pathway").append(Component.literal(": ")).append(Component.literal(pathway)).withColor(0xa26fc9).withStyle(style -> style.withItalic(false)),
+                                Component.translatable("lotm.pathway").append(Component.literal(": ")).append(Component.translatableWithFallback("lotm.sequence." + pathway.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'), pathway)).withColor(0xa26fc9).withStyle(style -> style.withItalic(false)),
                                 Component.translatable("lotm.sequence").append(Component.literal(": ")).append(Component.literal(String.valueOf(sequence))).withColor(0xa26fc9).withStyle(style -> style.withItalic(false)),
                                 Component.translatable("lotm.marionette").append(Component.literal(": ")).append(Component.literal(String.valueOf(isMarionette))).withColor(0xa26fc9).withStyle(style -> style.withItalic(false)),
                                 Component.translatable("lotm.worm").append(Component.literal(": ")).append(Component.literal(String.valueOf(hasWorm))).withColor(0xa26fc9).withStyle(style -> style.withItalic(false))
@@ -1011,7 +1011,7 @@ public class HistoricalVoidSummoningAbility extends SelectableAbility {
         CustomData Data = stack.get(DataComponents.CUSTOM_DATA);
         if (BeyonderData.getSequence(player) <= 2 || (BeyonderData.getSequence(player) <= 3 && BeyonderData.getPathway(player).equals("fool"))) {
             if (Data != null && Data.contains("VoidSummonTime")) {
-                event.getToolTip().add(Component.literal("§7[Void Summoned]§r").withStyle(ChatFormatting.GRAY));
+                event.getToolTip().add(Component.translatableWithFallback("lotmcraft.text.void_summoned", "§7[Void Summoned]§r").withStyle(ChatFormatting.GRAY));
             }
         }
 

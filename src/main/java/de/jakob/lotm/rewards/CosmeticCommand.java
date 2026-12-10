@@ -80,29 +80,27 @@ public final class CosmeticCommand {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         List<String> ids = CosmeticWardrobe.available(player);
         if (ids.isEmpty()) {
-            ctx.getSource().sendFailure(Component.literal("You don't have any cosmetics."));
+            ctx.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.you_don_t_have_any_cosmetics", "You don't have any cosmetics."));
             return 0;
         }
         CosmeticRewardComponent component = player.getData(ModAttachments.COSMETIC_REWARD_COMPONENT);
         boolean enabled = component.isEffectEnabled();
-        ctx.getSource().sendSuccess(() -> Component.literal("Your cosmetics" + (enabled ? "" : " (all hidden, /cosmetic effect on)")
-                + " - click one to switch it:").withStyle(ChatFormatting.GOLD), false);
+        ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.your_cosmetics_s_click_one_to", "Your cosmetics%s - click one to switch it:", (enabled ? Component.empty() : Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.all_hidden_cosmetic_effect_on", " (all hidden, /cosmetic effect on)"))).withStyle(ChatFormatting.GOLD), false);
         for (String id : ids) {
             boolean worn = CosmeticWardrobe.isChosen(player, id);
             MutableComponent line = Component.literal(" ")
-                    .append(Component.literal(worn ? "[on] " : "[off] ").withStyle(worn ? ChatFormatting.GREEN : ChatFormatting.RED))
+                    .append((worn ? Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.on", "[on] ") : Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.off", "[off] ")).withStyle(worn ? ChatFormatting.GREEN : ChatFormatting.RED))
                     .append(Component.literal(id).withStyle(style -> style
                             .withColor(ChatFormatting.WHITE)
                             .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cosmetic toggle " + id))
                             .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                                    Component.literal("Click to " + (worn ? "take it off" : "wear it"))))))
+                                    Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.click_to_s", "Click to %s", (worn ? Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.take_it_off", "take it off") : Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.wear_it", "wear it")))))))
                     .append(Component.literal("  " + describe(id)).withStyle(ChatFormatting.GRAY));
             ctx.getSource().sendSuccess(() -> line, false);
         }
         if (CosmeticWardrobe.hasAllAccess(player)) {
             boolean strict = component.isStrictConditions();
-            ctx.getSource().sendSuccess(() -> Component.literal(" All-access: pathway conditions are "
-                    + (strict ? "applied (/cosmetic conditions off)" : "skipped (/cosmetic conditions on)"))
+            ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.all_access_pathway_conditions_are_s", " All-access: pathway conditions are %s", (strict ? Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.applied_cosmetic_conditions_off", "applied (/cosmetic conditions off)") : Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.skipped_cosmetic_conditions_on", "skipped (/cosmetic conditions on)")))
                     .withStyle(ChatFormatting.DARK_GRAY), false);
         }
         return 1;
@@ -112,16 +110,16 @@ public final class CosmeticCommand {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         String id = StringArgumentType.getString(ctx, "id");
         if (!CosmeticWardrobe.canWear(player, id)) {
-            ctx.getSource().sendFailure(Component.literal("You don't have the cosmetic " + id + "."));
+            ctx.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.you_don_t_have_the_cosmetic", "You don't have the cosmetic %s.", String.valueOf(id)));
             return 0;
         }
         boolean worn = wear != null ? wear : !CosmeticWardrobe.isChosen(player, id);
         CosmeticWardrobe.setChosen(player, id, worn);
         boolean enabled = player.getData(ModAttachments.COSMETIC_REWARD_COMPONENT).isEffectEnabled();
-        String note = !worn ? "" : "  (" + describe(id) + ")" + (enabled ? "" : " - all cosmetics are hidden, /cosmetic effect on");
+        Component note = !worn ? Component.empty() : Component.literal("  (" + describe(id) + ")").append(enabled ? Component.empty() : Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.all_hidden_note", " - all cosmetics are hidden, /cosmetic effect on"));
         ctx.getSource().sendSuccess(() -> Component.literal(id + " ")
-                .append(worn ? Component.literal("on").withStyle(ChatFormatting.GREEN) : Component.literal("off").withStyle(ChatFormatting.RED))
-                .append(Component.literal(note).withStyle(ChatFormatting.GRAY)), false);
+                .append(worn ? Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.on_word", "on").withStyle(ChatFormatting.GREEN) : Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.off_word", "off").withStyle(ChatFormatting.RED))
+                .append(note.copy().withStyle(ChatFormatting.GRAY)), false);
         return 1;
     }
 
@@ -129,15 +127,15 @@ public final class CosmeticCommand {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         List<String> ids = CosmeticWardrobe.available(player);
         if (ids.isEmpty()) {
-            ctx.getSource().sendFailure(Component.literal("You don't have any cosmetics."));
+            ctx.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.you_don_t_have_any_cosmetics", "You don't have any cosmetics."));
             return 0;
         }
         CosmeticRewardComponent component = player.getData(ModAttachments.COSMETIC_REWARD_COMPONENT);
         boolean enabled = enable != null ? enable : !component.isEffectEnabled();
         CosmeticWardrobe.setAllEnabled(player, enabled);
-        ctx.getSource().sendSuccess(() -> Component.literal("Cosmetics ")
-                .append(enabled ? Component.literal("enabled").withStyle(ChatFormatting.GREEN)
-                        : Component.literal("disabled").withStyle(ChatFormatting.RED)), false);
+        ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.cosmetics", "Cosmetics ")
+                .append(enabled ? Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.enabled", "enabled").withStyle(ChatFormatting.GREEN)
+                        : Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.disabled", "disabled").withStyle(ChatFormatting.RED)), false);
         if (enabled) {
             for (String id : ids) {
                 if (!CosmeticWardrobe.isChosen(player, id)) continue;
@@ -150,30 +148,27 @@ public final class CosmeticCommand {
     private static int setStrict(CommandContext<CommandSourceStack> ctx, boolean strict) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         if (!CosmeticWardrobe.hasAllAccess(player)) {
-            ctx.getSource().sendFailure(Component.literal("Only all-access players can skip cosmetic conditions."));
+            ctx.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.only_all_access_players_can_skip", "Only all-access players can skip cosmetic conditions."));
             return 0;
         }
         CosmeticWardrobe.setStrictConditions(player, strict);
-        ctx.getSource().sendSuccess(() -> Component.literal(strict
-                ? "Pathway conditions now apply to the cosmetics you wear."
-                : "Pathway conditions are now skipped for the cosmetics you wear."), false);
+        ctx.getSource().sendSuccess(() -> (strict ? Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.pathway_conditions_now_apply_to_the", "Pathway conditions now apply to the cosmetics you wear.") : Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.pathway_conditions_are_now_skipped_for", "Pathway conditions are now skipped for the cosmetics you wear.")), false);
         return 1;
     }
 
     private static int list(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
-        source.sendSuccess(() -> Component.literal("Contest effects (" + ContestRewards.EFFECTS.size() + "):").withStyle(ChatFormatting.GOLD), false);
+        source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.contest_effects_s", "Contest effects (%s):", String.valueOf(ContestRewards.EFFECTS.size())).withStyle(ChatFormatting.GOLD), false);
         for (RewardEffect effect : ContestRewards.EFFECTS) {
             source.sendSuccess(() -> Component.literal(" " + effect.id + " [" + effect.fx + "] -> " + effect.owners
                     + " | " + effect.describeConditions()), false);
         }
-        source.sendSuccess(() -> Component.literal("Contest cosmetics (" + ContestRewards.COSMETICS.size() + "):").withStyle(ChatFormatting.GOLD), false);
+        source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.contest_cosmetics_s", "Contest cosmetics (%s):", String.valueOf(ContestRewards.COSMETICS.size())).withStyle(ChatFormatting.GOLD), false);
         for (RewardCosmetic cosmetic : ContestRewards.COSMETICS) {
             source.sendSuccess(() -> Component.literal(" " + cosmetic.id + " [" + cosmetic.look.name().toLowerCase(Locale.ROOT) + "] -> "
                     + cosmetic.owners + " | " + cosmetic.describeConditions()), false);
         }
-        source.sendSuccess(() -> Component.literal("Contest NPC skins (" + ContestRewards.SKINS.size() + ", "
-                + Math.round(ContestRewards.SKIN_CHANCE * 100) + "% chance):").withStyle(ChatFormatting.GOLD), false);
+        source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.contest_npc_skins_s_s_chance", "Contest NPC skins (%s, %s%% chance):", String.valueOf(ContestRewards.SKINS.size()), String.valueOf(Math.round(ContestRewards.SKIN_CHANCE * 100))).withStyle(ChatFormatting.GOLD), false);
         for (RewardSkin skin : ContestRewards.SKINS) {
             source.sendSuccess(() -> Component.literal(" " + skin.id() + " by " + skin.owner() + (skin.slim() ? " (slim)" : "")
                     + (skin.pathways().isEmpty() ? " | any pathway" : " | " + String.join("/", skin.pathways()))), false);
@@ -186,14 +181,14 @@ public final class CosmeticCommand {
         String id = StringArgumentType.getString(ctx, "effect");
         RewardEffect effect = ContestRewards.effectById(id);
         if (effect == null && ContestRewards.cosmeticById(id) == null) {
-            ctx.getSource().sendFailure(Component.literal("Unknown effect or cosmetic: " + id));
+            ctx.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.unknown_effect_or_cosmetic_s", "Unknown effect or cosmetic: %s", String.valueOf(id)));
             return 0;
         }
         boolean on = CosmeticWardrobe.togglePreview(player, id);
-        String message = !on ? "Stopped previewing " + id
-                : effect != null ? "Previewing " + id + " (plays when: " + effect.describeConditions() + ")"
-                : "Previewing " + id;
-        ctx.getSource().sendSuccess(() -> Component.literal(message), false);
+        Component message = !on ? Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.stopped_previewing", "Stopped previewing %s", id)
+                : effect != null ? Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.previewing_when", "Previewing %s (plays when: %s)", id, effect.describeConditions())
+                : Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.previewing", "Previewing %s", id);
+        ctx.getSource().sendSuccess(() -> message, false);
         return 1;
     }
 
@@ -202,7 +197,7 @@ public final class CosmeticCommand {
         String id = StringArgumentType.getString(ctx, "skin");
         RewardSkin skin = ContestRewards.skinById(id);
         if (skin == null) {
-            ctx.getSource().sendFailure(Component.literal("Unknown skin: " + id));
+            ctx.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.unknown_skin_s", "Unknown skin: %s", String.valueOf(id)));
             return 0;
         }
         String pathway = skin.pathways().isEmpty() ? "none" : skin.pathways().iterator().next();
@@ -210,7 +205,7 @@ public final class CosmeticCommand {
                 skin.skinName(), pathway, 9, false, false);
         npc.setPos(player.getX(), player.getY(), player.getZ());
         player.level().addFreshEntity(npc);
-        ctx.getSource().sendSuccess(() -> Component.literal("Spawned an NPC wearing " + id), false);
+        ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.cosmetic_command.spawned_an_npc_wearing_s", "Spawned an NPC wearing %s", String.valueOf(id)), false);
         return 1;
     }
 }

@@ -84,7 +84,7 @@ public class PassivePerceptionAbility extends PassiveAbility {
         PacketHandler.sendToPlayer(player, new SyncDangerArrowsOverlayPacket(direction, constant ? 40 : 80));
         if (constant) return;
 
-        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.passive_perception.threat", direction).withColor(getColorForPathway("wheel_of_fortune")));
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.passive_perception.threat", de.jakob.lotm.util.LotmText.trc(direction)).withColor(getColorForPathway("wheel_of_fortune")));
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), player.getSoundSource(), 0.6f, 1.6f);
     }
 

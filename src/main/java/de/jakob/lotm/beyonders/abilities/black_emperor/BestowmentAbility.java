@@ -68,13 +68,13 @@ public class BestowmentAbility extends SelectableAbility {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, 15, 1.5f);
         if (target == null) {
             AbilityUtil.sendActionBar(entity,
-                    Component.literal("No target in range.").withColor(0xFF5555));
+                    Component.translatableWithFallback("lotmcraft.msg.bestowment_ability.no_target_in_range", "No target in range.").withColor(0xFF5555));
             return;
         }
 
         if (!canBestow(entity, target)) {
             AbilityUtil.sendActionBar(entity,
-                    Component.literal("Target resists Bestowment.").withColor(0xFF5555));
+                    Component.translatableWithFallback("lotmcraft.msg.bestowment_ability.target_resists_bestowment", "Target resists Bestowment.").withColor(0xFF5555));
             return;
         }
 
@@ -207,7 +207,7 @@ public class BestowmentAbility extends SelectableAbility {
         );
 
         AbilityUtil.sendActionBar(caster,
-                Component.literal("Sluggishness bestowed.").withColor(0xAA77FF));
+                Component.translatableWithFallback("lotmcraft.msg.bestowment_ability.sluggishness_bestowed", "Sluggishness bestowed.").withColor(0xAA77FF));
     }
 
     /**
@@ -237,7 +237,7 @@ public class BestowmentAbility extends SelectableAbility {
         );
 
         AbilityUtil.sendActionBar(caster,
-                Component.literal("Anxiety bestowed.").withColor(0xAA77FF));
+                Component.translatableWithFallback("lotmcraft.msg.bestowment_ability.anxiety_bestowed", "Anxiety bestowed.").withColor(0xAA77FF));
     }
 
     /**
@@ -262,7 +262,7 @@ public class BestowmentAbility extends SelectableAbility {
             }
         }
         AbilityUtil.sendActionBar(caster,
-                Component.literal("Will to fight sealed, you lost some of your abilities for the next 10 seconds.").withColor(0xAA77FF));
+                Component.translatableWithFallback("lotmcraft.msg.bestowment_ability.will_to_fight_sealed_you_lost", "Will to fight sealed, you lost some of your abilities for the next 10 seconds.").withColor(0xAA77FF));
 
         ServerScheduler.scheduleDelayed(duration, () ->
                 target.getPersistentData().remove(SEALED_UNTIL_KEY), level);

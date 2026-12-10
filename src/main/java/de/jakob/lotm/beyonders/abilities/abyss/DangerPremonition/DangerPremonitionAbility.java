@@ -194,7 +194,7 @@ public class DangerPremonitionAbility extends ToggleAbility {
                 profile.progress -= DECAY_PER_STEP;
                 if (profile.progress <= 0) {
                     it.remove();
-                    AbilityUtil.sendActionBar(observer, Component.literal("A profile has faded from your senses"));
+                    AbilityUtil.sendActionBar(observer, Component.translatableWithFallback("lotmcraft.msg.danger_premonition_ability.a_profile_has_faded_from_your", "A profile has faded from your senses"));
                 } else {
                     profile.stage = stageFor(profile.progress);
                 }
@@ -235,7 +235,7 @@ public class DangerPremonitionAbility extends ToggleAbility {
             PROFILES.computeIfAbsent(observer.getUUID(), k -> new ConcurrentHashMap<>()).put(target.getUUID(), created);
             Map<UUID, Pending> m = PENDING.get(observer.getUUID());
             if (m != null) m.remove(target.getUUID());
-            AbilityUtil.sendActionBar(observer, Component.literal("Danger Premonition: an investigation has begun."));
+            AbilityUtil.sendActionBar(observer, Component.translatableWithFallback("lotmcraft.msg.danger_premonition_ability.danger_premonition_an_investigation_has_begun", "Danger Premonition: an investigation has begun."));
         }
     }
     private static void addProgress(ServerPlayer observer, Profile profile, double amount, int seqDiff, double bloodlineFactor) {
@@ -244,7 +244,7 @@ public class DangerPremonitionAbility extends ToggleAbility {
         if (newStage > profile.stage) {
             profile.stage = newStage;
             if (newStage >= 4) profile.lastSlowUpdateTick = Long.MIN_VALUE; // snapshot on the next tick
-            AbilityUtil.sendActionBar(observer, Component.literal("Danger Premonition: profile reached stage " + newStage));
+            AbilityUtil.sendActionBar(observer, Component.translatableWithFallback("lotmcraft.msg.danger_premonition_ability.danger_premonition_profile_reached_stage_s", "Danger Premonition: profile reached stage %s", String.valueOf(newStage)));
         } else {
             profile.stage = newStage;
         }
@@ -410,17 +410,17 @@ public class DangerPremonitionAbility extends ToggleAbility {
         if (profile == null || profile.stage < ECHO_UNLOCK_STAGE) return;
         long now = observer.serverLevel().getGameTime();
         if (now < profile.echoReadyTick) {
-            AbilityUtil.sendActionBar(observer, Component.literal("Echo of Corruption on cooldown (" + ((profile.echoReadyTick - now) / 20) + "s)"));
+            AbilityUtil.sendActionBar(observer, Component.translatableWithFallback("lotmcraft.msg.danger_premonition_ability.echo_of_corruption_on_cooldown_ss", "Echo of Corruption on cooldown (%ss)", String.valueOf(((profile.echoReadyTick - now) / 20))));
             return;
         }
         PROFILES.get(observer.getUUID()).values().forEach(p -> p.echoArmed = false);
         profile.echoArmed = true;
-        AbilityUtil.sendActionBar(observer, Component.literal("Echo of Corruption armed: your next message will carry it."));
+        AbilityUtil.sendActionBar(observer, Component.translatableWithFallback("lotmcraft.msg.danger_premonition_ability.echo_of_corruption_armed_your_next", "Echo of Corruption armed: your next message will carry it."));
     }
     private static void triggerEchoOfCorruption(ServerPlayer observer, UUID targetId, Profile profile, String message) {
         ServerPlayer target = observer.server.getPlayerList().getPlayer(targetId);
         if (target == null || !target.isAlive() || isConcealed(observer, target)) {
-            AbilityUtil.sendActionBar(observer, Component.literal("Your echo finds no one to reach."));
+            AbilityUtil.sendActionBar(observer, Component.translatableWithFallback("lotmcraft.msg.danger_premonition_ability.your_echo_finds_no_one_to", "Your echo finds no one to reach."));
             return;
         }
         long now = observer.serverLevel().getGameTime();
@@ -431,7 +431,7 @@ public class DangerPremonitionAbility extends ToggleAbility {
     }
     private static void deliverEcho(ServerPlayer observer, ServerPlayer target, String Message) {
         CorruptingVoiceAbility.echoVoice(observer, target, Message);
-        AbilityUtil.sendActionBar(observer, Component.literal("Echo of Corruption sent to " + target.getGameProfile().getName()));
+        AbilityUtil.sendActionBar(observer, Component.translatableWithFallback("lotmcraft.msg.danger_premonition_ability.echo_of_corruption_sent_to_s", "Echo of Corruption sent to %s", String.valueOf(target.getGameProfile().getName())));
     }
     //profile screen
     public static void openProfileScreen(ServerPlayer observer) {

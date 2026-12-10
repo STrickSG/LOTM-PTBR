@@ -179,8 +179,8 @@ public class EyeOfDemonHuntingAbility extends ToggleAbility {
     }
     private static void showCorruption(ServerPlayer viewer) {
         LivingEntity looked = AbilityUtil.getTargetEntity(viewer, GAZE_RANGE, 2);
-        String text = looked == null ? null : CorruptionDamageBonus.describe(looked);
-        if (text != null) AbilityUtil.sendActionBar(viewer, Component.literal(text).withColor(0xb04bd6));
+        net.minecraft.network.chat.MutableComponent text = looked == null ? null : CorruptionDamageBonus.describe(looked);
+        if (text != null) AbilityUtil.sendActionBar(viewer, text.withColor(0xb04bd6));
     }
 
     private record Footprint(Vec3 position, long time, ResourceKey<Level> dimension) {

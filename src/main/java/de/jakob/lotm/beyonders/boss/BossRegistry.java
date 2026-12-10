@@ -78,8 +78,8 @@ public final class BossRegistry {
                 ModEntities.FORS_WALL.get(),
                 BossDefinition.builder()
                         .hostility(BossDefinition.Hostility.RETALIATE)
-                        .alert(Component.literal("Fors Wall").withColor(0x8cdeff), Component.translatableWithFallback("lotmcraft.text.the_angel_of_stars", "The Angel of Stars"), 6, 15, 5)
-                        .barTitle(Component.literal("Fors Wall"))
+                        .alert(Component.translatableWithFallback("lotmcraft.msg.boss_registry.fors_wall", "Fors Wall").withColor(0x8cdeff), Component.translatableWithFallback("lotmcraft.text.the_angel_of_stars", "The Angel of Stars"), 6, 15, 5)
+                        .barTitle(Component.translatableWithFallback("lotmcraft.msg.boss_registry.fors_wall", "Fors Wall"))
                         .barColor(BossEvent.BossBarColor.BLUE)
                         .barOverlay(BossEvent.BossBarOverlay.NOTCHED_10)
                         .build()

@@ -171,7 +171,7 @@ public class VirtualPersonaComponent {
 
     public String getGeneralInfo(int seq) {
         return new String(
-                LotmText.f("lotmcraft.text.persona_general_info", "Slots: %s/%s\nOn self: %s\nHealth: %s/%s", getUsedSlots(), getMaxPerSeq(seq), ownPersonasOnSelf, health, maxHealth)
+                LotmText.k("lotmcraft.text.persona_general_info", "Slots: %s/%s\nOn self: %s\nHealth: %s/%s", getUsedSlots(), getMaxPerSeq(seq), ownPersonasOnSelf, health, maxHealth)
         );
     }
 

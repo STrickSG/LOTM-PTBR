@@ -151,7 +151,7 @@ public class MetaAwarenessAbility extends PassiveAbility {
                 Component.empty()
                         .append(Component.translatableWithFallback("lotmcraft.text.meta_awareness", "[Meta Awareness] ")
                                 .withStyle(ChatFormatting.LIGHT_PURPLE))
-                        .append(msg.isEmpty()? "" : LotmText.f("lotmcraft.text.message", "Message: %s\n", msg))
+                        .append(msg.isEmpty()? Component.empty() : Component.translatableWithFallback("lotmcraft.text.message", "Message: %s\n", LotmText.comp(msg)))
                         .append(HonorificNamesEventHandler.formNotification(sender))
         );
     }

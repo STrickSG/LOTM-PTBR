@@ -464,7 +464,7 @@ public class BrewingCauldronScreen extends AbstractContainerScreen<BrewingCauldr
         if (be != null && be.getVisualPotion() != null) {
             lines.add(new ItemStack(be.getVisualPotion()).getHoverName().copy().withColor(be.getPotionColor()));
         }
-        lines.add(Component.literal("Brewing: " + pct + "%").withStyle(ChatFormatting.LIGHT_PURPLE));
+        lines.add(Component.translatableWithFallback("lotmcraft.msg.brewing_cauldron_screen.brewing_s", "Brewing: %s%%", String.valueOf(pct)).withStyle(ChatFormatting.LIGHT_PURPLE));
         lines.add(Component.literal(String.format(Locale.ROOT, "%.1fs remaining", secondsLeft)).withStyle(ChatFormatting.GRAY));
         g.renderComponentTooltip(this.font, lines, mouseX, mouseY);
     }

@@ -1,5 +1,7 @@
 package de.jakob.lotm.network.packets.toServer;
 
+import net.minecraft.network.chat.Component;
+
 import com.mojang.datafixers.util.Pair;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.events.HonorificNamesEventHandler;
@@ -85,7 +87,7 @@ public record HonorificNamesRespondPacket(UUID senderUUID, int action) implement
                 // Queue message transfer: target's next chat message goes to sender
                 HonorificNamesEventHandler.isInTransferring.put(targetUUID, senderUUID);
                 de.jakob.lotm.util.helper.MessageUtil.actionBar(target, 
-                        net.minecraft.network.chat.Component.literal(LotmText.f("lotmcraft.text.your_next_message_will_be_sent", "Your next message will be sent to %s.", sender.getName().getString()))
+                        Component.translatableWithFallback("lotmcraft.text.your_next_message_will_be_sent", "Your next message will be sent to %s.", sender.getName().getString())
                                 .withStyle(net.minecraft.ChatFormatting.GREEN)
                 );
             }

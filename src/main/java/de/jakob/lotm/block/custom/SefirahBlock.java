@@ -58,7 +58,7 @@ public class SefirahBlock extends BaseEntityBlock {
             BlockEntity entity = pLevel.getBlockEntity(pPos);
             if(entity instanceof SefirahBlockEntity sefirahBlockEntity) {
                 if(SefirahHandler.hasSefirot(serverPlayer) && SefirahHandler.isInSefirot(serverPlayer, SefirahHandler.getSefirot(serverPlayer))) {
-                    pPlayer.openMenu(new SimpleMenuProvider(sefirahBlockEntity, Component.literal("Sefirah")), pPos);
+                    pPlayer.openMenu(new SimpleMenuProvider(sefirahBlockEntity, Component.translatableWithFallback("lotmcraft.msg.sefirah_block.sefirah", "Sefirah")), pPos);
                 }
             } else {
                 throw new IllegalStateException("Our Container provider is missing!");

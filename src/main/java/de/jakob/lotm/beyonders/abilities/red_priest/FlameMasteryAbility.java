@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import net.minecraft.network.chat.Component;
+
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
@@ -110,7 +112,7 @@ public class FlameMasteryAbility extends SelectableAbility {
             if (BeyonderData.getSpirituality(entity) <= 0) {
                 if (entity instanceof ServerPlayer player) {
                     player.connection.send(new ClientboundSetActionBarTextPacket(
-                            net.minecraft.network.chat.Component.literal(LotmText.t("lotmcraft.text.your_spirituality_is_exhausted", "Your spirituality is exhausted.")).withColor(0xFF422a2a)
+                            Component.translatableWithFallback("lotmcraft.text.your_spirituality_is_exhausted", "Your spirituality is exhausted.").withColor(0xFF422a2a)
                     ));
                 }
                 transformedEntities.remove(entityId);

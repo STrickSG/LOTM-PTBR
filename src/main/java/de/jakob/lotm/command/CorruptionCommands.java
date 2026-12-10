@@ -37,18 +37,18 @@ public final class CorruptionCommands {
         String rankInput = StringArgumentType.getString(ctx, "rank").toLowerCase(Locale.ROOT);
 
         if (!BeyonderData.pathways.contains(pathway)) {
-            ctx.getSource().sendFailure(Component.literal("Unknown pathway: " + pathway));
+            ctx.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.unknown_pathway_s", "Unknown pathway: %s", String.valueOf(pathway)));
             return 0;
         }
         CorruptionTier tier = parseRank(rankInput);
         if (tier == CorruptionTier.NONE) {
-            ctx.getSource().sendFailure(Component.literal("Unknown rank '" + rankInput + "'. Use minor, normal, major, complete (or 1-4). Use /clearcorruption to remove corruption."));
+            ctx.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.corruption_commands.unknown_rank_s_use_minor_normal", "Unknown rank '%s'. Use minor, normal, major, complete (or 1-4). Use /clearcorruption to remove corruption.", String.valueOf(rankInput)));
             return 0;
         }
         int affected = 0;
         for (ServerPlayer player : EntityArgument.getPlayers(ctx, "target")) {
             if (!BeyonderData.isBeyonder(player)) {
-                ctx.getSource().sendFailure(Component.literal(player.getName().getString() + " is not a Beyonder."));
+                ctx.getSource().sendFailure(Component.translatableWithFallback("lotmcraft.msg.corruption_commands.s_is_not_a_beyonder", "%s is not a Beyonder.", player.getName().getString()));
                 continue;
             }
             CorruptionManager.setPermanentTier(player, pathway, tier);
@@ -57,7 +57,7 @@ public final class CorruptionCommands {
 
         if (affected > 0) {
             final int count = affected;
-            ctx.getSource().sendSuccess(() -> Component.literal("Set " + tier.name().toLowerCase(Locale.ROOT) + " " + pathway + " corruption on " + count + " player(s)."), true);
+            ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.corruption_commands.set_s_s_corruption_on_s", "Set %s %s corruption on %s player(s).", String.valueOf(tier.name().toLowerCase(Locale.ROOT)), String.valueOf(pathway), String.valueOf(count)), true);
         }
         return affected;
     }
@@ -69,8 +69,7 @@ public final class CorruptionCommands {
             affected++;
         }
         final int count = affected;
-        ctx.getSource().sendSuccess(() -> Component.literal("Cleared all corruption and the corruption meter on "
-                + count + " player(s)."), true);
+        ctx.getSource().sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.corruption_commands.cleared_all_corruption_and_the_corruption", "Cleared all corruption and the corruption meter on %s player(s).", String.valueOf(count)), true);
         return affected;
     }
 

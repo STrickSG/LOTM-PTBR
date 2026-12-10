@@ -44,13 +44,13 @@ public class FoolNormalEffects implements CorruptionEffectProvider {
     private static void startWorms(ServerPlayer player, long now) {
         wormsUntil.put(player.getUUID(), now + WORM_TICKS);
         HoldAbilityPacket.resetCharge(player.getUUID());
-        player.displayClientMessage(Component.literal("Your skin crawls...").withStyle(ChatFormatting.DARK_GREEN), true);
+        player.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.fool_normal_effects.your_skin_crawls", "Your skin crawls...").withStyle(ChatFormatting.DARK_GREEN), true);
         // sync "worms on" when we have the model
     }
     public static void cancelWorms(ServerPlayer player) {
         if (wormsUntil.remove(player.getUUID()) == null) return;
         nextWorms.put(player.getUUID(), player.level().getGameTime() + interval(player));
-        player.displayClientMessage(Component.literal("The worms crawl back beneath your skin.").withStyle(ChatFormatting.GRAY), true);
+        player.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.fool_normal_effects.the_worms_crawl_back_beneath_your", "The worms crawl back beneath your skin.").withStyle(ChatFormatting.GRAY), true);
         // sync "worms off" when we have the model
     }
     public static boolean hasWorms(UUID id) { return wormsUntil.containsKey(id); }

@@ -31,14 +31,14 @@ public class ApotheosisPreviewCommand {
 
     private static int start(CommandSourceStack src, String pathway, int seconds) {
         if (!(src.getEntity() instanceof ServerPlayer player)) {
-            src.sendFailure(Component.literal("Must be run by a player"));
+            src.sendFailure(Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.must_be_run_by_a_player", "Must be run by a player"));
             return 0;
         }
         if (pathway == null) {
             pathway = BeyonderData.isBeyonder(player) ? BeyonderData.getPathway(player) : "fool";
         }
         if (!BeyonderData.pathwayInfos.containsKey(pathway)) {
-            src.sendFailure(Component.literal("Unknown pathway: " + pathway));
+            src.sendFailure(Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.unknown_pathway_s", "Unknown pathway: %s", String.valueOf(pathway)));
             return 0;
         }
         if (player.level().dimension() != Level.OVERWORLD) {
@@ -47,27 +47,27 @@ public class ApotheosisPreviewCommand {
         }
         ApotheosisComponent component = player.getData(ModAttachments.APOTHEOSIS_COMPONENT);
         if (component.isActive()) {
-            src.sendFailure(Component.literal("An apotheosis is already running; use /apotheosispreview stop"));
+            src.sendFailure(Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.an_apotheosis_is_already_running_use", "An apotheosis is already running; use /apotheosispreview stop"));
             return 0;
         }
         component.start(player, pathway, seconds * 20, true);
         String p = pathway;
-        src.sendSuccess(() -> Component.literal("Previewing the " + p + " apotheosis for " + seconds + "s (no promotion)"), false);
+        src.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.previewing_the_s_apotheosis_for_ss", "Previewing the %s apotheosis for %ss (no promotion)", String.valueOf(p), String.valueOf(seconds)), false);
         return 1;
     }
 
     private static int stop(CommandSourceStack src) {
         if (!(src.getEntity() instanceof ServerPlayer player)) {
-            src.sendFailure(Component.literal("Must be run by a player"));
+            src.sendFailure(Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.must_be_run_by_a_player", "Must be run by a player"));
             return 0;
         }
         ApotheosisComponent component = player.getData(ModAttachments.APOTHEOSIS_COMPONENT);
         if (!component.isActive()) {
-            src.sendFailure(Component.literal("No apotheosis is running"));
+            src.sendFailure(Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.no_apotheosis_is_running", "No apotheosis is running"));
             return 0;
         }
         component.interrupt(player.serverLevel(), player);
-        src.sendSuccess(() -> Component.literal("Apotheosis stopped"), false);
+        src.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.apotheosis_stopped", "Apotheosis stopped"), false);
         return 1;
     }
 }

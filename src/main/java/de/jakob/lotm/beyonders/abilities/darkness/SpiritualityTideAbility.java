@@ -68,7 +68,7 @@ public class SpiritualityTideAbility extends SelectableAbility {
         }
         darkness = want;
         darknessOwner = player.getUUID();
-        AbilityUtil.sendActionBar(player, Component.literal(want < 0 ? LotmText.t("lotmcraft.text.the_tide_is_held_back", "The tide is held back.") : LotmText.t("lotmcraft.text.the_tide_runs_faster", "The tide runs faster.")).withColor(0xFF3300b5));
+        AbilityUtil.sendActionBar(player, (want < 0 ? Component.translatableWithFallback("lotmcraft.text.the_tide_is_held_back", "The tide is held back.") : Component.translatableWithFallback("lotmcraft.text.the_tide_runs_faster", "The tide runs faster.")).withColor(0xFF3300b5));
     }
 
     public static int tide() {

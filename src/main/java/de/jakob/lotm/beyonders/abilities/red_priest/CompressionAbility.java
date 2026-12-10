@@ -97,7 +97,7 @@ public class CompressionAbility extends SelectableAbility {
         if(BeyonderData.getSequence(entity) <= 2 && CHARGES<3) CHARGES=setCharges(entity, 3);
         else if(BeyonderData.getSequence(entity) <= 6 && CHARGES<1) CHARGES=setCharges(entity, 1);
         MutableComponent text = Component.translatable("lotm.charges").append(": " + CHARGES).withStyle(ChatFormatting.DARK_RED);
-        if( CHARGES >= MAX ) text.append(LotmText.t("lotmcraft.text.max", " - MAX - ")).withStyle(ChatFormatting.DARK_RED);
+        if( CHARGES >= MAX ) text.append(Component.translatableWithFallback("lotmcraft.text.max", " - MAX - ")).withStyle(ChatFormatting.DARK_RED);
         player.displayClientMessage(text, true);
     }
 

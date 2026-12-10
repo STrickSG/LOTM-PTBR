@@ -51,12 +51,12 @@ public class SuperiorAbility extends Ability {
 
         LivingEntity target = AbilityUtil.getTargetEntity(player, 30, 3);
         if (!(target instanceof ServerPlayer targetPlayer) || target == player) {
-            player.sendSystemMessage(Component.literal("§cNo valid player target found."));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.no_valid_player_target_found", "§cNo valid player target found."));
             AbilityUtil.refund(player, this);
             return;
         }
         if(MagnifyAbility.cantMagnify(player, target) || StrataAbility.getPressuredTowardStacks(target, entity.getUUID()) < 15) {
-            player.sendSystemMessage(Component.literal("§cPlayer is too powerful for you to command."));
+            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.player_is_too_powerful_for_you", "§cPlayer is too powerful for you to command."));
             AbilityUtil.refund(player, this);
             return;
         }
@@ -88,7 +88,7 @@ public class SuperiorAbility extends Ability {
                 data.putString("sup_task", "BREAK");
                 data.putString("sup_arg", "minecraft:"+block);
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fBreak " + goal + " " + block + "!"));
+                target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_break_s_s", "§6[Superior] §fBreak %s %s!", String.valueOf(goal), String.valueOf(block)));
             }
             case 1 -> {
                 String mob = mobs[RANDOM.nextInt(mobs.length)];
@@ -96,38 +96,38 @@ public class SuperiorAbility extends Ability {
                 data.putString("sup_task", "KILL");
                 data.putString("sup_arg", "minecraft:"+ mob);
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fKill " + goal + " " + mob + "!"));
+                target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_kill_s_s", "§6[Superior] §fKill %s %s!", String.valueOf(goal), String.valueOf(mob)));
             }
             case 2 -> {
                 int goal = 2 + RANDOM.nextInt(4); // 2-5 hits
                 data.putString("sup_task", "TAKE_DMG");
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fTake damage " + goal + " times!"));
+                target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_take_damage_s_times", "§6[Superior] §fTake damage %s times!", String.valueOf(goal)));
             }
             case 3 -> {
                 int goal = 1 + RANDOM.nextInt(3); // 1-3 items
                 data.putString("sup_task", "DROP");
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fDrop " + goal + " item(s)!"));
+                target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_drop_s_item_s", "§6[Superior] §fDrop %s item(s)!", String.valueOf(goal)));
             }
             case 4 -> {
                 int goal = 5 + RANDOM.nextInt(6); // 5-10 crouches
                 data.putString("sup_task", "SNEAK");
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fCrouch " + goal + " times!"));
+                target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_crouch_s_times", "§6[Superior] §fCrouch %s times!", String.valueOf(goal)));
             }
             case 5 -> {
                 int goal = 1 + RANDOM.nextInt(2); // 1-2 hits on another player
                 data.putString("sup_task", "HIT_PLAYER");
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fHit another player " + goal + " time(s)!"));
+                target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_hit_another_player_s_time", "§6[Superior] §fHit another player %s time(s)!", String.valueOf(goal)));
             }
         }
     }
 
     private static void completeTask(ServerPlayer player) {
         player.getPersistentData().remove("sup_task");
-        player.sendSystemMessage(Component.literal("§a[Superior] Task completed. You are spared."));
+        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_task_completed_you_are_spared", "§a[Superior] Task completed. You are spared."));
     }
 
     private static void punish(ServerPlayer player) {
@@ -138,11 +138,11 @@ public class SuperiorAbility extends Ability {
             case 0 -> {
                 player.getPersistentData().putLong("sup_punish_lockout", player.level().getGameTime() + 200); // 10s
                 AbilityUtil.sealAllTargetAbilities(tasker, player, "Superior's command", 200);
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Abilities locked for 10s!"));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_punishment_abilities_locked_for_s", "§c[Superior] Punishment: Abilities locked for 10s!"));
             }
             case 1 -> {
                 player.getPersistentData().putLong("sup_punish_spirit", player.level().getGameTime() + 200);
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Spirituality regeneration halted!"));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_punishment_spirituality_regeneration_halted", "§c[Superior] Punishment: Spirituality regeneration halted!"));
             }
             case 2 -> {
                 player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
@@ -185,7 +185,7 @@ public class SuperiorAbility extends Ability {
                 toRemove.forEach(e -> player.removeEffect(e.getEffect()));
                 toAdd.forEach(player::addEffect);
 
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Inverted potions!"));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_punishment_inverted_potions", "§c[Superior] Punishment: Inverted potions!"));
             }
             case 3 -> {
                 String[] types = new String[]{"WEAKEN", "CHARM", "CONNECTION", "ARROGANCE"};
@@ -194,15 +194,15 @@ public class SuperiorAbility extends Ability {
                     player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1));
                     player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 2));
                 }
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Bribe applied!"));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_punishment_bribe_applied", "§c[Superior] Punishment: Bribe applied!"));
             }
             case 4 -> {
                 player.getPersistentData().putLong("sup_punish_delay", player.level().getGameTime() + 200);
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Cast times delayed!"));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_punishment_cast_times_delayed", "§c[Superior] Punishment: Cast times delayed!"));
             }
             case 5 -> {
                 player.getPersistentData().putLong("sup_punish_immune", player.level().getGameTime() + 200);
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: You cannot deal damage for 10s!"));
+                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.superior_ability.superior_punishment_you_cannot_deal_damage", "§c[Superior] Punishment: You cannot deal damage for 10s!"));
             }
         }
     }

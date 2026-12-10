@@ -67,7 +67,7 @@ public final class ForeignCharacteristics {
     public static Result tryEat(ServerPlayer player, ItemStack stack, String pathway, int sequence) {
         if (!BeyonderData.isBeyonder(player) || sequence < 1) return Result.BLOCKED;
         if (isBorrowingSequence(player)) {
-            say(player, "You cannot take this in while a Sequence is borrowed.");
+            say(player, Component.translatableWithFallback("lotmcraft.msg.foreign_characteristics.borrowed", "You cannot take this in while a Sequence is borrowed."));
             return Result.BLOCKED;
         }
         if (!isFullyDigested(player)) {
@@ -86,14 +86,14 @@ public final class ForeignCharacteristics {
         BeyonderData.setDigestionProgress(player, 0f);
         CorruptedCharacteristics.absorb(player, stack);
         say(player, switch (outcome) {
-            case FIRST_NON_ADJACENT -> "A foreign pathway takes root in you.";
-            default -> "The foreign pathway deepens.";
+            case FIRST_NON_ADJACENT -> Component.translatableWithFallback("lotmcraft.msg.advancement_util.a_foreign_pathway_takes_root_in", "A foreign pathway takes root in you.");
+            default -> Component.translatableWithFallback("lotmcraft.msg.advancement_util.the_foreign_pathway_deepens", "The foreign pathway deepens.");
         });
         return Result.EATEN;
     }
 
-    private static void say(ServerPlayer player, String text) {
-        AbilityUtil.sendActionBar(player, Component.literal(text).withColor(0xa3a3ff));
+    private static void say(ServerPlayer player, net.minecraft.network.chat.MutableComponent text) {
+        AbilityUtil.sendActionBar(player, text.withColor(0xa3a3ff));
     }
 
 

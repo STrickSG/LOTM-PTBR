@@ -36,9 +36,9 @@ public class AncientCourtHandler {
         return court != null && court.currentProhibition == type;
     }
 
-    private static void sendMessage(LivingEntity entity, String prohibition) {
+    private static void sendMessage(LivingEntity entity, Component prohibition) {
         if (entity instanceof ServerPlayer sp) {
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(sp, Component.translatable("lotmcraft.ancient_court.prohibited", de.jakob.lotm.util.LotmText.trc(prohibition))
+            de.jakob.lotm.util.helper.MessageUtil.actionBar(sp, Component.translatable("lotmcraft.ancient_court.prohibited", prohibition)
                     .withStyle(ChatFormatting.GOLD));
         }
     }
@@ -51,7 +51,7 @@ public class AncientCourtHandler {
         if (!hasProhibition(le, CourtProhibitionType.TELEPORTING)) return;
         event.setCanceled(true);
         WorldJudgmentHandler.escalate(le);
-        sendMessage(le, "Teleporting");
+        sendMessage(le, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.teleporting", "Teleporting"));
     }
 
     // ── PROJECTILES ───────────────────────────────────────────────────────────
@@ -75,11 +75,11 @@ public class AncientCourtHandler {
         if (isFood && hasProhibition(entity, CourtProhibitionType.EATING)) {
             event.setCanceled(true);
             WorldJudgmentHandler.escalate(entity);
-            sendMessage(entity, "Eating");
+            sendMessage(entity, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.eating", "Eating"));
         } else if (isPotion && hasProhibition(entity, CourtProhibitionType.DRINKING)) {
             event.setCanceled(true);
             WorldJudgmentHandler.escalate(entity);
-            sendMessage(entity, "Drinking");
+            sendMessage(entity, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.drinking", "Drinking"));
         }
     }
 
@@ -91,7 +91,7 @@ public class AncientCourtHandler {
         if (!hasProhibition(le, CourtProhibitionType.BUILDING)) return;
         event.setCanceled(true);
         WorldJudgmentHandler.escalate(le);
-        sendMessage(le, "Building");
+        sendMessage(le, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.building", "Building"));
     }
 
     // ── DESTRUCTION ───────────────────────────────────────────────────────────
@@ -102,7 +102,7 @@ public class AncientCourtHandler {
         if (!hasProhibition(player, CourtProhibitionType.DESTRUCTION)) return;
         event.setCanceled(true);
         WorldJudgmentHandler.escalate(player);
-        sendMessage(player, "Destruction");
+        sendMessage(player, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.destruction", "Destruction"));
     }
 
     // ── FALL DAMAGE ───────────────────────────────────────────────────────────
@@ -122,7 +122,7 @@ public class AncientCourtHandler {
         if (!hasProhibition(player, CourtProhibitionType.SPEAKING)) return;
         event.setCanceled(true);
         WorldJudgmentHandler.escalate(player);
-        sendMessage(player, "Speaking");
+        sendMessage(player, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.speaking", "Speaking"));
     }
 
     // ── HEALING ───────────────────────────────────────────────────────────────
@@ -155,7 +155,7 @@ public class AncientCourtHandler {
         if (!hasProhibition(player, CourtProhibitionType.INTERACTION)) return;
         event.setCanceled(true);
         WorldJudgmentHandler.escalate(player);
-        sendMessage(player, "Interaction");
+        sendMessage(player, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.interaction", "Interaction"));
     }
 
     @SubscribeEvent
@@ -164,7 +164,7 @@ public class AncientCourtHandler {
         if (!hasProhibition(player, CourtProhibitionType.INTERACTION)) return;
         event.setCanceled(true);
         WorldJudgmentHandler.escalate(player);
-        sendMessage(player, "Interaction");
+        sendMessage(player, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.interaction", "Interaction"));
     }
 
     // ── ABILITY BASED PROHIBITIONS ────────────────────────────────────────────
@@ -182,14 +182,14 @@ public class AncientCourtHandler {
         if (prohibition == CourtProhibitionType.SWAPPING_ABILITIES) {
             event.setCanceled(true);
             WorldJudgmentHandler.escalate(le);
-            sendMessage(le, "Swapping Abilities");
+            sendMessage(le, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.swapping_abilities", "Swapping Abilities"));
             return;
         }
 
         if (prohibition == CourtProhibitionType.BLINKING && id.equals("blink_ability")) {
             event.setCanceled(true);
             WorldJudgmentHandler.escalate(le);
-            sendMessage(le, "Blinking");
+            sendMessage(le, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.blinking", "Blinking"));
             return;
         }
 
@@ -199,14 +199,14 @@ public class AncientCourtHandler {
                 || id.equals("identity_concealment_ability"))) {
             event.setCanceled(true);
             WorldJudgmentHandler.escalate(le);
-            sendMessage(le, "Concealment");
+            sendMessage(le, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.concealment", "Concealment"));
             return;
         }
 
         if (prohibition == CourtProhibitionType.SEALING && id.equals("sealing_ability")) {
             event.setCanceled(true);
             WorldJudgmentHandler.escalate(le);
-            sendMessage(le, "Sealing");
+            sendMessage(le, Component.translatableWithFallback("lotmcraft.msg.ancient_court_handler.sealing", "Sealing"));
         }
     }
 }
