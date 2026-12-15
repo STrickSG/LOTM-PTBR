@@ -5856,7 +5856,6 @@
   "gui.lotmcraft.expel_characteristic.close": "Fechar",
   "gui.lotmcraft.expel_characteristic.none": "Não há características extras no seu corpo.",
   "gui.lotmcraft.expel_characteristic.info": "%s extra(s) · +%s%% de corrupção",
-  "lotm.characteristics.former_pathway": "caminho anterior · %s",
   "lotm.characteristics.foreign_adjacent": "vizinho · %s",
   "lotm.characteristics.foreign_non_adjacent": "não vizinho · %s",
   "lotm.characteristics.uniqueness": "Unicidade",

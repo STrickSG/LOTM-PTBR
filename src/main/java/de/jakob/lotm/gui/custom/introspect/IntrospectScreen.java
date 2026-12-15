@@ -1713,7 +1713,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             g.pose().scale(sc, sc, 1f);
             g.drawString(this.font, line, 0, 0, former ? pathwayTint(seqPath) : seq == current ? TEXT_HEADING : TEXT_BODY, true);
             g.pose().popPose();
-            if (former && shift == 0) subtitle(g, Component.translatable("lotm.characteristics.former_pathway", Component.translatable("lotm.pathway." + seqPath)), panelX + 22, y + 13, pathwayTint(seqPath), panelW - 24 - 40);
             Component count = Component.literal("×" + (1 + extra)).withStyle(extra > 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY);
             g.drawString(this.font, count, panelX + panelW - 32 - shift, y + 4, TEXT_NORMAL, true);
             if (extra > 0) {

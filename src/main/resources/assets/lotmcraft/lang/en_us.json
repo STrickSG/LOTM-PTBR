@@ -9632,7 +9632,6 @@
   "gui.lotmcraft.expel_characteristic.close": "Close",
   "gui.lotmcraft.expel_characteristic.none": "There are no extra characteristics in your body.",
   "gui.lotmcraft.expel_characteristic.info": "%s extra · +%s%% corruption",
-  "lotm.characteristics.former_pathway": "former pathway · %s",
   "lotm.characteristics.foreign_adjacent": "neighbor · %s",
   "lotm.characteristics.foreign_non_adjacent": "not a neighbor · %s",
   "lotm.characteristics.uniqueness": "Uniqueness",
