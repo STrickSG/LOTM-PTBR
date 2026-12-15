@@ -141,7 +141,6 @@ public final class LostToCorruption {
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && isLost(player)) {
-            de.jakob.lotm.addons.characteristics.NeighborCharacteristics.onDeathOverloaded(player);
             restore(player);
             Corruption.set(player, 0f);
         }

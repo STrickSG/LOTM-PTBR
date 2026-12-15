@@ -12,10 +12,8 @@ import net.minecraft.world.entity.player.Player;
  * O valor agora mora na barra da 1.14: {@link #get} lê a barra e {@link #set} sobe ou baixa a parte temporária dela.
  * O tempo, a atuação e as coisas mundanas ficam em {@link DailyCorruption}. Daqui saem só as regras que são nossas:
  * <ul>
- *   <li>o piso: características sobressalentes e as dos vizinhos não deixam a barra descer abaixo do peso delas, e as
- *   âncoras (os fiéis) aliviam esse piso (100 fiéis zeram);</li>
- *   <li>a sobrecarga (o conjunto inteiro de características dos vizinhos) leva direto a perder o controle
- *   ({@link LostToCorruption}).</li>
+ *   <li>o piso: características sobressalentes não deixam a barra descer abaixo do peso delas, e as
+ *   âncoras (os fiéis) aliviam esse piso (100 fiéis zeram).</li>
  * </ul>
  */
 public final class Corruption {
@@ -33,8 +31,6 @@ public final class Corruption {
         float diff = (target - get(player)) * 100f;
         if (diff > 0.0001f) DailyCorruption.raise(player, diff);
         else if (diff < -0.0001f) DailyCorruption.relieve(player, -diff);
-        if (value >= 1f && de.jakob.lotm.addons.characteristics.NeighborCharacteristics.isOverloaded(player))
-            LostToCorruption.lose(player);
     }
 
     public static void add(ServerPlayer player, float amount) {
@@ -47,13 +43,11 @@ public final class Corruption {
      */
     public static float floor(ServerPlayer player) {
         if (!BeyonderData.isBeyonder(player)) return 0f;
-        if (de.jakob.lotm.addons.characteristics.NeighborCharacteristics.isOverloaded(player)) return 0.99f;
-        float weight = Math.min(1f, stackWeight(BeyonderData.getCharStacks(player))
-                + de.jakob.lotm.addons.characteristics.NeighborCharacteristics.weight(player));
+        float weight = Math.min(1f, stackWeight(BeyonderData.getCharStacks(player)));
         if (weight <= 0f) return 0f;
         int anchors = de.jakob.lotm.addons.rituals.Believers.count(player);
         float relief = Math.min(1f, anchors / 100f);
-        // o peso sozinho não enche a barra: chegar lá é o crescimento com o tempo (ou a sobrecarga)
+        // o peso sozinho não enche a barra: chegar lá é o crescimento com o tempo
         return Math.min(0.9f, weight * (1f - relief));
     }
 

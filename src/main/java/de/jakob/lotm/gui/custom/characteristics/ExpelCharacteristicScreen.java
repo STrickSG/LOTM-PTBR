@@ -36,8 +36,8 @@ public class ExpelCharacteristicScreen extends Screen {
     private static final int TEXT_HEADING = 0xFFF4D58A, TEXT_NORMAL = 0xFFE8CF94, TEXT_BODY = 0xFFD8D0BC, TEXT_DIM = 0xFF8C8672;
     private static final int W = 250, ROW = 30, HEADER = 50;
 
-    /** path vazio = do próprio caminho */
-    private record Row(int sequence, int extras, String path, String shownPath) {}
+    /** shownPath = caminho em que aquela Sequência foi tomada (vazio = o atual) */
+    private record Row(int sequence, int extras, String shownPath) {}
 
     private final String pathway;
     private final List<Row> rows = new ArrayList<>();
@@ -50,13 +50,7 @@ public class ExpelCharacteristicScreen extends Screen {
         ListTag list = data.getList("options", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag tag = list.getCompound(i);
-            if (!tag.getBoolean("regress")) rows.add(new Row(tag.getInt("seq"), tag.getInt("stacks"), "", tag.getString("path")));
-        }
-        // as de Sequência 1 dos caminhos vizinhos
-        ListTag neighbors = data.getList("neighbors", Tag.TAG_COMPOUND);
-        for (int i = 0; i < neighbors.size(); i++) {
-            CompoundTag tag = neighbors.getCompound(i);
-            rows.add(new Row(1, tag.getInt("stacks"), tag.getString("path"), tag.getString("path")));
+            if (!tag.getBoolean("regress")) rows.add(new Row(tag.getInt("seq"), tag.getInt("stacks"), tag.getString("path")));
         }
     }
 
@@ -79,7 +73,6 @@ public class ExpelCharacteristicScreen extends Screen {
     private void expel(Row row) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("seq", row.sequence());
-        if (!row.path().isEmpty()) tag.putString("path", row.path());
         PacketHandler.sendToServer(new ErrorActionPacket("self_char", tag));
         onClose();
     }

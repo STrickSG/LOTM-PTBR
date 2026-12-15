@@ -74,7 +74,7 @@ public final class DailyCorruption {
     public static void relieve(ServerPlayer player, float points) {
         if (points <= 0f || !BeyonderData.isBeyonder(player)) return;
         if (CorruptionManager.get(player).getRawTemporary().isEmpty()) return;
-        // o piso (características sobressalentes / dos vizinhos) não deixa a barra descer abaixo do peso delas
+        // o piso (características sobressalentes) não deixa a barra descer abaixo do peso delas
         float room = CorruptionManager.get(player).getMeterValue() - Corruption.floor(player) * 100f;
         points = Math.min(points, room);
         if (points <= 0f) return;
