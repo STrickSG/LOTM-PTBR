@@ -830,18 +830,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             this.addRenderableWidget(apotheosisButton);
         }
 
-        // o Ritual de Ascensão: o Deus que reuniu tudo vira o Grande Antigo do grupo
-        if (menu.getSequence() == 0 && !de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientGreatOldOne) {
-            boolean ready = de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientAscensionReady;
-            BrassButton ascension = new BrassButton(baseLeftPos - TAB_W + 2, this.topPos + 235, TAB_W, TAB_H,
-                    Component.translatable("lotmcraft.text.ascension").withStyle(ready ? ChatFormatting.GOLD : ChatFormatting.GRAY),
-                    ICON_APOTHEOSIS,
-                    button -> { if (ready) PacketHandler.sendToServer(new de.jakob.lotm.addons.characteristics.RequestAscensionPacket()); })
-                    .glow(0xFFAA00);
-            ascension.active = ready;
-            this.addRenderableWidget(ascension);
-        }
-
         if (isCreativeOp()) {
             LeverButton lever = new LeverButton(baseLeftPos - TAB_W + 2, this.topPos + 260, showAllAbilities,
                     button -> {
@@ -1191,24 +1179,12 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 
         // --- sequence counter ---
-        // o Grande Antigo está Além da Sequência: a frase toma o lugar do número (e não volta à Seq 1 ao tirar as próprias)
-        boolean beyond = menu.getSequence() == 0 && de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientGreatOldOne;
-        if (beyond) {
-            Component phrase = Component.translatable("lotm.beyond_the_sequence").withStyle(ChatFormatting.BOLD);
-            float sc = Math.min(1f, (ICON_FRAME_X - 22) / (float) Math.max(1, this.font.width(phrase)));
-            g.pose().pushPose();
-            g.pose().translate(x + 16, y + SEQ_LABEL_Y, 0);
-            g.pose().scale(sc, sc, 1f);
-            g.drawString(this.font, phrase, 0, 0, TEXT_HEADING, true);
-            g.pose().popPose();
-        } else {
-            heading(g, Component.translatable("lotm.sequence"), x + 16, y + SEQ_LABEL_Y);
-            drawCounter(g, x + 16, y + SEQ_COUNTER_Y, 30, 16, String.valueOf(menu.getSequence()), TEXT_HEADING);
-        }
+        heading(g, Component.translatable("lotm.sequence"), x + 16, y + SEQ_LABEL_Y);
+        drawCounter(g, x + 16, y + SEQ_COUNTER_Y, 30, 16, String.valueOf(menu.getSequence()), TEXT_HEADING);
 
         Player player = playerInventory.player;
         int charStackCount = 0;
-        if (player.level().isClientSide && !beyond) {
+        if (player.level().isClientSide) {
             charStackCount = ClientBeyonderCache.getCharStack(player.getUUID());
         }
         if (charStackCount > 0) {
@@ -1218,7 +1194,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         float years = menu.getYears();
         String yearsLabel = LotmText.f("lotmcraft.text.age", "Age: %s", (years == (int) years ? String.valueOf((int) years) : String.format(java.util.Locale.ROOT, "%.1f", years)));
-        int yearsX = beyond ? x + 16 : x + 50;
+        int yearsX = x + 50;
         if (charStackCount > 0) yearsX += this.font.width("+" + charStackCount) + 4;
         g.drawString(this.font, yearsLabel, yearsX, y + SEQ_COUNTER_Y + 4, TEXT_NORMAL, true);
 
@@ -1227,9 +1203,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         g.blitSprite(SPR_NAMEPLATE, x + 16, y + NAMEPLATE_Y, NAMEPLATE_W, NAMEPLATE_H);
 
         String name = BeyonderData.getSequenceName(menu.getPathway(), menu.getSequence());
-        // o Grande Antigo leva o nome do grupo no lugar do da Sequência (ex.: Senhor dos Mistérios)
-        if (menu.getSequence() == 0 && de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientGreatOldOne)
-            name = de.jakob.lotm.addons.characteristics.GreatOldOnes.titleOf(menu.getPathway()).getString();
         List<String> nameLines = wrapText(name, NAMEPLATE_W - 20);
         if (nameLines.size() > 2) {
             nameLines = new ArrayList<>(nameLines.subList(0, 2));
@@ -1686,8 +1659,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             longest = Math.max(longest, this.font.width(sq + " · " + BeyonderData.getSequenceName(pathOf(sq, pathway), sq)));
         for (String n : de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientCounts.keySet())
             longest = Math.max(longest, this.font.width("1 · " + BeyonderData.getSequenceName(n, 1)));
-        for (String n : de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientUniquenesses)
-            longest = Math.max(longest, this.font.width(Component.translatable("lotm.characteristics.neighbor_uniqueness", Component.translatable("lotm.pathway." + n)).getString()));
         java.util.List<ForeignChar> foreign = foreignChars();
         for (ForeignChar f : foreign)
             longest = Math.max(longest, this.font.width(f.seq() + " · " + BeyonderData.getSequenceName(f.pathway(), f.seq())));
@@ -1697,11 +1668,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int[] stacks = this.minecraft != null && this.minecraft.player != null
                 ? ClientBeyonderCache.getCharStacks(this.minecraft.player.getUUID()) : new int[10];
         var neighbors = de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientCounts;
-        var neighborUniq = de.jakob.lotm.addons.characteristics.NeighborCharsSyncPacket.clientUniquenesses;
-        boolean greatOldOne = false;   // o título aparece no quadro da Sequência
-        int rows = Math.max(0, 9 - current + 1) + neighbors.size() + neighborUniq.size() + foreign.size();
+        int rows = Math.max(0, 9 - current + 1) + neighbors.size() + foreign.size();
         // muitas linhas (um Deus com vizinhos): as linhas apertam para o painel caber na tela
-        int extraH = 22 + 36 + (greatOldOne ? 12 : 0);
+        int extraH = 22 + 36;
         int rowH = Math.max(12, Math.min(18, (this.height - panelY - 6 - extraH) / Math.max(1, rows)));
         int panelH = extraH + rows * rowH;
         // linhas apertadas: a porcentagem vai para o lado da contagem (o nome encolhe um pouco)
@@ -1790,32 +1759,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             y += rowH;
         }
 
-        // as Unicidades dos caminhos vizinhos (só um Deus as guarda)
-        for (String n : neighborUniq) {
-            var uniq = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, n + "_uniqueness"));
-            if (uniq != net.minecraft.world.item.Items.AIR) {
-                g.pose().pushPose();
-                g.pose().translate(panelX + 5, y, 0);
-                g.pose().scale(0.875f, 0.875f, 1f);
-                g.renderItem(new ItemStack(uniq), 0, 0);
-                g.pose().popPose();
-            }
-            Component line = Component.translatable("lotm.characteristics.neighbor_uniqueness", Component.translatable("lotm.pathway." + n));
-            int maxW = panelW - 24 - 34 - shift;
-            float sc = Math.min(1f, maxW / (float) Math.max(1, this.font.width(line)));
-            g.pose().pushPose();
-            g.pose().translate(panelX + 22, y + 4, 0);
-            g.pose().scale(sc, sc, 1f);
-            g.drawString(this.font, line, 0, 0, 0xFFB9A7E8, true);
-            g.pose().popPose();
-            Component w = Component.literal("+" + Math.round(de.jakob.lotm.addons.characteristics.GreatOldOnes.WEIGHT * 100) + "%");
-            g.pose().pushPose();
-            g.pose().translate(panelX + panelW - 6 - this.font.width(w) * 0.75f, (shift > 0 ? y + 5 : y + 13), 0);
-            g.pose().scale(0.75f, 0.75f, 1f);
-            g.drawString(this.font, w, 0, 0, 0xFFC0506E, true);
-            g.pose().popPose();
-            y += rowH;
-        }
         // as de outros caminhos guardadas no corpo (absorvidas de outro caminho): vizinho ou não vizinho
         for (ForeignChar f : foreign) {
             var item = de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(f.pathway(), f.seq());
@@ -1839,10 +1782,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             if (shift == 0) subtitle(g, Component.translatable(f.adjacent() ? "lotm.characteristics.foreign_adjacent" : "lotm.characteristics.foreign_non_adjacent",
                     Component.translatable("lotm.pathway." + f.pathway())), panelX + 22, y + 13, color, panelW - 24 - 40);
             y += rowH;
-        }
-        if (greatOldOne) {
-            g.drawCenteredString(this.font, Component.translatable("lotm.characteristics.great_old_one").withStyle(ChatFormatting.BOLD), panelX + panelW / 2, y + 3, 0xFFD9B36A);
-            y += 12;
         }
 
         g.fill(panelX + 6, y + 1, panelX + panelW - 6, y + 2, 0x60F4D58A);

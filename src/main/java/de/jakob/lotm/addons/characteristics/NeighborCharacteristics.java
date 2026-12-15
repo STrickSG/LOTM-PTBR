@@ -57,10 +57,6 @@ public final class NeighborCharacteristics {
 
     public static void sync(ServerPlayer player) {
         java.util.List<String> out = new java.util.ArrayList<>(all(player).entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList());
-        // as Unicidades dos vizinhos e o título de Grande Antigo vão junto
-        for (String u : GreatOldOnes.uniquenesses(player)) out.add("#uniq:" + u);
-        if (GreatOldOnes.isGreatOldOne(player)) out.add("#goo");
-        if (GreatOldOnes.isReady(player)) out.add("#ready");
         de.jakob.lotm.network.PacketHandler.sendToPlayer(player, new NeighborCharsSyncPacket(out));
     }
 
@@ -117,7 +113,7 @@ public final class NeighborCharacteristics {
         return new ItemStack(item);
     }
 
-    public static float weight(Player p) { return total(p) * WEIGHT + GreatOldOnes.weight(p); }
+    public static float weight(Player p) { return total(p) * WEIGHT; }
 
     // ------------------------------------------------------------------ sobrecarga
 
