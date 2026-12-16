@@ -454,7 +454,10 @@ public class AdvancementUtil {
             activeAdvancements.remove(entity.getUUID());
             drunkPotions.remove(entity.getUUID());
             sendAscension(entity, pathway, sequence, duration, AscensionVisualPacket.FAILURE);
-            if (!entity.isDeadOrDying())
+            // o jogador perde o controle e vira a criatura mítica do Caminho até alguém o matar
+            // (quem ainda não era Beyonder não tem Caminho, então morre como antes)
+            if (entity instanceof ServerPlayer player && isBeyonder(player)) de.jakob.lotm.addons.corruption.LostToCorruption.lose(player, "lotmcraft.advancement.lost");
+            else if (!entity.isDeadOrDying())
                 entity.hurt(ModDamageTypes.source(entity.level(), ModDamageTypes.LOOSING_CONTROL), Float.MAX_VALUE);
         });
     }

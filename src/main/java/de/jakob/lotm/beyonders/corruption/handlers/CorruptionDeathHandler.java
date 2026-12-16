@@ -44,6 +44,11 @@ public final class CorruptionDeathHandler {
     public static void killByCorruption(LivingEntity target, String pathway) {
         if (target instanceof ServerPlayer player && (!player.isAlive() || player.isCreative() || player.isSpectator())) return;
         if (CorruptionImmunity.hasImmunity(target)) return;
+        // um jogador não morre: perde o controle e vira a criatura mítica do Caminho até alguém o matar
+        if (target instanceof ServerPlayer player) {
+            de.jakob.lotm.addons.corruption.LostToCorruption.lose(player);
+            return;
+        }
         pendingCause.put(target.getUUID(), pathway);
         try {
             target.setHealth(0f);

@@ -9592,6 +9592,7 @@
   "lotm.characteristics.corruption": "Corruption: %s%%",
   "lotm.characteristics.rate": "Rises %s%% per day",
   "lotmcraft.corruption.lost": "Corruption has taken over. You are no longer yourself.",
+  "lotmcraft.advancement.lost": "The potion has taken over. You are no longer yourself.",
   "lotmcraft.vision.state": "State",
   "lotmcraft.vision.state.healthy": "Healthy",
   "lotmcraft.vision.state.hurt": "Hurt",

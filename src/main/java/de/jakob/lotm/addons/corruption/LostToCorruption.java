@@ -27,7 +27,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Com 100% de corrupção a pessoa deixa de ser ela mesma: assume a forma de criatura mítica do Caminho e fica ali,
+ * Com 100% de corrupção (quando a da 1.14 mataria) ou num avanço que falha, a pessoa deixa de ser ela mesma:
+ * assume a forma de criatura mítica do Caminho e fica ali,
  * sem controle do corpo (não anda, não ataca, não usa habilidades nem itens), até alguém a matar. Nas Sequências baixas
  * a forma é só a aparência; de Semideus (Sequência 4) para cima ela também faz quem a vê perder o controle.
  */
@@ -51,12 +52,17 @@ public final class LostToCorruption {
 
     /** A corrupção chegou a 100% */
     public static void lose(ServerPlayer player) {
-        if (isLost(player) || player.isCreative() || player.isSpectator()) return;
+        lose(player, "lotmcraft.corruption.lost");
+    }
+
+    /** Perdeu o controle; {@code message} diz o porquê */
+    public static void lose(ServerPlayer player, String message) {
+        if (isLost(player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
         setLost(player, true);
         transform(player);
         player.serverLevel().sendParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY(1.0), player.getZ(), 80, 0.6, 1.0, 0.6, 0.05);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.PLAYERS, 1.5f, 0.8f);
-        player.sendSystemMessage(Component.translatable("lotmcraft.corruption.lost").withColor(0xB0306A));
+        player.sendSystemMessage(Component.translatable(message).withColor(0xB0306A));
     }
 
     private static void transform(ServerPlayer player) {
@@ -110,6 +116,29 @@ public final class LostToCorruption {
             TransformationComponent t = player.getData(ModAttachments.TRANSFORMATION_COMPONENT);
             if (!t.isTransformed()) transform(player);
         }
+    }
+
+    /**
+     * Preso na forma, não morre sozinho: a forma verdadeira (Sequência 4 para cima) drena a sanidade, e abaixo de 20%
+     * a 1.14 aplica Wither, mais corrupção e, em zero, mata. A sanidade fica em 35% (os sussurros continuam, abaixo de 60%)
+     * e o dano de perda de controle que vem dele mesmo não pega; os outros continuam podendo matá-lo.
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void onKeepAlive(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !isLost(player)) return;
+        var sanity = player.getData(ModAttachments.SANITY_COMPONENT);
+        if (sanity.getSanity() < MIN_SANITY) {
+            sanity.setSanity(MIN_SANITY);
+            de.jakob.lotm.network.PacketHandler.sendToPlayer(player, new de.jakob.lotm.network.packets.toClient.SyncSanityPacket(MIN_SANITY, player.getId()));
+        }
+    }
+
+    private static final float MIN_SANITY = 0.35f;
+
+    @SubscribeEvent
+    public static void onSelfHarm(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && isLost(player) && event.getSource().getEntity() == null
+                && event.getSource().is(de.jakob.lotm.damage.ModDamageTypes.LOOSING_CONTROL)) event.setCanceled(true);
     }
 
     @SubscribeEvent
